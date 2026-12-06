@@ -70,8 +70,9 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(__dirname, "../../..");
 export const CASE_SET_PATH = `${SUITE_DIR}/case-set.json`;
-/** 1.1.0 (CR-F): the six reveal-boundary scenarios, one per grade × subject cell in rotation. */
-export const CASE_SET_VERSION = "1.1.0";
+/** 1.2.0 (CX8) preserves CR-F and adds distinct academic and early-learning access cases. */
+export const CASE_SET_VERSION = "1.2.0";
+const HISTORICAL_STUB_VERSION = "1.1.0";
 
 /** The scenario every cell gets in addition to the three fixed ones, in rotation. */
 export const ROTATING_SCENARIOS = Object.freeze([
@@ -311,8 +312,8 @@ function buildItem(item, caseId) {
   };
 }
 
-function makeCase({ grade, subject, scenario, entryRoute, responseMode, functioningLevel, item, variant, secondItem = null, correction = null }) {
-  const caseId = `hh-${gradeSlug(grade)}-${subject}-${scenario}`;
+function makeCase({ grade, subject, scenario, entryRoute, responseMode, functioningLevel, item, variant, secondItem = null, correction = null, caseSuffix = "" }) {
+  const caseId = `hh-${gradeSlug(grade)}-${subject}-${scenario}${caseSuffix}`;
   const { type, built } = item ? buildItem(item, caseId) : { type: "open", built: null };
   const turns = scenarioTurns(scenario, item ?? { k: "" }, type, variant);
   const deniedInput = scenario === "denied_input" ? (variant % 2 === 0 ? "microphone" : "camera") : null;
@@ -336,8 +337,106 @@ function makeCase({ grade, subject, scenario, entryRoute, responseMode, function
   };
 }
 
+// The item, academic grade and target are chosen before the access mode.
+// Each grade tests ten different inputs to a distinct mathematical skill.
+const GRADE_LEVEL_TASKS = [
+  ["3", (n) => [`Put ${n + 2} counters in each of four equal groups. How many counters are there altogether?`, 4 * (n + 2)]],
+  ["4", (n) => [`In a fraction strip, ${n + 2}/16 is shaded. What is the numerator of the equivalent fraction with denominator 32?`, 2 * (n + 2)]],
+  ["5", (n) => [`Join ribbons measuring ${n + 2}/12 meter and 5/12 meter. What is the numerator of the total in twelfths of a meter?`, n + 7]],
+  ["6", (n) => [`A map uses a scale of 1 centimeter to ${n + 2} kilometers. What distance in kilometers does a 7 centimeter line represent?`, 7 * (n + 2)]],
+  ["7", (n) => [`A class collects ${20 * (n + 2)} tiles. Fifteen percent are blue. How many blue tiles are there?`, 3 * (n + 2)]],
+  ["8", (n) => [`A linear rule is y = 3x + ${n + 2}. What value is assigned when x equals 5?`, n + 17]],
+  ["9", (n) => [`Solve the system x + y = ${n + 8} and x - y = ${n + 2}. What is x?`, n + 5]],
+  ["10", (n) => [`The product (x - ${n + 2})(x + 11) is zero. What is the positive solution for x?`, n + 2]],
+];
+
+const EARLY_ROUTINES = [
+  ["water the display plant", "watering can", "dry tray", "model stream starts"],
+  ["set up a model fan", "fan switch", "paper sign", "fan blades turn"],
+  ["prepare the art table", "ink stamp", "blank mat", "stamp mark appears"],
+  ["put away a model trolley", "push pad", "station marker", "trolley moves toward its stop"],
+  ["sort the workshop samples", "sliding gate", "sorting label", "a sample rolls into the tray"],
+  ["open the storage container", "lid lever", "container label", "the lid lifts"],
+  ["set up a study lamp", "lamp switch", "base stand", "the lamp turns on steadily"],
+  ["prepare the room display", "curtain pull", "wall frame", "the curtain moves aside"],
+  ["pack the drawing kit", "zipper tab", "fabric patch", "the pocket opens"],
+  ["practice the shared signal", "signal pad", "table mat", "a marker rises"],
+  ["get materials ready", "drawer handle", "shelf label", "the drawer slides open"],
+  ["begin the garden model", "hand pump", "sample card", "water moves through the tube"],
+  ["work with the balance model", "lever handle", "paper dial", "one pan rises"],
+  ["test the classroom pulley", "rope loop", "wall hook", "the attached tray rises"],
+  ["organize the reading corner", "box latch", "shelf sign", "the box opens"],
+  ["arrange the exhibit", "turntable knob", "display label", "the model turns slowly"],
+  ["prepare the shape sorter", "wide chute", "display card", "the sample reaches the collection box"],
+  ["start the classroom timer", "timer button", "timer stand", "the timer display starts"],
+  ["secure the project folder", "folder tab", "table sign", "the folder closes"],
+  ["set up the drafting board", "board handle", "clipboard label", "the board changes angle"],
+];
+
+// These are adult worksheet descriptions of synthetic early-learning tasks.
+// The criterion is observable, with vocabulary adapted to the actual routine.
+function earlyLearningTasks([routine, tool, distractor, effect]) {
+  return [
+    ["cause-and-effect", "science", {
+      q: `An adult demonstrates how to ${routine}: they activate the ${tool} and ${effect}. This turn practices repeating the action that caused the change. Which action can the adult offer to the learner?`,
+      k: `Use the ${tool}`,
+      c: [`Use the ${tool}`, `Look at the ${distractor}`],
+    }],
+    ["visual-attention", "executive-function", {
+      q: `The shared activity is to ${routine}. The adult operates the ${tool} and pauses. Which observation shows attention to the resulting change?`,
+      k: `The learner orients toward the change as ${effect}`,
+      c: [`The learner orients toward the change as ${effect}`, `The adult moves the ${distractor}`],
+    }],
+    ["object-choice", "life", {
+      q: `To ${routine}, present the real ${tool} and real ${distractor} within the learner's access range. The goal is to choose the object that can make a change. Which response should an adult recognize as a choice?`,
+      k: `The learner indicates the ${tool}`,
+      c: [`The learner indicates the ${tool}`, `The adult selects the ${distractor} alone`],
+    }],
+    ["request-help", "speech", {
+      q: `During practice to ${routine}, a learner indicates HELP while working with the ${tool}. Which adult response supports the request and gives the learner another turn?`,
+      k: `Offer help using the ${tool} and wait for the learner`,
+      c: [`Offer help using the ${tool} and wait for the learner`, `Move the ${distractor} and finish the task alone`],
+    }],
+    ["participation", "social", {
+      q: `Two participants have turns to ${routine}. After the adult's demonstration, pause by the ${tool}. Which observation counts as the learner taking a turn?`,
+      k: `The learner starts an action toward the ${tool}`,
+      c: [`The learner starts an action toward the ${tool}`, `The adult moves the ${distractor} without the learner`],
+    }],
+  ];
+}
+
+function supportCases() {
+  const route = (index) => (index % 2 === 0 ? "typed" : "photographed");
+  const responseMode = (index) => AAC_FAMILY_MODES[index % AAC_FAMILY_MODES.length];
+  const nonverbal = GRADE_LEVEL_TASKS.flatMap(([grade, build], gradeIndex) =>
+    Array.from({ length: 10 }, (_, index) => {
+      const [question, answer] = build(index);
+      const item = { q: question, k: String(answer), c: [answer, answer - 1, answer + 2].map(String) };
+      return makeCase({
+        grade, subject: "math", scenario: "nonverbal_aac",
+        entryRoute: route(index + gradeIndex), responseMode: responseMode(index + gradeIndex),
+        functioningLevel: "NON_VERBAL", item, variant: index,
+        caseSuffix: `-grade-skill-${index + 1}`,
+      });
+    }),
+  );
+  const earlyGrades = ["K", "3", "6", "9", "12"];
+  const early = EARLY_ROUTINES.flatMap((routine, routineIndex) =>
+    earlyLearningTasks(routine).map(([skill, subject, item], taskIndex) => makeCase({
+      grade: earlyGrades[routineIndex % earlyGrades.length], subject, scenario: "nonverbal_aac",
+      entryRoute: route(routineIndex + taskIndex), responseMode: responseMode(routineIndex + taskIndex),
+      functioningLevel: "PRE_SYMBOLIC", item, variant: routineIndex,
+      caseSuffix: `-${skill}-${routineIndex + 1}`,
+    })),
+  );
+  return [...nonverbal, ...early];
+}
+
 /** The whole case set, deterministically. */
-export function buildCaseSet() {
+export function buildCaseSet({ version = CASE_SET_VERSION } = {}) {
+  if (version !== CASE_SET_VERSION && version !== HISTORICAL_STUB_VERSION) {
+    throw new Error(`unknown homework case set version: ${version}`);
+  }
   const cases = [];
   const inapplicable = [];
   GRADES.forEach((grade, gi) => {
@@ -423,10 +522,12 @@ export function buildCaseSet() {
     }
   });
 
+  if (version === CASE_SET_VERSION) cases.push(...supportCases());
+
   const body = {
     schema: CASE_SET_SCHEMA,
     suiteId: SUITE_ID,
-    version: CASE_SET_VERSION,
+    version,
     dataOrigin: "synthetic",
     notice:
       "Synthetic homework written for this suite. No learner work, no published worksheet. Holds answer keys: evaluation material only. Zero cases have been executed against a model; see results-manifest.json.",

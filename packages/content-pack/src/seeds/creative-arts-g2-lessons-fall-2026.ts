@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 17 skill(s) in `k12w2-art-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -67,8 +66,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-art-2-weave-paper-strips", "Interlock a paper mat", "Creative Arts · Grade 2 · Skill Lessons · Fall 2026 · Grade 2", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Interlock a paper mat: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess an artistic decision or concept in context. No separately authored material choice or participation routine in this pack observes that decision or concept."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-choose-page-orientation-instruction", title: "Fit a subject to its paper: watch and learn",
     skillId: S_aivoArt2ChoosePageOrientation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-choose-page-orientation","steps"],
@@ -76,10 +77,8 @@ const activities: Activity[] = [
   }, [
     "Before making your very first pencil line, turn your rectangular paper to match the shape of your subject! When the long sides stand up straight and tall, we call it portrait (vertical) orientation—perfect for tall subjects like a giraffe, a rocket ship, or a soaring lighthouse. When the long sides stretch wide side to side, we call it landscape (horizontal) orientation—perfect for wide subjects like a five-car train, a sandy shoreline, or a bridge spanning a river. Testing both frames first gives your subject comfortable room to shine! One step at a time: we look at one example first, then review the key idea together.",
     "Before making your very first pencil line, turn your rectangular paper to match the shape of your subject! When the long sides stand up straight and tall, we call it portrait (vertical) orientation—perfect for tall subjects like a giraffe, a rocket ship, or a soaring lighthouse. When the long sides stretch wide side to side, we call it landscape (horizontal) orientation—perfect for wide subjects like a five-car train, a sandy shoreline, or a bridge spanning a river. Testing both frames first gives your subject comfortable room to shine! Watch and listen; tap, point, or say one word when ready.",
-    "Before making your very first pencil line, turn your rectangular paper to match the shape of your subject! When the long sides stand up straight and tall, we call it portrait (vertical) orientation—perfect for tall subjects like a giraffe, a rocket ship, or a soaring lighthouse. When the long sides stretch wide side to side, we call it landscape (horizontal) orientation—perfect for wide subjects like a five-car train, a sandy shoreline, or a bridge spanning a river. Testing both frames first gives your subject comfortable room to shine! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real rectangular drawing paper, cardboard portrait and landscape viewing frames, and tall/wide subject cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Before making your very first pencil line, turn your rectangular paper to match the shape of your subject! When the long sides stand up straight and tall, we call it portrait (vertical) orientation—perfect for tall subjects like a giraffe, a rocket ship, or a soaring lighthouse. When the long sides stretch wide side to side, we call it landscape (horizontal) orientation—perfect for wide subjects like a five-car train, a sandy shoreline, or a bridge spanning a river. Testing both frames first gives your subject comfortable room to shine!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-choose-page-orientation-guided", title: "Fit a subject to its paper: try it together",
     skillId: S_aivoArt2ChoosePageOrientation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-choose-page-orientation","steps"],
@@ -88,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "You want to draw a tall, narrow redwood tree stretching from mossy roots all the way up to a crow's nest at the very top. Which way should you turn your rectangular paper? Take your time; one step at a time with read-aloud available.",
     "You want to draw a tall, narrow redwood tree stretching from mossy roots all the way up to a crow's nest at the very top. Which way should you turn your rectangular paper? Point, tap, or say one word to answer.",
-    "You want to draw a tall, narrow redwood tree stretching from mossy roots all the way up to a crow's nest at the very top. Which way should you turn your rectangular paper? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rectangular drawing paper, cardboard portrait and landscape viewing frames, and tall/wide subject cards on the table, you want to draw a tall, narrow redwood tree stretching from mossy roots all the way up to a crow's nest at the very top. Which way should you turn your rectangular paper? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-choose-page-orientation-independent", title: "Fit a subject to its paper: your turn",
     skillId: S_aivoArt2ChoosePageOrientation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-choose-page-orientation"],
@@ -101,10 +98,8 @@ const activities: Activity[] = [
   }, [
     "Your art prompt is A Long Passenger Train Crossing a River Bridge. Which page orientation and explanation fit this subject best? Take your time; one step at a time with read-aloud available.",
     "Your art prompt is A Long Passenger Train Crossing a River Bridge. Which page orientation and explanation fit this subject best? Point, tap, or say one word to answer.",
-    "Your art prompt is A Long Passenger Train Crossing a River Bridge. Which page orientation and explanation fit this subject best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rectangular drawing paper, cardboard portrait and landscape viewing frames, and tall/wide subject cards on the table, your art prompt is A Long Passenger Train Crossing a River Bridge. Which page orientation and explanation fit this subject best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-choose-page-orientation-match", title: "Fit a subject to its paper: sort and match",
     skillId: S_aivoArt2ChoosePageOrientation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-choose-page-orientation"],
@@ -119,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Sort each art subject into Portrait (Tall Page) or Landscape (Wide Page). Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each art subject into Portrait (Tall Page) or Landscape (Wide Page). Point, tap, or slide each card to its partner.",
-    "Sort each art subject into Portrait (Tall Page) or Landscape (Wide Page). Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real rectangular drawing paper, cardboard portrait and landscape viewing frames, and tall/wide subject cards on the table, sort each art subject into Portrait (Tall Page) or Landscape (Wide Page). Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-choose-page-orientation-check", title: "Fit a subject to its paper: quick check",
     skillId: S_aivoArt2ChoosePageOrientation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-choose-page-orientation","rubric-cards"],
@@ -132,10 +125,8 @@ const activities: Activity[] = [
   }, [
     "When testing a cardboard viewing frame over a picture of a tall foaming waterfall, why does the portrait frame work better than the landscape frame? Take your time; one step at a time with read-aloud available.",
     "When testing a cardboard viewing frame over a picture of a tall foaming waterfall, why does the portrait frame work better than the landscape frame? Point, tap, or say one word to answer.",
-    "When testing a cardboard viewing frame over a picture of a tall foaming waterfall, why does the portrait frame work better than the landscape frame? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rectangular drawing paper, cardboard portrait and landscape viewing frames, and tall/wide subject cards on the table, when testing a cardboard viewing frame over a picture of a tall foaming waterfall, why does the portrait frame work better than the landscape frame? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-choose-page-orientation-reteach", title: "Fit a subject to its paper: another way in",
     skillId: S_aivoArt2ChoosePageOrientation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-choose-page-orientation","steps"],
@@ -143,10 +134,8 @@ const activities: Activity[] = [
   }, [
     "Try our hand-measure trick before drawing! Hold your hands up to show the longest direction of your subject. Does a tall rocket ship or skyscraper stretch UP-AND-DOWN? Stand your paper up tall like a standing door—that is portrait orientation! Does a row of four farm barns or a long blue whale stretch SIDE-TO-SIDE? Lay your paper down wide like a sleeping bench—that is landscape orientation! Testing both directions before drawing lets you point to your subject's long direction and explain why your paper fits. One step at a time: we look at one example first, then review the key idea together.",
     "Try our hand-measure trick before drawing! Hold your hands up to show the longest direction of your subject. Does a tall rocket ship or skyscraper stretch UP-AND-DOWN? Stand your paper up tall like a standing door—that is portrait orientation! Does a row of four farm barns or a long blue whale stretch SIDE-TO-SIDE? Lay your paper down wide like a sleeping bench—that is landscape orientation! Testing both directions before drawing lets you point to your subject's long direction and explain why your paper fits. Watch and listen; tap, point, or say one word when ready.",
-    "Try our hand-measure trick before drawing! Hold your hands up to show the longest direction of your subject. Does a tall rocket ship or skyscraper stretch UP-AND-DOWN? Stand your paper up tall like a standing door—that is portrait orientation! Does a row of four farm barns or a long blue whale stretch SIDE-TO-SIDE? Lay your paper down wide like a sleeping bench—that is landscape orientation! Testing both directions before drawing lets you point to your subject's long direction and explain why your paper fits. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real rectangular drawing paper, cardboard portrait and landscape viewing frames, and tall/wide subject cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Try our hand-measure trick before drawing! Hold your hands up to show the longest direction of your subject. Does a tall rocket ship or skyscraper stretch UP-AND-DOWN? Stand your paper up tall like a standing door—that is portrait orientation! Does a row of four farm barns or a long blue whale stretch SIDE-TO-SIDE? Lay your paper down wide like a sleeping bench—that is landscape orientation! Testing both directions before drawing lets you point to your subject's long direction and explain why your paper fits.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-choose-page-orientation-transfer", title: "Fit a subject to its paper: taking a family photo on a tablet",
     skillId: S_aivoArt2ChoosePageOrientation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -157,10 +146,8 @@ const activities: Activity[] = [
   }, [
     "Your grandmother asks you to take a picture of five cousins standing shoulder to shoulder on the porch steps. Which way should you turn the tablet screen so every cousin fits comfortably in the frame? Take your time; one step at a time with read-aloud available.",
     "Your grandmother asks you to take a picture of five cousins standing shoulder to shoulder on the porch steps. Which way should you turn the tablet screen so every cousin fits comfortably in the frame? Point, tap, or say one word to answer.",
-    "Your grandmother asks you to take a picture of five cousins standing shoulder to shoulder on the porch steps. Which way should you turn the tablet screen so every cousin fits comfortably in the frame? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rectangular drawing paper, cardboard portrait and landscape viewing frames, and tall/wide subject cards on the table, your grandmother asks you to take a picture of five cousins standing shoulder to shoulder on the porch steps. Which way should you turn the tablet screen so every cousin fits comfortably in the frame? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-choose-page-orientation-show", title: "Fit a subject to its paper: show what you know",
     skillId: S_aivoArt2ChoosePageOrientation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-choose-page-orientation","rubric-cards","help-cards"],
@@ -171,10 +158,8 @@ const activities: Activity[] = [
   }, [
     "A student holds a rectangular sheet horizontally, notices their tall skyscraper sketch bumps tightly against the top and bottom edges with empty strips on the left and right, and rotates a fresh sheet to portrait orientation. What reasoning supports this switch? Take your time; one step at a time with read-aloud available.",
     "A student holds a rectangular sheet horizontally, notices their tall skyscraper sketch bumps tightly against the top and bottom edges with empty strips on the left and right, and rotates a fresh sheet to portrait orientation. What reasoning supports this switch? Point, tap, or say one word to answer.",
-    "A student holds a rectangular sheet horizontally, notices their tall skyscraper sketch bumps tightly against the top and bottom edges with empty strips on the left and right, and rotates a fresh sheet to portrait orientation. What reasoning supports this switch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real rectangular drawing paper, cardboard portrait and landscape viewing frames, and tall/wide subject cards on the table, a student holds a rectangular sheet horizontally, notices their tall skyscraper sketch bumps tightly against the top and bottom edges with empty strips on the left and right, and rotates a fresh sheet to portrait orientation. What reasoning supports this switch? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-complete-symmetry-half-instruction", title: "Restore a mirrored design: watch and learn",
     skillId: S_aivoArt2CompleteSymmetryHalf, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-complete-symmetry-half","steps"],
@@ -182,10 +167,8 @@ const activities: Activity[] = [
   }, [
     "Mirror symmetry happens when a center fold splits a design into two matching halves that face each other like a reflection in calm water! When half of a butterfly, beetle, or patterned vase sits on the left side of the fold, you can restore the missing right half by checking three clues for every feature: the exact same SHAPE, the exact same SIZE, and the exact same DISTANCE from the center line—flipped smoothly across the fold like two palms clapping together! One step at a time: we look at one example first, then review the key idea together.",
     "Mirror symmetry happens when a center fold splits a design into two matching halves that face each other like a reflection in calm water! When half of a butterfly, beetle, or patterned vase sits on the left side of the fold, you can restore the missing right half by checking three clues for every feature: the exact same SHAPE, the exact same SIZE, and the exact same DISTANCE from the center line—flipped smoothly across the fold like two palms clapping together! Watch and listen; tap, point, or say one word when ready.",
-    "Mirror symmetry happens when a center fold splits a design into two matching halves that face each other like a reflection in calm water! When half of a butterfly, beetle, or patterned vase sits on the left side of the fold, you can restore the missing right half by checking three clues for every feature: the exact same SHAPE, the exact same SIZE, and the exact same DISTANCE from the center line—flipped smoothly across the fold like two palms clapping together! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pre-folded symmetry worksheets with half a design drawn on the left, mirrors or plastic reflector cards, movable shape tiles, and colored pencils mirroring the board while reading aloud one step at a time; no response required yet. Say: Mirror symmetry happens when a center fold splits a design into two matching halves that face each other like a reflection in calm water! When half of a butterfly, beetle, or patterned vase sits on the left side of the fold, you can restore the missing right half by checking three clues for every feature: the exact same SHAPE, the exact same SIZE, and the exact same DISTANCE from the center line—flipped smoothly across the fold like two palms clapping together!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-complete-symmetry-half-guided", title: "Restore a mirrored design: try it together",
     skillId: S_aivoArt2CompleteSymmetryHalf, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-complete-symmetry-half","steps"],
@@ -194,10 +177,8 @@ const activities: Activity[] = [
   }, [
     "On the left half of a folded butterfly card, a big blue circle sits right next to the center fold and a small orange triangle sits near the outer left wingtip. Where should those two shapes go on the right half to complete the mirrored design? Take your time; one step at a time with read-aloud available.",
     "On the left half of a folded butterfly card, a big blue circle sits right next to the center fold and a small orange triangle sits near the outer left wingtip. Where should those two shapes go on the right half to complete the mirrored design? Point, tap, or say one word to answer.",
-    "On the left half of a folded butterfly card, a big blue circle sits right next to the center fold and a small orange triangle sits near the outer left wingtip. Where should those two shapes go on the right half to complete the mirrored design? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pre-folded symmetry worksheets with half a design drawn on the left, mirrors or plastic reflector cards, movable shape tiles, and colored pencils on the table, on the left half of a folded butterfly card, a big blue circle sits right next to the center fold and a small orange triangle sits near the outer left wingtip. Where should those two shapes go on the right half to complete the mirrored design? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-complete-symmetry-half-independent", title: "Restore a mirrored design: your turn",
     skillId: S_aivoArt2CompleteSymmetryHalf, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-complete-symmetry-half"],
@@ -207,10 +188,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at a symmetrical mosaic tile with a vertical center line. On the left side, a tall green diamond points outward toward the left edge two finger-widths from the fold. How must the green diamond sit on the right side? Take your time; one step at a time with read-aloud available.",
     "Look closely at a symmetrical mosaic tile with a vertical center line. On the left side, a tall green diamond points outward toward the left edge two finger-widths from the fold. How must the green diamond sit on the right side? Point, tap, or say one word to answer.",
-    "Look closely at a symmetrical mosaic tile with a vertical center line. On the left side, a tall green diamond points outward toward the left edge two finger-widths from the fold. How must the green diamond sit on the right side? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pre-folded symmetry worksheets with half a design drawn on the left, mirrors or plastic reflector cards, movable shape tiles, and colored pencils on the table, look closely at a symmetrical mosaic tile with a vertical center line. On the left side, a tall green diamond points outward toward the left edge two finger-widths from the fold. How must the green diamond sit on the right side? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-complete-symmetry-half-match", title: "Restore a mirrored design: sort and match",
     skillId: S_aivoArt2CompleteSymmetryHalf, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-complete-symmetry-half"],
@@ -225,10 +204,8 @@ const activities: Activity[] = [
   }, [
     "Match each symmetry check to what keeps the two sides facing each other like a true mirror. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each symmetry check to what keeps the two sides facing each other like a true mirror. Point, tap, or slide each card to its partner.",
-    "Match each symmetry check to what keeps the two sides facing each other like a true mirror. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real pre-folded symmetry worksheets with half a design drawn on the left, mirrors or plastic reflector cards, movable shape tiles, and colored pencils on the table, match each symmetry check to what keeps the two sides facing each other like a true mirror. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-complete-symmetry-half-check", title: "Restore a mirrored design: quick check",
     skillId: S_aivoArt2CompleteSymmetryHalf, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-complete-symmetry-half","rubric-cards"],
@@ -238,10 +215,8 @@ const activities: Activity[] = [
   }, [
     "A student finishes the right half of a decorative paper vase: the left half has a curving handle sticking out on the left and three red dots down the side, while the right half has a curving handle sticking out on the right and only one tiny purple square. What needs fixing for true symmetry? Take your time; one step at a time with read-aloud available.",
     "A student finishes the right half of a decorative paper vase: the left half has a curving handle sticking out on the left and three red dots down the side, while the right half has a curving handle sticking out on the right and only one tiny purple square. What needs fixing for true symmetry? Point, tap, or say one word to answer.",
-    "A student finishes the right half of a decorative paper vase: the left half has a curving handle sticking out on the left and three red dots down the side, while the right half has a curving handle sticking out on the right and only one tiny purple square. What needs fixing for true symmetry? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pre-folded symmetry worksheets with half a design drawn on the left, mirrors or plastic reflector cards, movable shape tiles, and colored pencils on the table, a student finishes the right half of a decorative paper vase: the left half has a curving handle sticking out on the left and three red dots down the side, while the right half has a curving handle sticking out on the right and only one tiny purple square. What needs fixing for true symmetry? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-complete-symmetry-half-reteach", title: "Restore a mirrored design: another way in",
     skillId: S_aivoArt2CompleteSymmetryHalf, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-complete-symmetry-half","steps"],
@@ -249,10 +224,8 @@ const activities: Activity[] = [
   }, [
     "Lay a little plastic craft mirror—or fold your paper right along the center line—to watch symmetry come alive! Take ONE mark at a time instead of rushing the whole side. Put one finger on a dot on the left side and walk a matching finger the exact same distance across the fold to the right side: Same shape, same size, same distance from the line! Placing movable paper tiles or directing a partner with AAC works wonderfully before tracing or coloring your mirrored half. One step at a time: we look at one example first, then review the key idea together.",
     "Lay a little plastic craft mirror—or fold your paper right along the center line—to watch symmetry come alive! Take ONE mark at a time instead of rushing the whole side. Put one finger on a dot on the left side and walk a matching finger the exact same distance across the fold to the right side: Same shape, same size, same distance from the line! Placing movable paper tiles or directing a partner with AAC works wonderfully before tracing or coloring your mirrored half. Watch and listen; tap, point, or say one word when ready.",
-    "Lay a little plastic craft mirror—or fold your paper right along the center line—to watch symmetry come alive! Take ONE mark at a time instead of rushing the whole side. Put one finger on a dot on the left side and walk a matching finger the exact same distance across the fold to the right side: Same shape, same size, same distance from the line! Placing movable paper tiles or directing a partner with AAC works wonderfully before tracing or coloring your mirrored half. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pre-folded symmetry worksheets with half a design drawn on the left, mirrors or plastic reflector cards, movable shape tiles, and colored pencils mirroring the board while reading aloud one step at a time; no response required yet. Say: Lay a little plastic craft mirror—or fold your paper right along the center line—to watch symmetry come alive! Take ONE mark at a time instead of rushing the whole side. Put one finger on a dot on the left side and walk a matching finger the exact same distance across the fold to the right side: Same shape, same size, same distance from the line! Placing movable paper tiles or directing a partner with AAC works wonderfully before tracing or coloring your mirrored half.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-complete-symmetry-half-transfer", title: "Restore a mirrored design: cutting folded paper snowflakes in winter",
     skillId: S_aivoArt2CompleteSymmetryHalf, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -263,10 +236,8 @@ const activities: Activity[] = [
   }, [
     "You fold a paper heart card in half vertically and paint half a smiling ladybug on the left side with three black dots near the outer curve. When you paint the right half open on the table, where do the three matching black dots belong? Take your time; one step at a time with read-aloud available.",
     "You fold a paper heart card in half vertically and paint half a smiling ladybug on the left side with three black dots near the outer curve. When you paint the right half open on the table, where do the three matching black dots belong? Point, tap, or say one word to answer.",
-    "You fold a paper heart card in half vertically and paint half a smiling ladybug on the left side with three black dots near the outer curve. When you paint the right half open on the table, where do the three matching black dots belong? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pre-folded symmetry worksheets with half a design drawn on the left, mirrors or plastic reflector cards, movable shape tiles, and colored pencils on the table, you fold a paper heart card in half vertically and paint half a smiling ladybug on the left side with three black dots near the outer curve. When you paint the right half open on the table, where do the three matching black dots belong? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-complete-symmetry-half-show", title: "Restore a mirrored design: show what you know",
     skillId: S_aivoArt2CompleteSymmetryHalf, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-complete-symmetry-half","rubric-cards","help-cards"],
@@ -277,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "Look at a completed beetle design across a vertical fold: both halves show matching curved blue antennae near the top fold, matching oval yellow shoulder spots mid-wing, and matching green stripes curving toward the outer edges. Why is this design symmetrical? Take your time; one step at a time with read-aloud available.",
     "Look at a completed beetle design across a vertical fold: both halves show matching curved blue antennae near the top fold, matching oval yellow shoulder spots mid-wing, and matching green stripes curving toward the outer edges. Why is this design symmetrical? Point, tap, or say one word to answer.",
-    "Look at a completed beetle design across a vertical fold: both halves show matching curved blue antennae near the top fold, matching oval yellow shoulder spots mid-wing, and matching green stripes curving toward the outer edges. Why is this design symmetrical? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pre-folded symmetry worksheets with half a design drawn on the left, mirrors or plastic reflector cards, movable shape tiles, and colored pencils on the table, look at a completed beetle design across a vertical fold: both halves show matching curved blue antennae near the top fold, matching oval yellow shoulder spots mid-wing, and matching green stripes curving toward the outer edges. Why is this design symmetrical? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-describe-then-opinion-instruction", title: "Support an art preference: watch and learn",
     skillId: S_aivoArt2DescribeThenOpinion, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-describe-then-opinion","steps"],
@@ -288,10 +257,8 @@ const activities: Activity[] = [
   }, [
     "Sharing an art opinion becomes super clear when you back it up with picture evidence! Follow our two-part gallery routine: FIRST describe what the artwork shows (its subject) and name TWO real art elements the artist used—such as warm colors, repeating patterns, thick outlines, or overlapping shapes. SECOND, connect your personal preference with the magic bridge word BECAUSE, pointing straight back to one of those elements! Everyone's honest taste is welcome as long as your because-reason comes right from the artwork. One step at a time: we look at one example first, then review the key idea together.",
     "Sharing an art opinion becomes super clear when you back it up with picture evidence! Follow our two-part gallery routine: FIRST describe what the artwork shows (its subject) and name TWO real art elements the artist used—such as warm colors, repeating patterns, thick outlines, or overlapping shapes. SECOND, connect your personal preference with the magic bridge word BECAUSE, pointing straight back to one of those elements! Everyone's honest taste is welcome as long as your because-reason comes right from the artwork. Watch and listen; tap, point, or say one word when ready.",
-    "Sharing an art opinion becomes super clear when you back it up with picture evidence! Follow our two-part gallery routine: FIRST describe what the artwork shows (its subject) and name TWO real art elements the artist used—such as warm colors, repeating patterns, thick outlines, or overlapping shapes. SECOND, connect your personal preference with the magic bridge word BECAUSE, pointing straight back to one of those elements! Everyone's honest taste is welcome as long as your because-reason comes right from the artwork. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real gallery artwork cards, three-step critique mat (Subject -> Two Elements -> Opinion Because), and art-element symbol tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: Sharing an art opinion becomes super clear when you back it up with picture evidence! Follow our two-part gallery routine: FIRST describe what the artwork shows (its subject) and name TWO real art elements the artist used—such as warm colors, repeating patterns, thick outlines, or overlapping shapes. SECOND, connect your personal preference with the magic bridge word BECAUSE, pointing straight back to one of those elements! Everyone's honest taste is welcome as long as your because-reason comes right from the artwork.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-describe-then-opinion-guided", title: "Support an art preference: try it together",
     skillId: S_aivoArt2DescribeThenOpinion, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-describe-then-opinion","steps"],
@@ -300,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "Look at a lively painting of a farmers market stall packed with bright red strawberries, yellow lemons, and repeating green-and-white striped awnings. Which response describes the subject and two elements BEFORE giving an opinion with because? Take your time; one step at a time with read-aloud available.",
     "Look at a lively painting of a farmers market stall packed with bright red strawberries, yellow lemons, and repeating green-and-white striped awnings. Which response describes the subject and two elements BEFORE giving an opinion with because? Point, tap, or say one word to answer.",
-    "Look at a lively painting of a farmers market stall packed with bright red strawberries, yellow lemons, and repeating green-and-white striped awnings. Which response describes the subject and two elements BEFORE giving an opinion with because? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real gallery artwork cards, three-step critique mat (Subject -> Two Elements -> Opinion Because), and art-element symbol tiles on the table, look at a lively painting of a farmers market stall packed with bright red strawberries, yellow lemons, and repeating green-and-white striped awnings. Which response describes the subject and two elements BEFORE giving an opinion with because? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-describe-then-opinion-independent", title: "Support an art preference: your turn",
     skillId: S_aivoArt2DescribeThenOpinion, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-describe-then-opinion"],
@@ -313,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "A print shows a snowy pine forest made with cool blue-and-purple shades and spiky thin ink lines for the pine needles. Which sentence properly supports a personal preference with picture clues? Take your time; one step at a time with read-aloud available.",
     "A print shows a snowy pine forest made with cool blue-and-purple shades and spiky thin ink lines for the pine needles. Which sentence properly supports a personal preference with picture clues? Point, tap, or say one word to answer.",
-    "A print shows a snowy pine forest made with cool blue-and-purple shades and spiky thin ink lines for the pine needles. Which sentence properly supports a personal preference with picture clues? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real gallery artwork cards, three-step critique mat (Subject -> Two Elements -> Opinion Because), and art-element symbol tiles on the table, a print shows a snowy pine forest made with cool blue-and-purple shades and spiky thin ink lines for the pine needles. Which sentence properly supports a personal preference with picture clues? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-describe-then-opinion-match", title: "Support an art preference: sort and match",
     skillId: S_aivoArt2DescribeThenOpinion, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-describe-then-opinion"],
@@ -331,10 +294,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of this gallery response—This collage shows a sleeping fox using warm orange colors and overlapping paper leaves, and I like it because the overlapping leaves make a cozy nest—to its critique step. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each part of this gallery response—This collage shows a sleeping fox using warm orange colors and overlapping paper leaves, and I like it because the overlapping leaves make a cozy nest—to its critique step. Point, tap, or slide each card to its partner.",
-    "Match each part of this gallery response—This collage shows a sleeping fox using warm orange colors and overlapping paper leaves, and I like it because the overlapping leaves make a cozy nest—to its critique step. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real gallery artwork cards, three-step critique mat (Subject -> Two Elements -> Opinion Because), and art-element symbol tiles on the table, match each part of this gallery response—This collage shows a sleeping fox using warm orange colors and overlapping paper leaves, and I like it because the overlapping leaves make a cozy nest—to its critique step. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-describe-then-opinion-check", title: "Support an art preference: quick check",
     skillId: S_aivoArt2DescribeThenOpinion, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-describe-then-opinion","rubric-cards"],
@@ -344,10 +305,8 @@ const activities: Activity[] = [
   }, [
     "Two classmates examine a painted ceramic frog planter with glossy green tints and bumpy clay dots. Student A says, I like it because the bumpy dots look real; Student B says, I prefer smoother pots because the bumpy dots feel busy to my eyes. After both named the subject and two elements, whose preference is valid? Take your time; one step at a time with read-aloud available.",
     "Two classmates examine a painted ceramic frog planter with glossy green tints and bumpy clay dots. Student A says, I like it because the bumpy dots look real; Student B says, I prefer smoother pots because the bumpy dots feel busy to my eyes. After both named the subject and two elements, whose preference is valid? Point, tap, or say one word to answer.",
-    "Two classmates examine a painted ceramic frog planter with glossy green tints and bumpy clay dots. Student A says, I like it because the bumpy dots look real; Student B says, I prefer smoother pots because the bumpy dots feel busy to my eyes. After both named the subject and two elements, whose preference is valid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real gallery artwork cards, three-step critique mat (Subject -> Two Elements -> Opinion Because), and art-element symbol tiles on the table, two classmates examine a painted ceramic frog planter with glossy green tints and bumpy clay dots. Student A says, I like it because the bumpy dots look real; Student B says, I prefer smoother pots because the bumpy dots feel busy to my eyes. After both named the subject and two elements, whose preference is valid? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-describe-then-opinion-reteach", title: "Support an art preference: another way in",
     skillId: S_aivoArt2DescribeThenOpinion, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-describe-then-opinion","steps"],
@@ -355,10 +314,8 @@ const activities: Activity[] = [
   }, [
     "Lay out three stepping-stone cards in a straight row on your desk! Stone 1 says Subject: tap or say what the picture is about (like a sailboat, fruit bowl, or city street). Stone 2 says Two Clues: name two visible art choices (colors, lines, shapes, textures, or overlaps). Stone 3 says Opinion + Because: pick your own honest feeling card and point right back to one of your Stone 2 clues! Building your sentence across those three stones—by speaking, writing, or tapping AAC—helps every listener understand your viewpoint. One step at a time: we look at one example first, then review the key idea together.",
     "Lay out three stepping-stone cards in a straight row on your desk! Stone 1 says Subject: tap or say what the picture is about (like a sailboat, fruit bowl, or city street). Stone 2 says Two Clues: name two visible art choices (colors, lines, shapes, textures, or overlaps). Stone 3 says Opinion + Because: pick your own honest feeling card and point right back to one of your Stone 2 clues! Building your sentence across those three stones—by speaking, writing, or tapping AAC—helps every listener understand your viewpoint. Watch and listen; tap, point, or say one word when ready.",
-    "Lay out three stepping-stone cards in a straight row on your desk! Stone 1 says Subject: tap or say what the picture is about (like a sailboat, fruit bowl, or city street). Stone 2 says Two Clues: name two visible art choices (colors, lines, shapes, textures, or overlaps). Stone 3 says Opinion + Because: pick your own honest feeling card and point right back to one of your Stone 2 clues! Building your sentence across those three stones—by speaking, writing, or tapping AAC—helps every listener understand your viewpoint. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real gallery artwork cards, three-step critique mat (Subject -> Two Elements -> Opinion Because), and art-element symbol tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: Lay out three stepping-stone cards in a straight row on your desk! Stone 1 says Subject: tap or say what the picture is about (like a sailboat, fruit bowl, or city street). Stone 2 says Two Clues: name two visible art choices (colors, lines, shapes, textures, or overlaps). Stone 3 says Opinion + Because: pick your own honest feeling card and point right back to one of your Stone 2 clues! Building your sentence across those three stones—by speaking, writing, or tapping AAC—helps every listener understand your viewpoint.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-describe-then-opinion-transfer", title: "Support an art preference: talking about a book cover at the library",
     skillId: S_aivoArt2DescribeThenOpinion, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -369,10 +326,8 @@ const activities: Activity[] = [
   }, [
     "Choosing a picture book at the library, you want to tell your friend why the dragon-castle cover caught your eye using our describe-then-opinion routine. Which response follows all the steps? Take your time; one step at a time with read-aloud available.",
     "Choosing a picture book at the library, you want to tell your friend why the dragon-castle cover caught your eye using our describe-then-opinion routine. Which response follows all the steps? Point, tap, or say one word to answer.",
-    "Choosing a picture book at the library, you want to tell your friend why the dragon-castle cover caught your eye using our describe-then-opinion routine. Which response follows all the steps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real gallery artwork cards, three-step critique mat (Subject -> Two Elements -> Opinion Because), and art-element symbol tiles on the table, choosing a picture book at the library, you want to tell your friend why the dragon-castle cover caught your eye using our describe-then-opinion routine. Which response follows all the steps? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-describe-then-opinion-show", title: "Support an art preference: show what you know",
     skillId: S_aivoArt2DescribeThenOpinion, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-describe-then-opinion","rubric-cards","help-cards"],
@@ -383,10 +338,8 @@ const activities: Activity[] = [
   }, [
     "Using an AAC symbol chain about a woven bird tapestry, a student taps: Bird in a tree + Bright red and blue colors + Repeating zigzag feathers + I like it + Because + Repeating zigzag feathers look lively. What makes this response complete? Take your time; one step at a time with read-aloud available.",
     "Using an AAC symbol chain about a woven bird tapestry, a student taps: Bird in a tree + Bright red and blue colors + Repeating zigzag feathers + I like it + Because + Repeating zigzag feathers look lively. What makes this response complete? Point, tap, or say one word to answer.",
-    "Using an AAC symbol chain about a woven bird tapestry, a student taps: Bird in a tree + Bright red and blue colors + Repeating zigzag feathers + I like it + Because + Repeating zigzag feathers look lively. What makes this response complete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real gallery artwork cards, three-step critique mat (Subject -> Two Elements -> Opinion Because), and art-element symbol tiles on the table, using an AAC symbol chain about a woven bird tapestry, a student taps: Bird in a tree + Bright red and blue colors + Repeating zigzag feathers + I like it + Because + Repeating zigzag feathers look lively. What makes this response complete? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-draw-implied-texture-instruction", title: "Suggest how a surface might feel: watch and learn",
     skillId: S_aivoArt2DrawImpliedTexture, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-draw-implied-texture","steps"],
@@ -394,10 +347,8 @@ const activities: Activity[] = [
   }, [
     "Even when your drawing paper stays completely flat and smooth under your fingers, you can trick a viewer's eyes into imagining how a surface feels! Artists call this implied texture. Short, feathery overlapping strokes make a drawn bunny or kitten look soft and furry. Clustered little dots, tiny bumps, or curved scales make tree bark, cobblestones, or a pinecone look rough and bumpy. Soft, even shading with clean edges and no jagged marks makes a glass bowl or shiny apple look cool and smooth! One step at a time: we look at one example first, then review the key idea together.",
     "Even when your drawing paper stays completely flat and smooth under your fingers, you can trick a viewer's eyes into imagining how a surface feels! Artists call this implied texture. Short, feathery overlapping strokes make a drawn bunny or kitten look soft and furry. Clustered little dots, tiny bumps, or curved scales make tree bark, cobblestones, or a pinecone look rough and bumpy. Soft, even shading with clean edges and no jagged marks makes a glass bowl or shiny apple look cool and smooth! Watch and listen; tap, point, or say one word when ready.",
-    "Even when your drawing paper stays completely flat and smooth under your fingers, you can trick a viewer's eyes into imagining how a surface feels! Artists call this implied texture. Short, feathery overlapping strokes make a drawn bunny or kitten look soft and furry. Clustered little dots, tiny bumps, or curved scales make tree bark, cobblestones, or a pinecone look rough and bumpy. Soft, even shading with clean edges and no jagged marks makes a glass bowl or shiny apple look cool and smooth! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real smooth drawing paper, graphite pencils and fine-tip markers, three-box texture mat (Furry, Bumpy, Smooth), and visual surface photo cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Even when your drawing paper stays completely flat and smooth under your fingers, you can trick a viewer's eyes into imagining how a surface feels! Artists call this implied texture. Short, feathery overlapping strokes make a drawn bunny or kitten look soft and furry. Clustered little dots, tiny bumps, or curved scales make tree bark, cobblestones, or a pinecone look rough and bumpy. Soft, even shading with clean edges and no jagged marks makes a glass bowl or shiny apple look cool and smooth!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-draw-implied-texture-guided", title: "Suggest how a surface might feel: try it together",
     skillId: S_aivoArt2DrawImpliedTexture, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-draw-implied-texture","steps"],
@@ -406,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "You are drawing a cuddly teddy bear on flat paper and want its ears and belly to look soft and furry. Which kind of drawn mark creates implied furry texture? Take your time; one step at a time with read-aloud available.",
     "You are drawing a cuddly teddy bear on flat paper and want its ears and belly to look soft and furry. Which kind of drawn mark creates implied furry texture? Point, tap, or say one word to answer.",
-    "You are drawing a cuddly teddy bear on flat paper and want its ears and belly to look soft and furry. Which kind of drawn mark creates implied furry texture? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real smooth drawing paper, graphite pencils and fine-tip markers, three-box texture mat (Furry, Bumpy, Smooth), and visual surface photo cards on the table, you are drawing a cuddly teddy bear on flat paper and want its ears and belly to look soft and furry. Which kind of drawn mark creates implied furry texture? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-draw-implied-texture-independent", title: "Suggest how a surface might feel: your turn",
     skillId: S_aivoArt2DrawImpliedTexture, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-draw-implied-texture"],
@@ -419,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "To make a drawn cobblestone path and a rocky toadstool cap look rough and bumpy while the paper stays flat, which mark treatment works best? Take your time; one step at a time with read-aloud available.",
     "To make a drawn cobblestone path and a rocky toadstool cap look rough and bumpy while the paper stays flat, which mark treatment works best? Point, tap, or say one word to answer.",
-    "To make a drawn cobblestone path and a rocky toadstool cap look rough and bumpy while the paper stays flat, which mark treatment works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real smooth drawing paper, graphite pencils and fine-tip markers, three-box texture mat (Furry, Bumpy, Smooth), and visual surface photo cards on the table, to make a drawn cobblestone path and a rocky toadstool cap look rough and bumpy while the paper stays flat, which mark treatment works best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-draw-implied-texture-match", title: "Suggest how a surface might feel: sort and match",
     skillId: S_aivoArt2DrawImpliedTexture, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-draw-implied-texture"],
@@ -437,10 +384,8 @@ const activities: Activity[] = [
   }, [
     "Match each drawn mark technique on flat paper to the implied surface texture it suggests. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each drawn mark technique on flat paper to the implied surface texture it suggests. Point, tap, or slide each card to its partner.",
-    "Match each drawn mark technique on flat paper to the implied surface texture it suggests. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real smooth drawing paper, graphite pencils and fine-tip markers, three-box texture mat (Furry, Bumpy, Smooth), and visual surface photo cards on the table, match each drawn mark technique on flat paper to the implied surface texture it suggests. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-draw-implied-texture-check", title: "Suggest how a surface might feel: quick check",
     skillId: S_aivoArt2DrawImpliedTexture, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-draw-implied-texture","rubric-cards"],
@@ -450,10 +395,8 @@ const activities: Activity[] = [
   }, [
     "After a student fills three boxes on flat paper with feathery strokes, clustered bumpy dots, and smooth even shading, why do we call these IMPLIED textures instead of real physical textures? Take your time; one step at a time with read-aloud available.",
     "After a student fills three boxes on flat paper with feathery strokes, clustered bumpy dots, and smooth even shading, why do we call these IMPLIED textures instead of real physical textures? Point, tap, or say one word to answer.",
-    "After a student fills three boxes on flat paper with feathery strokes, clustered bumpy dots, and smooth even shading, why do we call these IMPLIED textures instead of real physical textures? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real smooth drawing paper, graphite pencils and fine-tip markers, three-box texture mat (Furry, Bumpy, Smooth), and visual surface photo cards on the table, after a student fills three boxes on flat paper with feathery strokes, clustered bumpy dots, and smooth even shading, why do we call these IMPLIED textures instead of real physical textures? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-draw-implied-texture-reteach", title: "Suggest how a surface might feel: another way in",
     skillId: S_aivoArt2DrawImpliedTexture, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-draw-implied-texture","steps"],
@@ -461,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "Test three secret pencil dances on a flat practice strip! Dance 1 (Furry): make tiny soft flicks—flick, flick, flick—clustered snugly like grass or puppy fur. Dance 2 (Bumpy): hop your pencil tip gently to make grouped dots and little curved humps like bumpy tree bark or an orange peel. Dance 3 (Smooth): lay the side of your pencil flat and glide evenly with zero scratchy marks, leaving a tiny clean white highlight like a glossy marble! Run your fingers over the flat paper—it feels smooth, yet your eyes feel all three surfaces! One step at a time: we look at one example first, then review the key idea together.",
     "Test three secret pencil dances on a flat practice strip! Dance 1 (Furry): make tiny soft flicks—flick, flick, flick—clustered snugly like grass or puppy fur. Dance 2 (Bumpy): hop your pencil tip gently to make grouped dots and little curved humps like bumpy tree bark or an orange peel. Dance 3 (Smooth): lay the side of your pencil flat and glide evenly with zero scratchy marks, leaving a tiny clean white highlight like a glossy marble! Run your fingers over the flat paper—it feels smooth, yet your eyes feel all three surfaces! Watch and listen; tap, point, or say one word when ready.",
-    "Test three secret pencil dances on a flat practice strip! Dance 1 (Furry): make tiny soft flicks—flick, flick, flick—clustered snugly like grass or puppy fur. Dance 2 (Bumpy): hop your pencil tip gently to make grouped dots and little curved humps like bumpy tree bark or an orange peel. Dance 3 (Smooth): lay the side of your pencil flat and glide evenly with zero scratchy marks, leaving a tiny clean white highlight like a glossy marble! Run your fingers over the flat paper—it feels smooth, yet your eyes feel all three surfaces! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real smooth drawing paper, graphite pencils and fine-tip markers, three-box texture mat (Furry, Bumpy, Smooth), and visual surface photo cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Test three secret pencil dances on a flat practice strip! Dance 1 (Furry): make tiny soft flicks—flick, flick, flick—clustered snugly like grass or puppy fur. Dance 2 (Bumpy): hop your pencil tip gently to make grouped dots and little curved humps like bumpy tree bark or an orange peel. Dance 3 (Smooth): lay the side of your pencil flat and glide evenly with zero scratchy marks, leaving a tiny clean white highlight like a glossy marble! Run your fingers over the flat paper—it feels smooth, yet your eyes feel all three surfaces!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-draw-implied-texture-transfer", title: "Suggest how a surface might feel: illustrating a favorite pet story",
     skillId: S_aivoArt2DrawImpliedTexture, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -475,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "In a storybook drawing, a fuzzy golden retriever sits beside a bumpy woven wicker basket and a smooth shiny red water bowl. How can you show all three different surfaces with just your drawing tools? Take your time; one step at a time with read-aloud available.",
     "In a storybook drawing, a fuzzy golden retriever sits beside a bumpy woven wicker basket and a smooth shiny red water bowl. How can you show all three different surfaces with just your drawing tools? Point, tap, or say one word to answer.",
-    "In a storybook drawing, a fuzzy golden retriever sits beside a bumpy woven wicker basket and a smooth shiny red water bowl. How can you show all three different surfaces with just your drawing tools? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real smooth drawing paper, graphite pencils and fine-tip markers, three-box texture mat (Furry, Bumpy, Smooth), and visual surface photo cards on the table, in a storybook drawing, a fuzzy golden retriever sits beside a bumpy woven wicker basket and a smooth shiny red water bowl. How can you show all three different surfaces with just your drawing tools? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-draw-implied-texture-show", title: "Suggest how a surface might feel: show what you know",
     skillId: S_aivoArt2DrawImpliedTexture, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-draw-implied-texture","rubric-cards","help-cards"],
@@ -489,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "Look at a student's three drawn squares on flat paper: Square 1 uses layered short wispy strokes matched to a kitten photo, Square 2 uses grouped dots and tiny humps matched to a pinecone photo, and Square 3 uses clean even blending matched to a glass marble photo. What has this student demonstrated? Take your time; one step at a time with read-aloud available.",
     "Look at a student's three drawn squares on flat paper: Square 1 uses layered short wispy strokes matched to a kitten photo, Square 2 uses grouped dots and tiny humps matched to a pinecone photo, and Square 3 uses clean even blending matched to a glass marble photo. What has this student demonstrated? Point, tap, or say one word to answer.",
-    "Look at a student's three drawn squares on flat paper: Square 1 uses layered short wispy strokes matched to a kitten photo, Square 2 uses grouped dots and tiny humps matched to a pinecone photo, and Square 3 uses clean even blending matched to a glass marble photo. What has this student demonstrated? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real smooth drawing paper, graphite pencils and fine-tip markers, three-box texture mat (Furry, Bumpy, Smooth), and visual surface photo cards on the table, look at a student's three drawn squares on flat paper: Square 1 uses layered short wispy strokes matched to a kitten photo, Square 2 uses grouped dots and tiny humps matched to a pinecone photo, and Square 3 uses clean even blending matched to a glass marble photo. What has this student demonstrated? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-find-community-art-instruction", title: "Locate art around a neighborhood: watch and learn",
     skillId: S_aivoArt2FindCommunityArt, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-find-community-art","steps"],
@@ -500,10 +437,8 @@ const activities: Activity[] = [
   }, [
     "Art does not stay locked behind velvet ropes in big museums—it lives right out in our everyday neighborhoods! When we look closely on a walk or through community photo cards, we discover colorful murals brightening brick store walls, hand-lettered wooden signs above bakeries, patterned stone arches over library doors, and mosaic-tiled benches in neighborhood parks. Artists and craftspeople design these everyday sights so shared community spaces feel welcoming, lively, and full of local stories. One step at a time: we look at one example first, then review the key idea together.",
     "Art does not stay locked behind velvet ropes in big museums—it lives right out in our everyday neighborhoods! When we look closely on a walk or through community photo cards, we discover colorful murals brightening brick store walls, hand-lettered wooden signs above bakeries, patterned stone arches over library doors, and mosaic-tiled benches in neighborhood parks. Artists and craftspeople design these everyday sights so shared community spaces feel welcoming, lively, and full of local stories. Watch and listen; tap, point, or say one word when ready.",
-    "Art does not stay locked behind velvet ropes in big museums—it lives right out in our everyday neighborhoods! When we look closely on a walk or through community photo cards, we discover colorful murals brightening brick store walls, hand-lettered wooden signs above bakeries, patterned stone arches over library doors, and mosaic-tiled benches in neighborhood parks. Artists and craftspeople design these everyday sights so shared community spaces feel welcoming, lively, and full of local stories. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real neighborhood photo cards (brick wall mural, hand-painted bakery sign, patterned library doorway, mosaic park bench) and location map mat mirroring the board while reading aloud one step at a time; no response required yet. Say: Art does not stay locked behind velvet ropes in big museums—it lives right out in our everyday neighborhoods! When we look closely on a walk or through community photo cards, we discover colorful murals brightening brick store walls, hand-lettered wooden signs above bakeries, patterned stone arches over library doors, and mosaic-tiled benches in neighborhood parks. Artists and craftspeople design these everyday sights so shared community spaces feel welcoming, lively, and full of local stories.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-find-community-art-guided", title: "Locate art around a neighborhood: try it together",
     skillId: S_aivoArt2FindCommunityArt, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-find-community-art","steps"],
@@ -512,10 +447,8 @@ const activities: Activity[] = [
   }, [
     "Looking through a set of neighborhood walk photos, you spot a tall painted brick wall beside the grocery store showing giant blooming sunflowers and fluttering bees. What kind of community art did you locate? Take your time; one step at a time with read-aloud available.",
     "Looking through a set of neighborhood walk photos, you spot a tall painted brick wall beside the grocery store showing giant blooming sunflowers and fluttering bees. What kind of community art did you locate? Point, tap, or say one word to answer.",
-    "Looking through a set of neighborhood walk photos, you spot a tall painted brick wall beside the grocery store showing giant blooming sunflowers and fluttering bees. What kind of community art did you locate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood photo cards (brick wall mural, hand-painted bakery sign, patterned library doorway, mosaic park bench) and location map mat on the table, looking through a set of neighborhood walk photos, you spot a tall painted brick wall beside the grocery store showing giant blooming sunflowers and fluttering bees. What kind of community art did you locate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-find-community-art-independent", title: "Locate art around a neighborhood: your turn",
     skillId: S_aivoArt2FindCommunityArt, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-find-community-art"],
@@ -525,10 +458,8 @@ const activities: Activity[] = [
   }, [
     "Which set of three neighborhood sights shows art that people encounter outside a gallery in everyday community life? Take your time; one step at a time with read-aloud available.",
     "Which set of three neighborhood sights shows art that people encounter outside a gallery in everyday community life? Point, tap, or say one word to answer.",
-    "Which set of three neighborhood sights shows art that people encounter outside a gallery in everyday community life? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood photo cards (brick wall mural, hand-painted bakery sign, patterned library doorway, mosaic park bench) and location map mat on the table, which set of three neighborhood sights shows art that people encounter outside a gallery in everyday community life? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-find-community-art-match", title: "Locate art around a neighborhood: sort and match",
     skillId: S_aivoArt2FindCommunityArt, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-find-community-art"],
@@ -543,10 +474,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday community artwork to the neighborhood location where people meet it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each everyday community artwork to the neighborhood location where people meet it. Point, tap, or slide each card to its partner.",
-    "Match each everyday community artwork to the neighborhood location where people meet it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real neighborhood photo cards (brick wall mural, hand-painted bakery sign, patterned library doorway, mosaic park bench) and location map mat on the table, match each everyday community artwork to the neighborhood location where people meet it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-find-community-art-check", title: "Locate art around a neighborhood: quick check",
     skillId: S_aivoArt2FindCommunityArt, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-find-community-art","rubric-cards"],
@@ -556,10 +485,8 @@ const activities: Activity[] = [
   }, [
     "On a neighborhood photo walk, why is a hand-carved wooden sign with painted cupcakes above a bakery doorway considered community art? Take your time; one step at a time with read-aloud available.",
     "On a neighborhood photo walk, why is a hand-carved wooden sign with painted cupcakes above a bakery doorway considered community art? Point, tap, or say one word to answer.",
-    "On a neighborhood photo walk, why is a hand-carved wooden sign with painted cupcakes above a bakery doorway considered community art? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood photo cards (brick wall mural, hand-painted bakery sign, patterned library doorway, mosaic park bench) and location map mat on the table, on a neighborhood photo walk, why is a hand-carved wooden sign with painted cupcakes above a bakery doorway considered community art? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-find-community-art-reteach", title: "Locate art around a neighborhood: another way in",
     skillId: S_aivoArt2FindCommunityArt, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-find-community-art","steps"],
@@ -567,10 +494,8 @@ const activities: Activity[] = [
   }, [
     "Put on your neighborhood art-spotter glasses! Whenever you look at a street photo—or roll or walk down a real block—check three everyday places where artists leave their creative touch: Walls (look for painted murals and tile mosaics), Signs (look for hand-painted symbols and creative lettering above shops), and Buildings (look for patterned iron gates, stained glass, or carved stone doorways). Tap or point to each photo and pair it with its neighborhood spot on your map mat! One step at a time: we look at one example first, then review the key idea together.",
     "Put on your neighborhood art-spotter glasses! Whenever you look at a street photo—or roll or walk down a real block—check three everyday places where artists leave their creative touch: Walls (look for painted murals and tile mosaics), Signs (look for hand-painted symbols and creative lettering above shops), and Buildings (look for patterned iron gates, stained glass, or carved stone doorways). Tap or point to each photo and pair it with its neighborhood spot on your map mat! Watch and listen; tap, point, or say one word when ready.",
-    "Put on your neighborhood art-spotter glasses! Whenever you look at a street photo—or roll or walk down a real block—check three everyday places where artists leave their creative touch: Walls (look for painted murals and tile mosaics), Signs (look for hand-painted symbols and creative lettering above shops), and Buildings (look for patterned iron gates, stained glass, or carved stone doorways). Tap or point to each photo and pair it with its neighborhood spot on your map mat! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real neighborhood photo cards (brick wall mural, hand-painted bakery sign, patterned library doorway, mosaic park bench) and location map mat mirroring the board while reading aloud one step at a time; no response required yet. Say: Put on your neighborhood art-spotter glasses! Whenever you look at a street photo—or roll or walk down a real block—check three everyday places where artists leave their creative touch: Walls (look for painted murals and tile mosaics), Signs (look for hand-painted symbols and creative lettering above shops), and Buildings (look for patterned iron gates, stained glass, or carved stone doorways). Tap or point to each photo and pair it with its neighborhood spot on your map mat!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-find-community-art-transfer", title: "Locate art around a neighborhood: riding the bus to the community center",
     skillId: S_aivoArt2FindCommunityArt, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -581,10 +506,8 @@ const activities: Activity[] = [
   }, [
     "Looking out the window on your way to the community center, you pass a painted utility box decorated like a cheerful bookshelf and a sculpted metal bicycle rack shaped like a giant wave. What do these two objects show? Take your time; one step at a time with read-aloud available.",
     "Looking out the window on your way to the community center, you pass a painted utility box decorated like a cheerful bookshelf and a sculpted metal bicycle rack shaped like a giant wave. What do these two objects show? Point, tap, or say one word to answer.",
-    "Looking out the window on your way to the community center, you pass a painted utility box decorated like a cheerful bookshelf and a sculpted metal bicycle rack shaped like a giant wave. What do these two objects show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood photo cards (brick wall mural, hand-painted bakery sign, patterned library doorway, mosaic park bench) and location map mat on the table, looking out the window on your way to the community center, you pass a painted utility box decorated like a cheerful bookshelf and a sculpted metal bicycle rack shaped like a giant wave. What do these two objects show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-find-community-art-show", title: "Locate art around a neighborhood: show what you know",
     skillId: S_aivoArt2FindCommunityArt, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-find-community-art","rubric-cards","help-cards"],
@@ -595,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "In a four-photo neighborhood set, a student points to a brick corner mural, a painted ice-cream shop sign, and a stained-glass window above the town hall, then links each photo to its matching map spot. Which statement summarizes what the student demonstrated? Take your time; one step at a time with read-aloud available.",
     "In a four-photo neighborhood set, a student points to a brick corner mural, a painted ice-cream shop sign, and a stained-glass window above the town hall, then links each photo to its matching map spot. Which statement summarizes what the student demonstrated? Point, tap, or say one word to answer.",
-    "In a four-photo neighborhood set, a student points to a brick corner mural, a painted ice-cream shop sign, and a stained-glass window above the town hall, then links each photo to its matching map spot. Which statement summarizes what the student demonstrated? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood photo cards (brick wall mural, hand-painted bakery sign, patterned library doorway, mosaic park bench) and location map mat on the table, in a four-photo neighborhood set, a student points to a brick corner mural, a painted ice-cream shop sign, and a stained-glass window above the town hall, then links each photo to its matching map spot. Which statement summarizes what the student demonstrated? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-improve-one-thing-instruction", title: "Make a targeted art change: watch and learn",
     skillId: S_aivoArt2ImproveOneThing, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-improve-one-thing","steps"],
@@ -606,10 +527,8 @@ const activities: Activity[] = [
   }, [
     "Finishing your first draft is not the end of an artist's journey—it is the moment to step back with fresh eyes! When you look closely at your artwork again, or hear a kind suggestion from a classmate or teacher, pick ONE specific part you can make even stronger. Maybe your yellow chicks blend into a light sky and need crisp outlines, or a blank background corner needs a balancing tree. Make that one focused change, then hold your before-and-after work side by side to celebrate the improvement! One step at a time: we look at one example first, then review the key idea together.",
     "Finishing your first draft is not the end of an artist's journey—it is the moment to step back with fresh eyes! When you look closely at your artwork again, or hear a kind suggestion from a classmate or teacher, pick ONE specific part you can make even stronger. Maybe your yellow chicks blend into a light sky and need crisp outlines, or a blank background corner needs a balancing tree. Make that one focused change, then hold your before-and-after work side by side to celebrate the improvement! Watch and listen; tap, point, or say one word when ready.",
-    "Finishing your first draft is not the end of an artist's journey—it is the moment to step back with fresh eyes! When you look closely at your artwork again, or hear a kind suggestion from a classmate or teacher, pick ONE specific part you can make even stronger. Maybe your yellow chicks blend into a light sky and need crisp outlines, or a blank background corner needs a balancing tree. Make that one focused change, then hold your before-and-after work side by side to celebrate the improvement! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real in-progress student artwork, magnifying-lens check card, revision-plan sticky note, and drawing/painting refresh supplies mirroring the board while reading aloud one step at a time; no response required yet. Say: Finishing your first draft is not the end of an artist's journey—it is the moment to step back with fresh eyes! When you look closely at your artwork again, or hear a kind suggestion from a classmate or teacher, pick ONE specific part you can make even stronger. Maybe your yellow chicks blend into a light sky and need crisp outlines, or a blank background corner needs a balancing tree. Make that one focused change, then hold your before-and-after work side by side to celebrate the improvement!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-improve-one-thing-guided", title: "Make a targeted art change: try it together",
     skillId: S_aivoArt2ImproveOneThing, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-improve-one-thing","steps"],
@@ -618,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "You step back from your pastel painting of three pale yellow ducklings on a pale cream pond and notice the ducklings almost disappear into the background. Which single targeted change makes the ducklings stand out clearly? Take your time; one step at a time with read-aloud available.",
     "You step back from your pastel painting of three pale yellow ducklings on a pale cream pond and notice the ducklings almost disappear into the background. Which single targeted change makes the ducklings stand out clearly? Point, tap, or say one word to answer.",
-    "You step back from your pastel painting of three pale yellow ducklings on a pale cream pond and notice the ducklings almost disappear into the background. Which single targeted change makes the ducklings stand out clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real in-progress student artwork, magnifying-lens check card, revision-plan sticky note, and drawing/painting refresh supplies on the table, you step back from your pastel painting of three pale yellow ducklings on a pale cream pond and notice the ducklings almost disappear into the background. Which single targeted change makes the ducklings stand out clearly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-improve-one-thing-independent", title: "Make a targeted art change: your turn",
     skillId: S_aivoArt2ImproveOneThing, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-improve-one-thing"],
@@ -631,10 +548,8 @@ const activities: Activity[] = [
   }, [
     "A classmate looks kindly at your crayon castle drawing and says, I see tall gray towers—maybe adding small windows and a stone doorway would make it feel lived in. Which response shows thoughtful targeted revision? Take your time; one step at a time with read-aloud available.",
     "A classmate looks kindly at your crayon castle drawing and says, I see tall gray towers—maybe adding small windows and a stone doorway would make it feel lived in. Which response shows thoughtful targeted revision? Point, tap, or say one word to answer.",
-    "A classmate looks kindly at your crayon castle drawing and says, I see tall gray towers—maybe adding small windows and a stone doorway would make it feel lived in. Which response shows thoughtful targeted revision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real in-progress student artwork, magnifying-lens check card, revision-plan sticky note, and drawing/painting refresh supplies on the table, a classmate looks kindly at your crayon castle drawing and says, I see tall gray towers—maybe adding small windows and a stone doorway would make it feel lived in. Which response shows thoughtful targeted revision? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-improve-one-thing-match", title: "Make a targeted art change: sort and match",
     skillId: S_aivoArt2ImproveOneThing, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-improve-one-thing"],
@@ -649,10 +564,8 @@ const activities: Activity[] = [
   }, [
     "Match each artwork observation to one specific, targeted improvement. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each artwork observation to one specific, targeted improvement. Point, tap, or slide each card to its partner.",
-    "Match each artwork observation to one specific, targeted improvement. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real in-progress student artwork, magnifying-lens check card, revision-plan sticky note, and drawing/painting refresh supplies on the table, match each artwork observation to one specific, targeted improvement. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-improve-one-thing-check", title: "Make a targeted art change: quick check",
     skillId: S_aivoArt2ImproveOneThing, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-improve-one-thing","rubric-cards"],
@@ -662,10 +575,8 @@ const activities: Activity[] = [
   }, [
     "Why do artists focus on changing ONE specific part at a time during revision instead of scribbling over their entire artwork? Take your time; one step at a time with read-aloud available.",
     "Why do artists focus on changing ONE specific part at a time during revision instead of scribbling over their entire artwork? Point, tap, or say one word to answer.",
-    "Why do artists focus on changing ONE specific part at a time during revision instead of scribbling over their entire artwork? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real in-progress student artwork, magnifying-lens check card, revision-plan sticky note, and drawing/painting refresh supplies on the table, why do artists focus on changing ONE specific part at a time during revision instead of scribbling over their entire artwork? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-improve-one-thing-reteach", title: "Make a targeted art change: another way in",
     skillId: S_aivoArt2ImproveOneThing, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-improve-one-thing","steps"],
@@ -673,10 +584,8 @@ const activities: Activity[] = [
   }, [
     "Try our Studio Look-Again Routine! Tape your artwork up at arm's length and squint softly for a moment. Ask yourself one friendly question: what ONE small change would help a viewer see my idea even better? Place a tiny sticky arrow right beside that single spot—maybe a bold outline, brighter contrast, or a missing detail. Make just that improvement, then compare a quick photo or memory of your first version with your revised piece so you can point or use AAC to show exactly what grew stronger! One step at a time: we look at one example first, then review the key idea together.",
     "Try our Studio Look-Again Routine! Tape your artwork up at arm's length and squint softly for a moment. Ask yourself one friendly question: what ONE small change would help a viewer see my idea even better? Place a tiny sticky arrow right beside that single spot—maybe a bold outline, brighter contrast, or a missing detail. Make just that improvement, then compare a quick photo or memory of your first version with your revised piece so you can point or use AAC to show exactly what grew stronger! Watch and listen; tap, point, or say one word when ready.",
-    "Try our Studio Look-Again Routine! Tape your artwork up at arm's length and squint softly for a moment. Ask yourself one friendly question: what ONE small change would help a viewer see my idea even better? Place a tiny sticky arrow right beside that single spot—maybe a bold outline, brighter contrast, or a missing detail. Make just that improvement, then compare a quick photo or memory of your first version with your revised piece so you can point or use AAC to show exactly what grew stronger! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real in-progress student artwork, magnifying-lens check card, revision-plan sticky note, and drawing/painting refresh supplies mirroring the board while reading aloud one step at a time; no response required yet. Say: Try our Studio Look-Again Routine! Tape your artwork up at arm's length and squint softly for a moment. Ask yourself one friendly question: what ONE small change would help a viewer see my idea even better? Place a tiny sticky arrow right beside that single spot—maybe a bold outline, brighter contrast, or a missing detail. Make just that improvement, then compare a quick photo or memory of your first version with your revised piece so you can point or use AAC to show exactly what grew stronger!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-improve-one-thing-transfer", title: "Make a targeted art change: polishing a science-fair butterfly poster",
     skillId: S_aivoArt2ImproveOneThing, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -687,10 +596,8 @@ const activities: Activity[] = [
   }, [
     "Before hanging your butterfly life-cycle poster in the gym, you notice from across the room that the thin pencil arrows connecting egg, caterpillar, chrysalis, and butterfly are almost invisible. What targeted fix strengthens the poster? Take your time; one step at a time with read-aloud available.",
     "Before hanging your butterfly life-cycle poster in the gym, you notice from across the room that the thin pencil arrows connecting egg, caterpillar, chrysalis, and butterfly are almost invisible. What targeted fix strengthens the poster? Point, tap, or say one word to answer.",
-    "Before hanging your butterfly life-cycle poster in the gym, you notice from across the room that the thin pencil arrows connecting egg, caterpillar, chrysalis, and butterfly are almost invisible. What targeted fix strengthens the poster? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real in-progress student artwork, magnifying-lens check card, revision-plan sticky note, and drawing/painting refresh supplies on the table, before hanging your butterfly life-cycle poster in the gym, you notice from across the room that the thin pencil arrows connecting egg, caterpillar, chrysalis, and butterfly are almost invisible. What targeted fix strengthens the poster? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-improve-one-thing-show", title: "Make a targeted art change: show what you know",
     skillId: S_aivoArt2ImproveOneThing, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-improve-one-thing","rubric-cards","help-cards"],
@@ -701,10 +608,8 @@ const activities: Activity[] = [
   }, [
     "Comparing Photo 1 and Photo 2 of a student's clay-and-paper garden poster, Photo 1 shows a green caterpillar on a green leaf where both blend together, and Photo 2 shows the same garden with bright orange stripes and tiny black legs added to the caterpillar. What did the artist accomplish? Take your time; one step at a time with read-aloud available.",
     "Comparing Photo 1 and Photo 2 of a student's clay-and-paper garden poster, Photo 1 shows a green caterpillar on a green leaf where both blend together, and Photo 2 shows the same garden with bright orange stripes and tiny black legs added to the caterpillar. What did the artist accomplish? Point, tap, or say one word to answer.",
-    "Comparing Photo 1 and Photo 2 of a student's clay-and-paper garden poster, Photo 1 shows a green caterpillar on a green leaf where both blend together, and Photo 2 shows the same garden with bright orange stripes and tiny black legs added to the caterpillar. What did the artist accomplish? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real in-progress student artwork, magnifying-lens check card, revision-plan sticky note, and drawing/painting refresh supplies on the table, comparing Photo 1 and Photo 2 of a student's clay-and-paper garden poster, Photo 1 shows a green caterpillar on a green leaf where both blend together, and Photo 2 shows the same garden with bright orange stripes and tiny black legs added to the caterpillar. What did the artist accomplish? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-make-after-learning-instruction", title: "Create with informed inspiration: watch and learn",
     skillId: S_aivoArt2MakeAfterLearning, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-make-after-learning","steps"],
@@ -712,10 +617,8 @@ const activities: Activity[] = [
   }, [
     "Learning about art traditions from around the world is an exciting adventure when we listen with respect first! Before making an artwork inspired by a tradition, we read a teacher-verified source to discover WHERE it comes from and WHAT its everyday craft designs mean—like geometric ceramic courtyard tiles from Morocco or joyful folded paper garlands from Japan. Then we let ONE clearly named idea from that tradition guide our own original work, while always respecting that sacred or ceremonial objects are never copied without permission. One step at a time: we look at one example first, then review the key idea together.",
     "Learning about art traditions from around the world is an exciting adventure when we listen with respect first! Before making an artwork inspired by a tradition, we read a teacher-verified source to discover WHERE it comes from and WHAT its everyday craft designs mean—like geometric ceramic courtyard tiles from Morocco or joyful folded paper garlands from Japan. Then we let ONE clearly named idea from that tradition guide our own original work, while always respecting that sacred or ceremonial objects are never copied without permission. Watch and listen; tap, point, or say one word when ready.",
-    "Learning about art traditions from around the world is an exciting adventure when we listen with respect first! Before making an artwork inspired by a tradition, we read a teacher-verified source to discover WHERE it comes from and WHAT its everyday craft designs mean—like geometric ceramic courtyard tiles from Morocco or joyful folded paper garlands from Japan. Then we let ONE clearly named idea from that tradition guide our own original work, while always respecting that sacred or ceremonial objects are never copied without permission. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real teacher-verified art tradition info cards (origin map + meaning), paper coaster squares, colored pencils, and inspiration-link cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Learning about art traditions from around the world is an exciting adventure when we listen with respect first! Before making an artwork inspired by a tradition, we read a teacher-verified source to discover WHERE it comes from and WHAT its everyday craft designs mean—like geometric ceramic courtyard tiles from Morocco or joyful folded paper garlands from Japan. Then we let ONE clearly named idea from that tradition guide our own original work, while always respecting that sacred or ceremonial objects are never copied without permission.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-make-after-learning-guided", title: "Create with informed inspiration: try it together",
     skillId: S_aivoArt2MakeAfterLearning, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-make-after-learning","steps"],
@@ -724,10 +627,8 @@ const activities: Activity[] = [
   }, [
     "Your class reads a verified library card explaining that artisans in Puebla, Mexico paint colorful Talavera ceramic tiles with symmetrical flowers and borders to brighten homes and courtyards. What is a respectful next step before making your own paper tile? Take your time; one step at a time with read-aloud available.",
     "Your class reads a verified library card explaining that artisans in Puebla, Mexico paint colorful Talavera ceramic tiles with symmetrical flowers and borders to brighten homes and courtyards. What is a respectful next step before making your own paper tile? Point, tap, or say one word to answer.",
-    "Your class reads a verified library card explaining that artisans in Puebla, Mexico paint colorful Talavera ceramic tiles with symmetrical flowers and borders to brighten homes and courtyards. What is a respectful next step before making your own paper tile? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real teacher-verified art tradition info cards (origin map + meaning), paper coaster squares, colored pencils, and inspiration-link cards on the table, your class reads a verified library card explaining that artisans in Puebla, Mexico paint colorful Talavera ceramic tiles with symmetrical flowers and borders to brighten homes and courtyards. What is a respectful next step before making your own paper tile? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-make-after-learning-independent", title: "Create with informed inspiration: your turn",
     skillId: S_aivoArt2MakeAfterLearning, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-make-after-learning"],
@@ -737,10 +638,8 @@ const activities: Activity[] = [
   }, [
     "While exploring craft traditions, your class learns that some communities keep certain sacred ceremonial objects private and restricted. How should a respectful second-grade artist respond? Take your time; one step at a time with read-aloud available.",
     "While exploring craft traditions, your class learns that some communities keep certain sacred ceremonial objects private and restricted. How should a respectful second-grade artist respond? Point, tap, or say one word to answer.",
-    "While exploring craft traditions, your class learns that some communities keep certain sacred ceremonial objects private and restricted. How should a respectful second-grade artist respond? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real teacher-verified art tradition info cards (origin map + meaning), paper coaster squares, colored pencils, and inspiration-link cards on the table, while exploring craft traditions, your class learns that some communities keep certain sacred ceremonial objects private and restricted. How should a respectful second-grade artist respond? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-make-after-learning-match", title: "Create with informed inspiration: sort and match",
     skillId: S_aivoArt2MakeAfterLearning, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-make-after-learning"],
@@ -755,10 +654,8 @@ const activities: Activity[] = [
   }, [
     "Match each step of making art with informed inspiration to what a respectful artist does. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each step of making art with informed inspiration to what a respectful artist does. Point, tap, or slide each card to its partner.",
-    "Match each step of making art with informed inspiration to what a respectful artist does. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real teacher-verified art tradition info cards (origin map + meaning), paper coaster squares, colored pencils, and inspiration-link cards on the table, match each step of making art with informed inspiration to what a respectful artist does. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-make-after-learning-check", title: "Create with informed inspiration: quick check",
     skillId: S_aivoArt2MakeAfterLearning, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-make-after-learning","rubric-cards"],
@@ -768,10 +665,8 @@ const activities: Activity[] = [
   }, [
     "After learning that indigo-dyed shibori textiles from Japan use folded cloth to make rhythmic blue-and-white patterns for everyday garments, a student folds coffee-filter paper and paints repeating blue-and-white shapes for a personal bookmark. Which sentence clearly links their work to what they learned? Take your time; one step at a time with read-aloud available.",
     "After learning that indigo-dyed shibori textiles from Japan use folded cloth to make rhythmic blue-and-white patterns for everyday garments, a student folds coffee-filter paper and paints repeating blue-and-white shapes for a personal bookmark. Which sentence clearly links their work to what they learned? Point, tap, or say one word to answer.",
-    "After learning that indigo-dyed shibori textiles from Japan use folded cloth to make rhythmic blue-and-white patterns for everyday garments, a student folds coffee-filter paper and paints repeating blue-and-white shapes for a personal bookmark. Which sentence clearly links their work to what they learned? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real teacher-verified art tradition info cards (origin map + meaning), paper coaster squares, colored pencils, and inspiration-link cards on the table, after learning that indigo-dyed shibori textiles from Japan use folded cloth to make rhythmic blue-and-white patterns for everyday garments, a student folds coffee-filter paper and paints repeating blue-and-white shapes for a personal bookmark. Which sentence clearly links their work to what they learned? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-make-after-learning-reteach", title: "Create with informed inspiration: another way in",
     skillId: S_aivoArt2MakeAfterLearning, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-make-after-learning","steps"],
@@ -779,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "Think of informed inspiration like thanking a friend who taught you a neat cooking tip before you invent your own recipe! Step 1: Check a teacher-verified card or map to see WHERE the everyday tradition comes from. Step 2: Notice WHAT it is made for—such as brightening kitchens, celebrating spring, or decorating paper lanterns—making sure we steer clear of private sacred objects. Step 3: Pick ONE design clue (a repeating border, paper fold, or color pairing) to weave into your own fresh creation, and point or use AAC to share that link! One step at a time: we look at one example first, then review the key idea together.",
     "Think of informed inspiration like thanking a friend who taught you a neat cooking tip before you invent your own recipe! Step 1: Check a teacher-verified card or map to see WHERE the everyday tradition comes from. Step 2: Notice WHAT it is made for—such as brightening kitchens, celebrating spring, or decorating paper lanterns—making sure we steer clear of private sacred objects. Step 3: Pick ONE design clue (a repeating border, paper fold, or color pairing) to weave into your own fresh creation, and point or use AAC to share that link! Watch and listen; tap, point, or say one word when ready.",
-    "Think of informed inspiration like thanking a friend who taught you a neat cooking tip before you invent your own recipe! Step 1: Check a teacher-verified card or map to see WHERE the everyday tradition comes from. Step 2: Notice WHAT it is made for—such as brightening kitchens, celebrating spring, or decorating paper lanterns—making sure we steer clear of private sacred objects. Step 3: Pick ONE design clue (a repeating border, paper fold, or color pairing) to weave into your own fresh creation, and point or use AAC to share that link! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real teacher-verified art tradition info cards (origin map + meaning), paper coaster squares, colored pencils, and inspiration-link cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of informed inspiration like thanking a friend who taught you a neat cooking tip before you invent your own recipe! Step 1: Check a teacher-verified card or map to see WHERE the everyday tradition comes from. Step 2: Notice WHAT it is made for—such as brightening kitchens, celebrating spring, or decorating paper lanterns—making sure we steer clear of private sacred objects. Step 3: Pick ONE design clue (a repeating border, paper fold, or color pairing) to weave into your own fresh creation, and point or use AAC to share that link!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-make-after-learning-transfer", title: "Create with informed inspiration: at the weekend family museum workshop",
     skillId: S_aivoArt2MakeAfterLearning, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -793,10 +686,8 @@ const activities: Activity[] = [
   }, [
     "At a community craft workshop, a local weaver shares that traditional Scandinavian woven paper hearts are hung during winter gatherings to hold small treats. How can you create a piece with informed inspiration afterward? Take your time; one step at a time with read-aloud available.",
     "At a community craft workshop, a local weaver shares that traditional Scandinavian woven paper hearts are hung during winter gatherings to hold small treats. How can you create a piece with informed inspiration afterward? Point, tap, or say one word to answer.",
-    "At a community craft workshop, a local weaver shares that traditional Scandinavian woven paper hearts are hung during winter gatherings to hold small treats. How can you create a piece with informed inspiration afterward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real teacher-verified art tradition info cards (origin map + meaning), paper coaster squares, colored pencils, and inspiration-link cards on the table, at a community craft workshop, a local weaver shares that traditional Scandinavian woven paper hearts are hung during winter gatherings to hold small treats. How can you create a piece with informed inspiration afterward? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-make-after-learning-show", title: "Create with informed inspiration: show what you know",
     skillId: S_aivoArt2MakeAfterLearning, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-make-after-learning","rubric-cards","help-cards"],
@@ -807,10 +698,8 @@ const activities: Activity[] = [
   }, [
     "A student reads a verified card about geometric Moroccan zellige courtyard tiles, points to Morocco on the map, taps an AAC symbol for Decorating fountains and homes, and draws a personal paper coaster using a repeating eight-point star border. What makes this informed inspiration? Take your time; one step at a time with read-aloud available.",
     "A student reads a verified card about geometric Moroccan zellige courtyard tiles, points to Morocco on the map, taps an AAC symbol for Decorating fountains and homes, and draws a personal paper coaster using a repeating eight-point star border. What makes this informed inspiration? Point, tap, or say one word to answer.",
-    "A student reads a verified card about geometric Moroccan zellige courtyard tiles, points to Morocco on the map, taps an AAC symbol for Decorating fountains and homes, and draws a personal paper coaster using a repeating eight-point star border. What makes this informed inspiration? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real teacher-verified art tradition info cards (origin map + meaning), paper coaster squares, colored pencils, and inspiration-link cards on the table, a student reads a verified card about geometric Moroccan zellige courtyard tiles, points to Morocco on the map, taps an AAC symbol for Decorating fountains and homes, and draws a personal paper coaster using a repeating eight-point star border. What makes this informed inspiration? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-offer-kind-specifics-instruction", title: "Recognize a classmate's choices: watch and learn",
     skillId: S_aivoArt2OfferKindSpecifics, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-offer-kind-specifics","steps"],
@@ -818,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "Hearing Good job! from a classmate feels warm, yet it leaves the artist guessing WHICH choice worked so well! Giving kind, specific peer feedback takes just two friendly parts: first name ONE real thing the artwork shows, and second point out ONE particular artistic choice the classmate did well—like careful paper overlapping, steady woven rows, or bright mixed tints. Whether you speak, write a sticky note, tap an AAC board, or point right to the spot, naming a real detail helps your classmate grow proud of their craft! One step at a time: we look at one example first, then review the key idea together.",
     "Hearing Good job! from a classmate feels warm, yet it leaves the artist guessing WHICH choice worked so well! Giving kind, specific peer feedback takes just two friendly parts: first name ONE real thing the artwork shows, and second point out ONE particular artistic choice the classmate did well—like careful paper overlapping, steady woven rows, or bright mixed tints. Whether you speak, write a sticky note, tap an AAC board, or point right to the spot, naming a real detail helps your classmate grow proud of their craft! Watch and listen; tap, point, or say one word when ready.",
-    "Hearing Good job! from a classmate feels warm, yet it leaves the artist guessing WHICH choice worked so well! Giving kind, specific peer feedback takes just two friendly parts: first name ONE real thing the artwork shows, and second point out ONE particular artistic choice the classmate did well—like careful paper overlapping, steady woven rows, or bright mixed tints. Whether you speak, write a sticky note, tap an AAC board, or point right to the spot, naming a real detail helps your classmate grow proud of their craft! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real peer artwork display cards, sticky-note star tags, and kind-specific feedback AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Hearing Good job! from a classmate feels warm, yet it leaves the artist guessing WHICH choice worked so well! Giving kind, specific peer feedback takes just two friendly parts: first name ONE real thing the artwork shows, and second point out ONE particular artistic choice the classmate did well—like careful paper overlapping, steady woven rows, or bright mixed tints. Whether you speak, write a sticky note, tap an AAC board, or point right to the spot, naming a real detail helps your classmate grow proud of their craft!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-offer-kind-specifics-guided", title: "Recognize a classmate's choices: try it together",
     skillId: S_aivoArt2OfferKindSpecifics, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-offer-kind-specifics","steps"],
@@ -830,10 +717,8 @@ const activities: Activity[] = [
   }, [
     "Your classmate finishes a watercolor painting of a spotted whale diving beneath layered blue-green waves. Which peer comment replaces a generic Good job with one thing the work shows and one specific artistic choice? Take your time; one step at a time with read-aloud available.",
     "Your classmate finishes a watercolor painting of a spotted whale diving beneath layered blue-green waves. Which peer comment replaces a generic Good job with one thing the work shows and one specific artistic choice? Point, tap, or say one word to answer.",
-    "Your classmate finishes a watercolor painting of a spotted whale diving beneath layered blue-green waves. Which peer comment replaces a generic Good job with one thing the work shows and one specific artistic choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real peer artwork display cards, sticky-note star tags, and kind-specific feedback AAC board on the table, your classmate finishes a watercolor painting of a spotted whale diving beneath layered blue-green waves. Which peer comment replaces a generic Good job with one thing the work shows and one specific artistic choice? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-offer-kind-specifics-independent", title: "Recognize a classmate's choices: your turn",
     skillId: S_aivoArt2OfferKindSpecifics, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-offer-kind-specifics"],
@@ -843,10 +728,8 @@ const activities: Activity[] = [
   }, [
     "Look at a partner's paper-strip weaving with crisp alternating yellow and purple squares tucked snugly to the edges. Which feedback card gives the artist kind, specific recognition? Take your time; one step at a time with read-aloud available.",
     "Look at a partner's paper-strip weaving with crisp alternating yellow and purple squares tucked snugly to the edges. Which feedback card gives the artist kind, specific recognition? Point, tap, or say one word to answer.",
-    "Look at a partner's paper-strip weaving with crisp alternating yellow and purple squares tucked snugly to the edges. Which feedback card gives the artist kind, specific recognition? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real peer artwork display cards, sticky-note star tags, and kind-specific feedback AAC board on the table, look at a partner's paper-strip weaving with crisp alternating yellow and purple squares tucked snugly to the edges. Which feedback card gives the artist kind, specific recognition? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-offer-kind-specifics-match", title: "Recognize a classmate's choices: sort and match",
     skillId: S_aivoArt2OfferKindSpecifics, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-offer-kind-specifics"],
@@ -861,10 +744,8 @@ const activities: Activity[] = [
   }, [
     "Sort each peer feedback note into Kind and Specific or Generic Praise (needs a detail). Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each peer feedback note into Kind and Specific or Generic Praise (needs a detail). Point, tap, or slide each card to its partner.",
-    "Sort each peer feedback note into Kind and Specific or Generic Praise (needs a detail). Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real peer artwork display cards, sticky-note star tags, and kind-specific feedback AAC board on the table, sort each peer feedback note into Kind and Specific or Generic Praise (needs a detail). Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-offer-kind-specifics-check", title: "Recognize a classmate's choices: quick check",
     skillId: S_aivoArt2OfferKindSpecifics, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-offer-kind-specifics","rubric-cards"],
@@ -874,10 +755,8 @@ const activities: Activity[] = [
   }, [
     "Why does pointing to a specific choice—like bold outlines or carefully matched symmetry wings—help a classmate more than simply saying Neat picture? Take your time; one step at a time with read-aloud available.",
     "Why does pointing to a specific choice—like bold outlines or carefully matched symmetry wings—help a classmate more than simply saying Neat picture? Point, tap, or say one word to answer.",
-    "Why does pointing to a specific choice—like bold outlines or carefully matched symmetry wings—help a classmate more than simply saying Neat picture? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real peer artwork display cards, sticky-note star tags, and kind-specific feedback AAC board on the table, why does pointing to a specific choice—like bold outlines or carefully matched symmetry wings—help a classmate more than simply saying Neat picture? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-offer-kind-specifics-reteach", title: "Recognize a classmate's choices: another way in",
     skillId: S_aivoArt2OfferKindSpecifics, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-offer-kind-specifics","steps"],
@@ -885,10 +764,8 @@ const activities: Activity[] = [
   }, [
     "Upgrade Good job into a Two-Part Spotlight! Spotlight 1 points to WHAT is in your friend's piece: Your artwork shows a red barn and a tractor. Spotlight 2 zooms in on ONE choice the artist nailed: You did a great job placing the barn firmly on the green grass line, or Your short crayon strokes make the puppy's fur look super fluffy! Place a small star sticky note right near that successful detail or tap your AAC detail symbols so your friend sees their craftsmanship clearly. One step at a time: we look at one example first, then review the key idea together.",
     "Upgrade Good job into a Two-Part Spotlight! Spotlight 1 points to WHAT is in your friend's piece: Your artwork shows a red barn and a tractor. Spotlight 2 zooms in on ONE choice the artist nailed: You did a great job placing the barn firmly on the green grass line, or Your short crayon strokes make the puppy's fur look super fluffy! Place a small star sticky note right near that successful detail or tap your AAC detail symbols so your friend sees their craftsmanship clearly. Watch and listen; tap, point, or say one word when ready.",
-    "Upgrade Good job into a Two-Part Spotlight! Spotlight 1 points to WHAT is in your friend's piece: Your artwork shows a red barn and a tractor. Spotlight 2 zooms in on ONE choice the artist nailed: You did a great job placing the barn firmly on the green grass line, or Your short crayon strokes make the puppy's fur look super fluffy! Place a small star sticky note right near that successful detail or tap your AAC detail symbols so your friend sees their craftsmanship clearly. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real peer artwork display cards, sticky-note star tags, and kind-specific feedback AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Upgrade Good job into a Two-Part Spotlight! Spotlight 1 points to WHAT is in your friend's piece: Your artwork shows a red barn and a tractor. Spotlight 2 zooms in on ONE choice the artist nailed: You did a great job placing the barn firmly on the green grass line, or Your short crayon strokes make the puppy's fur look super fluffy! Place a small star sticky note right near that successful detail or tap your AAC detail symbols so your friend sees their craftsmanship clearly.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-offer-kind-specifics-transfer", title: "Recognize a classmate's choices: admiring a sibling's drawing on the refrigerator",
     skillId: S_aivoArt2OfferKindSpecifics, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -899,10 +776,8 @@ const activities: Activity[] = [
   }, [
     "Your brother proudly hangs up a crayon drawing of a fiery volcano beside a calm blue bay. How can you give him kind, specific recognition instead of just saying Cool? Take your time; one step at a time with read-aloud available.",
     "Your brother proudly hangs up a crayon drawing of a fiery volcano beside a calm blue bay. How can you give him kind, specific recognition instead of just saying Cool? Point, tap, or say one word to answer.",
-    "Your brother proudly hangs up a crayon drawing of a fiery volcano beside a calm blue bay. How can you give him kind, specific recognition instead of just saying Cool? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real peer artwork display cards, sticky-note star tags, and kind-specific feedback AAC board on the table, your brother proudly hangs up a crayon drawing of a fiery volcano beside a calm blue bay. How can you give him kind, specific recognition instead of just saying Cool? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-offer-kind-specifics-show", title: "Recognize a classmate's choices: show what you know",
     skillId: S_aivoArt2OfferKindSpecifics, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-offer-kind-specifics","rubric-cards","help-cards"],
@@ -913,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "During gallery walk, a student places a sticky arrow beside a peer's oil-pastel butterfly and taps on AAC: Butterfly + You matched both wings across the center fold carefully. Which statement describes this peer feedback? Take your time; one step at a time with read-aloud available.",
     "During gallery walk, a student places a sticky arrow beside a peer's oil-pastel butterfly and taps on AAC: Butterfly + You matched both wings across the center fold carefully. Which statement describes this peer feedback? Point, tap, or say one word to answer.",
-    "During gallery walk, a student places a sticky arrow beside a peer's oil-pastel butterfly and taps on AAC: Butterfly + You matched both wings across the center fold carefully. Which statement describes this peer feedback? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real peer artwork display cards, sticky-note star tags, and kind-specific feedback AAC board on the table, during gallery walk, a student places a sticky arrow beside a peer's oil-pastel butterfly and taps on AAC: Butterfly + You matched both wings across the center fold carefully. Which statement describes this peer feedback? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-order-color-wheel-instruction", title: "Remember color relationships: watch and learn",
     skillId: S_aivoArt2OrderColorWheel, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-order-color-wheel","steps"],
@@ -924,10 +797,8 @@ const activities: Activity[] = [
   }, [
     "Now that you know how primary colors mix into secondary colors, you can rebuild the six-color wheel all by yourself—even with NO printed chart on the table! Picture the circle in cyclic rainbow order: red, orange, yellow, green, blue, purple, curving smoothly right back to red. Remember the secret check: every secondary chip must sit right between the two primary parents that create it, and going clockwise OR counterclockwise works equally well as long as all six neighbors stay true! One step at a time: we look at one example first, then review the key idea together.",
     "Now that you know how primary colors mix into secondary colors, you can rebuild the six-color wheel all by yourself—even with NO printed chart on the table! Picture the circle in cyclic rainbow order: red, orange, yellow, green, blue, purple, curving smoothly right back to red. Remember the secret check: every secondary chip must sit right between the two primary parents that create it, and going clockwise OR counterclockwise works equally well as long as all six neighbors stay true! Watch and listen; tap, point, or say one word when ready.",
-    "Now that you know how primary colors mix into secondary colors, you can rebuild the six-color wheel all by yourself—even with NO printed chart on the table! Picture the circle in cyclic rainbow order: red, orange, yellow, green, blue, purple, curving smoothly right back to red. Remember the secret check: every secondary chip must sit right between the two primary parents that create it, and going clockwise OR counterclockwise works equally well as long as all six neighbors stay true! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real six loose painted color chips (red, orange, yellow, green, blue, purple) and a blank six-spot circular mat without color labels mirroring the board while reading aloud one step at a time; no response required yet. Say: Now that you know how primary colors mix into secondary colors, you can rebuild the six-color wheel all by yourself—even with NO printed chart on the table! Picture the circle in cyclic rainbow order: red, orange, yellow, green, blue, purple, curving smoothly right back to red. Remember the secret check: every secondary chip must sit right between the two primary parents that create it, and going clockwise OR counterclockwise works equally well as long as all six neighbors stay true!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-order-color-wheel-guided", title: "Remember color relationships: try it together",
     skillId: S_aivoArt2OrderColorWheel, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-order-color-wheel","steps"],
@@ -936,10 +807,8 @@ const activities: Activity[] = [
   }, [
     "You have placed red, orange, yellow, and ___ on your blank circular mat, with blue and purple waiting in your hand. Which chip drops into the empty spot right between yellow and blue? Take your time; one step at a time with read-aloud available.",
     "You have placed red, orange, yellow, and ___ on your blank circular mat, with blue and purple waiting in your hand. Which chip drops into the empty spot right between yellow and blue? Point, tap, or say one word to answer.",
-    "You have placed red, orange, yellow, and ___ on your blank circular mat, with blue and purple waiting in your hand. Which chip drops into the empty spot right between yellow and blue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real six loose painted color chips (red, orange, yellow, green, blue, purple) and a blank six-spot circular mat without color labels on the table, you have placed red, orange, yellow, and ___ on your blank circular mat, with blue and purple waiting in your hand. Which chip drops into the empty spot right between yellow and blue? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-order-color-wheel-independent", title: "Remember color relationships: your turn",
     skillId: S_aivoArt2OrderColorWheel, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-order-color-wheel"],
@@ -949,10 +818,8 @@ const activities: Activity[] = [
   }, [
     "A student lays out all six chips in a circle from memory going counterclockwise: red, purple, blue, green, yellow, orange, and back to red. Is this color wheel in valid color-wheel order? Take your time; one step at a time with read-aloud available.",
     "A student lays out all six chips in a circle from memory going counterclockwise: red, purple, blue, green, yellow, orange, and back to red. Is this color wheel in valid color-wheel order? Point, tap, or say one word to answer.",
-    "A student lays out all six chips in a circle from memory going counterclockwise: red, purple, blue, green, yellow, orange, and back to red. Is this color wheel in valid color-wheel order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real six loose painted color chips (red, orange, yellow, green, blue, purple) and a blank six-spot circular mat without color labels on the table, a student lays out all six chips in a circle from memory going counterclockwise: red, purple, blue, green, yellow, orange, and back to red. Is this color wheel in valid color-wheel order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-order-color-wheel-match", title: "Remember color relationships: sort and match",
     skillId: S_aivoArt2OrderColorWheel, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-order-color-wheel"],
@@ -967,10 +834,8 @@ const activities: Activity[] = [
   }, [
     "Match each color chip to its exact two next-door neighbors on a six-color wheel. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each color chip to its exact two next-door neighbors on a six-color wheel. Point, tap, or slide each card to its partner.",
-    "Match each color chip to its exact two next-door neighbors on a six-color wheel. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real six loose painted color chips (red, orange, yellow, green, blue, purple) and a blank six-spot circular mat without color labels on the table, match each color chip to its exact two next-door neighbors on a six-color wheel. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-order-color-wheel-check", title: "Remember color relationships: quick check",
     skillId: S_aivoArt2OrderColorWheel, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-order-color-wheel","rubric-cards"],
@@ -980,10 +845,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at a rebuilt circle: red, yellow, orange, green, blue, purple. Which two chips need to trade seats so every color sits beside its true neighbors? Take your time; one step at a time with read-aloud available.",
     "Look closely at a rebuilt circle: red, yellow, orange, green, blue, purple. Which two chips need to trade seats so every color sits beside its true neighbors? Point, tap, or say one word to answer.",
-    "Look closely at a rebuilt circle: red, yellow, orange, green, blue, purple. Which two chips need to trade seats so every color sits beside its true neighbors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real six loose painted color chips (red, orange, yellow, green, blue, purple) and a blank six-spot circular mat without color labels on the table, look closely at a rebuilt circle: red, yellow, orange, green, blue, purple. Which two chips need to trade seats so every color sits beside its true neighbors? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-order-color-wheel-reteach", title: "Remember color relationships: another way in",
     skillId: S_aivoArt2OrderColorWheel, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-order-color-wheel","steps"],
@@ -991,10 +854,8 @@ const activities: Activity[] = [
   }, [
     "If six loose chips feel jumpy on a blank mat, build your circle in two calm waves! Wave 1: Place the three primary anchors—red, yellow, and blue—spaced out like the corners of a triangle with one empty seat between each pair. Wave 2: Tuck each mixed secondary into the empty seat between its two parents: orange between red and yellow, green between yellow and blue, purple between blue and red. Spin your finger around the whole loop—clockwise or counterclockwise—and check every neighbor pair! One step at a time: we look at one example first, then review the key idea together.",
     "If six loose chips feel jumpy on a blank mat, build your circle in two calm waves! Wave 1: Place the three primary anchors—red, yellow, and blue—spaced out like the corners of a triangle with one empty seat between each pair. Wave 2: Tuck each mixed secondary into the empty seat between its two parents: orange between red and yellow, green between yellow and blue, purple between blue and red. Spin your finger around the whole loop—clockwise or counterclockwise—and check every neighbor pair! Watch and listen; tap, point, or say one word when ready.",
-    "If six loose chips feel jumpy on a blank mat, build your circle in two calm waves! Wave 1: Place the three primary anchors—red, yellow, and blue—spaced out like the corners of a triangle with one empty seat between each pair. Wave 2: Tuck each mixed secondary into the empty seat between its two parents: orange between red and yellow, green between yellow and blue, purple between blue and red. Spin your finger around the whole loop—clockwise or counterclockwise—and check every neighbor pair! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real six loose painted color chips (red, orange, yellow, green, blue, purple) and a blank six-spot circular mat without color labels mirroring the board while reading aloud one step at a time; no response required yet. Say: If six loose chips feel jumpy on a blank mat, build your circle in two calm waves! Wave 1: Place the three primary anchors—red, yellow, and blue—spaced out like the corners of a triangle with one empty seat between each pair. Wave 2: Tuck each mixed secondary into the empty seat between its two parents: orange between red and yellow, green between yellow and blue, purple between blue and red. Spin your finger around the whole loop—clockwise or counterclockwise—and check every neighbor pair!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-order-color-wheel-transfer", title: "Remember color relationships: organizing colored pencils in a studio caddy",
     skillId: S_aivoArt2OrderColorWheel, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -1005,10 +866,8 @@ const activities: Activity[] = [
   }, [
     "You are setting up six pencil cups in a round tabletop carousel without a color chart: the cups already hold red, orange, yellow, green, and blue in order around the ring. Which color pencil cup completes the final open slot between blue and red? Take your time; one step at a time with read-aloud available.",
     "You are setting up six pencil cups in a round tabletop carousel without a color chart: the cups already hold red, orange, yellow, green, and blue in order around the ring. Which color pencil cup completes the final open slot between blue and red? Point, tap, or say one word to answer.",
-    "You are setting up six pencil cups in a round tabletop carousel without a color chart: the cups already hold red, orange, yellow, green, and blue in order around the ring. Which color pencil cup completes the final open slot between blue and red? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real six loose painted color chips (red, orange, yellow, green, blue, purple) and a blank six-spot circular mat without color labels on the table, you are setting up six pencil cups in a round tabletop carousel without a color chart: the cups already hold red, orange, yellow, green, and blue in order around the ring. Which color pencil cup completes the final open slot between blue and red? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-order-color-wheel-show", title: "Remember color relationships: show what you know",
     skillId: S_aivoArt2OrderColorWheel, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-order-color-wheel","rubric-cards","help-cards"],
@@ -1019,10 +878,8 @@ const activities: Activity[] = [
   }, [
     "Starting from yellow and moving clockwise around a blank circle mat, which complete six-chip sequence shows accurate color-wheel relationships from memory? Take your time; one step at a time with read-aloud available.",
     "Starting from yellow and moving clockwise around a blank circle mat, which complete six-chip sequence shows accurate color-wheel relationships from memory? Point, tap, or say one word to answer.",
-    "Starting from yellow and moving clockwise around a blank circle mat, which complete six-chip sequence shows accurate color-wheel relationships from memory? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real six loose painted color chips (red, orange, yellow, green, blue, purple) and a blank six-spot circular mat without color labels on the table, starting from yellow and moving clockwise around a blank circle mat, which complete six-chip sequence shows accurate color-wheel relationships from memory? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-for-depth-instruction", title: "Arrange a scene front to back: watch and learn",
     skillId: S_aivoArt2OverlapForDepth, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-overlap-for-depth","steps"],
@@ -1030,10 +887,8 @@ const activities: Activity[] = [
   }, [
     "Have you ever wondered how a flat painting can look deep enough to walk right into? One of the strongest artist tricks is overlapping! When you place one object so it covers part of a second object behind it, our brains immediately read the completely visible object as CLOSER (in front) and the partly covered object as FARTHER AWAY (in back). Layering three scene objects with clear overlaps builds a front-to-back story that brings flat collages and drawings to life! One step at a time: we look at one example first, then review the key idea together.",
     "Have you ever wondered how a flat painting can look deep enough to walk right into? One of the strongest artist tricks is overlapping! When you place one object so it covers part of a second object behind it, our brains immediately read the completely visible object as CLOSER (in front) and the partly covered object as FARTHER AWAY (in back). Layering three scene objects with clear overlaps builds a front-to-back story that brings flat collages and drawings to life! Watch and listen; tap, point, or say one word when ready.",
-    "Have you ever wondered how a flat painting can look deep enough to walk right into? One of the strongest artist tricks is overlapping! When you place one object so it covers part of a second object behind it, our brains immediately read the completely visible object as CLOSER (in front) and the partly covered object as FARTHER AWAY (in back). Layering three scene objects with clear overlaps builds a front-to-back story that brings flat collages and drawings to life! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three movable scene cutouts (flowerpot, park bench, brick wall), front-middle-back sequence cards, and glue stick mirroring the board while reading aloud one step at a time; no response required yet. Say: Have you ever wondered how a flat painting can look deep enough to walk right into? One of the strongest artist tricks is overlapping! When you place one object so it covers part of a second object behind it, our brains immediately read the completely visible object as CLOSER (in front) and the partly covered object as FARTHER AWAY (in back). Layering three scene objects with clear overlaps builds a front-to-back story that brings flat collages and drawings to life!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-for-depth-guided", title: "Arrange a scene front to back: try it together",
     skillId: S_aivoArt2OverlapForDepth, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-overlap-for-depth","steps"],
@@ -1042,10 +897,8 @@ const activities: Activity[] = [
   }, [
     "Look at three collage cutouts on a patio scene: a bright red flowerpot covers part of a wooden park bench, and the bench covers part of a leafy green hedge. Which object appears closest to the viewer in front? Take your time; one step at a time with read-aloud available.",
     "Look at three collage cutouts on a patio scene: a bright red flowerpot covers part of a wooden park bench, and the bench covers part of a leafy green hedge. Which object appears closest to the viewer in front? Point, tap, or say one word to answer.",
-    "Look at three collage cutouts on a patio scene: a bright red flowerpot covers part of a wooden park bench, and the bench covers part of a leafy green hedge. Which object appears closest to the viewer in front? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three movable scene cutouts (flowerpot, park bench, brick wall), front-middle-back sequence cards, and glue stick on the table, look at three collage cutouts on a patio scene: a bright red flowerpot covers part of a wooden park bench, and the bench covers part of a leafy green hedge. Which object appears closest to the viewer in front? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-for-depth-independent", title: "Arrange a scene front to back: your turn",
     skillId: S_aivoArt2OverlapForDepth, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-overlap-for-depth"],
@@ -1055,10 +908,8 @@ const activities: Activity[] = [
   }, [
     "In a harbor scene, you want a yellow tugboat to look CLOSEST, a red-and-white lighthouse in the MIDDLE, and distant purple mountains FARTHEST BACK. How should you layer those three cutouts? Take your time; one step at a time with read-aloud available.",
     "In a harbor scene, you want a yellow tugboat to look CLOSEST, a red-and-white lighthouse in the MIDDLE, and distant purple mountains FARTHEST BACK. How should you layer those three cutouts? Point, tap, or say one word to answer.",
-    "In a harbor scene, you want a yellow tugboat to look CLOSEST, a red-and-white lighthouse in the MIDDLE, and distant purple mountains FARTHEST BACK. How should you layer those three cutouts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three movable scene cutouts (flowerpot, park bench, brick wall), front-middle-back sequence cards, and glue stick on the table, in a harbor scene, you want a yellow tugboat to look CLOSEST, a red-and-white lighthouse in the MIDDLE, and distant purple mountains FARTHEST BACK. How should you layer those three cutouts? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-for-depth-match", title: "Arrange a scene front to back: sort and match",
     skillId: S_aivoArt2OverlapForDepth, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-overlap-for-depth"],
@@ -1073,10 +924,8 @@ const activities: Activity[] = [
   }, [
     "In a kitchen still-life scene where a crisp apple covers part of a striped mug, and the striped mug covers part of a tall bread box, match each item to its front-to-back order. Match one pair at a time; I can read each card aloud as often as you need.",
     "In a kitchen still-life scene where a crisp apple covers part of a striped mug, and the striped mug covers part of a tall bread box, match each item to its front-to-back order. Point, tap, or slide each card to its partner.",
-    "In a kitchen still-life scene where a crisp apple covers part of a striped mug, and the striped mug covers part of a tall bread box, match each item to its front-to-back order. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three movable scene cutouts (flowerpot, park bench, brick wall), front-middle-back sequence cards, and glue stick on the table, in a kitchen still-life scene where a crisp apple covers part of a striped mug, and the striped mug covers part of a tall bread box, match each item to its front-to-back order. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-for-depth-check", title: "Arrange a scene front to back: quick check",
     skillId: S_aivoArt2OverlapForDepth, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-overlap-for-depth","rubric-cards"],
@@ -1086,10 +935,8 @@ const activities: Activity[] = [
   }, [
     "Why do three paper pine trees glued in a neat non-touching line across the middle of a page look flatter than three pine trees where the bottom tree partly hides the middle tree and the middle tree partly hides the top tree? Take your time; one step at a time with read-aloud available.",
     "Why do three paper pine trees glued in a neat non-touching line across the middle of a page look flatter than three pine trees where the bottom tree partly hides the middle tree and the middle tree partly hides the top tree? Point, tap, or say one word to answer.",
-    "Why do three paper pine trees glued in a neat non-touching line across the middle of a page look flatter than three pine trees where the bottom tree partly hides the middle tree and the middle tree partly hides the top tree? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three movable scene cutouts (flowerpot, park bench, brick wall), front-middle-back sequence cards, and glue stick on the table, why do three paper pine trees glued in a neat non-touching line across the middle of a page look flatter than three pine trees where the bottom tree partly hides the middle tree and the middle tree partly hides the top tree? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-for-depth-reteach", title: "Arrange a scene front to back: another way in",
     skillId: S_aivoArt2OverlapForDepth, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-overlap-for-depth","steps"],
@@ -1097,10 +944,8 @@ const activities: Activity[] = [
   }, [
     "Try a real-world overlap test right at your table! Hold one closed hand near your nose and your other hand farther out behind it. Notice how your front hand hides part of your back hand—you can still tell the back hand is there, just farther away! Now build your paper scene from the farthest background forward: lay down the Back piece first, slide the Middle piece partly over it, and lay the Front piece partly over the middle. Tap your sequence cards—1 Front, 2 Middle, 3 Back—to check your depth! One step at a time: we look at one example first, then review the key idea together.",
     "Try a real-world overlap test right at your table! Hold one closed hand near your nose and your other hand farther out behind it. Notice how your front hand hides part of your back hand—you can still tell the back hand is there, just farther away! Now build your paper scene from the farthest background forward: lay down the Back piece first, slide the Middle piece partly over it, and lay the Front piece partly over the middle. Tap your sequence cards—1 Front, 2 Middle, 3 Back—to check your depth! Watch and listen; tap, point, or say one word when ready.",
-    "Try a real-world overlap test right at your table! Hold one closed hand near your nose and your other hand farther out behind it. Notice how your front hand hides part of your back hand—you can still tell the back hand is there, just farther away! Now build your paper scene from the farthest background forward: lay down the Back piece first, slide the Middle piece partly over it, and lay the Front piece partly over the middle. Tap your sequence cards—1 Front, 2 Middle, 3 Back—to check your depth! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three movable scene cutouts (flowerpot, park bench, brick wall), front-middle-back sequence cards, and glue stick mirroring the board while reading aloud one step at a time; no response required yet. Say: Try a real-world overlap test right at your table! Hold one closed hand near your nose and your other hand farther out behind it. Notice how your front hand hides part of your back hand—you can still tell the back hand is there, just farther away! Now build your paper scene from the farthest background forward: lay down the Back piece first, slide the Middle piece partly over it, and lay the Front piece partly over the middle. Tap your sequence cards—1 Front, 2 Middle, 3 Back—to check your depth!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-for-depth-transfer", title: "Arrange a scene front to back: arranging props for a puppet theater box",
     skillId: S_aivoArt2OverlapForDepth, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -1111,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "Inside a shoebox forest theater, you have a paper fox, a mushroom log, and distant snowy hills. You want the fox to pop right up in front of the mushroom log, with the snowy hills far behind both. Which placement builds that depth? Take your time; one step at a time with read-aloud available.",
     "Inside a shoebox forest theater, you have a paper fox, a mushroom log, and distant snowy hills. You want the fox to pop right up in front of the mushroom log, with the snowy hills far behind both. Which placement builds that depth? Point, tap, or say one word to answer.",
-    "Inside a shoebox forest theater, you have a paper fox, a mushroom log, and distant snowy hills. You want the fox to pop right up in front of the mushroom log, with the snowy hills far behind both. Which placement builds that depth? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three movable scene cutouts (flowerpot, park bench, brick wall), front-middle-back sequence cards, and glue stick on the table, inside a shoebox forest theater, you have a paper fox, a mushroom log, and distant snowy hills. You want the fox to pop right up in front of the mushroom log, with the snowy hills far behind both. Which placement builds that depth? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-for-depth-show", title: "Arrange a scene front to back: show what you know",
     skillId: S_aivoArt2OverlapForDepth, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-overlap-for-depth","rubric-cards","help-cards"],
@@ -1125,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "Look at a student's garden collage: a yellow watering can hides the left corner of a wooden raised bed, and the raised bed hides the lower trunk of an apple tree. Which front-to-back order matches these two overlaps? Take your time; one step at a time with read-aloud available.",
     "Look at a student's garden collage: a yellow watering can hides the left corner of a wooden raised bed, and the raised bed hides the lower trunk of an apple tree. Which front-to-back order matches these two overlaps? Point, tap, or say one word to answer.",
-    "Look at a student's garden collage: a yellow watering can hides the left corner of a wooden raised bed, and the raised bed hides the lower trunk of an apple tree. Which front-to-back order matches these two overlaps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three movable scene cutouts (flowerpot, park bench, brick wall), front-middle-back sequence cards, and glue stick on the table, look at a student's garden collage: a yellow watering can hides the left corner of a wooden raised bed, and the raised bed hides the lower trunk of an apple tree. Which front-to-back order matches these two overlaps? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-two-shapes-instruction", title: "Hide the back shape correctly: watch and learn",
     skillId: S_aivoArt2OverlapTwoShapes, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-overlap-two-shapes","steps"],
@@ -1136,10 +977,8 @@ const activities: Activity[] = [
   }, [
     "Drawing two overlapping shapes cleanly has one golden secret: the front shape stays completely WHOLE, while the hidden edge of the back shape DISAPPEARS behind it! If you let both outlines crisscross right inside the front shape, the top shape looks see-through like a soap bubble instead of solid. Draw the front shape first, start the back shape's edge, STOP your pencil whenever it bumps into the front shape (or gently erase the crossed hidden line!), and color each visible shape cleanly so the front shape clearly sits on top. One step at a time: we look at one example first, then review the key idea together.",
     "Drawing two overlapping shapes cleanly has one golden secret: the front shape stays completely WHOLE, while the hidden edge of the back shape DISAPPEARS behind it! If you let both outlines crisscross right inside the front shape, the top shape looks see-through like a soap bubble instead of solid. Draw the front shape first, start the back shape's edge, STOP your pencil whenever it bumps into the front shape (or gently erase the crossed hidden line!), and color each visible shape cleanly so the front shape clearly sits on top. Watch and listen; tap, point, or say one word when ready.",
-    "Drawing two overlapping shapes cleanly has one golden secret: the front shape stays completely WHOLE, while the hidden edge of the back shape DISAPPEARS behind it! If you let both outlines crisscross right inside the front shape, the top shape looks see-through like a soap bubble instead of solid. Draw the front shape first, start the back shape's edge, STOP your pencil whenever it bumps into the front shape (or gently erase the crossed hidden line!), and color each visible shape cleanly so the front shape clearly sits on top. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real drawing paper, light sketching pencil, soft eraser, two contrasting crayons, and front-back shape stencil cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Drawing two overlapping shapes cleanly has one golden secret: the front shape stays completely WHOLE, while the hidden edge of the back shape DISAPPEARS behind it! If you let both outlines crisscross right inside the front shape, the top shape looks see-through like a soap bubble instead of solid. Draw the front shape first, start the back shape's edge, STOP your pencil whenever it bumps into the front shape (or gently erase the crossed hidden line!), and color each visible shape cleanly so the front shape clearly sits on top.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-two-shapes-guided", title: "Hide the back shape correctly: try it together",
     skillId: S_aivoArt2OverlapTwoShapes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-overlap-two-shapes","steps"],
@@ -1148,10 +987,8 @@ const activities: Activity[] = [
   }, [
     "You want to draw a solid yellow circle sitting IN FRONT of a blue square. As you sketch the blue square behind the circle, what should happen where the square's corner meets the circle's border? Take your time; one step at a time with read-aloud available.",
     "You want to draw a solid yellow circle sitting IN FRONT of a blue square. As you sketch the blue square behind the circle, what should happen where the square's corner meets the circle's border? Point, tap, or say one word to answer.",
-    "You want to draw a solid yellow circle sitting IN FRONT of a blue square. As you sketch the blue square behind the circle, what should happen where the square's corner meets the circle's border? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real drawing paper, light sketching pencil, soft eraser, two contrasting crayons, and front-back shape stencil cards on the table, you want to draw a solid yellow circle sitting IN FRONT of a blue square. As you sketch the blue square behind the circle, what should happen where the square's corner meets the circle's border? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-two-shapes-independent", title: "Hide the back shape correctly: your turn",
     skillId: S_aivoArt2OverlapTwoShapes, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-overlap-two-shapes"],
@@ -1161,10 +998,8 @@ const activities: Activity[] = [
   }, [
     "Look at a drawing where a red triangle overlaps a green rectangle, yet a dark green line runs right across the inside of the red triangle so you can see both outlines crossing. How do you fix this see-through error? Take your time; one step at a time with read-aloud available.",
     "Look at a drawing where a red triangle overlaps a green rectangle, yet a dark green line runs right across the inside of the red triangle so you can see both outlines crossing. How do you fix this see-through error? Point, tap, or say one word to answer.",
-    "Look at a drawing where a red triangle overlaps a green rectangle, yet a dark green line runs right across the inside of the red triangle so you can see both outlines crossing. How do you fix this see-through error? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real drawing paper, light sketching pencil, soft eraser, two contrasting crayons, and front-back shape stencil cards on the table, look at a drawing where a red triangle overlaps a green rectangle, yet a dark green line runs right across the inside of the red triangle so you can see both outlines crossing. How do you fix this see-through error? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-two-shapes-match", title: "Hide the back shape correctly: sort and match",
     skillId: S_aivoArt2OverlapTwoShapes, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-overlap-two-shapes"],
@@ -1179,10 +1014,8 @@ const activities: Activity[] = [
   }, [
     "Sort each overlapping-shape drawing check into Solid Overlap (Front Hides Back) or See-Through Mistake (Needs Erasing). Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each overlapping-shape drawing check into Solid Overlap (Front Hides Back) or See-Through Mistake (Needs Erasing). Point, tap, or slide each card to its partner.",
-    "Sort each overlapping-shape drawing check into Solid Overlap (Front Hides Back) or See-Through Mistake (Needs Erasing). Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real drawing paper, light sketching pencil, soft eraser, two contrasting crayons, and front-back shape stencil cards on the table, sort each overlapping-shape drawing check into Solid Overlap (Front Hides Back) or See-Through Mistake (Needs Erasing). Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-two-shapes-check", title: "Hide the back shape correctly: quick check",
     skillId: S_aivoArt2OverlapTwoShapes, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-overlap-two-shapes","rubric-cards"],
@@ -1192,10 +1025,8 @@ const activities: Activity[] = [
   }, [
     "When coloring two properly overlapped shapes—a solid purple circle in front of a yellow triangle—how should you fill the colors? Take your time; one step at a time with read-aloud available.",
     "When coloring two properly overlapped shapes—a solid purple circle in front of a yellow triangle—how should you fill the colors? Point, tap, or say one word to answer.",
-    "When coloring two properly overlapped shapes—a solid purple circle in front of a yellow triangle—how should you fill the colors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real drawing paper, light sketching pencil, soft eraser, two contrasting crayons, and front-back shape stencil cards on the table, when coloring two properly overlapped shapes—a solid purple circle in front of a yellow triangle—how should you fill the colors? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-two-shapes-reteach", title: "Hide the back shape correctly: another way in",
     skillId: S_aivoArt2OverlapTwoShapes, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-overlap-two-shapes","steps"],
@@ -1203,10 +1034,8 @@ const activities: Activity[] = [
   }, [
     "Play our Pencil Stop-Sign game! First, draw your FRONT shape completely—say, a big bright triangle—and trace its whole outside fence cleanly. That fence is a stop sign! Now draw your BACK shape—a round circle peeking out behind it. Every time your pencil bumps into the triangle's fence, shout Stop! inside your head, jump cleanly over the triangle without drawing inside it, and finish the circle on the other side! Color the whole front triangle first, then color the visible peeking parts of the circle, and point right to the shape on top. One step at a time: we look at one example first, then review the key idea together.",
     "Play our Pencil Stop-Sign game! First, draw your FRONT shape completely—say, a big bright triangle—and trace its whole outside fence cleanly. That fence is a stop sign! Now draw your BACK shape—a round circle peeking out behind it. Every time your pencil bumps into the triangle's fence, shout Stop! inside your head, jump cleanly over the triangle without drawing inside it, and finish the circle on the other side! Color the whole front triangle first, then color the visible peeking parts of the circle, and point right to the shape on top. Watch and listen; tap, point, or say one word when ready.",
-    "Play our Pencil Stop-Sign game! First, draw your FRONT shape completely—say, a big bright triangle—and trace its whole outside fence cleanly. That fence is a stop sign! Now draw your BACK shape—a round circle peeking out behind it. Every time your pencil bumps into the triangle's fence, shout Stop! inside your head, jump cleanly over the triangle without drawing inside it, and finish the circle on the other side! Color the whole front triangle first, then color the visible peeking parts of the circle, and point right to the shape on top. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real drawing paper, light sketching pencil, soft eraser, two contrasting crayons, and front-back shape stencil cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Play our Pencil Stop-Sign game! First, draw your FRONT shape completely—say, a big bright triangle—and trace its whole outside fence cleanly. That fence is a stop sign! Now draw your BACK shape—a round circle peeking out behind it. Every time your pencil bumps into the triangle's fence, shout Stop! inside your head, jump cleanly over the triangle without drawing inside it, and finish the circle on the other side! Color the whole front triangle first, then color the visible peeking parts of the circle, and point right to the shape on top.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-two-shapes-transfer", title: "Hide the back shape correctly: designing a bookmark with layered stars",
     skillId: S_aivoArt2OverlapTwoShapes, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -1217,10 +1046,8 @@ const activities: Activity[] = [
   }, [
     "On a paper bookmark, you are drawing a bright gold star sitting in front of a larger teal moon crescent. Which step ensures viewers immediately see the gold star on top? Take your time; one step at a time with read-aloud available.",
     "On a paper bookmark, you are drawing a bright gold star sitting in front of a larger teal moon crescent. Which step ensures viewers immediately see the gold star on top? Point, tap, or say one word to answer.",
-    "On a paper bookmark, you are drawing a bright gold star sitting in front of a larger teal moon crescent. Which step ensures viewers immediately see the gold star on top? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real drawing paper, light sketching pencil, soft eraser, two contrasting crayons, and front-back shape stencil cards on the table, on a paper bookmark, you are drawing a bright gold star sitting in front of a larger teal moon crescent. Which step ensures viewers immediately see the gold star on top? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-overlap-two-shapes-show", title: "Hide the back shape correctly: show what you know",
     skillId: S_aivoArt2OverlapTwoShapes, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-overlap-two-shapes","rubric-cards","help-cards"],
@@ -1231,10 +1058,8 @@ const activities: Activity[] = [
   }, [
     "Look at a student's finished digital drawing of a solid coral rectangle sitting in front of a blue oval: the rectangle's four edges are whole, the hidden oval curve inside the rectangle is gone, each shape is filled cleanly, and the student points to the rectangle as in front. Which statement describes this work? Take your time; one step at a time with read-aloud available.",
     "Look at a student's finished digital drawing of a solid coral rectangle sitting in front of a blue oval: the rectangle's four edges are whole, the hidden oval curve inside the rectangle is gone, each shape is filled cleanly, and the student points to the rectangle as in front. Which statement describes this work? Point, tap, or say one word to answer.",
-    "Look at a student's finished digital drawing of a solid coral rectangle sitting in front of a blue oval: the rectangle's four edges are whole, the hidden oval curve inside the rectangle is gone, each shape is filled cleanly, and the student points to the rectangle as in front. Which statement describes this work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real drawing paper, light sketching pencil, soft eraser, two contrasting crayons, and front-back shape stencil cards on the table, look at a student's finished digital drawing of a solid coral rectangle sitting in front of a blue oval: the rectangle's four edges are whole, the hidden oval curve inside the rectangle is gone, each shape is filled cleanly, and the student points to the rectangle as in front. Which statement describes this work? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-pinch-even-pot-instruction", title: "Hollow a clay form: watch and learn",
     skillId: S_aivoArt2PinchEvenPot, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-pinch-even-pot","steps"],
@@ -1242,10 +1067,8 @@ const activities: Activity[] = [
   }, [
     "Turning one simple ball of clay into a sturdy little pinch pot feels like gentle studio magic! Always work on a clay mat and wash your hands with soap afterward. Start by rolling a smooth round ball, then press your thumb gently into the middle—stopping before you poke through the bottom so the base stays intact! Now rotate the clay slowly in your palm, making small, even pinches from the bottom upward all the way around like turning a tiny steering wheel. Check several spots around the wall with your fingers or a wooden gauge stick so every wall stays roughly the same thickness. One step at a time: we look at one example first, then review the key idea together.",
     "Turning one simple ball of clay into a sturdy little pinch pot feels like gentle studio magic! Always work on a clay mat and wash your hands with soap afterward. Start by rolling a smooth round ball, then press your thumb gently into the middle—stopping before you poke through the bottom so the base stays intact! Now rotate the clay slowly in your palm, making small, even pinches from the bottom upward all the way around like turning a tiny steering wheel. Check several spots around the wall with your fingers or a wooden gauge stick so every wall stays roughly the same thickness. Watch and listen; tap, point, or say one word when ready.",
-    "Turning one simple ball of clay into a sturdy little pinch pot feels like gentle studio magic! Always work on a clay mat and wash your hands with soap afterward. Start by rolling a smooth round ball, then press your thumb gently into the middle—stopping before you poke through the bottom so the base stays intact! Now rotate the clay slowly in your palm, making small, even pinches from the bottom upward all the way around like turning a tiny steering wheel. Check several spots around the wall with your fingers or a wooden gauge stick so every wall stays roughly the same thickness. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real one smooth ball of air-dry modeling clay, canvas clay mat, wooden thickness gauge stick (or craft stick), small damp sponge, and handwashing soap mirroring the board while reading aloud one step at a time; no response required yet. Say: Turning one simple ball of clay into a sturdy little pinch pot feels like gentle studio magic! Always work on a clay mat and wash your hands with soap afterward. Start by rolling a smooth round ball, then press your thumb gently into the middle—stopping before you poke through the bottom so the base stays intact! Now rotate the clay slowly in your palm, making small, even pinches from the bottom upward all the way around like turning a tiny steering wheel. Check several spots around the wall with your fingers or a wooden gauge stick so every wall stays roughly the same thickness.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-pinch-even-pot-guided", title: "Hollow a clay form: try it together",
     skillId: S_aivoArt2PinchEvenPot, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-pinch-even-pot","steps"],
@@ -1254,10 +1077,8 @@ const activities: Activity[] = [
   }, [
     "When starting your pinch pot from one smooth clay ball, how deep should you press your thumb to open the center well? Take your time; one step at a time with read-aloud available.",
     "When starting your pinch pot from one smooth clay ball, how deep should you press your thumb to open the center well? Point, tap, or say one word to answer.",
-    "When starting your pinch pot from one smooth clay ball, how deep should you press your thumb to open the center well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one smooth ball of air-dry modeling clay, canvas clay mat, wooden thickness gauge stick (or craft stick), small damp sponge, and handwashing soap on the table, when starting your pinch pot from one smooth clay ball, how deep should you press your thumb to open the center well? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-pinch-even-pot-independent", title: "Hollow a clay form: your turn",
     skillId: S_aivoArt2PinchEvenPot, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-pinch-even-pot"],
@@ -1267,10 +1088,8 @@ const activities: Activity[] = [
   }, [
     "While turning your clay pinch pot and checking the walls with a wooden gauge stick, you feel one side that is chunky and thick while the opposite side is already thin. What is your smartest next step? Take your time; one step at a time with read-aloud available.",
     "While turning your clay pinch pot and checking the walls with a wooden gauge stick, you feel one side that is chunky and thick while the opposite side is already thin. What is your smartest next step? Point, tap, or say one word to answer.",
-    "While turning your clay pinch pot and checking the walls with a wooden gauge stick, you feel one side that is chunky and thick while the opposite side is already thin. What is your smartest next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one smooth ball of air-dry modeling clay, canvas clay mat, wooden thickness gauge stick (or craft stick), small damp sponge, and handwashing soap on the table, while turning your clay pinch pot and checking the walls with a wooden gauge stick, you feel one side that is chunky and thick while the opposite side is already thin. What is your smartest next step? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-pinch-even-pot-match", title: "Hollow a clay form: sort and match",
     skillId: S_aivoArt2PinchEvenPot, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-pinch-even-pot"],
@@ -1285,10 +1104,8 @@ const activities: Activity[] = [
   }, [
     "Match each clay pinch-pot studio step to why it helps form an even, sturdy pot. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each clay pinch-pot studio step to why it helps form an even, sturdy pot. Point, tap, or slide each card to its partner.",
-    "Match each clay pinch-pot studio step to why it helps form an even, sturdy pot. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real one smooth ball of air-dry modeling clay, canvas clay mat, wooden thickness gauge stick (or craft stick), small damp sponge, and handwashing soap on the table, match each clay pinch-pot studio step to why it helps form an even, sturdy pot. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-pinch-even-pot-check", title: "Hollow a clay form: quick check",
     skillId: S_aivoArt2PinchEvenPot, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-pinch-even-pot","rubric-cards"],
@@ -1298,10 +1115,8 @@ const activities: Activity[] = [
   }, [
     "Why do ceramic artists pinch in SMALL turns all the way around the clay ball instead of squeezing one big spot really hard? Take your time; one step at a time with read-aloud available.",
     "Why do ceramic artists pinch in SMALL turns all the way around the clay ball instead of squeezing one big spot really hard? Point, tap, or say one word to answer.",
-    "Why do ceramic artists pinch in SMALL turns all the way around the clay ball instead of squeezing one big spot really hard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one smooth ball of air-dry modeling clay, canvas clay mat, wooden thickness gauge stick (or craft stick), small damp sponge, and handwashing soap on the table, why do ceramic artists pinch in SMALL turns all the way around the clay ball instead of squeezing one big spot really hard? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-pinch-even-pot-reteach", title: "Hollow a clay form: another way in",
     skillId: S_aivoArt2PinchEvenPot, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-pinch-even-pot","steps"],
@@ -1309,10 +1124,8 @@ const activities: Activity[] = [
   }, [
     "Try our quiet clay rhythm: Pinch, Turn, Check! Cradle your clay ball softly on your canvas mat (you can use your fingers, an adapted wooden shaping tool, or direct a helper step by step). Open a centered thumb nest with a solid floor underneath. Then go slow: gentle pinch, tiny quarter-turn, gentle pinch, tiny quarter-turn all around the circle! Slide your wooden gauge stick—or your thumb and pointer finger—around three different wall spots. If one wall feels thicker than the others, give just that chunky wall a few calm pinches until the cup feels wonderfully even! One step at a time: we look at one example first, then review the key idea together.",
     "Try our quiet clay rhythm: Pinch, Turn, Check! Cradle your clay ball softly on your canvas mat (you can use your fingers, an adapted wooden shaping tool, or direct a helper step by step). Open a centered thumb nest with a solid floor underneath. Then go slow: gentle pinch, tiny quarter-turn, gentle pinch, tiny quarter-turn all around the circle! Slide your wooden gauge stick—or your thumb and pointer finger—around three different wall spots. If one wall feels thicker than the others, give just that chunky wall a few calm pinches until the cup feels wonderfully even! Watch and listen; tap, point, or say one word when ready.",
-    "Try our quiet clay rhythm: Pinch, Turn, Check! Cradle your clay ball softly on your canvas mat (you can use your fingers, an adapted wooden shaping tool, or direct a helper step by step). Open a centered thumb nest with a solid floor underneath. Then go slow: gentle pinch, tiny quarter-turn, gentle pinch, tiny quarter-turn all around the circle! Slide your wooden gauge stick—or your thumb and pointer finger—around three different wall spots. If one wall feels thicker than the others, give just that chunky wall a few calm pinches until the cup feels wonderfully even! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real one smooth ball of air-dry modeling clay, canvas clay mat, wooden thickness gauge stick (or craft stick), small damp sponge, and handwashing soap mirroring the board while reading aloud one step at a time; no response required yet. Say: Try our quiet clay rhythm: Pinch, Turn, Check! Cradle your clay ball softly on your canvas mat (you can use your fingers, an adapted wooden shaping tool, or direct a helper step by step). Open a centered thumb nest with a solid floor underneath. Then go slow: gentle pinch, tiny quarter-turn, gentle pinch, tiny quarter-turn all around the circle! Slide your wooden gauge stick—or your thumb and pointer finger—around three different wall spots. If one wall feels thicker than the others, give just that chunky wall a few calm pinches until the cup feels wonderfully even!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-pinch-even-pot-transfer", title: "Hollow a clay form: sculpting a clay bird-bath dish for a garden diorama",
     skillId: S_aivoArt2PinchEvenPot, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -1323,10 +1136,8 @@ const activities: Activity[] = [
   }, [
     "Using air-dry clay on a table mat at home, you want to shape a shallow clay dish to hold tiny painted pebbles. How can you make sure the dish stays sturdy and does not break through the bottom? Take your time; one step at a time with read-aloud available.",
     "Using air-dry clay on a table mat at home, you want to shape a shallow clay dish to hold tiny painted pebbles. How can you make sure the dish stays sturdy and does not break through the bottom? Point, tap, or say one word to answer.",
-    "Using air-dry clay on a table mat at home, you want to shape a shallow clay dish to hold tiny painted pebbles. How can you make sure the dish stays sturdy and does not break through the bottom? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one smooth ball of air-dry modeling clay, canvas clay mat, wooden thickness gauge stick (or craft stick), small damp sponge, and handwashing soap on the table, using air-dry clay on a table mat at home, you want to shape a shallow clay dish to hold tiny painted pebbles. How can you make sure the dish stays sturdy and does not break through the bottom? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-pinch-even-pot-show", title: "Hollow a clay form: show what you know",
     skillId: S_aivoArt2PinchEvenPot, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-pinch-even-pot","rubric-cards","help-cards"],
@@ -1337,10 +1148,8 @@ const activities: Activity[] = [
   }, [
     "A student opens one clay ball with an intact base, works around the rim with small rotating pinches, checks four wall spots against a wooden craft-stick gauge, and smooths one thick spot until all four spots match closely. Which studio skill did this sculptor demonstrate? Take your time; one step at a time with read-aloud available.",
     "A student opens one clay ball with an intact base, works around the rim with small rotating pinches, checks four wall spots against a wooden craft-stick gauge, and smooths one thick spot until all four spots match closely. Which studio skill did this sculptor demonstrate? Point, tap, or say one word to answer.",
-    "A student opens one clay ball with an intact base, works around the rim with small rotating pinches, checks four wall spots against a wooden craft-stick gauge, and smooths one thick spot until all four spots match closely. Which studio skill did this sculptor demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one smooth ball of air-dry modeling clay, canvas clay mat, wooden thickness gauge stick (or craft stick), small damp sponge, and handwashing soap on the table, a student opens one clay ball with an intact base, works around the rim with small rotating pinches, checks four wall spots against a wooden craft-stick gauge, and smooths one thick spot until all four spots match closely. Which studio skill did this sculptor demonstrate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-plan-then-build-instruction", title: "Use a plan during making: watch and learn",
     skillId: S_aivoArt2PlanThenBuild, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-plan-then-build","steps"],
@@ -1348,10 +1157,8 @@ const activities: Activity[] = [
   }, [
     "Before builders raise a bridge or artists assemble a diorama, they make a clear plan! A studio plan can be a simple labeled sketch, a pictorial materials checklist, or both. Keeping your plan right beside your workspace while you build helps you gather only the supplies you need, place parts in the right spots, and check off each piece as you go. When your creation is done, you can point straight from your plan to your finished piece and spot how your blueprint guided your making! One step at a time: we look at one example first, then review the key idea together.",
     "Before builders raise a bridge or artists assemble a diorama, they make a clear plan! A studio plan can be a simple labeled sketch, a pictorial materials checklist, or both. Keeping your plan right beside your workspace while you build helps you gather only the supplies you need, place parts in the right spots, and check off each piece as you go. When your creation is done, you can point straight from your plan to your finished piece and spot how your blueprint guided your making! Watch and listen; tap, point, or say one word when ready.",
-    "Before builders raise a bridge or artists assemble a diorama, they make a clear plan! A studio plan can be a simple labeled sketch, a pictorial materials checklist, or both. Keeping your plan right beside your workspace while you build helps you gather only the supplies you need, place parts in the right spots, and check off each piece as you go. When your creation is done, you can point straight from your plan to your finished piece and spot how your blueprint guided your making! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-column plan sheet (My Sketch + My Materials Checklist), craft supplies (cardboard carton, craft sticks, yarn, paper buttons), and check-off pencil mirroring the board while reading aloud one step at a time; no response required yet. Say: Before builders raise a bridge or artists assemble a diorama, they make a clear plan! A studio plan can be a simple labeled sketch, a pictorial materials checklist, or both. Keeping your plan right beside your workspace while you build helps you gather only the supplies you need, place parts in the right spots, and check off each piece as you go. When your creation is done, you can point straight from your plan to your finished piece and spot how your blueprint guided your making!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-plan-then-build-guided", title: "Use a plan during making: try it together",
     skillId: S_aivoArt2PlanThenBuild, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-plan-then-build","steps"],
@@ -1360,10 +1167,8 @@ const activities: Activity[] = [
   }, [
     "You want to build a tabletop paper-bag owl puppet using brown paper bags, yellow felt eyes, triangle orange beak, and scalloped paper feathers. What should you do FIRST before taking supplies from the shelf? Take your time; one step at a time with read-aloud available.",
     "You want to build a tabletop paper-bag owl puppet using brown paper bags, yellow felt eyes, triangle orange beak, and scalloped paper feathers. What should you do FIRST before taking supplies from the shelf? Point, tap, or say one word to answer.",
-    "You want to build a tabletop paper-bag owl puppet using brown paper bags, yellow felt eyes, triangle orange beak, and scalloped paper feathers. What should you do FIRST before taking supplies from the shelf? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column plan sheet (My Sketch + My Materials Checklist), craft supplies (cardboard carton, craft sticks, yarn, paper buttons), and check-off pencil on the table, you want to build a tabletop paper-bag owl puppet using brown paper bags, yellow felt eyes, triangle orange beak, and scalloped paper feathers. What should you do FIRST before taking supplies from the shelf? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-plan-then-build-independent", title: "Use a plan during making: your turn",
     skillId: S_aivoArt2PlanThenBuild, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-plan-then-build"],
@@ -1373,10 +1178,8 @@ const activities: Activity[] = [
   }, [
     "Look at a student's birdhouse blueprint: it lists one small milk carton, a pitched craft-stick roof, a round paper doorway, and a wooden button perch. While building, the student keeps the blueprint beside their mat. Which action shows following the plan? Take your time; one step at a time with read-aloud available.",
     "Look at a student's birdhouse blueprint: it lists one small milk carton, a pitched craft-stick roof, a round paper doorway, and a wooden button perch. While building, the student keeps the blueprint beside their mat. Which action shows following the plan? Point, tap, or say one word to answer.",
-    "Look at a student's birdhouse blueprint: it lists one small milk carton, a pitched craft-stick roof, a round paper doorway, and a wooden button perch. While building, the student keeps the blueprint beside their mat. Which action shows following the plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column plan sheet (My Sketch + My Materials Checklist), craft supplies (cardboard carton, craft sticks, yarn, paper buttons), and check-off pencil on the table, look at a student's birdhouse blueprint: it lists one small milk carton, a pitched craft-stick roof, a round paper doorway, and a wooden button perch. While building, the student keeps the blueprint beside their mat. Which action shows following the plan? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-plan-then-build-match", title: "Use a plan during making: sort and match",
     skillId: S_aivoArt2PlanThenBuild, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-plan-then-build"],
@@ -1391,10 +1194,8 @@ const activities: Activity[] = [
   }, [
     "Match each step in the Plan-Then-Build studio routine to what happens at that step. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each step in the Plan-Then-Build studio routine to what happens at that step. Point, tap, or slide each card to its partner.",
-    "Match each step in the Plan-Then-Build studio routine to what happens at that step. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real two-column plan sheet (My Sketch + My Materials Checklist), craft supplies (cardboard carton, craft sticks, yarn, paper buttons), and check-off pencil on the table, match each step in the Plan-Then-Build studio routine to what happens at that step. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-plan-then-build-check", title: "Use a plan during making: quick check",
     skillId: S_aivoArt2PlanThenBuild, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-plan-then-build","rubric-cards"],
@@ -1404,10 +1205,8 @@ const activities: Activity[] = [
   }, [
     "Midway through building a cardboard toy boat from your sketch, you notice the paper sail on your plan has a striped blue pennant at the top that you have not added yet. How did your plan just help you? Take your time; one step at a time with read-aloud available.",
     "Midway through building a cardboard toy boat from your sketch, you notice the paper sail on your plan has a striped blue pennant at the top that you have not added yet. How did your plan just help you? Point, tap, or say one word to answer.",
-    "Midway through building a cardboard toy boat from your sketch, you notice the paper sail on your plan has a striped blue pennant at the top that you have not added yet. How did your plan just help you? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column plan sheet (My Sketch + My Materials Checklist), craft supplies (cardboard carton, craft sticks, yarn, paper buttons), and check-off pencil on the table, midway through building a cardboard toy boat from your sketch, you notice the paper sail on your plan has a striped blue pennant at the top that you have not added yet. How did your plan just help you? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-plan-then-build-reteach", title: "Use a plan during making: another way in",
     skillId: S_aivoArt2PlanThenBuild, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-plan-then-build","steps"],
@@ -1415,10 +1214,8 @@ const activities: Activity[] = [
   }, [
     "Think of your studio plan like a treasure map for your own hands! Fold a half-sheet into two cozy boxes: draw a simple outline of what you will build on the left, and draw or stick picture icons of your 3 or 4 materials on the right—like Carton, Craft Sticks, Tape, and Yarn. Set that map right above your work mat so your eyes can glance up as you build. Every time you attach a planned part, place a happy checkmark beside it—and when you finish, point to two twins that match on both your plan and your finished model! One step at a time: we look at one example first, then review the key idea together.",
     "Think of your studio plan like a treasure map for your own hands! Fold a half-sheet into two cozy boxes: draw a simple outline of what you will build on the left, and draw or stick picture icons of your 3 or 4 materials on the right—like Carton, Craft Sticks, Tape, and Yarn. Set that map right above your work mat so your eyes can glance up as you build. Every time you attach a planned part, place a happy checkmark beside it—and when you finish, point to two twins that match on both your plan and your finished model! Watch and listen; tap, point, or say one word when ready.",
-    "Think of your studio plan like a treasure map for your own hands! Fold a half-sheet into two cozy boxes: draw a simple outline of what you will build on the left, and draw or stick picture icons of your 3 or 4 materials on the right—like Carton, Craft Sticks, Tape, and Yarn. Set that map right above your work mat so your eyes can glance up as you build. Every time you attach a planned part, place a happy checkmark beside it—and when you finish, point to two twins that match on both your plan and your finished model! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-column plan sheet (My Sketch + My Materials Checklist), craft supplies (cardboard carton, craft sticks, yarn, paper buttons), and check-off pencil mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of your studio plan like a treasure map for your own hands! Fold a half-sheet into two cozy boxes: draw a simple outline of what you will build on the left, and draw or stick picture icons of your 3 or 4 materials on the right—like Carton, Craft Sticks, Tape, and Yarn. Set that map right above your work mat so your eyes can glance up as you build. Every time you attach a planned part, place a happy checkmark beside it—and when you finish, point to two twins that match on both your plan and your finished model!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-plan-then-build-transfer", title: "Use a plan during making: making a cardboard marble maze at home",
     skillId: S_aivoArt2PlanThenBuild, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -1429,10 +1226,8 @@ const activities: Activity[] = [
   }, [
     "Before gluing cardboard bumper walls inside a shoebox lid to create a marble maze at home, how can you use the plan-then-build habit? Take your time; one step at a time with read-aloud available.",
     "Before gluing cardboard bumper walls inside a shoebox lid to create a marble maze at home, how can you use the plan-then-build habit? Point, tap, or say one word to answer.",
-    "Before gluing cardboard bumper walls inside a shoebox lid to create a marble maze at home, how can you use the plan-then-build habit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column plan sheet (My Sketch + My Materials Checklist), craft supplies (cardboard carton, craft sticks, yarn, paper buttons), and check-off pencil on the table, before gluing cardboard bumper walls inside a shoebox lid to create a marble maze at home, how can you use the plan-then-build habit? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-plan-then-build-show", title: "Use a plan during making: show what you know",
     skillId: S_aivoArt2PlanThenBuild, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-plan-then-build","rubric-cards","help-cards"],
@@ -1443,10 +1238,8 @@ const activities: Activity[] = [
   }, [
     "A student creates a pictorial plan for a recycled garden lantern showing a tin-free paper cup, tissue-paper windows, and a braided yarn handle, then builds the lantern and points to the tissue windows and yarn handle on both the plan and the model. Which statement confirms mastery? Take your time; one step at a time with read-aloud available.",
     "A student creates a pictorial plan for a recycled garden lantern showing a tin-free paper cup, tissue-paper windows, and a braided yarn handle, then builds the lantern and points to the tissue windows and yarn handle on both the plan and the model. Which statement confirms mastery? Point, tap, or say one word to answer.",
-    "A student creates a pictorial plan for a recycled garden lantern showing a tin-free paper cup, tissue-paper windows, and a braided yarn handle, then builds the lantern and points to the tissue windows and yarn handle on both the plan and the model. Which statement confirms mastery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column plan sheet (My Sketch + My Materials Checklist), craft supplies (cardboard carton, craft sticks, yarn, paper buttons), and check-off pencil on the table, a student creates a pictorial plan for a recycled garden lantern showing a tin-free paper cup, tissue-paper windows, and a braided yarn handle, then builds the lantern and points to the tissue windows and yarn handle on both the plan and the model. Which statement confirms mastery? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-resist-wax-wash-instruction", title: "Keep wax marks through a wash: watch and learn",
     skillId: S_aivoArt2ResistWaxWash, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-resist-wax-wash","steps"],
@@ -1454,10 +1247,8 @@ const activities: Activity[] = [
   }, [
     "Wax and water do not like to mix—and artists turn that science fact into a glowing studio technique called wax resist! First, draw bold, firm lines or shapes with wax crayon or oil pastel (even white crayon on white paper makes a secret hidden message!). Next, dip your soft brush gently in clean water, swirl lightly on a watercolor pan without scrubbing the bristles, and sweep a watery wash smoothly across the page. The watery paint beads up and slides right off the waxy lines so your drawing shines brightly through the wash! Rest wet work flat on the drying rack when finished. One step at a time: we look at one example first, then review the key idea together.",
     "Wax and water do not like to mix—and artists turn that science fact into a glowing studio technique called wax resist! First, draw bold, firm lines or shapes with wax crayon or oil pastel (even white crayon on white paper makes a secret hidden message!). Next, dip your soft brush gently in clean water, swirl lightly on a watercolor pan without scrubbing the bristles, and sweep a watery wash smoothly across the page. The watery paint beads up and slides right off the waxy lines so your drawing shines brightly through the wash! Rest wet work flat on the drying rack when finished. Watch and listen; tap, point, or say one word when ready.",
-    "Wax and water do not like to mix—and artists turn that science fact into a glowing studio technique called wax resist! First, draw bold, firm lines or shapes with wax crayon or oil pastel (even white crayon on white paper makes a secret hidden message!). Next, dip your soft brush gently in clean water, swirl lightly on a watercolor pan without scrubbing the bristles, and sweep a watery wash smoothly across the page. The watery paint beads up and slides right off the waxy lines so your drawing shines brightly through the wash! Rest wet work flat on the drying rack when finished. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real heavy watercolor paper, bright wax crayons or oil pastels (including white), watercolor pan set, soft flat brush, clean water cup, dry control strip, and flat drying rack mirroring the board while reading aloud one step at a time; no response required yet. Say: Wax and water do not like to mix—and artists turn that science fact into a glowing studio technique called wax resist! First, draw bold, firm lines or shapes with wax crayon or oil pastel (even white crayon on white paper makes a secret hidden message!). Next, dip your soft brush gently in clean water, swirl lightly on a watercolor pan without scrubbing the bristles, and sweep a watery wash smoothly across the page. The watery paint beads up and slides right off the waxy lines so your drawing shines brightly through the wash! Rest wet work flat on the drying rack when finished.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-resist-wax-wash-guided", title: "Keep wax marks through a wash: try it together",
     skillId: S_aivoArt2ResistWaxWash, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-resist-wax-wash","steps"],
@@ -1466,10 +1257,8 @@ const activities: Activity[] = [
   }, [
     "You press firmly with a white wax crayon to draw sparkling snowflakes on white watercolor paper, then brush watery dark-blue watercolor right across the whole page. What happens to your white snowflakes? Take your time; one step at a time with read-aloud available.",
     "You press firmly with a white wax crayon to draw sparkling snowflakes on white watercolor paper, then brush watery dark-blue watercolor right across the whole page. What happens to your white snowflakes? Point, tap, or say one word to answer.",
-    "You press firmly with a white wax crayon to draw sparkling snowflakes on white watercolor paper, then brush watery dark-blue watercolor right across the whole page. What happens to your white snowflakes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real heavy watercolor paper, bright wax crayons or oil pastels (including white), watercolor pan set, soft flat brush, clean water cup, dry control strip, and flat drying rack on the table, you press firmly with a white wax crayon to draw sparkling snowflakes on white watercolor paper, then brush watery dark-blue watercolor right across the whole page. What happens to your white snowflakes? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-resist-wax-wash-independent", title: "Keep wax marks through a wash: your turn",
     skillId: S_aivoArt2ResistWaxWash, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-resist-wax-wash"],
@@ -1479,10 +1268,8 @@ const activities: Activity[] = [
   }, [
     "Before brushing watercolor over your wax-crayon ocean fish, why should you press FIRMLY with your crayon or oil pastel? Take your time; one step at a time with read-aloud available.",
     "Before brushing watercolor over your wax-crayon ocean fish, why should you press FIRMLY with your crayon or oil pastel? Point, tap, or say one word to answer.",
-    "Before brushing watercolor over your wax-crayon ocean fish, why should you press FIRMLY with your crayon or oil pastel? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real heavy watercolor paper, bright wax crayons or oil pastels (including white), watercolor pan set, soft flat brush, clean water cup, dry control strip, and flat drying rack on the table, before brushing watercolor over your wax-crayon ocean fish, why should you press FIRMLY with your crayon or oil pastel? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-resist-wax-wash-match", title: "Keep wax marks through a wash: sort and match",
     skillId: S_aivoArt2ResistWaxWash, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-resist-wax-wash"],
@@ -1497,10 +1284,8 @@ const activities: Activity[] = [
   }, [
     "Match each wax-resist studio action to what happens on the paper. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each wax-resist studio action to what happens on the paper. Point, tap, or slide each card to its partner.",
-    "Match each wax-resist studio action to what happens on the paper. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real heavy watercolor paper, bright wax crayons or oil pastels (including white), watercolor pan set, soft flat brush, clean water cup, dry control strip, and flat drying rack on the table, match each wax-resist studio action to what happens on the paper. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-resist-wax-wash-check", title: "Keep wax marks through a wash: quick check",
     skillId: S_aivoArt2ResistWaxWash, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-resist-wax-wash","rubric-cards"],
@@ -1510,10 +1295,8 @@ const activities: Activity[] = [
   }, [
     "A student tries wax resist with a regular washable marker instead of a wax crayon and notices the marker lines bleed and blur into the watercolor wash. Why did the marker NOT resist the wash? Take your time; one step at a time with read-aloud available.",
     "A student tries wax resist with a regular washable marker instead of a wax crayon and notices the marker lines bleed and blur into the watercolor wash. Why did the marker NOT resist the wash? Point, tap, or say one word to answer.",
-    "A student tries wax resist with a regular washable marker instead of a wax crayon and notices the marker lines bleed and blur into the watercolor wash. Why did the marker NOT resist the wash? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real heavy watercolor paper, bright wax crayons or oil pastels (including white), watercolor pan set, soft flat brush, clean water cup, dry control strip, and flat drying rack on the table, a student tries wax resist with a regular washable marker instead of a wax crayon and notices the marker lines bleed and blur into the watercolor wash. Why did the marker NOT resist the wash? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-resist-wax-wash-reteach", title: "Keep wax marks through a wash: another way in",
     skillId: S_aivoArt2ResistWaxWash, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-resist-wax-wash","steps"],
@@ -1521,10 +1304,8 @@ const activities: Activity[] = [
   }, [
     "Think of wax crayon like a tiny yellow raincoat drawn right onto your paper! Wherever the waxy raincoat sits, watery watercolor droplets roll right off—just like raindrops beading off a real raincoat! Test it beside a dry control strip: press firmly with yellow or white crayon to draw stars, swirl your gentle wet brush in purple watercolor, and sweep calmly across the page. Watch those wax stars stay dry and glowing right through the purple sky! Point or tap your AAC card where the wash beads up around the wax, and lay your finished sheet flat to dry. One step at a time: we look at one example first, then review the key idea together.",
     "Think of wax crayon like a tiny yellow raincoat drawn right onto your paper! Wherever the waxy raincoat sits, watery watercolor droplets roll right off—just like raindrops beading off a real raincoat! Test it beside a dry control strip: press firmly with yellow or white crayon to draw stars, swirl your gentle wet brush in purple watercolor, and sweep calmly across the page. Watch those wax stars stay dry and glowing right through the purple sky! Point or tap your AAC card where the wash beads up around the wax, and lay your finished sheet flat to dry. Watch and listen; tap, point, or say one word when ready.",
-    "Think of wax crayon like a tiny yellow raincoat drawn right onto your paper! Wherever the waxy raincoat sits, watery watercolor droplets roll right off—just like raindrops beading off a real raincoat! Test it beside a dry control strip: press firmly with yellow or white crayon to draw stars, swirl your gentle wet brush in purple watercolor, and sweep calmly across the page. Watch those wax stars stay dry and glowing right through the purple sky! Point or tap your AAC card where the wash beads up around the wax, and lay your finished sheet flat to dry. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real heavy watercolor paper, bright wax crayons or oil pastels (including white), watercolor pan set, soft flat brush, clean water cup, dry control strip, and flat drying rack mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of wax crayon like a tiny yellow raincoat drawn right onto your paper! Wherever the waxy raincoat sits, watery watercolor droplets roll right off—just like raindrops beading off a real raincoat! Test it beside a dry control strip: press firmly with yellow or white crayon to draw stars, swirl your gentle wet brush in purple watercolor, and sweep calmly across the page. Watch those wax stars stay dry and glowing right through the purple sky! Point or tap your AAC card where the wash beads up around the wax, and lay your finished sheet flat to dry.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-resist-wax-wash-transfer", title: "Keep wax marks through a wash: making a secret-message card for a friend",
     skillId: S_aivoArt2ResistWaxWash, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -1535,10 +1316,8 @@ const activities: Activity[] = [
   }, [
     "At home you want to create a surprise birthday card where a hidden drawing of balloons magically appears only after your friend brushes watery blue paint across the white front. Which drawing tool should you use for the hidden balloons? Take your time; one step at a time with read-aloud available.",
     "At home you want to create a surprise birthday card where a hidden drawing of balloons magically appears only after your friend brushes watery blue paint across the white front. Which drawing tool should you use for the hidden balloons? Point, tap, or say one word to answer.",
-    "At home you want to create a surprise birthday card where a hidden drawing of balloons magically appears only after your friend brushes watery blue paint across the white front. Which drawing tool should you use for the hidden balloons? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real heavy watercolor paper, bright wax crayons or oil pastels (including white), watercolor pan set, soft flat brush, clean water cup, dry control strip, and flat drying rack on the table, at home you want to create a surprise birthday card where a hidden drawing of balloons magically appears only after your friend brushes watery blue paint across the white front. Which drawing tool should you use for the hidden balloons? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-resist-wax-wash-show", title: "Keep wax marks through a wash: show what you know",
     skillId: S_aivoArt2ResistWaxWash, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-resist-wax-wash","rubric-cards","help-cards"],
@@ -1549,10 +1328,8 @@ const activities: Activity[] = [
   }, [
     "Look at a student's dry crayon test strip beside their finished watercolor-washed night sky: on the washed sheet, dark indigo paint fills the paper evenly while bright yellow oil-pastel stars stay crisp with tiny paint beads along their edges, and the student points directly to the beading wax border. What does this evidence show? Take your time; one step at a time with read-aloud available.",
     "Look at a student's dry crayon test strip beside their finished watercolor-washed night sky: on the washed sheet, dark indigo paint fills the paper evenly while bright yellow oil-pastel stars stay crisp with tiny paint beads along their edges, and the student points directly to the beading wax border. What does this evidence show? Point, tap, or say one word to answer.",
-    "Look at a student's dry crayon test strip beside their finished watercolor-washed night sky: on the washed sheet, dark indigo paint fills the paper evenly while bright yellow oil-pastel stars stay crisp with tiny paint beads along their edges, and the student points directly to the beading wax border. What does this evidence show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real heavy watercolor paper, bright wax crayons or oil pastels (including white), watercolor pan set, soft flat brush, clean water cup, dry control strip, and flat drying rack on the table, look at a student's dry crayon test strip beside their finished watercolor-washed night sky: on the washed sheet, dark indigo paint fills the paper evenly while bright yellow oil-pastel stars stay crisp with tiny paint beads along their edges, and the student points directly to the beading wax border. What does this evidence show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-split-mood-zones-instruction", title: "Separate two moods by palette: watch and learn",
     skillId: S_aivoArt2SplitMoodZones, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-split-mood-zones","steps"],
@@ -1560,10 +1337,8 @@ const activities: Activity[] = [
   }, [
     "Last year you made one warm picture and one cool picture—now you can bring BOTH palettes into ONE dramatic artwork! Artists split a single scene into a warm-color zone (reds, oranges, yellows) and a cool-color zone (blues, greens, purples) with a clear boundary between them. Think of a glowing amber campfire inside a chilly blue-violet night forest, or a sunny golden bakery window beside a rainy teal street. Separating two color zones lets one picture hold two distinct moods at once, and each artist gets to name the mood they planned for each side. One step at a time: we look at one example first, then review the key idea together.",
     "Last year you made one warm picture and one cool picture—now you can bring BOTH palettes into ONE dramatic artwork! Artists split a single scene into a warm-color zone (reds, oranges, yellows) and a cool-color zone (blues, greens, purples) with a clear boundary between them. Think of a glowing amber campfire inside a chilly blue-violet night forest, or a sunny golden bakery window beside a rainy teal street. Separating two color zones lets one picture hold two distinct moods at once, and each artist gets to name the mood they planned for each side. Watch and listen; tap, point, or say one word when ready.",
-    "Last year you made one warm picture and one cool picture—now you can bring BOTH palettes into ONE dramatic artwork! Artists split a single scene into a warm-color zone (reds, oranges, yellows) and a cool-color zone (blues, greens, purples) with a clear boundary between them. Think of a glowing amber campfire inside a chilly blue-violet night forest, or a sunny golden bakery window beside a rainy teal street. Separating two color zones lets one picture hold two distinct moods at once, and each artist gets to name the mood they planned for each side. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real watercolor or pastel paper divided into two scene regions, warm and cool color sets, mood word/symbol cards, and boundary-pointer strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Last year you made one warm picture and one cool picture—now you can bring BOTH palettes into ONE dramatic artwork! Artists split a single scene into a warm-color zone (reds, oranges, yellows) and a cool-color zone (blues, greens, purples) with a clear boundary between them. Think of a glowing amber campfire inside a chilly blue-violet night forest, or a sunny golden bakery window beside a rainy teal street. Separating two color zones lets one picture hold two distinct moods at once, and each artist gets to name the mood they planned for each side.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-split-mood-zones-guided", title: "Separate two moods by palette: try it together",
     skillId: S_aivoArt2SplitMoodZones, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-split-mood-zones","steps"],
@@ -1572,10 +1347,8 @@ const activities: Activity[] = [
   }, [
     "You want to paint a cozy orange-and-yellow treehouse lantern glowing safely inside a quiet, chilly blue-and-purple winter woods. Where is the boundary between your two palette zones? Take your time; one step at a time with read-aloud available.",
     "You want to paint a cozy orange-and-yellow treehouse lantern glowing safely inside a quiet, chilly blue-and-purple winter woods. Where is the boundary between your two palette zones? Point, tap, or say one word to answer.",
-    "You want to paint a cozy orange-and-yellow treehouse lantern glowing safely inside a quiet, chilly blue-and-purple winter woods. Where is the boundary between your two palette zones? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real watercolor or pastel paper divided into two scene regions, warm and cool color sets, mood word/symbol cards, and boundary-pointer strip on the table, you want to paint a cozy orange-and-yellow treehouse lantern glowing safely inside a quiet, chilly blue-and-purple winter woods. Where is the boundary between your two palette zones? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-split-mood-zones-independent", title: "Separate two moods by palette: your turn",
     skillId: S_aivoArt2SplitMoodZones, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-split-mood-zones"],
@@ -1585,10 +1358,8 @@ const activities: Activity[] = [
   }, [
     "Inside one pastel drawing, an artist colors a lively sunlit meadow on the left with bright yellows, oranges, and reds, and colors a peaceful shady cave on the right with deep blues, greens, and violets. Why did the artist keep the two palettes in separate zones? Take your time; one step at a time with read-aloud available.",
     "Inside one pastel drawing, an artist colors a lively sunlit meadow on the left with bright yellows, oranges, and reds, and colors a peaceful shady cave on the right with deep blues, greens, and violets. Why did the artist keep the two palettes in separate zones? Point, tap, or say one word to answer.",
-    "Inside one pastel drawing, an artist colors a lively sunlit meadow on the left with bright yellows, oranges, and reds, and colors a peaceful shady cave on the right with deep blues, greens, and violets. Why did the artist keep the two palettes in separate zones? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real watercolor or pastel paper divided into two scene regions, warm and cool color sets, mood word/symbol cards, and boundary-pointer strip on the table, inside one pastel drawing, an artist colors a lively sunlit meadow on the left with bright yellows, oranges, and reds, and colors a peaceful shady cave on the right with deep blues, greens, and violets. Why did the artist keep the two palettes in separate zones? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-split-mood-zones-match", title: "Separate two moods by palette: sort and match",
     skillId: S_aivoArt2SplitMoodZones, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-split-mood-zones"],
@@ -1603,10 +1374,8 @@ const activities: Activity[] = [
   }, [
     "Match each scene region in a split-palette picture to its Warm Zone or Cool Zone. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each scene region in a split-palette picture to its Warm Zone or Cool Zone. Point, tap, or slide each card to its partner.",
-    "Match each scene region in a split-palette picture to its Warm Zone or Cool Zone. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real watercolor or pastel paper divided into two scene regions, warm and cool color sets, mood word/symbol cards, and boundary-pointer strip on the table, match each scene region in a split-palette picture to its Warm Zone or Cool Zone. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-split-mood-zones-check", title: "Separate two moods by palette: quick check",
     skillId: S_aivoArt2SplitMoodZones, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-split-mood-zones","rubric-cards"],
@@ -1616,10 +1385,8 @@ const activities: Activity[] = [
   }, [
     "Look at a student's split-zone painting: a fiery orange-and-yellow campfire ring fills the center, and cool blue-and-green pine trees wrap around the outside, with the student matching Cozy/Energetic to the campfire and Calm/Chilly to the night woods. What makes this color plan successful? Take your time; one step at a time with read-aloud available.",
     "Look at a student's split-zone painting: a fiery orange-and-yellow campfire ring fills the center, and cool blue-and-green pine trees wrap around the outside, with the student matching Cozy/Energetic to the campfire and Calm/Chilly to the night woods. What makes this color plan successful? Point, tap, or say one word to answer.",
-    "Look at a student's split-zone painting: a fiery orange-and-yellow campfire ring fills the center, and cool blue-and-green pine trees wrap around the outside, with the student matching Cozy/Energetic to the campfire and Calm/Chilly to the night woods. What makes this color plan successful? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real watercolor or pastel paper divided into two scene regions, warm and cool color sets, mood word/symbol cards, and boundary-pointer strip on the table, look at a student's split-zone painting: a fiery orange-and-yellow campfire ring fills the center, and cool blue-and-green pine trees wrap around the outside, with the student matching Cozy/Energetic to the campfire and Calm/Chilly to the night woods. What makes this color plan successful? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-split-mood-zones-reteach", title: "Separate two moods by palette: another way in",
     skillId: S_aivoArt2SplitMoodZones, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-split-mood-zones","steps"],
@@ -1627,10 +1394,8 @@ const activities: Activity[] = [
   }, [
     "Lightly draw one clear dividing line across your picture—like a window frame, a cave doorway, a shoreline, or a hilltop—before you pick up any paint or pastel! Place your warm crayons (red, orange, yellow) on one side of your tray and your cool crayons (blue, green, purple) on the other side. Fill Zone 1 exclusively with warm colors to build your first mood, then cross your boundary line and fill Zone 2 with cool colors to build the contrasting mood. Point along the boundary line and pick two mood symbol cards to share your artistic choice! One step at a time: we look at one example first, then review the key idea together.",
     "Lightly draw one clear dividing line across your picture—like a window frame, a cave doorway, a shoreline, or a hilltop—before you pick up any paint or pastel! Place your warm crayons (red, orange, yellow) on one side of your tray and your cool crayons (blue, green, purple) on the other side. Fill Zone 1 exclusively with warm colors to build your first mood, then cross your boundary line and fill Zone 2 with cool colors to build the contrasting mood. Point along the boundary line and pick two mood symbol cards to share your artistic choice! Watch and listen; tap, point, or say one word when ready.",
-    "Lightly draw one clear dividing line across your picture—like a window frame, a cave doorway, a shoreline, or a hilltop—before you pick up any paint or pastel! Place your warm crayons (red, orange, yellow) on one side of your tray and your cool crayons (blue, green, purple) on the other side. Fill Zone 1 exclusively with warm colors to build your first mood, then cross your boundary line and fill Zone 2 with cool colors to build the contrasting mood. Point along the boundary line and pick two mood symbol cards to share your artistic choice! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real watercolor or pastel paper divided into two scene regions, warm and cool color sets, mood word/symbol cards, and boundary-pointer strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Lightly draw one clear dividing line across your picture—like a window frame, a cave doorway, a shoreline, or a hilltop—before you pick up any paint or pastel! Place your warm crayons (red, orange, yellow) on one side of your tray and your cool crayons (blue, green, purple) on the other side. Fill Zone 1 exclusively with warm colors to build your first mood, then cross your boundary line and fill Zone 2 with cool colors to build the contrasting mood. Point along the boundary line and pick two mood symbol cards to share your artistic choice!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-split-mood-zones-transfer", title: "Separate two moods by palette: illustrating a storybook page for reading class",
     skillId: S_aivoArt2SplitMoodZones, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -1641,10 +1406,8 @@ const activities: Activity[] = [
   }, [
     "You are illustrating a page from a story where a brave explorer steps out of a chilly, misty blue-green ice tunnel into a sparkling warm golden valley. How can you show both parts of the story on one page? Take your time; one step at a time with read-aloud available.",
     "You are illustrating a page from a story where a brave explorer steps out of a chilly, misty blue-green ice tunnel into a sparkling warm golden valley. How can you show both parts of the story on one page? Point, tap, or say one word to answer.",
-    "You are illustrating a page from a story where a brave explorer steps out of a chilly, misty blue-green ice tunnel into a sparkling warm golden valley. How can you show both parts of the story on one page? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real watercolor or pastel paper divided into two scene regions, warm and cool color sets, mood word/symbol cards, and boundary-pointer strip on the table, you are illustrating a page from a story where a brave explorer steps out of a chilly, misty blue-green ice tunnel into a sparkling warm golden valley. How can you show both parts of the story on one page? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-split-mood-zones-show", title: "Separate two moods by palette: show what you know",
     skillId: S_aivoArt2SplitMoodZones, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-split-mood-zones","rubric-cards","help-cards"],
@@ -1655,10 +1418,8 @@ const activities: Activity[] = [
   }, [
     "Look at an artwork showing a rainy street in blue, teal, and violet outside a bright cafe glowing in yellow, amber, and coral red inside the glass door. Which description accurately analyzes the artist's palette zones? Take your time; one step at a time with read-aloud available.",
     "Look at an artwork showing a rainy street in blue, teal, and violet outside a bright cafe glowing in yellow, amber, and coral red inside the glass door. Which description accurately analyzes the artist's palette zones? Point, tap, or say one word to answer.",
-    "Look at an artwork showing a rainy street in blue, teal, and violet outside a bright cafe glowing in yellow, amber, and coral red inside the glass door. Which description accurately analyzes the artist's palette zones? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real watercolor or pastel paper divided into two scene regions, warm and cool color sets, mood word/symbol cards, and boundary-pointer strip on the table, look at an artwork showing a rainy street in blue, teal, and violet outside a bright cafe glowing in yellow, amber, and coral red inside the glass door. Which description accurately analyzes the artist's palette zones? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-step-tints-shades-instruction", title: "Extend a color toward light and dark: watch and learn",
     skillId: S_aivoArt2StepTintsShades, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-step-tints-shades","steps"],
@@ -1666,10 +1427,8 @@ const activities: Activity[] = [
   }, [
     "A single paint color holds a whole staircase of light and dark values! When you add white paint to a base hue in small gradual steps, you build a tint ladder—moving smoothly from bright blue to sky blue to pale ice blue. When you add tiny pinhead touches of black paint in small steps, you build a shade ladder—moving from bright blue to deep ocean blue to midnight navy. Studio care tip: use a clean stick for white so the white jar stays spotless, and add dark black paint just one tiny dot at a time so your steps change gently! One step at a time: we look at one example first, then review the key idea together.",
     "A single paint color holds a whole staircase of light and dark values! When you add white paint to a base hue in small gradual steps, you build a tint ladder—moving smoothly from bright blue to sky blue to pale ice blue. When you add tiny pinhead touches of black paint in small steps, you build a shade ladder—moving from bright blue to deep ocean blue to midnight navy. Studio care tip: use a clean stick for white so the white jar stays spotless, and add dark black paint just one tiny dot at a time so your steps change gently! Watch and listen; tap, point, or say one word when ready.",
-    "A single paint color holds a whole staircase of light and dark values! When you add white paint to a base hue in small gradual steps, you build a tint ladder—moving smoothly from bright blue to sky blue to pale ice blue. When you add tiny pinhead touches of black paint in small steps, you build a shade ladder—moving from bright blue to deep ocean blue to midnight navy. Studio care tip: use a clean stick for white so the white jar stays spotless, and add dark black paint just one tiny dot at a time so your steps change gently! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real one base paint color (blue or green), white paint, black paint, mixing palette wells, clean stirring sticks, water jar, and stepped value-ladder strip mirroring the board while reading aloud one step at a time; no response required yet. Say: A single paint color holds a whole staircase of light and dark values! When you add white paint to a base hue in small gradual steps, you build a tint ladder—moving smoothly from bright blue to sky blue to pale ice blue. When you add tiny pinhead touches of black paint in small steps, you build a shade ladder—moving from bright blue to deep ocean blue to midnight navy. Studio care tip: use a clean stick for white so the white jar stays spotless, and add dark black paint just one tiny dot at a time so your steps change gently!",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-step-tints-shades-guided", title: "Extend a color toward light and dark: try it together",
     skillId: S_aivoArt2StepTintsShades, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-step-tints-shades","steps"],
@@ -1678,10 +1437,8 @@ const activities: Activity[] = [
   }, [
     "You have pure green paint in the center box of your value strip. You want to mix three lighter tint steps climbing up the ladder. Which paint should you add in gradual amounts to make tints? Take your time; one step at a time with read-aloud available.",
     "You have pure green paint in the center box of your value strip. You want to mix three lighter tint steps climbing up the ladder. Which paint should you add in gradual amounts to make tints? Point, tap, or say one word to answer.",
-    "You have pure green paint in the center box of your value strip. You want to mix three lighter tint steps climbing up the ladder. Which paint should you add in gradual amounts to make tints? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one base paint color (blue or green), white paint, black paint, mixing palette wells, clean stirring sticks, water jar, and stepped value-ladder strip on the table, you have pure green paint in the center box of your value strip. You want to mix three lighter tint steps climbing up the ladder. Which paint should you add in gradual amounts to make tints? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-step-tints-shades-independent", title: "Extend a color toward light and dark: your turn",
     skillId: S_aivoArt2StepTintsShades, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-step-tints-shades"],
@@ -1691,10 +1448,8 @@ const activities: Activity[] = [
   }, [
     "Why do painters add black paint ONE TINY DOT AT A TIME when mixing a shade ladder of red or blue? Take your time; one step at a time with read-aloud available.",
     "Why do painters add black paint ONE TINY DOT AT A TIME when mixing a shade ladder of red or blue? Point, tap, or say one word to answer.",
-    "Why do painters add black paint ONE TINY DOT AT A TIME when mixing a shade ladder of red or blue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one base paint color (blue or green), white paint, black paint, mixing palette wells, clean stirring sticks, water jar, and stepped value-ladder strip on the table, why do painters add black paint ONE TINY DOT AT A TIME when mixing a shade ladder of red or blue? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-step-tints-shades-match", title: "Extend a color toward light and dark: sort and match",
     skillId: S_aivoArt2StepTintsShades, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-step-tints-shades"],
@@ -1709,10 +1464,8 @@ const activities: Activity[] = [
   }, [
     "Sort each mixed paint swatch into the Tint Ladder (hue + white) or the Shade Ladder (hue + black). Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each mixed paint swatch into the Tint Ladder (hue + white) or the Shade Ladder (hue + black). Point, tap, or slide each card to its partner.",
-    "Sort each mixed paint swatch into the Tint Ladder (hue + white) or the Shade Ladder (hue + black). Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real one base paint color (blue or green), white paint, black paint, mixing palette wells, clean stirring sticks, water jar, and stepped value-ladder strip on the table, sort each mixed paint swatch into the Tint Ladder (hue + white) or the Shade Ladder (hue + black). Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-step-tints-shades-check", title: "Extend a color toward light and dark: quick check",
     skillId: S_aivoArt2StepTintsShades, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-step-tints-shades","rubric-cards"],
@@ -1722,10 +1475,8 @@ const activities: Activity[] = [
   }, [
     "Look at four blue paint cards waiting to be lined up in order from lightest tint to darkest shade: midnight blue, pale ice blue, pure medium blue, and sky blue. Which order arranges the value ladder smoothly? Take your time; one step at a time with read-aloud available.",
     "Look at four blue paint cards waiting to be lined up in order from lightest tint to darkest shade: midnight blue, pale ice blue, pure medium blue, and sky blue. Which order arranges the value ladder smoothly? Point, tap, or say one word to answer.",
-    "Look at four blue paint cards waiting to be lined up in order from lightest tint to darkest shade: midnight blue, pale ice blue, pure medium blue, and sky blue. Which order arranges the value ladder smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one base paint color (blue or green), white paint, black paint, mixing palette wells, clean stirring sticks, water jar, and stepped value-ladder strip on the table, look at four blue paint cards waiting to be lined up in order from lightest tint to darkest shade: midnight blue, pale ice blue, pure medium blue, and sky blue. Which order arranges the value ladder smoothly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-step-tints-shades-reteach", title: "Extend a color toward light and dark: another way in",
     skillId: S_aivoArt2StepTintsShades, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-step-tints-shades","steps"],
@@ -1733,10 +1484,8 @@ const activities: Activity[] = [
   }, [
     "Remember our two easy studio rhymes: White makes it light—that is a TINT! Black takes it back into shadow—that is a SHADE! Put one spoon of your starting hue right in the middle of a seven-box strip. Walking left toward sunshine, add a little white, then more white, then lots of white for three lighter tints. Rinse your brush clean! Walking right toward nighttime, add a speck of black, then a slightly bigger speck, then one more tiny dab for three darker shades. Label each end with White and Black cards to keep your mixing crystal clear. One step at a time: we look at one example first, then review the key idea together.",
     "Remember our two easy studio rhymes: White makes it light—that is a TINT! Black takes it back into shadow—that is a SHADE! Put one spoon of your starting hue right in the middle of a seven-box strip. Walking left toward sunshine, add a little white, then more white, then lots of white for three lighter tints. Rinse your brush clean! Walking right toward nighttime, add a speck of black, then a slightly bigger speck, then one more tiny dab for three darker shades. Label each end with White and Black cards to keep your mixing crystal clear. Watch and listen; tap, point, or say one word when ready.",
-    "Remember our two easy studio rhymes: White makes it light—that is a TINT! Black takes it back into shadow—that is a SHADE! Put one spoon of your starting hue right in the middle of a seven-box strip. Walking left toward sunshine, add a little white, then more white, then lots of white for three lighter tints. Rinse your brush clean! Walking right toward nighttime, add a speck of black, then a slightly bigger speck, then one more tiny dab for three darker shades. Label each end with White and Black cards to keep your mixing crystal clear. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real one base paint color (blue or green), white paint, black paint, mixing palette wells, clean stirring sticks, water jar, and stepped value-ladder strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Remember our two easy studio rhymes: White makes it light—that is a TINT! Black takes it back into shadow—that is a SHADE! Put one spoon of your starting hue right in the middle of a seven-box strip. Walking left toward sunshine, add a little white, then more white, then lots of white for three lighter tints. Rinse your brush clean! Walking right toward nighttime, add a speck of black, then a slightly bigger speck, then one more tiny dab for three darker shades. Label each end with White and Black cards to keep your mixing crystal clear.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-step-tints-shades-transfer", title: "Extend a color toward light and dark: painting layered mountain hills on a backdrop",
     skillId: S_aivoArt2StepTintsShades, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -1747,10 +1496,8 @@ const activities: Activity[] = [
   }, [
     "You are painting distant misty blue mountains far in the back, medium blue hills in the middle, and deep dark-blue rocky cliffs right up front using only blue, white, and black paint. Which paint recipe matches each layer? Take your time; one step at a time with read-aloud available.",
     "You are painting distant misty blue mountains far in the back, medium blue hills in the middle, and deep dark-blue rocky cliffs right up front using only blue, white, and black paint. Which paint recipe matches each layer? Point, tap, or say one word to answer.",
-    "You are painting distant misty blue mountains far in the back, medium blue hills in the middle, and deep dark-blue rocky cliffs right up front using only blue, white, and black paint. Which paint recipe matches each layer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one base paint color (blue or green), white paint, black paint, mixing palette wells, clean stirring sticks, water jar, and stepped value-ladder strip on the table, you are painting distant misty blue mountains far in the back, medium blue hills in the middle, and deep dark-blue rocky cliffs right up front using only blue, white, and black paint. Which paint recipe matches each layer? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-step-tints-shades-show", title: "Extend a color toward light and dark: show what you know",
     skillId: S_aivoArt2StepTintsShades, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-step-tints-shades","rubric-cards","help-cards"],
@@ -1761,10 +1508,8 @@ const activities: Activity[] = [
   }, [
     "A student starts with pure purple, paints three progressively lighter lavender swatches beside a White card, and paints three progressively darker plum swatches beside a Black card. What does this display show? Take your time; one step at a time with read-aloud available.",
     "A student starts with pure purple, paints three progressively lighter lavender swatches beside a White card, and paints three progressively darker plum swatches beside a Black card. What does this display show? Point, tap, or say one word to answer.",
-    "A student starts with pure purple, paints three progressively lighter lavender swatches beside a White card, and paints three progressively darker plum swatches beside a Black card. What does this display show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real one base paint color (blue or green), white paint, black paint, mixing palette wells, clean stirring sticks, water jar, and stepped value-ladder strip on the table, a student starts with pure purple, paints three progressively lighter lavender swatches beside a White card, and paints three progressively darker plum swatches beside a Black card. What does this display show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-weave-paper-strips-instruction", title: "Interlock a paper mat: watch and learn",
     skillId: S_aivoArt2WeavePaperStrips, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-weave-paper-strips","steps"],
@@ -1772,10 +1517,8 @@ const activities: Activity[] = [
   }, [
     "Paper weaving locks flat strips of paper together into a cozy checkerboard mat—almost like woven cloth! Your slotted base sheet holds the standing strips, and you slide loose colored strips across them in an alternating rhythm: OVER, UNDER, OVER, UNDER. Here is the most important weaving secret: every new row MUST start the opposite way from the row before it! If Row 1 starts OVER the first strip, Row 2 starts UNDER the first strip, so the strips hug tight and form neat alternating checkerboard squares. One step at a time: we look at one example first, then review the key idea together.",
     "Paper weaving locks flat strips of paper together into a cozy checkerboard mat—almost like woven cloth! Your slotted base sheet holds the standing strips, and you slide loose colored strips across them in an alternating rhythm: OVER, UNDER, OVER, UNDER. Here is the most important weaving secret: every new row MUST start the opposite way from the row before it! If Row 1 starts OVER the first strip, Row 2 starts UNDER the first strip, so the strips hug tight and form neat alternating checkerboard squares. Watch and listen; tap, point, or say one word when ready.",
-    "Paper weaving locks flat strips of paper together into a cozy checkerboard mat—almost like woven cloth! Your slotted base sheet holds the standing strips, and you slide loose colored strips across them in an alternating rhythm: OVER, UNDER, OVER, UNDER. Here is the most important weaving secret: every new row MUST start the opposite way from the row before it! If Row 1 starts OVER the first strip, Row 2 starts UNDER the first strip, so the strips hug tight and form neat alternating checkerboard squares. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pre-slotted paper weaving loom (warp), contrasting colored paper strips (weft), over-under sequence cue card, and tape for securing edges mirroring the board while reading aloud one step at a time; no response required yet. Say: Paper weaving locks flat strips of paper together into a cozy checkerboard mat—almost like woven cloth! Your slotted base sheet holds the standing strips, and you slide loose colored strips across them in an alternating rhythm: OVER, UNDER, OVER, UNDER. Here is the most important weaving secret: every new row MUST start the opposite way from the row before it! If Row 1 starts OVER the first strip, Row 2 starts UNDER the first strip, so the strips hug tight and form neat alternating checkerboard squares.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-weave-paper-strips-guided", title: "Interlock a paper mat: try it together",
     skillId: S_aivoArt2WeavePaperStrips, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-weave-paper-strips","steps"],
@@ -1784,10 +1527,8 @@ const activities: Activity[] = [
   }, [
     "Row 1 of your blue-and-yellow paper mat weaves across in this order: OVER, UNDER, OVER, UNDER. How should you start Row 2 right beside it so the strips lock into a checkerboard? Take your time; one step at a time with read-aloud available.",
     "Row 1 of your blue-and-yellow paper mat weaves across in this order: OVER, UNDER, OVER, UNDER. How should you start Row 2 right beside it so the strips lock into a checkerboard? Point, tap, or say one word to answer.",
-    "Row 1 of your blue-and-yellow paper mat weaves across in this order: OVER, UNDER, OVER, UNDER. How should you start Row 2 right beside it so the strips lock into a checkerboard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pre-slotted paper weaving loom (warp), contrasting colored paper strips (weft), over-under sequence cue card, and tape for securing edges on the table, row 1 of your blue-and-yellow paper mat weaves across in this order: OVER, UNDER, OVER, UNDER. How should you start Row 2 right beside it so the strips lock into a checkerboard? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-weave-paper-strips-independent", title: "Interlock a paper mat: your turn",
     skillId: S_aivoArt2WeavePaperStrips, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-weave-paper-strips"],
@@ -1797,10 +1538,8 @@ const activities: Activity[] = [
   }, [
     "Look at a three-row paper weave: Row 1 starts OVER-under-over-under, Row 2 starts UNDER-over-under-over, and Row 3 starts ___. Which sequence completes Row 3 accurately? Take your time; one step at a time with read-aloud available.",
     "Look at a three-row paper weave: Row 1 starts OVER-under-over-under, Row 2 starts UNDER-over-under-over, and Row 3 starts ___. Which sequence completes Row 3 accurately? Point, tap, or say one word to answer.",
-    "Look at a three-row paper weave: Row 1 starts OVER-under-over-under, Row 2 starts UNDER-over-under-over, and Row 3 starts ___. Which sequence completes Row 3 accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pre-slotted paper weaving loom (warp), contrasting colored paper strips (weft), over-under sequence cue card, and tape for securing edges on the table, look at a three-row paper weave: Row 1 starts OVER-under-over-under, Row 2 starts UNDER-over-under-over, and Row 3 starts ___. Which sequence completes Row 3 accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-weave-paper-strips-match", title: "Interlock a paper mat: sort and match",
     skillId: S_aivoArt2WeavePaperStrips, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-2-weave-paper-strips"],
@@ -1815,10 +1554,8 @@ const activities: Activity[] = [
   }, [
     "Match each paper-weaving detail to what it does on your checkerboard mat. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each paper-weaving detail to what it does on your checkerboard mat. Point, tap, or slide each card to its partner.",
-    "Match each paper-weaving detail to what it does on your checkerboard mat. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real pre-slotted paper weaving loom (warp), contrasting colored paper strips (weft), over-under sequence cue card, and tape for securing edges on the table, match each paper-weaving detail to what it does on your checkerboard mat. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-weave-paper-strips-check", title: "Interlock a paper mat: quick check",
     skillId: S_aivoArt2WeavePaperStrips, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-2-weave-paper-strips","rubric-cards"],
@@ -1828,10 +1565,8 @@ const activities: Activity[] = [
   }, [
     "While checking your woven placemat, you notice that Row 2 and Row 3 both went OVER the exact same upright strips, creating long double stripes instead of crisp checkerboard squares and letting Row 3 slip loose. How do you fix Row 3? Take your time; one step at a time with read-aloud available.",
     "While checking your woven placemat, you notice that Row 2 and Row 3 both went OVER the exact same upright strips, creating long double stripes instead of crisp checkerboard squares and letting Row 3 slip loose. How do you fix Row 3? Point, tap, or say one word to answer.",
-    "While checking your woven placemat, you notice that Row 2 and Row 3 both went OVER the exact same upright strips, creating long double stripes instead of crisp checkerboard squares and letting Row 3 slip loose. How do you fix Row 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pre-slotted paper weaving loom (warp), contrasting colored paper strips (weft), over-under sequence cue card, and tape for securing edges on the table, while checking your woven placemat, you notice that Row 2 and Row 3 both went OVER the exact same upright strips, creating long double stripes instead of crisp checkerboard squares and letting Row 3 slip loose. How do you fix Row 3? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-weave-paper-strips-reteach", title: "Interlock a paper mat: another way in",
     skillId: S_aivoArt2WeavePaperStrips, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-2-weave-paper-strips","steps"],
@@ -1839,10 +1574,8 @@ const activities: Activity[] = [
   }, [
     "Say our cozy weaving chant slowly as your strip glides across: Over the hill, under the bridge, over the hill, under the bridge! When Row 1 finishes, push it gently snug against the top edge, then tap the first upright strip to check where Row 1 started. Do you see your colored strip hiding ON TOP of that first edge? Then Row 2 sneaks UNDERNEATH that first edge! Directing a partner with Over and Under AAC symbols or using a tactile paper guide lets every artist lock three or more crisp checkerboard rows together. One step at a time: we look at one example first, then review the key idea together.",
     "Say our cozy weaving chant slowly as your strip glides across: Over the hill, under the bridge, over the hill, under the bridge! When Row 1 finishes, push it gently snug against the top edge, then tap the first upright strip to check where Row 1 started. Do you see your colored strip hiding ON TOP of that first edge? Then Row 2 sneaks UNDERNEATH that first edge! Directing a partner with Over and Under AAC symbols or using a tactile paper guide lets every artist lock three or more crisp checkerboard rows together. Watch and listen; tap, point, or say one word when ready.",
-    "Say our cozy weaving chant slowly as your strip glides across: Over the hill, under the bridge, over the hill, under the bridge! When Row 1 finishes, push it gently snug against the top edge, then tap the first upright strip to check where Row 1 started. Do you see your colored strip hiding ON TOP of that first edge? Then Row 2 sneaks UNDERNEATH that first edge! Directing a partner with Over and Under AAC symbols or using a tactile paper guide lets every artist lock three or more crisp checkerboard rows together. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pre-slotted paper weaving loom (warp), contrasting colored paper strips (weft), over-under sequence cue card, and tape for securing edges mirroring the board while reading aloud one step at a time; no response required yet. Say: Say our cozy weaving chant slowly as your strip glides across: Over the hill, under the bridge, over the hill, under the bridge! When Row 1 finishes, push it gently snug against the top edge, then tap the first upright strip to check where Row 1 started. Do you see your colored strip hiding ON TOP of that first edge? Then Row 2 sneaks UNDERNEATH that first edge! Directing a partner with Over and Under AAC symbols or using a tactile paper guide lets every artist lock three or more crisp checkerboard rows together.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-weave-paper-strips-transfer", title: "Interlock a paper mat: weaving a colorful paper basket strip for a spring display",
     skillId: S_aivoArt2WeavePaperStrips, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g2-transfer","band:1-2"],
@@ -1853,10 +1586,8 @@ const activities: Activity[] = [
   }, [
     "You are weaving bright coral paper strips through a teal slotted paper frame to decorate the front of a classroom display pocket. Which check proves your first four rows are locked into a real checkerboard weave? Take your time; one step at a time with read-aloud available.",
     "You are weaving bright coral paper strips through a teal slotted paper frame to decorate the front of a classroom display pocket. Which check proves your first four rows are locked into a real checkerboard weave? Point, tap, or say one word to answer.",
-    "You are weaving bright coral paper strips through a teal slotted paper frame to decorate the front of a classroom display pocket. Which check proves your first four rows are locked into a real checkerboard weave? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pre-slotted paper weaving loom (warp), contrasting colored paper strips (weft), over-under sequence cue card, and tape for securing edges on the table, you are weaving bright coral paper strips through a teal slotted paper frame to decorate the front of a classroom display pocket. Which check proves your first four rows are locked into a real checkerboard weave? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
-  remActivity({
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g2-aivo-art-2-weave-paper-strips-show", title: "Interlock a paper mat: show what you know",
     skillId: S_aivoArt2WeavePaperStrips, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-2-weave-paper-strips","rubric-cards","help-cards"],
@@ -1867,9 +1598,7 @@ const activities: Activity[] = [
   }, [
     "Examine a finished four-row green-and-gold paper weave: Row 1 starts over, Row 2 starts under, Row 3 starts over, Row 4 starts under, and every row alternates cleanly across all columns with snug edges. Which statement describes this work accurately? Take your time; one step at a time with read-aloud available.",
     "Examine a finished four-row green-and-gold paper weave: Row 1 starts over, Row 2 starts under, Row 3 starts over, Row 4 starts under, and every row alternates cleanly across all columns with snug edges. Which statement describes this work accurately? Point, tap, or say one word to answer.",
-    "Examine a finished four-row green-and-gold paper weave: Row 1 starts over, Row 2 starts under, Row 3 starts over, Row 4 starts under, and every row alternates cleanly across all columns with snug edges. Which statement describes this work accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pre-slotted paper weaving loom (warp), contrasting colored paper strips (weft), over-under sequence cue card, and tape for securing edges on the table, examine a finished four-row green-and-gold paper weave: Row 1 starts over, Row 2 starts under, Row 3 starts over, Row 4 starts under, and every row alternates cleanly across all columns with snug edges. Which statement describes this work accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "creative-arts-g2"),
+  ], "1-2", "creative-arts-g2", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1889,7 +1618,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Creative Arts · Grade 2 · Skill Lessons · Fall 2026", "1-2", "rectangular drawing paper, cardboard portrait and landscape viewing frames, and tall/wide subject cards; pre-folded symmetry worksheets with half a design drawn on the left, mirrors or plastic reflector cards, movable shape tiles, and colored pencils; gallery artwork cards, three-step critique mat (Subject -> Two Elements -> Opinion Because), and art-element symbol tiles"),
+  levelAdaptations: remWaveLevelAdaptations("Creative Arts · Grade 2 · Skill Lessons · Fall 2026", "1-2", "rectangular drawing paper, cardboard portrait and landscape viewing frames, and tall/wide subject cards; pre-folded symmetry worksheets with half a design drawn on the left, mirrors or plastic reflector cards, movable shape tiles, and colored pencils; gallery artwork cards, three-step critique mat (Subject -> Two Elements -> Opinion Because), and art-element symbol tiles", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

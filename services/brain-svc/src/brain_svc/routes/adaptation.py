@@ -51,7 +51,7 @@ async def get_tutor_adaptation(
         raise HTTPException(status_code=404, detail="Brain state not found")
 
     learner = db.execute(
-        text("SELECT tenant_id, grade_level FROM learners WHERE id = :lid"),
+        text("SELECT tenant_id, grade_level, support_profile FROM learners WHERE id = :lid"),
         {"lid": learner_id},
     ).mappings().first()
 
@@ -71,7 +71,7 @@ async def get_tutor_adaptation(
 
     brain = {
         "mastery_levels": safe_json_parse(brain_row.get("mastery_levels"), {}),
-        "functioning_level_profile": safe_json_parse(brain_row.get("functioning_level_profile"), {}),
+        "xai_explanation": safe_json_parse(brain_row.get("xai_explanation"), {}),
         "active_accommodations": safe_json_parse(brain_row.get("active_accommodations"), []),
         "curriculum_alignment": safe_json_parse(brain_row.get("curriculum_alignment"), {}),
         "version": brain_row.get("version"),
@@ -94,6 +94,7 @@ async def get_tutor_adaptation(
         grade_level=learner.get("grade_level") if learner else None,
         informant_assessments=informants,
         baseline_assessment_id=None,
+        support_profile=safe_json_parse(learner.get("support_profile"), {}) if learner else None,
     )
 
     # ADR 0042 §5 — the adaptation profile is derived from the brain context;

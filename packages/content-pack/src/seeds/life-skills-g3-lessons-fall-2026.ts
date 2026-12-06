@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 20 skill(s) in `k12w2-life-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -73,8 +72,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-life-3-write-task-steps", "Give someone a usable set of steps", "Life Skills · Grade 3 · Skill Lessons · Fall 2026 · Grade 3", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Give someone a usable set of steps: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"This pack assesses choices and decisions within specific daily routines. It has no separately authored activity that observes how the learner participates in a concrete part of those routines."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-ask-for-more-time-instruction", title: "Ask to change the pace of an instruction: worked example",
     skillId: S_aivoLife3AskForMoreTime, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-ask-for-more-time","steps"],
@@ -82,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "When spoken directions move by before you catch every detail, asking to adjust the pace keeps you independent and accurate. A strong pace request names exactly what would help—such as repeating step two, showing the step on a board, or giving an extra minute before moving on—and can be shared with speech, sign, a cue card, or an AAC button. Right after the speaker clarifies, confirm the step back by pointing, gesturing, or restating the key action so you both know you are ready. Follow the worked example step by step; replay or pause any part before continuing.",
     "When spoken directions move by before you catch every detail, asking to adjust the pace keeps you independent and accurate. A strong pace request names exactly what would help—such as repeating step two, showing the step on a board, or giving an extra minute before moving on—and can be shared with speech, sign, a cue card, or an AAC button. Right after the speaker clarifies, confirm the step back by pointing, gesturing, or restating the key action so you both know you are ready. Listen or read along; use a key word, tap, or card when ready.",
-    "When spoken directions move by before you catch every detail, asking to adjust the pace keeps you independent and accurate. A strong pace request names exactly what would help—such as repeating step two, showing the step on a board, or giving an extra minute before moving on—and can be shared with speech, sign, a cue card, or an AAC button. Right after the speaker clarifies, confirm the step back by pointing, gesturing, or restating the key action so you both know you are ready. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pace-request cue cards, AAC message strip, dry-erase board, and a sample classroom direction sheet mirroring the lesson board while reading aloud; no response is required yet. Say: When spoken directions move by before you catch every detail, asking to adjust the pace keeps you independent and accurate. A strong pace request names exactly what would help—such as repeating step two, showing the step on a board, or giving an extra minute before moving on—and can be shared with speech, sign, a cue card, or an AAC button. Right after the speaker clarifies, confirm the step back by pointing, gesturing, or restating the key action so you both know you are ready.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-ask-for-more-time-guided", title: "Ask to change the pace of an instruction: guided practice",
     skillId: S_aivoLife3AskForMoreTime, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-ask-for-more-time","steps"],
@@ -94,10 +93,8 @@ const activities: Activity[] = [
   }, [
     "During a science lab briefing, Ms. Cho explains three supply steps quickly and Jordan misses where the graduated cylinders belong. Which request clearly asks to adjust the pace and helps Jordan confirm the step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a science lab briefing, Ms. Cho explains three supply steps quickly and Jordan misses where the graduated cylinders belong. Which request clearly asks to adjust the pace and helps Jordan confirm the step? Answer with a single key word, number, tap, or card choice.",
-    "During a science lab briefing, Ms. Cho explains three supply steps quickly and Jordan misses where the graduated cylinders belong. Which request clearly asks to adjust the pace and helps Jordan confirm the step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pace-request cue cards, AAC message strip, dry-erase board, and a sample classroom direction sheet on the desk, during a science lab briefing, Ms. Cho explains three supply steps quickly and Jordan misses where the graduated cylinders belong. Which request clearly asks to adjust the pace and helps Jordan confirm the step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-ask-for-more-time-independent", title: "Ask to change the pace of an instruction: independent check",
     skillId: S_aivoLife3AskForMoreTime, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-ask-for-more-time"],
@@ -106,10 +103,8 @@ const activities: Activity[] = [
   }, [
     "While demonstrating a paper-bridge challenge, the club leader speaks rapidly through the folding steps and Talia loses track of the second fold. What is Talia's clearest next move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While demonstrating a paper-bridge challenge, the club leader speaks rapidly through the folding steps and Talia loses track of the second fold. What is Talia's clearest next move? Answer with a single key word, number, tap, or card choice.",
-    "While demonstrating a paper-bridge challenge, the club leader speaks rapidly through the folding steps and Talia loses track of the second fold. What is Talia's clearest next move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pace-request cue cards, AAC message strip, dry-erase board, and a sample classroom direction sheet on the desk, while demonstrating a paper-bridge challenge, the club leader speaks rapidly through the folding steps and Talia loses track of the second fold. What is Talia's clearest next move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-ask-for-more-time-match", title: "Ask to change the pace of an instruction: sort and match",
     skillId: S_aivoLife3AskForMoreTime, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-ask-for-more-time"],
@@ -123,10 +118,8 @@ const activities: Activity[] = [
   }, [
     "Match each classroom situation where directions move too briskly to the pace request that solves it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each classroom situation where directions move too briskly to the pace request that solves it. Tap, slide, or name each matching pair.",
-    "Match each classroom situation where directions move too briskly to the pace request that solves it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pace-request cue cards, AAC message strip, dry-erase board, and a sample classroom direction sheet on the desk, match each classroom situation where directions move too briskly to the pace request that solves it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-ask-for-more-time-check", title: "Ask to change the pace of an instruction: formative check",
     skillId: S_aivoLife3AskForMoreTime, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-ask-for-more-time","rubric-cards"],
@@ -135,10 +128,8 @@ const activities: Activity[] = [
   }, [
     "After Mateo uses a gesture card asking his art teacher to rephrase the clay-glaze directions, the teacher says, 'Brush two thin coats on the outside only.' Why should Mateo confirm that clarified rule before starting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After Mateo uses a gesture card asking his art teacher to rephrase the clay-glaze directions, the teacher says, 'Brush two thin coats on the outside only.' Why should Mateo confirm that clarified rule before starting? Answer with a single key word, number, tap, or card choice.",
-    "After Mateo uses a gesture card asking his art teacher to rephrase the clay-glaze directions, the teacher says, 'Brush two thin coats on the outside only.' Why should Mateo confirm that clarified rule before starting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pace-request cue cards, AAC message strip, dry-erase board, and a sample classroom direction sheet on the desk, after Mateo uses a gesture card asking his art teacher to rephrase the clay-glaze directions, the teacher says, 'Brush two thin coats on the outside only.' Why should Mateo confirm that clarified rule before starting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-ask-for-more-time-reteach", title: "Ask to change the pace of an instruction: another way in",
     skillId: S_aivoLife3AskForMoreTime, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-ask-for-more-time","steps"],
@@ -146,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "Speaking up about pace is a practical skill adults use at meetings and workshops every day. Keep a three-option card or AAC folder ready: 'Repeat that part,' 'Say it a shorter way,' and 'Pause a moment.' Whenever a direction blurs together, pick the matching phrase, listen or look at the clarified step, and give a quick check-back like 'Put folders in the green bin, right?' before you start. Follow the worked example step by step; replay or pause any part before continuing.",
     "Speaking up about pace is a practical skill adults use at meetings and workshops every day. Keep a three-option card or AAC folder ready: 'Repeat that part,' 'Say it a shorter way,' and 'Pause a moment.' Whenever a direction blurs together, pick the matching phrase, listen or look at the clarified step, and give a quick check-back like 'Put folders in the green bin, right?' before you start. Listen or read along; use a key word, tap, or card when ready.",
-    "Speaking up about pace is a practical skill adults use at meetings and workshops every day. Keep a three-option card or AAC folder ready: 'Repeat that part,' 'Say it a shorter way,' and 'Pause a moment.' Whenever a direction blurs together, pick the matching phrase, listen or look at the clarified step, and give a quick check-back like 'Put folders in the green bin, right?' before you start. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pace-request cue cards, AAC message strip, dry-erase board, and a sample classroom direction sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Speaking up about pace is a practical skill adults use at meetings and workshops every day. Keep a three-option card or AAC folder ready: 'Repeat that part,' 'Say it a shorter way,' and 'Pause a moment.' Whenever a direction blurs together, pick the matching phrase, listen or look at the clarified step, and give a quick check-back like 'Put folders in the green bin, right?' before you start.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-ask-for-more-time-transfer", title: "Ask to change the pace of an instruction: community pottery workshop",
     skillId: S_aivoLife3AskForMoreTime, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -159,10 +148,8 @@ const activities: Activity[] = [
   }, [
     "At a Saturday neighborhood pottery class, the instructor lists four glaze-station rules without pausing, and Priya misses which brush goes in the rinse jar. How can she handle the moment effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a Saturday neighborhood pottery class, the instructor lists four glaze-station rules without pausing, and Priya misses which brush goes in the rinse jar. How can she handle the moment effectively? Answer with a single key word, number, tap, or card choice.",
-    "At a Saturday neighborhood pottery class, the instructor lists four glaze-station rules without pausing, and Priya misses which brush goes in the rinse jar. How can she handle the moment effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pace-request cue cards, AAC message strip, dry-erase board, and a sample classroom direction sheet on the desk, at a Saturday neighborhood pottery class, the instructor lists four glaze-station rules without pausing, and Priya misses which brush goes in the rinse jar. How can she handle the moment effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-ask-for-more-time-show", title: "Ask to change the pace of an instruction: show what you know",
     skillId: S_aivoLife3AskForMoreTime, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-ask-for-more-time","rubric-cards","help-cards"],
@@ -172,10 +159,8 @@ const activities: Activity[] = [
   }, [
     "Mr. Alvarez rapidly gives instructions for rotating library books, and Devin misses which bin holds damaged covers. Which response shows complete pace self-advocacy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Mr. Alvarez rapidly gives instructions for rotating library books, and Devin misses which bin holds damaged covers. Which response shows complete pace self-advocacy? Answer with a single key word, number, tap, or card choice.",
-    "Mr. Alvarez rapidly gives instructions for rotating library books, and Devin misses which bin holds damaged covers. Which response shows complete pace self-advocacy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pace-request cue cards, AAC message strip, dry-erase board, and a sample classroom direction sheet on the desk, mr. Alvarez rapidly gives instructions for rotating library books, and Devin misses which bin holds damaged covers. Which response shows complete pace self-advocacy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-before-after-timeline-instruction", title: "Show where a school activity fits: worked example",
     skillId: S_aivoLife3BeforeAfterTimeline, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-before-after-timeline","steps"],
@@ -184,10 +169,8 @@ const activities: Activity[] = [
   }, [
     "A daily timeline becomes much easier to read when you pick one steady anchor event in the middle of the day, such as Lunch or Recess. Events that happen earlier belong to the left of your anchor, and events that happen later belong to the right. Whenever a special assembly or rainy-day notice changes the timetable, compare your strip card by card against the updated schedule so you move any shifted activity to its true side. Follow the worked example step by step; replay or pause any part before continuing.",
     "A daily timeline becomes much easier to read when you pick one steady anchor event in the middle of the day, such as Lunch or Recess. Events that happen earlier belong to the left of your anchor, and events that happen later belong to the right. Whenever a special assembly or rainy-day notice changes the timetable, compare your strip card by card against the updated schedule so you move any shifted activity to its true side. Listen or read along; use a key word, tap, or card when ready.",
-    "A daily timeline becomes much easier to read when you pick one steady anchor event in the middle of the day, such as Lunch or Recess. Events that happen earlier belong to the left of your anchor, and events that happen later belong to the right. Whenever a special assembly or rainy-day notice changes the timetable, compare your strip card by card against the updated schedule so you move any shifted activity to its true side. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Velcro school-day schedule strip, anchor-event badge, movable activity cards, and a sample daily timetable mirroring the lesson board while reading aloud; no response is required yet. Say: A daily timeline becomes much easier to read when you pick one steady anchor event in the middle of the day, such as Lunch or Recess. Events that happen earlier belong to the left of your anchor, and events that happen later belong to the right. Whenever a special assembly or rainy-day notice changes the timetable, compare your strip card by card against the updated schedule so you move any shifted activity to its true side.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-before-after-timeline-guided", title: "Show where a school activity fits: guided practice",
     skillId: S_aivoLife3BeforeAfterTimeline, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-before-after-timeline","steps"],
@@ -197,10 +180,8 @@ const activities: Activity[] = [
   }, [
     "Using Lunch as the center anchor on the timeline strip, Reading happens earlier in the morning and Science happens later in the afternoon. Where do both cards belong? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using Lunch as the center anchor on the timeline strip, Reading happens earlier in the morning and Science happens later in the afternoon. Where do both cards belong? Answer with a single key word, number, tap, or card choice.",
-    "Using Lunch as the center anchor on the timeline strip, Reading happens earlier in the morning and Science happens later in the afternoon. Where do both cards belong? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Velcro school-day schedule strip, anchor-event badge, movable activity cards, and a sample daily timetable on the desk, using Lunch as the center anchor on the timeline strip, Reading happens earlier in the morning and Science happens later in the afternoon. Where do both cards belong? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-before-after-timeline-independent", title: "Show where a school activity fits: independent check",
     skillId: S_aivoLife3BeforeAfterTimeline, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-before-after-timeline"],
@@ -210,10 +191,8 @@ const activities: Activity[] = [
   }, [
     "On Thursday, a posted notice moves Art from 1:45 p.m. to 10:30 a.m. while Lunch stays at 12:00 p.m. How should you update the timeline strip? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Thursday, a posted notice moves Art from 1:45 p.m. to 10:30 a.m. while Lunch stays at 12:00 p.m. How should you update the timeline strip? Answer with a single key word, number, tap, or card choice.",
-    "On Thursday, a posted notice moves Art from 1:45 p.m. to 10:30 a.m. while Lunch stays at 12:00 p.m. How should you update the timeline strip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Velcro school-day schedule strip, anchor-event badge, movable activity cards, and a sample daily timetable on the desk, on Thursday, a posted notice moves Art from 1:45 p.m. to 10:30 a.m. while Lunch stays at 12:00 p.m. How should you update the timeline strip? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-before-after-timeline-match", title: "Show where a school activity fits: sort and match",
     skillId: S_aivoLife3BeforeAfterTimeline, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-before-after-timeline"],
@@ -228,10 +207,8 @@ const activities: Activity[] = [
   }, [
     "Match each school activity on the schedule (Lunch is at 12:00 p.m.) to its position relative to the Lunch anchor. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each school activity on the schedule (Lunch is at 12:00 p.m.) to its position relative to the Lunch anchor. Tap, slide, or name each matching pair.",
-    "Match each school activity on the schedule (Lunch is at 12:00 p.m.) to its position relative to the Lunch anchor. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Velcro school-day schedule strip, anchor-event badge, movable activity cards, and a sample daily timetable on the desk, match each school activity on the schedule (Lunch is at 12:00 p.m.) to its position relative to the Lunch anchor. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-before-after-timeline-check", title: "Show where a school activity fits: formative check",
     skillId: S_aivoLife3BeforeAfterTimeline, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-before-after-timeline","rubric-cards"],
@@ -241,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Hannah sets Recess (11:15 a.m.) as her anchor card, puts Spelling (9:30 a.m.) before Recess, and puts Music (2:00 p.m.) after Recess. Then the teacher announces Music is swapping into the 10:15 a.m. slot today. Which strip accurately reflects the updated schedule? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Hannah sets Recess (11:15 a.m.) as her anchor card, puts Spelling (9:30 a.m.) before Recess, and puts Music (2:00 p.m.) after Recess. Then the teacher announces Music is swapping into the 10:15 a.m. slot today. Which strip accurately reflects the updated schedule? Answer with a single key word, number, tap, or card choice.",
-    "Hannah sets Recess (11:15 a.m.) as her anchor card, puts Spelling (9:30 a.m.) before Recess, and puts Music (2:00 p.m.) after Recess. Then the teacher announces Music is swapping into the 10:15 a.m. slot today. Which strip accurately reflects the updated schedule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Velcro school-day schedule strip, anchor-event badge, movable activity cards, and a sample daily timetable on the desk, hannah sets Recess (11:15 a.m.) as her anchor card, puts Spelling (9:30 a.m.) before Recess, and puts Music (2:00 p.m.) after Recess. Then the teacher announces Music is swapping into the 10:15 a.m. slot today. Which strip accurately reflects the updated schedule? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-before-after-timeline-reteach", title: "Show where a school activity fits: another way in",
     skillId: S_aivoLife3BeforeAfterTimeline, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-before-after-timeline","steps"],
@@ -253,10 +228,8 @@ const activities: Activity[] = [
   }, [
     "Think of your anchor event like a bridge across the middle of the school day. Touch the bridge card first—for example, Lunch—and ask two calm questions for each remaining card: 'Does this happen before we eat, or after we eat?' If a morning announcement changes the order, lay the printed daily schedule right above your strip and slide only the moved card across the bridge. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your anchor event like a bridge across the middle of the school day. Touch the bridge card first—for example, Lunch—and ask two calm questions for each remaining card: 'Does this happen before we eat, or after we eat?' If a morning announcement changes the order, lay the printed daily schedule right above your strip and slide only the moved card across the bridge. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your anchor event like a bridge across the middle of the school day. Touch the bridge card first—for example, Lunch—and ask two calm questions for each remaining card: 'Does this happen before we eat, or after we eat?' If a morning announcement changes the order, lay the printed daily schedule right above your strip and slide only the moved card across the bridge. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Velcro school-day schedule strip, anchor-event badge, movable activity cards, and a sample daily timetable mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your anchor event like a bridge across the middle of the school day. Touch the bridge card first—for example, Lunch—and ask two calm questions for each remaining card: 'Does this happen before we eat, or after we eat?' If a morning announcement changes the order, lay the printed daily schedule right above your strip and slide only the moved card across the bridge.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-before-after-timeline-transfer", title: "Show where a school activity fits: saturday recreation center schedule",
     skillId: S_aivoLife3BeforeAfterTimeline, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -267,10 +240,8 @@ const activities: Activity[] = [
   }, [
     "At a Saturday youth center, Noon Picnic is the middle anchor. Clay Studio runs at 10:00 a.m. and Soccer Skills runs at 1:30 p.m., until rain pushes Clay Studio to 2:30 p.m. What order should appear on the updated timeline? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a Saturday youth center, Noon Picnic is the middle anchor. Clay Studio runs at 10:00 a.m. and Soccer Skills runs at 1:30 p.m., until rain pushes Clay Studio to 2:30 p.m. What order should appear on the updated timeline? Answer with a single key word, number, tap, or card choice.",
-    "At a Saturday youth center, Noon Picnic is the middle anchor. Clay Studio runs at 10:00 a.m. and Soccer Skills runs at 1:30 p.m., until rain pushes Clay Studio to 2:30 p.m. What order should appear on the updated timeline? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Velcro school-day schedule strip, anchor-event badge, movable activity cards, and a sample daily timetable on the desk, at a Saturday youth center, Noon Picnic is the middle anchor. Clay Studio runs at 10:00 a.m. and Soccer Skills runs at 1:30 p.m., until rain pushes Clay Studio to 2:30 p.m. What order should appear on the updated timeline? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-before-after-timeline-show", title: "Show where a school activity fits: show what you know",
     skillId: S_aivoLife3BeforeAfterTimeline, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-before-after-timeline","rubric-cards","help-cards"],
@@ -281,10 +252,8 @@ const activities: Activity[] = [
   }, [
     "Using 12:15 p.m. Lunch as the anchor, a student placed Writing (9:45 a.m.) before Lunch and Garden Club (1:30 p.m.) after Lunch. A field-day flyer moves Garden Club to 11:00 a.m. Which timeline update demonstrates accurate checking? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using 12:15 p.m. Lunch as the anchor, a student placed Writing (9:45 a.m.) before Lunch and Garden Club (1:30 p.m.) after Lunch. A field-day flyer moves Garden Club to 11:00 a.m. Which timeline update demonstrates accurate checking? Answer with a single key word, number, tap, or card choice.",
-    "Using 12:15 p.m. Lunch as the anchor, a student placed Writing (9:45 a.m.) before Lunch and Garden Club (1:30 p.m.) after Lunch. A field-day flyer moves Garden Club to 11:00 a.m. Which timeline update demonstrates accurate checking? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Velcro school-day schedule strip, anchor-event badge, movable activity cards, and a sample daily timetable on the desk, using 12:15 p.m. Lunch as the anchor, a student placed Writing (9:45 a.m.) before Lunch and Garden Club (1:30 p.m.) after Lunch. A field-day flyer moves Garden Club to 11:00 a.m. Which timeline update demonstrates accurate checking? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-checklist-class-job-instruction", title: "Use a checklist to finish a classroom job: worked example",
     skillId: S_aivoLife3ChecklistClassJob, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-checklist-class-job","steps"],
@@ -293,10 +262,8 @@ const activities: Activity[] = [
   }, [
     "A job checklist turns a multi-step classroom responsibility into clear actions you can run on your own without waiting for an adult reminder. Read or review step one, finish that action, and check it off before starting step two. When all three boxes look checked, pause for a final end-state scan—compare the real table or cart against the card and reference photo so you can spot and repair any missed detail yourself. Follow the worked example step by step; replay or pause any part before continuing.",
     "A job checklist turns a multi-step classroom responsibility into clear actions you can run on your own without waiting for an adult reminder. Read or review step one, finish that action, and check it off before starting step two. When all three boxes look checked, pause for a final end-state scan—compare the real table or cart against the card and reference photo so you can spot and repair any missed detail yourself. Listen or read along; use a key word, tap, or card when ready.",
-    "A job checklist turns a multi-step classroom responsibility into clear actions you can run on your own without waiting for an adult reminder. Read or review step one, finish that action, and check it off before starting step two. When all three boxes look checked, pause for a final end-state scan—compare the real table or cart against the card and reference photo so you can spot and repair any missed detail yourself. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful laminated classroom job checklist card, dry-erase marker, finished-station reference photo, and check-off clips mirroring the lesson board while reading aloud; no response is required yet. Say: A job checklist turns a multi-step classroom responsibility into clear actions you can run on your own without waiting for an adult reminder. Read or review step one, finish that action, and check it off before starting step two. When all three boxes look checked, pause for a final end-state scan—compare the real table or cart against the card and reference photo so you can spot and repair any missed detail yourself.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-checklist-class-job-guided", title: "Use a checklist to finish a classroom job: guided practice",
     skillId: S_aivoLife3ChecklistClassJob, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-checklist-class-job","steps"],
@@ -306,10 +273,8 @@ const activities: Activity[] = [
   }, [
     "Marcus is Supply Table Crew today. He snaps all marker caps into the blue caddy and stacks the clipboards on the left shelf, then looks at his job card before sitting down. What should he check and do next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Marcus is Supply Table Crew today. He snaps all marker caps into the blue caddy and stacks the clipboards on the left shelf, then looks at his job card before sitting down. What should he check and do next? Answer with a single key word, number, tap, or card choice.",
-    "Marcus is Supply Table Crew today. He snaps all marker caps into the blue caddy and stacks the clipboards on the left shelf, then looks at his job card before sitting down. What should he check and do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated classroom job checklist card, dry-erase marker, finished-station reference photo, and check-off clips on the desk, marcus is Supply Table Crew today. He snaps all marker caps into the blue caddy and stacks the clipboards on the left shelf, then looks at his job card before sitting down. What should he check and do next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-checklist-class-job-independent", title: "Use a checklist to finish a classroom job: independent check",
     skillId: S_aivoLife3ChecklistClassJob, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-checklist-class-job"],
@@ -319,10 +284,8 @@ const activities: Activity[] = [
   }, [
     "Sofia finishes her three-step Library Cart job—sort picture books, line up chapter books, and park the cart by the door. During her end-state inspection, she spots two chapter books still lying flat on the reading rug. What finishes the job independently? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sofia finishes her three-step Library Cart job—sort picture books, line up chapter books, and park the cart by the door. During her end-state inspection, she spots two chapter books still lying flat on the reading rug. What finishes the job independently? Answer with a single key word, number, tap, or card choice.",
-    "Sofia finishes her three-step Library Cart job—sort picture books, line up chapter books, and park the cart by the door. During her end-state inspection, she spots two chapter books still lying flat on the reading rug. What finishes the job independently? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated classroom job checklist card, dry-erase marker, finished-station reference photo, and check-off clips on the desk, sofia finishes her three-step Library Cart job—sort picture books, line up chapter books, and park the cart by the door. During her end-state inspection, she spots two chapter books still lying flat on the reading rug. What finishes the job independently? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-checklist-class-job-match", title: "Use a checklist to finish a classroom job: sort and match",
     skillId: S_aivoLife3ChecklistClassJob, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-checklist-class-job"],
@@ -337,10 +300,8 @@ const activities: Activity[] = [
   }, [
     "Match each moment during a multi-step classroom job to the independent checklist habit that fits. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each moment during a multi-step classroom job to the independent checklist habit that fits. Tap, slide, or name each matching pair.",
-    "Match each moment during a multi-step classroom job to the independent checklist habit that fits. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful laminated classroom job checklist card, dry-erase marker, finished-station reference photo, and check-off clips on the desk, match each moment during a multi-step classroom job to the independent checklist habit that fits. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-checklist-class-job-check", title: "Use a checklist to finish a classroom job: formative check",
     skillId: S_aivoLife3ChecklistClassJob, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-checklist-class-job","rubric-cards"],
@@ -350,10 +311,8 @@ const activities: Activity[] = [
   }, [
     "Elena directs her partner through the three-step Science Tray job using her AAC job card: close sample jars, place magnifying lenses in the green box, and slide trays onto shelf B. At the end, one jar lid sits crooked beside the tray. Which action resolves the missed step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena directs her partner through the three-step Science Tray job using her AAC job card: close sample jars, place magnifying lenses in the green box, and slide trays onto shelf B. At the end, one jar lid sits crooked beside the tray. Which action resolves the missed step? Answer with a single key word, number, tap, or card choice.",
-    "Elena directs her partner through the three-step Science Tray job using her AAC job card: close sample jars, place magnifying lenses in the green box, and slide trays onto shelf B. At the end, one jar lid sits crooked beside the tray. Which action resolves the missed step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated classroom job checklist card, dry-erase marker, finished-station reference photo, and check-off clips on the desk, elena directs her partner through the three-step Science Tray job using her AAC job card: close sample jars, place magnifying lenses in the green box, and slide trays onto shelf B. At the end, one jar lid sits crooked beside the tray. Which action resolves the missed step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-checklist-class-job-reteach", title: "Use a checklist to finish a classroom job: another way in",
     skillId: S_aivoLife3ChecklistClassJob, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-checklist-class-job","steps"],
@@ -362,10 +321,8 @@ const activities: Activity[] = [
   }, [
     "Using a checklist is like being the captain of your own launchpad. Clip a sliding marker or dry-erase pen right onto the job card so your hand moves down one box at a time. After box three, play 'spot the difference' for ten calm seconds between the real station and the ready photo; if one item is out of place, fix it right then and give your card a proud final check. Follow the worked example step by step; replay or pause any part before continuing.",
     "Using a checklist is like being the captain of your own launchpad. Clip a sliding marker or dry-erase pen right onto the job card so your hand moves down one box at a time. After box three, play 'spot the difference' for ten calm seconds between the real station and the ready photo; if one item is out of place, fix it right then and give your card a proud final check. Listen or read along; use a key word, tap, or card when ready.",
-    "Using a checklist is like being the captain of your own launchpad. Clip a sliding marker or dry-erase pen right onto the job card so your hand moves down one box at a time. After box three, play 'spot the difference' for ten calm seconds between the real station and the ready photo; if one item is out of place, fix it right then and give your card a proud final check. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful laminated classroom job checklist card, dry-erase marker, finished-station reference photo, and check-off clips mirroring the lesson board while reading aloud; no response is required yet. Say: Using a checklist is like being the captain of your own launchpad. Clip a sliding marker or dry-erase pen right onto the job card so your hand moves down one box at a time. After box three, play 'spot the difference' for ten calm seconds between the real station and the ready photo; if one item is out of place, fix it right then and give your card a proud final check.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-checklist-class-job-transfer", title: "Use a checklist to finish a classroom job: after-school robotics supply closet",
     skillId: S_aivoLife3ChecklistClassJob, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -376,10 +333,8 @@ const activities: Activity[] = [
   }, [
     "At robotics club, the cleanup card lists three steps: power off tablets, plug chargers into the strip, and latch the wheel bins. When Owen checks the final shelf, one tablet screen is still glowing. What is Owen's best next step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At robotics club, the cleanup card lists three steps: power off tablets, plug chargers into the strip, and latch the wheel bins. When Owen checks the final shelf, one tablet screen is still glowing. What is Owen's best next step? Answer with a single key word, number, tap, or card choice.",
-    "At robotics club, the cleanup card lists three steps: power off tablets, plug chargers into the strip, and latch the wheel bins. When Owen checks the final shelf, one tablet screen is still glowing. What is Owen's best next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated classroom job checklist card, dry-erase marker, finished-station reference photo, and check-off clips on the desk, at robotics club, the cleanup card lists three steps: power off tablets, plug chargers into the strip, and latch the wheel bins. When Owen checks the final shelf, one tablet screen is still glowing. What is Owen's best next step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-checklist-class-job-show", title: "Use a checklist to finish a classroom job: show what you know",
     skillId: S_aivoLife3ChecklistClassJob, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-checklist-class-job","rubric-cards","help-cards"],
@@ -390,10 +345,8 @@ const activities: Activity[] = [
   }, [
     "Nadia completes the Art Sink job card: rinse paintbrushes, place brushes bristle-up in the cup, and wipe splashes around the faucet. Checking the end state, she sees one brush resting bristle-down in the cup. Which choice demonstrates full checklist mastery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nadia completes the Art Sink job card: rinse paintbrushes, place brushes bristle-up in the cup, and wipe splashes around the faucet. Checking the end state, she sees one brush resting bristle-down in the cup. Which choice demonstrates full checklist mastery? Answer with a single key word, number, tap, or card choice.",
-    "Nadia completes the Art Sink job card: rinse paintbrushes, place brushes bristle-up in the cup, and wipe splashes around the faucet. Checking the end state, she sees one brush resting bristle-down in the cup. Which choice demonstrates full checklist mastery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated classroom job checklist card, dry-erase marker, finished-station reference photo, and check-off clips on the desk, nadia completes the Art Sink job card: rinse paintbrushes, place brushes bristle-up in the cup, and wipe splashes around the faucet. Checking the end state, she sees one brush resting bristle-down in the cup. Which choice demonstrates full checklist mastery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-describe-what-helps-instruction", title: "Link a learning tool to a task: worked example",
     skillId: S_aivoLife3DescribeWhatHelps, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-describe-what-helps","steps"],
@@ -401,10 +354,8 @@ const activities: Activity[] = [
   }, [
     "Every learner has tools and environmental adjustments that make schoolwork smoother—like noise-reducing headphones during noisy group work, a reading ruler to hold your line, a seat closer to the board, or a planned movement break between long writing pages. Telling a teacher what helps works best when you pair two concrete pieces: the classroom activity and the exact support that makes that task easier. You can share that connection out loud, in a short note, with a picture card, or on an AAC device. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every learner has tools and environmental adjustments that make schoolwork smoother—like noise-reducing headphones during noisy group work, a reading ruler to hold your line, a seat closer to the board, or a planned movement break between long writing pages. Telling a teacher what helps works best when you pair two concrete pieces: the classroom activity and the exact support that makes that task easier. You can share that connection out loud, in a short note, with a picture card, or on an AAC device. Listen or read along; use a key word, tap, or card when ready.",
-    "Every learner has tools and environmental adjustments that make schoolwork smoother—like noise-reducing headphones during noisy group work, a reading ruler to hold your line, a seat closer to the board, or a planned movement break between long writing pages. Telling a teacher what helps works best when you pair two concrete pieces: the classroom activity and the exact support that makes that task easier. You can share that connection out loud, in a short note, with a picture card, or on an AAC device. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom support picture-and-word cards, activity-to-tool matching mat, and AAC communication board mirroring the lesson board while reading aloud; no response is required yet. Say: Every learner has tools and environmental adjustments that make schoolwork smoother—like noise-reducing headphones during noisy group work, a reading ruler to hold your line, a seat closer to the board, or a planned movement break between long writing pages. Telling a teacher what helps works best when you pair two concrete pieces: the classroom activity and the exact support that makes that task easier. You can share that connection out loud, in a short note, with a picture card, or on an AAC device.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-describe-what-helps-guided", title: "Link a learning tool to a task: guided practice",
     skillId: S_aivoLife3DescribeWhatHelps, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-describe-what-helps","steps"],
@@ -413,10 +364,8 @@ const activities: Activity[] = [
   }, [
     "During independent silent reading, hallway chatter near the classroom door pulls Leo's eyes off his book. How can Leo clearly explain a helpful support to his teacher? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During independent silent reading, hallway chatter near the classroom door pulls Leo's eyes off his book. How can Leo clearly explain a helpful support to his teacher? Answer with a single key word, number, tap, or card choice.",
-    "During independent silent reading, hallway chatter near the classroom door pulls Leo's eyes off his book. How can Leo clearly explain a helpful support to his teacher? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom support picture-and-word cards, activity-to-tool matching mat, and AAC communication board on the desk, during independent silent reading, hallway chatter near the classroom door pulls Leo's eyes off his book. How can Leo clearly explain a helpful support to his teacher? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-describe-what-helps-independent", title: "Link a learning tool to a task: independent check",
     skillId: S_aivoLife3DescribeWhatHelps, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-describe-what-helps"],
@@ -425,10 +374,8 @@ const activities: Activity[] = [
   }, [
     "When copying math word problems from the front board, Amara often loses her place between lines of text. Which message links a specific support to that classroom task? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When copying math word problems from the front board, Amara often loses her place between lines of text. Which message links a specific support to that classroom task? Answer with a single key word, number, tap, or card choice.",
-    "When copying math word problems from the front board, Amara often loses her place between lines of text. Which message links a specific support to that classroom task? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom support picture-and-word cards, activity-to-tool matching mat, and AAC communication board on the desk, when copying math word problems from the front board, Amara often loses her place between lines of text. Which message links a specific support to that classroom task? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-describe-what-helps-match", title: "Link a learning tool to a task: sort and match",
     skillId: S_aivoLife3DescribeWhatHelps, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-describe-what-helps"],
@@ -442,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "Match each classroom activity challenge to the learning support that directly helps. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each classroom activity challenge to the learning support that directly helps. Tap, slide, or name each matching pair.",
-    "Match each classroom activity challenge to the learning support that directly helps. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful classroom support picture-and-word cards, activity-to-tool matching mat, and AAC communication board on the desk, match each classroom activity challenge to the learning support that directly helps. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-describe-what-helps-check", title: "Link a learning tool to a task: formative check",
     skillId: S_aivoLife3DescribeWhatHelps, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-describe-what-helps","rubric-cards"],
@@ -454,10 +399,8 @@ const activities: Activity[] = [
   }, [
     "Caleb taps two symbols on his AAC board—'Math Quiz' and 'Visual Timer'—and adds 'helps me pace each page.' Why is this a strong way to tell his teacher what helps him learn? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Caleb taps two symbols on his AAC board—'Math Quiz' and 'Visual Timer'—and adds 'helps me pace each page.' Why is this a strong way to tell his teacher what helps him learn? Answer with a single key word, number, tap, or card choice.",
-    "Caleb taps two symbols on his AAC board—'Math Quiz' and 'Visual Timer'—and adds 'helps me pace each page.' Why is this a strong way to tell his teacher what helps him learn? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom support picture-and-word cards, activity-to-tool matching mat, and AAC communication board on the desk, caleb taps two symbols on his AAC board—'Math Quiz' and 'Visual Timer'—and adds 'helps me pace each page.' Why is this a strong way to tell his teacher what helps him learn? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-describe-what-helps-reteach", title: "Link a learning tool to a task: another way in",
     skillId: S_aivoLife3DescribeWhatHelps, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-describe-what-helps","steps"],
@@ -465,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "You can build a clear support message with a simple two-box sentence frame: 'During [activity], [support tool] helps me [what it makes easier].' For example, 'During group writing, a quiet corner helps me hear my own ideas.' Practice picking one activity card and one tool card before class starts so you feel confident sharing your plan with speech, writing, or AAC. Follow the worked example step by step; replay or pause any part before continuing.",
     "You can build a clear support message with a simple two-box sentence frame: 'During [activity], [support tool] helps me [what it makes easier].' For example, 'During group writing, a quiet corner helps me hear my own ideas.' Practice picking one activity card and one tool card before class starts so you feel confident sharing your plan with speech, writing, or AAC. Listen or read along; use a key word, tap, or card when ready.",
-    "You can build a clear support message with a simple two-box sentence frame: 'During [activity], [support tool] helps me [what it makes easier].' For example, 'During group writing, a quiet corner helps me hear my own ideas.' Practice picking one activity card and one tool card before class starts so you feel confident sharing your plan with speech, writing, or AAC. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom support picture-and-word cards, activity-to-tool matching mat, and AAC communication board mirroring the lesson board while reading aloud; no response is required yet. Say: You can build a clear support message with a simple two-box sentence frame: 'During [activity], [support tool] helps me [what it makes easier].' For example, 'During group writing, a quiet corner helps me hear my own ideas.' Practice picking one activity card and one tool card before class starts so you feel confident sharing your plan with speech, writing, or AAC.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-describe-what-helps-transfer", title: "Link a learning tool to a task: music classroom ensemble practice",
     skillId: S_aivoLife3DescribeWhatHelps, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -478,10 +419,8 @@ const activities: Activity[] = [
   }, [
     "In music class, bright fluorescent lights right above the risers give Sam a headache while reading sheet music. How can Sam communicate a helpful adjustment to the music teacher? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In music class, bright fluorescent lights right above the risers give Sam a headache while reading sheet music. How can Sam communicate a helpful adjustment to the music teacher? Answer with a single key word, number, tap, or card choice.",
-    "In music class, bright fluorescent lights right above the risers give Sam a headache while reading sheet music. How can Sam communicate a helpful adjustment to the music teacher? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom support picture-and-word cards, activity-to-tool matching mat, and AAC communication board on the desk, in music class, bright fluorescent lights right above the risers give Sam a headache while reading sheet music. How can Sam communicate a helpful adjustment to the music teacher? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-describe-what-helps-show", title: "Link a learning tool to a task: show what you know",
     skillId: S_aivoLife3DescribeWhatHelps, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-describe-what-helps","rubric-cards","help-cards"],
@@ -491,10 +430,8 @@ const activities: Activity[] = [
   }, [
     "Keiko finds it hard to organize three paragraphs during social-studies writing unless she sees the parts visually. Which request to her teacher best links a learning tool to the task? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Keiko finds it hard to organize three paragraphs during social-studies writing unless she sees the parts visually. Which request to her teacher best links a learning tool to the task? Answer with a single key word, number, tap, or card choice.",
-    "Keiko finds it hard to organize three paragraphs during social-studies writing unless she sees the parts visually. Which request to her teacher best links a learning tool to the task? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom support picture-and-word cards, activity-to-tool matching mat, and AAC communication board on the desk, keiko finds it hard to organize three paragraphs during social-studies writing unless she sees the parts visually. Which request to her teacher best links a learning tool to the task? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-family-emergency-plan-instruction", title: "Locate my role in an emergency plan: worked example",
     skillId: S_aivoLife3FamilyEmergencyPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-family-emergency-plan","steps"],
@@ -503,10 +440,8 @@ const activities: Activity[] = [
   }, [
     "A family emergency plan helps everyone know two essential facts if a fire drill, storm, or sudden evacuation separates your household: where to meet and who to contact. Your job as a third grader is knowing how to locate your own role on your approved plan card—the agreed meeting landmark and the names of your trusted contacts—using a wallet card, backpack tag, or AAC display. Always practice with fictional examples in class and keep real home addresses and phone numbers private except with trusted adults. Follow the worked example step by step; replay or pause any part before continuing.",
     "A family emergency plan helps everyone know two essential facts if a fire drill, storm, or sudden evacuation separates your household: where to meet and who to contact. Your job as a third grader is knowing how to locate your own role on your approved plan card—the agreed meeting landmark and the names of your trusted contacts—using a wallet card, backpack tag, or AAC display. Always practice with fictional examples in class and keep real home addresses and phone numbers private except with trusted adults. Listen or read along; use a key word, tap, or card when ready.",
-    "A family emergency plan helps everyone know two essential facts if a fire drill, storm, or sudden evacuation separates your household: where to meet and who to contact. Your job as a third grader is knowing how to locate your own role on your approved plan card—the agreed meeting landmark and the names of your trusted contacts—using a wallet card, backpack tag, or AAC display. Always practice with fictional examples in class and keep real home addresses and phone numbers private except with trusted adults. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional laminated emergency plan card, AAC safety-plan page, and neighborhood landmark map mirroring the lesson board while reading aloud; no response is required yet. Say: A family emergency plan helps everyone know two essential facts if a fire drill, storm, or sudden evacuation separates your household: where to meet and who to contact. Your job as a third grader is knowing how to locate your own role on your approved plan card—the agreed meeting landmark and the names of your trusted contacts—using a wallet card, backpack tag, or AAC display. Always practice with fictional examples in class and keep real home addresses and phone numbers private except with trusted adults.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-family-emergency-plan-guided", title: "Locate my role in an emergency plan: guided practice",
     skillId: S_aivoLife3FamilyEmergencyPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-family-emergency-plan","steps"],
@@ -516,10 +451,8 @@ const activities: Activity[] = [
   }, [
     "Looking at the sample Rivera Household plan card, where should a child go if everyone needs to leave the house quickly during a smoke-alarm drill? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking at the sample Rivera Household plan card, where should a child go if everyone needs to leave the house quickly during a smoke-alarm drill? Answer with a single key word, number, tap, or card choice.",
-    "Looking at the sample Rivera Household plan card, where should a child go if everyone needs to leave the house quickly during a smoke-alarm drill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional laminated emergency plan card, AAC safety-plan page, and neighborhood landmark map on the desk, looking at the sample Rivera Household plan card, where should a child go if everyone needs to leave the house quickly during a smoke-alarm drill? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-family-emergency-plan-independent", title: "Locate my role in an emergency plan: independent check",
     skillId: S_aivoLife3FamilyEmergencyPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-family-emergency-plan"],
@@ -529,10 +462,8 @@ const activities: Activity[] = [
   }, [
     "In a practice drill using the Rivera plan card, Aunt Nadia Rivera cannot answer right away. Who does the card list as the backup trusted contact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a practice drill using the Rivera plan card, Aunt Nadia Rivera cannot answer right away. Who does the card list as the backup trusted contact? Answer with a single key word, number, tap, or card choice.",
-    "In a practice drill using the Rivera plan card, Aunt Nadia Rivera cannot answer right away. Who does the card list as the backup trusted contact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional laminated emergency plan card, AAC safety-plan page, and neighborhood landmark map on the desk, in a practice drill using the Rivera plan card, Aunt Nadia Rivera cannot answer right away. Who does the card list as the backup trusted contact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-family-emergency-plan-match", title: "Locate my role in an emergency plan: sort and match",
     skillId: S_aivoLife3FamilyEmergencyPlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-family-emergency-plan"],
@@ -547,10 +478,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of a family emergency plan card to the job it performs during an unexpected event. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each part of a family emergency plan card to the job it performs during an unexpected event. Tap, slide, or name each matching pair.",
-    "Match each part of a family emergency plan card to the job it performs during an unexpected event. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fictional laminated emergency plan card, AAC safety-plan page, and neighborhood landmark map on the desk, match each part of a family emergency plan card to the job it performs during an unexpected event. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-family-emergency-plan-check", title: "Locate my role in an emergency plan: formative check",
     skillId: S_aivoLife3FamilyEmergencyPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-family-emergency-plan","rubric-cards"],
@@ -560,10 +489,8 @@ const activities: Activity[] = [
   }, [
     "During a classroom safety rehearsal, a student wants to practice finding their meeting spot and contact without broadcasting private home information to the whole room. What is the safest way to rehearse? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a classroom safety rehearsal, a student wants to practice finding their meeting spot and contact without broadcasting private home information to the whole room. What is the safest way to rehearse? Answer with a single key word, number, tap, or card choice.",
-    "During a classroom safety rehearsal, a student wants to practice finding their meeting spot and contact without broadcasting private home information to the whole room. What is the safest way to rehearse? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional laminated emergency plan card, AAC safety-plan page, and neighborhood landmark map on the desk, during a classroom safety rehearsal, a student wants to practice finding their meeting spot and contact without broadcasting private home information to the whole room. What is the safest way to rehearse? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-family-emergency-plan-reteach", title: "Locate my role in an emergency plan: another way in",
     skillId: S_aivoLife3FamilyEmergencyPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-family-emergency-plan","steps"],
@@ -572,10 +499,8 @@ const activities: Activity[] = [
   }, [
     "Remember the two big questions on every family plan card: 'Where do we meet?' and 'Who do we contact?' Highlight the meeting spot in green and the trusted contacts in blue on your practice card or AAC safety screen. Rehearsing how to open that card calmly—without having to memorize every digit from scratch—means you can show a firefighter, teacher, or officer exactly what they need. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the two big questions on every family plan card: 'Where do we meet?' and 'Who do we contact?' Highlight the meeting spot in green and the trusted contacts in blue on your practice card or AAC safety screen. Rehearsing how to open that card calmly—without having to memorize every digit from scratch—means you can show a firefighter, teacher, or officer exactly what they need. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the two big questions on every family plan card: 'Where do we meet?' and 'Who do we contact?' Highlight the meeting spot in green and the trusted contacts in blue on your practice card or AAC safety screen. Rehearsing how to open that card calmly—without having to memorize every digit from scratch—means you can show a firefighter, teacher, or officer exactly what they need. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional laminated emergency plan card, AAC safety-plan page, and neighborhood landmark map mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the two big questions on every family plan card: 'Where do we meet?' and 'Who do we contact?' Highlight the meeting spot in green and the trusted contacts in blue on your practice card or AAC safety screen. Rehearsing how to open that card calmly—without having to memorize every digit from scratch—means you can show a firefighter, teacher, or officer exactly what they need.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-family-emergency-plan-transfer", title: "Locate my role in an emergency plan: community park picnic reunion plan",
     skillId: S_aivoLife3FamilyEmergencyPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -586,10 +511,8 @@ const activities: Activity[] = [
   }, [
     "Before a busy Saturday festival at Cedar Park, Mateo's caregivers fill out an outing plan card listing the Red Information Gazebo as the meeting spot and Grandma Elena as the backup contact. If Mateo gets separated near the music tent, what should he check on his card first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a busy Saturday festival at Cedar Park, Mateo's caregivers fill out an outing plan card listing the Red Information Gazebo as the meeting spot and Grandma Elena as the backup contact. If Mateo gets separated near the music tent, what should he check on his card first? Answer with a single key word, number, tap, or card choice.",
-    "Before a busy Saturday festival at Cedar Park, Mateo's caregivers fill out an outing plan card listing the Red Information Gazebo as the meeting spot and Grandma Elena as the backup contact. If Mateo gets separated near the music tent, what should he check on his card first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional laminated emergency plan card, AAC safety-plan page, and neighborhood landmark map on the desk, before a busy Saturday festival at Cedar Park, Mateo's caregivers fill out an outing plan card listing the Red Information Gazebo as the meeting spot and Grandma Elena as the backup contact. If Mateo gets separated near the music tent, what should he check on his card first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-family-emergency-plan-show", title: "Locate my role in an emergency plan: show what you know",
     skillId: S_aivoLife3FamilyEmergencyPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-family-emergency-plan","rubric-cards","help-cards"],
@@ -600,10 +523,8 @@ const activities: Activity[] = [
   }, [
     "Using a fictional household plan card that lists 'Oak Tree by the North Gate' as the meeting spot and 'Uncle Samir Patel' as the trusted contact, which response shows readiness to use an emergency plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using a fictional household plan card that lists 'Oak Tree by the North Gate' as the meeting spot and 'Uncle Samir Patel' as the trusted contact, which response shows readiness to use an emergency plan? Answer with a single key word, number, tap, or card choice.",
-    "Using a fictional household plan card that lists 'Oak Tree by the North Gate' as the meeting spot and 'Uncle Samir Patel' as the trusted contact, which response shows readiness to use an emergency plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional laminated emergency plan card, AAC safety-plan page, and neighborhood landmark map on the desk, using a fictional household plan card that lists 'Oak Tree by the North Gate' as the meeting spot and 'Uncle Samir Patel' as the trusted contact, which response shows readiness to use an emergency plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-get-help-popups-instruction", title: "Recognize when to hand off a screen problem: worked example",
     skillId: S_aivoLife3GetHelpPopups, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-get-help-popups","steps"],
@@ -611,10 +532,8 @@ const activities: Activity[] = [
   }, [
     "Unexpected pop-ups, blinking prize banners, sudden download boxes, or alarming warning messages on a screen are designed to make people tap without thinking. The safest habit is Pause, Hands Off, and Show an Adult: leave the message untouched—do not tap 'OK,' 'Download,' or even a suspicious 'Close' button inside the banner—and bring the device or point to the screen for a teacher or caregiver. You are never in trouble when a surprise screen appears; handing it off right away protects both you and the device. Follow the worked example step by step; replay or pause any part before continuing.",
     "Unexpected pop-ups, blinking prize banners, sudden download boxes, or alarming warning messages on a screen are designed to make people tap without thinking. The safest habit is Pause, Hands Off, and Show an Adult: leave the message untouched—do not tap 'OK,' 'Download,' or even a suspicious 'Close' button inside the banner—and bring the device or point to the screen for a teacher or caregiver. You are never in trouble when a surprise screen appears; handing it off right away protects both you and the device. Listen or read along; use a key word, tap, or card when ready.",
-    "Unexpected pop-ups, blinking prize banners, sudden download boxes, or alarming warning messages on a screen are designed to make people tap without thinking. The safest habit is Pause, Hands Off, and Show an Adult: leave the message untouched—do not tap 'OK,' 'Download,' or even a suspicious 'Close' button inside the banner—and bring the device or point to the screen for a teacher or caregiver. You are never in trouble when a surprise screen appears; handing it off right away protects both you and the device. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful offline mock tablet screen cards, red 'Hands Off & Show an Adult' reminder sticker, and AAC help icon mirroring the lesson board while reading aloud; no response is required yet. Say: Unexpected pop-ups, blinking prize banners, sudden download boxes, or alarming warning messages on a screen are designed to make people tap without thinking. The safest habit is Pause, Hands Off, and Show an Adult: leave the message untouched—do not tap 'OK,' 'Download,' or even a suspicious 'Close' button inside the banner—and bring the device or point to the screen for a teacher or caregiver. You are never in trouble when a surprise screen appears; handing it off right away protects both you and the device.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-get-help-popups-guided", title: "Recognize when to hand off a screen problem: guided practice",
     skillId: S_aivoLife3GetHelpPopups, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-get-help-popups","steps"],
@@ -623,10 +542,8 @@ const activities: Activity[] = [
   }, [
     "While researching ocean turtles on a school tablet, a flashing red box suddenly covers the article saying, 'VIRUS FOUND! Tap HERE to clean now!' What should Devon do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While researching ocean turtles on a school tablet, a flashing red box suddenly covers the article saying, 'VIRUS FOUND! Tap HERE to clean now!' What should Devon do? Answer with a single key word, number, tap, or card choice.",
-    "While researching ocean turtles on a school tablet, a flashing red box suddenly covers the article saying, 'VIRUS FOUND! Tap HERE to clean now!' What should Devon do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful offline mock tablet screen cards, red 'Hands Off & Show an Adult' reminder sticker, and AAC help icon on the desk, while researching ocean turtles on a school tablet, a flashing red box suddenly covers the article saying, 'VIRUS FOUND! Tap HERE to clean now!' What should Devon do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-get-help-popups-independent", title: "Recognize when to hand off a screen problem: independent check",
     skillId: S_aivoLife3GetHelpPopups, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-get-help-popups"],
@@ -635,10 +552,8 @@ const activities: Activity[] = [
   }, [
     "During math practice on a laptop, a gray box slides up asking to install an unknown file named 'BonusGameSetup.exe' that Nora never requested. Which action keeps the device safe? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During math practice on a laptop, a gray box slides up asking to install an unknown file named 'BonusGameSetup.exe' that Nora never requested. Which action keeps the device safe? Answer with a single key word, number, tap, or card choice.",
-    "During math practice on a laptop, a gray box slides up asking to install an unknown file named 'BonusGameSetup.exe' that Nora never requested. Which action keeps the device safe? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful offline mock tablet screen cards, red 'Hands Off & Show an Adult' reminder sticker, and AAC help icon on the desk, during math practice on a laptop, a gray box slides up asking to install an unknown file named 'BonusGameSetup.exe' that Nora never requested. Which action keeps the device safe? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-get-help-popups-match", title: "Recognize when to hand off a screen problem: sort and match",
     skillId: S_aivoLife3GetHelpPopups, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-get-help-popups"],
@@ -652,10 +567,8 @@ const activities: Activity[] = [
   }, [
     "Match each on-screen event to whether you can keep working normally or must pause and hand off to an adult. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each on-screen event to whether you can keep working normally or must pause and hand off to an adult. Tap, slide, or name each matching pair.",
-    "Match each on-screen event to whether you can keep working normally or must pause and hand off to an adult. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful offline mock tablet screen cards, red 'Hands Off & Show an Adult' reminder sticker, and AAC help icon on the desk, match each on-screen event to whether you can keep working normally or must pause and hand off to an adult. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-get-help-popups-check", title: "Recognize when to hand off a screen problem: formative check",
     skillId: S_aivoLife3GetHelpPopups, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-get-help-popups","rubric-cards"],
@@ -664,10 +577,8 @@ const activities: Activity[] = [
   }, [
     "Why is it better to show a confusing pop-up directly to an adult instead of tapping buttons inside the pop-up to make it go away? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is it better to show a confusing pop-up directly to an adult instead of tapping buttons inside the pop-up to make it go away? Answer with a single key word, number, tap, or card choice.",
-    "Why is it better to show a confusing pop-up directly to an adult instead of tapping buttons inside the pop-up to make it go away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful offline mock tablet screen cards, red 'Hands Off & Show an Adult' reminder sticker, and AAC help icon on the desk, why is it better to show a confusing pop-up directly to an adult instead of tapping buttons inside the pop-up to make it go away? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-get-help-popups-reteach", title: "Recognize when to hand off a screen problem: another way in",
     skillId: S_aivoLife3GetHelpPopups, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-get-help-popups","steps"],
@@ -675,10 +586,8 @@ const activities: Activity[] = [
   }, [
     "Think of a surprise pop-up like a wet-paint sign—look with your eyes, keep your fingers off, and call over an adult helper. If a screen feels scary or startling, you can gently place the tablet face-down on your desk or turn away while signaling your teacher with a hand raise, card, or AAC 'Screen Help' button. Handing off the screen lets the adult close it safely and inspect where it came from. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a surprise pop-up like a wet-paint sign—look with your eyes, keep your fingers off, and call over an adult helper. If a screen feels scary or startling, you can gently place the tablet face-down on your desk or turn away while signaling your teacher with a hand raise, card, or AAC 'Screen Help' button. Handing off the screen lets the adult close it safely and inspect where it came from. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a surprise pop-up like a wet-paint sign—look with your eyes, keep your fingers off, and call over an adult helper. If a screen feels scary or startling, you can gently place the tablet face-down on your desk or turn away while signaling your teacher with a hand raise, card, or AAC 'Screen Help' button. Handing off the screen lets the adult close it safely and inspect where it came from. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful offline mock tablet screen cards, red 'Hands Off & Show an Adult' reminder sticker, and AAC help icon mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a surprise pop-up like a wet-paint sign—look with your eyes, keep your fingers off, and call over an adult helper. If a screen feels scary or startling, you can gently place the tablet face-down on your desk or turn away while signaling your teacher with a hand raise, card, or AAC 'Screen Help' button. Handing off the screen lets the adult close it safely and inspect where it came from.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-get-help-popups-transfer", title: "Recognize when to hand off a screen problem: public library research computer",
     skillId: S_aivoLife3GetHelpPopups, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -688,10 +597,8 @@ const activities: Activity[] = [
   }, [
     "At the public library computer, an audio-book page suddenly redirects to a loud blinking box claiming 'Account Locked—Click Now!' How should Maya handle the screen? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the public library computer, an audio-book page suddenly redirects to a loud blinking box claiming 'Account Locked—Click Now!' How should Maya handle the screen? Answer with a single key word, number, tap, or card choice.",
-    "At the public library computer, an audio-book page suddenly redirects to a loud blinking box claiming 'Account Locked—Click Now!' How should Maya handle the screen? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful offline mock tablet screen cards, red 'Hands Off & Show an Adult' reminder sticker, and AAC help icon on the desk, at the public library computer, an audio-book page suddenly redirects to a loud blinking box claiming 'Account Locked—Click Now!' How should Maya handle the screen? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-get-help-popups-show", title: "Recognize when to hand off a screen problem: show what you know",
     skillId: S_aivoLife3GetHelpPopups, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-get-help-popups","rubric-cards","help-cards"],
@@ -701,10 +608,8 @@ const activities: Activity[] = [
   }, [
     "While opening a spelling game, an unexpected error message and a bright green 'Free Download' box appear side by side. Which response shows safe digital handoff? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While opening a spelling game, an unexpected error message and a bright green 'Free Download' box appear side by side. Which response shows safe digital handoff? Answer with a single key word, number, tap, or card choice.",
-    "While opening a spelling game, an unexpected error message and a bright green 'Free Download' box appear side by side. Which response shows safe digital handoff? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful offline mock tablet screen cards, red 'Hands Off & Show an Adult' reminder sticker, and AAC help icon on the desk, while opening a spelling game, an unexpected error message and a bright green 'Free Download' box appear side by side. Which response shows safe digital handoff? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-grocery-picture-list-instruction", title: "Keep track of a small grocery list: worked example",
     skillId: S_aivoLife3GroceryPictureList, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-grocery-picture-list","steps"],
@@ -713,10 +618,8 @@ const activities: Activity[] = [
   }, [
     "Shopping smoothly from a short list takes three steady habits: read or match the exact item on your list, place that matching product carefully into your basket, and mark it off immediately before walking to the next aisle. Checking off each item as soon as it lands in the cart prevents grabbing duplicates or reaching checkout missing one of your three items. If two packages look similar—like plain yogurt versus strawberry yogurt—compare the words and picture clues closely before deciding. Follow the worked example step by step; replay or pause any part before continuing.",
     "Shopping smoothly from a short list takes three steady habits: read or match the exact item on your list, place that matching product carefully into your basket, and mark it off immediately before walking to the next aisle. Checking off each item as soon as it lands in the cart prevents grabbing duplicates or reaching checkout missing one of your three items. If two packages look similar—like plain yogurt versus strawberry yogurt—compare the words and picture clues closely before deciding. Listen or read along; use a key word, tap, or card when ready.",
-    "Shopping smoothly from a short list takes three steady habits: read or match the exact item on your list, place that matching product carefully into your basket, and mark it off immediately before walking to the next aisle. Checking off each item as soon as it lands in the cart prevents grabbing duplicates or reaching checkout missing one of your three items. If two packages look similar—like plain yogurt versus strawberry yogurt—compare the words and picture clues closely before deciding. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-item picture-and-word grocery list card, dry-erase check marker, mock aisle labels, and a small hand basket mirroring the lesson board while reading aloud; no response is required yet. Say: Shopping smoothly from a short list takes three steady habits: read or match the exact item on your list, place that matching product carefully into your basket, and mark it off immediately before walking to the next aisle. Checking off each item as soon as it lands in the cart prevents grabbing duplicates or reaching checkout missing one of your three items. If two packages look similar—like plain yogurt versus strawberry yogurt—compare the words and picture clues closely before deciding.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-grocery-picture-list-guided", title: "Keep track of a small grocery list: guided practice",
     skillId: S_aivoLife3GroceryPictureList, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-grocery-picture-list","steps"],
@@ -726,10 +629,8 @@ const activities: Activity[] = [
   }, [
     "Using the sample 3-item market list, Elijah finds Whole-Wheat Crackers in Aisle 3 and puts the box in his basket. What should he do before heading to Produce? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the sample 3-item market list, Elijah finds Whole-Wheat Crackers in Aisle 3 and puts the box in his basket. What should he do before heading to Produce? Answer with a single key word, number, tap, or card choice.",
-    "Using the sample 3-item market list, Elijah finds Whole-Wheat Crackers in Aisle 3 and puts the box in his basket. What should he do before heading to Produce? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-item picture-and-word grocery list card, dry-erase check marker, mock aisle labels, and a small hand basket on the desk, using the sample 3-item market list, Elijah finds Whole-Wheat Crackers in Aisle 3 and puts the box in his basket. What should he do before heading to Produce? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-grocery-picture-list-independent", title: "Keep track of a small grocery list: independent check",
     skillId: S_aivoLife3GroceryPictureList, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-grocery-picture-list"],
@@ -739,10 +640,8 @@ const activities: Activity[] = [
   }, [
     "In the dairy section, Aria's picture-and-word list calls for 'Plain Yogurt Tub.' On the shelf she sees a tub of vanilla yogurt, a four-pack of fruit cups, and a tub labeled 'Plain Yogurt.' Which action matches her list? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the dairy section, Aria's picture-and-word list calls for 'Plain Yogurt Tub.' On the shelf she sees a tub of vanilla yogurt, a four-pack of fruit cups, and a tub labeled 'Plain Yogurt.' Which action matches her list? Answer with a single key word, number, tap, or card choice.",
-    "In the dairy section, Aria's picture-and-word list calls for 'Plain Yogurt Tub.' On the shelf she sees a tub of vanilla yogurt, a four-pack of fruit cups, and a tub labeled 'Plain Yogurt.' Which action matches her list? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-item picture-and-word grocery list card, dry-erase check marker, mock aisle labels, and a small hand basket on the desk, in the dairy section, Aria's picture-and-word list calls for 'Plain Yogurt Tub.' On the shelf she sees a tub of vanilla yogurt, a four-pack of fruit cups, and a tub labeled 'Plain Yogurt.' Which action matches her list? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-grocery-picture-list-match", title: "Keep track of a small grocery list: sort and match",
     skillId: S_aivoLife3GroceryPictureList, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-grocery-picture-list"],
@@ -757,10 +656,8 @@ const activities: Activity[] = [
   }, [
     "Match each product on a grocery list to the store section where you should look for it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each product on a grocery list to the store section where you should look for it. Tap, slide, or name each matching pair.",
-    "Match each product on a grocery list to the store section where you should look for it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-item picture-and-word grocery list card, dry-erase check marker, mock aisle labels, and a small hand basket on the desk, match each product on a grocery list to the store section where you should look for it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-grocery-picture-list-check", title: "Keep track of a small grocery list: formative check",
     skillId: S_aivoLife3GroceryPictureList, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-grocery-picture-list","rubric-cards"],
@@ -770,10 +667,8 @@ const activities: Activity[] = [
   }, [
     "Benny has put Whole-Wheat Crackers and Crisp Green Pears into his basket, and both have checkmarks on his three-item list. One box—Plain Yogurt Tub—is still blank. What does his checked list tell him? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Benny has put Whole-Wheat Crackers and Crisp Green Pears into his basket, and both have checkmarks on his three-item list. One box—Plain Yogurt Tub—is still blank. What does his checked list tell him? Answer with a single key word, number, tap, or card choice.",
-    "Benny has put Whole-Wheat Crackers and Crisp Green Pears into his basket, and both have checkmarks on his three-item list. One box—Plain Yogurt Tub—is still blank. What does his checked list tell him? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-item picture-and-word grocery list card, dry-erase check marker, mock aisle labels, and a small hand basket on the desk, benny has put Whole-Wheat Crackers and Crisp Green Pears into his basket, and both have checkmarks on his three-item list. One box—Plain Yogurt Tub—is still blank. What does his checked list tell him? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-grocery-picture-list-reteach", title: "Keep track of a small grocery list: another way in",
     skillId: S_aivoLife3GroceryPictureList, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-grocery-picture-list","steps"],
@@ -782,10 +677,8 @@ const activities: Activity[] = [
   }, [
     "Picture your shopping list as a three-box scoreboard: Find -> Basket -> Check! Keep a pencil or clip slider right beside the list so you never have to guess from memory what is already inside the cart. Before walking toward the register, run your finger down all three boxes—three checkmarks mean your basket matches your list. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture your shopping list as a three-box scoreboard: Find -> Basket -> Check! Keep a pencil or clip slider right beside the list so you never have to guess from memory what is already inside the cart. Before walking toward the register, run your finger down all three boxes—three checkmarks mean your basket matches your list. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture your shopping list as a three-box scoreboard: Find -> Basket -> Check! Keep a pencil or clip slider right beside the list so you never have to guess from memory what is already inside the cart. Before walking toward the register, run your finger down all three boxes—three checkmarks mean your basket matches your list. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-item picture-and-word grocery list card, dry-erase check marker, mock aisle labels, and a small hand basket mirroring the lesson board while reading aloud; no response is required yet. Say: Picture your shopping list as a three-box scoreboard: Find -> Basket -> Check! Keep a pencil or clip slider right beside the list so you never have to guess from memory what is already inside the cart. Before walking toward the register, run your finger down all three boxes—three checkmarks mean your basket matches your list.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-grocery-picture-list-transfer", title: "Keep track of a small grocery list: school art-supply closet restock",
     skillId: S_aivoLife3GroceryPictureList, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -796,10 +689,8 @@ const activities: Activity[] = [
   }, [
     "Ms. Lin gives Tariq a three-item photo list to gather from the school supply shelves: glue sticks, wide masking tape, and yellow construction paper. He places glue sticks and yellow paper in his bin and checks both boxes. What should he check next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ms. Lin gives Tariq a three-item photo list to gather from the school supply shelves: glue sticks, wide masking tape, and yellow construction paper. He places glue sticks and yellow paper in his bin and checks both boxes. What should he check next? Answer with a single key word, number, tap, or card choice.",
-    "Ms. Lin gives Tariq a three-item photo list to gather from the school supply shelves: glue sticks, wide masking tape, and yellow construction paper. He places glue sticks and yellow paper in his bin and checks both boxes. What should he check next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-item picture-and-word grocery list card, dry-erase check marker, mock aisle labels, and a small hand basket on the desk, ms. Lin gives Tariq a three-item photo list to gather from the school supply shelves: glue sticks, wide masking tape, and yellow construction paper. He places glue sticks and yellow paper in his bin and checks both boxes. What should he check next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-grocery-picture-list-show", title: "Keep track of a small grocery list: show what you know",
     skillId: S_aivoLife3GroceryPictureList, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-grocery-picture-list","rubric-cards","help-cards"],
@@ -810,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "On a three-item mock grocery run for Oats, Red Apples, and Canned Black Beans, Chloe has oats and black beans checked off in her basket, while Red Apples remains unchecked. Which final sequence shows accurate list tracking? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a three-item mock grocery run for Oats, Red Apples, and Canned Black Beans, Chloe has oats and black beans checked off in her basket, while Red Apples remains unchecked. Which final sequence shows accurate list tracking? Answer with a single key word, number, tap, or card choice.",
-    "On a three-item mock grocery run for Oats, Red Apples, and Canned Black Beans, Chloe has oats and black beans checked off in her basket, while Red Apples remains unchecked. Which final sequence shows accurate list tracking? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-item picture-and-word grocery list card, dry-erase check marker, mock aisle labels, and a small hand basket on the desk, on a three-item mock grocery run for Oats, Red Apples, and Canned Black Beans, Chloe has oats and black beans checked off in her basket, while Red Apples remains unchecked. Which final sequence shows accurate list tracking? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-handle-sharp-tools-instruction", title: "Control the safe parts of a tool handoff: worked example",
     skillId: S_aivoLife3HandleSharpTools, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-handle-sharp-tools","steps"],
@@ -821,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "Safe tool handling is all about controlling where the working edge or blade points during three moments: carrying, cutting, and passing. When walking with scissors or a kitchen tool, close the blades, wrap your fingers around the closed blades or sheath according to classroom rules, and keep the point aimed straight down at the floor. While cutting paper or soft food, steer the motion away from your body and fingers, and when handing a tool to a partner, keep it closed and offer the handle first. Follow the worked example step by step; replay or pause any part before continuing.",
     "Safe tool handling is all about controlling where the working edge or blade points during three moments: carrying, cutting, and passing. When walking with scissors or a kitchen tool, close the blades, wrap your fingers around the closed blades or sheath according to classroom rules, and keep the point aimed straight down at the floor. While cutting paper or soft food, steer the motion away from your body and fingers, and when handing a tool to a partner, keep it closed and offer the handle first. Listen or read along; use a key word, tap, or card when ready.",
-    "Safe tool handling is all about controlling where the working edge or blade points during three moments: carrying, cutting, and passing. When walking with scissors or a kitchen tool, close the blades, wrap your fingers around the closed blades or sheath according to classroom rules, and keep the point aimed straight down at the floor. While cutting paper or soft food, steer the motion away from your body and fingers, and when handing a tool to a partner, keep it closed and offer the handle first. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful blunt practice safety scissors, dull plastic kitchen spreader, cutting-mat guide, and tool-handoff cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Safe tool handling is all about controlling where the working edge or blade points during three moments: carrying, cutting, and passing. When walking with scissors or a kitchen tool, close the blades, wrap your fingers around the closed blades or sheath according to classroom rules, and keep the point aimed straight down at the floor. While cutting paper or soft food, steer the motion away from your body and fingers, and when handing a tool to a partner, keep it closed and offer the handle first.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-handle-sharp-tools-guided", title: "Control the safe parts of a tool handoff: guided practice",
     skillId: S_aivoLife3HandleSharpTools, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-handle-sharp-tools","steps"],
@@ -833,10 +720,8 @@ const activities: Activity[] = [
   }, [
     "Lucas needs to carry a pair of scissors from the supply bin back to his project table. How should he carry them safely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Lucas needs to carry a pair of scissors from the supply bin back to his project table. How should he carry them safely? Answer with a single key word, number, tap, or card choice.",
-    "Lucas needs to carry a pair of scissors from the supply bin back to his project table. How should he carry them safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blunt practice safety scissors, dull plastic kitchen spreader, cutting-mat guide, and tool-handoff cue cards on the desk, lucas needs to carry a pair of scissors from the supply bin back to his project table. How should he carry them safely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-handle-sharp-tools-independent", title: "Control the safe parts of a tool handoff: independent check",
     skillId: S_aivoLife3HandleSharpTools, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-handle-sharp-tools"],
@@ -845,10 +730,8 @@ const activities: Activity[] = [
   }, [
     "Maya is using a dull butter knife to slice a soft banana on a cutting board during cooking lab. Where should her helper hand and the blade motion be positioned? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya is using a dull butter knife to slice a soft banana on a cutting board during cooking lab. Where should her helper hand and the blade motion be positioned? Answer with a single key word, number, tap, or card choice.",
-    "Maya is using a dull butter knife to slice a soft banana on a cutting board during cooking lab. Where should her helper hand and the blade motion be positioned? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blunt practice safety scissors, dull plastic kitchen spreader, cutting-mat guide, and tool-handoff cue cards on the desk, maya is using a dull butter knife to slice a soft banana on a cutting board during cooking lab. Where should her helper hand and the blade motion be positioned? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-handle-sharp-tools-match", title: "Control the safe parts of a tool handoff: sort and match",
     skillId: S_aivoLife3HandleSharpTools, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-handle-sharp-tools"],
@@ -862,10 +745,8 @@ const activities: Activity[] = [
   }, [
     "Match each tool-handling situation to the safety rule that keeps everyone protected. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each tool-handling situation to the safety rule that keeps everyone protected. Tap, slide, or name each matching pair.",
-    "Match each tool-handling situation to the safety rule that keeps everyone protected. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful blunt practice safety scissors, dull plastic kitchen spreader, cutting-mat guide, and tool-handoff cue cards on the desk, match each tool-handling situation to the safety rule that keeps everyone protected. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-handle-sharp-tools-check", title: "Control the safe parts of a tool handoff: formative check",
     skillId: S_aivoLife3HandleSharpTools, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-handle-sharp-tools","rubric-cards"],
@@ -874,10 +755,8 @@ const activities: Activity[] = [
   }, [
     "Zoe asks to borrow Ethan's scissors across the desk. Which handoff protects both Ethan and Zoe? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Zoe asks to borrow Ethan's scissors across the desk. Which handoff protects both Ethan and Zoe? Answer with a single key word, number, tap, or card choice.",
-    "Zoe asks to borrow Ethan's scissors across the desk. Which handoff protects both Ethan and Zoe? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blunt practice safety scissors, dull plastic kitchen spreader, cutting-mat guide, and tool-handoff cue cards on the desk, zoe asks to borrow Ethan's scissors across the desk. Which handoff protects both Ethan and Zoe? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-handle-sharp-tools-reteach", title: "Control the safe parts of a tool handoff: another way in",
     skillId: S_aivoLife3HandleSharpTools, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-handle-sharp-tools","steps"],
@@ -885,10 +764,8 @@ const activities: Activity[] = [
   }, [
     "Use the three-word checklist 'Down, Away, Handle' every time you touch scissors or kitchen tools: point DOWN when walking, cut AWAY from your body and fingers, and offer the HANDLE when passing. If you prefer directing a partner or adult helper instead of holding the tool yourself, naming those exact three positions keeps the entire station safe. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the three-word checklist 'Down, Away, Handle' every time you touch scissors or kitchen tools: point DOWN when walking, cut AWAY from your body and fingers, and offer the HANDLE when passing. If you prefer directing a partner or adult helper instead of holding the tool yourself, naming those exact three positions keeps the entire station safe. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the three-word checklist 'Down, Away, Handle' every time you touch scissors or kitchen tools: point DOWN when walking, cut AWAY from your body and fingers, and offer the HANDLE when passing. If you prefer directing a partner or adult helper instead of holding the tool yourself, naming those exact three positions keeps the entire station safe. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful blunt practice safety scissors, dull plastic kitchen spreader, cutting-mat guide, and tool-handoff cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Use the three-word checklist 'Down, Away, Handle' every time you touch scissors or kitchen tools: point DOWN when walking, cut AWAY from your body and fingers, and offer the HANDLE when passing. If you prefer directing a partner or adult helper instead of holding the tool yourself, naming those exact three positions keeps the entire station safe.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-handle-sharp-tools-transfer", title: "Control the safe parts of a tool handoff: community garden herb harvest",
     skillId: S_aivoLife3HandleSharpTools, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -898,10 +775,8 @@ const activities: Activity[] = [
   }, [
     "While helping trim mint leaves with blunt garden snips at the neighborhood plot, a volunteer asks Carlos to pass the snips over. What is the safest handoff? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While helping trim mint leaves with blunt garden snips at the neighborhood plot, a volunteer asks Carlos to pass the snips over. What is the safest handoff? Answer with a single key word, number, tap, or card choice.",
-    "While helping trim mint leaves with blunt garden snips at the neighborhood plot, a volunteer asks Carlos to pass the snips over. What is the safest handoff? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blunt practice safety scissors, dull plastic kitchen spreader, cutting-mat guide, and tool-handoff cue cards on the desk, while helping trim mint leaves with blunt garden snips at the neighborhood plot, a volunteer asks Carlos to pass the snips over. What is the safest handoff? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-handle-sharp-tools-show", title: "Control the safe parts of a tool handoff: show what you know",
     skillId: S_aivoLife3HandleSharpTools, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-handle-sharp-tools","rubric-cards","help-cards"],
@@ -911,10 +786,8 @@ const activities: Activity[] = [
   }, [
     "During a poster project, Hannah walks scissors to her table, trims a cardboard strip, and then passes the scissors to her partner. Which sequence shows safe tool control at every step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a poster project, Hannah walks scissors to her table, trims a cardboard strip, and then passes the scissors to her partner. Which sequence shows safe tool control at every step? Answer with a single key word, number, tap, or card choice.",
-    "During a poster project, Hannah walks scissors to her table, trims a cardboard strip, and then passes the scissors to her partner. Which sequence shows safe tool control at every step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blunt practice safety scissors, dull plastic kitchen spreader, cutting-mat guide, and tool-handoff cue cards on the desk, during a poster project, Hannah walks scissors to her table, trims a cardboard strip, and then passes the scissors to her partner. Which sequence shows safe tool control at every step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-identify-store-helpers-instruction", title: "Find a staffed place to ask for help: worked example",
     skillId: S_aivoLife3IdentifyStoreHelpers, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-identify-store-helpers","steps"],
@@ -922,10 +795,8 @@ const activities: Activity[] = [
   }, [
     "When you cannot find an item in a store, checking where the store officially handles questions keeps you safe and gets an accurate answer. Real store helpers work behind posted Customer Service counters or checkout registers, or wear clear store identifiers such as a company vest, apron, and name badge—and when you are shopping with a caregiver, confirm with them before stepping over to ask. Once you reach a verified helper, use a clear, specific question through speech, text, a photo, or AAC, like 'Excuse me, which aisle has oatmeal?' Follow the worked example step by step; replay or pause any part before continuing.",
     "When you cannot find an item in a store, checking where the store officially handles questions keeps you safe and gets an accurate answer. Real store helpers work behind posted Customer Service counters or checkout registers, or wear clear store identifiers such as a company vest, apron, and name badge—and when you are shopping with a caregiver, confirm with them before stepping over to ask. Once you reach a verified helper, use a clear, specific question through speech, text, a photo, or AAC, like 'Excuse me, which aisle has oatmeal?' Listen or read along; use a key word, tap, or card when ready.",
-    "When you cannot find an item in a store, checking where the store officially handles questions keeps you safe and gets an accurate answer. Real store helpers work behind posted Customer Service counters or checkout registers, or wear clear store identifiers such as a company vest, apron, and name badge—and when you are shopping with a caregiver, confirm with them before stepping over to ask. Once you reach a verified helper, use a clear, specific question through speech, text, a photo, or AAC, like 'Excuse me, which aisle has oatmeal?' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful simulated store floor map, staff-badge and service-desk photo cards, and AAC help-script cards mirroring the lesson board while reading aloud; no response is required yet. Say: When you cannot find an item in a store, checking where the store officially handles questions keeps you safe and gets an accurate answer. Real store helpers work behind posted Customer Service counters or checkout registers, or wear clear store identifiers such as a company vest, apron, and name badge—and when you are shopping with a caregiver, confirm with them before stepping over to ask. Once you reach a verified helper, use a clear, specific question through speech, text, a photo, or AAC, like 'Excuse me, which aisle has oatmeal?'",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-identify-store-helpers-guided", title: "Find a staffed place to ask for help: guided practice",
     skillId: S_aivoLife3IdentifyStoreHelpers, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-identify-store-helpers","steps"],
@@ -934,10 +805,8 @@ const activities: Activity[] = [
   }, [
     "Inside a large grocery store with his aunt standing nearby, Mateo cannot locate paper towels. Who is the most reliable person to ask for help? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inside a large grocery store with his aunt standing nearby, Mateo cannot locate paper towels. Who is the most reliable person to ask for help? Answer with a single key word, number, tap, or card choice.",
-    "Inside a large grocery store with his aunt standing nearby, Mateo cannot locate paper towels. Who is the most reliable person to ask for help? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated store floor map, staff-badge and service-desk photo cards, and AAC help-script cards on the desk, inside a large grocery store with his aunt standing nearby, Mateo cannot locate paper towels. Who is the most reliable person to ask for help? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-identify-store-helpers-independent", title: "Find a staffed place to ask for help: independent check",
     skillId: S_aivoLife3IdentifyStoreHelpers, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-identify-store-helpers"],
@@ -946,10 +815,8 @@ const activities: Activity[] = [
   }, [
     "At a neighborhood hardware store, Lily's dad confirms she can ask the staffed paint counter where painter's tape is kept. Which question gives the worker the clearest information? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a neighborhood hardware store, Lily's dad confirms she can ask the staffed paint counter where painter's tape is kept. Which question gives the worker the clearest information? Answer with a single key word, number, tap, or card choice.",
-    "At a neighborhood hardware store, Lily's dad confirms she can ask the staffed paint counter where painter's tape is kept. Which question gives the worker the clearest information? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated store floor map, staff-badge and service-desk photo cards, and AAC help-script cards on the desk, at a neighborhood hardware store, Lily's dad confirms she can ask the staffed paint counter where painter's tape is kept. Which question gives the worker the clearest information? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-identify-store-helpers-match", title: "Find a staffed place to ask for help: sort and match",
     skillId: S_aivoLife3IdentifyStoreHelpers, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-identify-store-helpers"],
@@ -963,10 +830,8 @@ const activities: Activity[] = [
   }, [
     "Match each person or spot inside a simulated store to whether it is a verified place to ask for help. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each person or spot inside a simulated store to whether it is a verified place to ask for help. Tap, slide, or name each matching pair.",
-    "Match each person or spot inside a simulated store to whether it is a verified place to ask for help. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful simulated store floor map, staff-badge and service-desk photo cards, and AAC help-script cards on the desk, match each person or spot inside a simulated store to whether it is a verified place to ask for help. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-identify-store-helpers-check", title: "Find a staffed place to ask for help: formative check",
     skillId: S_aivoLife3IdentifyStoreHelpers, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-identify-store-helpers","rubric-cards"],
@@ -975,10 +840,8 @@ const activities: Activity[] = [
   }, [
     "Why is approaching a posted service desk or a badge-wearing employee better than asking an unidentified person in a store aisle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is approaching a posted service desk or a badge-wearing employee better than asking an unidentified person in a store aisle? Answer with a single key word, number, tap, or card choice.",
-    "Why is approaching a posted service desk or a badge-wearing employee better than asking an unidentified person in a store aisle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated store floor map, staff-badge and service-desk photo cards, and AAC help-script cards on the desk, why is approaching a posted service desk or a badge-wearing employee better than asking an unidentified person in a store aisle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-identify-store-helpers-reteach", title: "Find a staffed place to ask for help: another way in",
     skillId: S_aivoLife3IdentifyStoreHelpers, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-identify-store-helpers","steps"],
@@ -986,10 +849,8 @@ const activities: Activity[] = [
   }, [
     "Before stepping up to ask a store question, do a quick three-clue scan: Badge, Vest or Apron, or Staffed Counter. If you are unsure whether someone works there, glance back at your caregiver or head to the signed Customer Service desk at the front of the store. Having the item name ready on your list, phone note, or AAC button makes asking calm and straightforward. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before stepping up to ask a store question, do a quick three-clue scan: Badge, Vest or Apron, or Staffed Counter. If you are unsure whether someone works there, glance back at your caregiver or head to the signed Customer Service desk at the front of the store. Having the item name ready on your list, phone note, or AAC button makes asking calm and straightforward. Listen or read along; use a key word, tap, or card when ready.",
-    "Before stepping up to ask a store question, do a quick three-clue scan: Badge, Vest or Apron, or Staffed Counter. If you are unsure whether someone works there, glance back at your caregiver or head to the signed Customer Service desk at the front of the store. Having the item name ready on your list, phone note, or AAC button makes asking calm and straightforward. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful simulated store floor map, staff-badge and service-desk photo cards, and AAC help-script cards mirroring the lesson board while reading aloud; no response is required yet. Say: Before stepping up to ask a store question, do a quick three-clue scan: Badge, Vest or Apron, or Staffed Counter. If you are unsure whether someone works there, glance back at your caregiver or head to the signed Customer Service desk at the front of the store. Having the item name ready on your list, phone note, or AAC button makes asking calm and straightforward.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-identify-store-helpers-transfer", title: "Find a staffed place to ask for help: natural history museum bookstore",
     skillId: S_aivoLife3IdentifyStoreHelpers, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -999,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "During a supervised museum gift-shop visit, Chloe wants to find a fossil field guide for her project. Where should she go to ask? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a supervised museum gift-shop visit, Chloe wants to find a fossil field guide for her project. Where should she go to ask? Answer with a single key word, number, tap, or card choice.",
-    "During a supervised museum gift-shop visit, Chloe wants to find a fossil field guide for her project. Where should she go to ask? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated store floor map, staff-badge and service-desk photo cards, and AAC help-script cards on the desk, during a supervised museum gift-shop visit, Chloe wants to find a fossil field guide for her project. Where should she go to ask? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-identify-store-helpers-show", title: "Find a staffed place to ask for help: show what you know",
     skillId: S_aivoLife3IdentifyStoreHelpers, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-identify-store-helpers","rubric-cards","help-cards"],
@@ -1012,10 +871,8 @@ const activities: Activity[] = [
   }, [
     "In a mock supermarket, three people stand nearby: a man in a winter coat checking his phone, a teenager wearing headphones by the snacks, and a clerk in a store vest with a badge beside the bakery counter. Which action shows safe store-helper selection? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a mock supermarket, three people stand nearby: a man in a winter coat checking his phone, a teenager wearing headphones by the snacks, and a clerk in a store vest with a badge beside the bakery counter. Which action shows safe store-helper selection? Answer with a single key word, number, tap, or card choice.",
-    "In a mock supermarket, three people stand nearby: a man in a winter coat checking his phone, a teenager wearing headphones by the snacks, and a clerk in a store vest with a badge beside the bakery counter. Which action shows safe store-helper selection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated store floor map, staff-badge and service-desk photo cards, and AAC help-script cards on the desk, in a mock supermarket, three people stand nearby: a man in a winter coat checking his phone, a teenager wearing headphones by the snacks, and a clerk in a store vest with a badge beside the bakery counter. Which action shows safe store-helper selection? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-make-simple-meal-instruction", title: "Set up a no-cook lunch: worked example",
     skillId: S_aivoLife3MakeSimpleMeal, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-make-simple-meal","steps"],
@@ -1024,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "Making a no-cook meal like a sandwich or wrap goes smoothly when you prepare your workspace before opening a single package. First check that every ingredient matches your approved food plan and allergy rules, then wash your hands with soap and water. Gather every required ingredient and safe tool on the counter right beside your recipe card, assemble step by step, and compare your finished lunch against the recipe before tidying up. Follow the worked example step by step; replay or pause any part before continuing.",
     "Making a no-cook meal like a sandwich or wrap goes smoothly when you prepare your workspace before opening a single package. First check that every ingredient matches your approved food plan and allergy rules, then wash your hands with soap and water. Gather every required ingredient and safe tool on the counter right beside your recipe card, assemble step by step, and compare your finished lunch against the recipe before tidying up. Listen or read along; use a key word, tap, or card when ready.",
-    "Making a no-cook meal like a sandwich or wrap goes smoothly when you prepare your workspace before opening a single package. First check that every ingredient matches your approved food plan and allergy rules, then wash your hands with soap and water. Gather every required ingredient and safe tool on the counter right beside your recipe card, assemble step by step, and compare your finished lunch against the recipe before tidying up. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful approved allergy-safe recipe card, clean cutting plate, blunt spreader, napkin, and mock lunch ingredients mirroring the lesson board while reading aloud; no response is required yet. Say: Making a no-cook meal like a sandwich or wrap goes smoothly when you prepare your workspace before opening a single package. First check that every ingredient matches your approved food plan and allergy rules, then wash your hands with soap and water. Gather every required ingredient and safe tool on the counter right beside your recipe card, assemble step by step, and compare your finished lunch against the recipe before tidying up.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-make-simple-meal-guided", title: "Set up a no-cook lunch: guided practice",
     skillId: S_aivoLife3MakeSimpleMeal, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-make-simple-meal","steps"],
@@ -1037,10 +892,8 @@ const activities: Activity[] = [
   }, [
     "Noah is about to make the Hummus & Cucumber Wrap from the recipe card. He washed his hands and set down a tortilla and a plate. What should he do before spreading anything? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Noah is about to make the Hummus & Cucumber Wrap from the recipe card. He washed his hands and set down a tortilla and a plate. What should he do before spreading anything? Answer with a single key word, number, tap, or card choice.",
-    "Noah is about to make the Hummus & Cucumber Wrap from the recipe card. He washed his hands and set down a tortilla and a plate. What should he do before spreading anything? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful approved allergy-safe recipe card, clean cutting plate, blunt spreader, napkin, and mock lunch ingredients on the desk, noah is about to make the Hummus & Cucumber Wrap from the recipe card. He washed his hands and set down a tortilla and a plate. What should he do before spreading anything? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-make-simple-meal-independent", title: "Set up a no-cook lunch: independent check",
     skillId: S_aivoLife3MakeSimpleMeal, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-make-simple-meal"],
@@ -1050,10 +903,8 @@ const activities: Activity[] = [
   }, [
     "Emma's classroom lunch plan lists sunflower-seed butter because a classmate has a peanut allergy. When she opens the pantry, she sees peanut butter next to sunflower-seed butter. What should she put on her prep tray? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Emma's classroom lunch plan lists sunflower-seed butter because a classmate has a peanut allergy. When she opens the pantry, she sees peanut butter next to sunflower-seed butter. What should she put on her prep tray? Answer with a single key word, number, tap, or card choice.",
-    "Emma's classroom lunch plan lists sunflower-seed butter because a classmate has a peanut allergy. When she opens the pantry, she sees peanut butter next to sunflower-seed butter. What should she put on her prep tray? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful approved allergy-safe recipe card, clean cutting plate, blunt spreader, napkin, and mock lunch ingredients on the desk, emma's classroom lunch plan lists sunflower-seed butter because a classmate has a peanut allergy. When she opens the pantry, she sees peanut butter next to sunflower-seed butter. What should she put on her prep tray? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-make-simple-meal-match", title: "Set up a no-cook lunch: sort and match",
     skillId: S_aivoLife3MakeSimpleMeal, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-make-simple-meal"],
@@ -1068,10 +919,8 @@ const activities: Activity[] = [
   }, [
     "Match each stage of preparing a no-cook lunch to the right action. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each stage of preparing a no-cook lunch to the right action. Tap, slide, or name each matching pair.",
-    "Match each stage of preparing a no-cook lunch to the right action. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful approved allergy-safe recipe card, clean cutting plate, blunt spreader, napkin, and mock lunch ingredients on the desk, match each stage of preparing a no-cook lunch to the right action. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-make-simple-meal-check", title: "Set up a no-cook lunch: formative check",
     skillId: S_aivoLife3MakeSimpleMeal, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-make-simple-meal","rubric-cards"],
@@ -1081,10 +930,8 @@ const activities: Activity[] = [
   }, [
     "Why is gathering every ingredient and tool before starting a sandwich better than fetching one item at a time mid-assembly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is gathering every ingredient and tool before starting a sandwich better than fetching one item at a time mid-assembly? Answer with a single key word, number, tap, or card choice.",
-    "Why is gathering every ingredient and tool before starting a sandwich better than fetching one item at a time mid-assembly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful approved allergy-safe recipe card, clean cutting plate, blunt spreader, napkin, and mock lunch ingredients on the desk, why is gathering every ingredient and tool before starting a sandwich better than fetching one item at a time mid-assembly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-make-simple-meal-reteach", title: "Set up a no-cook lunch: another way in",
     skillId: S_aivoLife3MakeSimpleMeal, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-make-simple-meal","steps"],
@@ -1093,10 +940,8 @@ const activities: Activity[] = [
   }, [
     "Chefs call getting everything ready ahead of time 'setting your station.' Place your recipe card at the top of the mat, then touch each word on the ingredient list and set the real item right beneath it—tortilla, hummus, cucumber, plate, spreader. When every word has a matching item on the counter, you know you are truly ready to build your lunch. Follow the worked example step by step; replay or pause any part before continuing.",
     "Chefs call getting everything ready ahead of time 'setting your station.' Place your recipe card at the top of the mat, then touch each word on the ingredient list and set the real item right beneath it—tortilla, hummus, cucumber, plate, spreader. When every word has a matching item on the counter, you know you are truly ready to build your lunch. Listen or read along; use a key word, tap, or card when ready.",
-    "Chefs call getting everything ready ahead of time 'setting your station.' Place your recipe card at the top of the mat, then touch each word on the ingredient list and set the real item right beneath it—tortilla, hummus, cucumber, plate, spreader. When every word has a matching item on the counter, you know you are truly ready to build your lunch. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful approved allergy-safe recipe card, clean cutting plate, blunt spreader, napkin, and mock lunch ingredients mirroring the lesson board while reading aloud; no response is required yet. Say: Chefs call getting everything ready ahead of time 'setting your station.' Place your recipe card at the top of the mat, then touch each word on the ingredient list and set the real item right beneath it—tortilla, hummus, cucumber, plate, spreader. When every word has a matching item on the counter, you know you are truly ready to build your lunch.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-make-simple-meal-transfer", title: "Set up a no-cook lunch: picnic trail-mix snack station",
     skillId: S_aivoLife3MakeSimpleMeal, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -1107,10 +952,8 @@ const activities: Activity[] = [
   }, [
     "Before a Saturday hike, Omar follows a no-cook snack card: 1 cup oat cereal, 1/4 cup raisins, 1/4 cup pumpkin seeds, measuring cup, and resealable bag. What should Omar do first after washing his hands? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a Saturday hike, Omar follows a no-cook snack card: 1 cup oat cereal, 1/4 cup raisins, 1/4 cup pumpkin seeds, measuring cup, and resealable bag. What should Omar do first after washing his hands? Answer with a single key word, number, tap, or card choice.",
-    "Before a Saturday hike, Omar follows a no-cook snack card: 1 cup oat cereal, 1/4 cup raisins, 1/4 cup pumpkin seeds, measuring cup, and resealable bag. What should Omar do first after washing his hands? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful approved allergy-safe recipe card, clean cutting plate, blunt spreader, napkin, and mock lunch ingredients on the desk, before a Saturday hike, Omar follows a no-cook snack card: 1 cup oat cereal, 1/4 cup raisins, 1/4 cup pumpkin seeds, measuring cup, and resealable bag. What should Omar do first after washing his hands? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-make-simple-meal-show", title: "Set up a no-cook lunch: show what you know",
     skillId: S_aivoLife3MakeSimpleMeal, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-make-simple-meal","rubric-cards","help-cards"],
@@ -1121,10 +964,8 @@ const activities: Activity[] = [
   }, [
     "Maya prepares a cheese-and-apple pita from her approved recipe card: pita pocket, two cheddar slices, four apple wedges, clean plate, and napkin. She gathers all items, assembles the pita, and looks back at the card to spot the apple wedges still sitting beside her plate. What completes the task? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya prepares a cheese-and-apple pita from her approved recipe card: pita pocket, two cheddar slices, four apple wedges, clean plate, and napkin. She gathers all items, assembles the pita, and looks back at the card to spot the apple wedges still sitting beside her plate. What completes the task? Answer with a single key word, number, tap, or card choice.",
-    "Maya prepares a cheese-and-apple pita from her approved recipe card: pita pocket, two cheddar slices, four apple wedges, clean plate, and napkin. She gathers all items, assembles the pita, and looks back at the card to spot the apple wedges still sitting beside her plate. What completes the task? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful approved allergy-safe recipe card, clean cutting plate, blunt spreader, napkin, and mock lunch ingredients on the desk, maya prepares a cheese-and-apple pita from her approved recipe card: pita pocket, two cheddar slices, four apple wedges, clean plate, and napkin. She gathers all items, assembles the pita, and looks back at the card to spot the apple wedges still sitting beside her plate. What completes the task? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-medicine-safety-rules-instruction", title: "Check with my medicine helper: worked example",
     skillId: S_aivoLife3MedicineSafetyRules, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-medicine-safety-rules","steps"],
@@ -1132,10 +973,8 @@ const activities: Activity[] = [
   }, [
     "Medicine helps bodies heal only when the exact right person takes the exact right dose approved for them. Follow three firm medicine safety rules every single time: take medicine only from your designated trusted caregiver or school health nurse, never share medicine with or accept medicine from a classmate or friend, and never guess what a pill, liquid, or chewable is just because it looks or smells like candy. If anyone offers you an unknown tablet or you find loose medicine, leave it untouched and signal your trusted adult immediately. Follow the worked example step by step; replay or pause any part before continuing.",
     "Medicine helps bodies heal only when the exact right person takes the exact right dose approved for them. Follow three firm medicine safety rules every single time: take medicine only from your designated trusted caregiver or school health nurse, never share medicine with or accept medicine from a classmate or friend, and never guess what a pill, liquid, or chewable is just because it looks or smells like candy. If anyone offers you an unknown tablet or you find loose medicine, leave it untouched and signal your trusted adult immediately. Listen or read along; use a key word, tap, or card when ready.",
-    "Medicine helps bodies heal only when the exact right person takes the exact right dose approved for them. Follow three firm medicine safety rules every single time: take medicine only from your designated trusted caregiver or school health nurse, never share medicine with or accept medicine from a classmate or friend, and never guess what a pill, liquid, or chewable is just because it looks or smells like candy. If anyone offers you an unknown tablet or you find loose medicine, leave it untouched and signal your trusted adult immediately. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pretend medicine safety sorting cards, trusted-helper badge icon, and AAC 'No thank you / Check with adult' strip mirroring the lesson board while reading aloud; no response is required yet. Say: Medicine helps bodies heal only when the exact right person takes the exact right dose approved for them. Follow three firm medicine safety rules every single time: take medicine only from your designated trusted caregiver or school health nurse, never share medicine with or accept medicine from a classmate or friend, and never guess what a pill, liquid, or chewable is just because it looks or smells like candy. If anyone offers you an unknown tablet or you find loose medicine, leave it untouched and signal your trusted adult immediately.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-medicine-safety-rules-guided", title: "Check with my medicine helper: guided practice",
     skillId: S_aivoLife3MedicineSafetyRules, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-medicine-safety-rules","steps"],
@@ -1144,10 +983,8 @@ const activities: Activity[] = [
   }, [
     "At lunch, a classmate opens a snack pouch and offers Owen two pink chewable tablets saying, 'These taste like berries and help with stomachaches.' What should Owen do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At lunch, a classmate opens a snack pouch and offers Owen two pink chewable tablets saying, 'These taste like berries and help with stomachaches.' What should Owen do? Answer with a single key word, number, tap, or card choice.",
-    "At lunch, a classmate opens a snack pouch and offers Owen two pink chewable tablets saying, 'These taste like berries and help with stomachaches.' What should Owen do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pretend medicine safety sorting cards, trusted-helper badge icon, and AAC 'No thank you / Check with adult' strip on the desk, at lunch, a classmate opens a snack pouch and offers Owen two pink chewable tablets saying, 'These taste like berries and help with stomachaches.' What should Owen do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-medicine-safety-rules-independent", title: "Check with my medicine helper: independent check",
     skillId: S_aivoLife3MedicineSafetyRules, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-medicine-safety-rules"],
@@ -1156,10 +993,8 @@ const activities: Activity[] = [
   }, [
     "While setting the bathroom counter at a cousin's house, Layla spots an unmarked white pill lying next to the sink. Which response follows medicine safety rules? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While setting the bathroom counter at a cousin's house, Layla spots an unmarked white pill lying next to the sink. Which response follows medicine safety rules? Answer with a single key word, number, tap, or card choice.",
-    "While setting the bathroom counter at a cousin's house, Layla spots an unmarked white pill lying next to the sink. Which response follows medicine safety rules? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pretend medicine safety sorting cards, trusted-helper badge icon, and AAC 'No thank you / Check with adult' strip on the desk, while setting the bathroom counter at a cousin's house, Layla spots an unmarked white pill lying next to the sink. Which response follows medicine safety rules? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-medicine-safety-rules-match", title: "Check with my medicine helper: sort and match",
     skillId: S_aivoLife3MedicineSafetyRules, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-medicine-safety-rules"],
@@ -1173,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Match each pretend medicine situation to whether it is safe to follow or must be refused and reported to a trusted adult. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pretend medicine situation to whether it is safe to follow or must be refused and reported to a trusted adult. Tap, slide, or name each matching pair.",
-    "Match each pretend medicine situation to whether it is safe to follow or must be refused and reported to a trusted adult. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pretend medicine safety sorting cards, trusted-helper badge icon, and AAC 'No thank you / Check with adult' strip on the desk, match each pretend medicine situation to whether it is safe to follow or must be refused and reported to a trusted adult. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-medicine-safety-rules-check", title: "Check with my medicine helper: formative check",
     skillId: S_aivoLife3MedicineSafetyRules, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-medicine-safety-rules","rubric-cards"],
@@ -1185,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "Why is guessing what a stray tablet is by its color or shape dangerous, even if it looks identical to a children's vitamin you take at home? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is guessing what a stray tablet is by its color or shape dangerous, even if it looks identical to a children's vitamin you take at home? Answer with a single key word, number, tap, or card choice.",
-    "Why is guessing what a stray tablet is by its color or shape dangerous, even if it looks identical to a children's vitamin you take at home? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pretend medicine safety sorting cards, trusted-helper badge icon, and AAC 'No thank you / Check with adult' strip on the desk, why is guessing what a stray tablet is by its color or shape dangerous, even if it looks identical to a children's vitamin you take at home? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-medicine-safety-rules-reteach", title: "Check with my medicine helper: another way in",
     skillId: S_aivoLife3MedicineSafetyRules, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-medicine-safety-rules","steps"],
@@ -1196,10 +1027,8 @@ const activities: Activity[] = [
   }, [
     "Lock in the three-part safety shield: Trusted Adult Only, Never Share, Never Guess. Even when a friend means well—or a chewable looks just like fruit candy—medicine is strictly personal and must come straight from your caregiver or school health nurse. Using a quick 'No thanks' gesture or AAC 'Check with adult' button makes refusing calm and automatic. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lock in the three-part safety shield: Trusted Adult Only, Never Share, Never Guess. Even when a friend means well—or a chewable looks just like fruit candy—medicine is strictly personal and must come straight from your caregiver or school health nurse. Using a quick 'No thanks' gesture or AAC 'Check with adult' button makes refusing calm and automatic. Listen or read along; use a key word, tap, or card when ready.",
-    "Lock in the three-part safety shield: Trusted Adult Only, Never Share, Never Guess. Even when a friend means well—or a chewable looks just like fruit candy—medicine is strictly personal and must come straight from your caregiver or school health nurse. Using a quick 'No thanks' gesture or AAC 'Check with adult' button makes refusing calm and automatic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pretend medicine safety sorting cards, trusted-helper badge icon, and AAC 'No thank you / Check with adult' strip mirroring the lesson board while reading aloud; no response is required yet. Say: Lock in the three-part safety shield: Trusted Adult Only, Never Share, Never Guess. Even when a friend means well—or a chewable looks just like fruit candy—medicine is strictly personal and must come straight from your caregiver or school health nurse. Using a quick 'No thanks' gesture or AAC 'Check with adult' button makes refusing calm and automatic.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-medicine-safety-rules-transfer", title: "Check with my medicine helper: after-school soccer field bench",
     skillId: S_aivoLife3MedicineSafetyRules, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -1209,10 +1038,8 @@ const activities: Activity[] = [
   }, [
     "During water break at soccer practice, a teammate holds out a bottle of red cough drops and says, 'My throat felt scratchy earlier—take two!' How should Jonah respond? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During water break at soccer practice, a teammate holds out a bottle of red cough drops and says, 'My throat felt scratchy earlier—take two!' How should Jonah respond? Answer with a single key word, number, tap, or card choice.",
-    "During water break at soccer practice, a teammate holds out a bottle of red cough drops and says, 'My throat felt scratchy earlier—take two!' How should Jonah respond? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pretend medicine safety sorting cards, trusted-helper badge icon, and AAC 'No thank you / Check with adult' strip on the desk, during water break at soccer practice, a teammate holds out a bottle of red cough drops and says, 'My throat felt scratchy earlier—take two!' How should Jonah respond? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-medicine-safety-rules-show", title: "Check with my medicine helper: show what you know",
     skillId: S_aivoLife3MedicineSafetyRules, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-medicine-safety-rules","rubric-cards","help-cards"],
@@ -1222,10 +1049,8 @@ const activities: Activity[] = [
   }, [
     "In a safety role-play, a peer offers you a mystery vitamin gummy from an unlabeled bag while the classroom helper is across the room. Which action shows complete medicine safety? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a safety role-play, a peer offers you a mystery vitamin gummy from an unlabeled bag while the classroom helper is across the room. Which action shows complete medicine safety? Answer with a single key word, number, tap, or card choice.",
-    "In a safety role-play, a peer offers you a mystery vitamin gummy from an unlabeled bag while the classroom helper is across the room. Which action shows complete medicine safety? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pretend medicine safety sorting cards, trusted-helper badge icon, and AAC 'No thank you / Check with adult' strip on the desk, in a safety role-play, a peer offers you a mystery vitamin gummy from an unlabeled bag while the classroom helper is across the room. Which action shows complete medicine safety? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-message-known-person-instruction", title: "Send a message to a checked recipient: worked example",
     skillId: S_aivoLife3MessageKnownPerson, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-message-known-person","steps"],
@@ -1233,10 +1058,8 @@ const activities: Activity[] = [
   }, [
     "Sending a helpful digital message starts before you type or tap a single word: check the 'To:' field to make sure you selected the exact known person from your class-approved contact list. Next, keep your message brief, polite, and focused on your purpose—include a friendly greeting, one clear sentence, and your name if needed. After pressing send, glance at the Sent folder or message thread to confirm your note went to the right recipient. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sending a helpful digital message starts before you type or tap a single word: check the 'To:' field to make sure you selected the exact known person from your class-approved contact list. Next, keep your message brief, polite, and focused on your purpose—include a friendly greeting, one clear sentence, and your name if needed. After pressing send, glance at the Sent folder or message thread to confirm your note went to the right recipient. Listen or read along; use a key word, tap, or card when ready.",
-    "Sending a helpful digital message starts before you type or tap a single word: check the 'To:' field to make sure you selected the exact known person from your class-approved contact list. Next, keep your message brief, polite, and focused on your purpose—include a friendly greeting, one clear sentence, and your name if needed. After pressing send, glance at the Sent folder or message thread to confirm your note went to the right recipient. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful class-approved sandbox messaging tablet, verified contact list card, and AAC polite-message starters mirroring the lesson board while reading aloud; no response is required yet. Say: Sending a helpful digital message starts before you type or tap a single word: check the 'To:' field to make sure you selected the exact known person from your class-approved contact list. Next, keep your message brief, polite, and focused on your purpose—include a friendly greeting, one clear sentence, and your name if needed. After pressing send, glance at the Sent folder or message thread to confirm your note went to the right recipient.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-message-known-person-guided", title: "Send a message to a checked recipient: guided practice",
     skillId: S_aivoLife3MessageKnownPerson, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-message-known-person","steps"],
@@ -1245,10 +1068,8 @@ const activities: Activity[] = [
   }, [
     "In the classroom messaging sandbox, Priya wants to ask her reading partner, 'Devon K.', which chapter they are summarizing tomorrow. She notices two names: 'Devon K. (Room 14)' and 'Devin M. (Grade 5)'. What should she verify first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the classroom messaging sandbox, Priya wants to ask her reading partner, 'Devon K.', which chapter they are summarizing tomorrow. She notices two names: 'Devon K. (Room 14)' and 'Devin M. (Grade 5)'. What should she verify first? Answer with a single key word, number, tap, or card choice.",
-    "In the classroom messaging sandbox, Priya wants to ask her reading partner, 'Devon K.', which chapter they are summarizing tomorrow. She notices two names: 'Devon K. (Room 14)' and 'Devin M. (Grade 5)'. What should she verify first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class-approved sandbox messaging tablet, verified contact list card, and AAC polite-message starters on the desk, in the classroom messaging sandbox, Priya wants to ask her reading partner, 'Devon K.', which chapter they are summarizing tomorrow. She notices two names: 'Devon K. (Room 14)' and 'Devin M. (Grade 5)'. What should she verify first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-message-known-person-independent", title: "Send a message to a checked recipient: independent check",
     skillId: S_aivoLife3MessageKnownPerson, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-message-known-person"],
@@ -1257,10 +1078,8 @@ const activities: Activity[] = [
   }, [
     "Toby selected his teacher, Ms. Alvarez, in the class-approved sandbox to ask about borrowing a ruler for homework. Which message is short, polite, and clear? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Toby selected his teacher, Ms. Alvarez, in the class-approved sandbox to ask about borrowing a ruler for homework. Which message is short, polite, and clear? Answer with a single key word, number, tap, or card choice.",
-    "Toby selected his teacher, Ms. Alvarez, in the class-approved sandbox to ask about borrowing a ruler for homework. Which message is short, polite, and clear? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class-approved sandbox messaging tablet, verified contact list card, and AAC polite-message starters on the desk, toby selected his teacher, Ms. Alvarez, in the class-approved sandbox to ask about borrowing a ruler for homework. Which message is short, polite, and clear? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-message-known-person-match", title: "Send a message to a checked recipient: sort and match",
     skillId: S_aivoLife3MessageKnownPerson, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-message-known-person"],
@@ -1274,10 +1093,8 @@ const activities: Activity[] = [
   }, [
     "Match each step of sending a message in a class-approved tool to its purpose. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step of sending a message in a class-approved tool to its purpose. Tap, slide, or name each matching pair.",
-    "Match each step of sending a message in a class-approved tool to its purpose. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful class-approved sandbox messaging tablet, verified contact list card, and AAC polite-message starters on the desk, match each step of sending a message in a class-approved tool to its purpose. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-message-known-person-check", title: "Send a message to a checked recipient: formative check",
     skillId: S_aivoLife3MessageKnownPerson, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-message-known-person","rubric-cards"],
@@ -1286,10 +1103,8 @@ const activities: Activity[] = [
   }, [
     "After tapping Send on her voice-dictated message to her science partner Samira, why does Zoe open the Sent screen for two seconds? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After tapping Send on her voice-dictated message to her science partner Samira, why does Zoe open the Sent screen for two seconds? Answer with a single key word, number, tap, or card choice.",
-    "After tapping Send on her voice-dictated message to her science partner Samira, why does Zoe open the Sent screen for two seconds? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class-approved sandbox messaging tablet, verified contact list card, and AAC polite-message starters on the desk, after tapping Send on her voice-dictated message to her science partner Samira, why does Zoe open the Sent screen for two seconds? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-message-known-person-reteach", title: "Send a message to a checked recipient: another way in",
     skillId: S_aivoLife3MessageKnownPerson, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-message-known-person","steps"],
@@ -1297,10 +1112,8 @@ const activities: Activity[] = [
   }, [
     "Remember the three-check habit: Who, What, Sent. First check WHO is in the 'To:' box so your message goes only to a known, approved person. Second check WHAT your message says—short, respectful, and clear using typing, voice-to-text, or AAC phrases. Third check SENT so you can see the saved record and show your teacher if needed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the three-check habit: Who, What, Sent. First check WHO is in the 'To:' box so your message goes only to a known, approved person. Second check WHAT your message says—short, respectful, and clear using typing, voice-to-text, or AAC phrases. Third check SENT so you can see the saved record and show your teacher if needed. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the three-check habit: Who, What, Sent. First check WHO is in the 'To:' box so your message goes only to a known, approved person. Second check WHAT your message says—short, respectful, and clear using typing, voice-to-text, or AAC phrases. Third check SENT so you can see the saved record and show your teacher if needed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful class-approved sandbox messaging tablet, verified contact list card, and AAC polite-message starters mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the three-check habit: Who, What, Sent. First check WHO is in the 'To:' box so your message goes only to a known, approved person. Second check WHAT your message says—short, respectful, and clear using typing, voice-to-text, or AAC phrases. Third check SENT so you can see the saved record and show your teacher if needed.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-message-known-person-transfer", title: "Send a message to a checked recipient: family-approved grandparent message app",
     skillId: S_aivoLife3MessageKnownPerson, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -1310,10 +1123,8 @@ const activities: Activity[] = [
   }, [
     "Using his family's approved messaging tablet, Andre wants to thank Grandma Rosa for sending a birthday postcard. Which sequence completes the message cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using his family's approved messaging tablet, Andre wants to thank Grandma Rosa for sending a birthday postcard. Which sequence completes the message cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Using his family's approved messaging tablet, Andre wants to thank Grandma Rosa for sending a birthday postcard. Which sequence completes the message cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class-approved sandbox messaging tablet, verified contact list card, and AAC polite-message starters on the desk, using his family's approved messaging tablet, Andre wants to thank Grandma Rosa for sending a birthday postcard. Which sequence completes the message cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-message-known-person-show", title: "Send a message to a checked recipient: show what you know",
     skillId: S_aivoLife3MessageKnownPerson, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-message-known-person","rubric-cards","help-cards"],
@@ -1323,10 +1134,8 @@ const activities: Activity[] = [
   }, [
     "In a class messaging sandbox, you need to tell your librarian, Mr. Osei, that you returned your science magazine. Which sequence shows complete recipient and message care? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a class messaging sandbox, you need to tell your librarian, Mr. Osei, that you returned your science magazine. Which sequence shows complete recipient and message care? Answer with a single key word, number, tap, or card choice.",
-    "In a class messaging sandbox, you need to tell your librarian, Mr. Osei, that you returned your science magazine. Which sequence shows complete recipient and message care? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class-approved sandbox messaging tablet, verified contact list card, and AAC polite-message starters on the desk, in a class messaging sandbox, you need to tell your librarian, Mr. Osei, that you returned your science magazine. Which sequence shows complete recipient and message care? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-morning-hygiene-checklist-instruction", title: "Manage a morning care checklist: worked example",
     skillId: S_aivoLife3MorningHygieneChecklist, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-morning-hygiene-checklist","steps"],
@@ -1335,10 +1144,8 @@ const activities: Activity[] = [
   }, [
     "Mornings feel much calmer when a short written checklist holds your personal care steps for you instead of making you try to remember them while getting dressed. Work through your agreed care actions—washing your face, brushing your teeth, and combing or brushing your hair—marking each box as soon as that task is finished. Before stepping out of the bathroom, run your eyes down all three boxes so your checklist immediately shows if any step was skipped. Follow the worked example step by step; replay or pause any part before continuing.",
     "Mornings feel much calmer when a short written checklist holds your personal care steps for you instead of making you try to remember them while getting dressed. Work through your agreed care actions—washing your face, brushing your teeth, and combing or brushing your hair—marking each box as soon as that task is finished. Before stepping out of the bathroom, run your eyes down all three boxes so your checklist immediately shows if any step was skipped. Listen or read along; use a key word, tap, or card when ready.",
-    "Mornings feel much calmer when a short written checklist holds your personal care steps for you instead of making you try to remember them while getting dressed. Work through your agreed care actions—washing your face, brushing your teeth, and combing or brushing your hair—marking each box as soon as that task is finished. Before stepping out of the bathroom, run your eyes down all three boxes so your checklist immediately shows if any step was skipped. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful private laminated morning care checklist card, clip-on dry-erase marker, and model bathroom-sink layout card mirroring the lesson board while reading aloud; no response is required yet. Say: Mornings feel much calmer when a short written checklist holds your personal care steps for you instead of making you try to remember them while getting dressed. Work through your agreed care actions—washing your face, brushing your teeth, and combing or brushing your hair—marking each box as soon as that task is finished. Before stepping out of the bathroom, run your eyes down all three boxes so your checklist immediately shows if any step was skipped.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-morning-hygiene-checklist-guided", title: "Manage a morning care checklist: guided practice",
     skillId: S_aivoLife3MorningHygieneChecklist, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-morning-hygiene-checklist","steps"],
@@ -1348,10 +1155,8 @@ const activities: Activity[] = [
   }, [
     "On the model morning care checklist, Devon has checkmarks beside 'Wash face' and 'Comb or brush hair,' while the box beside 'Brush teeth' is still empty. What does his checklist show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On the model morning care checklist, Devon has checkmarks beside 'Wash face' and 'Comb or brush hair,' while the box beside 'Brush teeth' is still empty. What does his checklist show? Answer with a single key word, number, tap, or card choice.",
-    "On the model morning care checklist, Devon has checkmarks beside 'Wash face' and 'Comb or brush hair,' while the box beside 'Brush teeth' is still empty. What does his checklist show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful private laminated morning care checklist card, clip-on dry-erase marker, and model bathroom-sink layout card on the desk, on the model morning care checklist, Devon has checkmarks beside 'Wash face' and 'Comb or brush hair,' while the box beside 'Brush teeth' is still empty. What does his checklist show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-morning-hygiene-checklist-independent", title: "Manage a morning care checklist: independent check",
     skillId: S_aivoLife3MorningHygieneChecklist, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-morning-hygiene-checklist"],
@@ -1361,10 +1166,8 @@ const activities: Activity[] = [
   }, [
     "Why is checking off each hygiene step right after doing it better than waiting until after breakfast to check off all three boxes at once? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is checking off each hygiene step right after doing it better than waiting until after breakfast to check off all three boxes at once? Answer with a single key word, number, tap, or card choice.",
-    "Why is checking off each hygiene step right after doing it better than waiting until after breakfast to check off all three boxes at once? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful private laminated morning care checklist card, clip-on dry-erase marker, and model bathroom-sink layout card on the desk, why is checking off each hygiene step right after doing it better than waiting until after breakfast to check off all three boxes at once? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-morning-hygiene-checklist-match", title: "Manage a morning care checklist: sort and match",
     skillId: S_aivoLife3MorningHygieneChecklist, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-morning-hygiene-checklist"],
@@ -1379,10 +1182,8 @@ const activities: Activity[] = [
   }, [
     "Match each supply on a morning care counter to the checklist step it supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each supply on a morning care counter to the checklist step it supports. Tap, slide, or name each matching pair.",
-    "Match each supply on a morning care counter to the checklist step it supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful private laminated morning care checklist card, clip-on dry-erase marker, and model bathroom-sink layout card on the desk, match each supply on a morning care counter to the checklist step it supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-morning-hygiene-checklist-check", title: "Manage a morning care checklist: formative check",
     skillId: S_aivoLife3MorningHygieneChecklist, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-morning-hygiene-checklist","rubric-cards"],
@@ -1392,10 +1193,8 @@ const activities: Activity[] = [
   }, [
     "In a practice model routine, Maya marks Step 1 (wash face) and Step 2 (brush teeth), then gets distracted when her dog barks at the mail carrier. Returning to the bathroom two minutes later, how does her checklist help her pick up smoothly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a practice model routine, Maya marks Step 1 (wash face) and Step 2 (brush teeth), then gets distracted when her dog barks at the mail carrier. Returning to the bathroom two minutes later, how does her checklist help her pick up smoothly? Answer with a single key word, number, tap, or card choice.",
-    "In a practice model routine, Maya marks Step 1 (wash face) and Step 2 (brush teeth), then gets distracted when her dog barks at the mail carrier. Returning to the bathroom two minutes later, how does her checklist help her pick up smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful private laminated morning care checklist card, clip-on dry-erase marker, and model bathroom-sink layout card on the desk, in a practice model routine, Maya marks Step 1 (wash face) and Step 2 (brush teeth), then gets distracted when her dog barks at the mail carrier. Returning to the bathroom two minutes later, how does her checklist help her pick up smoothly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-morning-hygiene-checklist-reteach", title: "Manage a morning care checklist: another way in",
     skillId: S_aivoLife3MorningHygieneChecklist, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-morning-hygiene-checklist","steps"],
@@ -1404,10 +1203,8 @@ const activities: Activity[] = [
   }, [
     "Keep your private care card in a spot only you and your caregivers see—such as inside a cabinet door or on a flip-tab chart. Slide or check off each box the very second you set down the washcloth, toothbrush, or comb. One final glance for three checkmarks replaces repeated adult reminders and puts you in charge of your own morning. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep your private care card in a spot only you and your caregivers see—such as inside a cabinet door or on a flip-tab chart. Slide or check off each box the very second you set down the washcloth, toothbrush, or comb. One final glance for three checkmarks replaces repeated adult reminders and puts you in charge of your own morning. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep your private care card in a spot only you and your caregivers see—such as inside a cabinet door or on a flip-tab chart. Slide or check off each box the very second you set down the washcloth, toothbrush, or comb. One final glance for three checkmarks replaces repeated adult reminders and puts you in charge of your own morning. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful private laminated morning care checklist card, clip-on dry-erase marker, and model bathroom-sink layout card mirroring the lesson board while reading aloud; no response is required yet. Say: Keep your private care card in a spot only you and your caregivers see—such as inside a cabinet door or on a flip-tab chart. Slide or check off each box the very second you set down the washcloth, toothbrush, or comb. One final glance for three checkmarks replaces repeated adult reminders and puts you in charge of your own morning.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-morning-hygiene-checklist-transfer", title: "Manage a morning care checklist: overnight outdoor-science camp cabin",
     skillId: S_aivoLife3MorningHygieneChecklist, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -1418,10 +1215,8 @@ const activities: Activity[] = [
   }, [
     "At a school weekend nature cabin, Sam packs a small laminated care card with the same three morning steps inside his toiletry pouch. Before heading to breakfast, he sees boxes 2 and 3 checked and box 1 blank. What should Sam do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a school weekend nature cabin, Sam packs a small laminated care card with the same three morning steps inside his toiletry pouch. Before heading to breakfast, he sees boxes 2 and 3 checked and box 1 blank. What should Sam do? Answer with a single key word, number, tap, or card choice.",
-    "At a school weekend nature cabin, Sam packs a small laminated care card with the same three morning steps inside his toiletry pouch. Before heading to breakfast, he sees boxes 2 and 3 checked and box 1 blank. What should Sam do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful private laminated morning care checklist card, clip-on dry-erase marker, and model bathroom-sink layout card on the desk, at a school weekend nature cabin, Sam packs a small laminated care card with the same three morning steps inside his toiletry pouch. Before heading to breakfast, he sees boxes 2 and 3 checked and box 1 blank. What should Sam do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-morning-hygiene-checklist-show", title: "Manage a morning care checklist: show what you know",
     skillId: S_aivoLife3MorningHygieneChecklist, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-morning-hygiene-checklist","rubric-cards","help-cards"],
@@ -1432,10 +1227,8 @@ const activities: Activity[] = [
   }, [
     "Reviewing a model morning hygiene card with boxes for Face, Teeth, and Hair, you see checkmarks next to Face and Teeth while Hair is blank. Which response shows independent checklist management? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Reviewing a model morning hygiene card with boxes for Face, Teeth, and Hair, you see checkmarks next to Face and Teeth while Hair is blank. Which response shows independent checklist management? Answer with a single key word, number, tap, or card choice.",
-    "Reviewing a model morning hygiene card with boxes for Face, Teeth, and Hair, you see checkmarks next to Face and Teeth while Hair is blank. Which response shows independent checklist management? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful private laminated morning care checklist card, clip-on dry-erase marker, and model bathroom-sink layout card on the desk, reviewing a model morning hygiene card with boxes for Face, Teeth, and Hair, you see checkmarks next to Face and Teeth while Hair is blank. Which response shows independent checklist management? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-needs-versus-wants-instruction", title: "Choose a purchase when money is limited: worked example",
     skillId: S_aivoLife3NeedsVersusWants, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-needs-versus-wants","steps"],
@@ -1444,10 +1237,8 @@ const activities: Activity[] = [
   }, [
     "When you have a $5 spending limit, smart shoppers separate needs from wants before reaching the register. A need is something required for your stated plan, health, or school job—like a notebook for class or warm mittens on a freezing morning—while a want is a fun extra you can enjoy later, like glittery stickers or a novelty keychain. Check two filters on every item: first, does it meet your stated need, and second, does its price fit inside your $5.00 limit? Follow the worked example step by step; replay or pause any part before continuing.",
     "When you have a $5 spending limit, smart shoppers separate needs from wants before reaching the register. A need is something required for your stated plan, health, or school job—like a notebook for class or warm mittens on a freezing morning—while a want is a fun extra you can enjoy later, like glittery stickers or a novelty keychain. Check two filters on every item: first, does it meet your stated need, and second, does its price fit inside your $5.00 limit? Listen or read along; use a key word, tap, or card when ready.",
-    "When you have a $5 spending limit, smart shoppers separate needs from wants before reaching the register. A need is something required for your stated plan, health, or school job—like a notebook for class or warm mittens on a freezing morning—while a want is a fun extra you can enjoy later, like glittery stickers or a novelty keychain. Check two filters on every item: first, does it meet your stated need, and second, does its price fit inside your $5.00 limit? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mock $5 bill, priced item cards (needs and wants), two-column sorting mat, and AAC reason stems mirroring the lesson board while reading aloud; no response is required yet. Say: When you have a $5 spending limit, smart shoppers separate needs from wants before reaching the register. A need is something required for your stated plan, health, or school job—like a notebook for class or warm mittens on a freezing morning—while a want is a fun extra you can enjoy later, like glittery stickers or a novelty keychain. Check two filters on every item: first, does it meet your stated need, and second, does its price fit inside your $5.00 limit?",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-needs-versus-wants-guided", title: "Choose a purchase when money is limited: guided practice",
     skillId: S_aivoLife3NeedsVersusWants, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-needs-versus-wants","steps"],
@@ -1457,10 +1248,8 @@ const activities: Activity[] = [
   }, [
     "Elena has $5.00 to spend before a rainstorm walk home, and her stated need is keeping her school folder dry. On the rack she sees a waterproof zip pouch for $3.50, a comic-book keychain for $2.75, and a deluxe rain umbrella for $7.50. Which item should she choose? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena has $5.00 to spend before a rainstorm walk home, and her stated need is keeping her school folder dry. On the rack she sees a waterproof zip pouch for $3.50, a comic-book keychain for $2.75, and a deluxe rain umbrella for $7.50. Which item should she choose? Answer with a single key word, number, tap, or card choice.",
-    "Elena has $5.00 to spend before a rainstorm walk home, and her stated need is keeping her school folder dry. On the rack she sees a waterproof zip pouch for $3.50, a comic-book keychain for $2.75, and a deluxe rain umbrella for $7.50. Which item should she choose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock $5 bill, priced item cards (needs and wants), two-column sorting mat, and AAC reason stems on the desk, elena has $5.00 to spend before a rainstorm walk home, and her stated need is keeping her school folder dry. On the rack she sees a waterproof zip pouch for $3.50, a comic-book keychain for $2.75, and a deluxe rain umbrella for $7.50. Which item should she choose? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-needs-versus-wants-independent", title: "Choose a purchase when money is limited: independent check",
     skillId: S_aivoLife3NeedsVersusWants, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-needs-versus-wants"],
@@ -1470,10 +1259,8 @@ const activities: Activity[] = [
   }, [
     "Darius has a $5.00 budget to buy one item he needs for tomorrow's geometry project: a clear ruler. At the school store, a sturdy plastic ruler costs $2.00, a holographic sticker pack costs $3.00, and a metal drafting kit costs $6.50. What is the strongest decision and reason? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Darius has a $5.00 budget to buy one item he needs for tomorrow's geometry project: a clear ruler. At the school store, a sturdy plastic ruler costs $2.00, a holographic sticker pack costs $3.00, and a metal drafting kit costs $6.50. What is the strongest decision and reason? Answer with a single key word, number, tap, or card choice.",
-    "Darius has a $5.00 budget to buy one item he needs for tomorrow's geometry project: a clear ruler. At the school store, a sturdy plastic ruler costs $2.00, a holographic sticker pack costs $3.00, and a metal drafting kit costs $6.50. What is the strongest decision and reason? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock $5 bill, priced item cards (needs and wants), two-column sorting mat, and AAC reason stems on the desk, darius has a $5.00 budget to buy one item he needs for tomorrow's geometry project: a clear ruler. At the school store, a sturdy plastic ruler costs $2.00, a holographic sticker pack costs $3.00, and a metal drafting kit costs $6.50. What is the strongest decision and reason? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-needs-versus-wants-match", title: "Choose a purchase when money is limited: sort and match",
     skillId: S_aivoLife3NeedsVersusWants, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-needs-versus-wants"],
@@ -1488,10 +1275,8 @@ const activities: Activity[] = [
   }, [
     "Sort each item (given a student who needs school-lunch and rain-walk essentials on a $5 budget) as a Need or a Want. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each item (given a student who needs school-lunch and rain-walk essentials on a $5 budget) as a Need or a Want. Tap, slide, or name each matching pair.",
-    "Sort each item (given a student who needs school-lunch and rain-walk essentials on a $5 budget) as a Need or a Want. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful mock $5 bill, priced item cards (needs and wants), two-column sorting mat, and AAC reason stems on the desk, sort each item (given a student who needs school-lunch and rain-walk essentials on a $5 budget) as a Need or a Want. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-needs-versus-wants-check", title: "Choose a purchase when money is limited: formative check",
     skillId: S_aivoLife3NeedsVersusWants, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-needs-versus-wants","rubric-cards"],
@@ -1501,10 +1286,8 @@ const activities: Activity[] = [
   }, [
     "Sofia has $5.00 and needs a lunch snack after forgetting hers. She compares a $4.00 cheese-and-cracker pack (need), a $4.50 plush pencil topper (want), and a $6.00 family-size fruit platter (need, over budget). Why is the $4.00 cheese-and-cracker pack the only choice that passes both rules? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sofia has $5.00 and needs a lunch snack after forgetting hers. She compares a $4.00 cheese-and-cracker pack (need), a $4.50 plush pencil topper (want), and a $6.00 family-size fruit platter (need, over budget). Why is the $4.00 cheese-and-cracker pack the only choice that passes both rules? Answer with a single key word, number, tap, or card choice.",
-    "Sofia has $5.00 and needs a lunch snack after forgetting hers. She compares a $4.00 cheese-and-cracker pack (need), a $4.50 plush pencil topper (want), and a $6.00 family-size fruit platter (need, over budget). Why is the $4.00 cheese-and-cracker pack the only choice that passes both rules? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock $5 bill, priced item cards (needs and wants), two-column sorting mat, and AAC reason stems on the desk, sofia has $5.00 and needs a lunch snack after forgetting hers. She compares a $4.00 cheese-and-cracker pack (need), a $4.50 plush pencil topper (want), and a $6.00 family-size fruit platter (need, over budget). Why is the $4.00 cheese-and-cracker pack the only choice that passes both rules? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-needs-versus-wants-reteach", title: "Choose a purchase when money is limited: another way in",
     skillId: S_aivoLife3NeedsVersusWants, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-needs-versus-wants","steps"],
@@ -1513,10 +1296,8 @@ const activities: Activity[] = [
   }, [
     "Picture two gates every purchase must pass through: Gate 1 asks 'Does this solve my real need today?' and Gate 2 asks 'Is the price $5.00 or less?' A fun toy fails Gate 1, and an $8.00 jacket fails Gate 2. When you explain your choice—using speech, writing, symbols, or AAC—name both gates: 'I picked the $3.50 pouch because it keeps my papers dry and fits my $5 limit.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture two gates every purchase must pass through: Gate 1 asks 'Does this solve my real need today?' and Gate 2 asks 'Is the price $5.00 or less?' A fun toy fails Gate 1, and an $8.00 jacket fails Gate 2. When you explain your choice—using speech, writing, symbols, or AAC—name both gates: 'I picked the $3.50 pouch because it keeps my papers dry and fits my $5 limit.' Listen or read along; use a key word, tap, or card when ready.",
-    "Picture two gates every purchase must pass through: Gate 1 asks 'Does this solve my real need today?' and Gate 2 asks 'Is the price $5.00 or less?' A fun toy fails Gate 1, and an $8.00 jacket fails Gate 2. When you explain your choice—using speech, writing, symbols, or AAC—name both gates: 'I picked the $3.50 pouch because it keeps my papers dry and fits my $5 limit.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mock $5 bill, priced item cards (needs and wants), two-column sorting mat, and AAC reason stems mirroring the lesson board while reading aloud; no response is required yet. Say: Picture two gates every purchase must pass through: Gate 1 asks 'Does this solve my real need today?' and Gate 2 asks 'Is the price $5.00 or less?' A fun toy fails Gate 1, and an $8.00 jacket fails Gate 2. When you explain your choice—using speech, writing, symbols, or AAC—name both gates: 'I picked the $3.50 pouch because it keeps my papers dry and fits my $5 limit.'",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-needs-versus-wants-transfer", title: "Choose a purchase when money is limited: neighborhood community craft fair",
     skillId: S_aivoLife3NeedsVersusWants, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -1527,10 +1308,8 @@ const activities: Activity[] = [
   }, [
     "At a community fair, Malik has $5.00 and needs a sturdy pencil case because his zipper broke. He sees a $4.25 canvas pouch, a $3.00 scented eraser set, and a $6.25 leather roll. Which purchase meets both his need and his budget? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a community fair, Malik has $5.00 and needs a sturdy pencil case because his zipper broke. He sees a $4.25 canvas pouch, a $3.00 scented eraser set, and a $6.25 leather roll. Which purchase meets both his need and his budget? Answer with a single key word, number, tap, or card choice.",
-    "At a community fair, Malik has $5.00 and needs a sturdy pencil case because his zipper broke. He sees a $4.25 canvas pouch, a $3.00 scented eraser set, and a $6.25 leather roll. Which purchase meets both his need and his budget? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock $5 bill, priced item cards (needs and wants), two-column sorting mat, and AAC reason stems on the desk, at a community fair, Malik has $5.00 and needs a sturdy pencil case because his zipper broke. He sees a $4.25 canvas pouch, a $3.00 scented eraser set, and a $6.25 leather roll. Which purchase meets both his need and his budget? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-needs-versus-wants-show", title: "Choose a purchase when money is limited: show what you know",
     skillId: S_aivoLife3NeedsVersusWants, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-needs-versus-wants","rubric-cards","help-cards"],
@@ -1541,10 +1320,8 @@ const activities: Activity[] = [
   }, [
     "With a $5.00 limit and a stated need for a lined composition notebook for science notes, Tessa compares a $2.75 composition notebook, a $4.00 neon fidget spinner, and a $5.75 hardcover sketchbook. Which selection and explanation shows strong budget judgment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "With a $5.00 limit and a stated need for a lined composition notebook for science notes, Tessa compares a $2.75 composition notebook, a $4.00 neon fidget spinner, and a $5.75 hardcover sketchbook. Which selection and explanation shows strong budget judgment? Answer with a single key word, number, tap, or card choice.",
-    "With a $5.00 limit and a stated need for a lined composition notebook for science notes, Tessa compares a $2.75 composition notebook, a $4.00 neon fidget spinner, and a $5.75 hardcover sketchbook. Which selection and explanation shows strong budget judgment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock $5 bill, priced item cards (needs and wants), two-column sorting mat, and AAC reason stems on the desk, with a $5.00 limit and a stated need for a lined composition notebook for science notes, Tessa compares a $2.75 composition notebook, a $4.00 neon fidget spinner, and a $5.75 hardcover sketchbook. Which selection and explanation shows strong budget judgment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-pay-dollars-cents-instruction", title: "Combine dollars and cents at a checkout: worked example",
     skillId: S_aivoLife3PayDollarsCents, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-pay-dollars-cents","steps"],
@@ -1552,10 +1329,8 @@ const activities: Activity[] = [
   }, [
     "Paying an exact posted price up to $5.00 becomes straightforward when you separate the price into two calm parts: dollars first, then cents. Count out the whole one-dollar bills on the left side of your mat to match the dollar digit, then build the cents on the right side starting with the largest coins—quarters (25¢), dimes (10¢), nickels (5¢), and pennies (1¢). Always recount your bills and coins together out loud or on a chart to confirm the total matches the tag exactly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Paying an exact posted price up to $5.00 becomes straightforward when you separate the price into two calm parts: dollars first, then cents. Count out the whole one-dollar bills on the left side of your mat to match the dollar digit, then build the cents on the right side starting with the largest coins—quarters (25¢), dimes (10¢), nickels (5¢), and pennies (1¢). Always recount your bills and coins together out loud or on a chart to confirm the total matches the tag exactly. Listen or read along; use a key word, tap, or card when ready.",
-    "Paying an exact posted price up to $5.00 becomes straightforward when you separate the price into two calm parts: dollars first, then cents. Count out the whole one-dollar bills on the left side of your mat to match the dollar digit, then build the cents on the right side starting with the largest coins—quarters (25¢), dimes (10¢), nickels (5¢), and pennies (1¢). Always recount your bills and coins together out loud or on a chart to confirm the total matches the tag exactly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful play one-dollar bills, quarters, dimes, nickels, pennies, price-tag cards up to $5.00, and a counting mat mirroring the lesson board while reading aloud; no response is required yet. Say: Paying an exact posted price up to $5.00 becomes straightforward when you separate the price into two calm parts: dollars first, then cents. Count out the whole one-dollar bills on the left side of your mat to match the dollar digit, then build the cents on the right side starting with the largest coins—quarters (25¢), dimes (10¢), nickels (5¢), and pennies (1¢). Always recount your bills and coins together out loud or on a chart to confirm the total matches the tag exactly.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-pay-dollars-cents-guided", title: "Combine dollars and cents at a checkout: guided practice",
     skillId: S_aivoLife3PayDollarsCents, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-pay-dollars-cents","steps"],
@@ -1564,10 +1339,8 @@ const activities: Activity[] = [
   }, [
     "A sketchpad at the mock school store costs $3.45. Which combination of bills and coins matches $3.45 exactly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sketchpad at the mock school store costs $3.45. Which combination of bills and coins matches $3.45 exactly? Answer with a single key word, number, tap, or card choice.",
-    "A sketchpad at the mock school store costs $3.45. Which combination of bills and coins matches $3.45 exactly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful play one-dollar bills, quarters, dimes, nickels, pennies, price-tag cards up to $5.00, and a counting mat on the desk, a sketchpad at the mock school store costs $3.45. Which combination of bills and coins matches $3.45 exactly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-pay-dollars-cents-independent", title: "Combine dollars and cents at a checkout: independent check",
     skillId: S_aivoLife3PayDollarsCents, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-pay-dollars-cents"],
@@ -1576,10 +1349,8 @@ const activities: Activity[] = [
   }, [
     "A reusable lunch container has a posted price of $4.60. Which bill-and-coin set totals $4.60? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A reusable lunch container has a posted price of $4.60. Which bill-and-coin set totals $4.60? Answer with a single key word, number, tap, or card choice.",
-    "A reusable lunch container has a posted price of $4.60. Which bill-and-coin set totals $4.60? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful play one-dollar bills, quarters, dimes, nickels, pennies, price-tag cards up to $5.00, and a counting mat on the desk, a reusable lunch container has a posted price of $4.60. Which bill-and-coin set totals $4.60? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-pay-dollars-cents-match", title: "Combine dollars and cents at a checkout: sort and match",
     skillId: S_aivoLife3PayDollarsCents, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-pay-dollars-cents"],
@@ -1593,10 +1364,8 @@ const activities: Activity[] = [
   }, [
     "Match each set of bills and coins to its exact dollar-and-cent total. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each set of bills and coins to its exact dollar-and-cent total. Tap, slide, or name each matching pair.",
-    "Match each set of bills and coins to its exact dollar-and-cent total. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful play one-dollar bills, quarters, dimes, nickels, pennies, price-tag cards up to $5.00, and a counting mat on the desk, match each set of bills and coins to its exact dollar-and-cent total. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-pay-dollars-cents-check", title: "Combine dollars and cents at a checkout: formative check",
     skillId: S_aivoLife3PayDollarsCents, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-pay-dollars-cents","rubric-cards"],
@@ -1605,10 +1374,8 @@ const activities: Activity[] = [
   }, [
     "Benny wants to pay $2.85 for a bookmark kit. On the mat he places two $1 bills, 2 quarters, and 2 dimes ($2.70). What additional coins bring his payment up to $2.85? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Benny wants to pay $2.85 for a bookmark kit. On the mat he places two $1 bills, 2 quarters, and 2 dimes ($2.70). What additional coins bring his payment up to $2.85? Answer with a single key word, number, tap, or card choice.",
-    "Benny wants to pay $2.85 for a bookmark kit. On the mat he places two $1 bills, 2 quarters, and 2 dimes ($2.70). What additional coins bring his payment up to $2.85? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful play one-dollar bills, quarters, dimes, nickels, pennies, price-tag cards up to $5.00, and a counting mat on the desk, benny wants to pay $2.85 for a bookmark kit. On the mat he places two $1 bills, 2 quarters, and 2 dimes ($2.70). What additional coins bring his payment up to $2.85? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-pay-dollars-cents-reteach", title: "Combine dollars and cents at a checkout: another way in",
     skillId: S_aivoLife3PayDollarsCents, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-pay-dollars-cents","steps"],
@@ -1616,10 +1383,8 @@ const activities: Activity[] = [
   }, [
     "Draw a vertical line down a piece of scrap paper with '$' on the left and '¢' on the right. Stack your $1 bills on the left until they match the number before the decimal point. Then count on by quarters (25, 50, 75), dimes (+10), nickels (+5), and pennies (+1) on the right until the cents match the tag—touching each coin as you slide it over keeps every count accurate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a vertical line down a piece of scrap paper with '$' on the left and '¢' on the right. Stack your $1 bills on the left until they match the number before the decimal point. Then count on by quarters (25, 50, 75), dimes (+10), nickels (+5), and pennies (+1) on the right until the cents match the tag—touching each coin as you slide it over keeps every count accurate. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a vertical line down a piece of scrap paper with '$' on the left and '¢' on the right. Stack your $1 bills on the left until they match the number before the decimal point. Then count on by quarters (25, 50, 75), dimes (+10), nickels (+5), and pennies (+1) on the right until the cents match the tag—touching each coin as you slide it over keeps every count accurate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful play one-dollar bills, quarters, dimes, nickels, pennies, price-tag cards up to $5.00, and a counting mat mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a vertical line down a piece of scrap paper with '$' on the left and '¢' on the right. Stack your $1 bills on the left until they match the number before the decimal point. Then count on by quarters (25, 50, 75), dimes (+10), nickels (+5), and pennies (+1) on the right until the cents match the tag—touching each coin as you slide it over keeps every count accurate.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-pay-dollars-cents-transfer", title: "Combine dollars and cents at a checkout: school book-fair checkout table",
     skillId: S_aivoLife3PayDollarsCents, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -1629,10 +1394,8 @@ const activities: Activity[] = [
   }, [
     "At the book fair, Keiko picks out a science comic priced at $4.35. She wants to pay the exact posted amount with bills and coins from her pouch. Which set pays $4.35? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the book fair, Keiko picks out a science comic priced at $4.35. She wants to pay the exact posted amount with bills and coins from her pouch. Which set pays $4.35? Answer with a single key word, number, tap, or card choice.",
-    "At the book fair, Keiko picks out a science comic priced at $4.35. She wants to pay the exact posted amount with bills and coins from her pouch. Which set pays $4.35? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful play one-dollar bills, quarters, dimes, nickels, pennies, price-tag cards up to $5.00, and a counting mat on the desk, at the book fair, Keiko picks out a science comic priced at $4.35. She wants to pay the exact posted amount with bills and coins from her pouch. Which set pays $4.35? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-pay-dollars-cents-show", title: "Combine dollars and cents at a checkout: show what you know",
     skillId: S_aivoLife3PayDollarsCents, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-pay-dollars-cents","rubric-cards","help-cards"],
@@ -1642,10 +1405,8 @@ const activities: Activity[] = [
   }, [
     "In a mock checkout, an art-tape roll is marked $3.80. Which payment assembly proves you can combine dollars and cents accurately to match the price? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a mock checkout, an art-tape roll is marked $3.80. Which payment assembly proves you can combine dollars and cents accurately to match the price? Answer with a single key word, number, tap, or card choice.",
-    "In a mock checkout, an art-tape roll is marked $3.80. Which payment assembly proves you can combine dollars and cents accurately to match the price? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful play one-dollar bills, quarters, dimes, nickels, pennies, price-tag cards up to $5.00, and a counting mat on the desk, in a mock checkout, an art-tape roll is marked $3.80. Which payment assembly proves you can combine dollars and cents accurately to match the price? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-sort-load-laundry-instruction", title: "Prepare a washer load: worked example",
     skillId: S_aivoLife3SortLoadLaundry, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-sort-load-laundry","steps"],
@@ -1653,10 +1414,8 @@ const activities: Activity[] = [
   }, [
     "Preparing a laundry load properly keeps light clothes bright and prevents damaged fabrics before the machine even starts. Sort garments into separate piles—lights (white, cream, pale yellow) in one basket and darks or bright bleeders (navy, black, deep red) in another—while checking pockets for tissues or coins and reading care tags for 'hand wash only' or 'do not wash' items. Place one matching sorted load loosely into the washer drum without stuffing it tight, then let an adult handle the detergent and machine controls. Follow the worked example step by step; replay or pause any part before continuing.",
     "Preparing a laundry load properly keeps light clothes bright and prevents damaged fabrics before the machine even starts. Sort garments into separate piles—lights (white, cream, pale yellow) in one basket and darks or bright bleeders (navy, black, deep red) in another—while checking pockets for tissues or coins and reading care tags for 'hand wash only' or 'do not wash' items. Place one matching sorted load loosely into the washer drum without stuffing it tight, then let an adult handle the detergent and machine controls. Listen or read along; use a key word, tap, or card when ready.",
-    "Preparing a laundry load properly keeps light clothes bright and prevents damaged fabrics before the machine even starts. Sort garments into separate piles—lights (white, cream, pale yellow) in one basket and darks or bright bleeders (navy, black, deep red) in another—while checking pockets for tissues or coins and reading care tags for 'hand wash only' or 'do not wash' items. Place one matching sorted load loosely into the washer drum without stuffing it tight, then let an adult handle the detergent and machine controls. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful practice clothing cards (lights, darks, and special-care labels), two labeled laundry baskets, and a washer-prep checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Preparing a laundry load properly keeps light clothes bright and prevents damaged fabrics before the machine even starts. Sort garments into separate piles—lights (white, cream, pale yellow) in one basket and darks or bright bleeders (navy, black, deep red) in another—while checking pockets for tissues or coins and reading care tags for 'hand wash only' or 'do not wash' items. Place one matching sorted load loosely into the washer drum without stuffing it tight, then let an adult handle the detergent and machine controls.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-sort-load-laundry-guided", title: "Prepare a washer load: guided practice",
     skillId: S_aivoLife3SortLoadLaundry, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-sort-load-laundry","steps"],
@@ -1665,10 +1424,8 @@ const activities: Activity[] = [
   }, [
     "Liam is sorting a laundry basket containing white athletic socks, a pale-blue T-shirt, dark-navy jeans, and a new bright-red sweatshirt. How should he group them before loading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Liam is sorting a laundry basket containing white athletic socks, a pale-blue T-shirt, dark-navy jeans, and a new bright-red sweatshirt. How should he group them before loading? Answer with a single key word, number, tap, or card choice.",
-    "Liam is sorting a laundry basket containing white athletic socks, a pale-blue T-shirt, dark-navy jeans, and a new bright-red sweatshirt. How should he group them before loading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful practice clothing cards (lights, darks, and special-care labels), two labeled laundry baskets, and a washer-prep checklist on the desk, liam is sorting a laundry basket containing white athletic socks, a pale-blue T-shirt, dark-navy jeans, and a new bright-red sweatshirt. How should he group them before loading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-sort-load-laundry-independent", title: "Prepare a washer load: independent check",
     skillId: S_aivoLife3SortLoadLaundry, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-sort-load-laundry"],
@@ -1677,10 +1434,8 @@ const activities: Activity[] = [
   }, [
     "While checking a dark fleece jacket before loading the washer, Hannah finds a paper tissue in the pocket and a care tag reading 'Dry Clean Only' on a wool scarf next to it. What should she do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While checking a dark fleece jacket before loading the washer, Hannah finds a paper tissue in the pocket and a care tag reading 'Dry Clean Only' on a wool scarf next to it. What should she do? Answer with a single key word, number, tap, or card choice.",
-    "While checking a dark fleece jacket before loading the washer, Hannah finds a paper tissue in the pocket and a care tag reading 'Dry Clean Only' on a wool scarf next to it. What should she do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful practice clothing cards (lights, darks, and special-care labels), two labeled laundry baskets, and a washer-prep checklist on the desk, while checking a dark fleece jacket before loading the washer, Hannah finds a paper tissue in the pocket and a care tag reading 'Dry Clean Only' on a wool scarf next to it. What should she do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-sort-load-laundry-match", title: "Prepare a washer load: sort and match",
     skillId: S_aivoLife3SortLoadLaundry, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-sort-load-laundry"],
@@ -1694,10 +1449,8 @@ const activities: Activity[] = [
   }, [
     "Match each laundry item to the correct sorting group before loading the washer. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each laundry item to the correct sorting group before loading the washer. Tap, slide, or name each matching pair.",
-    "Match each laundry item to the correct sorting group before loading the washer. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful practice clothing cards (lights, darks, and special-care labels), two labeled laundry baskets, and a washer-prep checklist on the desk, match each laundry item to the correct sorting group before loading the washer. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-sort-load-laundry-check", title: "Prepare a washer load: formative check",
     skillId: S_aivoLife3SortLoadLaundry, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-sort-load-laundry","rubric-cards"],
@@ -1706,10 +1459,8 @@ const activities: Activity[] = [
   }, [
     "Why does a third-grade laundry routine have the student sort clothes and load the drum while an adult runs the washer controls and detergent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does a third-grade laundry routine have the student sort clothes and load the drum while an adult runs the washer controls and detergent? Answer with a single key word, number, tap, or card choice.",
-    "Why does a third-grade laundry routine have the student sort clothes and load the drum while an adult runs the washer controls and detergent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful practice clothing cards (lights, darks, and special-care labels), two labeled laundry baskets, and a washer-prep checklist on the desk, why does a third-grade laundry routine have the student sort clothes and load the drum while an adult runs the washer controls and detergent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-sort-load-laundry-reteach", title: "Prepare a washer load: another way in",
     skillId: S_aivoLife3SortLoadLaundry, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-sort-load-laundry","steps"],
@@ -1717,10 +1468,8 @@ const activities: Activity[] = [
   }, [
     "Use the three-step pre-wash check: Pockets, Tags, Colors. First pat pockets so crayons or tissues stay out of the drum. Second glance at the care tag so special-care items stay out of regular loads. Third separate Lights from Darks, place one matching pile loosely into the washer (or direct a helper where each pile goes), and call your adult to set the dials. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the three-step pre-wash check: Pockets, Tags, Colors. First pat pockets so crayons or tissues stay out of the drum. Second glance at the care tag so special-care items stay out of regular loads. Third separate Lights from Darks, place one matching pile loosely into the washer (or direct a helper where each pile goes), and call your adult to set the dials. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the three-step pre-wash check: Pockets, Tags, Colors. First pat pockets so crayons or tissues stay out of the drum. Second glance at the care tag so special-care items stay out of regular loads. Third separate Lights from Darks, place one matching pile loosely into the washer (or direct a helper where each pile goes), and call your adult to set the dials. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful practice clothing cards (lights, darks, and special-care labels), two labeled laundry baskets, and a washer-prep checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Use the three-step pre-wash check: Pockets, Tags, Colors. First pat pockets so crayons or tissues stay out of the drum. Second glance at the care tag so special-care items stay out of regular loads. Third separate Lights from Darks, place one matching pile loosely into the washer (or direct a helper where each pile goes), and call your adult to set the dials.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-sort-load-laundry-transfer", title: "Prepare a washer load: home soccer uniform cleanup",
     skillId: S_aivoLife3SortLoadLaundry, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -1730,10 +1479,8 @@ const activities: Activity[] = [
   }, [
     "After a muddy weekend tournament, Carlos has a white practice jersey, white shorts, dark-green soccer socks, and a black warm-up jacket. His parent is ready at the washer controls. Which load should Carlos place in the washer first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a muddy weekend tournament, Carlos has a white practice jersey, white shorts, dark-green soccer socks, and a black warm-up jacket. His parent is ready at the washer controls. Which load should Carlos place in the washer first? Answer with a single key word, number, tap, or card choice.",
-    "After a muddy weekend tournament, Carlos has a white practice jersey, white shorts, dark-green soccer socks, and a black warm-up jacket. His parent is ready at the washer controls. Which load should Carlos place in the washer first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful practice clothing cards (lights, darks, and special-care labels), two labeled laundry baskets, and a washer-prep checklist on the desk, after a muddy weekend tournament, Carlos has a white practice jersey, white shorts, dark-green soccer socks, and a black warm-up jacket. His parent is ready at the washer controls. Which load should Carlos place in the washer first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-sort-load-laundry-show", title: "Prepare a washer load: show what you know",
     skillId: S_aivoLife3SortLoadLaundry, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-sort-load-laundry","rubric-cards","help-cards"],
@@ -1743,10 +1490,8 @@ const activities: Activity[] = [
   }, [
     "You have four practice items: a white polo shirt, dark-gray sweatpants, a navy cap tagged 'Spot Clean Only,' and dark-blue denim jeans with a coin in the pocket. Which action prepares a safe, compatible washer load? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You have four practice items: a white polo shirt, dark-gray sweatpants, a navy cap tagged 'Spot Clean Only,' and dark-blue denim jeans with a coin in the pocket. Which action prepares a safe, compatible washer load? Answer with a single key word, number, tap, or card choice.",
-    "You have four practice items: a white polo shirt, dark-gray sweatpants, a navy cap tagged 'Spot Clean Only,' and dark-blue denim jeans with a coin in the pocket. Which action prepares a safe, compatible washer load? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful practice clothing cards (lights, darks, and special-care labels), two labeled laundry baskets, and a washer-prep checklist on the desk, you have four practice items: a white polo shirt, dark-gray sweatpants, a navy cap tagged 'Spot Clean Only,' and dark-blue denim jeans with a coin in the pocket. Which action prepares a safe, compatible washer load? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-spot-ads-in-apps-instruction", title: "Separate ads from activity buttons: worked example",
     skillId: S_aivoLife3SpotAdsInApps, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-spot-ads-in-apps","steps"],
@@ -1754,10 +1499,8 @@ const activities: Activity[] = [
   }, [
     "Free games and learning apps often place advertisements right next to the buttons you actually want, using bright flashing arrows or fake 'Play Now' boxes to earn accidental taps. Before tapping anything on an app screen, scan for ad clues: tiny words like 'Ad,' 'Sponsored,' or 'Promoted,' a small 'i' info triangle in the corner, or a box sitting at the very top or bottom edge offering unrelated products or prizes. Skip every ad completely and tap only the real activity control that belongs to your lesson or game. Follow the worked example step by step; replay or pause any part before continuing.",
     "Free games and learning apps often place advertisements right next to the buttons you actually want, using bright flashing arrows or fake 'Play Now' boxes to earn accidental taps. Before tapping anything on an app screen, scan for ad clues: tiny words like 'Ad,' 'Sponsored,' or 'Promoted,' a small 'i' info triangle in the corner, or a box sitting at the very top or bottom edge offering unrelated products or prizes. Skip every ad completely and tap only the real activity control that belongs to your lesson or game. Listen or read along; use a key word, tap, or card when ready.",
-    "Free games and learning apps often place advertisements right next to the buttons you actually want, using bright flashing arrows or fake 'Play Now' boxes to earn accidental taps. Before tapping anything on an app screen, scan for ad clues: tiny words like 'Ad,' 'Sponsored,' or 'Promoted,' a small 'i' info triangle in the corner, or a box sitting at the very top or bottom edge offering unrelated products or prizes. Skip every ad completely and tap only the real activity control that belongs to your lesson or game. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mock app screen cards with labeled ads and real task controls, highlighter tape, and an ad-clue checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Free games and learning apps often place advertisements right next to the buttons you actually want, using bright flashing arrows or fake 'Play Now' boxes to earn accidental taps. Before tapping anything on an app screen, scan for ad clues: tiny words like 'Ad,' 'Sponsored,' or 'Promoted,' a small 'i' info triangle in the corner, or a box sitting at the very top or bottom edge offering unrelated products or prizes. Skip every ad completely and tap only the real activity control that belongs to your lesson or game.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-spot-ads-in-apps-guided", title: "Separate ads from activity buttons: guided practice",
     skillId: S_aivoLife3SpotAdsInApps, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-spot-ads-in-apps","steps"],
@@ -1766,10 +1509,8 @@ const activities: Activity[] = [
   }, [
     "On a mock math-puzzle screen, the main board has a plain blue 'Start Level 3' button in the center, while a flashing gold banner at the bottom says 'PLAY NOW! FREE COINS!' with a tiny gray 'Ad' tag in its corner. Which button should Maya tap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a mock math-puzzle screen, the main board has a plain blue 'Start Level 3' button in the center, while a flashing gold banner at the bottom says 'PLAY NOW! FREE COINS!' with a tiny gray 'Ad' tag in its corner. Which button should Maya tap? Answer with a single key word, number, tap, or card choice.",
-    "On a mock math-puzzle screen, the main board has a plain blue 'Start Level 3' button in the center, while a flashing gold banner at the bottom says 'PLAY NOW! FREE COINS!' with a tiny gray 'Ad' tag in its corner. Which button should Maya tap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock app screen cards with labeled ads and real task controls, highlighter tape, and an ad-clue checklist on the desk, on a mock math-puzzle screen, the main board has a plain blue 'Start Level 3' button in the center, while a flashing gold banner at the bottom says 'PLAY NOW! FREE COINS!' with a tiny gray 'Ad' tag in its corner. Which button should Maya tap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-spot-ads-in-apps-independent", title: "Separate ads from activity buttons: independent check",
     skillId: S_aivoLife3SpotAdsInApps, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-spot-ads-in-apps"],
@@ -1778,10 +1519,8 @@ const activities: Activity[] = [
   }, [
     "In a mock word-search app, a side box displays new sneakers with the label 'Sponsored' above a bright green 'Open' button, while the top toolbar has a 'New Puzzle' button. Which clue identifies the sneaker box as an ad to skip? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a mock word-search app, a side box displays new sneakers with the label 'Sponsored' above a bright green 'Open' button, while the top toolbar has a 'New Puzzle' button. Which clue identifies the sneaker box as an ad to skip? Answer with a single key word, number, tap, or card choice.",
-    "In a mock word-search app, a side box displays new sneakers with the label 'Sponsored' above a bright green 'Open' button, while the top toolbar has a 'New Puzzle' button. Which clue identifies the sneaker box as an ad to skip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock app screen cards with labeled ads and real task controls, highlighter tape, and an ad-clue checklist on the desk, in a mock word-search app, a side box displays new sneakers with the label 'Sponsored' above a bright green 'Open' button, while the top toolbar has a 'New Puzzle' button. Which clue identifies the sneaker box as an ad to skip? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-spot-ads-in-apps-match", title: "Separate ads from activity buttons: sort and match",
     skillId: S_aivoLife3SpotAdsInApps, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-spot-ads-in-apps"],
@@ -1795,10 +1534,8 @@ const activities: Activity[] = [
   }, [
     "Sort each mock app screen element into Ad to Skip or Real Activity Control. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each mock app screen element into Ad to Skip or Real Activity Control. Tap, slide, or name each matching pair.",
-    "Sort each mock app screen element into Ad to Skip or Real Activity Control. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful mock app screen cards with labeled ads and real task controls, highlighter tape, and an ad-clue checklist on the desk, sort each mock app screen element into Ad to Skip or Real Activity Control. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-spot-ads-in-apps-check", title: "Separate ads from activity buttons: formative check",
     skillId: S_aivoLife3SpotAdsInApps, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-spot-ads-in-apps","rubric-cards"],
@@ -1807,10 +1544,8 @@ const activities: Activity[] = [
   }, [
     "Why do some app advertisements use words like 'Continue' or 'Download' in bright green buttons right under a reading passage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do some app advertisements use words like 'Continue' or 'Download' in bright green buttons right under a reading passage? Answer with a single key word, number, tap, or card choice.",
-    "Why do some app advertisements use words like 'Continue' or 'Download' in bright green buttons right under a reading passage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock app screen cards with labeled ads and real task controls, highlighter tape, and an ad-clue checklist on the desk, why do some app advertisements use words like 'Continue' or 'Download' in bright green buttons right under a reading passage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-spot-ads-in-apps-reteach", title: "Separate ads from activity buttons: another way in",
     skillId: S_aivoLife3SpotAdsInApps, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-spot-ads-in-apps","steps"],
@@ -1818,10 +1553,8 @@ const activities: Activity[] = [
   }, [
     "Train your 'Ad Radar' with three fast checks before every tap: Corner Tag, Location, and Match. Check the corners for tiny 'Ad,' 'Sponsored,' or triangle-i icons. Check the edges—top strips and bottom banners are favorite ad spots. Then ask, 'Does this button actually match my task?' If not, steer your finger straight to the real task control. Follow the worked example step by step; replay or pause any part before continuing.",
     "Train your 'Ad Radar' with three fast checks before every tap: Corner Tag, Location, and Match. Check the corners for tiny 'Ad,' 'Sponsored,' or triangle-i icons. Check the edges—top strips and bottom banners are favorite ad spots. Then ask, 'Does this button actually match my task?' If not, steer your finger straight to the real task control. Listen or read along; use a key word, tap, or card when ready.",
-    "Train your 'Ad Radar' with three fast checks before every tap: Corner Tag, Location, and Match. Check the corners for tiny 'Ad,' 'Sponsored,' or triangle-i icons. Check the edges—top strips and bottom banners are favorite ad spots. Then ask, 'Does this button actually match my task?' If not, steer your finger straight to the real task control. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mock app screen cards with labeled ads and real task controls, highlighter tape, and an ad-clue checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Train your 'Ad Radar' with three fast checks before every tap: Corner Tag, Location, and Match. Check the corners for tiny 'Ad,' 'Sponsored,' or triangle-i icons. Check the edges—top strips and bottom banners are favorite ad spots. Then ask, 'Does this button actually match my task?' If not, steer your finger straight to the real task control.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-spot-ads-in-apps-transfer", title: "Separate ads from activity buttons: offline weather-chart lookup tablet",
     skillId: S_aivoLife3SpotAdsInApps, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -1831,10 +1564,8 @@ const activities: Activity[] = [
   }, [
     "Checking the local weekend forecast on a mock weather app, Omar sees a 'Hourly Forecast' tab right under the city name and a flashing 'Check Your Lucky Score — Promoted' box below the radar map. Where should Omar tap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Checking the local weekend forecast on a mock weather app, Omar sees a 'Hourly Forecast' tab right under the city name and a flashing 'Check Your Lucky Score — Promoted' box below the radar map. Where should Omar tap? Answer with a single key word, number, tap, or card choice.",
-    "Checking the local weekend forecast on a mock weather app, Omar sees a 'Hourly Forecast' tab right under the city name and a flashing 'Check Your Lucky Score — Promoted' box below the radar map. Where should Omar tap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock app screen cards with labeled ads and real task controls, highlighter tape, and an ad-clue checklist on the desk, checking the local weekend forecast on a mock weather app, Omar sees a 'Hourly Forecast' tab right under the city name and a flashing 'Check Your Lucky Score — Promoted' box below the radar map. Where should Omar tap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-spot-ads-in-apps-show", title: "Separate ads from activity buttons: show what you know",
     skillId: S_aivoLife3SpotAdsInApps, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-spot-ads-in-apps","rubric-cards","help-cards"],
@@ -1844,10 +1575,8 @@ const activities: Activity[] = [
   }, [
     "A mock spelling app shows three elements: a top strip reading 'Sponsored — Super Pet Shop! Tap Here!', a center box labeled 'Spell Word 4 of 10' with a 'Check Word' button, and a corner banner saying 'Free Gift! Ad'. Which action demonstrates accurate ad skipping? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mock spelling app shows three elements: a top strip reading 'Sponsored — Super Pet Shop! Tap Here!', a center box labeled 'Spell Word 4 of 10' with a 'Check Word' button, and a corner banner saying 'Free Gift! Ad'. Which action demonstrates accurate ad skipping? Answer with a single key word, number, tap, or card choice.",
-    "A mock spelling app shows three elements: a top strip reading 'Sponsored — Super Pet Shop! Tap Here!', a center box labeled 'Spell Word 4 of 10' with a 'Check Word' button, and a corner banner saying 'Free Gift! Ad'. Which action demonstrates accurate ad skipping? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock app screen cards with labeled ads and real task controls, highlighter tape, and an ad-clue checklist on the desk, a mock spelling app shows three elements: a top strip reading 'Sponsored — Super Pet Shop! Tap Here!', a center box labeled 'Spell Word 4 of 10' with a 'Check Word' button, and a corner banner saying 'Free Gift! Ad'. Which action demonstrates accurate ad skipping? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-state-feelings-wants-instruction", title: "Ask for a change during a disagreement: worked example",
     skillId: S_aivoLife3StateFeelingsWants, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-state-feelings-wants","steps"],
@@ -1855,10 +1584,8 @@ const activities: Activity[] = [
   }, [
     "Small disagreements happen in every classroom and playground, and handling them calmly starts with a clear I-statement instead of blaming or yelling. An I-statement has two respectful parts: how the situation affects you ('I feel frustrated when...') and one realistic request for what would help ('Could we please...'). You can deliver an I-statement through speech, a written note, sign, or AAC—and if someone stays unkind, ignores your boundary, or makes the situation feel unsafe, getting a trusted adult is always the right move. Follow the worked example step by step; replay or pause any part before continuing.",
     "Small disagreements happen in every classroom and playground, and handling them calmly starts with a clear I-statement instead of blaming or yelling. An I-statement has two respectful parts: how the situation affects you ('I feel frustrated when...') and one realistic request for what would help ('Could we please...'). You can deliver an I-statement through speech, a written note, sign, or AAC—and if someone stays unkind, ignores your boundary, or makes the situation feel unsafe, getting a trusted adult is always the right move. Listen or read along; use a key word, tap, or card when ready.",
-    "Small disagreements happen in every classroom and playground, and handling them calmly starts with a clear I-statement instead of blaming or yelling. An I-statement has two respectful parts: how the situation affects you ('I feel frustrated when...') and one realistic request for what would help ('Could we please...'). You can deliver an I-statement through speech, a written note, sign, or AAC—and if someone stays unkind, ignores your boundary, or makes the situation feel unsafe, getting a trusted adult is always the right move. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful I-statement sentence frame strip, AAC feeling-and-request cards, and low-stakes conflict role-play cards mirroring the lesson board while reading aloud; no response is required yet. Say: Small disagreements happen in every classroom and playground, and handling them calmly starts with a clear I-statement instead of blaming or yelling. An I-statement has two respectful parts: how the situation affects you ('I feel frustrated when...') and one realistic request for what would help ('Could we please...'). You can deliver an I-statement through speech, a written note, sign, or AAC—and if someone stays unkind, ignores your boundary, or makes the situation feel unsafe, getting a trusted adult is always the right move.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-state-feelings-wants-guided", title: "Ask for a change during a disagreement: guided practice",
     skillId: S_aivoLife3StateFeelingsWants, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-state-feelings-wants","steps"],
@@ -1867,10 +1594,8 @@ const activities: Activity[] = [
   }, [
     "During partner map-making, Mateo keeps reaching across and grabbing the only green marker out of Sofia's hand while she is coloring a forest. Which I-statement clearly shares Sofia's feeling and a workable request? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During partner map-making, Mateo keeps reaching across and grabbing the only green marker out of Sofia's hand while she is coloring a forest. Which I-statement clearly shares Sofia's feeling and a workable request? Answer with a single key word, number, tap, or card choice.",
-    "During partner map-making, Mateo keeps reaching across and grabbing the only green marker out of Sofia's hand while she is coloring a forest. Which I-statement clearly shares Sofia's feeling and a workable request? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful I-statement sentence frame strip, AAC feeling-and-request cards, and low-stakes conflict role-play cards on the desk, during partner map-making, Mateo keeps reaching across and grabbing the only green marker out of Sofia's hand while she is coloring a forest. Which I-statement clearly shares Sofia's feeling and a workable request? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-state-feelings-wants-independent", title: "Ask for a change during a disagreement: independent check",
     skillId: S_aivoLife3StateFeelingsWants, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-state-feelings-wants"],
@@ -1879,10 +1604,8 @@ const activities: Activity[] = [
   }, [
     "At indoor recess, Ethan wants to try building part of the block bridge, but two classmates have taken every wooden arch piece without trading turns. Which response states both the impact on Ethan and a fair next step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At indoor recess, Ethan wants to try building part of the block bridge, but two classmates have taken every wooden arch piece without trading turns. Which response states both the impact on Ethan and a fair next step? Answer with a single key word, number, tap, or card choice.",
-    "At indoor recess, Ethan wants to try building part of the block bridge, but two classmates have taken every wooden arch piece without trading turns. Which response states both the impact on Ethan and a fair next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful I-statement sentence frame strip, AAC feeling-and-request cards, and low-stakes conflict role-play cards on the desk, at indoor recess, Ethan wants to try building part of the block bridge, but two classmates have taken every wooden arch piece without trading turns. Which response states both the impact on Ethan and a fair next step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-state-feelings-wants-match", title: "Ask for a change during a disagreement: sort and match",
     skillId: S_aivoLife3StateFeelingsWants, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-state-feelings-wants"],
@@ -1896,10 +1619,8 @@ const activities: Activity[] = [
   }, [
     "Match each conflict response to the communication skill it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each conflict response to the communication skill it demonstrates. Tap, slide, or name each matching pair.",
-    "Match each conflict response to the communication skill it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful I-statement sentence frame strip, AAC feeling-and-request cards, and low-stakes conflict role-play cards on the desk, match each conflict response to the communication skill it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-state-feelings-wants-check", title: "Ask for a change during a disagreement: formative check",
     skillId: S_aivoLife3StateFeelingsWants, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-state-feelings-wants","rubric-cards"],
@@ -1908,10 +1629,8 @@ const activities: Activity[] = [
   }, [
     "After Maya uses a calm I-statement asking a classmate to stop tapping her chair during reading, the classmate laughs and kicks her chair harder. What should Maya do next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After Maya uses a calm I-statement asking a classmate to stop tapping her chair during reading, the classmate laughs and kicks her chair harder. What should Maya do next? Answer with a single key word, number, tap, or card choice.",
-    "After Maya uses a calm I-statement asking a classmate to stop tapping her chair during reading, the classmate laughs and kicks her chair harder. What should Maya do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful I-statement sentence frame strip, AAC feeling-and-request cards, and low-stakes conflict role-play cards on the desk, after Maya uses a calm I-statement asking a classmate to stop tapping her chair during reading, the classmate laughs and kicks her chair harder. What should Maya do next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-state-feelings-wants-reteach", title: "Ask for a change during a disagreement: another way in",
     skillId: S_aivoLife3StateFeelingsWants, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-state-feelings-wants","steps"],
@@ -1919,10 +1638,8 @@ const activities: Activity[] = [
   }, [
     "Think of an I-statement as a two-part bridge: 'I feel [feeling] when [what happened]. Could we [one fair idea]?' Keeping the focus on 'I' helps the other person hear your need without getting defensive, and there is never a wrong feeling to name. Practice pointing to the feeling word and request card on an AAC display or desk strip so the words come smoothly during a real disagreement—and remember that adult support is always there whenever a conflict feels unsafe. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of an I-statement as a two-part bridge: 'I feel [feeling] when [what happened]. Could we [one fair idea]?' Keeping the focus on 'I' helps the other person hear your need without getting defensive, and there is never a wrong feeling to name. Practice pointing to the feeling word and request card on an AAC display or desk strip so the words come smoothly during a real disagreement—and remember that adult support is always there whenever a conflict feels unsafe. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of an I-statement as a two-part bridge: 'I feel [feeling] when [what happened]. Could we [one fair idea]?' Keeping the focus on 'I' helps the other person hear your need without getting defensive, and there is never a wrong feeling to name. Practice pointing to the feeling word and request card on an AAC display or desk strip so the words come smoothly during a real disagreement—and remember that adult support is always there whenever a conflict feels unsafe. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful I-statement sentence frame strip, AAC feeling-and-request cards, and low-stakes conflict role-play cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of an I-statement as a two-part bridge: 'I feel [feeling] when [what happened]. Could we [one fair idea]?' Keeping the focus on 'I' helps the other person hear your need without getting defensive, and there is never a wrong feeling to name. Practice pointing to the feeling word and request card on an AAC display or desk strip so the words come smoothly during a real disagreement—and remember that adult support is always there whenever a conflict feels unsafe.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-state-feelings-wants-transfer", title: "Ask for a change during a disagreement: neighborhood board-game afternoon",
     skillId: S_aivoLife3StateFeelingsWants, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -1932,10 +1649,8 @@ const activities: Activity[] = [
   }, [
     "Playing a board game with her older cousin at home, Nora notices her cousin skipping her turn while reading the rulebook aloud. How can Nora speak up respectfully first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Playing a board game with her older cousin at home, Nora notices her cousin skipping her turn while reading the rulebook aloud. How can Nora speak up respectfully first? Answer with a single key word, number, tap, or card choice.",
-    "Playing a board game with her older cousin at home, Nora notices her cousin skipping her turn while reading the rulebook aloud. How can Nora speak up respectfully first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful I-statement sentence frame strip, AAC feeling-and-request cards, and low-stakes conflict role-play cards on the desk, playing a board game with her older cousin at home, Nora notices her cousin skipping her turn while reading the rulebook aloud. How can Nora speak up respectfully first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-state-feelings-wants-show", title: "Ask for a change during a disagreement: show what you know",
     skillId: S_aivoLife3StateFeelingsWants, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-state-feelings-wants","rubric-cards","help-cards"],
@@ -1945,10 +1660,8 @@ const activities: Activity[] = [
   }, [
     "During a small-group science poster project, Liam's partner keeps erasing Liam's neat title letters without asking. Which response demonstrates a complete, respectful I-statement before escalating? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a small-group science poster project, Liam's partner keeps erasing Liam's neat title letters without asking. Which response demonstrates a complete, respectful I-statement before escalating? Answer with a single key word, number, tap, or card choice.",
-    "During a small-group science poster project, Liam's partner keeps erasing Liam's neat title letters without asking. Which response demonstrates a complete, respectful I-statement before escalating? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful I-statement sentence frame strip, AAC feeling-and-request cards, and low-stakes conflict role-play cards on the desk, during a small-group science poster project, Liam's partner keeps erasing Liam's neat title letters without asking. Which response demonstrates a complete, respectful I-statement before escalating? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-use-public-library-instruction", title: "Borrow a library book: worked example",
     skillId: S_aivoLife3UsePublicLibrary, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-use-public-library","steps"],
@@ -1957,10 +1670,8 @@ const activities: Activity[] = [
   }, [
     "Borrowing a book from the public library gives you access to thousands of stories and facts for free, as long as you follow the borrowing routine and return the book on time. First choose a book from the shelves, then bring both the book and your library card to the circulation desk or accessible self-checkout kiosk to scan your card and the book's barcode. Always collect your printed or digital receipt and locate the Return Due Date right away so you know when the book needs to come back. Follow the worked example step by step; replay or pause any part before continuing.",
     "Borrowing a book from the public library gives you access to thousands of stories and facts for free, as long as you follow the borrowing routine and return the book on time. First choose a book from the shelves, then bring both the book and your library card to the circulation desk or accessible self-checkout kiosk to scan your card and the book's barcode. Always collect your printed or digital receipt and locate the Return Due Date right away so you know when the book needs to come back. Listen or read along; use a key word, tap, or card when ready.",
-    "Borrowing a book from the public library gives you access to thousands of stories and facts for free, as long as you follow the borrowing routine and return the book on time. First choose a book from the shelves, then bring both the book and your library card to the circulation desk or accessible self-checkout kiosk to scan your card and the book's barcode. Always collect your printed or digital receipt and locate the Return Due Date right away so you know when the book needs to come back. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional library barcode card, mock library book with spine label, accessible self-checkout screen card, and sample receipt mirroring the lesson board while reading aloud; no response is required yet. Say: Borrowing a book from the public library gives you access to thousands of stories and facts for free, as long as you follow the borrowing routine and return the book on time. First choose a book from the shelves, then bring both the book and your library card to the circulation desk or accessible self-checkout kiosk to scan your card and the book's barcode. Always collect your printed or digital receipt and locate the Return Due Date right away so you know when the book needs to come back.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-use-public-library-guided", title: "Borrow a library book: guided practice",
     skillId: S_aivoLife3UsePublicLibrary, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-use-public-library","steps"],
@@ -1970,10 +1681,8 @@ const activities: Activity[] = [
   }, [
     "Looking at the sample Library Checkout Receipt for 'Bridges Around the World,' when does the borrower need to return the book? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking at the sample Library Checkout Receipt for 'Bridges Around the World,' when does the borrower need to return the book? Answer with a single key word, number, tap, or card choice.",
-    "Looking at the sample Library Checkout Receipt for 'Bridges Around the World,' when does the borrower need to return the book? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional library barcode card, mock library book with spine label, accessible self-checkout screen card, and sample receipt on the desk, looking at the sample Library Checkout Receipt for 'Bridges Around the World,' when does the borrower need to return the book? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-use-public-library-independent", title: "Borrow a library book: independent check",
     skillId: S_aivoLife3UsePublicLibrary, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-use-public-library"],
@@ -1983,10 +1692,8 @@ const activities: Activity[] = [
   }, [
     "At the library self-checkout kiosk, Marcus has selected an astronomy book and tapped 'Start Checkout.' He scans his fictional library card, then sets the book straight into his backpack without scanning the book's barcode. What step did he miss? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the library self-checkout kiosk, Marcus has selected an astronomy book and tapped 'Start Checkout.' He scans his fictional library card, then sets the book straight into his backpack without scanning the book's barcode. What step did he miss? Answer with a single key word, number, tap, or card choice.",
-    "At the library self-checkout kiosk, Marcus has selected an astronomy book and tapped 'Start Checkout.' He scans his fictional library card, then sets the book straight into his backpack without scanning the book's barcode. What step did he miss? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional library barcode card, mock library book with spine label, accessible self-checkout screen card, and sample receipt on the desk, at the library self-checkout kiosk, Marcus has selected an astronomy book and tapped 'Start Checkout.' He scans his fictional library card, then sets the book straight into his backpack without scanning the book's barcode. What step did he miss? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-use-public-library-match", title: "Borrow a library book: sort and match",
     skillId: S_aivoLife3UsePublicLibrary, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-use-public-library"],
@@ -2001,10 +1708,8 @@ const activities: Activity[] = [
   }, [
     "Match each library checkout step to its purpose in the borrowing routine. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each library checkout step to its purpose in the borrowing routine. Tap, slide, or name each matching pair.",
-    "Match each library checkout step to its purpose in the borrowing routine. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fictional library barcode card, mock library book with spine label, accessible self-checkout screen card, and sample receipt on the desk, match each library checkout step to its purpose in the borrowing routine. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-use-public-library-check", title: "Borrow a library book: formative check",
     skillId: S_aivoLife3UsePublicLibrary, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-use-public-library","rubric-cards"],
@@ -2014,10 +1719,8 @@ const activities: Activity[] = [
   }, [
     "Why should you tuck the checkout receipt into your book or record the due date on your calendar as soon as you finish at the kiosk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why should you tuck the checkout receipt into your book or record the due date on your calendar as soon as you finish at the kiosk? Answer with a single key word, number, tap, or card choice.",
-    "Why should you tuck the checkout receipt into your book or record the due date on your calendar as soon as you finish at the kiosk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional library barcode card, mock library book with spine label, accessible self-checkout screen card, and sample receipt on the desk, why should you tuck the checkout receipt into your book or record the due date on your calendar as soon as you finish at the kiosk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-use-public-library-reteach", title: "Borrow a library book: another way in",
     skillId: S_aivoLife3UsePublicLibrary, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-use-public-library","steps"],
@@ -2026,10 +1729,8 @@ const activities: Activity[] = [
   }, [
     "Think of public library borrowing as four calm beats: Pick, Card, Book, Date. Pick a book you want to read, scan your Card at the desk or accessible kiosk, scan the Book's barcode, and check the Due Date on your receipt or screen. If a self-checkout screen is too high or hard to reach, asking the librarian at the front desk is always an approved and easy way to check out. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of public library borrowing as four calm beats: Pick, Card, Book, Date. Pick a book you want to read, scan your Card at the desk or accessible kiosk, scan the Book's barcode, and check the Due Date on your receipt or screen. If a self-checkout screen is too high or hard to reach, asking the librarian at the front desk is always an approved and easy way to check out. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of public library borrowing as four calm beats: Pick, Card, Book, Date. Pick a book you want to read, scan your Card at the desk or accessible kiosk, scan the Book's barcode, and check the Due Date on your receipt or screen. If a self-checkout screen is too high or hard to reach, asking the librarian at the front desk is always an approved and easy way to check out. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional library barcode card, mock library book with spine label, accessible self-checkout screen card, and sample receipt mirroring the lesson board while reading aloud; no response is required yet. Say: Think of public library borrowing as four calm beats: Pick, Card, Book, Date. Pick a book you want to read, scan your Card at the desk or accessible kiosk, scan the Book's barcode, and check the Due Date on your receipt or screen. If a self-checkout screen is too high or hard to reach, asking the librarian at the front desk is always an approved and easy way to check out.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-use-public-library-transfer", title: "Borrow a library book: school media-center book loan",
     skillId: S_aivoLife3UsePublicLibrary, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -2040,10 +1741,8 @@ const activities: Activity[] = [
   }, [
     "At the school media center, Elena borrows a graphic novel using her student ID card at the checkout counter. The clerk hands her a bookmark stamped 'Due: Nov 12.' What should Elena check before walking back to class? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the school media center, Elena borrows a graphic novel using her student ID card at the checkout counter. The clerk hands her a bookmark stamped 'Due: Nov 12.' What should Elena check before walking back to class? Answer with a single key word, number, tap, or card choice.",
-    "At the school media center, Elena borrows a graphic novel using her student ID card at the checkout counter. The clerk hands her a bookmark stamped 'Due: Nov 12.' What should Elena check before walking back to class? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional library barcode card, mock library book with spine label, accessible self-checkout screen card, and sample receipt on the desk, at the school media center, Elena borrows a graphic novel using her student ID card at the checkout counter. The clerk hands her a bookmark stamped 'Due: Nov 12.' What should Elena check before walking back to class? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-use-public-library-show", title: "Borrow a library book: show what you know",
     skillId: S_aivoLife3UsePublicLibrary, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-use-public-library","rubric-cards","help-cards"],
@@ -2054,10 +1753,8 @@ const activities: Activity[] = [
   }, [
     "In a library simulation, you choose a book about rainforest frogs, present your fictional card at the accessible kiosk, scan the book barcode, and receive a receipt reading 'Checked Out: May 3 — Due: May 17.' Which final step completes the borrowing process? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a library simulation, you choose a book about rainforest frogs, present your fictional card at the accessible kiosk, scan the book barcode, and receive a receipt reading 'Checked Out: May 3 — Due: May 17.' Which final step completes the borrowing process? Answer with a single key word, number, tap, or card choice.",
-    "In a library simulation, you choose a book about rainforest frogs, present your fictional card at the accessible kiosk, scan the book barcode, and receive a receipt reading 'Checked Out: May 3 — Due: May 17.' Which final step completes the borrowing process? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional library barcode card, mock library book with spine label, accessible self-checkout screen card, and sample receipt on the desk, in a library simulation, you choose a book about rainforest frogs, present your fictional card at the accessible kiosk, scan the book barcode, and receive a receipt reading 'Checked Out: May 3 — Due: May 17.' Which final step completes the borrowing process? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-write-task-steps-instruction", title: "Give someone a usable set of steps: worked example",
     skillId: S_aivoLife3WriteTaskSteps, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-write-task-steps","steps"],
@@ -2065,10 +1762,8 @@ const activities: Activity[] = [
   }, [
     "Writing or dictating clear directions means imagining someone who cannot read your mind and has to follow only what you actually put on the page. Break a familiar task into short, numbered steps in exact order, using concrete action verbs and naming the exact item (like 'Fold the bottom edge up to the top edge' instead of 'Do the fold'). Then watch a partner try your steps without jumping in right away—any moment they pause or look puzzled shows you the exact step that needs a clearer cue. Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing or dictating clear directions means imagining someone who cannot read your mind and has to follow only what you actually put on the page. Break a familiar task into short, numbered steps in exact order, using concrete action verbs and naming the exact item (like 'Fold the bottom edge up to the top edge' instead of 'Do the fold'). Then watch a partner try your steps without jumping in right away—any moment they pause or look puzzled shows you the exact step that needs a clearer cue. Listen or read along; use a key word, tap, or card when ready.",
-    "Writing or dictating clear directions means imagining someone who cannot read your mind and has to follow only what you actually put on the page. Break a familiar task into short, numbered steps in exact order, using concrete action verbs and naming the exact item (like 'Fold the bottom edge up to the top edge' instead of 'Do the fold'). Then watch a partner try your steps without jumping in right away—any moment they pause or look puzzled shows you the exact step that needs a clearer cue. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful numbered step cards, picture-cue icons, pencil or dictation tool, and a partner testing checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Writing or dictating clear directions means imagining someone who cannot read your mind and has to follow only what you actually put on the page. Break a familiar task into short, numbered steps in exact order, using concrete action verbs and naming the exact item (like 'Fold the bottom edge up to the top edge' instead of 'Do the fold'). Then watch a partner try your steps without jumping in right away—any moment they pause or look puzzled shows you the exact step that needs a clearer cue.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-write-task-steps-guided", title: "Give someone a usable set of steps: guided practice",
     skillId: S_aivoLife3WriteTaskSteps, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-write-task-steps","steps"],
@@ -2077,10 +1772,8 @@ const activities: Activity[] = [
   }, [
     "Devon writes directions for making a paper bookmark: '1. Get paper. 2. Cut it. 3. Draw on it.' When his partner tries Step 2, the partner stops and asks, 'How wide and how long should I cut it?' Which revision fixes that missing cue? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon writes directions for making a paper bookmark: '1. Get paper. 2. Cut it. 3. Draw on it.' When his partner tries Step 2, the partner stops and asks, 'How wide and how long should I cut it?' Which revision fixes that missing cue? Answer with a single key word, number, tap, or card choice.",
-    "Devon writes directions for making a paper bookmark: '1. Get paper. 2. Cut it. 3. Draw on it.' When his partner tries Step 2, the partner stops and asks, 'How wide and how long should I cut it?' Which revision fixes that missing cue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful numbered step cards, picture-cue icons, pencil or dictation tool, and a partner testing checklist on the desk, devon writes directions for making a paper bookmark: '1. Get paper. 2. Cut it. 3. Draw on it.' When his partner tries Step 2, the partner stops and asks, 'How wide and how long should I cut it?' Which revision fixes that missing cue? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-write-task-steps-independent", title: "Give someone a usable set of steps: independent check",
     skillId: S_aivoLife3WriteTaskSteps, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-write-task-steps"],
@@ -2089,10 +1782,8 @@ const activities: Activity[] = [
   }, [
     "Amara dictates four steps for watering the classroom fern: '1. Take the green watering can to the sink. 2. Fill it halfway with cool water. 3. Walk back to the window shelf. 4. Pour water.' Watching her classmate pause at Step 4 wondering whether to pour onto the leaves or soil and how much, what cue should Amara add? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Amara dictates four steps for watering the classroom fern: '1. Take the green watering can to the sink. 2. Fill it halfway with cool water. 3. Walk back to the window shelf. 4. Pour water.' Watching her classmate pause at Step 4 wondering whether to pour onto the leaves or soil and how much, what cue should Amara add? Answer with a single key word, number, tap, or card choice.",
-    "Amara dictates four steps for watering the classroom fern: '1. Take the green watering can to the sink. 2. Fill it halfway with cool water. 3. Walk back to the window shelf. 4. Pour water.' Watching her classmate pause at Step 4 wondering whether to pour onto the leaves or soil and how much, what cue should Amara add? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful numbered step cards, picture-cue icons, pencil or dictation tool, and a partner testing checklist on the desk, amara dictates four steps for watering the classroom fern: '1. Take the green watering can to the sink. 2. Fill it halfway with cool water. 3. Walk back to the window shelf. 4. Pour water.' Watching her classmate pause at Step 4 wondering whether to pour onto the leaves or soil and how much, what cue should Amara add? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-write-task-steps-match", title: "Give someone a usable set of steps: sort and match",
     skillId: S_aivoLife3WriteTaskSteps, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-3-write-task-steps"],
@@ -2106,10 +1797,8 @@ const activities: Activity[] = [
   }, [
     "Match each vague direction to the clearer, usable revision a classmate can follow exactly. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each vague direction to the clearer, usable revision a classmate can follow exactly. Tap, slide, or name each matching pair.",
-    "Match each vague direction to the clearer, usable revision a classmate can follow exactly. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful numbered step cards, picture-cue icons, pencil or dictation tool, and a partner testing checklist on the desk, match each vague direction to the clearer, usable revision a classmate can follow exactly. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-write-task-steps-check", title: "Give someone a usable set of steps: formative check",
     skillId: S_aivoLife3WriteTaskSteps, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-3-write-task-steps","rubric-cards"],
@@ -2118,10 +1807,8 @@ const activities: Activity[] = [
   }, [
     "Why is watching a partner try your written or AAC directions—without grabbing the materials out of their hands—so valuable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is watching a partner try your written or AAC directions—without grabbing the materials out of their hands—so valuable? Answer with a single key word, number, tap, or card choice.",
-    "Why is watching a partner try your written or AAC directions—without grabbing the materials out of their hands—so valuable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful numbered step cards, picture-cue icons, pencil or dictation tool, and a partner testing checklist on the desk, why is watching a partner try your written or AAC directions—without grabbing the materials out of their hands—so valuable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-write-task-steps-reteach", title: "Give someone a usable set of steps: another way in",
     skillId: S_aivoLife3WriteTaskSteps, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-3-write-task-steps","steps"],
@@ -2129,10 +1816,8 @@ const activities: Activity[] = [
   }, [
     "Test every direction with the 'Robot Test': pretend your partner is a helpful robot that only knows the exact words, pictures, or AAC symbols on your card. If the robot freezes on Step 3, smile—you just discovered a missing cue! Add one clear detail (how much, which side, or which bin), and watch how smoothly the next attempt runs. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test every direction with the 'Robot Test': pretend your partner is a helpful robot that only knows the exact words, pictures, or AAC symbols on your card. If the robot freezes on Step 3, smile—you just discovered a missing cue! Add one clear detail (how much, which side, or which bin), and watch how smoothly the next attempt runs. Listen or read along; use a key word, tap, or card when ready.",
-    "Test every direction with the 'Robot Test': pretend your partner is a helpful robot that only knows the exact words, pictures, or AAC symbols on your card. If the robot freezes on Step 3, smile—you just discovered a missing cue! Add one clear detail (how much, which side, or which bin), and watch how smoothly the next attempt runs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful numbered step cards, picture-cue icons, pencil or dictation tool, and a partner testing checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Test every direction with the 'Robot Test': pretend your partner is a helpful robot that only knows the exact words, pictures, or AAC symbols on your card. If the robot freezes on Step 3, smile—you just discovered a missing cue! Add one clear detail (how much, which side, or which bin), and watch how smoothly the next attempt runs.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-write-task-steps-transfer", title: "Give someone a usable set of steps: neighbor pet-feeding card",
     skillId: S_aivoLife3WriteTaskSteps, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g3-transfer","band:3-5"],
@@ -2142,10 +1827,8 @@ const activities: Activity[] = [
   }, [
     "Before a weekend trip, Leo writes feeding steps for his goldfish so a neighbor can follow them: '1. Open the orange flake jar. 2. Feed the fish. 3. Close the jar.' Before leaving, his dad points out that Step 2 could lead to overfeeding. How should Leo revise Step 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a weekend trip, Leo writes feeding steps for his goldfish so a neighbor can follow them: '1. Open the orange flake jar. 2. Feed the fish. 3. Close the jar.' Before leaving, his dad points out that Step 2 could lead to overfeeding. How should Leo revise Step 2? Answer with a single key word, number, tap, or card choice.",
-    "Before a weekend trip, Leo writes feeding steps for his goldfish so a neighbor can follow them: '1. Open the orange flake jar. 2. Feed the fish. 3. Close the jar.' Before leaving, his dad points out that Step 2 could lead to overfeeding. How should Leo revise Step 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful numbered step cards, picture-cue icons, pencil or dictation tool, and a partner testing checklist on the desk, before a weekend trip, Leo writes feeding steps for his goldfish so a neighbor can follow them: '1. Open the orange flake jar. 2. Feed the fish. 3. Close the jar.' Before leaving, his dad points out that Step 2 could lead to overfeeding. How should Leo revise Step 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
-  remActivity({
+  ], "3-5", "life-skills-g3", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g3-aivo-life-3-write-task-steps-show", title: "Give someone a usable set of steps: show what you know",
     skillId: S_aivoLife3WriteTaskSteps, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-3-write-task-steps","rubric-cards","help-cards"],
@@ -2155,9 +1838,7 @@ const activities: Activity[] = [
   }, [
     "You created four picture-and-word directions for packing a library return bag: '1. Check inside book covers for bookmarks. 2. Stack books flat. 3. Put them inside. 4. Zip the bag.' Watching a classmate hesitate at Step 3 because there are two bags on the desk, which revision fixes the ambiguity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You created four picture-and-word directions for packing a library return bag: '1. Check inside book covers for bookmarks. 2. Stack books flat. 3. Put them inside. 4. Zip the bag.' Watching a classmate hesitate at Step 3 because there are two bags on the desk, which revision fixes the ambiguity? Answer with a single key word, number, tap, or card choice.",
-    "You created four picture-and-word directions for packing a library return bag: '1. Check inside book covers for bookmarks. 2. Stack books flat. 3. Put them inside. 4. Zip the bag.' Watching a classmate hesitate at Step 3 because there are two bags on the desk, which revision fixes the ambiguity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful numbered step cards, picture-cue icons, pencil or dictation tool, and a partner testing checklist on the desk, you created four picture-and-word directions for packing a library return bag: '1. Check inside book covers for bookmarks. 2. Stack books flat. 3. Put them inside. 4. Zip the bag.' Watching a classmate hesitate at Step 3 because there are two bags on the desk, which revision fixes the ambiguity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "life-skills-g3"),
+  ], "3-5", "life-skills-g3", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -2177,7 +1858,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Life Skills · Grade 3 · Skill Lessons · Fall 2026", "3-5", "pace-request cue cards, AAC message strip, dry-erase board, and a sample classroom direction sheet; Velcro school-day schedule strip, anchor-event badge, movable activity cards, and a sample daily timetable; laminated classroom job checklist card, dry-erase marker, finished-station reference photo, and check-off clips"),
+  levelAdaptations: remWaveLevelAdaptations("Life Skills · Grade 3 · Skill Lessons · Fall 2026", "3-5", "pace-request cue cards, AAC message strip, dry-erase board, and a sample classroom direction sheet; Velcro school-day schedule strip, anchor-event badge, movable activity cards, and a sample daily timetable; laminated classroom job checklist card, dry-erase marker, finished-station reference photo, and check-off clips", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

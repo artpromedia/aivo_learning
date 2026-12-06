@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 59 skill(s) in `ccss-math-9-12`, `k12w2-math-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -151,8 +150,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-math-hsn-vm-c-9", "Check which multiplication rules matrices obey", "Math · Grade 9 · Algebra & Number · Skill Lessons · Fall 2026 · Grade 9", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Check which multiplication rules matrices obey: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These scored activities ask the learner to show a specific number, shape or data relationship. This pack has no reviewed object-based routine that observes participation in those relationships."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-a-1-instruction", title: "Add, subtract, and multiply polynomials: worked example",
     skillId: S_ccssMathHsaAprA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-a-1","steps"],
@@ -160,10 +161,8 @@ const activities: Activity[] = [
   }, [
     "Polynomials behave much like integers under arithmetic: adding, subtracting, or multiplying two polynomials always produces another polynomial because every variable exponent remains a whole number. Division breaks closure because dividing by a variable can create negative exponents or fractions with variables in the denominator. When subtracting a polynomial, distribute the negative sign across every term inside the parentheses before combining like degrees. When multiplying multi-term polynomials, use a box grid or term-by-term distribution so every partial product is captured. Follow the worked example step by step; replay or pause any part before continuing.",
     "Polynomials behave much like integers under arithmetic: adding, subtracting, or multiplying two polynomials always produces another polynomial because every variable exponent remains a whole number. Division breaks closure because dividing by a variable can create negative exponents or fractions with variables in the denominator. When subtracting a polynomial, distribute the negative sign across every term inside the parentheses before combining like degrees. When multiplying multi-term polynomials, use a box grid or term-by-term distribution so every partial product is captured. Listen or read along; use a key word, tap, or card when ready.",
-    "Polynomials behave much like integers under arithmetic: adding, subtracting, or multiplying two polynomials always produces another polynomial because every variable exponent remains a whole number. Division breaks closure because dividing by a variable can create negative exponents or fractions with variables in the denominator. When subtracting a polynomial, distribute the negative sign across every term inside the parentheses before combining like degrees. When multiplying multi-term polynomials, use a box grid or term-by-term distribution so every partial product is captured. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polynomial algebra tiles, degree-sorted term strips, box-method grids, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Polynomials behave much like integers under arithmetic: adding, subtracting, or multiplying two polynomials always produces another polynomial because every variable exponent remains a whole number. Division breaks closure because dividing by a variable can create negative exponents or fractions with variables in the denominator. When subtracting a polynomial, distribute the negative sign across every term inside the parentheses before combining like degrees. When multiplying multi-term polynomials, use a box grid or term-by-term distribution so every partial product is captured.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-a-1-guided", title: "Add, subtract, and multiply polynomials: guided practice",
     skillId: S_ccssMathHsaAprA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-a-1","steps"],
@@ -172,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "Compute the difference (5x^2 - 3x + 8) - (2x^2 + 6x - 4) in standard descending form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the difference (5x^2 - 3x + 8) - (2x^2 + 6x - 4) in standard descending form. Answer with a single key word, number, tap, or card choice.",
-    "Compute the difference (5x^2 - 3x + 8) - (2x^2 + 6x - 4) in standard descending form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial algebra tiles, degree-sorted term strips, box-method grids, and dry-erase boards on the desk, compute the difference (5x^2 - 3x + 8) - (2x^2 + 6x - 4) in standard descending form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-a-1-independent", title: "Add, subtract, and multiply polynomials: independent check",
     skillId: S_ccssMathHsaAprA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-a-1"],
@@ -184,10 +181,8 @@ const activities: Activity[] = [
   }, [
     "Expand and simplify the polynomial product (2x - 5)(3x^2 + x - 4) completely. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Expand and simplify the polynomial product (2x - 5)(3x^2 + x - 4) completely. Answer with a single key word, number, tap, or card choice.",
-    "Expand and simplify the polynomial product (2x - 5)(3x^2 + x - 4) completely. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial algebra tiles, degree-sorted term strips, box-method grids, and dry-erase boards on the desk, expand and simplify the polynomial product (2x - 5)(3x^2 + x - 4) completely. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-a-1-match", title: "Add, subtract, and multiply polynomials: sort and match",
     skillId: S_ccssMathHsaAprA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-a-1"],
@@ -201,10 +196,8 @@ const activities: Activity[] = [
   }, [
     "Pair each polynomial calculation with its simplified result or closure verdict. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each polynomial calculation with its simplified result or closure verdict. Tap, slide, or name each matching pair.",
-    "Pair each polynomial calculation with its simplified result or closure verdict. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful polynomial algebra tiles, degree-sorted term strips, box-method grids, and dry-erase boards on the desk, pair each polynomial calculation with its simplified result or closure verdict. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-a-1-check", title: "Add, subtract, and multiply polynomials: formative check",
     skillId: S_ccssMathHsaAprA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-a-1","rubric-cards"],
@@ -213,10 +206,8 @@ const activities: Activity[] = [
   }, [
     "Which explanation accurately describes why polynomials are closed under some operations and not others? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which explanation accurately describes why polynomials are closed under some operations and not others? Answer with a single key word, number, tap, or card choice.",
-    "Which explanation accurately describes why polynomials are closed under some operations and not others? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial algebra tiles, degree-sorted term strips, box-method grids, and dry-erase boards on the desk, which explanation accurately describes why polynomials are closed under some operations and not others? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-a-1-reteach", title: "Add, subtract, and multiply polynomials: another way in",
     skillId: S_ccssMathHsaAprA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-a-1","steps"],
@@ -224,10 +215,8 @@ const activities: Activity[] = [
   }, [
     "Line up matching powers in columns just like place values in integer arithmetic. Write every subtracted term with its flipped sign on a fresh line: -(2x^2 + 6x - 4) becomes -2x^2 - 6x + 4. For products, draw a 2-by-3 rectangle labeled with each term along the edges, fill every cell, and add along diagonals of equal degree. Checking with x = 1 verifies your simplified sum immediately. Follow the worked example step by step; replay or pause any part before continuing.",
     "Line up matching powers in columns just like place values in integer arithmetic. Write every subtracted term with its flipped sign on a fresh line: -(2x^2 + 6x - 4) becomes -2x^2 - 6x + 4. For products, draw a 2-by-3 rectangle labeled with each term along the edges, fill every cell, and add along diagonals of equal degree. Checking with x = 1 verifies your simplified sum immediately. Listen or read along; use a key word, tap, or card when ready.",
-    "Line up matching powers in columns just like place values in integer arithmetic. Write every subtracted term with its flipped sign on a fresh line: -(2x^2 + 6x - 4) becomes -2x^2 - 6x + 4. For products, draw a 2-by-3 rectangle labeled with each term along the edges, fill every cell, and add along diagonals of equal degree. Checking with x = 1 verifies your simplified sum immediately. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polynomial algebra tiles, degree-sorted term strips, box-method grids, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Line up matching powers in columns just like place values in integer arithmetic. Write every subtracted term with its flipped sign on a fresh line: -(2x^2 + 6x - 4) becomes -2x^2 - 6x + 4. For products, draw a 2-by-3 rectangle labeled with each term along the edges, fill every cell, and add along diagonals of equal degree. Checking with x = 1 verifies your simplified sum immediately.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-a-1-transfer", title: "Add, subtract, and multiply polynomials: in a packaging design studio",
     skillId: S_ccssMathHsaAprA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -237,10 +226,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular shipping carton has base dimensions (2w + 3) cm by (w + 4) cm and height w cm. Which polynomial expresses its interior volume V(w) in cubic centimeters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular shipping carton has base dimensions (2w + 3) cm by (w + 4) cm and height w cm. Which polynomial expresses its interior volume V(w) in cubic centimeters? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular shipping carton has base dimensions (2w + 3) cm by (w + 4) cm and height w cm. Which polynomial expresses its interior volume V(w) in cubic centimeters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial algebra tiles, degree-sorted term strips, box-method grids, and dry-erase boards on the desk, a rectangular shipping carton has base dimensions (2w + 3) cm by (w + 4) cm and height w cm. Which polynomial expresses its interior volume V(w) in cubic centimeters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-a-1-show", title: "Add, subtract, and multiply polynomials: show what you know",
     skillId: S_ccssMathHsaAprA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-a-1","rubric-cards","help-cards"],
@@ -250,10 +237,8 @@ const activities: Activity[] = [
   }, [
     "An audio lab models total signal gain as G(t) = (3t + 1)(t^2 - 2t + 5) - (t^3 - 4t + 2). What is the simplified polynomial for G(t)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An audio lab models total signal gain as G(t) = (3t + 1)(t^2 - 2t + 5) - (t^3 - 4t + 2). What is the simplified polynomial for G(t)? Answer with a single key word, number, tap, or card choice.",
-    "An audio lab models total signal gain as G(t) = (3t + 1)(t^2 - 2t + 5) - (t^3 - 4t + 2). What is the simplified polynomial for G(t)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial algebra tiles, degree-sorted term strips, box-method grids, and dry-erase boards on the desk, an audio lab models total signal gain as G(t) = (3t + 1)(t^2 - 2t + 5) - (t^3 - 4t + 2). What is the simplified polynomial for G(t)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-2-instruction", title: "Connect a polynomial value with a remainder: worked example",
     skillId: S_ccssMathHsaAprB2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-b-2","steps"],
@@ -261,10 +246,8 @@ const activities: Activity[] = [
   }, [
     "Dividing any polynomial p(x) by a linear binomial (x - a) always satisfies p(x) = (x - a)q(x) + r, where r is a constant remainder. Substituting x = a makes the (x - a)q(x) piece vanish, proving the Remainder Theorem: p(a) equals the remainder r. As a direct consequence, (x - a) is an exact factor of p(x) if and only if p(a) = 0. Watch signs closely: dividing by (x + 3) rewrites as (x - (-3)), so you evaluate p(-3). Follow the worked example step by step; replay or pause any part before continuing.",
     "Dividing any polynomial p(x) by a linear binomial (x - a) always satisfies p(x) = (x - a)q(x) + r, where r is a constant remainder. Substituting x = a makes the (x - a)q(x) piece vanish, proving the Remainder Theorem: p(a) equals the remainder r. As a direct consequence, (x - a) is an exact factor of p(x) if and only if p(a) = 0. Watch signs closely: dividing by (x + 3) rewrites as (x - (-3)), so you evaluate p(-3). Listen or read along; use a key word, tap, or card when ready.",
-    "Dividing any polynomial p(x) by a linear binomial (x - a) always satisfies p(x) = (x - a)q(x) + r, where r is a constant remainder. Substituting x = a makes the (x - a)q(x) piece vanish, proving the Remainder Theorem: p(a) equals the remainder r. As a direct consequence, (x - a) is an exact factor of p(x) if and only if p(a) = 0. Watch signs closely: dividing by (x + 3) rewrites as (x - (-3)), so you evaluate p(-3). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful synthetic-division templates, polynomial evaluation tables, remainder-factor cards, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Dividing any polynomial p(x) by a linear binomial (x - a) always satisfies p(x) = (x - a)q(x) + r, where r is a constant remainder. Substituting x = a makes the (x - a)q(x) piece vanish, proving the Remainder Theorem: p(a) equals the remainder r. As a direct consequence, (x - a) is an exact factor of p(x) if and only if p(a) = 0. Watch signs closely: dividing by (x + 3) rewrites as (x - (-3)), so you evaluate p(-3).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-2-guided", title: "Connect a polynomial value with a remainder: guided practice",
     skillId: S_ccssMathHsaAprB2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-b-2","steps"],
@@ -273,10 +256,8 @@ const activities: Activity[] = [
   }, [
     "Given p(x) = x^3 - 4x^2 + 2x + 7, use the Remainder Theorem to find the remainder when p(x) is divided by (x - 3). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given p(x) = x^3 - 4x^2 + 2x + 7, use the Remainder Theorem to find the remainder when p(x) is divided by (x - 3). Answer with a single key word, number, tap, or card choice.",
-    "Given p(x) = x^3 - 4x^2 + 2x + 7, use the Remainder Theorem to find the remainder when p(x) is divided by (x - 3). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful synthetic-division templates, polynomial evaluation tables, remainder-factor cards, and calculators on the desk, given p(x) = x^3 - 4x^2 + 2x + 7, use the Remainder Theorem to find the remainder when p(x) is divided by (x - 3). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-2-independent", title: "Connect a polynomial value with a remainder: independent check",
     skillId: S_ccssMathHsaAprB2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-b-2"],
@@ -285,10 +266,8 @@ const activities: Activity[] = [
   }, [
     "For f(x) = 2x^3 + 5x^2 - 4x - 3, test the candidate divisor (x + 3) by evaluating f at the matching input. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For f(x) = 2x^3 + 5x^2 - 4x - 3, test the candidate divisor (x + 3) by evaluating f at the matching input. Answer with a single key word, number, tap, or card choice.",
-    "For f(x) = 2x^3 + 5x^2 - 4x - 3, test the candidate divisor (x + 3) by evaluating f at the matching input. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful synthetic-division templates, polynomial evaluation tables, remainder-factor cards, and calculators on the desk, for f(x) = 2x^3 + 5x^2 - 4x - 3, test the candidate divisor (x + 3) by evaluating f at the matching input. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-2-match", title: "Connect a polynomial value with a remainder: sort and match",
     skillId: S_ccssMathHsaAprB2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-b-2"],
@@ -302,10 +281,8 @@ const activities: Activity[] = [
   }, [
     "Connect each divisor test to the remainder or factor conclusion it guarantees. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each divisor test to the remainder or factor conclusion it guarantees. Tap, slide, or name each matching pair.",
-    "Connect each divisor test to the remainder or factor conclusion it guarantees. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful synthetic-division templates, polynomial evaluation tables, remainder-factor cards, and calculators on the desk, connect each divisor test to the remainder or factor conclusion it guarantees. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-2-check", title: "Connect a polynomial value with a remainder: formative check",
     skillId: S_ccssMathHsaAprB2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-b-2","rubric-cards"],
@@ -314,10 +291,8 @@ const activities: Activity[] = [
   }, [
     "Suppose q(x) = x^3 + kx^2 - 5x + 6 leaves a remainder of 8 when divided by (x - 2). Which value of k satisfies this condition? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose q(x) = x^3 + kx^2 - 5x + 6 leaves a remainder of 8 when divided by (x - 2). Which value of k satisfies this condition? Answer with a single key word, number, tap, or card choice.",
-    "Suppose q(x) = x^3 + kx^2 - 5x + 6 leaves a remainder of 8 when divided by (x - 2). Which value of k satisfies this condition? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful synthetic-division templates, polynomial evaluation tables, remainder-factor cards, and calculators on the desk, suppose q(x) = x^3 + kx^2 - 5x + 6 leaves a remainder of 8 when divided by (x - 2). Which value of k satisfies this condition? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-2-reteach", title: "Connect a polynomial value with a remainder: another way in",
     skillId: S_ccssMathHsaAprB2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-b-2","steps"],
@@ -325,10 +300,8 @@ const activities: Activity[] = [
   }, [
     "Always set the linear divisor equal to zero first to find the exact test input: x + 3 = 0 gives x = -3, whereas x - 4 = 0 gives x = 4. Wrap negative inputs in parentheses when raising them to powers so (-3)^2 becomes +9 and (-3)^3 becomes -27. Remember that a zero output means zero remainder, which certifies a factor. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always set the linear divisor equal to zero first to find the exact test input: x + 3 = 0 gives x = -3, whereas x - 4 = 0 gives x = 4. Wrap negative inputs in parentheses when raising them to powers so (-3)^2 becomes +9 and (-3)^3 becomes -27. Remember that a zero output means zero remainder, which certifies a factor. Listen or read along; use a key word, tap, or card when ready.",
-    "Always set the linear divisor equal to zero first to find the exact test input: x + 3 = 0 gives x = -3, whereas x - 4 = 0 gives x = 4. Wrap negative inputs in parentheses when raising them to powers so (-3)^2 becomes +9 and (-3)^3 becomes -27. Remember that a zero output means zero remainder, which certifies a factor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful synthetic-division templates, polynomial evaluation tables, remainder-factor cards, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Always set the linear divisor equal to zero first to find the exact test input: x + 3 = 0 gives x = -3, whereas x - 4 = 0 gives x = 4. Wrap negative inputs in parentheses when raising them to powers so (-3)^2 becomes +9 and (-3)^3 becomes -27. Remember that a zero output means zero remainder, which certifies a factor.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-2-transfer", title: "Connect a polynomial value with a remainder: in a signal-filter verification lab",
     skillId: S_ccssMathHsaAprB2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -338,10 +311,8 @@ const activities: Activity[] = [
   }, [
     "A stability polynomial H(s) = s^3 - 2s^2 - 11s + 12 must be checked against candidate linear factors (s - 4) and (s + 4). Which candidate divides H(s) evenly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A stability polynomial H(s) = s^3 - 2s^2 - 11s + 12 must be checked against candidate linear factors (s - 4) and (s + 4). Which candidate divides H(s) evenly? Answer with a single key word, number, tap, or card choice.",
-    "A stability polynomial H(s) = s^3 - 2s^2 - 11s + 12 must be checked against candidate linear factors (s - 4) and (s + 4). Which candidate divides H(s) evenly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful synthetic-division templates, polynomial evaluation tables, remainder-factor cards, and calculators on the desk, a stability polynomial H(s) = s^3 - 2s^2 - 11s + 12 must be checked against candidate linear factors (s - 4) and (s + 4). Which candidate divides H(s) evenly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-2-show", title: "Connect a polynomial value with a remainder: show what you know",
     skillId: S_ccssMathHsaAprB2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-b-2","rubric-cards","help-cards"],
@@ -351,10 +322,8 @@ const activities: Activity[] = [
   }, [
     "The polynomial g(x) = 3x^3 - 7x^2 + mx - 10 has (x - 2) as an exact factor. Find the constant m, then determine the remainder when g(x) is divided by (x + 1). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The polynomial g(x) = 3x^3 - 7x^2 + mx - 10 has (x - 2) as an exact factor. Find the constant m, then determine the remainder when g(x) is divided by (x + 1). Answer with a single key word, number, tap, or card choice.",
-    "The polynomial g(x) = 3x^3 - 7x^2 + mx - 10 has (x - 2) as an exact factor. Find the constant m, then determine the remainder when g(x) is divided by (x + 1). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful synthetic-division templates, polynomial evaluation tables, remainder-factor cards, and calculators on the desk, the polynomial g(x) = 3x^3 - 7x^2 + mx - 10 has (x - 2) as an exact factor. Find the constant m, then determine the remainder when g(x) is divided by (x + 1). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-3-instruction", title: "Identify zeros of polynomials and graph them: worked example",
     skillId: S_ccssMathHsaAprB3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-b-3","steps"],
@@ -362,10 +331,8 @@ const activities: Activity[] = [
   }, [
     "Factoring a polynomial reveals its real zeros immediately through the Zero Product Property: each factor (x - r) produces an x-intercept at x = r. The exponent on a factor — its multiplicity — governs what the curve does at that intercept: odd multiplicities cross the x-axis, while even multiplicities touch the axis and turn back. Pairing those intercepts with the y-intercept and the leading term's end behavior yields a clear sketch of the entire graph. Follow the worked example step by step; replay or pause any part before continuing.",
     "Factoring a polynomial reveals its real zeros immediately through the Zero Product Property: each factor (x - r) produces an x-intercept at x = r. The exponent on a factor — its multiplicity — governs what the curve does at that intercept: odd multiplicities cross the x-axis, while even multiplicities touch the axis and turn back. Pairing those intercepts with the y-intercept and the leading term's end behavior yields a clear sketch of the entire graph. Listen or read along; use a key word, tap, or card when ready.",
-    "Factoring a polynomial reveals its real zeros immediately through the Zero Product Property: each factor (x - r) produces an x-intercept at x = r. The exponent on a factor — its multiplicity — governs what the curve does at that intercept: odd multiplicities cross the x-axis, while even multiplicities touch the axis and turn back. Pairing those intercepts with the y-intercept and the leading term's end behavior yields a clear sketch of the entire graph. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful factored polynomial cards, sign-chart strips, coordinate grids, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Factoring a polynomial reveals its real zeros immediately through the Zero Product Property: each factor (x - r) produces an x-intercept at x = r. The exponent on a factor — its multiplicity — governs what the curve does at that intercept: odd multiplicities cross the x-axis, while even multiplicities touch the axis and turn back. Pairing those intercepts with the y-intercept and the leading term's end behavior yields a clear sketch of the entire graph.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-3-guided", title: "Identify zeros of polynomials and graph them: guided practice",
     skillId: S_ccssMathHsaAprB3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-b-3","steps"],
@@ -374,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "What are all real zeros of the factored polynomial P(x) = -2x(x + 4)(x - 5)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What are all real zeros of the factored polynomial P(x) = -2x(x + 4)(x - 5)? Answer with a single key word, number, tap, or card choice.",
-    "What are all real zeros of the factored polynomial P(x) = -2x(x + 4)(x - 5)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful factored polynomial cards, sign-chart strips, coordinate grids, and graphing calculators on the desk, what are all real zeros of the factored polynomial P(x) = -2x(x + 4)(x - 5)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-3-independent", title: "Identify zeros of polynomials and graph them: independent check",
     skillId: S_ccssMathHsaAprB3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-b-3"],
@@ -386,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "Examine f(x) = (x + 3)^2(x - 2). How does its graph meet the x-axis at each zero? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine f(x) = (x + 3)^2(x - 2). How does its graph meet the x-axis at each zero? Answer with a single key word, number, tap, or card choice.",
-    "Examine f(x) = (x + 3)^2(x - 2). How does its graph meet the x-axis at each zero? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful factored polynomial cards, sign-chart strips, coordinate grids, and graphing calculators on the desk, examine f(x) = (x + 3)^2(x - 2). How does its graph meet the x-axis at each zero? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-3-match", title: "Identify zeros of polynomials and graph them: sort and match",
     skillId: S_ccssMathHsaAprB3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-b-3"],
@@ -403,10 +366,8 @@ const activities: Activity[] = [
   }, [
     "Link every factored polynomial description to the graph behavior it produces. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Link every factored polynomial description to the graph behavior it produces. Tap, slide, or name each matching pair.",
-    "Link every factored polynomial description to the graph behavior it produces. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful factored polynomial cards, sign-chart strips, coordinate grids, and graphing calculators on the desk, link every factored polynomial description to the graph behavior it produces. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-3-check", title: "Identify zeros of polynomials and graph them: formative check",
     skillId: S_ccssMathHsaAprB3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-b-3","rubric-cards"],
@@ -415,10 +376,8 @@ const activities: Activity[] = [
   }, [
     "Factor Q(x) = x^3 - x^2 - 6x completely to identify its real zeros and right-hand end behavior as x increases without bound. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Factor Q(x) = x^3 - x^2 - 6x completely to identify its real zeros and right-hand end behavior as x increases without bound. Answer with a single key word, number, tap, or card choice.",
-    "Factor Q(x) = x^3 - x^2 - 6x completely to identify its real zeros and right-hand end behavior as x increases without bound. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful factored polynomial cards, sign-chart strips, coordinate grids, and graphing calculators on the desk, factor Q(x) = x^3 - x^2 - 6x completely to identify its real zeros and right-hand end behavior as x increases without bound. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-3-reteach", title: "Identify zeros of polynomials and graph them: another way in",
     skillId: S_ccssMathHsaAprB3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-b-3","steps"],
@@ -426,10 +385,8 @@ const activities: Activity[] = [
   }, [
     "Build a quick sign chart along a number line marked with the zeros in order. Pick one test number inside each interval — such as -4, -1, 1, and 4 — and track only whether each factor is positive or negative. Multiplying those signs tells you immediately where the graph sits above or below the x-axis without guessing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a quick sign chart along a number line marked with the zeros in order. Pick one test number inside each interval — such as -4, -1, 1, and 4 — and track only whether each factor is positive or negative. Multiplying those signs tells you immediately where the graph sits above or below the x-axis without guessing. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a quick sign chart along a number line marked with the zeros in order. Pick one test number inside each interval — such as -4, -1, 1, and 4 — and track only whether each factor is positive or negative. Multiplying those signs tells you immediately where the graph sits above or below the x-axis without guessing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful factored polynomial cards, sign-chart strips, coordinate grids, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Build a quick sign chart along a number line marked with the zeros in order. Pick one test number inside each interval — such as -4, -1, 1, and 4 — and track only whether each factor is positive or negative. Multiplying those signs tells you immediately where the graph sits above or below the x-axis without guessing.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-3-transfer", title: "Identify zeros of polynomials and graph them: in a coastal terrain modeling studio",
     skillId: S_ccssMathHsaAprB3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -439,10 +396,8 @@ const activities: Activity[] = [
   }, [
     "A cross-section elevation profile follows E(x) = 0.25(x + 2)(x - 1)^2(x - 4) across -3 ≤ x ≤ 5. Where does the profile meet sea level (E = 0), and at which zero does it stay on one side of sea level without crossing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cross-section elevation profile follows E(x) = 0.25(x + 2)(x - 1)^2(x - 4) across -3 ≤ x ≤ 5. Where does the profile meet sea level (E = 0), and at which zero does it stay on one side of sea level without crossing? Answer with a single key word, number, tap, or card choice.",
-    "A cross-section elevation profile follows E(x) = 0.25(x + 2)(x - 1)^2(x - 4) across -3 ≤ x ≤ 5. Where does the profile meet sea level (E = 0), and at which zero does it stay on one side of sea level without crossing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful factored polynomial cards, sign-chart strips, coordinate grids, and graphing calculators on the desk, a cross-section elevation profile follows E(x) = 0.25(x + 2)(x - 1)^2(x - 4) across -3 ≤ x ≤ 5. Where does the profile meet sea level (E = 0), and at which zero does it stay on one side of sea level without crossing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-b-3-show", title: "Identify zeros of polynomials and graph them: show what you know",
     skillId: S_ccssMathHsaAprB3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-b-3","rubric-cards","help-cards"],
@@ -452,10 +407,8 @@ const activities: Activity[] = [
   }, [
     "A cubic polynomial R(x) has leading coefficient -1, a double zero at x = 2, a single zero at x = -3, and y-intercept (0, -12). Which factored rule defines R(x), and on which interval is R(x) strictly positive? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cubic polynomial R(x) has leading coefficient -1, a double zero at x = 2, a single zero at x = -3, and y-intercept (0, -12). Which factored rule defines R(x), and on which interval is R(x) strictly positive? Answer with a single key word, number, tap, or card choice.",
-    "A cubic polynomial R(x) has leading coefficient -1, a double zero at x = 2, a single zero at x = -3, and y-intercept (0, -12). Which factored rule defines R(x), and on which interval is R(x) strictly positive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful factored polynomial cards, sign-chart strips, coordinate grids, and graphing calculators on the desk, a cubic polynomial R(x) has leading coefficient -1, a double zero at x = 2, a single zero at x = -3, and y-intercept (0, -12). Which factored rule defines R(x), and on which interval is R(x) strictly positive? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-4-instruction", title: "Establish a polynomial identity: worked example",
     skillId: S_ccssMathHsaAprC4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-c-4","steps"],
@@ -463,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "A polynomial identity states that two algebraic expressions produce identical values for every real input, not merely for a few sample numbers. Proving an identity requires transforming one side into the other through valid algebraic operations such as distribution, factoring, and combining like terms. Established identities—including difference of squares, sum and difference of cubes, and Euclid's Pythagorean triple identity (x^2 + y^2)^2 = (x^2 - y^2)^2 + (2xy)^2—unlock mental arithmetic and generate infinite families of integer triangles. Follow the worked example step by step; replay or pause any part before continuing.",
     "A polynomial identity states that two algebraic expressions produce identical values for every real input, not merely for a few sample numbers. Proving an identity requires transforming one side into the other through valid algebraic operations such as distribution, factoring, and combining like terms. Established identities—including difference of squares, sum and difference of cubes, and Euclid's Pythagorean triple identity (x^2 + y^2)^2 = (x^2 - y^2)^2 + (2xy)^2—unlock mental arithmetic and generate infinite families of integer triangles. Listen or read along; use a key word, tap, or card when ready.",
-    "A polynomial identity states that two algebraic expressions produce identical values for every real input, not merely for a few sample numbers. Proving an identity requires transforming one side into the other through valid algebraic operations such as distribution, factoring, and combining like terms. Established identities—including difference of squares, sum and difference of cubes, and Euclid's Pythagorean triple identity (x^2 + y^2)^2 = (x^2 - y^2)^2 + (2xy)^2—unlock mental arithmetic and generate infinite families of integer triangles. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polynomial identity proof cards, Pythagorean triple worksheets, geometric area squares, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A polynomial identity states that two algebraic expressions produce identical values for every real input, not merely for a few sample numbers. Proving an identity requires transforming one side into the other through valid algebraic operations such as distribution, factoring, and combining like terms. Established identities—including difference of squares, sum and difference of cubes, and Euclid's Pythagorean triple identity (x^2 + y^2)^2 = (x^2 - y^2)^2 + (2xy)^2—unlock mental arithmetic and generate infinite families of integer triangles.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-4-guided", title: "Establish a polynomial identity: guided practice",
     skillId: S_ccssMathHsaAprC4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-c-4","steps"],
@@ -475,10 +426,8 @@ const activities: Activity[] = [
   }, [
     "To prove Euclid's identity (x^2 - y^2)^2 + (2xy)^2 = (x^2 + y^2)^2, expand and combine the left side first. Which simplified polynomial appears right before factoring it as (x^2 + y^2)^2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To prove Euclid's identity (x^2 - y^2)^2 + (2xy)^2 = (x^2 + y^2)^2, expand and combine the left side first. Which simplified polynomial appears right before factoring it as (x^2 + y^2)^2? Answer with a single key word, number, tap, or card choice.",
-    "To prove Euclid's identity (x^2 - y^2)^2 + (2xy)^2 = (x^2 + y^2)^2, expand and combine the left side first. Which simplified polynomial appears right before factoring it as (x^2 + y^2)^2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial identity proof cards, Pythagorean triple worksheets, geometric area squares, and calculators on the desk, to prove Euclid's identity (x^2 - y^2)^2 + (2xy)^2 = (x^2 + y^2)^2, expand and combine the left side first. Which simplified polynomial appears right before factoring it as (x^2 + y^2)^2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-4-independent", title: "Establish a polynomial identity: independent check",
     skillId: S_ccssMathHsaAprC4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-c-4"],
@@ -487,10 +436,8 @@ const activities: Activity[] = [
   }, [
     "Apply the difference-of-squares identity a^2 - b^2 = (a - b)(a + b) to evaluate 73^2 - 27^2 efficiently without squaring either number. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the difference-of-squares identity a^2 - b^2 = (a - b)(a + b) to evaluate 73^2 - 27^2 efficiently without squaring either number. Answer with a single key word, number, tap, or card choice.",
-    "Apply the difference-of-squares identity a^2 - b^2 = (a - b)(a + b) to evaluate 73^2 - 27^2 efficiently without squaring either number. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial identity proof cards, Pythagorean triple worksheets, geometric area squares, and calculators on the desk, apply the difference-of-squares identity a^2 - b^2 = (a - b)(a + b) to evaluate 73^2 - 27^2 efficiently without squaring either number. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-4-match", title: "Establish a polynomial identity: sort and match",
     skillId: S_ccssMathHsaAprC4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-c-4"],
@@ -504,10 +451,8 @@ const activities: Activity[] = [
   }, [
     "Associate each algebraic expression with the identity form that equals it for every input. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Associate each algebraic expression with the identity form that equals it for every input. Tap, slide, or name each matching pair.",
-    "Associate each algebraic expression with the identity form that equals it for every input. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful polynomial identity proof cards, Pythagorean triple worksheets, geometric area squares, and calculators on the desk, associate each algebraic expression with the identity form that equals it for every input. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-4-check", title: "Establish a polynomial identity: formative check",
     skillId: S_ccssMathHsaAprC4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-c-4","rubric-cards"],
@@ -516,10 +461,8 @@ const activities: Activity[] = [
   }, [
     "Substitute x = 5 and y = 2 into the Pythagorean triple generator (x^2 - y^2, 2xy, x^2 + y^2). Which integer right triangle does it produce? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Substitute x = 5 and y = 2 into the Pythagorean triple generator (x^2 - y^2, 2xy, x^2 + y^2). Which integer right triangle does it produce? Answer with a single key word, number, tap, or card choice.",
-    "Substitute x = 5 and y = 2 into the Pythagorean triple generator (x^2 - y^2, 2xy, x^2 + y^2). Which integer right triangle does it produce? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial identity proof cards, Pythagorean triple worksheets, geometric area squares, and calculators on the desk, substitute x = 5 and y = 2 into the Pythagorean triple generator (x^2 - y^2, 2xy, x^2 + y^2). Which integer right triangle does it produce? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-4-reteach", title: "Establish a polynomial identity: another way in",
     skillId: S_ccssMathHsaAprC4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-c-4","steps"],
@@ -527,10 +470,8 @@ const activities: Activity[] = [
   }, [
     "Testing two numbers like x = 0 and x = 1 can disprove a false equation, yet numeric checks alone never constitute a proof because infinitely many values remain untested. Work strictly on one side of the proposed identity—expanding squares completely with their middle 2ab terms—until it matches the other side symbol for symbol. Follow the worked example step by step; replay or pause any part before continuing.",
     "Testing two numbers like x = 0 and x = 1 can disprove a false equation, yet numeric checks alone never constitute a proof because infinitely many values remain untested. Work strictly on one side of the proposed identity—expanding squares completely with their middle 2ab terms—until it matches the other side symbol for symbol. Listen or read along; use a key word, tap, or card when ready.",
-    "Testing two numbers like x = 0 and x = 1 can disprove a false equation, yet numeric checks alone never constitute a proof because infinitely many values remain untested. Work strictly on one side of the proposed identity—expanding squares completely with their middle 2ab terms—until it matches the other side symbol for symbol. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polynomial identity proof cards, Pythagorean triple worksheets, geometric area squares, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Testing two numbers like x = 0 and x = 1 can disprove a false equation, yet numeric checks alone never constitute a proof because infinitely many values remain untested. Work strictly on one side of the proposed identity—expanding squares completely with their middle 2ab terms—until it matches the other side symbol for symbol.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-4-transfer", title: "Establish a polynomial identity: in a structural steel fabrication shop",
     skillId: S_ccssMathHsaAprC4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -540,10 +481,8 @@ const activities: Activity[] = [
   }, [
     "A fabricator checks a rectangular truss frame using the integer right triangle produced by (x^2 - y^2, 2xy, x^2 + y^2) with x = 6 and y = 1. What are the three exact side lengths? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fabricator checks a rectangular truss frame using the integer right triangle produced by (x^2 - y^2, 2xy, x^2 + y^2) with x = 6 and y = 1. What are the three exact side lengths? Answer with a single key word, number, tap, or card choice.",
-    "A fabricator checks a rectangular truss frame using the integer right triangle produced by (x^2 - y^2, 2xy, x^2 + y^2) with x = 6 and y = 1. What are the three exact side lengths? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial identity proof cards, Pythagorean triple worksheets, geometric area squares, and calculators on the desk, a fabricator checks a rectangular truss frame using the integer right triangle produced by (x^2 - y^2, 2xy, x^2 + y^2) with x = 6 and y = 1. What are the three exact side lengths? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-4-show", title: "Establish a polynomial identity: show what you know",
     skillId: S_ccssMathHsaAprC4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-c-4","rubric-cards","help-cards"],
@@ -553,10 +492,8 @@ const activities: Activity[] = [
   }, [
     "Establish algebraically how the product (n - 1)(n + 1) relates to n^2 for every integer n, then use that identity to evaluate 99 × 101. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Establish algebraically how the product (n - 1)(n + 1) relates to n^2 for every integer n, then use that identity to evaluate 99 × 101. Answer with a single key word, number, tap, or card choice.",
-    "Establish algebraically how the product (n - 1)(n + 1) relates to n^2 for every integer n, then use that identity to evaluate 99 × 101. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial identity proof cards, Pythagorean triple worksheets, geometric area squares, and calculators on the desk, establish algebraically how the product (n - 1)(n + 1) relates to n^2 for every integer n, then use that identity to evaluate 99 × 101. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-5-instruction", title: "Expand a binomial raised to a whole-number power: worked example",
     skillId: S_ccssMathHsaAprC5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-c-5","steps"],
@@ -564,10 +501,8 @@ const activities: Activity[] = [
   }, [
     "The Binomial Theorem expands any whole-number power (a + b)^n into n + 1 terms without repetitive multiplication. Each term has the form C(n, k) · a^(n - k) · b^k for k = 0, 1, ..., n, where the coefficients C(n, k) match row n of Pascal's triangle (1, 4, 6, 4, 1 for n = 4; 1, 5, 10, 10, 5, 1 for n = 5). As you move across the expansion, exponents on a decrease from n to 0 while exponents on b increase from 0 to n, always summing to n. Always raise any inner coefficient or minus sign inside a or b to its term's exponent. Follow the worked example step by step; replay or pause any part before continuing.",
     "The Binomial Theorem expands any whole-number power (a + b)^n into n + 1 terms without repetitive multiplication. Each term has the form C(n, k) · a^(n - k) · b^k for k = 0, 1, ..., n, where the coefficients C(n, k) match row n of Pascal's triangle (1, 4, 6, 4, 1 for n = 4; 1, 5, 10, 10, 5, 1 for n = 5). As you move across the expansion, exponents on a decrease from n to 0 while exponents on b increase from 0 to n, always summing to n. Always raise any inner coefficient or minus sign inside a or b to its term's exponent. Listen or read along; use a key word, tap, or card when ready.",
-    "The Binomial Theorem expands any whole-number power (a + b)^n into n + 1 terms without repetitive multiplication. Each term has the form C(n, k) · a^(n - k) · b^k for k = 0, 1, ..., n, where the coefficients C(n, k) match row n of Pascal's triangle (1, 4, 6, 4, 1 for n = 4; 1, 5, 10, 10, 5, 1 for n = 5). As you move across the expansion, exponents on a decrease from n to 0 while exponents on b increase from 0 to n, always summing to n. Always raise any inner coefficient or minus sign inside a or b to its term's exponent. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Pascal's triangle charts, combination coefficient tables, term-structure organizers, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: The Binomial Theorem expands any whole-number power (a + b)^n into n + 1 terms without repetitive multiplication. Each term has the form C(n, k) · a^(n - k) · b^k for k = 0, 1, ..., n, where the coefficients C(n, k) match row n of Pascal's triangle (1, 4, 6, 4, 1 for n = 4; 1, 5, 10, 10, 5, 1 for n = 5). As you move across the expansion, exponents on a decrease from n to 0 while exponents on b increase from 0 to n, always summing to n. Always raise any inner coefficient or minus sign inside a or b to its term's exponent.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-5-guided", title: "Expand a binomial raised to a whole-number power: guided practice",
     skillId: S_ccssMathHsaAprC5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-c-5","steps"],
@@ -576,10 +511,8 @@ const activities: Activity[] = [
   }, [
     "Using row 4 of Pascal's triangle (1, 4, 6, 4, 1), what is the full expansion of (x + 2)^4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using row 4 of Pascal's triangle (1, 4, 6, 4, 1), what is the full expansion of (x + 2)^4? Answer with a single key word, number, tap, or card choice.",
-    "Using row 4 of Pascal's triangle (1, 4, 6, 4, 1), what is the full expansion of (x + 2)^4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pascal's triangle charts, combination coefficient tables, term-structure organizers, and calculators on the desk, using row 4 of Pascal's triangle (1, 4, 6, 4, 1), what is the full expansion of (x + 2)^4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-5-independent", title: "Expand a binomial raised to a whole-number power: independent check",
     skillId: S_ccssMathHsaAprC5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-c-5"],
@@ -588,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Find the exact x^3 term in the binomial expansion of (2x - 1)^5. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the exact x^3 term in the binomial expansion of (2x - 1)^5. Answer with a single key word, number, tap, or card choice.",
-    "Find the exact x^3 term in the binomial expansion of (2x - 1)^5. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pascal's triangle charts, combination coefficient tables, term-structure organizers, and calculators on the desk, find the exact x^3 term in the binomial expansion of (2x - 1)^5. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-5-match", title: "Expand a binomial raised to a whole-number power: sort and match",
     skillId: S_ccssMathHsaAprC5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-c-5"],
@@ -605,10 +536,8 @@ const activities: Activity[] = [
   }, [
     "Align each requested binomial-expansion term with its simplified coefficient and variables. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Align each requested binomial-expansion term with its simplified coefficient and variables. Tap, slide, or name each matching pair.",
-    "Align each requested binomial-expansion term with its simplified coefficient and variables. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Pascal's triangle charts, combination coefficient tables, term-structure organizers, and calculators on the desk, align each requested binomial-expansion term with its simplified coefficient and variables. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-5-check", title: "Expand a binomial raised to a whole-number power: formative check",
     skillId: S_ccssMathHsaAprC5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-c-5","rubric-cards"],
@@ -617,10 +546,8 @@ const activities: Activity[] = [
   }, [
     "What is the numerical coefficient of the a^2b^3 term in the expansion of (a + 2b)^5? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What is the numerical coefficient of the a^2b^3 term in the expansion of (a + 2b)^5? Answer with a single key word, number, tap, or card choice.",
-    "What is the numerical coefficient of the a^2b^3 term in the expansion of (a + 2b)^5? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pascal's triangle charts, combination coefficient tables, term-structure organizers, and calculators on the desk, what is the numerical coefficient of the a^2b^3 term in the expansion of (a + 2b)^5? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-5-reteach", title: "Expand a binomial raised to a whole-number power: another way in",
     skillId: S_ccssMathHsaAprC5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-c-5","steps"],
@@ -628,10 +555,8 @@ const activities: Activity[] = [
   }, [
     "Write every single binomial term as three explicit factors before multiplying: [Pascal coefficient] × [first term]^p × [second term]^q, checking that p + q = n. For the x^3 term of (2x - 1)^5, that template gives [10] × [(2x)^3] × [(-1)^2] = 10 × 8x^3 × 1 = 80x^3. Separating the three pieces keeps powers of coefficients and negative signs completely transparent. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write every single binomial term as three explicit factors before multiplying: [Pascal coefficient] × [first term]^p × [second term]^q, checking that p + q = n. For the x^3 term of (2x - 1)^5, that template gives [10] × [(2x)^3] × [(-1)^2] = 10 × 8x^3 × 1 = 80x^3. Separating the three pieces keeps powers of coefficients and negative signs completely transparent. Listen or read along; use a key word, tap, or card when ready.",
-    "Write every single binomial term as three explicit factors before multiplying: [Pascal coefficient] × [first term]^p × [second term]^q, checking that p + q = n. For the x^3 term of (2x - 1)^5, that template gives [10] × [(2x)^3] × [(-1)^2] = 10 × 8x^3 × 1 = 80x^3. Separating the three pieces keeps powers of coefficients and negative signs completely transparent. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Pascal's triangle charts, combination coefficient tables, term-structure organizers, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Write every single binomial term as three explicit factors before multiplying: [Pascal coefficient] × [first term]^p × [second term]^q, checking that p + q = n. For the x^3 term of (2x - 1)^5, that template gives [10] × [(2x)^3] × [(-1)^2] = 10 × 8x^3 × 1 = 80x^3. Separating the three pieces keeps powers of coefficients and negative signs completely transparent.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-5-transfer", title: "Expand a binomial raised to a whole-number power: in a quality-assurance reliability lab",
     skillId: S_ccssMathHsaAprC5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -641,10 +566,8 @@ const activities: Activity[] = [
   }, [
     "A sensor panel with 4 independent switches is modeled by (0.9 + 0.1)^4, where the term C(4, 2)(0.9)^2(0.1)^2 gives the probability of exactly 2 switch faults. What exact decimal value does that term equal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sensor panel with 4 independent switches is modeled by (0.9 + 0.1)^4, where the term C(4, 2)(0.9)^2(0.1)^2 gives the probability of exactly 2 switch faults. What exact decimal value does that term equal? Answer with a single key word, number, tap, or card choice.",
-    "A sensor panel with 4 independent switches is modeled by (0.9 + 0.1)^4, where the term C(4, 2)(0.9)^2(0.1)^2 gives the probability of exactly 2 switch faults. What exact decimal value does that term equal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pascal's triangle charts, combination coefficient tables, term-structure organizers, and calculators on the desk, a sensor panel with 4 independent switches is modeled by (0.9 + 0.1)^4, where the term C(4, 2)(0.9)^2(0.1)^2 gives the probability of exactly 2 switch faults. What exact decimal value does that term equal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-c-5-show", title: "Expand a binomial raised to a whole-number power: show what you know",
     skillId: S_ccssMathHsaAprC5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-c-5","rubric-cards","help-cards"],
@@ -654,10 +577,8 @@ const activities: Activity[] = [
   }, [
     "Expand (x - 3)^3 completely in standard form, and determine the numerical coefficient of x^2y^2 in (3x - y)^4. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Expand (x - 3)^3 completely in standard form, and determine the numerical coefficient of x^2y^2 in (3x - y)^4. Answer with a single key word, number, tap, or card choice.",
-    "Expand (x - 3)^3 completely in standard form, and determine the numerical coefficient of x^2y^2 in (3x - y)^4. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pascal's triangle charts, combination coefficient tables, term-structure organizers, and calculators on the desk, expand (x - 3)^3 completely in standard form, and determine the numerical coefficient of x^2y^2 in (3x - y)^4. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-6-instruction", title: "Separate a rational expression into quotient and remainder: worked example",
     skillId: S_ccssMathHsaAprD6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-d-6","steps"],
@@ -665,10 +586,8 @@ const activities: Activity[] = [
   }, [
     "Any rational expression a(x) / b(x) whose numerator has degree greater than or equal to its denominator rewrites uniquely as q(x) + r(x) / b(x), where the remainder r(x) has strictly lower degree than b(x). You can find q(x) and r(x) by polynomial long division, by synthetic division for linear divisors (x - c), or by inspection—rewriting the numerator as a multiple of the denominator plus a leftover piece. Separating quotient from remainder exposes the expression's large-x asymptote and verifies cleanly through b(x)q(x) + r(x) = a(x). Follow the worked example step by step; replay or pause any part before continuing.",
     "Any rational expression a(x) / b(x) whose numerator has degree greater than or equal to its denominator rewrites uniquely as q(x) + r(x) / b(x), where the remainder r(x) has strictly lower degree than b(x). You can find q(x) and r(x) by polynomial long division, by synthetic division for linear divisors (x - c), or by inspection—rewriting the numerator as a multiple of the denominator plus a leftover piece. Separating quotient from remainder exposes the expression's large-x asymptote and verifies cleanly through b(x)q(x) + r(x) = a(x). Listen or read along; use a key word, tap, or card when ready.",
-    "Any rational expression a(x) / b(x) whose numerator has degree greater than or equal to its denominator rewrites uniquely as q(x) + r(x) / b(x), where the remainder r(x) has strictly lower degree than b(x). You can find q(x) and r(x) by polynomial long division, by synthetic division for linear divisors (x - c), or by inspection—rewriting the numerator as a multiple of the denominator plus a leftover piece. Separating quotient from remainder exposes the expression's large-x asymptote and verifies cleanly through b(x)q(x) + r(x) = a(x). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polynomial long-division grids, synthetic-division strips, quotient-remainder check cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Any rational expression a(x) / b(x) whose numerator has degree greater than or equal to its denominator rewrites uniquely as q(x) + r(x) / b(x), where the remainder r(x) has strictly lower degree than b(x). You can find q(x) and r(x) by polynomial long division, by synthetic division for linear divisors (x - c), or by inspection—rewriting the numerator as a multiple of the denominator plus a leftover piece. Separating quotient from remainder exposes the expression's large-x asymptote and verifies cleanly through b(x)q(x) + r(x) = a(x).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-6-guided", title: "Separate a rational expression into quotient and remainder: guided practice",
     skillId: S_ccssMathHsaAprD6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-d-6","steps"],
@@ -677,10 +596,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite the rational expression (2x + 7) / (x + 2) in quotient-plus-remainder form q(x) + r / (x + 2). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite the rational expression (2x + 7) / (x + 2) in quotient-plus-remainder form q(x) + r / (x + 2). Answer with a single key word, number, tap, or card choice.",
-    "Rewrite the rational expression (2x + 7) / (x + 2) in quotient-plus-remainder form q(x) + r / (x + 2). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial long-division grids, synthetic-division strips, quotient-remainder check cards, and dry-erase boards on the desk, rewrite the rational expression (2x + 7) / (x + 2) in quotient-plus-remainder form q(x) + r / (x + 2). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-6-independent", title: "Separate a rational expression into quotient and remainder: independent check",
     skillId: S_ccssMathHsaAprD6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-d-6"],
@@ -689,10 +606,8 @@ const activities: Activity[] = [
   }, [
     "Divide x^2 + 5x + 10 by (x + 3) and write the result in quotient-plus-remainder form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Divide x^2 + 5x + 10 by (x + 3) and write the result in quotient-plus-remainder form. Answer with a single key word, number, tap, or card choice.",
-    "Divide x^2 + 5x + 10 by (x + 3) and write the result in quotient-plus-remainder form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial long-division grids, synthetic-division strips, quotient-remainder check cards, and dry-erase boards on the desk, divide x^2 + 5x + 10 by (x + 3) and write the result in quotient-plus-remainder form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-6-match", title: "Separate a rational expression into quotient and remainder: sort and match",
     skillId: S_ccssMathHsaAprD6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-d-6"],
@@ -706,10 +621,8 @@ const activities: Activity[] = [
   }, [
     "Match each improper rational expression to its quotient-plus-remainder decomposition. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each improper rational expression to its quotient-plus-remainder decomposition. Tap, slide, or name each matching pair.",
-    "Match each improper rational expression to its quotient-plus-remainder decomposition. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful polynomial long-division grids, synthetic-division strips, quotient-remainder check cards, and dry-erase boards on the desk, match each improper rational expression to its quotient-plus-remainder decomposition. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-6-check", title: "Separate a rational expression into quotient and remainder: formative check",
     skillId: S_ccssMathHsaAprD6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-d-6","rubric-cards"],
@@ -718,10 +631,8 @@ const activities: Activity[] = [
   }, [
     "Which expression equals (3x^2 - 5x - 1) / (x - 2) in quotient-plus-remainder form? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which expression equals (3x^2 - 5x - 1) / (x - 2) in quotient-plus-remainder form? Answer with a single key word, number, tap, or card choice.",
-    "Which expression equals (3x^2 - 5x - 1) / (x - 2) in quotient-plus-remainder form? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial long-division grids, synthetic-division strips, quotient-remainder check cards, and dry-erase boards on the desk, which expression equals (3x^2 - 5x - 1) / (x - 2) in quotient-plus-remainder form? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-6-reteach", title: "Separate a rational expression into quotient and remainder: another way in",
     skillId: S_ccssMathHsaAprD6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-d-6","steps"],
@@ -729,10 +640,8 @@ const activities: Activity[] = [
   }, [
     "Insert a 0 placeholder for any missing power of x—such as writing 2x^3 - 3x^2 + 0x + 4—so columns stay aligned during long or synthetic division. After finishing, run the reverse check: multiply your quotient by the divisor and add the remainder. If it reproduces the original numerator identically, every subtraction sign was handled cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Insert a 0 placeholder for any missing power of x—such as writing 2x^3 - 3x^2 + 0x + 4—so columns stay aligned during long or synthetic division. After finishing, run the reverse check: multiply your quotient by the divisor and add the remainder. If it reproduces the original numerator identically, every subtraction sign was handled cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Insert a 0 placeholder for any missing power of x—such as writing 2x^3 - 3x^2 + 0x + 4—so columns stay aligned during long or synthetic division. After finishing, run the reverse check: multiply your quotient by the divisor and add the remainder. If it reproduces the original numerator identically, every subtraction sign was handled cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polynomial long-division grids, synthetic-division strips, quotient-remainder check cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Insert a 0 placeholder for any missing power of x—such as writing 2x^3 - 3x^2 + 0x + 4—so columns stay aligned during long or synthetic division. After finishing, run the reverse check: multiply your quotient by the divisor and add the remainder. If it reproduces the original numerator identically, every subtraction sign was handled cleanly.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-6-transfer", title: "Separate a rational expression into quotient and remainder: in an industrial chemical blending plant",
     skillId: S_ccssMathHsaAprD6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -742,10 +651,8 @@ const activities: Activity[] = [
   }, [
     "Average production cost per liter for a batch of n liters is A(n) = (18n + 450) / (n + 10). Rewrite A(n) as q + r / (n + 10) to reveal the fixed per-liter baseline cost as batch size grows. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Average production cost per liter for a batch of n liters is A(n) = (18n + 450) / (n + 10). Rewrite A(n) as q + r / (n + 10) to reveal the fixed per-liter baseline cost as batch size grows. Answer with a single key word, number, tap, or card choice.",
-    "Average production cost per liter for a batch of n liters is A(n) = (18n + 450) / (n + 10). Rewrite A(n) as q + r / (n + 10) to reveal the fixed per-liter baseline cost as batch size grows. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial long-division grids, synthetic-division strips, quotient-remainder check cards, and dry-erase boards on the desk, average production cost per liter for a batch of n liters is A(n) = (18n + 450) / (n + 10). Rewrite A(n) as q + r / (n + 10) to reveal the fixed per-liter baseline cost as batch size grows. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-6-show", title: "Separate a rational expression into quotient and remainder: show what you know",
     skillId: S_ccssMathHsaAprD6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-d-6","rubric-cards","help-cards"],
@@ -755,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite (2x^3 - 3x^2 + 4) / (x - 2) in quotient-plus-remainder form, keeping track of the missing linear term. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite (2x^3 - 3x^2 + 4) / (x - 2) in quotient-plus-remainder form, keeping track of the missing linear term. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite (2x^3 - 3x^2 + 4) / (x - 2) in quotient-plus-remainder form, keeping track of the missing linear term. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial long-division grids, synthetic-division strips, quotient-remainder check cards, and dry-erase boards on the desk, rewrite (2x^3 - 3x^2 + 4) / (x - 2) in quotient-plus-remainder form, keeping track of the missing linear term. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-7-instruction", title: "Combine rational expressions without losing restrictions: worked example",
     skillId: S_ccssMathHsaAprD7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-d-7","steps"],
@@ -766,10 +671,8 @@ const activities: Activity[] = [
   }, [
     "Rational expressions operate under the same closure structure as rational numbers: adding, subtracting, multiplying, or dividing by any nonzero rational expression produces another rational expression. Always factor every numerator and denominator completely before reducing common factors or building a least common denominator. Record every excluded value that makes any denominator equal to zero before canceling—and during division, also exclude any value that zeroes out the divisor's numerator because inverting moves it into the denominator. Follow the worked example step by step; replay or pause any part before continuing.",
     "Rational expressions operate under the same closure structure as rational numbers: adding, subtracting, multiplying, or dividing by any nonzero rational expression produces another rational expression. Always factor every numerator and denominator completely before reducing common factors or building a least common denominator. Record every excluded value that makes any denominator equal to zero before canceling—and during division, also exclude any value that zeroes out the divisor's numerator because inverting moves it into the denominator. Listen or read along; use a key word, tap, or card when ready.",
-    "Rational expressions operate under the same closure structure as rational numbers: adding, subtracting, multiplying, or dividing by any nonzero rational expression produces another rational expression. Always factor every numerator and denominator completely before reducing common factors or building a least common denominator. Record every excluded value that makes any denominator equal to zero before canceling—and during division, also exclude any value that zeroes out the divisor's numerator because inverting moves it into the denominator. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rational-expression factoring mats, LCD organizer charts, domain-restriction badges, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Rational expressions operate under the same closure structure as rational numbers: adding, subtracting, multiplying, or dividing by any nonzero rational expression produces another rational expression. Always factor every numerator and denominator completely before reducing common factors or building a least common denominator. Record every excluded value that makes any denominator equal to zero before canceling—and during division, also exclude any value that zeroes out the divisor's numerator because inverting moves it into the denominator.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-7-guided", title: "Combine rational expressions without losing restrictions: guided practice",
     skillId: S_ccssMathHsaAprD7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-d-7","steps"],
@@ -778,10 +681,8 @@ const activities: Activity[] = [
   }, [
     "Combine 3 / (x - 2) + 5 / (x + 4) into a single rational expression and identify the excluded values of x. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Combine 3 / (x - 2) + 5 / (x + 4) into a single rational expression and identify the excluded values of x. Answer with a single key word, number, tap, or card choice.",
-    "Combine 3 / (x - 2) + 5 / (x + 4) into a single rational expression and identify the excluded values of x. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-expression factoring mats, LCD organizer charts, domain-restriction badges, and dry-erase boards on the desk, combine 3 / (x - 2) + 5 / (x + 4) into a single rational expression and identify the excluded values of x. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-7-independent", title: "Combine rational expressions without losing restrictions: independent check",
     skillId: S_ccssMathHsaAprD7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-d-7"],
@@ -790,10 +691,8 @@ const activities: Activity[] = [
   }, [
     "Simplify the product [(x^2 - 9) / (x^2 + 5x + 6)] · [(x + 2) / (x - 3)] while preserving every domain restriction from the original expression. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Simplify the product [(x^2 - 9) / (x^2 + 5x + 6)] · [(x + 2) / (x - 3)] while preserving every domain restriction from the original expression. Answer with a single key word, number, tap, or card choice.",
-    "Simplify the product [(x^2 - 9) / (x^2 + 5x + 6)] · [(x + 2) / (x - 3)] while preserving every domain restriction from the original expression. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-expression factoring mats, LCD organizer charts, domain-restriction badges, and dry-erase boards on the desk, simplify the product [(x^2 - 9) / (x^2 + 5x + 6)] · [(x + 2) / (x - 3)] while preserving every domain restriction from the original expression. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-7-match", title: "Combine rational expressions without losing restrictions: sort and match",
     skillId: S_ccssMathHsaAprD7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-d-7"],
@@ -807,10 +706,8 @@ const activities: Activity[] = [
   }, [
     "Connect each rational-expression calculation to its reduced result and excluded values. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each rational-expression calculation to its reduced result and excluded values. Tap, slide, or name each matching pair.",
-    "Connect each rational-expression calculation to its reduced result and excluded values. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful rational-expression factoring mats, LCD organizer charts, domain-restriction badges, and dry-erase boards on the desk, connect each rational-expression calculation to its reduced result and excluded values. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-7-check", title: "Combine rational expressions without losing restrictions: formative check",
     skillId: S_ccssMathHsaAprD7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-d-7","rubric-cards"],
@@ -819,10 +716,8 @@ const activities: Activity[] = [
   }, [
     "Compute the difference [2x / (x^2 - 16)] - [1 / (x - 4)] in lowest terms along with all domain restrictions. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the difference [2x / (x^2 - 16)] - [1 / (x - 4)] in lowest terms along with all domain restrictions. Answer with a single key word, number, tap, or card choice.",
-    "Compute the difference [2x / (x^2 - 16)] - [1 / (x - 4)] in lowest terms along with all domain restrictions. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-expression factoring mats, LCD organizer charts, domain-restriction badges, and dry-erase boards on the desk, compute the difference [2x / (x^2 - 16)] - [1 / (x - 4)] in lowest terms along with all domain restrictions. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-7-reteach", title: "Combine rational expressions without losing restrictions: another way in",
     skillId: S_ccssMathHsaAprD7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-apr-d-7","steps"],
@@ -830,10 +725,8 @@ const activities: Activity[] = [
   }, [
     "Treat domain restrictions as a permanent safety stamp collected before any cancellation happens. Even when (x - 4) cancels from numerator and denominator, substituting x = 4 into the original expression still divides by zero. For division (A / B) ÷ (C / D), list zeros of B, D, and C right after rewriting as (A / B) · (D / C). Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat domain restrictions as a permanent safety stamp collected before any cancellation happens. Even when (x - 4) cancels from numerator and denominator, substituting x = 4 into the original expression still divides by zero. For division (A / B) ÷ (C / D), list zeros of B, D, and C right after rewriting as (A / B) · (D / C). Listen or read along; use a key word, tap, or card when ready.",
-    "Treat domain restrictions as a permanent safety stamp collected before any cancellation happens. Even when (x - 4) cancels from numerator and denominator, substituting x = 4 into the original expression still divides by zero. For division (A / B) ÷ (C / D), list zeros of B, D, and C right after rewriting as (A / B) · (D / C). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rational-expression factoring mats, LCD organizer charts, domain-restriction badges, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Treat domain restrictions as a permanent safety stamp collected before any cancellation happens. Even when (x - 4) cancels from numerator and denominator, substituting x = 4 into the original expression still divides by zero. For division (A / B) ÷ (C / D), list zeros of B, D, and C right after rewriting as (A / B) · (D / C).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-7-transfer", title: "Combine rational expressions without losing restrictions: in an electrical circuit design lab",
     skillId: S_ccssMathHsaAprD7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -843,10 +736,8 @@ const activities: Activity[] = [
   }, [
     "Two parallel resistors with resistances R ohms and (R + 6) ohms satisfy 1 / R_eq = 1 / R + 1 / (R + 6). Combine the fractions and invert to write a single simplified rational expression for R_eq (with R > 0). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two parallel resistors with resistances R ohms and (R + 6) ohms satisfy 1 / R_eq = 1 / R + 1 / (R + 6). Combine the fractions and invert to write a single simplified rational expression for R_eq (with R > 0). Answer with a single key word, number, tap, or card choice.",
-    "Two parallel resistors with resistances R ohms and (R + 6) ohms satisfy 1 / R_eq = 1 / R + 1 / (R + 6). Combine the fractions and invert to write a single simplified rational expression for R_eq (with R > 0). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-expression factoring mats, LCD organizer charts, domain-restriction badges, and dry-erase boards on the desk, two parallel resistors with resistances R ohms and (R + 6) ohms satisfy 1 / R_eq = 1 / R + 1 / (R + 6). Combine the fractions and invert to write a single simplified rational expression for R_eq (with R > 0). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-apr-d-7-show", title: "Combine rational expressions without losing restrictions: show what you know",
     skillId: S_ccssMathHsaAprD7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-apr-d-7","rubric-cards","help-cards"],
@@ -856,10 +747,8 @@ const activities: Activity[] = [
   }, [
     "Divide [(x^2 - 4x) / (x^2 - 16)] by [(x^2 - 2x) / (x + 4)], simplify completely, and list every excluded value of x. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Divide [(x^2 - 4x) / (x^2 - 16)] by [(x^2 - 2x) / (x + 4)], simplify completely, and list every excluded value of x. Answer with a single key word, number, tap, or card choice.",
-    "Divide [(x^2 - 4x) / (x^2 - 16)] by [(x^2 - 2x) / (x + 4)], simplify completely, and list every excluded value of x. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-expression factoring mats, LCD organizer charts, domain-restriction badges, and dry-erase boards on the desk, divide [(x^2 - 4x) / (x^2 - 16)] by [(x^2 - 2x) / (x + 4)], simplify completely, and list every excluded value of x. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-1-instruction", title: "Build an equation for an unknown quantity: worked example",
     skillId: S_ccssMathHsaCedA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-1","steps"],
@@ -867,10 +756,8 @@ const activities: Activity[] = [
   }, [
     "Translating a quantitative situation into a one-variable equation or inequality starts by naming one clear unknown with its unit and expressing every other quantity in terms of that variable. Match the verbal constraint to the exact symbol (=, ≤, ≥, <, >) before solving. Depending on the structure of the relationship, the model may be linear (fixed cost plus unit rate), quadratic (dimensions multiplied for area), exponential (repeated growth factor), or rational (combined work rates where each rate equals 1 divided by solo time). Follow the worked example step by step; replay or pause any part before continuing.",
     "Translating a quantitative situation into a one-variable equation or inequality starts by naming one clear unknown with its unit and expressing every other quantity in terms of that variable. Match the verbal constraint to the exact symbol (=, ≤, ≥, <, >) before solving. Depending on the structure of the relationship, the model may be linear (fixed cost plus unit rate), quadratic (dimensions multiplied for area), exponential (repeated growth factor), or rational (combined work rates where each rate equals 1 divided by solo time). Listen or read along; use a key word, tap, or card when ready.",
-    "Translating a quantitative situation into a one-variable equation or inequality starts by naming one clear unknown with its unit and expressing every other quantity in terms of that variable. Match the verbal constraint to the exact symbol (=, ≤, ≥, <, >) before solving. Depending on the structure of the relationship, the model may be linear (fixed cost plus unit rate), quadratic (dimensions multiplied for area), exponential (repeated growth factor), or rational (combined work rates where each rate equals 1 divided by solo time). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful problem-translation organizers, variable definition strips, unit-consistency checklists, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Translating a quantitative situation into a one-variable equation or inequality starts by naming one clear unknown with its unit and expressing every other quantity in terms of that variable. Match the verbal constraint to the exact symbol (=, ≤, ≥, <, >) before solving. Depending on the structure of the relationship, the model may be linear (fixed cost plus unit rate), quadratic (dimensions multiplied for area), exponential (repeated growth factor), or rational (combined work rates where each rate equals 1 divided by solo time).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-1-guided", title: "Build an equation for an unknown quantity: guided practice",
     skillId: S_ccssMathHsaCedA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-1","steps"],
@@ -879,10 +766,8 @@ const activities: Activity[] = [
   }, [
     "A robotics club has a $620 budget for competition sensors. Shipping is a flat $45, and each lidar module costs $72. Which inequality finds the maximum whole number of modules m the club can buy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A robotics club has a $620 budget for competition sensors. Shipping is a flat $45, and each lidar module costs $72. Which inequality finds the maximum whole number of modules m the club can buy? Answer with a single key word, number, tap, or card choice.",
-    "A robotics club has a $620 budget for competition sensors. Shipping is a flat $45, and each lidar module costs $72. Which inequality finds the maximum whole number of modules m the club can buy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful problem-translation organizers, variable definition strips, unit-consistency checklists, and graphing calculators on the desk, a robotics club has a $620 budget for competition sensors. Shipping is a flat $45, and each lidar module costs $72. Which inequality finds the maximum whole number of modules m the club can buy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-1-independent", title: "Build an equation for an unknown quantity: independent check",
     skillId: S_ccssMathHsaCedA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-1"],
@@ -891,10 +776,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular community mural has length 6 feet greater than its width w and covers an area of 135 square feet. Which equation models w, and what is the positive width? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular community mural has length 6 feet greater than its width w and covers an area of 135 square feet. Which equation models w, and what is the positive width? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular community mural has length 6 feet greater than its width w and covers an area of 135 square feet. Which equation models w, and what is the positive width? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful problem-translation organizers, variable definition strips, unit-consistency checklists, and graphing calculators on the desk, a rectangular community mural has length 6 feet greater than its width w and covers an area of 135 square feet. Which equation models w, and what is the positive width? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-1-match", title: "Build an equation for an unknown quantity: sort and match",
     skillId: S_ccssMathHsaCedA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-1"],
@@ -908,10 +791,8 @@ const activities: Activity[] = [
   }, [
     "Pair every problem scenario with the one-variable algebraic model that represents it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair every problem scenario with the one-variable algebraic model that represents it. Tap, slide, or name each matching pair.",
-    "Pair every problem scenario with the one-variable algebraic model that represents it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful problem-translation organizers, variable definition strips, unit-consistency checklists, and graphing calculators on the desk, pair every problem scenario with the one-variable algebraic model that represents it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-1-check", title: "Build an equation for an unknown quantity: formative check",
     skillId: S_ccssMathHsaCedA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-1","rubric-cards"],
@@ -920,10 +801,8 @@ const activities: Activity[] = [
   }, [
     "A chemist dilutes 12 liters of a 40% saline solution by adding x liters of pure water (0% saline) to obtain a 15% saline solution. Which equation determines x, and how much water is needed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A chemist dilutes 12 liters of a 40% saline solution by adding x liters of pure water (0% saline) to obtain a 15% saline solution. Which equation determines x, and how much water is needed? Answer with a single key word, number, tap, or card choice.",
-    "A chemist dilutes 12 liters of a 40% saline solution by adding x liters of pure water (0% saline) to obtain a 15% saline solution. Which equation determines x, and how much water is needed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful problem-translation organizers, variable definition strips, unit-consistency checklists, and graphing calculators on the desk, a chemist dilutes 12 liters of a 40% saline solution by adding x liters of pure water (0% saline) to obtain a 15% saline solution. Which equation determines x, and how much water is needed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-1-reteach", title: "Build an equation for an unknown quantity: another way in",
     skillId: S_ccssMathHsaCedA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-1","steps"],
@@ -931,10 +810,8 @@ const activities: Activity[] = [
   }, [
     "Check units on both sides of your equation before doing any algebra. In a mixture model, pure solute divided by total volume equals concentration; in a work-rate model, each machine's fraction of the job per hour adds up to the combined fraction per hour. Matching units immediately flags swapped rates or missing constants. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check units on both sides of your equation before doing any algebra. In a mixture model, pure solute divided by total volume equals concentration; in a work-rate model, each machine's fraction of the job per hour adds up to the combined fraction per hour. Matching units immediately flags swapped rates or missing constants. Listen or read along; use a key word, tap, or card when ready.",
-    "Check units on both sides of your equation before doing any algebra. In a mixture model, pure solute divided by total volume equals concentration; in a work-rate model, each machine's fraction of the job per hour adds up to the combined fraction per hour. Matching units immediately flags swapped rates or missing constants. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful problem-translation organizers, variable definition strips, unit-consistency checklists, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Check units on both sides of your equation before doing any algebra. In a mixture model, pure solute divided by total volume equals concentration; in a work-rate model, each machine's fraction of the job per hour adds up to the combined fraction per hour. Matching units immediately flags swapped rates or missing constants.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-1-transfer", title: "Build an equation for an unknown quantity: in a campus print shop",
     skillId: S_ccssMathHsaCedA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -944,10 +821,8 @@ const activities: Activity[] = [
   }, [
     "Press A prints a yearbook batch alone in 6 hours, while Press B finishes the same batch alone in t hours. Running together, both presses finish in 2.4 hours. Which model finds t, and what is Press B's solo time? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Press A prints a yearbook batch alone in 6 hours, while Press B finishes the same batch alone in t hours. Running together, both presses finish in 2.4 hours. Which model finds t, and what is Press B's solo time? Answer with a single key word, number, tap, or card choice.",
-    "Press A prints a yearbook batch alone in 6 hours, while Press B finishes the same batch alone in t hours. Running together, both presses finish in 2.4 hours. Which model finds t, and what is Press B's solo time? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful problem-translation organizers, variable definition strips, unit-consistency checklists, and graphing calculators on the desk, press A prints a yearbook batch alone in 6 hours, while Press B finishes the same batch alone in t hours. Running together, both presses finish in 2.4 hours. Which model finds t, and what is Press B's solo time? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-1-show", title: "Build an equation for an unknown quantity: show what you know",
     skillId: S_ccssMathHsaCedA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-1","rubric-cards","help-cards"],
@@ -957,10 +832,8 @@ const activities: Activity[] = [
   }, [
     "A survey drone battery starts at 96 watt-hours, uses 14 watt-hours per mile of flight, and must retain at least 19 watt-hours for a safe landing. Build an inequality for flight distance d in miles and determine the maximum safe distance. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A survey drone battery starts at 96 watt-hours, uses 14 watt-hours per mile of flight, and must retain at least 19 watt-hours for a safe landing. Build an inequality for flight distance d in miles and determine the maximum safe distance. Answer with a single key word, number, tap, or card choice.",
-    "A survey drone battery starts at 96 watt-hours, uses 14 watt-hours per mile of flight, and must retain at least 19 watt-hours for a safe landing. Build an inequality for flight distance d in miles and determine the maximum safe distance. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful problem-translation organizers, variable definition strips, unit-consistency checklists, and graphing calculators on the desk, a survey drone battery starts at 96 watt-hours, uses 14 watt-hours per mile of flight, and must retain at least 19 watt-hours for a safe landing. Build an inequality for flight distance d in miles and determine the maximum safe distance. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-2-instruction", title: "Express a relationship on labeled axes: worked example",
     skillId: S_ccssMathHsaCedA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-2","steps"],
@@ -968,10 +841,8 @@ const activities: Activity[] = [
   }, [
     "A two-variable equation captures how one changing quantity responds to another and displays that entire relationship as a graph on labeled axes. Slope-intercept form y = mx + b fits rate-and-starting-value contexts, while standard form Ax + By = C suits shared-resource budgets whose x- and y-intercepts immediately set the first-quadrant boundaries. Selecting clean axis labels, units, and tick scales guarantees that intercepts, slopes, and endpoints appear accurately without crowding or clipping. Follow the worked example step by step; replay or pause any part before continuing.",
     "A two-variable equation captures how one changing quantity responds to another and displays that entire relationship as a graph on labeled axes. Slope-intercept form y = mx + b fits rate-and-starting-value contexts, while standard form Ax + By = C suits shared-resource budgets whose x- and y-intercepts immediately set the first-quadrant boundaries. Selecting clean axis labels, units, and tick scales guarantees that intercepts, slopes, and endpoints appear accurately without crowding or clipping. Listen or read along; use a key word, tap, or card when ready.",
-    "A two-variable equation captures how one changing quantity responds to another and displays that entire relationship as a graph on labeled axes. Slope-intercept form y = mx + b fits rate-and-starting-value contexts, while standard form Ax + By = C suits shared-resource budgets whose x- and y-intercepts immediately set the first-quadrant boundaries. Selecting clean axis labels, units, and tick scales guarantees that intercepts, slopes, and endpoints appear accurately without crowding or clipping. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled coordinate plane grids, scale-selection cards, intercept organizer mats, and graphing tools mirroring the lesson board while reading aloud; no response is required yet. Say: A two-variable equation captures how one changing quantity responds to another and displays that entire relationship as a graph on labeled axes. Slope-intercept form y = mx + b fits rate-and-starting-value contexts, while standard form Ax + By = C suits shared-resource budgets whose x- and y-intercepts immediately set the first-quadrant boundaries. Selecting clean axis labels, units, and tick scales guarantees that intercepts, slopes, and endpoints appear accurately without crowding or clipping.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-2-guided", title: "Express a relationship on labeled axes: guided practice",
     skillId: S_ccssMathHsaCedA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-2","steps"],
@@ -980,10 +851,8 @@ const activities: Activity[] = [
   }, [
     "A water reservoir begins with 4,800 cubic meters and drains steadily at 320 cubic meters per hour. Which equation models remaining volume V (vertical axis) after t hours (horizontal axis), and what are its axis intercepts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A water reservoir begins with 4,800 cubic meters and drains steadily at 320 cubic meters per hour. Which equation models remaining volume V (vertical axis) after t hours (horizontal axis), and what are its axis intercepts? Answer with a single key word, number, tap, or card choice.",
-    "A water reservoir begins with 4,800 cubic meters and drains steadily at 320 cubic meters per hour. Which equation models remaining volume V (vertical axis) after t hours (horizontal axis), and what are its axis intercepts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled coordinate plane grids, scale-selection cards, intercept organizer mats, and graphing tools on the desk, a water reservoir begins with 4,800 cubic meters and drains steadily at 320 cubic meters per hour. Which equation models remaining volume V (vertical axis) after t hours (horizontal axis), and what are its axis intercepts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-2-independent", title: "Express a relationship on labeled axes: independent check",
     skillId: S_ccssMathHsaCedA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-2"],
@@ -992,10 +861,8 @@ const activities: Activity[] = [
   }, [
     "An event coordinator spends exactly $900 on x banquet tables ($45 each) and y lighting stands ($75 each). Which standard-form equation and axis window display every nonnegative combination? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An event coordinator spends exactly $900 on x banquet tables ($45 each) and y lighting stands ($75 each). Which standard-form equation and axis window display every nonnegative combination? Answer with a single key word, number, tap, or card choice.",
-    "An event coordinator spends exactly $900 on x banquet tables ($45 each) and y lighting stands ($75 each). Which standard-form equation and axis window display every nonnegative combination? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled coordinate plane grids, scale-selection cards, intercept organizer mats, and graphing tools on the desk, an event coordinator spends exactly $900 on x banquet tables ($45 each) and y lighting stands ($75 each). Which standard-form equation and axis window display every nonnegative combination? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-2-match", title: "Express a relationship on labeled axes: sort and match",
     skillId: S_ccssMathHsaCedA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-2"],
@@ -1009,10 +876,8 @@ const activities: Activity[] = [
   }, [
     "Link each two-variable context to its equation and corresponding coordinate-axis setup. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Link each two-variable context to its equation and corresponding coordinate-axis setup. Tap, slide, or name each matching pair.",
-    "Link each two-variable context to its equation and corresponding coordinate-axis setup. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful labeled coordinate plane grids, scale-selection cards, intercept organizer mats, and graphing tools on the desk, link each two-variable context to its equation and corresponding coordinate-axis setup. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-2-check", title: "Express a relationship on labeled axes: formative check",
     skillId: S_ccssMathHsaCedA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-2","rubric-cards"],
@@ -1021,10 +886,8 @@ const activities: Activity[] = [
   }, [
     "A bike rental charges a $12 helmet fee plus $8 per hour h for total cost F. On axes scaled 0 ≤ h ≤ 10 horizontally and 0 ≤ F ≤ 100 vertically, which equation and coordinate pair belong on the graph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bike rental charges a $12 helmet fee plus $8 per hour h for total cost F. On axes scaled 0 ≤ h ≤ 10 horizontally and 0 ≤ F ≤ 100 vertically, which equation and coordinate pair belong on the graph? Answer with a single key word, number, tap, or card choice.",
-    "A bike rental charges a $12 helmet fee plus $8 per hour h for total cost F. On axes scaled 0 ≤ h ≤ 10 horizontally and 0 ≤ F ≤ 100 vertically, which equation and coordinate pair belong on the graph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled coordinate plane grids, scale-selection cards, intercept organizer mats, and graphing tools on the desk, a bike rental charges a $12 helmet fee plus $8 per hour h for total cost F. On axes scaled 0 ≤ h ≤ 10 horizontally and 0 ≤ F ≤ 100 vertically, which equation and coordinate pair belong on the graph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-2-reteach", title: "Express a relationship on labeled axes: another way in",
     skillId: S_ccssMathHsaCedA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-2","steps"],
@@ -1032,10 +895,8 @@ const activities: Activity[] = [
   }, [
     "Identify the independent variable (horizontal axis) and dependent variable (vertical axis) first, along with both units. Next, calculate the boundary intercepts by setting each variable to zero in turn. Pick tick spacing that comfortably covers zero through each intercept so the entire meaningful segment fits inside the grid. Follow the worked example step by step; replay or pause any part before continuing.",
     "Identify the independent variable (horizontal axis) and dependent variable (vertical axis) first, along with both units. Next, calculate the boundary intercepts by setting each variable to zero in turn. Pick tick spacing that comfortably covers zero through each intercept so the entire meaningful segment fits inside the grid. Listen or read along; use a key word, tap, or card when ready.",
-    "Identify the independent variable (horizontal axis) and dependent variable (vertical axis) first, along with both units. Next, calculate the boundary intercepts by setting each variable to zero in turn. Pick tick spacing that comfortably covers zero through each intercept so the entire meaningful segment fits inside the grid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled coordinate plane grids, scale-selection cards, intercept organizer mats, and graphing tools mirroring the lesson board while reading aloud; no response is required yet. Say: Identify the independent variable (horizontal axis) and dependent variable (vertical axis) first, along with both units. Next, calculate the boundary intercepts by setting each variable to zero in turn. Pick tick spacing that comfortably covers zero through each intercept so the entire meaningful segment fits inside the grid.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-2-transfer", title: "Express a relationship on labeled axes: in a renewable-energy microgrid control room",
     skillId: S_ccssMathHsaCedA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1045,10 +906,8 @@ const activities: Activity[] = [
   }, [
     "A school mounts s compact solar panels (300 W each) and b bifacial panels (450 W each) to achieve an exact 9,000-watt total rating. Which equation models (s, b), and what do its axis intercepts represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school mounts s compact solar panels (300 W each) and b bifacial panels (450 W each) to achieve an exact 9,000-watt total rating. Which equation models (s, b), and what do its axis intercepts represent? Answer with a single key word, number, tap, or card choice.",
-    "A school mounts s compact solar panels (300 W each) and b bifacial panels (450 W each) to achieve an exact 9,000-watt total rating. Which equation models (s, b), and what do its axis intercepts represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled coordinate plane grids, scale-selection cards, intercept organizer mats, and graphing tools on the desk, a school mounts s compact solar panels (300 W each) and b bifacial panels (450 W each) to achieve an exact 9,000-watt total rating. Which equation models (s, b), and what do its axis intercepts represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-2-show", title: "Express a relationship on labeled axes: show what you know",
     skillId: S_ccssMathHsaCedA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-2","rubric-cards","help-cards"],
@@ -1058,10 +917,8 @@ const activities: Activity[] = [
   }, [
     "A ceramic kiln warms from 22°C at a steady rate of 145°C per hour until reaching its peak firing temperature of 892°C. Write the two-variable equation for temperature T after h hours and select appropriate labeled axis ranges. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A ceramic kiln warms from 22°C at a steady rate of 145°C per hour until reaching its peak firing temperature of 892°C. Write the two-variable equation for temperature T after h hours and select appropriate labeled axis ranges. Answer with a single key word, number, tap, or card choice.",
-    "A ceramic kiln warms from 22°C at a steady rate of 145°C per hour until reaching its peak firing temperature of 892°C. Write the two-variable equation for temperature T after h hours and select appropriate labeled axis ranges. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled coordinate plane grids, scale-selection cards, intercept organizer mats, and graphing tools on the desk, a ceramic kiln warms from 22°C at a steady rate of 145°C per hour until reaching its peak firing temperature of 892°C. Write the two-variable equation for temperature T after h hours and select appropriate labeled axis ranges. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-3-instruction", title: "Check whether a mathematical answer is feasible: worked example",
     skillId: S_ccssMathHsaCedA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-3","steps"],
@@ -1069,10 +926,8 @@ const activities: Activity[] = [
   }, [
     "An algebraic solution is only usable when it satisfies every constraint in the real situation. Explicit constraints come directly from budgets, capacity limits, minimum quotas, or physical bounds, while implicit constraints rule out negative measurements or fractional counts for indivisible items like buses, crates, or people. Testing a candidate solution means verifying ALL inequalities simultaneously—satisfying one condition while violating another makes the answer non-viable. Follow the worked example step by step; replay or pause any part before continuing.",
     "An algebraic solution is only usable when it satisfies every constraint in the real situation. Explicit constraints come directly from budgets, capacity limits, minimum quotas, or physical bounds, while implicit constraints rule out negative measurements or fractional counts for indivisible items like buses, crates, or people. Testing a candidate solution means verifying ALL inequalities simultaneously—satisfying one condition while violating another makes the answer non-viable. Listen or read along; use a key word, tap, or card when ready.",
-    "An algebraic solution is only usable when it satisfies every constraint in the real situation. Explicit constraints come directly from budgets, capacity limits, minimum quotas, or physical bounds, while implicit constraints rule out negative measurements or fractional counts for indivisible items like buses, crates, or people. Testing a candidate solution means verifying ALL inequalities simultaneously—satisfying one condition while violating another makes the answer non-viable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful constraint checklist cards, feasible-region grids, contextual domain strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: An algebraic solution is only usable when it satisfies every constraint in the real situation. Explicit constraints come directly from budgets, capacity limits, minimum quotas, or physical bounds, while implicit constraints rule out negative measurements or fractional counts for indivisible items like buses, crates, or people. Testing a candidate solution means verifying ALL inequalities simultaneously—satisfying one condition while violating another makes the answer non-viable.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-3-guided", title: "Check whether a mathematical answer is feasible: guided practice",
     skillId: S_ccssMathHsaCedA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-3","steps"],
@@ -1081,10 +936,8 @@ const activities: Activity[] = [
   }, [
     "A drama club books x buses (48 seats each) and y vans (12 seats each) to carry at least 180 students using at most 6 vehicles. Is the plan (3, 2) viable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A drama club books x buses (48 seats each) and y vans (12 seats each) to carry at least 180 students using at most 6 vehicles. Is the plan (3, 2) viable? Answer with a single key word, number, tap, or card choice.",
-    "A drama club books x buses (48 seats each) and y vans (12 seats each) to carry at least 180 students using at most 6 vehicles. Is the plan (3, 2) viable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constraint checklist cards, feasible-region grids, contextual domain strips, and graphing calculators on the desk, a drama club books x buses (48 seats each) and y vans (12 seats each) to carry at least 180 students using at most 6 vehicles. Is the plan (3, 2) viable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-3-independent", title: "Check whether a mathematical answer is feasible: independent check",
     skillId: S_ccssMathHsaCedA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-3"],
@@ -1093,10 +946,8 @@ const activities: Activity[] = [
   }, [
     "A rancher encloses a pasture satisfying w(30 - w) = 216, where an existing barn restricts width w to at most 15 meters. Algebra produces w = 12 and w = 18. Which conclusion is valid? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rancher encloses a pasture satisfying w(30 - w) = 216, where an existing barn restricts width w to at most 15 meters. Algebra produces w = 12 and w = 18. Which conclusion is valid? Answer with a single key word, number, tap, or card choice.",
-    "A rancher encloses a pasture satisfying w(30 - w) = 216, where an existing barn restricts width w to at most 15 meters. Algebra produces w = 12 and w = 18. Which conclusion is valid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constraint checklist cards, feasible-region grids, contextual domain strips, and graphing calculators on the desk, a rancher encloses a pasture satisfying w(30 - w) = 216, where an existing barn restricts width w to at most 15 meters. Algebra produces w = 12 and w = 18. Which conclusion is valid? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-3-match", title: "Check whether a mathematical answer is feasible: sort and match",
     skillId: S_ccssMathHsaCedA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-3"],
@@ -1110,10 +961,8 @@ const activities: Activity[] = [
   }, [
     "Classify each candidate mathematical answer by whether it remains feasible in context. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each candidate mathematical answer by whether it remains feasible in context. Tap, slide, or name each matching pair.",
-    "Classify each candidate mathematical answer by whether it remains feasible in context. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful constraint checklist cards, feasible-region grids, contextual domain strips, and graphing calculators on the desk, classify each candidate mathematical answer by whether it remains feasible in context. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-3-check", title: "Check whether a mathematical answer is feasible: formative check",
     skillId: S_ccssMathHsaCedA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-3","rubric-cards"],
@@ -1122,10 +971,8 @@ const activities: Activity[] = [
   }, [
     "A bakery produces c cakes ($24 cost, 2 oven hours) and p pies ($10 cost, 1 oven hour) within a $200 budget and 16 oven hours. Which production plan (c, p) satisfies every constraint? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bakery produces c cakes ($24 cost, 2 oven hours) and p pies ($10 cost, 1 oven hour) within a $200 budget and 16 oven hours. Which production plan (c, p) satisfies every constraint? Answer with a single key word, number, tap, or card choice.",
-    "A bakery produces c cakes ($24 cost, 2 oven hours) and p pies ($10 cost, 1 oven hour) within a $200 budget and 16 oven hours. Which production plan (c, p) satisfies every constraint? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constraint checklist cards, feasible-region grids, contextual domain strips, and graphing calculators on the desk, a bakery produces c cakes ($24 cost, 2 oven hours) and p pies ($10 cost, 1 oven hour) within a $200 budget and 16 oven hours. Which production plan (c, p) satisfies every constraint? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-3-reteach", title: "Check whether a mathematical answer is feasible: another way in",
     skillId: S_ccssMathHsaCedA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-3","steps"],
@@ -1133,10 +980,8 @@ const activities: Activity[] = [
   }, [
     "Write every constraint—explicit and implicit—as a numbered checklist: budget cap, capacity floor, nonnegativity (x ≥ 0, y ≥ 0), and integer-only counts. Check a candidate against every single row on that list. One 'no' eliminates the candidate even if every other row reads 'yes'. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write every constraint—explicit and implicit—as a numbered checklist: budget cap, capacity floor, nonnegativity (x ≥ 0, y ≥ 0), and integer-only counts. Check a candidate against every single row on that list. One 'no' eliminates the candidate even if every other row reads 'yes'. Listen or read along; use a key word, tap, or card when ready.",
-    "Write every constraint—explicit and implicit—as a numbered checklist: budget cap, capacity floor, nonnegativity (x ≥ 0, y ≥ 0), and integer-only counts. Check a candidate against every single row on that list. One 'no' eliminates the candidate even if every other row reads 'yes'. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful constraint checklist cards, feasible-region grids, contextual domain strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Write every constraint—explicit and implicit—as a numbered checklist: budget cap, capacity floor, nonnegativity (x ≥ 0, y ≥ 0), and integer-only counts. Check a candidate against every single row on that list. One 'no' eliminates the candidate even if every other row reads 'yes'.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-3-transfer", title: "Check whether a mathematical answer is feasible: in a community blood-drive logistics desk",
     skillId: S_ccssMathHsaCedA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1146,10 +991,8 @@ const activities: Activity[] = [
   }, [
     "A mobile clinic books a whole-blood appointments (15 min each) and b platelet appointments (60 min each) within 480 total chair-minutes, aiming for at least 14 appointments. Which schedule (a, b) is viable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mobile clinic books a whole-blood appointments (15 min each) and b platelet appointments (60 min each) within 480 total chair-minutes, aiming for at least 14 appointments. Which schedule (a, b) is viable? Answer with a single key word, number, tap, or card choice.",
-    "A mobile clinic books a whole-blood appointments (15 min each) and b platelet appointments (60 min each) within 480 total chair-minutes, aiming for at least 14 appointments. Which schedule (a, b) is viable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constraint checklist cards, feasible-region grids, contextual domain strips, and graphing calculators on the desk, a mobile clinic books a whole-blood appointments (15 min each) and b platelet appointments (60 min each) within 480 total chair-minutes, aiming for at least 14 appointments. Which schedule (a, b) is viable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-3-show", title: "Check whether a mathematical answer is feasible: show what you know",
     skillId: S_ccssMathHsaCedA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-3","rubric-cards","help-cards"],
@@ -1159,10 +1002,8 @@ const activities: Activity[] = [
   }, [
     "A warehouse freight model requires 18x + 25y ≤ 450 (weight in kg) and x + y ≥ 18 (minimum crates) with nonnegative integer crates. Among (10, 11), (10, 7), and (12, 8), which plan is viable and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A warehouse freight model requires 18x + 25y ≤ 450 (weight in kg) and x + y ≥ 18 (minimum crates) with nonnegative integer crates. Among (10, 11), (10, 7), and (12, 8), which plan is viable and why? Answer with a single key word, number, tap, or card choice.",
-    "A warehouse freight model requires 18x + 25y ≤ 450 (weight in kg) and x + y ≥ 18 (minimum crates) with nonnegative integer crates. Among (10, 11), (10, 7), and (12, 8), which plan is viable and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constraint checklist cards, feasible-region grids, contextual domain strips, and graphing calculators on the desk, a warehouse freight model requires 18x + 25y ≤ 450 (weight in kg) and x + y ≥ 18 (minimum crates) with nonnegative integer crates. Among (10, 11), (10, 7), and (12, 8), which plan is viable and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-4-instruction", title: "Rearrange a formula for the needed quantity: worked example",
     skillId: S_ccssMathHsaCedA4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-4","steps"],
@@ -1170,10 +1011,8 @@ const activities: Activity[] = [
   }, [
     "Rearranging a literal formula isolates a chosen variable while preserving the exact same mathematical relationship. Apply inverse operations in reverse order of evaluation: clear fractions or outer factors first, undo additions or subtractions, isolate the target term, and apply square roots when solving for a squared positive quantity. Whenever the target variable appears in more than one term, gather those terms on one side and factor the target out once before dividing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Rearranging a literal formula isolates a chosen variable while preserving the exact same mathematical relationship. Apply inverse operations in reverse order of evaluation: clear fractions or outer factors first, undo additions or subtractions, isolate the target term, and apply square roots when solving for a squared positive quantity. Whenever the target variable appears in more than one term, gather those terms on one side and factor the target out once before dividing. Listen or read along; use a key word, tap, or card when ready.",
-    "Rearranging a literal formula isolates a chosen variable while preserving the exact same mathematical relationship. Apply inverse operations in reverse order of evaluation: clear fractions or outer factors first, undo additions or subtractions, isolate the target term, and apply square roots when solving for a squared positive quantity. Whenever the target variable appears in more than one term, gather those terms on one side and factor the target out once before dividing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful literal-formula transformation cards, inverse-operation ladders, science formula sheets, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Rearranging a literal formula isolates a chosen variable while preserving the exact same mathematical relationship. Apply inverse operations in reverse order of evaluation: clear fractions or outer factors first, undo additions or subtractions, isolate the target term, and apply square roots when solving for a squared positive quantity. Whenever the target variable appears in more than one term, gather those terms on one side and factor the target out once before dividing.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-4-guided", title: "Rearrange a formula for the needed quantity: guided practice",
     skillId: S_ccssMathHsaCedA4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-4","steps"],
@@ -1182,10 +1021,8 @@ const activities: Activity[] = [
   }, [
     "Rearrange the trapezoid area formula A = (1/2)h(b_1 + b_2) to isolate the base b_1 (assuming h > 0). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rearrange the trapezoid area formula A = (1/2)h(b_1 + b_2) to isolate the base b_1 (assuming h > 0). Answer with a single key word, number, tap, or card choice.",
-    "Rearrange the trapezoid area formula A = (1/2)h(b_1 + b_2) to isolate the base b_1 (assuming h > 0). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful literal-formula transformation cards, inverse-operation ladders, science formula sheets, and dry-erase boards on the desk, rearrange the trapezoid area formula A = (1/2)h(b_1 + b_2) to isolate the base b_1 (assuming h > 0). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-4-independent", title: "Rearrange a formula for the needed quantity: independent check",
     skillId: S_ccssMathHsaCedA4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-4"],
@@ -1194,10 +1031,8 @@ const activities: Activity[] = [
   }, [
     "Rearrange the kinetic-energy formula K = (1/2)mv^2 to express positive speed v in terms of K and m (m > 0, K ≥ 0). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rearrange the kinetic-energy formula K = (1/2)mv^2 to express positive speed v in terms of K and m (m > 0, K ≥ 0). Answer with a single key word, number, tap, or card choice.",
-    "Rearrange the kinetic-energy formula K = (1/2)mv^2 to express positive speed v in terms of K and m (m > 0, K ≥ 0). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful literal-formula transformation cards, inverse-operation ladders, science formula sheets, and dry-erase boards on the desk, rearrange the kinetic-energy formula K = (1/2)mv^2 to express positive speed v in terms of K and m (m > 0, K ≥ 0). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-4-match", title: "Rearrange a formula for the needed quantity: sort and match",
     skillId: S_ccssMathHsaCedA4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-4"],
@@ -1211,10 +1046,8 @@ const activities: Activity[] = [
   }, [
     "Match each science or geometry formula to the equivalent equation isolating its target letter. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each science or geometry formula to the equivalent equation isolating its target letter. Tap, slide, or name each matching pair.",
-    "Match each science or geometry formula to the equivalent equation isolating its target letter. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful literal-formula transformation cards, inverse-operation ladders, science formula sheets, and dry-erase boards on the desk, match each science or geometry formula to the equivalent equation isolating its target letter. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-4-check", title: "Rearrange a formula for the needed quantity: formative check",
     skillId: S_ccssMathHsaCedA4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-4","rubric-cards"],
@@ -1223,10 +1056,8 @@ const activities: Activity[] = [
   }, [
     "Rearrange the thin-lens optics equation 1/f = 1/u + 1/v to isolate focal length f (assuming u + v ≠ 0). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rearrange the thin-lens optics equation 1/f = 1/u + 1/v to isolate focal length f (assuming u + v ≠ 0). Answer with a single key word, number, tap, or card choice.",
-    "Rearrange the thin-lens optics equation 1/f = 1/u + 1/v to isolate focal length f (assuming u + v ≠ 0). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful literal-formula transformation cards, inverse-operation ladders, science formula sheets, and dry-erase boards on the desk, rearrange the thin-lens optics equation 1/f = 1/u + 1/v to isolate focal length f (assuming u + v ≠ 0). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-4-reteach", title: "Rearrange a formula for the needed quantity: another way in",
     skillId: S_ccssMathHsaCedA4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-ced-a-4","steps"],
@@ -1234,10 +1065,8 @@ const activities: Activity[] = [
   }, [
     "When a literal equation looks crowded, circle the single variable you want alone and treat every other letter like an ordinary constant. To check your rearranged formula, pick simple test numbers (for instance u = 6, v = 3 gives 1/f = 1/6 + 1/3 = 1/2, so f = 2) and confirm that your new formula produces the exact same number. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a literal equation looks crowded, circle the single variable you want alone and treat every other letter like an ordinary constant. To check your rearranged formula, pick simple test numbers (for instance u = 6, v = 3 gives 1/f = 1/6 + 1/3 = 1/2, so f = 2) and confirm that your new formula produces the exact same number. Listen or read along; use a key word, tap, or card when ready.",
-    "When a literal equation looks crowded, circle the single variable you want alone and treat every other letter like an ordinary constant. To check your rearranged formula, pick simple test numbers (for instance u = 6, v = 3 gives 1/f = 1/6 + 1/3 = 1/2, so f = 2) and confirm that your new formula produces the exact same number. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful literal-formula transformation cards, inverse-operation ladders, science formula sheets, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: When a literal equation looks crowded, circle the single variable you want alone and treat every other letter like an ordinary constant. To check your rearranged formula, pick simple test numbers (for instance u = 6, v = 3 gives 1/f = 1/6 + 1/3 = 1/2, so f = 2) and confirm that your new formula produces the exact same number.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-4-transfer", title: "Rearrange a formula for the needed quantity: in a civil hydrology testing station",
     skillId: S_ccssMathHsaCedA4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1247,10 +1076,8 @@ const activities: Activity[] = [
   }, [
     "Hydrologists model groundwater discharge with Q = kA(h_1 - h_2) / L and need to compute upstream head h_1 directly. Which rearrangement isolates h_1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Hydrologists model groundwater discharge with Q = kA(h_1 - h_2) / L and need to compute upstream head h_1 directly. Which rearrangement isolates h_1? Answer with a single key word, number, tap, or card choice.",
-    "Hydrologists model groundwater discharge with Q = kA(h_1 - h_2) / L and need to compute upstream head h_1 directly. Which rearrangement isolates h_1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful literal-formula transformation cards, inverse-operation ladders, science formula sheets, and dry-erase boards on the desk, hydrologists model groundwater discharge with Q = kA(h_1 - h_2) / L and need to compute upstream head h_1 directly. Which rearrangement isolates h_1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-ced-a-4-show", title: "Rearrange a formula for the needed quantity: show what you know",
     skillId: S_ccssMathHsaCedA4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-ced-a-4","rubric-cards","help-cards"],
@@ -1260,10 +1087,8 @@ const activities: Activity[] = [
   }, [
     "Isolate height h in cylinder surface area S = 2πr^2 + 2πrh, and isolate x in y = (3x - 4) / (x + 2) (for y ≠ 3). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Isolate height h in cylinder surface area S = 2πr^2 + 2πrh, and isolate x in y = (3x - 4) / (x + 2) (for y ≠ 3). Answer with a single key word, number, tap, or card choice.",
-    "Isolate height h in cylinder surface area S = 2πr^2 + 2πrh, and isolate x in y = (3x - 4) / (x + 2) (for y ≠ 3). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful literal-formula transformation cards, inverse-operation ladders, science formula sheets, and dry-erase boards on the desk, isolate height h in cylinder surface area S = 2πr^2 + 2πrh, and isolate x in y = (3x - 4) / (x + 2) (for y ≠ 3). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-1-instruction", title: "Explain why an equation-solving step is valid: worked example",
     skillId: S_ccssMathHsaReiA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-a-1","steps"],
@@ -1271,10 +1096,8 @@ const activities: Activity[] = [
   }, [
     "Solving an equation constructs a logical chain of equivalent equations sharing the exact same solution set. Each transformation rests on a specific justification: the Distributive Property expands products, Combining Like Terms simplifies one side, and the Addition, Subtraction, Multiplication (by a nonzero constant), and Division (by a nonzero constant) Properties of Equality preserve truth across both sides. Dividing by a variable expression that can equal zero is not reversible and can erase valid solutions. Follow the worked example step by step; replay or pause any part before continuing.",
     "Solving an equation constructs a logical chain of equivalent equations sharing the exact same solution set. Each transformation rests on a specific justification: the Distributive Property expands products, Combining Like Terms simplifies one side, and the Addition, Subtraction, Multiplication (by a nonzero constant), and Division (by a nonzero constant) Properties of Equality preserve truth across both sides. Dividing by a variable expression that can equal zero is not reversible and can erase valid solutions. Listen or read along; use a key word, tap, or card when ready.",
-    "Solving an equation constructs a logical chain of equivalent equations sharing the exact same solution set. Each transformation rests on a specific justification: the Distributive Property expands products, Combining Like Terms simplifies one side, and the Addition, Subtraction, Multiplication (by a nonzero constant), and Division (by a nonzero constant) Properties of Equality preserve truth across both sides. Dividing by a variable expression that can equal zero is not reversible and can erase valid solutions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column algebraic proof strips, equality-property cards, error-audit sheets, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Solving an equation constructs a logical chain of equivalent equations sharing the exact same solution set. Each transformation rests on a specific justification: the Distributive Property expands products, Combining Like Terms simplifies one side, and the Addition, Subtraction, Multiplication (by a nonzero constant), and Division (by a nonzero constant) Properties of Equality preserve truth across both sides. Dividing by a variable expression that can equal zero is not reversible and can erase valid solutions.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-1-guided", title: "Explain why an equation-solving step is valid: guided practice",
     skillId: S_ccssMathHsaReiA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-a-1","steps"],
@@ -1283,10 +1106,8 @@ const activities: Activity[] = [
   }, [
     "Review the two steps transforming 3(2x - 5) = 21 into 6x - 15 = 21 and then into 6x = 36. Which pair of properties justifies these two transitions in order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the two steps transforming 3(2x - 5) = 21 into 6x - 15 = 21 and then into 6x = 36. Which pair of properties justifies these two transitions in order? Answer with a single key word, number, tap, or card choice.",
-    "Review the two steps transforming 3(2x - 5) = 21 into 6x - 15 = 21 and then into 6x = 36. Which pair of properties justifies these two transitions in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column algebraic proof strips, equality-property cards, error-audit sheets, and dry-erase boards on the desk, review the two steps transforming 3(2x - 5) = 21 into 6x - 15 = 21 and then into 6x = 36. Which pair of properties justifies these two transitions in order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-1-independent", title: "Explain why an equation-solving step is valid: independent check",
     skillId: S_ccssMathHsaReiA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-a-1"],
@@ -1295,10 +1116,8 @@ const activities: Activity[] = [
   }, [
     "A student solves x^2 = 5x by dividing both sides by x to conclude x = 5. Why does this step alter the solution set? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student solves x^2 = 5x by dividing both sides by x to conclude x = 5. Why does this step alter the solution set? Answer with a single key word, number, tap, or card choice.",
-    "A student solves x^2 = 5x by dividing both sides by x to conclude x = 5. Why does this step alter the solution set? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column algebraic proof strips, equality-property cards, error-audit sheets, and dry-erase boards on the desk, a student solves x^2 = 5x by dividing both sides by x to conclude x = 5. Why does this step alter the solution set? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-1-match", title: "Explain why an equation-solving step is valid: sort and match",
     skillId: S_ccssMathHsaReiA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-a-1"],
@@ -1312,10 +1131,8 @@ const activities: Activity[] = [
   }, [
     "Connect each equation-solving transition to the algebraic property that justifies it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each equation-solving transition to the algebraic property that justifies it. Tap, slide, or name each matching pair.",
-    "Connect each equation-solving transition to the algebraic property that justifies it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column algebraic proof strips, equality-property cards, error-audit sheets, and dry-erase boards on the desk, connect each equation-solving transition to the algebraic property that justifies it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-1-check", title: "Explain why an equation-solving step is valid: formative check",
     skillId: S_ccssMathHsaReiA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-a-1","rubric-cards"],
@@ -1324,10 +1141,8 @@ const activities: Activity[] = [
   }, [
     "To solve (2/3)(x - 6) + 4 = 10, Maya subtracts 4 to get (2/3)(x - 6) = 6, then multiplies both sides by 3/2 to reach x - 6 = 9. Why is her second step guaranteed to preserve every solution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To solve (2/3)(x - 6) + 4 = 10, Maya subtracts 4 to get (2/3)(x - 6) = 6, then multiplies both sides by 3/2 to reach x - 6 = 9. Why is her second step guaranteed to preserve every solution? Answer with a single key word, number, tap, or card choice.",
-    "To solve (2/3)(x - 6) + 4 = 10, Maya subtracts 4 to get (2/3)(x - 6) = 6, then multiplies both sides by 3/2 to reach x - 6 = 9. Why is her second step guaranteed to preserve every solution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column algebraic proof strips, equality-property cards, error-audit sheets, and dry-erase boards on the desk, to solve (2/3)(x - 6) + 4 = 10, Maya subtracts 4 to get (2/3)(x - 6) = 6, then multiplies both sides by 3/2 to reach x - 6 = 9. Why is her second step guaranteed to preserve every solution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-1-reteach", title: "Explain why an equation-solving step is valid: another way in",
     skillId: S_ccssMathHsaReiA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-a-1","steps"],
@@ -1335,10 +1150,8 @@ const activities: Activity[] = [
   }, [
     "Apply the reversibility test at every step: can you undo your move for every possible real number x? Adding 15 is undone by subtracting 15, and multiplying by 3/2 is undone by multiplying by 2/3. By contrast, dividing by (x - 4) cannot be undone if x = 4, so factor and use the Zero Product Property instead. Follow the worked example step by step; replay or pause any part before continuing.",
     "Apply the reversibility test at every step: can you undo your move for every possible real number x? Adding 15 is undone by subtracting 15, and multiplying by 3/2 is undone by multiplying by 2/3. By contrast, dividing by (x - 4) cannot be undone if x = 4, so factor and use the Zero Product Property instead. Listen or read along; use a key word, tap, or card when ready.",
-    "Apply the reversibility test at every step: can you undo your move for every possible real number x? Adding 15 is undone by subtracting 15, and multiplying by 3/2 is undone by multiplying by 2/3. By contrast, dividing by (x - 4) cannot be undone if x = 4, so factor and use the Zero Product Property instead. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column algebraic proof strips, equality-property cards, error-audit sheets, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Apply the reversibility test at every step: can you undo your move for every possible real number x? Adding 15 is undone by subtracting 15, and multiplying by 3/2 is undone by multiplying by 2/3. By contrast, dividing by (x - 4) cannot be undone if x = 4, so factor and use the Zero Product Property instead.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-1-transfer", title: "Explain why an equation-solving step is valid: in a symbolic-proof grader audit",
     skillId: S_ccssMathHsaReiA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1348,10 +1161,8 @@ const activities: Activity[] = [
   }, [
     "An automated proof trace displays: Line 1: 5(x - 2) = 3x + 8; Line 2: 5x - 10 = 3x + 8; Line 3: 2x - 10 = 8; Line 4: 2x = 18; Line 5: x = 9. Which property justifies moving from Line 2 to Line 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An automated proof trace displays: Line 1: 5(x - 2) = 3x + 8; Line 2: 5x - 10 = 3x + 8; Line 3: 2x - 10 = 8; Line 4: 2x = 18; Line 5: x = 9. Which property justifies moving from Line 2 to Line 3? Answer with a single key word, number, tap, or card choice.",
-    "An automated proof trace displays: Line 1: 5(x - 2) = 3x + 8; Line 2: 5x - 10 = 3x + 8; Line 3: 2x - 10 = 8; Line 4: 2x = 18; Line 5: x = 9. Which property justifies moving from Line 2 to Line 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column algebraic proof strips, equality-property cards, error-audit sheets, and dry-erase boards on the desk, an automated proof trace displays: Line 1: 5(x - 2) = 3x + 8; Line 2: 5x - 10 = 3x + 8; Line 3: 2x - 10 = 8; Line 4: 2x = 18; Line 5: x = 9. Which property justifies moving from Line 2 to Line 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-1-show", title: "Explain why an equation-solving step is valid: show what you know",
     skillId: S_ccssMathHsaReiA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-a-1","rubric-cards","help-cards"],
@@ -1361,10 +1172,8 @@ const activities: Activity[] = [
   }, [
     "Examine the sequence: (1) (x - 4)(x + 1) = 3(x - 4) → (2) x + 1 = 3 → (3) x = 2. Identify the flaw in the reasoning and give the complete solution set. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the sequence: (1) (x - 4)(x + 1) = 3(x - 4) → (2) x + 1 = 3 → (3) x = 2. Identify the flaw in the reasoning and give the complete solution set. Answer with a single key word, number, tap, or card choice.",
-    "Examine the sequence: (1) (x - 4)(x + 1) = 3(x - 4) → (2) x + 1 = 3 → (3) x = 2. Identify the flaw in the reasoning and give the complete solution set. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column algebraic proof strips, equality-property cards, error-audit sheets, and dry-erase boards on the desk, examine the sequence: (1) (x - 4)(x + 1) = 3(x - 4) → (2) x + 1 = 3 → (3) x = 2. Identify the flaw in the reasoning and give the complete solution set. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-2-instruction", title: "Check solutions after clearing fractions or roots: worked example",
     skillId: S_ccssMathHsaReiA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-a-2","steps"],
@@ -1372,10 +1181,8 @@ const activities: Activity[] = [
   }, [
     "Solving rational equations by multiplying by a variable LCD and solving radical equations by squaring both sides are one-way steps that can create extraneous solutions—numbers that satisfy the transformed polynomial equation yet fail the original equation. In rational equations, exclude any root that zeroes out an original denominator. In square-root equations, isolate the radical before squaring, then substitute every candidate into the very first equation to verify that the principal (nonnegative) root matches. Follow the worked example step by step; replay or pause any part before continuing.",
     "Solving rational equations by multiplying by a variable LCD and solving radical equations by squaring both sides are one-way steps that can create extraneous solutions—numbers that satisfy the transformed polynomial equation yet fail the original equation. In rational equations, exclude any root that zeroes out an original denominator. In square-root equations, isolate the radical before squaring, then substitute every candidate into the very first equation to verify that the principal (nonnegative) root matches. Listen or read along; use a key word, tap, or card when ready.",
-    "Solving rational equations by multiplying by a variable LCD and solving radical equations by squaring both sides are one-way steps that can create extraneous solutions—numbers that satisfy the transformed polynomial equation yet fail the original equation. In rational equations, exclude any root that zeroes out an original denominator. In square-root equations, isolate the radical before squaring, then substitute every candidate into the very first equation to verify that the principal (nonnegative) root matches. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful extraneous-root audit checklists, domain-restriction strips, radical-isolation cards, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Solving rational equations by multiplying by a variable LCD and solving radical equations by squaring both sides are one-way steps that can create extraneous solutions—numbers that satisfy the transformed polynomial equation yet fail the original equation. In rational equations, exclude any root that zeroes out an original denominator. In square-root equations, isolate the radical before squaring, then substitute every candidate into the very first equation to verify that the principal (nonnegative) root matches.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-2-guided", title: "Check solutions after clearing fractions or roots: guided practice",
     skillId: S_ccssMathHsaReiA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-a-2","steps"],
@@ -1384,10 +1191,8 @@ const activities: Activity[] = [
   }, [
     "Solve sqrt(2x + 7) = x + 2 by squaring both sides, then check each candidate in the original equation. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve sqrt(2x + 7) = x + 2 by squaring both sides, then check each candidate in the original equation. Answer with a single key word, number, tap, or card choice.",
-    "Solve sqrt(2x + 7) = x + 2 by squaring both sides, then check each candidate in the original equation. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful extraneous-root audit checklists, domain-restriction strips, radical-isolation cards, and calculators on the desk, solve sqrt(2x + 7) = x + 2 by squaring both sides, then check each candidate in the original equation. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-2-independent", title: "Check solutions after clearing fractions or roots: independent check",
     skillId: S_ccssMathHsaReiA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-a-2"],
@@ -1396,10 +1201,8 @@ const activities: Activity[] = [
   }, [
     "Determine the true solution set of the rational equation x / (x - 3) = 3 / (x - 3) + 2. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Determine the true solution set of the rational equation x / (x - 3) = 3 / (x - 3) + 2. Answer with a single key word, number, tap, or card choice.",
-    "Determine the true solution set of the rational equation x / (x - 3) = 3 / (x - 3) + 2. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful extraneous-root audit checklists, domain-restriction strips, radical-isolation cards, and calculators on the desk, determine the true solution set of the rational equation x / (x - 3) = 3 / (x - 3) + 2. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-2-match", title: "Check solutions after clearing fractions or roots: sort and match",
     skillId: S_ccssMathHsaReiA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-a-2"],
@@ -1413,10 +1216,8 @@ const activities: Activity[] = [
   }, [
     "Judge each proposed root after substituting it back into the original radical or rational equation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Judge each proposed root after substituting it back into the original radical or rational equation. Tap, slide, or name each matching pair.",
-    "Judge each proposed root after substituting it back into the original radical or rational equation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful extraneous-root audit checklists, domain-restriction strips, radical-isolation cards, and calculators on the desk, judge each proposed root after substituting it back into the original radical or rational equation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-2-check", title: "Check solutions after clearing fractions or roots: formative check",
     skillId: S_ccssMathHsaReiA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-a-2","rubric-cards"],
@@ -1425,10 +1226,8 @@ const activities: Activity[] = [
   }, [
     "Find the valid solutions to both sqrt(3x - 2) - 4 = 0 and 2 / (x + 1) = 5 / (x + 4). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the valid solutions to both sqrt(3x - 2) - 4 = 0 and 2 / (x + 1) = 5 / (x + 4). Answer with a single key word, number, tap, or card choice.",
-    "Find the valid solutions to both sqrt(3x - 2) - 4 = 0 and 2 / (x + 1) = 5 / (x + 4). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful extraneous-root audit checklists, domain-restriction strips, radical-isolation cards, and calculators on the desk, find the valid solutions to both sqrt(3x - 2) - 4 = 0 and 2 / (x + 1) = 5 / (x + 4). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-2-reteach", title: "Check solutions after clearing fractions or roots: another way in",
     skillId: S_ccssMathHsaReiA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-a-2","steps"],
@@ -1436,10 +1235,8 @@ const activities: Activity[] = [
   }, [
     "Never test your candidate roots in a squared or fraction-cleared line—those lines are exactly where extraneous values sneak in. Always plug back into the untouched original equation, remembering two ironclad rules: denominators can never equal 0, and principal square roots sqrt(u) are always ≥ 0. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never test your candidate roots in a squared or fraction-cleared line—those lines are exactly where extraneous values sneak in. Always plug back into the untouched original equation, remembering two ironclad rules: denominators can never equal 0, and principal square roots sqrt(u) are always ≥ 0. Listen or read along; use a key word, tap, or card when ready.",
-    "Never test your candidate roots in a squared or fraction-cleared line—those lines are exactly where extraneous values sneak in. Always plug back into the untouched original equation, remembering two ironclad rules: denominators can never equal 0, and principal square roots sqrt(u) are always ≥ 0. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful extraneous-root audit checklists, domain-restriction strips, radical-isolation cards, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Never test your candidate roots in a squared or fraction-cleared line—those lines are exactly where extraneous values sneak in. Always plug back into the untouched original equation, remembering two ironclad rules: denominators can never equal 0, and principal square roots sqrt(u) are always ≥ 0.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-2-transfer", title: "Check solutions after clearing fractions or roots: in a marine navigation radar station",
     skillId: S_ccssMathHsaReiA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1449,10 +1246,8 @@ const activities: Activity[] = [
   }, [
     "A radar line-of-sight condition reduces to sqrt(5h + 16) = h + 2 for antenna height parameter h. Which candidate value(s) truly satisfy this equation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A radar line-of-sight condition reduces to sqrt(5h + 16) = h + 2 for antenna height parameter h. Which candidate value(s) truly satisfy this equation? Answer with a single key word, number, tap, or card choice.",
-    "A radar line-of-sight condition reduces to sqrt(5h + 16) = h + 2 for antenna height parameter h. Which candidate value(s) truly satisfy this equation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful extraneous-root audit checklists, domain-restriction strips, radical-isolation cards, and calculators on the desk, a radar line-of-sight condition reduces to sqrt(5h + 16) = h + 2 for antenna height parameter h. Which candidate value(s) truly satisfy this equation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-a-2-show", title: "Check solutions after clearing fractions or roots: show what you know",
     skillId: S_ccssMathHsaReiA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-a-2","rubric-cards","help-cards"],
@@ -1462,10 +1257,8 @@ const activities: Activity[] = [
   }, [
     "Solve x^2 / (x - 5) = 25 / (x - 5) + 4 by clearing the denominator and checking every resulting root in the original equation. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve x^2 / (x - 5) = 25 / (x - 5) + 4 by clearing the denominator and checking every resulting root in the original equation. Answer with a single key word, number, tap, or card choice.",
-    "Solve x^2 / (x - 5) = 25 / (x - 5) + 4 by clearing the denominator and checking every resulting root in the original equation. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful extraneous-root audit checklists, domain-restriction strips, radical-isolation cards, and calculators on the desk, solve x^2 / (x - 5) = 25 / (x - 5) + 4 by clearing the denominator and checking every resulting root in the original equation. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-3-instruction", title: "Solve linear equations and inequalities with parameters: worked example",
     skillId: S_ccssMathHsaReiB3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-b-3","steps"],
@@ -1473,10 +1266,8 @@ const activities: Activity[] = [
   }, [
     "Solving one-variable linear equations and inequalities with literal coefficients—such as ax + b = cx + d or kx - q ≤ r—follows the same isolation strategy as numeric equations, paired with two essential checks. First, before dividing by a literal coefficient like (a - c), state the restriction a ≠ c and note that a = c leads either to an identity (infinitely many solutions) or a contradiction (no solution). Second, in any inequality, dividing by a negative parameter reverses the inequality symbol. Follow the worked example step by step; replay or pause any part before continuing.",
     "Solving one-variable linear equations and inequalities with literal coefficients—such as ax + b = cx + d or kx - q ≤ r—follows the same isolation strategy as numeric equations, paired with two essential checks. First, before dividing by a literal coefficient like (a - c), state the restriction a ≠ c and note that a = c leads either to an identity (infinitely many solutions) or a contradiction (no solution). Second, in any inequality, dividing by a negative parameter reverses the inequality symbol. Listen or read along; use a key word, tap, or card when ready.",
-    "Solving one-variable linear equations and inequalities with literal coefficients—such as ax + b = cx + d or kx - q ≤ r—follows the same isolation strategy as numeric equations, paired with two essential checks. First, before dividing by a literal coefficient like (a - c), state the restriction a ≠ c and note that a = c leads either to an identity (infinitely many solutions) or a contradiction (no solution). Second, in any inequality, dividing by a negative parameter reverses the inequality symbol. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful parameterized equation cards, inequality sign-flip strips, case-split organizers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Solving one-variable linear equations and inequalities with literal coefficients—such as ax + b = cx + d or kx - q ≤ r—follows the same isolation strategy as numeric equations, paired with two essential checks. First, before dividing by a literal coefficient like (a - c), state the restriction a ≠ c and note that a = c leads either to an identity (infinitely many solutions) or a contradiction (no solution). Second, in any inequality, dividing by a negative parameter reverses the inequality symbol.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-3-guided", title: "Solve linear equations and inequalities with parameters: guided practice",
     skillId: S_ccssMathHsaReiB3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-b-3","steps"],
@@ -1485,10 +1276,8 @@ const activities: Activity[] = [
   }, [
     "Solve ax + 5 = 2x + b for x in terms of a and b, noting the condition needed to divide. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve ax + 5 = 2x + b for x in terms of a and b, noting the condition needed to divide. Answer with a single key word, number, tap, or card choice.",
-    "Solve ax + 5 = 2x + b for x in terms of a and b, noting the condition needed to divide. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parameterized equation cards, inequality sign-flip strips, case-split organizers, and dry-erase boards on the desk, solve ax + 5 = 2x + b for x in terms of a and b, noting the condition needed to divide. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-3-independent", title: "Solve linear equations and inequalities with parameters: independent check",
     skillId: S_ccssMathHsaReiB3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-3"],
@@ -1497,10 +1286,8 @@ const activities: Activity[] = [
   }, [
     "Solve the parameterized inequality kx - 7 ≤ 11 for x under the condition that parameter k is negative (k < 0). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve the parameterized inequality kx - 7 ≤ 11 for x under the condition that parameter k is negative (k < 0). Answer with a single key word, number, tap, or card choice.",
-    "Solve the parameterized inequality kx - 7 ≤ 11 for x under the condition that parameter k is negative (k < 0). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parameterized equation cards, inequality sign-flip strips, case-split organizers, and dry-erase boards on the desk, solve the parameterized inequality kx - 7 ≤ 11 for x under the condition that parameter k is negative (k < 0). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-3-match", title: "Solve linear equations and inequalities with parameters: sort and match",
     skillId: S_ccssMathHsaReiB3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-3"],
@@ -1514,10 +1301,8 @@ const activities: Activity[] = [
   }, [
     "Sort each parameterized linear statement by how its coefficient affects the solution set. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each parameterized linear statement by how its coefficient affects the solution set. Tap, slide, or name each matching pair.",
-    "Sort each parameterized linear statement by how its coefficient affects the solution set. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful parameterized equation cards, inequality sign-flip strips, case-split organizers, and dry-erase boards on the desk, sort each parameterized linear statement by how its coefficient affects the solution set. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-3-check", title: "Solve linear equations and inequalities with parameters: formative check",
     skillId: S_ccssMathHsaReiB3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-3","rubric-cards"],
@@ -1526,10 +1311,8 @@ const activities: Activity[] = [
   }, [
     "Solve the literal linear equation 3(x - c) = 5x + d for x. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve the literal linear equation 3(x - c) = 5x + d for x. Answer with a single key word, number, tap, or card choice.",
-    "Solve the literal linear equation 3(x - c) = 5x + d for x. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parameterized equation cards, inequality sign-flip strips, case-split organizers, and dry-erase boards on the desk, solve the literal linear equation 3(x - c) = 5x + d for x. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-3-reteach", title: "Solve linear equations and inequalities with parameters: another way in",
     skillId: S_ccssMathHsaReiB3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-b-3","steps"],
@@ -1537,10 +1320,8 @@ const activities: Activity[] = [
   }, [
     "When a literal sign feels uncertain, test your steps with a concrete number first: plug k = -2 into kx - 7 ≤ 11 to see -2x ≤ 18 become x ≥ -9 = 18 / (-2). Notice the inequality flips because k itself is negative even though no minus sign sits in front of the letter k. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a literal sign feels uncertain, test your steps with a concrete number first: plug k = -2 into kx - 7 ≤ 11 to see -2x ≤ 18 become x ≥ -9 = 18 / (-2). Notice the inequality flips because k itself is negative even though no minus sign sits in front of the letter k. Listen or read along; use a key word, tap, or card when ready.",
-    "When a literal sign feels uncertain, test your steps with a concrete number first: plug k = -2 into kx - 7 ≤ 11 to see -2x ≤ 18 become x ≥ -9 = 18 / (-2). Notice the inequality flips because k itself is negative even though no minus sign sits in front of the letter k. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful parameterized equation cards, inequality sign-flip strips, case-split organizers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: When a literal sign feels uncertain, test your steps with a concrete number first: plug k = -2 into kx - 7 ≤ 11 to see -2x ≤ 18 become x ≥ -9 = 18 / (-2). Notice the inequality flips because k itself is negative even though no minus sign sits in front of the letter k.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-3-transfer", title: "Solve linear equations and inequalities with parameters: in a thermal sensor calibration lab",
     skillId: S_ccssMathHsaReiB3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1550,10 +1331,8 @@ const activities: Activity[] = [
   }, [
     "A heat alarm triggers whenever mT + b > L for temperature T and setpoints b, L. Compare the threshold solution for T when sensor slope m > 0 versus when a redesigned sensor has negative slope m < 0. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A heat alarm triggers whenever mT + b > L for temperature T and setpoints b, L. Compare the threshold solution for T when sensor slope m > 0 versus when a redesigned sensor has negative slope m < 0. Answer with a single key word, number, tap, or card choice.",
-    "A heat alarm triggers whenever mT + b > L for temperature T and setpoints b, L. Compare the threshold solution for T when sensor slope m > 0 versus when a redesigned sensor has negative slope m < 0. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parameterized equation cards, inequality sign-flip strips, case-split organizers, and dry-erase boards on the desk, a heat alarm triggers whenever mT + b > L for temperature T and setpoints b, L. Compare the threshold solution for T when sensor slope m > 0 versus when a redesigned sensor has negative slope m < 0. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-3-show", title: "Solve linear equations and inequalities with parameters: show what you know",
     skillId: S_ccssMathHsaReiB3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-3","rubric-cards","help-cards"],
@@ -1563,10 +1342,8 @@ const activities: Activity[] = [
   }, [
     "Solve (a - 4)x + 6 = 2b for x when a ≠ 4, and explain what happens to the solution set if a = 4 and b = 5. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve (a - 4)x + 6 = 2b for x when a ≠ 4, and explain what happens to the solution set if a = 4 and b = 5. Answer with a single key word, number, tap, or card choice.",
-    "Solve (a - 4)x + 6 = 2b for x when a ≠ 4, and explain what happens to the solution set if a = 4 and b = 5. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parameterized equation cards, inequality sign-flip strips, case-split organizers, and dry-erase boards on the desk, solve (a - 4)x + 6 = 2b for x when a ≠ 4, and explain what happens to the solution set if a = 4 and b = 5. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4a-instruction", title: "Build the quadratic formula by completing a square: worked example",
     skillId: S_ccssMathHsaReiB4a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-b-4a","steps"],
@@ -1574,10 +1351,8 @@ const activities: Activity[] = [
   }, [
     "Completing the square transforms any quadratic x^2 + bx = c into a squared binomial (x + b/2)^2 = c + (b/2)^2 by adding half the linear coefficient squared to both sides. When the leading coefficient a is not 1, divide the entire equation by a first so the x^2 term has coefficient 1. Applying this exact algorithm to the general quadratic ax^2 + bx + c = 0 produces (x + b/(2a))^2 = (b^2 - 4ac) / (4a^2), whose square-root step directly yields the quadratic formula x = (-b ± sqrt(b^2 - 4ac)) / (2a). Follow the worked example step by step; replay or pause any part before continuing.",
     "Completing the square transforms any quadratic x^2 + bx = c into a squared binomial (x + b/2)^2 = c + (b/2)^2 by adding half the linear coefficient squared to both sides. When the leading coefficient a is not 1, divide the entire equation by a first so the x^2 term has coefficient 1. Applying this exact algorithm to the general quadratic ax^2 + bx + c = 0 produces (x + b/(2a))^2 = (b^2 - 4ac) / (4a^2), whose square-root step directly yields the quadratic formula x = (-b ± sqrt(b^2 - 4ac)) / (2a). Listen or read along; use a key word, tap, or card when ready.",
-    "Completing the square transforms any quadratic x^2 + bx = c into a squared binomial (x + b/2)^2 = c + (b/2)^2 by adding half the linear coefficient squared to both sides. When the leading coefficient a is not 1, divide the entire equation by a first so the x^2 term has coefficient 1. Applying this exact algorithm to the general quadratic ax^2 + bx + c = 0 produces (x + b/(2a))^2 = (b^2 - 4ac) / (4a^2), whose square-root step directly yields the quadratic formula x = (-b ± sqrt(b^2 - 4ac)) / (2a). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful completing-the-square area tiles, quadratic-formula derivation strips, coefficient cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Completing the square transforms any quadratic x^2 + bx = c into a squared binomial (x + b/2)^2 = c + (b/2)^2 by adding half the linear coefficient squared to both sides. When the leading coefficient a is not 1, divide the entire equation by a first so the x^2 term has coefficient 1. Applying this exact algorithm to the general quadratic ax^2 + bx + c = 0 produces (x + b/(2a))^2 = (b^2 - 4ac) / (4a^2), whose square-root step directly yields the quadratic formula x = (-b ± sqrt(b^2 - 4ac)) / (2a).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4a-guided", title: "Build the quadratic formula by completing a square: guided practice",
     skillId: S_ccssMathHsaReiB4a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-b-4a","steps"],
@@ -1586,10 +1361,8 @@ const activities: Activity[] = [
   }, [
     "To complete the square on x^2 - 10x = 11, which constant is added to both sides, and what squared equation results? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To complete the square on x^2 - 10x = 11, which constant is added to both sides, and what squared equation results? Answer with a single key word, number, tap, or card choice.",
-    "To complete the square on x^2 - 10x = 11, which constant is added to both sides, and what squared equation results? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful completing-the-square area tiles, quadratic-formula derivation strips, coefficient cards, and dry-erase boards on the desk, to complete the square on x^2 - 10x = 11, which constant is added to both sides, and what squared equation results? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4a-independent", title: "Build the quadratic formula by completing a square: independent check",
     skillId: S_ccssMathHsaReiB4a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-4a"],
@@ -1598,10 +1371,8 @@ const activities: Activity[] = [
   }, [
     "Transform 2x^2 + 12x - 5 = 0 into the completed-square form (x - p)^2 = q. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Transform 2x^2 + 12x - 5 = 0 into the completed-square form (x - p)^2 = q. Answer with a single key word, number, tap, or card choice.",
-    "Transform 2x^2 + 12x - 5 = 0 into the completed-square form (x - p)^2 = q. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful completing-the-square area tiles, quadratic-formula derivation strips, coefficient cards, and dry-erase boards on the desk, transform 2x^2 + 12x - 5 = 0 into the completed-square form (x - p)^2 = q. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4a-match", title: "Build the quadratic formula by completing a square: sort and match",
     skillId: S_ccssMathHsaReiB4a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-4a"],
@@ -1615,10 +1386,8 @@ const activities: Activity[] = [
   }, [
     "Pair each stage of completing the square on ax^2 + bx + c = 0 with its resulting equation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each stage of completing the square on ax^2 + bx + c = 0 with its resulting equation. Tap, slide, or name each matching pair.",
-    "Pair each stage of completing the square on ax^2 + bx + c = 0 with its resulting equation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful completing-the-square area tiles, quadratic-formula derivation strips, coefficient cards, and dry-erase boards on the desk, pair each stage of completing the square on ax^2 + bx + c = 0 with its resulting equation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4a-check", title: "Build the quadratic formula by completing a square: formative check",
     skillId: S_ccssMathHsaReiB4a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-4a","rubric-cards"],
@@ -1627,10 +1396,8 @@ const activities: Activity[] = [
   }, [
     "Which equation accurately represents x^2 + 7x + 3 = 0 after completing the square? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which equation accurately represents x^2 + 7x + 3 = 0 after completing the square? Answer with a single key word, number, tap, or card choice.",
-    "Which equation accurately represents x^2 + 7x + 3 = 0 after completing the square? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful completing-the-square area tiles, quadratic-formula derivation strips, coefficient cards, and dry-erase boards on the desk, which equation accurately represents x^2 + 7x + 3 = 0 after completing the square? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4a-reteach", title: "Build the quadratic formula by completing a square: another way in",
     skillId: S_ccssMathHsaReiB4a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-b-4a","steps"],
@@ -1638,10 +1405,8 @@ const activities: Activity[] = [
   }, [
     "Follow a fixed four-move recipe every time: (1) move the constant to the right side, (2) divide every term by the leading coefficient a, (3) add (half the new x-coefficient)^2 to BOTH sides, and (4) write the left side as (x + half)^2. Remembering step 2 prevents the most frequent completing-the-square error. Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow a fixed four-move recipe every time: (1) move the constant to the right side, (2) divide every term by the leading coefficient a, (3) add (half the new x-coefficient)^2 to BOTH sides, and (4) write the left side as (x + half)^2. Remembering step 2 prevents the most frequent completing-the-square error. Listen or read along; use a key word, tap, or card when ready.",
-    "Follow a fixed four-move recipe every time: (1) move the constant to the right side, (2) divide every term by the leading coefficient a, (3) add (half the new x-coefficient)^2 to BOTH sides, and (4) write the left side as (x + half)^2. Remembering step 2 prevents the most frequent completing-the-square error. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful completing-the-square area tiles, quadratic-formula derivation strips, coefficient cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Follow a fixed four-move recipe every time: (1) move the constant to the right side, (2) divide every term by the leading coefficient a, (3) add (half the new x-coefficient)^2 to BOTH sides, and (4) write the left side as (x + half)^2. Remembering step 2 prevents the most frequent completing-the-square error.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4a-transfer", title: "Build the quadratic formula by completing a square: in a parabolic satellite-dish design team",
     skillId: S_ccssMathHsaReiB4a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1651,10 +1416,8 @@ const activities: Activity[] = [
   }, [
     "An engineer centers a reflector cross-section by completing the square on 3x^2 - 18x + 15 = 0. Which equation shows the completed-square form (x - p)^2 = q? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An engineer centers a reflector cross-section by completing the square on 3x^2 - 18x + 15 = 0. Which equation shows the completed-square form (x - p)^2 = q? Answer with a single key word, number, tap, or card choice.",
-    "An engineer centers a reflector cross-section by completing the square on 3x^2 - 18x + 15 = 0. Which equation shows the completed-square form (x - p)^2 = q? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful completing-the-square area tiles, quadratic-formula derivation strips, coefficient cards, and dry-erase boards on the desk, an engineer centers a reflector cross-section by completing the square on 3x^2 - 18x + 15 = 0. Which equation shows the completed-square form (x - p)^2 = q? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4a-show", title: "Build the quadratic formula by completing a square: show what you know",
     skillId: S_ccssMathHsaReiB4a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-4a","rubric-cards","help-cards"],
@@ -1664,10 +1427,8 @@ const activities: Activity[] = [
   }, [
     "Inside the derivation of the quadratic formula from ax^2 + bx + c = 0, why does -c/a + b^2/(4a^2) simplify to (b^2 - 4ac) / (4a^2)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inside the derivation of the quadratic formula from ax^2 + bx + c = 0, why does -c/a + b^2/(4a^2) simplify to (b^2 - 4ac) / (4a^2)? Answer with a single key word, number, tap, or card choice.",
-    "Inside the derivation of the quadratic formula from ax^2 + bx + c = 0, why does -c/a + b^2/(4a^2) simplify to (b^2 - 4ac) / (4a^2)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful completing-the-square area tiles, quadratic-formula derivation strips, coefficient cards, and dry-erase boards on the desk, inside the derivation of the quadratic formula from ax^2 + bx + c = 0, why does -c/a + b^2/(4a^2) simplify to (b^2 - 4ac) / (4a^2)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4b-roots-instruction", title: "Finish a squared equation directly: worked example",
     skillId: S_ccssMathHsaReiB4bRoots, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-b-4b-roots","steps"],
@@ -1675,10 +1436,8 @@ const activities: Activity[] = [
   }, [
     "When a quadratic equation features a single squared binomial such as a(x - h)^2 + c = d, working backward directly with square roots is cleaner than expanding and factoring. Isolate the squared package completely first to reach (x - h)^2 = k. If k > 0, take BOTH positive and negative roots (± sqrt(k)) to capture both real solutions; if k = 0, there is one repeated real root x = h; if k < 0, no real number squares to a negative value, so the equation has no real solutions. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a quadratic equation features a single squared binomial such as a(x - h)^2 + c = d, working backward directly with square roots is cleaner than expanding and factoring. Isolate the squared package completely first to reach (x - h)^2 = k. If k > 0, take BOTH positive and negative roots (± sqrt(k)) to capture both real solutions; if k = 0, there is one repeated real root x = h; if k < 0, no real number squares to a negative value, so the equation has no real solutions. Listen or read along; use a key word, tap, or card when ready.",
-    "When a quadratic equation features a single squared binomial such as a(x - h)^2 + c = d, working backward directly with square roots is cleaner than expanding and factoring. Isolate the squared package completely first to reach (x - h)^2 = k. If k > 0, take BOTH positive and negative roots (± sqrt(k)) to capture both real solutions; if k = 0, there is one repeated real root x = h; if k < 0, no real number squares to a negative value, so the equation has no real solutions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful square-root isolation strips, real-root count cards, simplified-radical cards, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: When a quadratic equation features a single squared binomial such as a(x - h)^2 + c = d, working backward directly with square roots is cleaner than expanding and factoring. Isolate the squared package completely first to reach (x - h)^2 = k. If k > 0, take BOTH positive and negative roots (± sqrt(k)) to capture both real solutions; if k = 0, there is one repeated real root x = h; if k < 0, no real number squares to a negative value, so the equation has no real solutions.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4b-roots-guided", title: "Finish a squared equation directly: guided practice",
     skillId: S_ccssMathHsaReiB4bRoots, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-b-4b-roots","steps"],
@@ -1687,10 +1446,8 @@ const activities: Activity[] = [
   }, [
     "Find every real solution to the squared equation (x - 4)^2 = 49. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find every real solution to the squared equation (x - 4)^2 = 49. Answer with a single key word, number, tap, or card choice.",
-    "Find every real solution to the squared equation (x - 4)^2 = 49. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square-root isolation strips, real-root count cards, simplified-radical cards, and calculators on the desk, find every real solution to the squared equation (x - 4)^2 = 49. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4b-roots-independent", title: "Finish a squared equation directly: independent check",
     skillId: S_ccssMathHsaReiB4bRoots, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-4b-roots"],
@@ -1699,10 +1456,8 @@ const activities: Activity[] = [
   }, [
     "Solve 3(x + 2)^2 - 15 = 60 for all real values of x. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve 3(x + 2)^2 - 15 = 60 for all real values of x. Answer with a single key word, number, tap, or card choice.",
-    "Solve 3(x + 2)^2 - 15 = 60 for all real values of x. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square-root isolation strips, real-root count cards, simplified-radical cards, and calculators on the desk, solve 3(x + 2)^2 - 15 = 60 for all real values of x. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4b-roots-match", title: "Finish a squared equation directly: sort and match",
     skillId: S_ccssMathHsaReiB4bRoots, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-4b-roots"],
@@ -1716,10 +1471,8 @@ const activities: Activity[] = [
   }, [
     "Connect each squared equation to the count and exact values of its real solutions. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each squared equation to the count and exact values of its real solutions. Tap, slide, or name each matching pair.",
-    "Connect each squared equation to the count and exact values of its real solutions. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful square-root isolation strips, real-root count cards, simplified-radical cards, and calculators on the desk, connect each squared equation to the count and exact values of its real solutions. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4b-roots-check", title: "Finish a squared equation directly: formative check",
     skillId: S_ccssMathHsaReiB4bRoots, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-4b-roots","rubric-cards"],
@@ -1728,10 +1481,8 @@ const activities: Activity[] = [
   }, [
     "Determine the exact real solutions of 2(x - 5)^2 - 14 = 10 in simplified radical form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Determine the exact real solutions of 2(x - 5)^2 - 14 = 10 in simplified radical form. Answer with a single key word, number, tap, or card choice.",
-    "Determine the exact real solutions of 2(x - 5)^2 - 14 = 10 in simplified radical form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square-root isolation strips, real-root count cards, simplified-radical cards, and calculators on the desk, determine the exact real solutions of 2(x - 5)^2 - 14 = 10 in simplified radical form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4b-roots-reteach", title: "Finish a squared equation directly: another way in",
     skillId: S_ccssMathHsaReiB4bRoots, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-b-4b-roots","steps"],
@@ -1739,10 +1490,8 @@ const activities: Activity[] = [
   }, [
     "Peel off outer operations before taking a square root: add or subtract the loose constant first, then divide by the multiplier in front of the parentheses. As soon as you apply the square root to a positive number, split your work into two side-by-side linear equations (+ branch and - branch) so neither solution disappears. Follow the worked example step by step; replay or pause any part before continuing.",
     "Peel off outer operations before taking a square root: add or subtract the loose constant first, then divide by the multiplier in front of the parentheses. As soon as you apply the square root to a positive number, split your work into two side-by-side linear equations (+ branch and - branch) so neither solution disappears. Listen or read along; use a key word, tap, or card when ready.",
-    "Peel off outer operations before taking a square root: add or subtract the loose constant first, then divide by the multiplier in front of the parentheses. As soon as you apply the square root to a positive number, split your work into two side-by-side linear equations (+ branch and - branch) so neither solution disappears. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful square-root isolation strips, real-root count cards, simplified-radical cards, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Peel off outer operations before taking a square root: add or subtract the loose constant first, then divide by the multiplier in front of the parentheses. As soon as you apply the square root to a positive number, split your work into two side-by-side linear equations (+ branch and - branch) so neither solution disappears.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4b-roots-transfer", title: "Finish a squared equation directly: in a civil bridge-cable tension check",
     skillId: S_ccssMathHsaReiB4bRoots, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1752,10 +1501,8 @@ const activities: Activity[] = [
   }, [
     "A parabolic arch height meets a 7-meter clearance beam where 25 - 0.5(x - 12)^2 = 7, with x measuring horizontal distance in meters. At which two positions does the arch cross 7 meters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A parabolic arch height meets a 7-meter clearance beam where 25 - 0.5(x - 12)^2 = 7, with x measuring horizontal distance in meters. At which two positions does the arch cross 7 meters? Answer with a single key word, number, tap, or card choice.",
-    "A parabolic arch height meets a 7-meter clearance beam where 25 - 0.5(x - 12)^2 = 7, with x measuring horizontal distance in meters. At which two positions does the arch cross 7 meters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square-root isolation strips, real-root count cards, simplified-radical cards, and calculators on the desk, a parabolic arch height meets a 7-meter clearance beam where 25 - 0.5(x - 12)^2 = 7, with x measuring horizontal distance in meters. At which two positions does the arch cross 7 meters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-b-4b-roots-show", title: "Finish a squared equation directly: show what you know",
     skillId: S_ccssMathHsaReiB4bRoots, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-b-4b-roots","rubric-cards","help-cards"],
@@ -1765,10 +1512,8 @@ const activities: Activity[] = [
   }, [
     "Solve 5(2x - 3)^2 + 12 = 57 for all real values of x, and explain how the real solution count changes if 57 is lowered to 7. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve 5(2x - 3)^2 + 12 = 57 for all real values of x, and explain how the real solution count changes if 57 is lowered to 7. Answer with a single key word, number, tap, or card choice.",
-    "Solve 5(2x - 3)^2 + 12 = 57 for all real values of x, and explain how the real solution count changes if 57 is lowered to 7. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square-root isolation strips, real-root count cards, simplified-radical cards, and calculators on the desk, solve 5(2x - 3)^2 + 12 = 57 for all real values of x, and explain how the real solution count changes if 57 is lowered to 7. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-5-instruction", title: "Show why elimination preserves a system: worked example",
     skillId: S_ccssMathHsaReiC5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-5","steps"],
@@ -1776,10 +1521,8 @@ const activities: Activity[] = [
   }, [
     "Elimination works because replacing one equation E1 in a linear system {E1, E2} with the linear combination E1 + k·E2—while keeping E2 intact—produces an equivalent system with the exact same solution set. Going forward, any pair (x, y) satisfying both E1 and E2 automatically satisfies E1 + k·E2 by the Addition and Multiplication Properties of Equality. Going backward, because E2 remains in the new system, subtracting k·E2 from (E1 + k·E2) recovers the original equation E1, proving no extra false solutions were introduced. Follow the worked example step by step; replay or pause any part before continuing.",
     "Elimination works because replacing one equation E1 in a linear system {E1, E2} with the linear combination E1 + k·E2—while keeping E2 intact—produces an equivalent system with the exact same solution set. Going forward, any pair (x, y) satisfying both E1 and E2 automatically satisfies E1 + k·E2 by the Addition and Multiplication Properties of Equality. Going backward, because E2 remains in the new system, subtracting k·E2 from (E1 + k·E2) recovers the original equation E1, proving no extra false solutions were introduced. Listen or read along; use a key word, tap, or card when ready.",
-    "Elimination works because replacing one equation E1 in a linear system {E1, E2} with the linear combination E1 + k·E2—while keeping E2 intact—produces an equivalent system with the exact same solution set. Going forward, any pair (x, y) satisfying both E1 and E2 automatically satisfies E1 + k·E2 by the Addition and Multiplication Properties of Equality. Going backward, because E2 remains in the new system, subtracting k·E2 from (E1 + k·E2) recovers the original equation E1, proving no extra false solutions were introduced. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful system-equivalence proof cards, equation-combination strips, coordinate grids, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Elimination works because replacing one equation E1 in a linear system {E1, E2} with the linear combination E1 + k·E2—while keeping E2 intact—produces an equivalent system with the exact same solution set. Going forward, any pair (x, y) satisfying both E1 and E2 automatically satisfies E1 + k·E2 by the Addition and Multiplication Properties of Equality. Going backward, because E2 remains in the new system, subtracting k·E2 from (E1 + k·E2) recovers the original equation E1, proving no extra false solutions were introduced.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-5-guided", title: "Show why elimination preserves a system: guided practice",
     skillId: S_ccssMathHsaReiC5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-5","steps"],
@@ -1788,10 +1531,8 @@ const activities: Activity[] = [
   }, [
     "From the system E1: 2x + 3y = 11 and E2: x - y = 3, we replace E1 with E1 + 3·E2 to obtain {5x = 20, x - y = 3}. Which algebraic operation recovers the original equation E1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "From the system E1: 2x + 3y = 11 and E2: x - y = 3, we replace E1 with E1 + 3·E2 to obtain {5x = 20, x - y = 3}. Which algebraic operation recovers the original equation E1? Answer with a single key word, number, tap, or card choice.",
-    "From the system E1: 2x + 3y = 11 and E2: x - y = 3, we replace E1 with E1 + 3·E2 to obtain {5x = 20, x - y = 3}. Which algebraic operation recovers the original equation E1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful system-equivalence proof cards, equation-combination strips, coordinate grids, and dry-erase boards on the desk, from the system E1: 2x + 3y = 11 and E2: x - y = 3, we replace E1 with E1 + 3·E2 to obtain {5x = 20, x - y = 3}. Which algebraic operation recovers the original equation E1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-5-independent", title: "Show why elimination preserves a system: independent check",
     skillId: S_ccssMathHsaReiC5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-5"],
@@ -1800,10 +1541,8 @@ const activities: Activity[] = [
   }, [
     "Why is it logically essential to keep the unchanged equation E2 after replacing E1 with E1 + k·E2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is it logically essential to keep the unchanged equation E2 after replacing E1 with E1 + k·E2? Answer with a single key word, number, tap, or card choice.",
-    "Why is it logically essential to keep the unchanged equation E2 after replacing E1 with E1 + k·E2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful system-equivalence proof cards, equation-combination strips, coordinate grids, and dry-erase boards on the desk, why is it logically essential to keep the unchanged equation E2 after replacing E1 with E1 + k·E2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-5-match", title: "Show why elimination preserves a system: sort and match",
     skillId: S_ccssMathHsaReiC5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-5"],
@@ -1817,10 +1556,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate each system transformation by whether the original equations stay recoverable. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Evaluate each system transformation by whether the original equations stay recoverable. Tap, slide, or name each matching pair.",
-    "Evaluate each system transformation by whether the original equations stay recoverable. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful system-equivalence proof cards, equation-combination strips, coordinate grids, and dry-erase boards on the desk, evaluate each system transformation by whether the original equations stay recoverable. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-5-check", title: "Show why elimination preserves a system: formative check",
     skillId: S_ccssMathHsaReiC5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-5","rubric-cards"],
@@ -1829,10 +1566,8 @@ const activities: Activity[] = [
   }, [
     "Suppose (x_0, y_0) satisfies both ax + by = c and dx + ey = f. Why must (x_0, y_0) also satisfy (a + kd)x + (b + ke)y = c + kf for any real constant k? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose (x_0, y_0) satisfies both ax + by = c and dx + ey = f. Why must (x_0, y_0) also satisfy (a + kd)x + (b + ke)y = c + kf for any real constant k? Answer with a single key word, number, tap, or card choice.",
-    "Suppose (x_0, y_0) satisfies both ax + by = c and dx + ey = f. Why must (x_0, y_0) also satisfy (a + kd)x + (b + ke)y = c + kf for any real constant k? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful system-equivalence proof cards, equation-combination strips, coordinate grids, and dry-erase boards on the desk, suppose (x_0, y_0) satisfies both ax + by = c and dx + ey = f. Why must (x_0, y_0) also satisfy (a + kd)x + (b + ke)y = c + kf for any real constant k? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-5-reteach", title: "Show why elimination preserves a system: another way in",
     skillId: S_ccssMathHsaReiC5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-5","steps"],
@@ -1840,10 +1575,8 @@ const activities: Activity[] = [
   }, [
     "Think of system equivalence as a round-trip proof. Direction 1 (original → new) guarantees you never lose a valid intersection point. Direction 2 (new → original, reversing the combination using the retained equation) guarantees you never sneak in an extra point that fails the original system. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of system equivalence as a round-trip proof. Direction 1 (original → new) guarantees you never lose a valid intersection point. Direction 2 (new → original, reversing the combination using the retained equation) guarantees you never sneak in an extra point that fails the original system. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of system equivalence as a round-trip proof. Direction 1 (original → new) guarantees you never lose a valid intersection point. Direction 2 (new → original, reversing the combination using the retained equation) guarantees you never sneak in an extra point that fails the original system. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful system-equivalence proof cards, equation-combination strips, coordinate grids, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of system equivalence as a round-trip proof. Direction 1 (original → new) guarantees you never lose a valid intersection point. Direction 2 (new → original, reversing the combination using the retained equation) guarantees you never sneak in an extra point that fails the original system.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-5-transfer", title: "Show why elimination preserves a system: in an economics equilibrium model",
     skillId: S_ccssMathHsaReiC5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1853,10 +1586,8 @@ const activities: Activity[] = [
   }, [
     "Supply 3p - q = 5 and demand p + 2q = 11 are transformed by replacing supply with (3p - q) - 3(p + 2q) = 5 - 3(11), giving {-7q = -28, p + 2q = 11}. What certifies the same equilibrium, and what is (p, q)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Supply 3p - q = 5 and demand p + 2q = 11 are transformed by replacing supply with (3p - q) - 3(p + 2q) = 5 - 3(11), giving {-7q = -28, p + 2q = 11}. What certifies the same equilibrium, and what is (p, q)? Answer with a single key word, number, tap, or card choice.",
-    "Supply 3p - q = 5 and demand p + 2q = 11 are transformed by replacing supply with (3p - q) - 3(p + 2q) = 5 - 3(11), giving {-7q = -28, p + 2q = 11}. What certifies the same equilibrium, and what is (p, q)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful system-equivalence proof cards, equation-combination strips, coordinate grids, and dry-erase boards on the desk, supply 3p - q = 5 and demand p + 2q = 11 are transformed by replacing supply with (3p - q) - 3(p + 2q) = 5 - 3(11), giving {-7q = -28, p + 2q = 11}. What certifies the same equilibrium, and what is (p, q)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-5-show", title: "Show why elimination preserves a system: show what you know",
     skillId: S_ccssMathHsaReiC5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-5","rubric-cards","help-cards"],
@@ -1866,10 +1597,8 @@ const activities: Activity[] = [
   }, [
     "Starting with E1: 4x + y = 14 and E2: 2x - 3y = 0, replacing E1 with 3·E1 + E2 yields {14x = 42, 2x - 3y = 0}. Which two-step inverse operation recovers E1 identically? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Starting with E1: 4x + y = 14 and E2: 2x - 3y = 0, replacing E1 with 3·E1 + E2 yields {14x = 42, 2x - 3y = 0}. Which two-step inverse operation recovers E1 identically? Answer with a single key word, number, tap, or card choice.",
-    "Starting with E1: 4x + y = 14 and E2: 2x - 3y = 0, replacing E1 with 3·E1 + E2 yields {14x = 42, 2x - 3y = 0}. Which two-step inverse operation recovers E1 identically? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful system-equivalence proof cards, equation-combination strips, coordinate grids, and dry-erase boards on the desk, starting with E1: 4x + y = 14 and E2: 2x - 3y = 0, replacing E1 with 3·E1 + E2 yields {14x = 42, 2x - 3y = 0}. Which two-step inverse operation recovers E1 identically? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-6-instruction", title: "Solve systems of linear equations: worked example",
     skillId: S_ccssMathHsaReiC6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-6","steps"],
@@ -1877,10 +1606,8 @@ const activities: Activity[] = [
   }, [
     "A two-variable linear system can be solved exactly by substitution—ideal when one variable has coefficient 1 or -1—or by elimination, scaling one or both equations so a variable cancels cleanly. Graphing complements algebraic methods by giving visual estimates and revealing system structure immediately: intersecting lines have one unique solution, parallel lines with different intercepts have no solution, and overlapping identical lines have infinitely many solutions. Checking the ordered pair (x, y) in both original equations confirms accuracy. Follow the worked example step by step; replay or pause any part before continuing.",
     "A two-variable linear system can be solved exactly by substitution—ideal when one variable has coefficient 1 or -1—or by elimination, scaling one or both equations so a variable cancels cleanly. Graphing complements algebraic methods by giving visual estimates and revealing system structure immediately: intersecting lines have one unique solution, parallel lines with different intercepts have no solution, and overlapping identical lines have infinitely many solutions. Checking the ordered pair (x, y) in both original equations confirms accuracy. Listen or read along; use a key word, tap, or card when ready.",
-    "A two-variable linear system can be solved exactly by substitution—ideal when one variable has coefficient 1 or -1—or by elimination, scaling one or both equations so a variable cancels cleanly. Graphing complements algebraic methods by giving visual estimates and revealing system structure immediately: intersecting lines have one unique solution, parallel lines with different intercepts have no solution, and overlapping identical lines have infinitely many solutions. Checking the ordered pair (x, y) in both original equations confirms accuracy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful linear-system strategy cards, substitution/elimination organizers, coordinate grids, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A two-variable linear system can be solved exactly by substitution—ideal when one variable has coefficient 1 or -1—or by elimination, scaling one or both equations so a variable cancels cleanly. Graphing complements algebraic methods by giving visual estimates and revealing system structure immediately: intersecting lines have one unique solution, parallel lines with different intercepts have no solution, and overlapping identical lines have infinitely many solutions. Checking the ordered pair (x, y) in both original equations confirms accuracy.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-6-guided", title: "Solve systems of linear equations: guided practice",
     skillId: S_ccssMathHsaReiC6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-6","steps"],
@@ -1889,10 +1616,8 @@ const activities: Activity[] = [
   }, [
     "Solve the linear system 3x + 2y = 19 and x - y = 3 exactly. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve the linear system 3x + 2y = 19 and x - y = 3 exactly. Answer with a single key word, number, tap, or card choice.",
-    "Solve the linear system 3x + 2y = 19 and x - y = 3 exactly. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-system strategy cards, substitution/elimination organizers, coordinate grids, and graphing calculators on the desk, solve the linear system 3x + 2y = 19 and x - y = 3 exactly. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-6-independent", title: "Solve systems of linear equations: independent check",
     skillId: S_ccssMathHsaReiC6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-6"],
@@ -1901,10 +1626,8 @@ const activities: Activity[] = [
   }, [
     "Use elimination to find the exact solution (x, y) of 4x - 3y = 17 and 2x + 5y = -11. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use elimination to find the exact solution (x, y) of 4x - 3y = 17 and 2x + 5y = -11. Answer with a single key word, number, tap, or card choice.",
-    "Use elimination to find the exact solution (x, y) of 4x - 3y = 17 and 2x + 5y = -11. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-system strategy cards, substitution/elimination organizers, coordinate grids, and graphing calculators on the desk, use elimination to find the exact solution (x, y) of 4x - 3y = 17 and 2x + 5y = -11. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-6-match", title: "Solve systems of linear equations: sort and match",
     skillId: S_ccssMathHsaReiC6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-6"],
@@ -1918,10 +1641,8 @@ const activities: Activity[] = [
   }, [
     "Classify each linear system according to its geometric intersection and solution count. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each linear system according to its geometric intersection and solution count. Tap, slide, or name each matching pair.",
-    "Classify each linear system according to its geometric intersection and solution count. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful linear-system strategy cards, substitution/elimination organizers, coordinate grids, and graphing calculators on the desk, classify each linear system according to its geometric intersection and solution count. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-6-check", title: "Solve systems of linear equations: formative check",
     skillId: S_ccssMathHsaReiC6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-6","rubric-cards"],
@@ -1930,10 +1651,8 @@ const activities: Activity[] = [
   }, [
     "Two graphed models y = 1.4x + 2.1 and y = -0.6x + 8.5 cross at a decimal intersection. What are the exact coordinates of that intersection? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two graphed models y = 1.4x + 2.1 and y = -0.6x + 8.5 cross at a decimal intersection. What are the exact coordinates of that intersection? Answer with a single key word, number, tap, or card choice.",
-    "Two graphed models y = 1.4x + 2.1 and y = -0.6x + 8.5 cross at a decimal intersection. What are the exact coordinates of that intersection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-system strategy cards, substitution/elimination organizers, coordinate grids, and graphing calculators on the desk, two graphed models y = 1.4x + 2.1 and y = -0.6x + 8.5 cross at a decimal intersection. What are the exact coordinates of that intersection? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-6-reteach", title: "Solve systems of linear equations: another way in",
     skillId: S_ccssMathHsaReiC6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-6","steps"],
@@ -1941,10 +1660,8 @@ const activities: Activity[] = [
   }, [
     "If elimination wipes out both variables simultaneously, inspect the constant equation left behind: a false statement such as 0 = 7 confirms parallel lines with no solution, while a true statement such as 0 = 0 confirms identical lines with infinitely many solutions. For decimal systems, set the y-expressions equal and double-check both outputs. Follow the worked example step by step; replay or pause any part before continuing.",
     "If elimination wipes out both variables simultaneously, inspect the constant equation left behind: a false statement such as 0 = 7 confirms parallel lines with no solution, while a true statement such as 0 = 0 confirms identical lines with infinitely many solutions. For decimal systems, set the y-expressions equal and double-check both outputs. Listen or read along; use a key word, tap, or card when ready.",
-    "If elimination wipes out both variables simultaneously, inspect the constant equation left behind: a false statement such as 0 = 7 confirms parallel lines with no solution, while a true statement such as 0 = 0 confirms identical lines with infinitely many solutions. For decimal systems, set the y-expressions equal and double-check both outputs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful linear-system strategy cards, substitution/elimination organizers, coordinate grids, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: If elimination wipes out both variables simultaneously, inspect the constant equation left behind: a false statement such as 0 = 7 confirms parallel lines with no solution, while a true statement such as 0 = 0 confirms identical lines with infinitely many solutions. For decimal systems, set the y-expressions equal and double-check both outputs.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-6-transfer", title: "Solve systems of linear equations: in a university chemistry stockroom",
     skillId: S_ccssMathHsaReiC6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -1954,10 +1671,8 @@ const activities: Activity[] = [
   }, [
     "A technician blends x liters of 15% acid with y liters of 40% acid to make 20 liters of 25% acid, modeling the blend with x + y = 20 and 0.15x + 0.40y = 5. How many liters of each stock are needed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A technician blends x liters of 15% acid with y liters of 40% acid to make 20 liters of 25% acid, modeling the blend with x + y = 20 and 0.15x + 0.40y = 5. How many liters of each stock are needed? Answer with a single key word, number, tap, or card choice.",
-    "A technician blends x liters of 15% acid with y liters of 40% acid to make 20 liters of 25% acid, modeling the blend with x + y = 20 and 0.15x + 0.40y = 5. How many liters of each stock are needed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-system strategy cards, substitution/elimination organizers, coordinate grids, and graphing calculators on the desk, a technician blends x liters of 15% acid with y liters of 40% acid to make 20 liters of 25% acid, modeling the blend with x + y = 20 and 0.15x + 0.40y = 5. How many liters of each stock are needed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-6-show", title: "Solve systems of linear equations: show what you know",
     skillId: S_ccssMathHsaReiC6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-6","rubric-cards","help-cards"],
@@ -1967,10 +1682,8 @@ const activities: Activity[] = [
   }, [
     "A theater sells adult passes (a) and student passes (s). Friday receipts satisfy 4a + 6s = 124, and Saturday receipts satisfy 5a + 3s = 110. Determine the exact price of each pass. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A theater sells adult passes (a) and student passes (s). Friday receipts satisfy 4a + 6s = 124, and Saturday receipts satisfy 5a + 3s = 110. Determine the exact price of each pass. Answer with a single key word, number, tap, or card choice.",
-    "A theater sells adult passes (a) and student passes (s). Friday receipts satisfy 4a + 6s = 124, and Saturday receipts satisfy 5a + 3s = 110. Determine the exact price of each pass. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linear-system strategy cards, substitution/elimination organizers, coordinate grids, and graphing calculators on the desk, a theater sells adult passes (a) and student passes (s). Friday receipts satisfy 4a + 6s = 124, and Saturday receipts satisfy 5a + 3s = 110. Determine the exact price of each pass. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-7-instruction", title: "Find where a line meets a quadratic curve: worked example",
     skillId: S_ccssMathHsaReiC7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-7","steps"],
@@ -1978,10 +1691,8 @@ const activities: Activity[] = [
   }, [
     "A line and a quadratic curve—such as a parabola or circle—intersect at 2, 1 (tangent), or 0 real points. To solve algebraically, isolate one variable in the linear equation, substitute it into the quadratic equation, and solve the resulting single-variable quadratic. Finally, plug every real root back into the linear equation to compute its paired second coordinate. The discriminant b^2 - 4ac of the combined quadratic immediately confirms whether the graphs cut twice, touch once, or miss completely. Follow the worked example step by step; replay or pause any part before continuing.",
     "A line and a quadratic curve—such as a parabola or circle—intersect at 2, 1 (tangent), or 0 real points. To solve algebraically, isolate one variable in the linear equation, substitute it into the quadratic equation, and solve the resulting single-variable quadratic. Finally, plug every real root back into the linear equation to compute its paired second coordinate. The discriminant b^2 - 4ac of the combined quadratic immediately confirms whether the graphs cut twice, touch once, or miss completely. Listen or read along; use a key word, tap, or card when ready.",
-    "A line and a quadratic curve—such as a parabola or circle—intersect at 2, 1 (tangent), or 0 real points. To solve algebraically, isolate one variable in the linear equation, substitute it into the quadratic equation, and solve the resulting single-variable quadratic. Finally, plug every real root back into the linear equation to compute its paired second coordinate. The discriminant b^2 - 4ac of the combined quadratic immediately confirms whether the graphs cut twice, touch once, or miss completely. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful parabola-line intersection grids, substitution step strips, discriminant cards, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A line and a quadratic curve—such as a parabola or circle—intersect at 2, 1 (tangent), or 0 real points. To solve algebraically, isolate one variable in the linear equation, substitute it into the quadratic equation, and solve the resulting single-variable quadratic. Finally, plug every real root back into the linear equation to compute its paired second coordinate. The discriminant b^2 - 4ac of the combined quadratic immediately confirms whether the graphs cut twice, touch once, or miss completely.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-7-guided", title: "Find where a line meets a quadratic curve: guided practice",
     skillId: S_ccssMathHsaReiC7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-7","steps"],
@@ -1990,10 +1701,8 @@ const activities: Activity[] = [
   }, [
     "Find all ordered-pair intersections of the parabola y = x^2 - 4x + 5 and the line y = x + 1. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find all ordered-pair intersections of the parabola y = x^2 - 4x + 5 and the line y = x + 1. Answer with a single key word, number, tap, or card choice.",
-    "Find all ordered-pair intersections of the parabola y = x^2 - 4x + 5 and the line y = x + 1. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parabola-line intersection grids, substitution step strips, discriminant cards, and graphing calculators on the desk, find all ordered-pair intersections of the parabola y = x^2 - 4x + 5 and the line y = x + 1. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-7-independent", title: "Find where a line meets a quadratic curve: independent check",
     skillId: S_ccssMathHsaReiC7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-7"],
@@ -2002,10 +1711,8 @@ const activities: Activity[] = [
   }, [
     "Solve the circle-and-line system x^2 + y^2 = 25 and y = x - 1 algebraically. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve the circle-and-line system x^2 + y^2 = 25 and y = x - 1 algebraically. Answer with a single key word, number, tap, or card choice.",
-    "Solve the circle-and-line system x^2 + y^2 = 25 and y = x - 1 algebraically. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parabola-line intersection grids, substitution step strips, discriminant cards, and graphing calculators on the desk, solve the circle-and-line system x^2 + y^2 = 25 and y = x - 1 algebraically. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-7-match", title: "Find where a line meets a quadratic curve: sort and match",
     skillId: S_ccssMathHsaReiC7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-7"],
@@ -2019,10 +1726,8 @@ const activities: Activity[] = [
   }, [
     "Link every line-and-curve system to the exact number and coordinates of its shared points. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Link every line-and-curve system to the exact number and coordinates of its shared points. Tap, slide, or name each matching pair.",
-    "Link every line-and-curve system to the exact number and coordinates of its shared points. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful parabola-line intersection grids, substitution step strips, discriminant cards, and graphing calculators on the desk, link every line-and-curve system to the exact number and coordinates of its shared points. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-7-check", title: "Find where a line meets a quadratic curve: formative check",
     skillId: S_ccssMathHsaReiC7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-7","rubric-cards"],
@@ -2031,10 +1736,8 @@ const activities: Activity[] = [
   }, [
     "For which constant k is the line y = 4x + k tangent (sharing exactly one point) to the parabola y = x^2 + 6? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For which constant k is the line y = 4x + k tangent (sharing exactly one point) to the parabola y = x^2 + 6? Answer with a single key word, number, tap, or card choice.",
-    "For which constant k is the line y = 4x + k tangent (sharing exactly one point) to the parabola y = x^2 + 6? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parabola-line intersection grids, substitution step strips, discriminant cards, and graphing calculators on the desk, for which constant k is the line y = 4x + k tangent (sharing exactly one point) to the parabola y = x^2 + 6? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-7-reteach", title: "Find where a line meets a quadratic curve: another way in",
     skillId: S_ccssMathHsaReiC7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-7","steps"],
@@ -2042,10 +1745,8 @@ const activities: Activity[] = [
   }, [
     "Always pair each x-solution with its own y-value using the linear equation right after factoring—never cross-pair an x from one root with a y from the other. Plug each complete point (x, y) into the quadratic equation as a final check so every coordinate sits on both curves. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always pair each x-solution with its own y-value using the linear equation right after factoring—never cross-pair an x from one root with a y from the other. Plug each complete point (x, y) into the quadratic equation as a final check so every coordinate sits on both curves. Listen or read along; use a key word, tap, or card when ready.",
-    "Always pair each x-solution with its own y-value using the linear equation right after factoring—never cross-pair an x from one root with a y from the other. Plug each complete point (x, y) into the quadratic equation as a final check so every coordinate sits on both curves. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful parabola-line intersection grids, substitution step strips, discriminant cards, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Always pair each x-solution with its own y-value using the linear equation right after factoring—never cross-pair an x from one root with a y from the other. Plug each complete point (x, y) into the quadratic equation as a final check so every coordinate sits on both curves.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-7-transfer", title: "Find where a line meets a quadratic curve: in a drone obstacle-avoidance simulation",
     skillId: S_ccssMathHsaReiC7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2055,10 +1756,8 @@ const activities: Activity[] = [
   }, [
     "A drone's parabolic climb y = -x^2 + 6x + 2 meets a laser boundary along y = 2x + 5. At which coordinate pairs (x, y) does the trajectory cross the laser line? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A drone's parabolic climb y = -x^2 + 6x + 2 meets a laser boundary along y = 2x + 5. At which coordinate pairs (x, y) does the trajectory cross the laser line? Answer with a single key word, number, tap, or card choice.",
-    "A drone's parabolic climb y = -x^2 + 6x + 2 meets a laser boundary along y = 2x + 5. At which coordinate pairs (x, y) does the trajectory cross the laser line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parabola-line intersection grids, substitution step strips, discriminant cards, and graphing calculators on the desk, a drone's parabolic climb y = -x^2 + 6x + 2 meets a laser boundary along y = 2x + 5. At which coordinate pairs (x, y) does the trajectory cross the laser line? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-7-show", title: "Find where a line meets a quadratic curve: show what you know",
     skillId: S_ccssMathHsaReiC7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-7","rubric-cards","help-cards"],
@@ -2068,10 +1767,8 @@ const activities: Activity[] = [
   }, [
     "Solve the system y = 2x^2 - 3x - 2 and y - x = 4, and state whether the line cuts across the parabola twice, touches it once, or misses it. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve the system y = 2x^2 - 3x - 2 and y - x = 4, and state whether the line cuts across the parabola twice, touches it once, or misses it. Answer with a single key word, number, tap, or card choice.",
-    "Solve the system y = 2x^2 - 3x - 2 and y - x = 4, and state whether the line cuts across the parabola twice, touches it once, or misses it. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parabola-line intersection grids, substitution step strips, discriminant cards, and graphing calculators on the desk, solve the system y = 2x^2 - 3x - 2 and y - x = 4, and state whether the line cuts across the parabola twice, touches it once, or misses it. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-8-instruction", title: "Package a linear system as a matrix equation: worked example",
     skillId: S_ccssMathHsaReiC8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-8","steps"],
@@ -2079,10 +1776,8 @@ const activities: Activity[] = [
   }, [
     "Any standard-form linear system packages compactly into a single matrix equation A · X = B, where A holds the aligned variable coefficients, X is the column vector of unknowns such as [[x], [y]], and B is the column vector of right-hand constants. Before writing A, arrange every equation with all variables in the exact same left-hand order and constants alone on the right, inserting 0 for any missing variable and keeping every minus sign attached. Multiplying row i of A by column X reproduces equation i term for term. Follow the worked example step by step; replay or pause any part before continuing.",
     "Any standard-form linear system packages compactly into a single matrix equation A · X = B, where A holds the aligned variable coefficients, X is the column vector of unknowns such as [[x], [y]], and B is the column vector of right-hand constants. Before writing A, arrange every equation with all variables in the exact same left-hand order and constants alone on the right, inserting 0 for any missing variable and keeping every minus sign attached. Multiplying row i of A by column X reproduces equation i term for term. Listen or read along; use a key word, tap, or card when ready.",
-    "Any standard-form linear system packages compactly into a single matrix equation A · X = B, where A holds the aligned variable coefficients, X is the column vector of unknowns such as [[x], [y]], and B is the column vector of right-hand constants. Before writing A, arrange every equation with all variables in the exact same left-hand order and constants alone on the right, inserting 0 for any missing variable and keeping every minus sign attached. Multiplying row i of A by column X reproduces equation i term for term. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coefficient-matrix templates, aligned-variable grids, row-by-column cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Any standard-form linear system packages compactly into a single matrix equation A · X = B, where A holds the aligned variable coefficients, X is the column vector of unknowns such as [[x], [y]], and B is the column vector of right-hand constants. Before writing A, arrange every equation with all variables in the exact same left-hand order and constants alone on the right, inserting 0 for any missing variable and keeping every minus sign attached. Multiplying row i of A by column X reproduces equation i term for term.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-8-guided", title: "Package a linear system as a matrix equation: guided practice",
     skillId: S_ccssMathHsaReiC8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-8","steps"],
@@ -2091,10 +1786,8 @@ const activities: Activity[] = [
   }, [
     "Package the linear system 3x - 4y = 10 and 5x + 2y = -1 into a single matrix equation A · X = B. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Package the linear system 3x - 4y = 10 and 5x + 2y = -1 into a single matrix equation A · X = B. Answer with a single key word, number, tap, or card choice.",
-    "Package the linear system 3x - 4y = 10 and 5x + 2y = -1 into a single matrix equation A · X = B. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coefficient-matrix templates, aligned-variable grids, row-by-column cards, and dry-erase boards on the desk, package the linear system 3x - 4y = 10 and 5x + 2y = -1 into a single matrix equation A · X = B. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-8-independent", title: "Package a linear system as a matrix equation: independent check",
     skillId: S_ccssMathHsaReiC8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-8"],
@@ -2103,10 +1796,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite y = 2x - 7 and 4x + 5 = 3y in standard ax + by = c order first, then choose the matching matrix equation A · X = B. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite y = 2x - 7 and 4x + 5 = 3y in standard ax + by = c order first, then choose the matching matrix equation A · X = B. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite y = 2x - 7 and 4x + 5 = 3y in standard ax + by = c order first, then choose the matching matrix equation A · X = B. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coefficient-matrix templates, aligned-variable grids, row-by-column cards, and dry-erase boards on the desk, rewrite y = 2x - 7 and 4x + 5 = 3y in standard ax + by = c order first, then choose the matching matrix equation A · X = B. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-8-match", title: "Package a linear system as a matrix equation: sort and match",
     skillId: S_ccssMathHsaReiC8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-8"],
@@ -2120,10 +1811,8 @@ const activities: Activity[] = [
   }, [
     "Connect each standard-form equation detail to its corresponding row or dimension in AX = B. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each standard-form equation detail to its corresponding row or dimension in AX = B. Tap, slide, or name each matching pair.",
-    "Connect each standard-form equation detail to its corresponding row or dimension in AX = B. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful coefficient-matrix templates, aligned-variable grids, row-by-column cards, and dry-erase boards on the desk, connect each standard-form equation detail to its corresponding row or dimension in AX = B. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-8-check", title: "Package a linear system as a matrix equation: formative check",
     skillId: S_ccssMathHsaReiC8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-8","rubric-cards"],
@@ -2132,10 +1821,8 @@ const activities: Activity[] = [
   }, [
     "Which three-variable linear system corresponds to [[2, 0, -1], [1, 3, 4], [0, -5, 2]] · [[x], [y], [z]] = [[6], [11], [-3]]? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which three-variable linear system corresponds to [[2, 0, -1], [1, 3, 4], [0, -5, 2]] · [[x], [y], [z]] = [[6], [11], [-3]]? Answer with a single key word, number, tap, or card choice.",
-    "Which three-variable linear system corresponds to [[2, 0, -1], [1, 3, 4], [0, -5, 2]] · [[x], [y], [z]] = [[6], [11], [-3]]? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coefficient-matrix templates, aligned-variable grids, row-by-column cards, and dry-erase boards on the desk, which three-variable linear system corresponds to [[2, 0, -1], [1, 3, 4], [0, -5, 2]] · [[x], [y], [z]] = [[6], [11], [-3]]? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-8-reteach", title: "Package a linear system as a matrix equation: another way in",
     skillId: S_ccssMathHsaReiC8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-8","steps"],
@@ -2143,10 +1830,8 @@ const activities: Activity[] = [
   }, [
     "Draw vertical column headers labeled x, y, z, and = Constant above your scratch paper before touching matrix brackets. Rewrite every equation underneath those headers, explicitly writing 0y or -1x wherever needed. Copying the numbers straight down into rows guarantees that A and B match the original system. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw vertical column headers labeled x, y, z, and = Constant above your scratch paper before touching matrix brackets. Rewrite every equation underneath those headers, explicitly writing 0y or -1x wherever needed. Copying the numbers straight down into rows guarantees that A and B match the original system. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw vertical column headers labeled x, y, z, and = Constant above your scratch paper before touching matrix brackets. Rewrite every equation underneath those headers, explicitly writing 0y or -1x wherever needed. Copying the numbers straight down into rows guarantees that A and B match the original system. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coefficient-matrix templates, aligned-variable grids, row-by-column cards, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Draw vertical column headers labeled x, y, z, and = Constant above your scratch paper before touching matrix brackets. Rewrite every equation underneath those headers, explicitly writing 0y or -1x wherever needed. Copying the numbers straight down into rows guarantees that A and B match the original system.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-8-transfer", title: "Package a linear system as a matrix equation: in a nutrition formulation lab",
     skillId: S_ccssMathHsaReiC8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2156,10 +1841,8 @@ const activities: Activity[] = [
   }, [
     "Three grain blends (x, y, z grams) satisfy 2x + y + 3z = 40 (protein), x + 4z = 25 (fiber), and 3x + 2y + z = 35 (iron). What is the second row of coefficient matrix A and its paired constant entry? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three grain blends (x, y, z grams) satisfy 2x + y + 3z = 40 (protein), x + 4z = 25 (fiber), and 3x + 2y + z = 35 (iron). What is the second row of coefficient matrix A and its paired constant entry? Answer with a single key word, number, tap, or card choice.",
-    "Three grain blends (x, y, z grams) satisfy 2x + y + 3z = 40 (protein), x + 4z = 25 (fiber), and 3x + 2y + z = 35 (iron). What is the second row of coefficient matrix A and its paired constant entry? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coefficient-matrix templates, aligned-variable grids, row-by-column cards, and dry-erase boards on the desk, three grain blends (x, y, z grams) satisfy 2x + y + 3z = 40 (protein), x + 4z = 25 (fiber), and 3x + 2y + z = 35 (iron). What is the second row of coefficient matrix A and its paired constant entry? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-8-show", title: "Package a linear system as a matrix equation: show what you know",
     skillId: S_ccssMathHsaReiC8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-8","rubric-cards","help-cards"],
@@ -2169,10 +1852,8 @@ const activities: Activity[] = [
   }, [
     "Convert 5y - 2x = 12 and 3x = 7 - y into AX = B with variable vector [[x], [y]], and state the dimensions of A, X, and B. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Convert 5y - 2x = 12 and 3x = 7 - y into AX = B with variable vector [[x], [y]], and state the dimensions of A, X, and B. Answer with a single key word, number, tap, or card choice.",
-    "Convert 5y - 2x = 12 and 3x = 7 - y into AX = B with variable vector [[x], [y]], and state the dimensions of A, X, and B. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coefficient-matrix templates, aligned-variable grids, row-by-column cards, and dry-erase boards on the desk, convert 5y - 2x = 12 and 3x = 7 - y into AX = B with variable vector [[x], [y]], and state the dimensions of A, X, and B. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-9-instruction", title: "Solve a linear system with an inverse matrix: worked example",
     skillId: S_ccssMathHsaReiC9, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-9","steps"],
@@ -2180,10 +1861,8 @@ const activities: Activity[] = [
   }, [
     "When coefficient matrix A has an inverse A^(-1), multiplying both sides of AX = B on the left by A^(-1) solves the entire system in one step: X = A^(-1)B, because A^(-1)A equals the identity matrix I. For any 2 × 2 matrix A = [[a, b], [c, d]], compute its determinant det(A) = ad - bc first. Whenever det(A) ≠ 0, the inverse is A^(-1) = (1 / (ad - bc)) · [[d, -b], [-c, a]]—swapping the main diagonal, negating the off-diagonal, and dividing by the determinant. If det(A) = 0, no inverse exists. Follow the worked example step by step; replay or pause any part before continuing.",
     "When coefficient matrix A has an inverse A^(-1), multiplying both sides of AX = B on the left by A^(-1) solves the entire system in one step: X = A^(-1)B, because A^(-1)A equals the identity matrix I. For any 2 × 2 matrix A = [[a, b], [c, d]], compute its determinant det(A) = ad - bc first. Whenever det(A) ≠ 0, the inverse is A^(-1) = (1 / (ad - bc)) · [[d, -b], [-c, a]]—swapping the main diagonal, negating the off-diagonal, and dividing by the determinant. If det(A) = 0, no inverse exists. Listen or read along; use a key word, tap, or card when ready.",
-    "When coefficient matrix A has an inverse A^(-1), multiplying both sides of AX = B on the left by A^(-1) solves the entire system in one step: X = A^(-1)B, because A^(-1)A equals the identity matrix I. For any 2 × 2 matrix A = [[a, b], [c, d]], compute its determinant det(A) = ad - bc first. Whenever det(A) ≠ 0, the inverse is A^(-1) = (1 / (ad - bc)) · [[d, -b], [-c, a]]—swapping the main diagonal, negating the off-diagonal, and dividing by the determinant. If det(A) = 0, no inverse exists. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 2×2 determinant and inverse reference cards, matrix multiplication grids, identity checkers, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: When coefficient matrix A has an inverse A^(-1), multiplying both sides of AX = B on the left by A^(-1) solves the entire system in one step: X = A^(-1)B, because A^(-1)A equals the identity matrix I. For any 2 × 2 matrix A = [[a, b], [c, d]], compute its determinant det(A) = ad - bc first. Whenever det(A) ≠ 0, the inverse is A^(-1) = (1 / (ad - bc)) · [[d, -b], [-c, a]]—swapping the main diagonal, negating the off-diagonal, and dividing by the determinant. If det(A) = 0, no inverse exists.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-9-guided", title: "Solve a linear system with an inverse matrix: guided practice",
     skillId: S_ccssMathHsaReiC9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-9","steps"],
@@ -2192,10 +1871,8 @@ const activities: Activity[] = [
   }, [
     "Find the determinant and inverse matrix A^(-1) for A = [[4, 3], [2, 2]]. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the determinant and inverse matrix A^(-1) for A = [[4, 3], [2, 2]]. Answer with a single key word, number, tap, or card choice.",
-    "Find the determinant and inverse matrix A^(-1) for A = [[4, 3], [2, 2]]. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2×2 determinant and inverse reference cards, matrix multiplication grids, identity checkers, and calculators on the desk, find the determinant and inverse matrix A^(-1) for A = [[4, 3], [2, 2]]. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-9-independent", title: "Solve a linear system with an inverse matrix: independent check",
     skillId: S_ccssMathHsaReiC9, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-9"],
@@ -2204,10 +1881,8 @@ const activities: Activity[] = [
   }, [
     "Compute the inverse of A = [[3, 2], [4, 3]] and use X = A^(-1)B to solve [[3, 2], [4, 3]] · [[x], [y]] = [[12], [17]]. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the inverse of A = [[3, 2], [4, 3]] and use X = A^(-1)B to solve [[3, 2], [4, 3]] · [[x], [y]] = [[12], [17]]. Answer with a single key word, number, tap, or card choice.",
-    "Compute the inverse of A = [[3, 2], [4, 3]] and use X = A^(-1)B to solve [[3, 2], [4, 3]] · [[x], [y]] = [[12], [17]]. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2×2 determinant and inverse reference cards, matrix multiplication grids, identity checkers, and calculators on the desk, compute the inverse of A = [[3, 2], [4, 3]] and use X = A^(-1)B to solve [[3, 2], [4, 3]] · [[x], [y]] = [[12], [17]]. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-9-match", title: "Solve a linear system with an inverse matrix: sort and match",
     skillId: S_ccssMathHsaReiC9, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-9"],
@@ -2221,10 +1896,8 @@ const activities: Activity[] = [
   }, [
     "Pair each 2×2 coefficient matrix with its determinant and invertibility result. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each 2×2 coefficient matrix with its determinant and invertibility result. Tap, slide, or name each matching pair.",
-    "Pair each 2×2 coefficient matrix with its determinant and invertibility result. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 2×2 determinant and inverse reference cards, matrix multiplication grids, identity checkers, and calculators on the desk, pair each 2×2 coefficient matrix with its determinant and invertibility result. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-9-check", title: "Solve a linear system with an inverse matrix: formative check",
     skillId: S_ccssMathHsaReiC9, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-9","rubric-cards"],
@@ -2233,10 +1906,8 @@ const activities: Activity[] = [
   }, [
     "When solving a 2 × 2 matrix equation AX = B, why must you multiply as A^(-1) · B rather than B · A^(-1)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When solving a 2 × 2 matrix equation AX = B, why must you multiply as A^(-1) · B rather than B · A^(-1)? Answer with a single key word, number, tap, or card choice.",
-    "When solving a 2 × 2 matrix equation AX = B, why must you multiply as A^(-1) · B rather than B · A^(-1)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2×2 determinant and inverse reference cards, matrix multiplication grids, identity checkers, and calculators on the desk, when solving a 2 × 2 matrix equation AX = B, why must you multiply as A^(-1) · B rather than B · A^(-1)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-9-reteach", title: "Solve a linear system with an inverse matrix: another way in",
     skillId: S_ccssMathHsaReiC9, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-c-9","steps"],
@@ -2244,10 +1915,8 @@ const activities: Activity[] = [
   }, [
     "Before multiplying A^(-1) by B, run a quick sanity check: multiply A · A^(-1) to verify you get [[1, 0], [0, 1]]. If an off-diagonal entry is nonzero, check that you swapped a and d while only negating b and c. Keeping the scalar 1/det(A) outside until the final step avoids messy fractions mid-calculation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before multiplying A^(-1) by B, run a quick sanity check: multiply A · A^(-1) to verify you get [[1, 0], [0, 1]]. If an off-diagonal entry is nonzero, check that you swapped a and d while only negating b and c. Keeping the scalar 1/det(A) outside until the final step avoids messy fractions mid-calculation. Listen or read along; use a key word, tap, or card when ready.",
-    "Before multiplying A^(-1) by B, run a quick sanity check: multiply A · A^(-1) to verify you get [[1, 0], [0, 1]]. If an off-diagonal entry is nonzero, check that you swapped a and d while only negating b and c. Keeping the scalar 1/det(A) outside until the final step avoids messy fractions mid-calculation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 2×2 determinant and inverse reference cards, matrix multiplication grids, identity checkers, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Before multiplying A^(-1) by B, run a quick sanity check: multiply A · A^(-1) to verify you get [[1, 0], [0, 1]]. If an off-diagonal entry is nonzero, check that you swapped a and d while only negating b and c. Keeping the scalar 1/det(A) outside until the final step avoids messy fractions mid-calculation.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-9-transfer", title: "Solve a linear system with an inverse matrix: in a robotics kinematics controller",
     skillId: S_ccssMathHsaReiC9, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2257,10 +1926,8 @@ const activities: Activity[] = [
   }, [
     "Two actuator torque commands satisfy [[5, 3], [3, 2]] · [[u], [v]] = [[23], [14]]. Find A^(-1) and compute the exact command vector (u, v). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two actuator torque commands satisfy [[5, 3], [3, 2]] · [[u], [v]] = [[23], [14]]. Find A^(-1) and compute the exact command vector (u, v). Answer with a single key word, number, tap, or card choice.",
-    "Two actuator torque commands satisfy [[5, 3], [3, 2]] · [[u], [v]] = [[23], [14]]. Find A^(-1) and compute the exact command vector (u, v). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2×2 determinant and inverse reference cards, matrix multiplication grids, identity checkers, and calculators on the desk, two actuator torque commands satisfy [[5, 3], [3, 2]] · [[u], [v]] = [[23], [14]]. Find A^(-1) and compute the exact command vector (u, v). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-c-9-show", title: "Solve a linear system with an inverse matrix: show what you know",
     skillId: S_ccssMathHsaReiC9, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-c-9","rubric-cards","help-cards"],
@@ -2270,10 +1937,8 @@ const activities: Activity[] = [
   }, [
     "Given A = [[4, 5], [2, 3]] and B = [[19], [11]], determine A^(-1) and solve AX = B for x and y. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given A = [[4, 5], [2, 3]] and B = [[19], [11]], determine A^(-1) and solve AX = B for x and y. Answer with a single key word, number, tap, or card choice.",
-    "Given A = [[4, 5], [2, 3]] and B = [[19], [11]], determine A^(-1) and solve AX = B for x and y. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2×2 determinant and inverse reference cards, matrix multiplication grids, identity checkers, and calculators on the desk, given A = [[4, 5], [2, 3]] and B = [[19], [11]], determine A^(-1) and solve AX = B for x and y. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-10-instruction", title: "Read a graph as a set of solutions: worked example",
     skillId: S_ccssMathHsaReiD10, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-d-10","steps"],
@@ -2281,10 +1946,8 @@ const activities: Activity[] = [
   }, [
     "The graph of any two-variable equation in x and y is the geometric portrait of its complete solution set. A coordinate pair (x_0, y_0) lies on the plotted curve if and only if substituting x = x_0 and y = y_0 makes the equation true; every point off the curve makes it false. This principle holds equally for lines, parabolas, circles, absolute-value graphs, and exponential curves—and wherever two curves intersect, that shared point solves both equations simultaneously. Follow the worked example step by step; replay or pause any part before continuing.",
     "The graph of any two-variable equation in x and y is the geometric portrait of its complete solution set. A coordinate pair (x_0, y_0) lies on the plotted curve if and only if substituting x = x_0 and y = y_0 makes the equation true; every point off the curve makes it false. This principle holds equally for lines, parabolas, circles, absolute-value graphs, and exponential curves—and wherever two curves intersect, that shared point solves both equations simultaneously. Listen or read along; use a key word, tap, or card when ready.",
-    "The graph of any two-variable equation in x and y is the geometric portrait of its complete solution set. A coordinate pair (x_0, y_0) lies on the plotted curve if and only if substituting x = x_0 and y = y_0 makes the equation true; every point off the curve makes it false. This principle holds equally for lines, parabolas, circles, absolute-value graphs, and exponential curves—and wherever two curves intersect, that shared point solves both equations simultaneously. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate-plane solution checkers, ordered-pair test tables, transparent curve overlays, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: The graph of any two-variable equation in x and y is the geometric portrait of its complete solution set. A coordinate pair (x_0, y_0) lies on the plotted curve if and only if substituting x = x_0 and y = y_0 makes the equation true; every point off the curve makes it false. This principle holds equally for lines, parabolas, circles, absolute-value graphs, and exponential curves—and wherever two curves intersect, that shared point solves both equations simultaneously.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-10-guided", title: "Read a graph as a set of solutions: guided practice",
     skillId: S_ccssMathHsaReiD10, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-d-10","steps"],
@@ -2293,10 +1956,8 @@ const activities: Activity[] = [
   }, [
     "Which ordered pair belongs to the graph (solution set) of the equation 3x - 2y = 14? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which ordered pair belongs to the graph (solution set) of the equation 3x - 2y = 14? Answer with a single key word, number, tap, or card choice.",
-    "Which ordered pair belongs to the graph (solution set) of the equation 3x - 2y = 14? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-plane solution checkers, ordered-pair test tables, transparent curve overlays, and graphing calculators on the desk, which ordered pair belongs to the graph (solution set) of the equation 3x - 2y = 14? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-10-independent", title: "Read a graph as a set of solutions: independent check",
     skillId: S_ccssMathHsaReiD10, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-d-10"],
@@ -2305,10 +1966,8 @@ const activities: Activity[] = [
   }, [
     "The graph of y = 2^x - 5 passes through the point (k, 11). What value of k makes (k, 11) part of the solution set? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The graph of y = 2^x - 5 passes through the point (k, 11). What value of k makes (k, 11) part of the solution set? Answer with a single key word, number, tap, or card choice.",
-    "The graph of y = 2^x - 5 passes through the point (k, 11). What value of k makes (k, 11) part of the solution set? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-plane solution checkers, ordered-pair test tables, transparent curve overlays, and graphing calculators on the desk, the graph of y = 2^x - 5 passes through the point (k, 11). What value of k makes (k, 11) part of the solution set? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-10-match", title: "Read a graph as a set of solutions: sort and match",
     skillId: S_ccssMathHsaReiD10, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-d-10"],
@@ -2322,10 +1981,8 @@ const activities: Activity[] = [
   }, [
     "Test each coordinate pair against its two-variable equation to decide whether it sits on the graph. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Test each coordinate pair against its two-variable equation to decide whether it sits on the graph. Tap, slide, or name each matching pair.",
-    "Test each coordinate pair against its two-variable equation to decide whether it sits on the graph. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful coordinate-plane solution checkers, ordered-pair test tables, transparent curve overlays, and graphing calculators on the desk, test each coordinate pair against its two-variable equation to decide whether it sits on the graph. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-10-check", title: "Read a graph as a set of solutions: formative check",
     skillId: S_ccssMathHsaReiD10, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-d-10","rubric-cards"],
@@ -2334,10 +1991,8 @@ const activities: Activity[] = [
   }, [
     "The plotted parabola y = ax^2 + 3 passes through the coordinate point (-2, 15). What value must parameter a have? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The plotted parabola y = ax^2 + 3 passes through the coordinate point (-2, 15). What value must parameter a have? Answer with a single key word, number, tap, or card choice.",
-    "The plotted parabola y = ax^2 + 3 passes through the coordinate point (-2, 15). What value must parameter a have? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-plane solution checkers, ordered-pair test tables, transparent curve overlays, and graphing calculators on the desk, the plotted parabola y = ax^2 + 3 passes through the coordinate point (-2, 15). What value must parameter a have? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-10-reteach", title: "Read a graph as a set of solutions: another way in",
     skillId: S_ccssMathHsaReiD10, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-d-10","steps"],
@@ -2345,10 +2000,8 @@ const activities: Activity[] = [
   }, [
     "Always respect coordinate order (x, y) and wrap negative numbers in parentheses before raising to powers: for (-2, 15) in y = ax^2 + 3, substitute 15 = a(-2)^2 + 3 = 4a + 3, not -4a + 3. Whenever a point sits visually on a curve, its coordinates must satisfy the algebraic rule with zero discrepancy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always respect coordinate order (x, y) and wrap negative numbers in parentheses before raising to powers: for (-2, 15) in y = ax^2 + 3, substitute 15 = a(-2)^2 + 3 = 4a + 3, not -4a + 3. Whenever a point sits visually on a curve, its coordinates must satisfy the algebraic rule with zero discrepancy. Listen or read along; use a key word, tap, or card when ready.",
-    "Always respect coordinate order (x, y) and wrap negative numbers in parentheses before raising to powers: for (-2, 15) in y = ax^2 + 3, substitute 15 = a(-2)^2 + 3 = 4a + 3, not -4a + 3. Whenever a point sits visually on a curve, its coordinates must satisfy the algebraic rule with zero discrepancy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate-plane solution checkers, ordered-pair test tables, transparent curve overlays, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Always respect coordinate order (x, y) and wrap negative numbers in parentheses before raising to powers: for (-2, 15) in y = ax^2 + 3, substitute 15 = a(-2)^2 + 3 = 4a + 3, not -4a + 3. Whenever a point sits visually on a curve, its coordinates must satisfy the algebraic rule with zero discrepancy.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-10-transfer", title: "Read a graph as a set of solutions: in a computer-graphics collision engine",
     skillId: S_ccssMathHsaReiD10, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2358,10 +2011,8 @@ const activities: Activity[] = [
   }, [
     "A circular shield perimeter follows (x - 3)^2 + (y + 1)^2 = 25. Which coordinate point sits directly on the shield boundary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A circular shield perimeter follows (x - 3)^2 + (y + 1)^2 = 25. Which coordinate point sits directly on the shield boundary? Answer with a single key word, number, tap, or card choice.",
-    "A circular shield perimeter follows (x - 3)^2 + (y + 1)^2 = 25. Which coordinate point sits directly on the shield boundary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-plane solution checkers, ordered-pair test tables, transparent curve overlays, and graphing calculators on the desk, a circular shield perimeter follows (x - 3)^2 + (y + 1)^2 = 25. Which coordinate point sits directly on the shield boundary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-10-show", title: "Read a graph as a set of solutions: show what you know",
     skillId: S_ccssMathHsaReiD10, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-d-10","rubric-cards","help-cards"],
@@ -2371,10 +2022,8 @@ const activities: Activity[] = [
   }, [
     "Explain what it means geometrically that (-3, 7) satisfies both y = -2x + 1 and y = x^2 - 2, and determine whether (2, -3) belongs to both graphs. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Explain what it means geometrically that (-3, 7) satisfies both y = -2x + 1 and y = x^2 - 2, and determine whether (2, -3) belongs to both graphs. Answer with a single key word, number, tap, or card choice.",
-    "Explain what it means geometrically that (-3, 7) satisfies both y = -2x + 1 and y = x^2 - 2, and determine whether (2, -3) belongs to both graphs. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-plane solution checkers, ordered-pair test tables, transparent curve overlays, and graphing calculators on the desk, explain what it means geometrically that (-3, 7) satisfies both y = -2x + 1 and y = x^2 - 2, and determine whether (2, -3) belongs to both graphs. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-12-instruction", title: "Find the region satisfying several inequalities: worked example",
     skillId: S_ccssMathHsaReiD12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-d-12","steps"],
@@ -2382,10 +2031,8 @@ const activities: Activity[] = [
   }, [
     "The solution set of a two-variable linear inequality forms an entire half-plane bounded by the line ax + by = c. Draw a solid boundary line for inclusive signs (≤, ≥) because boundary points satisfy the inequality, and a dashed line for strict signs (<, >) because boundary points are excluded. Test one point off the line—such as (0, 0) whenever the line misses the origin—and shade the side that produces a true statement. For a system of linear inequalities, the solution set is the overlapping region shaded by every inequality at once. Follow the worked example step by step; replay or pause any part before continuing.",
     "The solution set of a two-variable linear inequality forms an entire half-plane bounded by the line ax + by = c. Draw a solid boundary line for inclusive signs (≤, ≥) because boundary points satisfy the inequality, and a dashed line for strict signs (<, >) because boundary points are excluded. Test one point off the line—such as (0, 0) whenever the line misses the origin—and shade the side that produces a true statement. For a system of linear inequalities, the solution set is the overlapping region shaded by every inequality at once. Listen or read along; use a key word, tap, or card when ready.",
-    "The solution set of a two-variable linear inequality forms an entire half-plane bounded by the line ax + by = c. Draw a solid boundary line for inclusive signs (≤, ≥) because boundary points satisfy the inequality, and a dashed line for strict signs (<, >) because boundary points are excluded. Test one point off the line—such as (0, 0) whenever the line misses the origin—and shade the side that produces a true statement. For a system of linear inequalities, the solution set is the overlapping region shaded by every inequality at once. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful shaded half-plane transparencies, solid-vs-dashed boundary cards, test-point tables, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: The solution set of a two-variable linear inequality forms an entire half-plane bounded by the line ax + by = c. Draw a solid boundary line for inclusive signs (≤, ≥) because boundary points satisfy the inequality, and a dashed line for strict signs (<, >) because boundary points are excluded. Test one point off the line—such as (0, 0) whenever the line misses the origin—and shade the side that produces a true statement. For a system of linear inequalities, the solution set is the overlapping region shaded by every inequality at once.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-12-guided", title: "Find the region satisfying several inequalities: guided practice",
     skillId: S_ccssMathHsaReiD12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-d-12","steps"],
@@ -2394,10 +2041,8 @@ const activities: Activity[] = [
   }, [
     "To graph the linear inequality 2x - 3y > 6, what boundary style and shading side represent its solution set? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To graph the linear inequality 2x - 3y > 6, what boundary style and shading side represent its solution set? Answer with a single key word, number, tap, or card choice.",
-    "To graph the linear inequality 2x - 3y > 6, what boundary style and shading side represent its solution set? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shaded half-plane transparencies, solid-vs-dashed boundary cards, test-point tables, and graphing calculators on the desk, to graph the linear inequality 2x - 3y > 6, what boundary style and shading side represent its solution set? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-12-independent", title: "Find the region satisfying several inequalities: independent check",
     skillId: S_ccssMathHsaReiD12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-d-12"],
@@ -2406,10 +2051,8 @@ const activities: Activity[] = [
   }, [
     "Which coordinate point lies inside the solution region of the system y ≤ 2x + 1 and x + y > 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which coordinate point lies inside the solution region of the system y ≤ 2x + 1 and x + y > 4? Answer with a single key word, number, tap, or card choice.",
-    "Which coordinate point lies inside the solution region of the system y ≤ 2x + 1 and x + y > 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shaded half-plane transparencies, solid-vs-dashed boundary cards, test-point tables, and graphing calculators on the desk, which coordinate point lies inside the solution region of the system y ≤ 2x + 1 and x + y > 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-12-match", title: "Find the region satisfying several inequalities: sort and match",
     skillId: S_ccssMathHsaReiD12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-d-12"],
@@ -2423,10 +2066,8 @@ const activities: Activity[] = [
   }, [
     "Match each two-variable linear inequality feature to the boundary style and shading rule it requires. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each two-variable linear inequality feature to the boundary style and shading rule it requires. Tap, slide, or name each matching pair.",
-    "Match each two-variable linear inequality feature to the boundary style and shading rule it requires. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful shaded half-plane transparencies, solid-vs-dashed boundary cards, test-point tables, and graphing calculators on the desk, match each two-variable linear inequality feature to the boundary style and shading rule it requires. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-12-check", title: "Find the region satisfying several inequalities: formative check",
     skillId: S_ccssMathHsaReiD12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-d-12","rubric-cards"],
@@ -2435,10 +2076,8 @@ const activities: Activity[] = [
   }, [
     "A shaded half-plane lies strictly above a dashed boundary line passing through (0, 3) with slope -2. Which inequality produces this graph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A shaded half-plane lies strictly above a dashed boundary line passing through (0, 3) with slope -2. Which inequality produces this graph? Answer with a single key word, number, tap, or card choice.",
-    "A shaded half-plane lies strictly above a dashed boundary line passing through (0, 3) with slope -2. Which inequality produces this graph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shaded half-plane transparencies, solid-vs-dashed boundary cards, test-point tables, and graphing calculators on the desk, a shaded half-plane lies strictly above a dashed boundary line passing through (0, 3) with slope -2. Which inequality produces this graph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-12-reteach", title: "Find the region satisfying several inequalities: another way in",
     skillId: S_ccssMathHsaReiD12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-rei-d-12","steps"],
@@ -2446,10 +2085,8 @@ const activities: Activity[] = [
   }, [
     "Never rely on 'greater than means shade above' before isolating y—in 2x - 3y > 6, dividing by -3 flips the sign to y < (2/3)x - 2, which shades BELOW the line. Testing a single off-line point like (0, 0) in the original inequality eliminates sign-flip shading mistakes every single time. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never rely on 'greater than means shade above' before isolating y—in 2x - 3y > 6, dividing by -3 flips the sign to y < (2/3)x - 2, which shades BELOW the line. Testing a single off-line point like (0, 0) in the original inequality eliminates sign-flip shading mistakes every single time. Listen or read along; use a key word, tap, or card when ready.",
-    "Never rely on 'greater than means shade above' before isolating y—in 2x - 3y > 6, dividing by -3 flips the sign to y < (2/3)x - 2, which shades BELOW the line. Testing a single off-line point like (0, 0) in the original inequality eliminates sign-flip shading mistakes every single time. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful shaded half-plane transparencies, solid-vs-dashed boundary cards, test-point tables, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Never rely on 'greater than means shade above' before isolating y—in 2x - 3y > 6, dividing by -3 flips the sign to y < (2/3)x - 2, which shades BELOW the line. Testing a single off-line point like (0, 0) in the original inequality eliminates sign-flip shading mistakes every single time.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-12-transfer", title: "Find the region satisfying several inequalities: in an urban zoning review board",
     skillId: S_ccssMathHsaReiD12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2459,10 +2096,8 @@ const activities: Activity[] = [
   }, [
     "A mixed-use parcel plans r retail shops and a apartments under r + a ≤ 40, a ≥ 2r, and r > 5. Which design pair (r, a) belongs to the intersection of all three half-planes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mixed-use parcel plans r retail shops and a apartments under r + a ≤ 40, a ≥ 2r, and r > 5. Which design pair (r, a) belongs to the intersection of all three half-planes? Answer with a single key word, number, tap, or card choice.",
-    "A mixed-use parcel plans r retail shops and a apartments under r + a ≤ 40, a ≥ 2r, and r > 5. Which design pair (r, a) belongs to the intersection of all three half-planes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shaded half-plane transparencies, solid-vs-dashed boundary cards, test-point tables, and graphing calculators on the desk, a mixed-use parcel plans r retail shops and a apartments under r + a ≤ 40, a ≥ 2r, and r > 5. Which design pair (r, a) belongs to the intersection of all three half-planes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-rei-d-12-show", title: "Find the region satisfying several inequalities: show what you know",
     skillId: S_ccssMathHsaReiD12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-rei-d-12","rubric-cards","help-cards"],
@@ -2472,10 +2107,8 @@ const activities: Activity[] = [
   }, [
     "Determine whether (4, 2) belongs to the solution region of the system 3x - 2y ≥ 8, x + 2y < 10, and y ≥ 1, and identify the boundary styles of the three lines. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Determine whether (4, 2) belongs to the solution region of the system 3x - 2y ≥ 8, x + 2y < 10, and y ≥ 1, and identify the boundary styles of the three lines. Answer with a single key word, number, tap, or card choice.",
-    "Determine whether (4, 2) belongs to the solution region of the system 3x - 2y ≥ 8, x + 2y < 10, and y ≥ 1, and identify the boundary styles of the three lines. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shaded half-plane transparencies, solid-vs-dashed boundary cards, test-point tables, and graphing calculators on the desk, determine whether (4, 2) belongs to the solution region of the system 3x - 2y ≥ 8, x + 2y < 10, and y ≥ 1, and identify the boundary styles of the three lines. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1a-instruction", title: "Connect expression parts to a situation: worked example",
     skillId: S_ccssMathHsaSseA1a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-a-1a","steps"],
@@ -2483,10 +2116,8 @@ const activities: Activity[] = [
   }, [
     "An algebraic expression modeling a real situation is built from distinct components whose units tell the story. Terms separated by plus or minus signs represent quantities with identical units that combine into a total, coefficients give unit rates or weights per single change in a variable, and constants capture fixed baseline amounts present when variables equal zero. Tracking units on every factor keeps fixed charges, rates, and subtotals cleanly separated. Follow the worked example step by step; replay or pause any part before continuing.",
     "An algebraic expression modeling a real situation is built from distinct components whose units tell the story. Terms separated by plus or minus signs represent quantities with identical units that combine into a total, coefficients give unit rates or weights per single change in a variable, and constants capture fixed baseline amounts present when variables equal zero. Tracking units on every factor keeps fixed charges, rates, and subtotals cleanly separated. Listen or read along; use a key word, tap, or card when ready.",
-    "An algebraic expression modeling a real situation is built from distinct components whose units tell the story. Terms separated by plus or minus signs represent quantities with identical units that combine into a total, coefficients give unit rates or weights per single change in a variable, and constants capture fixed baseline amounts present when variables equal zero. Tracking units on every factor keeps fixed charges, rates, and subtotals cleanly separated. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated formula strips, unit-analysis cards, contextual-term organizers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: An algebraic expression modeling a real situation is built from distinct components whose units tell the story. Terms separated by plus or minus signs represent quantities with identical units that combine into a total, coefficients give unit rates or weights per single change in a variable, and constants capture fixed baseline amounts present when variables equal zero. Tracking units on every factor keeps fixed charges, rates, and subtotals cleanly separated.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1a-guided", title: "Connect expression parts to a situation: guided practice",
     skillId: S_ccssMathHsaSseA1a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-a-1a","steps"],
@@ -2495,10 +2126,8 @@ const activities: Activity[] = [
   }, [
     "A botanical greenhouse models monthly operating cost with E = 185 + 0.14k + 12.50h, where k is kilowatt-hours consumed and h is technician service hours. What does the term 0.14k represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A botanical greenhouse models monthly operating cost with E = 185 + 0.14k + 12.50h, where k is kilowatt-hours consumed and h is technician service hours. What does the term 0.14k represent? Answer with a single key word, number, tap, or card choice.",
-    "A botanical greenhouse models monthly operating cost with E = 185 + 0.14k + 12.50h, where k is kilowatt-hours consumed and h is technician service hours. What does the term 0.14k represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated formula strips, unit-analysis cards, contextual-term organizers, and dry-erase boards on the desk, a botanical greenhouse models monthly operating cost with E = 185 + 0.14k + 12.50h, where k is kilowatt-hours consumed and h is technician service hours. What does the term 0.14k represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1a-independent", title: "Connect expression parts to a situation: independent check",
     skillId: S_ccssMathHsaSseA1a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-1a"],
@@ -2507,10 +2136,8 @@ const activities: Activity[] = [
   }, [
     "A launched flare's height in feet after t seconds is modeled by h(t) = -16t^2 + 64t + 12. What physical quantities do the coefficient 64 and the constant 12 represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A launched flare's height in feet after t seconds is modeled by h(t) = -16t^2 + 64t + 12. What physical quantities do the coefficient 64 and the constant 12 represent? Answer with a single key word, number, tap, or card choice.",
-    "A launched flare's height in feet after t seconds is modeled by h(t) = -16t^2 + 64t + 12. What physical quantities do the coefficient 64 and the constant 12 represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated formula strips, unit-analysis cards, contextual-term organizers, and dry-erase boards on the desk, a launched flare's height in feet after t seconds is modeled by h(t) = -16t^2 + 64t + 12. What physical quantities do the coefficient 64 and the constant 12 represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1a-match", title: "Connect expression parts to a situation: sort and match",
     skillId: S_ccssMathHsaSseA1a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-1a"],
@@ -2524,10 +2151,8 @@ const activities: Activity[] = [
   }, [
     "Assign each component of C = 1.08(45n + 20) - 15 (ordering n lab kits with shipping, 8% tax, and rebate) to its pricing role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Assign each component of C = 1.08(45n + 20) - 15 (ordering n lab kits with shipping, 8% tax, and rebate) to its pricing role. Tap, slide, or name each matching pair.",
-    "Assign each component of C = 1.08(45n + 20) - 15 (ordering n lab kits with shipping, 8% tax, and rebate) to its pricing role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful annotated formula strips, unit-analysis cards, contextual-term organizers, and dry-erase boards on the desk, assign each component of C = 1.08(45n + 20) - 15 (ordering n lab kits with shipping, 8% tax, and rebate) to its pricing role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1a-check", title: "Connect expression parts to a situation: formative check",
     skillId: S_ccssMathHsaSseA1a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-1a","rubric-cards"],
@@ -2536,10 +2161,8 @@ const activities: Activity[] = [
   }, [
     "An equipment loan balance after m monthly payments is approximated by B = 2400 - 115m. What does the coefficient -115 signify with units? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An equipment loan balance after m monthly payments is approximated by B = 2400 - 115m. What does the coefficient -115 signify with units? Answer with a single key word, number, tap, or card choice.",
-    "An equipment loan balance after m monthly payments is approximated by B = 2400 - 115m. What does the coefficient -115 signify with units? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated formula strips, unit-analysis cards, contextual-term organizers, and dry-erase boards on the desk, an equipment loan balance after m monthly payments is approximated by B = 2400 - 115m. What does the coefficient -115 signify with units? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1a-reteach", title: "Connect expression parts to a situation: another way in",
     skillId: S_ccssMathHsaSseA1a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-a-1a","steps"],
@@ -2547,10 +2170,8 @@ const activities: Activity[] = [
   }, [
     "Write explicit units directly beneath each part of the formula—for instance, ($/kWh) · (kWh) = $. Every term added to or subtracted from total dollars must end up in dollars, whereas the coefficient standing alone carries the per-unit rate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write explicit units directly beneath each part of the formula—for instance, ($/kWh) · (kWh) = $. Every term added to or subtracted from total dollars must end up in dollars, whereas the coefficient standing alone carries the per-unit rate. Listen or read along; use a key word, tap, or card when ready.",
-    "Write explicit units directly beneath each part of the formula—for instance, ($/kWh) · (kWh) = $. Every term added to or subtracted from total dollars must end up in dollars, whereas the coefficient standing alone carries the per-unit rate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated formula strips, unit-analysis cards, contextual-term organizers, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Write explicit units directly beneath each part of the formula—for instance, ($/kWh) · (kWh) = $. Every term added to or subtracted from total dollars must end up in dollars, whereas the coefficient standing alone carries the per-unit rate.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1a-transfer", title: "Connect expression parts to a situation: in a solar-car endurance telemetry desk",
     skillId: S_ccssMathHsaSseA1a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2560,10 +2181,8 @@ const activities: Activity[] = [
   }, [
     "Net battery energy in watt-hours after driving d kilometers during t hours of daylight is N = 4200 + 85t - 32d. What does the coefficient -32 signify? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Net battery energy in watt-hours after driving d kilometers during t hours of daylight is N = 4200 + 85t - 32d. What does the coefficient -32 signify? Answer with a single key word, number, tap, or card choice.",
-    "Net battery energy in watt-hours after driving d kilometers during t hours of daylight is N = 4200 + 85t - 32d. What does the coefficient -32 signify? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated formula strips, unit-analysis cards, contextual-term organizers, and dry-erase boards on the desk, net battery energy in watt-hours after driving d kilometers during t hours of daylight is N = 4200 + 85t - 32d. What does the coefficient -32 signify? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1a-show", title: "Connect expression parts to a situation: show what you know",
     skillId: S_ccssMathHsaSseA1a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-1a","rubric-cards","help-cards"],
@@ -2573,10 +2192,8 @@ const activities: Activity[] = [
   }, [
     "A regional aquifer holds V = 520 + 18r - 6.5w million liters after r rainy days and w weeks of municipal pumping. Interpret both the constant 520 and the complete term -6.5w. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A regional aquifer holds V = 520 + 18r - 6.5w million liters after r rainy days and w weeks of municipal pumping. Interpret both the constant 520 and the complete term -6.5w. Answer with a single key word, number, tap, or card choice.",
-    "A regional aquifer holds V = 520 + 18r - 6.5w million liters after r rainy days and w weeks of municipal pumping. Interpret both the constant 520 and the complete term -6.5w. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated formula strips, unit-analysis cards, contextual-term organizers, and dry-erase boards on the desk, a regional aquifer holds V = 520 + 18r - 6.5w million liters after r rainy days and w weeks of municipal pumping. Interpret both the constant 520 and the complete term -6.5w. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1b-instruction", title: "Treat a useful group as one quantity: worked example",
     skillId: S_ccssMathHsaSseA1b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-a-1b","steps"],
@@ -2584,10 +2201,8 @@ const activities: Activity[] = [
   }, [
     "Complicated expressions become easy to read when you group a composite sub-expression into a single mental entity rather than expanding every symbol. In A = P(1 + r/12)^(12t), viewing the entire power (1 + r/12)^(12t) as one cumulative growth multiplier immediately shows how total balance scales linearly with initial principal P. Similarly, recognizing that (3x - 5)^2 is a single nonnegative block immediately locates the exact minimum or maximum of a larger formula without calculus or expansion. Follow the worked example step by step; replay or pause any part before continuing.",
     "Complicated expressions become easy to read when you group a composite sub-expression into a single mental entity rather than expanding every symbol. In A = P(1 + r/12)^(12t), viewing the entire power (1 + r/12)^(12t) as one cumulative growth multiplier immediately shows how total balance scales linearly with initial principal P. Similarly, recognizing that (3x - 5)^2 is a single nonnegative block immediately locates the exact minimum or maximum of a larger formula without calculus or expansion. Listen or read along; use a key word, tap, or card when ready.",
-    "Complicated expressions become easy to read when you group a composite sub-expression into a single mental entity rather than expanding every symbol. In A = P(1 + r/12)^(12t), viewing the entire power (1 + r/12)^(12t) as one cumulative growth multiplier immediately shows how total balance scales linearly with initial principal P. Similarly, recognizing that (3x - 5)^2 is a single nonnegative block immediately locates the exact minimum or maximum of a larger formula without calculus or expansion. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful chunk-highlighting frames, substitution-box cards, expression-structure templates, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Complicated expressions become easy to read when you group a composite sub-expression into a single mental entity rather than expanding every symbol. In A = P(1 + r/12)^(12t), viewing the entire power (1 + r/12)^(12t) as one cumulative growth multiplier immediately shows how total balance scales linearly with initial principal P. Similarly, recognizing that (3x - 5)^2 is a single nonnegative block immediately locates the exact minimum or maximum of a larger formula without calculus or expansion.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1b-guided", title: "Treat a useful group as one quantity: guided practice",
     skillId: S_ccssMathHsaSseA1b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-a-1b","steps"],
@@ -2596,10 +2211,8 @@ const activities: Activity[] = [
   }, [
     "In the monthly compound-interest formula A = P(1 + r/12)^(12t), what single quantity does the grouped factor (1 + r/12)^(12t) represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the monthly compound-interest formula A = P(1 + r/12)^(12t), what single quantity does the grouped factor (1 + r/12)^(12t) represent? Answer with a single key word, number, tap, or card choice.",
-    "In the monthly compound-interest formula A = P(1 + r/12)^(12t), what single quantity does the grouped factor (1 + r/12)^(12t) represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chunk-highlighting frames, substitution-box cards, expression-structure templates, and dry-erase boards on the desk, in the monthly compound-interest formula A = P(1 + r/12)^(12t), what single quantity does the grouped factor (1 + r/12)^(12t) represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1b-independent", title: "Treat a useful group as one quantity: independent check",
     skillId: S_ccssMathHsaSseA1b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-1b"],
@@ -2608,10 +2221,8 @@ const activities: Activity[] = [
   }, [
     "Without expanding, treat (3x - 5)^2 as a single nonnegative block to find the minimum possible value of M(x) = 4(3x - 5)^2 - 9 and the x-value where it occurs. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Without expanding, treat (3x - 5)^2 as a single nonnegative block to find the minimum possible value of M(x) = 4(3x - 5)^2 - 9 and the x-value where it occurs. Answer with a single key word, number, tap, or card choice.",
-    "Without expanding, treat (3x - 5)^2 as a single nonnegative block to find the minimum possible value of M(x) = 4(3x - 5)^2 - 9 and the x-value where it occurs. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chunk-highlighting frames, substitution-box cards, expression-structure templates, and dry-erase boards on the desk, without expanding, treat (3x - 5)^2 as a single nonnegative block to find the minimum possible value of M(x) = 4(3x - 5)^2 - 9 and the x-value where it occurs. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1b-match", title: "Treat a useful group as one quantity: sort and match",
     skillId: S_ccssMathHsaSseA1b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-1b"],
@@ -2625,10 +2236,8 @@ const activities: Activity[] = [
   }, [
     "Identify the single conceptual quantity represented by each highlighted sub-expression. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Identify the single conceptual quantity represented by each highlighted sub-expression. Tap, slide, or name each matching pair.",
-    "Identify the single conceptual quantity represented by each highlighted sub-expression. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful chunk-highlighting frames, substitution-box cards, expression-structure templates, and dry-erase boards on the desk, identify the single conceptual quantity represented by each highlighted sub-expression. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1b-check", title: "Treat a useful group as one quantity: formative check",
     skillId: S_ccssMathHsaSseA1b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-1b","rubric-cards"],
@@ -2637,10 +2246,8 @@ const activities: Activity[] = [
   }, [
     "Consider T(x) = 180 / (2 + (x - 6)^2) over all real numbers x. Treating (x - 6)^2 as one nonnegative entity, what is the maximum possible value of T(x)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Consider T(x) = 180 / (2 + (x - 6)^2) over all real numbers x. Treating (x - 6)^2 as one nonnegative entity, what is the maximum possible value of T(x)? Answer with a single key word, number, tap, or card choice.",
-    "Consider T(x) = 180 / (2 + (x - 6)^2) over all real numbers x. Treating (x - 6)^2 as one nonnegative entity, what is the maximum possible value of T(x)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chunk-highlighting frames, substitution-box cards, expression-structure templates, and dry-erase boards on the desk, consider T(x) = 180 / (2 + (x - 6)^2) over all real numbers x. Treating (x - 6)^2 as one nonnegative entity, what is the maximum possible value of T(x)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1b-reteach", title: "Treat a useful group as one quantity: another way in",
     skillId: S_ccssMathHsaSseA1b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-a-1b","steps"],
@@ -2648,10 +2255,8 @@ const activities: Activity[] = [
   }, [
     "Draw a literal rectangle around the busy sub-expression and replace it with a single placeholder letter U. For T(x) = 180 / (2 + U) where U = (x - 6)^2 ≥ 0, making the denominator as small as possible means setting U = 0, which immediately produces 180 / 2 = 90. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a literal rectangle around the busy sub-expression and replace it with a single placeholder letter U. For T(x) = 180 / (2 + U) where U = (x - 6)^2 ≥ 0, making the denominator as small as possible means setting U = 0, which immediately produces 180 / 2 = 90. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a literal rectangle around the busy sub-expression and replace it with a single placeholder letter U. For T(x) = 180 / (2 + U) where U = (x - 6)^2 ≥ 0, making the denominator as small as possible means setting U = 0, which immediately produces 180 / 2 = 90. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful chunk-highlighting frames, substitution-box cards, expression-structure templates, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a literal rectangle around the busy sub-expression and replace it with a single placeholder letter U. For T(x) = 180 / (2 + U) where U = (x - 6)^2 ≥ 0, making the denominator as small as possible means setting U = 0, which immediately produces 180 / 2 = 90.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1b-transfer", title: "Treat a useful group as one quantity: in a financial-aid savings workshop",
     skillId: S_ccssMathHsaSseA1b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2661,10 +2266,8 @@ const activities: Activity[] = [
   }, [
     "Two savers deposit principals P_1 and P_2 = 3P_1 into identical accounts modeled by P(1 + 0.045/4)^(4t). Why does the second balance stay exactly triple the first balance at every time t? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two savers deposit principals P_1 and P_2 = 3P_1 into identical accounts modeled by P(1 + 0.045/4)^(4t). Why does the second balance stay exactly triple the first balance at every time t? Answer with a single key word, number, tap, or card choice.",
-    "Two savers deposit principals P_1 and P_2 = 3P_1 into identical accounts modeled by P(1 + 0.045/4)^(4t). Why does the second balance stay exactly triple the first balance at every time t? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chunk-highlighting frames, substitution-box cards, expression-structure templates, and dry-erase boards on the desk, two savers deposit principals P_1 and P_2 = 3P_1 into identical accounts modeled by P(1 + 0.045/4)^(4t). Why does the second balance stay exactly triple the first balance at every time t? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-1b-show", title: "Treat a useful group as one quantity: show what you know",
     skillId: S_ccssMathHsaSseA1b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-1b","rubric-cards","help-cards"],
@@ -2674,10 +2277,8 @@ const activities: Activity[] = [
   }, [
     "For f(x) = 50 - 6|2x + 8|, view |2x + 8| as a single nonnegative quantity to determine the maximum value of f(x), where it occurs, and why f(x) cannot rise higher. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For f(x) = 50 - 6|2x + 8|, view |2x + 8| as a single nonnegative quantity to determine the maximum value of f(x), where it occurs, and why f(x) cannot rise higher. Answer with a single key word, number, tap, or card choice.",
-    "For f(x) = 50 - 6|2x + 8|, view |2x + 8| as a single nonnegative quantity to determine the maximum value of f(x), where it occurs, and why f(x) cannot rise higher. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chunk-highlighting frames, substitution-box cards, expression-structure templates, and dry-erase boards on the desk, for f(x) = 50 - 6|2x + 8|, view |2x + 8| as a single nonnegative quantity to determine the maximum value of f(x), where it occurs, and why f(x) cannot rise higher. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-2-instruction", title: "Use structure to rewrite expressions: worked example",
     skillId: S_ccssMathHsaSseA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-a-2","steps"],
@@ -2685,10 +2286,8 @@ const activities: Activity[] = [
   }, [
     "Recognizing hidden algebraic structure lets you rewrite higher-degree or layered expressions cleanly without brute-force expansion. Scan for familiar blueprints in disguise: x^4 - 81 is (x^2)^2 - 9^2, a nested difference of squares; (x + 2)^2 - 7(x + 2) + 10 is a standard quadratic in u = x + 2; and (x^2 + 4) / (x^2 + 1) splits structurally as [(x^2 + 1) + 3] / (x^2 + 1) = 1 + 3 / (x^2 + 1). Spotting the outer pattern turns a complex expression into one transparent rewrite. Follow the worked example step by step; replay or pause any part before continuing.",
     "Recognizing hidden algebraic structure lets you rewrite higher-degree or layered expressions cleanly without brute-force expansion. Scan for familiar blueprints in disguise: x^4 - 81 is (x^2)^2 - 9^2, a nested difference of squares; (x + 2)^2 - 7(x + 2) + 10 is a standard quadratic in u = x + 2; and (x^2 + 4) / (x^2 + 1) splits structurally as [(x^2 + 1) + 3] / (x^2 + 1) = 1 + 3 / (x^2 + 1). Spotting the outer pattern turns a complex expression into one transparent rewrite. Listen or read along; use a key word, tap, or card when ready.",
-    "Recognizing hidden algebraic structure lets you rewrite higher-degree or layered expressions cleanly without brute-force expansion. Scan for familiar blueprints in disguise: x^4 - 81 is (x^2)^2 - 9^2, a nested difference of squares; (x + 2)^2 - 7(x + 2) + 10 is a standard quadratic in u = x + 2; and (x^2 + 4) / (x^2 + 1) splits structurally as [(x^2 + 1) + 3] / (x^2 + 1) = 1 + 3 / (x^2 + 1). Spotting the outer pattern turns a complex expression into one transparent rewrite. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful structural pattern cards, u-substitution overlay strips, factoring-pattern matrices, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Recognizing hidden algebraic structure lets you rewrite higher-degree or layered expressions cleanly without brute-force expansion. Scan for familiar blueprints in disguise: x^4 - 81 is (x^2)^2 - 9^2, a nested difference of squares; (x + 2)^2 - 7(x + 2) + 10 is a standard quadratic in u = x + 2; and (x^2 + 4) / (x^2 + 1) splits structurally as [(x^2 + 1) + 3] / (x^2 + 1) = 1 + 3 / (x^2 + 1). Spotting the outer pattern turns a complex expression into one transparent rewrite.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-2-guided", title: "Use structure to rewrite expressions: guided practice",
     skillId: S_ccssMathHsaSseA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-a-2","steps"],
@@ -2697,10 +2296,8 @@ const activities: Activity[] = [
   }, [
     "Use nested difference-of-squares structure to factor x^4 - 81 completely over the integers. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use nested difference-of-squares structure to factor x^4 - 81 completely over the integers. Answer with a single key word, number, tap, or card choice.",
-    "Use nested difference-of-squares structure to factor x^4 - 81 completely over the integers. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural pattern cards, u-substitution overlay strips, factoring-pattern matrices, and dry-erase boards on the desk, use nested difference-of-squares structure to factor x^4 - 81 completely over the integers. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-2-independent", title: "Use structure to rewrite expressions: independent check",
     skillId: S_ccssMathHsaSseA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-2"],
@@ -2709,10 +2306,8 @@ const activities: Activity[] = [
   }, [
     "Substitute u = x + 2 to factor (x + 2)^2 - 7(x + 2) + 10 completely, then simplify the resulting linear factors. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Substitute u = x + 2 to factor (x + 2)^2 - 7(x + 2) + 10 completely, then simplify the resulting linear factors. Answer with a single key word, number, tap, or card choice.",
-    "Substitute u = x + 2 to factor (x + 2)^2 - 7(x + 2) + 10 completely, then simplify the resulting linear factors. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural pattern cards, u-substitution overlay strips, factoring-pattern matrices, and dry-erase boards on the desk, substitute u = x + 2 to factor (x + 2)^2 - 7(x + 2) + 10 completely, then simplify the resulting linear factors. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-2-match", title: "Use structure to rewrite expressions: sort and match",
     skillId: S_ccssMathHsaSseA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-2"],
@@ -2726,10 +2321,8 @@ const activities: Activity[] = [
   }, [
     "Connect each algebraic expression to the structural factoring pattern that rewrites it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each algebraic expression to the structural factoring pattern that rewrites it. Tap, slide, or name each matching pair.",
-    "Connect each algebraic expression to the structural factoring pattern that rewrites it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful structural pattern cards, u-substitution overlay strips, factoring-pattern matrices, and dry-erase boards on the desk, connect each algebraic expression to the structural factoring pattern that rewrites it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-2-check", title: "Use structure to rewrite expressions: formative check",
     skillId: S_ccssMathHsaSseA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-2","rubric-cards"],
@@ -2738,10 +2331,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite (x^2 + 4) / (x^2 + 1) structurally by expressing the numerator as (x^2 + 1) + 3. Which equivalent form immediately proves the value always exceeds 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite (x^2 + 4) / (x^2 + 1) structurally by expressing the numerator as (x^2 + 1) + 3. Which equivalent form immediately proves the value always exceeds 1? Answer with a single key word, number, tap, or card choice.",
-    "Rewrite (x^2 + 4) / (x^2 + 1) structurally by expressing the numerator as (x^2 + 1) + 3. Which equivalent form immediately proves the value always exceeds 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural pattern cards, u-substitution overlay strips, factoring-pattern matrices, and dry-erase boards on the desk, rewrite (x^2 + 4) / (x^2 + 1) structurally by expressing the numerator as (x^2 + 1) + 3. Which equivalent form immediately proves the value always exceeds 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-2-reteach", title: "Use structure to rewrite expressions: another way in",
     skillId: S_ccssMathHsaSseA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-a-2","steps"],
@@ -2749,10 +2340,8 @@ const activities: Activity[] = [
   }, [
     "Before expanding parentheses, scan for three clues: (1) a common GCF across all terms, (2) a repeated parenthesized group that can be temporarily renamed u, or (3) perfect squares or cubes separated by a minus sign. Remember that a sum of squares like x^2 + 9 does not factor over the real numbers. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before expanding parentheses, scan for three clues: (1) a common GCF across all terms, (2) a repeated parenthesized group that can be temporarily renamed u, or (3) perfect squares or cubes separated by a minus sign. Remember that a sum of squares like x^2 + 9 does not factor over the real numbers. Listen or read along; use a key word, tap, or card when ready.",
-    "Before expanding parentheses, scan for three clues: (1) a common GCF across all terms, (2) a repeated parenthesized group that can be temporarily renamed u, or (3) perfect squares or cubes separated by a minus sign. Remember that a sum of squares like x^2 + 9 does not factor over the real numbers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful structural pattern cards, u-substitution overlay strips, factoring-pattern matrices, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Before expanding parentheses, scan for three clues: (1) a common GCF across all terms, (2) a repeated parenthesized group that can be temporarily renamed u, or (3) perfect squares or cubes separated by a minus sign. Remember that a sum of squares like x^2 + 9 does not factor over the real numbers.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-2-transfer", title: "Use structure to rewrite expressions: in an architectural tile-layout studio",
     skillId: S_ccssMathHsaSseA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2762,10 +2351,8 @@ const activities: Activity[] = [
   }, [
     "A square courtyard of side (s + 5) meters surrounds a centered square fountain of side (s - 1) meters. Apply difference-of-squares structure to (s + 5)^2 - (s - 1)^2 to simplify the walkway area. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A square courtyard of side (s + 5) meters surrounds a centered square fountain of side (s - 1) meters. Apply difference-of-squares structure to (s + 5)^2 - (s - 1)^2 to simplify the walkway area. Answer with a single key word, number, tap, or card choice.",
-    "A square courtyard of side (s + 5) meters surrounds a centered square fountain of side (s - 1) meters. Apply difference-of-squares structure to (s + 5)^2 - (s - 1)^2 to simplify the walkway area. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural pattern cards, u-substitution overlay strips, factoring-pattern matrices, and dry-erase boards on the desk, a square courtyard of side (s + 5) meters surrounds a centered square fountain of side (s - 1) meters. Apply difference-of-squares structure to (s + 5)^2 - (s - 1)^2 to simplify the walkway area. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-a-2-show", title: "Use structure to rewrite expressions: show what you know",
     skillId: S_ccssMathHsaSseA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-a-2","rubric-cards","help-cards"],
@@ -2775,10 +2362,8 @@ const activities: Activity[] = [
   }, [
     "Factor both 2x^4 - 18x^2 and (3y - 1)^2 - 16 completely over the integers, pulling out every common factor. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Factor both 2x^4 - 18x^2 and (3y - 1)^2 - 16 completely over the integers, pulling out every common factor. Answer with a single key word, number, tap, or card choice.",
-    "Factor both 2x^4 - 18x^2 and (3y - 1)^2 - 16 completely over the integers, pulling out every common factor. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural pattern cards, u-substitution overlay strips, factoring-pattern matrices, and dry-erase boards on the desk, factor both 2x^4 - 18x^2 and (3y - 1)^2 - 16 completely over the integers, pulling out every common factor. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3-instruction", title: "Choose forms of expressions to reveal properties: worked example",
     skillId: S_ccssMathHsaSseB3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-b-3","steps"],
@@ -2786,10 +2371,8 @@ const activities: Activity[] = [
   }, [
     "Any quadratic expression can be written in three equivalent forms, each engineered to display a specific property at a glance. Standard form ax^2 + bx + c directly shows the y-intercept (0, c). Factored form a(x - r_1)(x - r_2) immediately reveals the zeros r_1 and r_2 where the output hits zero. Vertex form a(x - h)^2 + k—obtained by completing the square—directly displays the maximum (when a < 0) or minimum (when a > 0) value k and the input h where it occurs. Follow the worked example step by step; replay or pause any part before continuing.",
     "Any quadratic expression can be written in three equivalent forms, each engineered to display a specific property at a glance. Standard form ax^2 + bx + c directly shows the y-intercept (0, c). Factored form a(x - r_1)(x - r_2) immediately reveals the zeros r_1 and r_2 where the output hits zero. Vertex form a(x - h)^2 + k—obtained by completing the square—directly displays the maximum (when a < 0) or minimum (when a > 0) value k and the input h where it occurs. Listen or read along; use a key word, tap, or card when ready.",
-    "Any quadratic expression can be written in three equivalent forms, each engineered to display a specific property at a glance. Standard form ax^2 + bx + c directly shows the y-intercept (0, c). Factored form a(x - r_1)(x - r_2) immediately reveals the zeros r_1 and r_2 where the output hits zero. Vertex form a(x - h)^2 + k—obtained by completing the square—directly displays the maximum (when a < 0) or minimum (when a > 0) value k and the input h where it occurs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-form quadratic cards, completing-the-square tiles, parabola feature charts, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Any quadratic expression can be written in three equivalent forms, each engineered to display a specific property at a glance. Standard form ax^2 + bx + c directly shows the y-intercept (0, c). Factored form a(x - r_1)(x - r_2) immediately reveals the zeros r_1 and r_2 where the output hits zero. Vertex form a(x - h)^2 + k—obtained by completing the square—directly displays the maximum (when a < 0) or minimum (when a > 0) value k and the input h where it occurs.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3-guided", title: "Choose forms of expressions to reveal properties: guided practice",
     skillId: S_ccssMathHsaSseB3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-b-3","steps"],
@@ -2798,10 +2381,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite f(x) = x^2 - 8x + 12 in factored form to expose its zeros and in vertex form to expose its minimum value. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite f(x) = x^2 - 8x + 12 in factored form to expose its zeros and in vertex form to expose its minimum value. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite f(x) = x^2 - 8x + 12 in factored form to expose its zeros and in vertex form to expose its minimum value. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-form quadratic cards, completing-the-square tiles, parabola feature charts, and graphing calculators on the desk, rewrite f(x) = x^2 - 8x + 12 in factored form to expose its zeros and in vertex form to expose its minimum value. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3-independent", title: "Choose forms of expressions to reveal properties: independent check",
     skillId: S_ccssMathHsaSseB3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-3"],
@@ -2810,10 +2391,8 @@ const activities: Activity[] = [
   }, [
     "A signal flare follows height h(t) = -5t^2 + 30t + 35 meters after t seconds. Rewrite h(t) in factored form to find when it strikes the ground (h = 0). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A signal flare follows height h(t) = -5t^2 + 30t + 35 meters after t seconds. Rewrite h(t) in factored form to find when it strikes the ground (h = 0). Answer with a single key word, number, tap, or card choice.",
-    "A signal flare follows height h(t) = -5t^2 + 30t + 35 meters after t seconds. Rewrite h(t) in factored form to find when it strikes the ground (h = 0). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-form quadratic cards, completing-the-square tiles, parabola feature charts, and graphing calculators on the desk, a signal flare follows height h(t) = -5t^2 + 30t + 35 meters after t seconds. Rewrite h(t) in factored form to find when it strikes the ground (h = 0). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3-match", title: "Choose forms of expressions to reveal properties: sort and match",
     skillId: S_ccssMathHsaSseB3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-3"],
@@ -2827,10 +2406,8 @@ const activities: Activity[] = [
   }, [
     "Pair each question about a quadratic model with the algebraic form that exposes the answer directly. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each question about a quadratic model with the algebraic form that exposes the answer directly. Tap, slide, or name each matching pair.",
-    "Pair each question about a quadratic model with the algebraic form that exposes the answer directly. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-form quadratic cards, completing-the-square tiles, parabola feature charts, and graphing calculators on the desk, pair each question about a quadratic model with the algebraic form that exposes the answer directly. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3-check", title: "Choose forms of expressions to reveal properties: formative check",
     skillId: S_ccssMathHsaSseB3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-3","rubric-cards"],
@@ -2839,10 +2416,8 @@ const activities: Activity[] = [
   }, [
     "Complete the square on P(x) = -2x^2 + 24x - 40 to write it in vertex form and read off the maximum value. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Complete the square on P(x) = -2x^2 + 24x - 40 to write it in vertex form and read off the maximum value. Answer with a single key word, number, tap, or card choice.",
-    "Complete the square on P(x) = -2x^2 + 24x - 40 to write it in vertex form and read off the maximum value. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-form quadratic cards, completing-the-square tiles, parabola feature charts, and graphing calculators on the desk, complete the square on P(x) = -2x^2 + 24x - 40 to write it in vertex form and read off the maximum value. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3-reteach", title: "Choose forms of expressions to reveal properties: another way in",
     skillId: S_ccssMathHsaSseB3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-b-3","steps"],
@@ -2850,10 +2425,8 @@ const activities: Activity[] = [
   }, [
     "When completing the square with a leading coefficient a ≠ 1, factor a out of the x^2 and x terms first and watch the balancing constant outside: adding +36 inside -2(x^2 - 12x + 36) actually subtracts 72 from the overall expression, so add +72 outside to keep the quadratic equivalent. Plugging x = 0 into your vertex form should always return the original c. Follow the worked example step by step; replay or pause any part before continuing.",
     "When completing the square with a leading coefficient a ≠ 1, factor a out of the x^2 and x terms first and watch the balancing constant outside: adding +36 inside -2(x^2 - 12x + 36) actually subtracts 72 from the overall expression, so add +72 outside to keep the quadratic equivalent. Plugging x = 0 into your vertex form should always return the original c. Listen or read along; use a key word, tap, or card when ready.",
-    "When completing the square with a leading coefficient a ≠ 1, factor a out of the x^2 and x terms first and watch the balancing constant outside: adding +36 inside -2(x^2 - 12x + 36) actually subtracts 72 from the overall expression, so add +72 outside to keep the quadratic equivalent. Plugging x = 0 into your vertex form should always return the original c. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-form quadratic cards, completing-the-square tiles, parabola feature charts, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: When completing the square with a leading coefficient a ≠ 1, factor a out of the x^2 and x terms first and watch the balancing constant outside: adding +36 inside -2(x^2 - 12x + 36) actually subtracts 72 from the overall expression, so add +72 outside to keep the quadratic equivalent. Plugging x = 0 into your vertex form should always return the original c.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3-transfer", title: "Choose forms of expressions to reveal properties: in a concert-venue pricing office",
     skillId: S_ccssMathHsaSseB3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2863,10 +2436,8 @@ const activities: Activity[] = [
   }, [
     "Venue revenue is modeled by R(p) = -4p^2 + 120p - 500 for ticket price p in dollars. Rewrite R(p) in vertex form to determine the revenue-maximizing price and peak revenue. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Venue revenue is modeled by R(p) = -4p^2 + 120p - 500 for ticket price p in dollars. Rewrite R(p) in vertex form to determine the revenue-maximizing price and peak revenue. Answer with a single key word, number, tap, or card choice.",
-    "Venue revenue is modeled by R(p) = -4p^2 + 120p - 500 for ticket price p in dollars. Rewrite R(p) in vertex form to determine the revenue-maximizing price and peak revenue. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-form quadratic cards, completing-the-square tiles, parabola feature charts, and graphing calculators on the desk, venue revenue is modeled by R(p) = -4p^2 + 120p - 500 for ticket price p in dollars. Rewrite R(p) in vertex form to determine the revenue-maximizing price and peak revenue. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3-show", title: "Choose forms of expressions to reveal properties: show what you know",
     skillId: S_ccssMathHsaSseB3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-3","rubric-cards","help-cards"],
@@ -2876,10 +2447,8 @@ const activities: Activity[] = [
   }, [
     "Transform g(x) = 3x^2 - 18x + 15 into both its factored form (to state its zeros) and its vertex form (to state its minimum value). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Transform g(x) = 3x^2 - 18x + 15 into both its factored form (to state its zeros) and its vertex form (to state its minimum value). Answer with a single key word, number, tap, or card choice.",
-    "Transform g(x) = 3x^2 - 18x + 15 into both its factored form (to state its zeros) and its vertex form (to state its minimum value). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-form quadratic cards, completing-the-square tiles, parabola feature charts, and graphing calculators on the desk, transform g(x) = 3x^2 - 18x + 15 into both its factored form (to state its zeros) and its vertex form (to state its minimum value). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3c-instruction", title: "Reveal a different growth interval: worked example",
     skillId: S_ccssMathHsaSseB3c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-b-3c","steps"],
@@ -2887,10 +2456,8 @@ const activities: Activity[] = [
   }, [
     "Properties of exponents—especially b^(mn) = (b^m)^n and b^(t + c) = b^t · b^c—let you rewrite an exponential expression to reveal its true percent growth or decay rate over a different time interval without changing a single output value. To convert an annual growth factor 1.08^t into quarterly periods, write 1.08^t = (1.08^(1/4))^(4t) ≈ (1.0194)^(4t), exposing a 1.94% quarterly rate rather than dividing 8% linearly by 4. Similarly, moving an integer exponent inside groups daily decay into exact weekly decay. Follow the worked example step by step; replay or pause any part before continuing.",
     "Properties of exponents—especially b^(mn) = (b^m)^n and b^(t + c) = b^t · b^c—let you rewrite an exponential expression to reveal its true percent growth or decay rate over a different time interval without changing a single output value. To convert an annual growth factor 1.08^t into quarterly periods, write 1.08^t = (1.08^(1/4))^(4t) ≈ (1.0194)^(4t), exposing a 1.94% quarterly rate rather than dividing 8% linearly by 4. Similarly, moving an integer exponent inside groups daily decay into exact weekly decay. Listen or read along; use a key word, tap, or card when ready.",
-    "Properties of exponents—especially b^(mn) = (b^m)^n and b^(t + c) = b^t · b^c—let you rewrite an exponential expression to reveal its true percent growth or decay rate over a different time interval without changing a single output value. To convert an annual growth factor 1.08^t into quarterly periods, write 1.08^t = (1.08^(1/4))^(4t) ≈ (1.0194)^(4t), exposing a 1.94% quarterly rate rather than dividing 8% linearly by 4. Similarly, moving an integer exponent inside groups daily decay into exact weekly decay. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponent-law regrouping cards, time-unit conversion strips, compound-rate tables, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Properties of exponents—especially b^(mn) = (b^m)^n and b^(t + c) = b^t · b^c—let you rewrite an exponential expression to reveal its true percent growth or decay rate over a different time interval without changing a single output value. To convert an annual growth factor 1.08^t into quarterly periods, write 1.08^t = (1.08^(1/4))^(4t) ≈ (1.0194)^(4t), exposing a 1.94% quarterly rate rather than dividing 8% linearly by 4. Similarly, moving an integer exponent inside groups daily decay into exact weekly decay.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3c-guided", title: "Reveal a different growth interval: guided practice",
     skillId: S_ccssMathHsaSseB3c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-b-3c","steps"],
@@ -2899,10 +2466,8 @@ const activities: Activity[] = [
   }, [
     "An account grows annually via V(t) = 1500(1.08)^t for t years. Which equivalent rewrite exposes the approximate quarterly (four times yearly) growth rate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An account grows annually via V(t) = 1500(1.08)^t for t years. Which equivalent rewrite exposes the approximate quarterly (four times yearly) growth rate? Answer with a single key word, number, tap, or card choice.",
-    "An account grows annually via V(t) = 1500(1.08)^t for t years. Which equivalent rewrite exposes the approximate quarterly (four times yearly) growth rate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law regrouping cards, time-unit conversion strips, compound-rate tables, and scientific calculators on the desk, an account grows annually via V(t) = 1500(1.08)^t for t years. Which equivalent rewrite exposes the approximate quarterly (four times yearly) growth rate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3c-independent", title: "Reveal a different growth interval: independent check",
     skillId: S_ccssMathHsaSseB3c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-3c"],
@@ -2911,10 +2476,8 @@ const activities: Activity[] = [
   }, [
     "A bacterial culture doubles every 3 hours according to P(h) = 250(2)^(h/3). Regroup the exponent to reveal the approximate hourly percent increase. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bacterial culture doubles every 3 hours according to P(h) = 250(2)^(h/3). Regroup the exponent to reveal the approximate hourly percent increase. Answer with a single key word, number, tap, or card choice.",
-    "A bacterial culture doubles every 3 hours according to P(h) = 250(2)^(h/3). Regroup the exponent to reveal the approximate hourly percent increase. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law regrouping cards, time-unit conversion strips, compound-rate tables, and scientific calculators on the desk, a bacterial culture doubles every 3 hours according to P(h) = 250(2)^(h/3). Regroup the exponent to reveal the approximate hourly percent increase. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3c-match", title: "Reveal a different growth interval: sort and match",
     skillId: S_ccssMathHsaSseB3c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-3c"],
@@ -2928,10 +2491,8 @@ const activities: Activity[] = [
   }, [
     "Link each regrouped exponential expression to the equivalent time-interval rate it exposes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Link each regrouped exponential expression to the equivalent time-interval rate it exposes. Tap, slide, or name each matching pair.",
-    "Link each regrouped exponential expression to the equivalent time-interval rate it exposes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful exponent-law regrouping cards, time-unit conversion strips, compound-rate tables, and scientific calculators on the desk, link each regrouped exponential expression to the equivalent time-interval rate it exposes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3c-check", title: "Reveal a different growth interval: formative check",
     skillId: S_ccssMathHsaSseB3c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-3c","rubric-cards"],
@@ -2940,10 +2501,8 @@ const activities: Activity[] = [
   }, [
     "A medical tracer decays daily according to M(d) = 80(0.84)^d for d days. Which equivalent form reveals the weekly retention factor in terms of w = d / 7 weeks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A medical tracer decays daily according to M(d) = 80(0.84)^d for d days. Which equivalent form reveals the weekly retention factor in terms of w = d / 7 weeks? Answer with a single key word, number, tap, or card choice.",
-    "A medical tracer decays daily according to M(d) = 80(0.84)^d for d days. Which equivalent form reveals the weekly retention factor in terms of w = d / 7 weeks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law regrouping cards, time-unit conversion strips, compound-rate tables, and scientific calculators on the desk, a medical tracer decays daily according to M(d) = 80(0.84)^d for d days. Which equivalent form reveals the weekly retention factor in terms of w = d / 7 weeks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3c-reteach", title: "Reveal a different growth interval: another way in",
     skillId: S_ccssMathHsaSseB3c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-b-3c","steps"],
@@ -2951,10 +2510,8 @@ const activities: Activity[] = [
   }, [
     "Always verify your regrouped exponent by multiplying the inner and outer exponents back together: (b^k)^(t/k) = b^t and (b^(1/k))^(kt) = b^t. Never divide or multiply a percent rate linearly when changing time periods, because exponential rates compound multiplicatively through roots and powers. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always verify your regrouped exponent by multiplying the inner and outer exponents back together: (b^k)^(t/k) = b^t and (b^(1/k))^(kt) = b^t. Never divide or multiply a percent rate linearly when changing time periods, because exponential rates compound multiplicatively through roots and powers. Listen or read along; use a key word, tap, or card when ready.",
-    "Always verify your regrouped exponent by multiplying the inner and outer exponents back together: (b^k)^(t/k) = b^t and (b^(1/k))^(kt) = b^t. Never divide or multiply a percent rate linearly when changing time periods, because exponential rates compound multiplicatively through roots and powers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponent-law regrouping cards, time-unit conversion strips, compound-rate tables, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Always verify your regrouped exponent by multiplying the inner and outer exponents back together: (b^k)^(t/k) = b^t and (b^(1/k))^(kt) = b^t. Never divide or multiply a percent rate linearly when changing time periods, because exponential rates compound multiplicatively through roots and powers.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3c-transfer", title: "Reveal a different growth interval: in an ecological wetlands monitoring unit",
     skillId: S_ccssMathHsaSseB3c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -2964,10 +2521,8 @@ const activities: Activity[] = [
   }, [
     "Invasive reed coverage grows according to A(t) = 60(1.03)^(4t), where t is years elapsed. Rewrite A(t) to reveal the effective annual percent growth rate. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Invasive reed coverage grows according to A(t) = 60(1.03)^(4t), where t is years elapsed. Rewrite A(t) to reveal the effective annual percent growth rate. Answer with a single key word, number, tap, or card choice.",
-    "Invasive reed coverage grows according to A(t) = 60(1.03)^(4t), where t is years elapsed. Rewrite A(t) to reveal the effective annual percent growth rate. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law regrouping cards, time-unit conversion strips, compound-rate tables, and scientific calculators on the desk, invasive reed coverage grows according to A(t) = 60(1.03)^(4t), where t is years elapsed. Rewrite A(t) to reveal the effective annual percent growth rate. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-3c-show", title: "Reveal a different growth interval: show what you know",
     skillId: S_ccssMathHsaSseB3c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-3c","rubric-cards","help-cards"],
@@ -2977,10 +2532,8 @@ const activities: Activity[] = [
   }, [
     "Use exponent rules on Q(t) = 120(0.5)^(t/6) to find the approximate 1-unit percent decay rate, and rewrite 120(0.5)^((t - 6)/6) to expose its equivalent starting coefficient. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use exponent rules on Q(t) = 120(0.5)^(t/6) to find the approximate 1-unit percent decay rate, and rewrite 120(0.5)^((t - 6)/6) to expose its equivalent starting coefficient. Answer with a single key word, number, tap, or card choice.",
-    "Use exponent rules on Q(t) = 120(0.5)^(t/6) to find the approximate 1-unit percent decay rate, and rewrite 120(0.5)^((t - 6)/6) to expose its equivalent starting coefficient. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law regrouping cards, time-unit conversion strips, compound-rate tables, and scientific calculators on the desk, use exponent rules on Q(t) = 120(0.5)^(t/6) to find the approximate 1-unit percent decay rate, and rewrite 120(0.5)^((t - 6)/6) to expose its equivalent starting coefficient. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-4-instruction", title: "Build a finite geometric-sum formula: worked example",
     skillId: S_ccssMathHsaSseB4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-b-4","steps"],
@@ -2988,10 +2541,8 @@ const activities: Activity[] = [
   }, [
     "A finite geometric series sums n terms beginning at a with a constant ratio r ≠ 1: S = a + ar + ar^2 + ... + ar^(n - 1). Multiplying the whole sum by r creates a shifted copy rS = ar + ar^2 + ... + ar^n. Subtracting S - rS cancels every interior term in one stroke, leaving S(1 - r) = a - ar^n = a(1 - r^n) and producing the closed formula S = a(1 - r^n) / (1 - r). This single identity computes multi-year annuities, savings plans, and geometric rebound totals directly. Follow the worked example step by step; replay or pause any part before continuing.",
     "A finite geometric series sums n terms beginning at a with a constant ratio r ≠ 1: S = a + ar + ar^2 + ... + ar^(n - 1). Multiplying the whole sum by r creates a shifted copy rS = ar + ar^2 + ... + ar^n. Subtracting S - rS cancels every interior term in one stroke, leaving S(1 - r) = a - ar^n = a(1 - r^n) and producing the closed formula S = a(1 - r^n) / (1 - r). This single identity computes multi-year annuities, savings plans, and geometric rebound totals directly. Listen or read along; use a key word, tap, or card when ready.",
-    "A finite geometric series sums n terms beginning at a with a constant ratio r ≠ 1: S = a + ar + ar^2 + ... + ar^(n - 1). Multiplying the whole sum by r creates a shifted copy rS = ar + ar^2 + ... + ar^n. Subtracting S - rS cancels every interior term in one stroke, leaving S(1 - r) = a - ar^n = a(1 - r^n) and producing the closed formula S = a(1 - r^n) / (1 - r). This single identity computes multi-year annuities, savings plans, and geometric rebound totals directly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful shifted-series cancellation strips, geometric-series formula cards, financial savings tables, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A finite geometric series sums n terms beginning at a with a constant ratio r ≠ 1: S = a + ar + ar^2 + ... + ar^(n - 1). Multiplying the whole sum by r creates a shifted copy rS = ar + ar^2 + ... + ar^n. Subtracting S - rS cancels every interior term in one stroke, leaving S(1 - r) = a - ar^n = a(1 - r^n) and producing the closed formula S = a(1 - r^n) / (1 - r). This single identity computes multi-year annuities, savings plans, and geometric rebound totals directly.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-4-guided", title: "Build a finite geometric-sum formula: guided practice",
     skillId: S_ccssMathHsaSseB4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-b-4","steps"],
@@ -3000,10 +2551,8 @@ const activities: Activity[] = [
   }, [
     "Starting from S = 5 + 5(3) + 5(3)^2 + 5(3)^3 + 5(3)^4 + 5(3)^5, multiply by 3 and subtract S - 3S. Which collapsed equation and sum result? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Starting from S = 5 + 5(3) + 5(3)^2 + 5(3)^3 + 5(3)^4 + 5(3)^5, multiply by 3 and subtract S - 3S. Which collapsed equation and sum result? Answer with a single key word, number, tap, or card choice.",
-    "Starting from S = 5 + 5(3) + 5(3)^2 + 5(3)^3 + 5(3)^4 + 5(3)^5, multiply by 3 and subtract S - 3S. Which collapsed equation and sum result? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shifted-series cancellation strips, geometric-series formula cards, financial savings tables, and calculators on the desk, starting from S = 5 + 5(3) + 5(3)^2 + 5(3)^3 + 5(3)^4 + 5(3)^5, multiply by 3 and subtract S - 3S. Which collapsed equation and sum result? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-4-independent", title: "Build a finite geometric-sum formula: independent check",
     skillId: S_ccssMathHsaSseB4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-4"],
@@ -3012,10 +2561,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate the exact sum of the first 7 terms of the geometric series beginning 4 + 8 + 16 + 32 using S_n = a(1 - r^n) / (1 - r). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate the exact sum of the first 7 terms of the geometric series beginning 4 + 8 + 16 + 32 using S_n = a(1 - r^n) / (1 - r). Answer with a single key word, number, tap, or card choice.",
-    "Evaluate the exact sum of the first 7 terms of the geometric series beginning 4 + 8 + 16 + 32 using S_n = a(1 - r^n) / (1 - r). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shifted-series cancellation strips, geometric-series formula cards, financial savings tables, and calculators on the desk, evaluate the exact sum of the first 7 terms of the geometric series beginning 4 + 8 + 16 + 32 using S_n = a(1 - r^n) / (1 - r). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-4-match", title: "Build a finite geometric-sum formula: sort and match",
     skillId: S_ccssMathHsaSseB4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-4"],
@@ -3029,10 +2576,8 @@ const activities: Activity[] = [
   }, [
     "Associate each finite geometric sum with its closed-form setup and exact total. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Associate each finite geometric sum with its closed-form setup and exact total. Tap, slide, or name each matching pair.",
-    "Associate each finite geometric sum with its closed-form setup and exact total. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful shifted-series cancellation strips, geometric-series formula cards, financial savings tables, and calculators on the desk, associate each finite geometric sum with its closed-form setup and exact total. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-4-check", title: "Build a finite geometric-sum formula: formative check",
     skillId: S_ccssMathHsaSseB4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-4","rubric-cards"],
@@ -3041,10 +2586,8 @@ const activities: Activity[] = [
   }, [
     "A testing sphere rebounds 80 cm on its first bounce, and each later rebound reaches 0.75 of the previous height. What total vertical rebound height accumulates across its first 4 rebounds? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A testing sphere rebounds 80 cm on its first bounce, and each later rebound reaches 0.75 of the previous height. What total vertical rebound height accumulates across its first 4 rebounds? Answer with a single key word, number, tap, or card choice.",
-    "A testing sphere rebounds 80 cm on its first bounce, and each later rebound reaches 0.75 of the previous height. What total vertical rebound height accumulates across its first 4 rebounds? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shifted-series cancellation strips, geometric-series formula cards, financial savings tables, and calculators on the desk, a testing sphere rebounds 80 cm on its first bounce, and each later rebound reaches 0.75 of the previous height. What total vertical rebound height accumulates across its first 4 rebounds? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-4-reteach", title: "Build a finite geometric-sum formula: another way in",
     skillId: S_ccssMathHsaSseB4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsa-sse-b-4","steps"],
@@ -3052,10 +2595,8 @@ const activities: Activity[] = [
   }, [
     "Check the exponent n carefully before evaluating a(1 - r^n) / (1 - r): n counts the TOTAL NUMBER OF TERMS, not the last exponent shown. A series running from r^0 to r^7 contains 8 terms (0 through 7 inclusive), so its closed form raises r to the 8th power. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check the exponent n carefully before evaluating a(1 - r^n) / (1 - r): n counts the TOTAL NUMBER OF TERMS, not the last exponent shown. A series running from r^0 to r^7 contains 8 terms (0 through 7 inclusive), so its closed form raises r to the 8th power. Listen or read along; use a key word, tap, or card when ready.",
-    "Check the exponent n carefully before evaluating a(1 - r^n) / (1 - r): n counts the TOTAL NUMBER OF TERMS, not the last exponent shown. A series running from r^0 to r^7 contains 8 terms (0 through 7 inclusive), so its closed form raises r to the 8th power. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful shifted-series cancellation strips, geometric-series formula cards, financial savings tables, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Check the exponent n carefully before evaluating a(1 - r^n) / (1 - r): n counts the TOTAL NUMBER OF TERMS, not the last exponent shown. A series running from r^0 to r^7 contains 8 terms (0 through 7 inclusive), so its closed form raises r to the 8th power.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-4-transfer", title: "Build a finite geometric-sum formula: in a personal-finance savings plan",
     skillId: S_ccssMathHsaSseB4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3065,10 +2606,8 @@ const activities: Activity[] = [
   }, [
     "At the start of each year for 5 years, Jordan deposits $1,000 into an account earning 6% annual interest (r = 1.06). At the close of Year 5, total value equals 1000(1.06) + 1000(1.06)^2 + 1000(1.06)^3 + 1000(1.06)^4 + 1000(1.06)^5. Rounded to the nearest dollar, what is the balance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the start of each year for 5 years, Jordan deposits $1,000 into an account earning 6% annual interest (r = 1.06). At the close of Year 5, total value equals 1000(1.06) + 1000(1.06)^2 + 1000(1.06)^3 + 1000(1.06)^4 + 1000(1.06)^5. Rounded to the nearest dollar, what is the balance? Answer with a single key word, number, tap, or card choice.",
-    "At the start of each year for 5 years, Jordan deposits $1,000 into an account earning 6% annual interest (r = 1.06). At the close of Year 5, total value equals 1000(1.06) + 1000(1.06)^2 + 1000(1.06)^3 + 1000(1.06)^4 + 1000(1.06)^5. Rounded to the nearest dollar, what is the balance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shifted-series cancellation strips, geometric-series formula cards, financial savings tables, and calculators on the desk, at the start of each year for 5 years, Jordan deposits $1,000 into an account earning 6% annual interest (r = 1.06). At the close of Year 5, total value equals 1000(1.06) + 1000(1.06)^2 + 1000(1.06)^3 + 1000(1.06)^4 + 1000(1.06)^5. Rounded to the nearest dollar, what is the balance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsa-sse-b-4-show", title: "Build a finite geometric-sum formula: show what you know",
     skillId: S_ccssMathHsaSseB4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsa-sse-b-4","rubric-cards","help-cards"],
@@ -3078,10 +2617,8 @@ const activities: Activity[] = [
   }, [
     "Apply the shifted-subtraction derivation to S = 6 + 6(0.5) + 6(0.5)^2 + 6(0.5)^3 + 6(0.5)^4 + 6(0.5)^5 + 6(0.5)^6 + 6(0.5)^7, and express its exact sum as a reduced fraction. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the shifted-subtraction derivation to S = 6 + 6(0.5) + 6(0.5)^2 + 6(0.5)^3 + 6(0.5)^4 + 6(0.5)^5 + 6(0.5)^6 + 6(0.5)^7, and express its exact sum as a reduced fraction. Answer with a single key word, number, tap, or card choice.",
-    "Apply the shifted-subtraction derivation to S = 6 + 6(0.5) + 6(0.5)^2 + 6(0.5)^3 + 6(0.5)^4 + 6(0.5)^5 + 6(0.5)^6 + 6(0.5)^7, and express its exact sum as a reduced fraction. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shifted-series cancellation strips, geometric-series formula cards, financial savings tables, and calculators on the desk, apply the shifted-subtraction derivation to S = 6 + 6(0.5) + 6(0.5)^2 + 6(0.5)^3 + 6(0.5)^4 + 6(0.5)^5 + 6(0.5)^6 + 6(0.5)^7, and express its exact sum as a reduced fraction. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-1-instruction", title: "Work with the number whose square is negative one: worked example",
     skillId: S_ccssMathHsnCnA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-a-1","steps"],
@@ -3089,10 +2626,8 @@ const activities: Activity[] = [
   }, [
     "No real number squared equals a negative value, so we extend the number system with the imaginary unit i defined by i^2 = -1. Every complex number is written in standard form a + bi, where a is the real part and b is the real coefficient of the imaginary part. Square roots of negative numbers factor through i—for instance, sqrt(-36) = sqrt(36)·i = 6i, so 5 - sqrt(-16) simplifies to 5 - 4i. Because i^4 = (i^2)^2 = 1, higher integer powers repeat every four steps (i, -1, -i, 1), making i^18 = (i^4)^4 · i^2 = -1. Follow the worked example step by step; replay or pause any part before continuing.",
     "No real number squared equals a negative value, so we extend the number system with the imaginary unit i defined by i^2 = -1. Every complex number is written in standard form a + bi, where a is the real part and b is the real coefficient of the imaginary part. Square roots of negative numbers factor through i—for instance, sqrt(-36) = sqrt(36)·i = 6i, so 5 - sqrt(-16) simplifies to 5 - 4i. Because i^4 = (i^2)^2 = 1, higher integer powers repeat every four steps (i, -1, -i, 1), making i^18 = (i^4)^4 · i^2 = -1. Listen or read along; use a key word, tap, or card when ready.",
-    "No real number squared equals a negative value, so we extend the number system with the imaginary unit i defined by i^2 = -1. Every complex number is written in standard form a + bi, where a is the real part and b is the real coefficient of the imaginary part. Square roots of negative numbers factor through i—for instance, sqrt(-36) = sqrt(36)·i = 6i, so 5 - sqrt(-16) simplifies to 5 - 4i. Because i^4 = (i^2)^2 = 1, higher integer powers repeat every four steps (i, -1, -i, 1), making i^18 = (i^4)^4 · i^2 = -1. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complex-number standard-form cards, powers-of-i four-position cycle wheel, radical simplification strips, and graphing notebooks mirroring the lesson board while reading aloud; no response is required yet. Say: No real number squared equals a negative value, so we extend the number system with the imaginary unit i defined by i^2 = -1. Every complex number is written in standard form a + bi, where a is the real part and b is the real coefficient of the imaginary part. Square roots of negative numbers factor through i—for instance, sqrt(-36) = sqrt(36)·i = 6i, so 5 - sqrt(-16) simplifies to 5 - 4i. Because i^4 = (i^2)^2 = 1, higher integer powers repeat every four steps (i, -1, -i, 1), making i^18 = (i^4)^4 · i^2 = -1.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-1-guided", title: "Work with the number whose square is negative one: guided practice",
     skillId: S_ccssMathHsnCnA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-a-1","steps"],
@@ -3101,10 +2636,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite the expression 9 - sqrt(-64) in standard complex form a + bi by extracting the imaginary unit i. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite the expression 9 - sqrt(-64) in standard complex form a + bi by extracting the imaginary unit i. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite the expression 9 - sqrt(-64) in standard complex form a + bi by extracting the imaginary unit i. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-number standard-form cards, powers-of-i four-position cycle wheel, radical simplification strips, and graphing notebooks on the desk, rewrite the expression 9 - sqrt(-64) in standard complex form a + bi by extracting the imaginary unit i. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-1-independent", title: "Work with the number whose square is negative one: independent check",
     skillId: S_ccssMathHsnCnA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-1"],
@@ -3113,10 +2646,8 @@ const activities: Activity[] = [
   }, [
     "Use the four-step cycle of powers of i to reduce i^23 and write the result in standard a + bi form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the four-step cycle of powers of i to reduce i^23 and write the result in standard a + bi form. Answer with a single key word, number, tap, or card choice.",
-    "Use the four-step cycle of powers of i to reduce i^23 and write the result in standard a + bi form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-number standard-form cards, powers-of-i four-position cycle wheel, radical simplification strips, and graphing notebooks on the desk, use the four-step cycle of powers of i to reduce i^23 and write the result in standard a + bi form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-1-match", title: "Work with the number whose square is negative one: sort and match",
     skillId: S_ccssMathHsnCnA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-1"],
@@ -3130,10 +2661,8 @@ const activities: Activity[] = [
   }, [
     "Pair each complex expression containing roots or powers of i with its reduced standard a + bi form. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each complex expression containing roots or powers of i with its reduced standard a + bi form. Tap, slide, or name each matching pair.",
-    "Pair each complex expression containing roots or powers of i with its reduced standard a + bi form. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful complex-number standard-form cards, powers-of-i four-position cycle wheel, radical simplification strips, and graphing notebooks on the desk, pair each complex expression containing roots or powers of i with its reduced standard a + bi form. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-1-check", title: "Work with the number whose square is negative one: formative check",
     skillId: S_ccssMathHsnCnA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-1","rubric-cards"],
@@ -3142,10 +2671,8 @@ const activities: Activity[] = [
   }, [
     "When 4i^2 - sqrt(-25) + 10 is simplified completely into a + bi form, what are its real part a and imaginary coefficient b? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When 4i^2 - sqrt(-25) + 10 is simplified completely into a + bi form, what are its real part a and imaginary coefficient b? Answer with a single key word, number, tap, or card choice.",
-    "When 4i^2 - sqrt(-25) + 10 is simplified completely into a + bi form, what are its real part a and imaginary coefficient b? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-number standard-form cards, powers-of-i four-position cycle wheel, radical simplification strips, and graphing notebooks on the desk, when 4i^2 - sqrt(-25) + 10 is simplified completely into a + bi form, what are its real part a and imaginary coefficient b? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-1-reteach", title: "Work with the number whose square is negative one: another way in",
     skillId: S_ccssMathHsnCnA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-a-1","steps"],
@@ -3153,10 +2680,8 @@ const activities: Activity[] = [
   }, [
     "Treat the powers of i as a four-stop circular dial moving from i to -1 to -i to 1 and back again. Divide any positive exponent by 4 and read only the remainder: remainder 1 gives i, remainder 2 gives -1, remainder 3 gives -i, and remainder 0 gives 1. Whenever you pull i out of sqrt(-k) for k > 0, check by squaring your answer—for example, (5i)^2 = 25i^2 = -25 confirms sqrt(-25) = 5i, and the imaginary part b is the real coefficient attached to i. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat the powers of i as a four-stop circular dial moving from i to -1 to -i to 1 and back again. Divide any positive exponent by 4 and read only the remainder: remainder 1 gives i, remainder 2 gives -1, remainder 3 gives -i, and remainder 0 gives 1. Whenever you pull i out of sqrt(-k) for k > 0, check by squaring your answer—for example, (5i)^2 = 25i^2 = -25 confirms sqrt(-25) = 5i, and the imaginary part b is the real coefficient attached to i. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat the powers of i as a four-stop circular dial moving from i to -1 to -i to 1 and back again. Divide any positive exponent by 4 and read only the remainder: remainder 1 gives i, remainder 2 gives -1, remainder 3 gives -i, and remainder 0 gives 1. Whenever you pull i out of sqrt(-k) for k > 0, check by squaring your answer—for example, (5i)^2 = 25i^2 = -25 confirms sqrt(-25) = 5i, and the imaginary part b is the real coefficient attached to i. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complex-number standard-form cards, powers-of-i four-position cycle wheel, radical simplification strips, and graphing notebooks mirroring the lesson board while reading aloud; no response is required yet. Say: Treat the powers of i as a four-stop circular dial moving from i to -1 to -i to 1 and back again. Divide any positive exponent by 4 and read only the remainder: remainder 1 gives i, remainder 2 gives -1, remainder 3 gives -i, and remainder 0 gives 1. Whenever you pull i out of sqrt(-k) for k > 0, check by squaring your answer—for example, (5i)^2 = 25i^2 = -25 confirms sqrt(-25) = 5i, and the imaginary part b is the real coefficient attached to i.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-1-transfer", title: "Work with the number whose square is negative one: in an AC circuit impedance log",
     skillId: S_ccssMathHsnCnA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3166,10 +2691,8 @@ const activities: Activity[] = [
   }, [
     "An electrical technician writes an inductor's unreduced impedance as Z = 12 + sqrt(-144) ohms. Express Z in standard complex notation. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An electrical technician writes an inductor's unreduced impedance as Z = 12 + sqrt(-144) ohms. Express Z in standard complex notation. Answer with a single key word, number, tap, or card choice.",
-    "An electrical technician writes an inductor's unreduced impedance as Z = 12 + sqrt(-144) ohms. Express Z in standard complex notation. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-number standard-form cards, powers-of-i four-position cycle wheel, radical simplification strips, and graphing notebooks on the desk, an electrical technician writes an inductor's unreduced impedance as Z = 12 + sqrt(-144) ohms. Express Z in standard complex notation. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-1-show", title: "Work with the number whose square is negative one: show what you know",
     skillId: S_ccssMathHsnCnA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-1","rubric-cards","help-cards"],
@@ -3179,10 +2702,8 @@ const activities: Activity[] = [
   }, [
     "Simplify the full expression 7i^2 + 3i^4 - sqrt(-81) + 2i^3 into standard a + bi form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Simplify the full expression 7i^2 + 3i^4 - sqrt(-81) + 2i^3 into standard a + bi form. Answer with a single key word, number, tap, or card choice.",
-    "Simplify the full expression 7i^2 + 3i^4 - sqrt(-81) + 2i^3 into standard a + bi form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-number standard-form cards, powers-of-i four-position cycle wheel, radical simplification strips, and graphing notebooks on the desk, simplify the full expression 7i^2 + 3i^4 - sqrt(-81) + 2i^3 into standard a + bi form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-2-instruction", title: "Calculate with real and imaginary parts: worked example",
     skillId: S_ccssMathHsnCnA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-a-2","steps"],
@@ -3190,10 +2711,8 @@ const activities: Activity[] = [
   }, [
     "Complex numbers obey the same commutative, associative, and distributive laws as real numbers. To add or subtract, group real parts together and imaginary parts together, distributing any subtraction sign across both terms inside parentheses. To multiply, distribute every term of the first binomial across the second and immediately replace i^2 with -1 before collecting like terms. For example, (2 - 5i)(3 + 4i) expands to 6 + 8i - 15i - 20i^2 = 6 - 7i + 20 = 26 - 7i. Follow the worked example step by step; replay or pause any part before continuing.",
     "Complex numbers obey the same commutative, associative, and distributive laws as real numbers. To add or subtract, group real parts together and imaginary parts together, distributing any subtraction sign across both terms inside parentheses. To multiply, distribute every term of the first binomial across the second and immediately replace i^2 with -1 before collecting like terms. For example, (2 - 5i)(3 + 4i) expands to 6 + 8i - 15i - 20i^2 = 6 - 7i + 20 = 26 - 7i. Listen or read along; use a key word, tap, or card when ready.",
-    "Complex numbers obey the same commutative, associative, and distributive laws as real numbers. To add or subtract, group real parts together and imaginary parts together, distributing any subtraction sign across both terms inside parentheses. To multiply, distribute every term of the first binomial across the second and immediately replace i^2 with -1 before collecting like terms. For example, (2 - 5i)(3 + 4i) expands to 6 + 8i - 15i - 20i^2 = 6 - 7i + 20 = 26 - 7i. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complex binomial area-grid mats, real-imaginary column organizers, algebraic field-property reference strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Complex numbers obey the same commutative, associative, and distributive laws as real numbers. To add or subtract, group real parts together and imaginary parts together, distributing any subtraction sign across both terms inside parentheses. To multiply, distribute every term of the first binomial across the second and immediately replace i^2 with -1 before collecting like terms. For example, (2 - 5i)(3 + 4i) expands to 6 + 8i - 15i - 20i^2 = 6 - 7i + 20 = 26 - 7i.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-2-guided", title: "Calculate with real and imaginary parts: guided practice",
     skillId: S_ccssMathHsnCnA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-a-2","steps"],
@@ -3202,10 +2721,8 @@ const activities: Activity[] = [
   }, [
     "Compute the complex difference (8 - 3i) - (5 - 9i) and write your answer in a + bi form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the complex difference (8 - 3i) - (5 - 9i) and write your answer in a + bi form. Answer with a single key word, number, tap, or card choice.",
-    "Compute the complex difference (8 - 3i) - (5 - 9i) and write your answer in a + bi form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex binomial area-grid mats, real-imaginary column organizers, algebraic field-property reference strips, and dry-erase boards on the desk, compute the complex difference (8 - 3i) - (5 - 9i) and write your answer in a + bi form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-2-independent", title: "Calculate with real and imaginary parts: independent check",
     skillId: S_ccssMathHsnCnA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-2"],
@@ -3214,10 +2731,8 @@ const activities: Activity[] = [
   }, [
     "Use the distributive property and i^2 = -1 to compute the product (4 - 3i)(2 + 5i) in standard form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the distributive property and i^2 = -1 to compute the product (4 - 3i)(2 + 5i) in standard form. Answer with a single key word, number, tap, or card choice.",
-    "Use the distributive property and i^2 = -1 to compute the product (4 - 3i)(2 + 5i) in standard form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex binomial area-grid mats, real-imaginary column organizers, algebraic field-property reference strips, and dry-erase boards on the desk, use the distributive property and i^2 = -1 to compute the product (4 - 3i)(2 + 5i) in standard form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-2-match", title: "Calculate with real and imaginary parts: sort and match",
     skillId: S_ccssMathHsnCnA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-2"],
@@ -3231,10 +2746,8 @@ const activities: Activity[] = [
   }, [
     "Connect each complex sum, difference, or product with its fully simplified a + bi equivalent. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each complex sum, difference, or product with its fully simplified a + bi equivalent. Tap, slide, or name each matching pair.",
-    "Connect each complex sum, difference, or product with its fully simplified a + bi equivalent. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful complex binomial area-grid mats, real-imaginary column organizers, algebraic field-property reference strips, and dry-erase boards on the desk, connect each complex sum, difference, or product with its fully simplified a + bi equivalent. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-2-check", title: "Calculate with real and imaginary parts: formative check",
     skillId: S_ccssMathHsnCnA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-2","rubric-cards"],
@@ -3243,10 +2756,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate (3 - 2i)^2 - (1 - 7i) completely and write the simplified result in standard complex form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate (3 - 2i)^2 - (1 - 7i) completely and write the simplified result in standard complex form. Answer with a single key word, number, tap, or card choice.",
-    "Evaluate (3 - 2i)^2 - (1 - 7i) completely and write the simplified result in standard complex form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex binomial area-grid mats, real-imaginary column organizers, algebraic field-property reference strips, and dry-erase boards on the desk, evaluate (3 - 2i)^2 - (1 - 7i) completely and write the simplified result in standard complex form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-2-reteach", title: "Calculate with real and imaginary parts: another way in",
     skillId: S_ccssMathHsnCnA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-a-2","steps"],
@@ -3254,10 +2765,8 @@ const activities: Activity[] = [
   }, [
     "Lay out complex multiplication in a 2-by-2 area grid with the terms of the first factor across the top and the second factor down the side. Multiply into all four boxes, circle the bottom-right i^2 box, and flip its sign so it turns into a real number ready to combine with the top-left box. For (3 - 2i)^2, the four cells are 9, -6i, -6i, and +4i^2 = -4, so the real total is 9 - 4 = 5 and the imaginary total is -12i. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay out complex multiplication in a 2-by-2 area grid with the terms of the first factor across the top and the second factor down the side. Multiply into all four boxes, circle the bottom-right i^2 box, and flip its sign so it turns into a real number ready to combine with the top-left box. For (3 - 2i)^2, the four cells are 9, -6i, -6i, and +4i^2 = -4, so the real total is 9 - 4 = 5 and the imaginary total is -12i. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay out complex multiplication in a 2-by-2 area grid with the terms of the first factor across the top and the second factor down the side. Multiply into all four boxes, circle the bottom-right i^2 box, and flip its sign so it turns into a real number ready to combine with the top-left box. For (3 - 2i)^2, the four cells are 9, -6i, -6i, and +4i^2 = -4, so the real total is 9 - 4 = 5 and the imaginary total is -12i. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complex binomial area-grid mats, real-imaginary column organizers, algebraic field-property reference strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Lay out complex multiplication in a 2-by-2 area grid with the terms of the first factor across the top and the second factor down the side. Multiply into all four boxes, circle the bottom-right i^2 box, and flip its sign so it turns into a real number ready to combine with the top-left box. For (3 - 2i)^2, the four cells are 9, -6i, -6i, and +4i^2 = -4, so the real total is 9 - 4 = 5 and the imaginary total is -12i.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-2-transfer", title: "Calculate with real and imaginary parts: in an AC voltage calculation",
     skillId: S_ccssMathHsnCnA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3267,10 +2776,8 @@ const activities: Activity[] = [
   }, [
     "An alternating-current circuit carries complex current I = 3 + 2i amperes through impedance Z = 6 - i ohms. Using V = I · Z, what is the complex voltage V? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An alternating-current circuit carries complex current I = 3 + 2i amperes through impedance Z = 6 - i ohms. Using V = I · Z, what is the complex voltage V? Answer with a single key word, number, tap, or card choice.",
-    "An alternating-current circuit carries complex current I = 3 + 2i amperes through impedance Z = 6 - i ohms. Using V = I · Z, what is the complex voltage V? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex binomial area-grid mats, real-imaginary column organizers, algebraic field-property reference strips, and dry-erase boards on the desk, an alternating-current circuit carries complex current I = 3 + 2i amperes through impedance Z = 6 - i ohms. Using V = I · Z, what is the complex voltage V? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-2-show", title: "Calculate with real and imaginary parts: show what you know",
     skillId: S_ccssMathHsnCnA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-2","rubric-cards","help-cards"],
@@ -3280,10 +2787,8 @@ const activities: Activity[] = [
   }, [
     "Expand and combine all terms of (5 + 4i)(2 - 3i) + 2(1 - 6i) into standard a + bi form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Expand and combine all terms of (5 + 4i)(2 - 3i) + 2(1 - 6i) into standard a + bi form. Answer with a single key word, number, tap, or card choice.",
-    "Expand and combine all terms of (5 + 4i)(2 - 3i) + 2(1 - 6i) into standard a + bi form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex binomial area-grid mats, real-imaginary column organizers, algebraic field-property reference strips, and dry-erase boards on the desk, expand and combine all terms of (5 + 4i)(2 - 3i) + 2(1 - 6i) into standard a + bi form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-3-instruction", title: "Use conjugates to simplify complex calculations: worked example",
     skillId: S_ccssMathHsnCnA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-a-3","steps"],
@@ -3291,10 +2796,8 @@ const activities: Activity[] = [
   }, [
     "For any complex number z = a + bi, its complex conjugate z̄ = a - bi preserves the real part a and reverses only the sign of the imaginary part. Multiplying a complex number by its conjugate always eliminates i and yields a nonnegative real number: z·z̄ = (a + bi)(a - bi) = a^2 + b^2, which equals the square of the modulus |z| = sqrt(a^2 + b^2). To write a quotient in a + bi form, multiply numerator and denominator by the denominator's conjugate—for example, (5 + i)/(2 - i) = (5 + i)(2 + i)/(4 + 1) = (9 + 7i)/5. Follow the worked example step by step; replay or pause any part before continuing.",
     "For any complex number z = a + bi, its complex conjugate z̄ = a - bi preserves the real part a and reverses only the sign of the imaginary part. Multiplying a complex number by its conjugate always eliminates i and yields a nonnegative real number: z·z̄ = (a + bi)(a - bi) = a^2 + b^2, which equals the square of the modulus |z| = sqrt(a^2 + b^2). To write a quotient in a + bi form, multiply numerator and denominator by the denominator's conjugate—for example, (5 + i)/(2 - i) = (5 + i)(2 + i)/(4 + 1) = (9 + 7i)/5. Listen or read along; use a key word, tap, or card when ready.",
-    "For any complex number z = a + bi, its complex conjugate z̄ = a - bi preserves the real part a and reverses only the sign of the imaginary part. Multiplying a complex number by its conjugate always eliminates i and yields a nonnegative real number: z·z̄ = (a + bi)(a - bi) = a^2 + b^2, which equals the square of the modulus |z| = sqrt(a^2 + b^2). To write a quotient in a + bi form, multiply numerator and denominator by the denominator's conjugate—for example, (5 + i)/(2 - i) = (5 + i)(2 + i)/(4 + 1) = (9 + 7i)/5. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complex-conjugate mirror cards, modulus right-triangle grids, rationalizing fraction templates, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: For any complex number z = a + bi, its complex conjugate z̄ = a - bi preserves the real part a and reverses only the sign of the imaginary part. Multiplying a complex number by its conjugate always eliminates i and yields a nonnegative real number: z·z̄ = (a + bi)(a - bi) = a^2 + b^2, which equals the square of the modulus |z| = sqrt(a^2 + b^2). To write a quotient in a + bi form, multiply numerator and denominator by the denominator's conjugate—for example, (5 + i)/(2 - i) = (5 + i)(2 + i)/(4 + 1) = (9 + 7i)/5.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-3-guided", title: "Use conjugates to simplify complex calculations: guided practice",
     skillId: S_ccssMathHsnCnA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-a-3","steps"],
@@ -3303,10 +2806,8 @@ const activities: Activity[] = [
   }, [
     "For the complex number z = -6 + 8i, determine both its complex conjugate and its modulus |z|. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For the complex number z = -6 + 8i, determine both its complex conjugate and its modulus |z|. Answer with a single key word, number, tap, or card choice.",
-    "For the complex number z = -6 + 8i, determine both its complex conjugate and its modulus |z|. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-conjugate mirror cards, modulus right-triangle grids, rationalizing fraction templates, and scientific calculators on the desk, for the complex number z = -6 + 8i, determine both its complex conjugate and its modulus |z|. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-3-independent", title: "Use conjugates to simplify complex calculations: independent check",
     skillId: S_ccssMathHsnCnA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-3"],
@@ -3315,10 +2816,8 @@ const activities: Activity[] = [
   }, [
     "Use the conjugate of the denominator to write the quotient (7 - 4i) / (3 + 2i) in standard a + bi form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the conjugate of the denominator to write the quotient (7 - 4i) / (3 + 2i) in standard a + bi form. Answer with a single key word, number, tap, or card choice.",
-    "Use the conjugate of the denominator to write the quotient (7 - 4i) / (3 + 2i) in standard a + bi form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-conjugate mirror cards, modulus right-triangle grids, rationalizing fraction templates, and scientific calculators on the desk, use the conjugate of the denominator to write the quotient (7 - 4i) / (3 + 2i) in standard a + bi form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-3-match", title: "Use conjugates to simplify complex calculations: sort and match",
     skillId: S_ccssMathHsnCnA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-3"],
@@ -3332,10 +2831,8 @@ const activities: Activity[] = [
   }, [
     "Link each conjugate, modulus, or complex division task with its verified exact value. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Link each conjugate, modulus, or complex division task with its verified exact value. Tap, slide, or name each matching pair.",
-    "Link each conjugate, modulus, or complex division task with its verified exact value. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful complex-conjugate mirror cards, modulus right-triangle grids, rationalizing fraction templates, and scientific calculators on the desk, link each conjugate, modulus, or complex division task with its verified exact value. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-3-check", title: "Use conjugates to simplify complex calculations: formative check",
     skillId: S_ccssMathHsnCnA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-3","rubric-cards"],
@@ -3344,10 +2841,8 @@ const activities: Activity[] = [
   }, [
     "Simplify the complex quotient (18 + i) / (4 + 3i) into standard a + bi form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Simplify the complex quotient (18 + i) / (4 + 3i) into standard a + bi form. Answer with a single key word, number, tap, or card choice.",
-    "Simplify the complex quotient (18 + i) / (4 + 3i) into standard a + bi form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-conjugate mirror cards, modulus right-triangle grids, rationalizing fraction templates, and scientific calculators on the desk, simplify the complex quotient (18 + i) / (4 + 3i) into standard a + bi form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-3-reteach", title: "Use conjugates to simplify complex calculations: another way in",
     skillId: S_ccssMathHsnCnA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-a-3","steps"],
@@ -3355,10 +2850,8 @@ const activities: Activity[] = [
   }, [
     "Dividing complex numbers cannot be done by dividing real parts and imaginary parts separately because the whole denominator a + bi divides the entire numerator. Multiplying top and bottom by a - bi multiplies by 1 without changing the quotient while turning the denominator into a^2 + b^2. Always check your final answer q by multiplying q by the original denominator—for (18 + i)/(4 + 3i), confirming (3 - 2i)(4 + 3i) = 12 + 9i - 8i + 6 = 18 + i proves the quotient is exact. Follow the worked example step by step; replay or pause any part before continuing.",
     "Dividing complex numbers cannot be done by dividing real parts and imaginary parts separately because the whole denominator a + bi divides the entire numerator. Multiplying top and bottom by a - bi multiplies by 1 without changing the quotient while turning the denominator into a^2 + b^2. Always check your final answer q by multiplying q by the original denominator—for (18 + i)/(4 + 3i), confirming (3 - 2i)(4 + 3i) = 12 + 9i - 8i + 6 = 18 + i proves the quotient is exact. Listen or read along; use a key word, tap, or card when ready.",
-    "Dividing complex numbers cannot be done by dividing real parts and imaginary parts separately because the whole denominator a + bi divides the entire numerator. Multiplying top and bottom by a - bi multiplies by 1 without changing the quotient while turning the denominator into a^2 + b^2. Always check your final answer q by multiplying q by the original denominator—for (18 + i)/(4 + 3i), confirming (3 - 2i)(4 + 3i) = 12 + 9i - 8i + 6 = 18 + i proves the quotient is exact. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complex-conjugate mirror cards, modulus right-triangle grids, rationalizing fraction templates, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Dividing complex numbers cannot be done by dividing real parts and imaginary parts separately because the whole denominator a + bi divides the entire numerator. Multiplying top and bottom by a - bi multiplies by 1 without changing the quotient while turning the denominator into a^2 + b^2. Always check your final answer q by multiplying q by the original denominator—for (18 + i)/(4 + 3i), confirming (3 - 2i)(4 + 3i) = 12 + 9i - 8i + 6 = 18 + i proves the quotient is exact.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-3-transfer", title: "Use conjugates to simplify complex calculations: in a signal-filter current check",
     skillId: S_ccssMathHsnCnA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3368,10 +2861,8 @@ const activities: Activity[] = [
   }, [
     "A bandpass filter measures complex voltage V = 14 + 2i volts across impedance Z = 1 + 3i ohms. Using I = V / Z, compute the complex current I. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bandpass filter measures complex voltage V = 14 + 2i volts across impedance Z = 1 + 3i ohms. Using I = V / Z, compute the complex current I. Answer with a single key word, number, tap, or card choice.",
-    "A bandpass filter measures complex voltage V = 14 + 2i volts across impedance Z = 1 + 3i ohms. Using I = V / Z, compute the complex current I. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-conjugate mirror cards, modulus right-triangle grids, rationalizing fraction templates, and scientific calculators on the desk, a bandpass filter measures complex voltage V = 14 + 2i volts across impedance Z = 1 + 3i ohms. Using I = V / Z, compute the complex current I. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-a-3-show", title: "Use conjugates to simplify complex calculations: show what you know",
     skillId: S_ccssMathHsnCnA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-a-3","rubric-cards","help-cards"],
@@ -3381,10 +2872,8 @@ const activities: Activity[] = [
   }, [
     "Compute the simplified complex quotient (11 - 2i) / (1 - 2i) and find the modulus of that resulting complex number. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the simplified complex quotient (11 - 2i) / (1 - 2i) and find the modulus of that resulting complex number. Answer with a single key word, number, tap, or card choice.",
-    "Compute the simplified complex quotient (11 - 2i) / (1 - 2i) and find the modulus of that resulting complex number. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-conjugate mirror cards, modulus right-triangle grids, rationalizing fraction templates, and scientific calculators on the desk, compute the simplified complex quotient (11 - 2i) / (1 - 2i) and find the modulus of that resulting complex number. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-4-instruction", title: "Locate a complex number in two coordinate systems: worked example",
     skillId: S_ccssMathHsnCnB4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-b-4","steps"],
@@ -3392,10 +2881,8 @@ const activities: Activity[] = [
   }, [
     "Every complex number z = a + bi corresponds to point (a, b) on the complex plane, where the horizontal axis is real and the vertical axis is imaginary. In polar form, the same point is written z = r(cos θ + i sin θ), where r = sqrt(a^2 + b^2) >= 0 is the distance from the origin and θ is the counterclockwise angle from the positive real axis with a = r cos θ and b = r sin θ. Always check the quadrant of (a, b) to choose θ—for instance, -2 + 2√3 i lies in Quadrant II with r = 4 and θ = 120°—and note that 0 = 0(cos θ + i sin θ) allows any angle θ. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every complex number z = a + bi corresponds to point (a, b) on the complex plane, where the horizontal axis is real and the vertical axis is imaginary. In polar form, the same point is written z = r(cos θ + i sin θ), where r = sqrt(a^2 + b^2) >= 0 is the distance from the origin and θ is the counterclockwise angle from the positive real axis with a = r cos θ and b = r sin θ. Always check the quadrant of (a, b) to choose θ—for instance, -2 + 2√3 i lies in Quadrant II with r = 4 and θ = 120°—and note that 0 = 0(cos θ + i sin θ) allows any angle θ. Listen or read along; use a key word, tap, or card when ready.",
-    "Every complex number z = a + bi corresponds to point (a, b) on the complex plane, where the horizontal axis is real and the vertical axis is imaginary. In polar form, the same point is written z = r(cos θ + i sin θ), where r = sqrt(a^2 + b^2) >= 0 is the distance from the origin and θ is the counterclockwise angle from the positive real axis with a = r cos θ and b = r sin θ. Always check the quadrant of (a, b) to choose θ—for instance, -2 + 2√3 i lies in Quadrant II with r = 4 and θ = 120°—and note that 0 = 0(cos θ + i sin θ) allows any angle θ. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complex-plane polar-and-rectangular overlay grids, special-angle unit-circle cards, protractors, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Every complex number z = a + bi corresponds to point (a, b) on the complex plane, where the horizontal axis is real and the vertical axis is imaginary. In polar form, the same point is written z = r(cos θ + i sin θ), where r = sqrt(a^2 + b^2) >= 0 is the distance from the origin and θ is the counterclockwise angle from the positive real axis with a = r cos θ and b = r sin θ. Always check the quadrant of (a, b) to choose θ—for instance, -2 + 2√3 i lies in Quadrant II with r = 4 and θ = 120°—and note that 0 = 0(cos θ + i sin θ) allows any angle θ.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-4-guided", title: "Locate a complex number in two coordinate systems: guided practice",
     skillId: S_ccssMathHsnCnB4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-b-4","steps"],
@@ -3404,10 +2891,8 @@ const activities: Activity[] = [
   }, [
     "Convert the polar complex number z = 8(cos 150° + i sin 150°) into rectangular a + bi form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Convert the polar complex number z = 8(cos 150° + i sin 150°) into rectangular a + bi form. Answer with a single key word, number, tap, or card choice.",
-    "Convert the polar complex number z = 8(cos 150° + i sin 150°) into rectangular a + bi form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-plane polar-and-rectangular overlay grids, special-angle unit-circle cards, protractors, and graphing calculators on the desk, convert the polar complex number z = 8(cos 150° + i sin 150°) into rectangular a + bi form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-4-independent", title: "Locate a complex number in two coordinate systems: independent check",
     skillId: S_ccssMathHsnCnB4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-4"],
@@ -3416,10 +2901,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite z = 3 - 3i in polar form r(cos θ + i sin θ) using a standard angle in 0° <= θ < 360°. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite z = 3 - 3i in polar form r(cos θ + i sin θ) using a standard angle in 0° <= θ < 360°. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite z = 3 - 3i in polar form r(cos θ + i sin θ) using a standard angle in 0° <= θ < 360°. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-plane polar-and-rectangular overlay grids, special-angle unit-circle cards, protractors, and graphing calculators on the desk, rewrite z = 3 - 3i in polar form r(cos θ + i sin θ) using a standard angle in 0° <= θ < 360°. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-4-match", title: "Locate a complex number in two coordinate systems: sort and match",
     skillId: S_ccssMathHsnCnB4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-4"],
@@ -3433,10 +2916,8 @@ const activities: Activity[] = [
   }, [
     "Associate each rectangular complex point with its matching polar radius and standard angle (0° <= θ < 360°). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Associate each rectangular complex point with its matching polar radius and standard angle (0° <= θ < 360°). Tap, slide, or name each matching pair.",
-    "Associate each rectangular complex point with its matching polar radius and standard angle (0° <= θ < 360°). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful complex-plane polar-and-rectangular overlay grids, special-angle unit-circle cards, protractors, and graphing calculators on the desk, associate each rectangular complex point with its matching polar radius and standard angle (0° <= θ < 360°). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-4-check", title: "Locate a complex number in two coordinate systems: formative check",
     skillId: S_ccssMathHsnCnB4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-4","rubric-cards"],
@@ -3445,10 +2926,8 @@ const activities: Activity[] = [
   }, [
     "Point z = -3 - 3√3 i sits in Quadrant III of the complex plane. Which polar form represents z with 0° <= θ < 360°? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Point z = -3 - 3√3 i sits in Quadrant III of the complex plane. Which polar form represents z with 0° <= θ < 360°? Answer with a single key word, number, tap, or card choice.",
-    "Point z = -3 - 3√3 i sits in Quadrant III of the complex plane. Which polar form represents z with 0° <= θ < 360°? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-plane polar-and-rectangular overlay grids, special-angle unit-circle cards, protractors, and graphing calculators on the desk, point z = -3 - 3√3 i sits in Quadrant III of the complex plane. Which polar form represents z with 0° <= θ < 360°? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-4-reteach", title: "Locate a complex number in two coordinate systems: another way in",
     skillId: S_ccssMathHsnCnB4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-b-4","steps"],
@@ -3456,10 +2935,8 @@ const activities: Activity[] = [
   }, [
     "Plot the sign of a and b before touching an inverse tangent key! Because arctan(b/a) only outputs angles between -90° and 90°, it puts Quadrant II and Quadrant III points in the opposite quadrant unless you add 180°. Always run a two-second sign check: recompute r cos θ and r sin θ to verify both signs match your original a and b coordinates. Follow the worked example step by step; replay or pause any part before continuing.",
     "Plot the sign of a and b before touching an inverse tangent key! Because arctan(b/a) only outputs angles between -90° and 90°, it puts Quadrant II and Quadrant III points in the opposite quadrant unless you add 180°. Always run a two-second sign check: recompute r cos θ and r sin θ to verify both signs match your original a and b coordinates. Listen or read along; use a key word, tap, or card when ready.",
-    "Plot the sign of a and b before touching an inverse tangent key! Because arctan(b/a) only outputs angles between -90° and 90°, it puts Quadrant II and Quadrant III points in the opposite quadrant unless you add 180°. Always run a two-second sign check: recompute r cos θ and r sin θ to verify both signs match your original a and b coordinates. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complex-plane polar-and-rectangular overlay grids, special-angle unit-circle cards, protractors, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Plot the sign of a and b before touching an inverse tangent key! Because arctan(b/a) only outputs angles between -90° and 90°, it puts Quadrant II and Quadrant III points in the opposite quadrant unless you add 180°. Always run a two-second sign check: recompute r cos θ and r sin θ to verify both signs match your original a and b coordinates.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-4-transfer", title: "Locate a complex number in two coordinate systems: in a radar phasor display",
     skillId: S_ccssMathHsnCnB4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3469,10 +2946,8 @@ const activities: Activity[] = [
   }, [
     "A radar receiver logs an incoming return in polar phasor form as 10(cos 300° + i sin 300°) millivolts. What are its rectangular real and imaginary components? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A radar receiver logs an incoming return in polar phasor form as 10(cos 300° + i sin 300°) millivolts. What are its rectangular real and imaginary components? Answer with a single key word, number, tap, or card choice.",
-    "A radar receiver logs an incoming return in polar phasor form as 10(cos 300° + i sin 300°) millivolts. What are its rectangular real and imaginary components? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-plane polar-and-rectangular overlay grids, special-angle unit-circle cards, protractors, and graphing calculators on the desk, a radar receiver logs an incoming return in polar phasor form as 10(cos 300° + i sin 300°) millivolts. What are its rectangular real and imaginary components? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-4-show", title: "Locate a complex number in two coordinate systems: show what you know",
     skillId: S_ccssMathHsnCnB4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-4","rubric-cards","help-cards"],
@@ -3482,10 +2957,8 @@ const activities: Activity[] = [
   }, [
     "Convert z = -2√3 + 2i to polar form on 0° <= θ < 360° and state why the complex number 0 does not have a single unique polar angle. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Convert z = -2√3 + 2i to polar form on 0° <= θ < 360° and state why the complex number 0 does not have a single unique polar angle. Answer with a single key word, number, tap, or card choice.",
-    "Convert z = -2√3 + 2i to polar form on 0° <= θ < 360° and state why the complex number 0 does not have a single unique polar angle. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-plane polar-and-rectangular overlay grids, special-angle unit-circle cards, protractors, and graphing calculators on the desk, convert z = -2√3 + 2i to polar form on 0° <= θ < 360° and state why the complex number 0 does not have a single unique polar angle. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-5-instruction", title: "See complex arithmetic as movement in a plane: worked example",
     skillId: S_ccssMathHsnCnB5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-b-5","steps"],
@@ -3493,10 +2966,8 @@ const activities: Activity[] = [
   }, [
     "Complex arithmetic acts directly as geometry on the complex plane. Adding w = c + di to z translates z horizontally by c and vertically by d along the diagonal of a parallelogram, while conjugation z̄ reflects z across the real axis. In polar form, multiplication scales and rotates simultaneously: multiplying r1(cos θ1 + i sin θ1) by r2(cos θ2 + i sin θ2) yields modulus r1·r2 and angle θ1 + θ2. In particular, multiplying any complex number by i (radius 1, angle 90°) rotates that point 90° counterclockwise around the origin. Follow the worked example step by step; replay or pause any part before continuing.",
     "Complex arithmetic acts directly as geometry on the complex plane. Adding w = c + di to z translates z horizontally by c and vertically by d along the diagonal of a parallelogram, while conjugation z̄ reflects z across the real axis. In polar form, multiplication scales and rotates simultaneously: multiplying r1(cos θ1 + i sin θ1) by r2(cos θ2 + i sin θ2) yields modulus r1·r2 and angle θ1 + θ2. In particular, multiplying any complex number by i (radius 1, angle 90°) rotates that point 90° counterclockwise around the origin. Listen or read along; use a key word, tap, or card when ready.",
-    "Complex arithmetic acts directly as geometry on the complex plane. Adding w = c + di to z translates z horizontally by c and vertically by d along the diagonal of a parallelogram, while conjugation z̄ reflects z across the real axis. In polar form, multiplication scales and rotates simultaneously: multiplying r1(cos θ1 + i sin θ1) by r2(cos θ2 + i sin θ2) yields modulus r1·r2 and angle θ1 + θ2. In particular, multiplying any complex number by i (radius 1, angle 90°) rotates that point 90° counterclockwise around the origin. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent complex-plane rotation overlays, vector parallelogram templates, polar multiplication dials, and colored markers mirroring the lesson board while reading aloud; no response is required yet. Say: Complex arithmetic acts directly as geometry on the complex plane. Adding w = c + di to z translates z horizontally by c and vertically by d along the diagonal of a parallelogram, while conjugation z̄ reflects z across the real axis. In polar form, multiplication scales and rotates simultaneously: multiplying r1(cos θ1 + i sin θ1) by r2(cos θ2 + i sin θ2) yields modulus r1·r2 and angle θ1 + θ2. In particular, multiplying any complex number by i (radius 1, angle 90°) rotates that point 90° counterclockwise around the origin.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-5-guided", title: "See complex arithmetic as movement in a plane: guided practice",
     skillId: S_ccssMathHsnCnB5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-b-5","steps"],
@@ -3505,10 +2976,8 @@ const activities: Activity[] = [
   }, [
     "On the complex plane, point z = 4 - 3i is multiplied by i. What geometric motion occurs, and what is the resulting complex number? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On the complex plane, point z = 4 - 3i is multiplied by i. What geometric motion occurs, and what is the resulting complex number? Answer with a single key word, number, tap, or card choice.",
-    "On the complex plane, point z = 4 - 3i is multiplied by i. What geometric motion occurs, and what is the resulting complex number? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent complex-plane rotation overlays, vector parallelogram templates, polar multiplication dials, and colored markers on the desk, on the complex plane, point z = 4 - 3i is multiplied by i. What geometric motion occurs, and what is the resulting complex number? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-5-independent", title: "See complex arithmetic as movement in a plane: independent check",
     skillId: S_ccssMathHsnCnB5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-5"],
@@ -3517,10 +2986,8 @@ const activities: Activity[] = [
   }, [
     "Complex number z1 has modulus 3 and argument 40°, while z2 has modulus 5 and argument 75°. What are the modulus and argument of the product z1 · z2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Complex number z1 has modulus 3 and argument 40°, while z2 has modulus 5 and argument 75°. What are the modulus and argument of the product z1 · z2? Answer with a single key word, number, tap, or card choice.",
-    "Complex number z1 has modulus 3 and argument 40°, while z2 has modulus 5 and argument 75°. What are the modulus and argument of the product z1 · z2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent complex-plane rotation overlays, vector parallelogram templates, polar multiplication dials, and colored markers on the desk, complex number z1 has modulus 3 and argument 40°, while z2 has modulus 5 and argument 75°. What are the modulus and argument of the product z1 · z2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-5-match", title: "See complex arithmetic as movement in a plane: sort and match",
     skillId: S_ccssMathHsnCnB5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-5"],
@@ -3534,10 +3001,8 @@ const activities: Activity[] = [
   }, [
     "Map each complex-plane operation on a nonzero point z to the geometric motion it performs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Map each complex-plane operation on a nonzero point z to the geometric motion it performs. Tap, slide, or name each matching pair.",
-    "Map each complex-plane operation on a nonzero point z to the geometric motion it performs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful transparent complex-plane rotation overlays, vector parallelogram templates, polar multiplication dials, and colored markers on the desk, map each complex-plane operation on a nonzero point z to the geometric motion it performs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-5-check", title: "See complex arithmetic as movement in a plane: formative check",
     skillId: S_ccssMathHsnCnB5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-5","rubric-cards"],
@@ -3546,10 +3011,8 @@ const activities: Activity[] = [
   }, [
     "Multiply z = 2(cos 50° + i sin 50°) by w = 4(cos 100° + i sin 100°). What are the polar coordinates and quadrant of the product zw? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Multiply z = 2(cos 50° + i sin 50°) by w = 4(cos 100° + i sin 100°). What are the polar coordinates and quadrant of the product zw? Answer with a single key word, number, tap, or card choice.",
-    "Multiply z = 2(cos 50° + i sin 50°) by w = 4(cos 100° + i sin 100°). What are the polar coordinates and quadrant of the product zw? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent complex-plane rotation overlays, vector parallelogram templates, polar multiplication dials, and colored markers on the desk, multiply z = 2(cos 50° + i sin 50°) by w = 4(cos 100° + i sin 100°). What are the polar coordinates and quadrant of the product zw? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-5-reteach", title: "See complex arithmetic as movement in a plane: another way in",
     skillId: S_ccssMathHsnCnB5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-b-5","steps"],
@@ -3557,10 +3020,8 @@ const activities: Activity[] = [
   }, [
     "Keep additive motions and multiplicative motions clearly separated. Addition slides every point by the same horizontal and vertical vector shift without turning it, whereas multiplication pivots around the origin by adding angles and stretches distance from the origin by multiplying radii. Test with z = 2 (r = 2, θ = 0°) and w = 3i (r = 3, θ = 90°): the product 6i lands at radius 2·3 = 6 and angle 0° + 90° = 90°. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep additive motions and multiplicative motions clearly separated. Addition slides every point by the same horizontal and vertical vector shift without turning it, whereas multiplication pivots around the origin by adding angles and stretches distance from the origin by multiplying radii. Test with z = 2 (r = 2, θ = 0°) and w = 3i (r = 3, θ = 90°): the product 6i lands at radius 2·3 = 6 and angle 0° + 90° = 90°. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep additive motions and multiplicative motions clearly separated. Addition slides every point by the same horizontal and vertical vector shift without turning it, whereas multiplication pivots around the origin by adding angles and stretches distance from the origin by multiplying radii. Test with z = 2 (r = 2, θ = 0°) and w = 3i (r = 3, θ = 90°): the product 6i lands at radius 2·3 = 6 and angle 0° + 90° = 90°. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent complex-plane rotation overlays, vector parallelogram templates, polar multiplication dials, and colored markers mirroring the lesson board while reading aloud; no response is required yet. Say: Keep additive motions and multiplicative motions clearly separated. Addition slides every point by the same horizontal and vertical vector shift without turning it, whereas multiplication pivots around the origin by adding angles and stretches distance from the origin by multiplying radii. Test with z = 2 (r = 2, θ = 0°) and w = 3i (r = 3, θ = 90°): the product 6i lands at radius 2·3 = 6 and angle 0° + 90° = 90°.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-5-transfer", title: "See complex arithmetic as movement in a plane: in a 2D game graphics engine",
     skillId: S_ccssMathHsnCnB5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3570,10 +3031,8 @@ const activities: Activity[] = [
   }, [
     "A developer stores a polygon corner as z = 5 + 2i and wants to rotate it 90° counterclockwise while doubling its distance from the origin. Which complex multiplier achieves this, and where does the corner land? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A developer stores a polygon corner as z = 5 + 2i and wants to rotate it 90° counterclockwise while doubling its distance from the origin. Which complex multiplier achieves this, and where does the corner land? Answer with a single key word, number, tap, or card choice.",
-    "A developer stores a polygon corner as z = 5 + 2i and wants to rotate it 90° counterclockwise while doubling its distance from the origin. Which complex multiplier achieves this, and where does the corner land? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent complex-plane rotation overlays, vector parallelogram templates, polar multiplication dials, and colored markers on the desk, a developer stores a polygon corner as z = 5 + 2i and wants to rotate it 90° counterclockwise while doubling its distance from the origin. Which complex multiplier achieves this, and where does the corner land? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-5-show", title: "See complex arithmetic as movement in a plane: show what you know",
     skillId: S_ccssMathHsnCnB5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-5","rubric-cards","help-cards"],
@@ -3583,10 +3042,8 @@ const activities: Activity[] = [
   }, [
     "Given z = 2 + 2√3 i (modulus 4, angle 60°) and w = -3 + 3√3 i (modulus 6, angle 120°), predict the modulus, argument, and rectangular value of zw. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given z = 2 + 2√3 i (modulus 4, angle 60°) and w = -3 + 3√3 i (modulus 6, angle 120°), predict the modulus, argument, and rectangular value of zw. Answer with a single key word, number, tap, or card choice.",
-    "Given z = 2 + 2√3 i (modulus 4, angle 60°) and w = -3 + 3√3 i (modulus 6, angle 120°), predict the modulus, argument, and rectangular value of zw. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent complex-plane rotation overlays, vector parallelogram templates, polar multiplication dials, and colored markers on the desk, given z = 2 + 2√3 i (modulus 4, angle 60°) and w = -3 + 3√3 i (modulus 6, angle 120°), predict the modulus, argument, and rectangular value of zw. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-6-instruction", title: "Measure between points on the complex plane: worked example",
     skillId: S_ccssMathHsnCnB6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-b-6","steps"],
@@ -3594,10 +3051,8 @@ const activities: Activity[] = [
   }, [
     "Distance and midpoint on the complex plane work directly with complex arithmetic. The distance between z1 = a1 + b1i and z2 = a2 + b2i is the modulus of their difference, |z2 - z1| = sqrt((a2 - a1)^2 + (b2 - b1)^2), matching the hypotenuse of a right triangle with legs |a2 - a1| and |b2 - b1|. The midpoint is their complex average, (z1 + z2)/2 = (a1 + a2)/2 + ((b1 + b2)/2)i. For example, between -1 + 2i and 7 + 8i, the difference 8 + 6i has distance 10, while the average (6 + 10i)/2 gives midpoint 3 + 5i. Follow the worked example step by step; replay or pause any part before continuing.",
     "Distance and midpoint on the complex plane work directly with complex arithmetic. The distance between z1 = a1 + b1i and z2 = a2 + b2i is the modulus of their difference, |z2 - z1| = sqrt((a2 - a1)^2 + (b2 - b1)^2), matching the hypotenuse of a right triangle with legs |a2 - a1| and |b2 - b1|. The midpoint is their complex average, (z1 + z2)/2 = (a1 + a2)/2 + ((b1 + b2)/2)i. For example, between -1 + 2i and 7 + 8i, the difference 8 + 6i has distance 10, while the average (6 + 10i)/2 gives midpoint 3 + 5i. Listen or read along; use a key word, tap, or card when ready.",
-    "Distance and midpoint on the complex plane work directly with complex arithmetic. The distance between z1 = a1 + b1i and z2 = a2 + b2i is the modulus of their difference, |z2 - z1| = sqrt((a2 - a1)^2 + (b2 - b1)^2), matching the hypotenuse of a right triangle with legs |a2 - a1| and |b2 - b1|. The midpoint is their complex average, (z1 + z2)/2 = (a1 + a2)/2 + ((b1 + b2)/2)i. For example, between -1 + 2i and 7 + 8i, the difference 8 + 6i has distance 10, while the average (6 + 10i)/2 gives midpoint 3 + 5i. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complex-plane coordinate grids, Pythagorean right-triangle overlays, midpoint average strips, and straightedges mirroring the lesson board while reading aloud; no response is required yet. Say: Distance and midpoint on the complex plane work directly with complex arithmetic. The distance between z1 = a1 + b1i and z2 = a2 + b2i is the modulus of their difference, |z2 - z1| = sqrt((a2 - a1)^2 + (b2 - b1)^2), matching the hypotenuse of a right triangle with legs |a2 - a1| and |b2 - b1|. The midpoint is their complex average, (z1 + z2)/2 = (a1 + a2)/2 + ((b1 + b2)/2)i. For example, between -1 + 2i and 7 + 8i, the difference 8 + 6i has distance 10, while the average (6 + 10i)/2 gives midpoint 3 + 5i.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-6-guided", title: "Measure between points on the complex plane: guided practice",
     skillId: S_ccssMathHsnCnB6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-b-6","steps"],
@@ -3606,10 +3061,8 @@ const activities: Activity[] = [
   }, [
     "Calculate the distance |z2 - z1| between z1 = -3 + 5i and z2 = 2 - 7i on the complex plane. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Calculate the distance |z2 - z1| between z1 = -3 + 5i and z2 = 2 - 7i on the complex plane. Answer with a single key word, number, tap, or card choice.",
-    "Calculate the distance |z2 - z1| between z1 = -3 + 5i and z2 = 2 - 7i on the complex plane. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-plane coordinate grids, Pythagorean right-triangle overlays, midpoint average strips, and straightedges on the desk, calculate the distance |z2 - z1| between z1 = -3 + 5i and z2 = 2 - 7i on the complex plane. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-6-independent", title: "Measure between points on the complex plane: independent check",
     skillId: S_ccssMathHsnCnB6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-6"],
@@ -3618,10 +3071,8 @@ const activities: Activity[] = [
   }, [
     "Find the midpoint of the segment joining z1 = -8 + 11i and z2 = 4 - 3i on the complex plane. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the midpoint of the segment joining z1 = -8 + 11i and z2 = 4 - 3i on the complex plane. Answer with a single key word, number, tap, or card choice.",
-    "Find the midpoint of the segment joining z1 = -8 + 11i and z2 = 4 - 3i on the complex plane. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-plane coordinate grids, Pythagorean right-triangle overlays, midpoint average strips, and straightedges on the desk, find the midpoint of the segment joining z1 = -8 + 11i and z2 = 4 - 3i on the complex plane. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-6-match", title: "Measure between points on the complex plane: sort and match",
     skillId: S_ccssMathHsnCnB6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-6"],
@@ -3635,10 +3086,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of complex points with either its exact separation distance or its exact midpoint. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pair of complex points with either its exact separation distance or its exact midpoint. Tap, slide, or name each matching pair.",
-    "Match each pair of complex points with either its exact separation distance or its exact midpoint. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful complex-plane coordinate grids, Pythagorean right-triangle overlays, midpoint average strips, and straightedges on the desk, match each pair of complex points with either its exact separation distance or its exact midpoint. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-6-check", title: "Measure between points on the complex plane: formative check",
     skillId: S_ccssMathHsnCnB6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-6","rubric-cards"],
@@ -3647,10 +3096,8 @@ const activities: Activity[] = [
   }, [
     "A circle on the complex plane has a diameter with endpoints z1 = -6 + 3i and z2 = 10 - 9i. What are the circle's center and radius? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A circle on the complex plane has a diameter with endpoints z1 = -6 + 3i and z2 = 10 - 9i. What are the circle's center and radius? Answer with a single key word, number, tap, or card choice.",
-    "A circle on the complex plane has a diameter with endpoints z1 = -6 + 3i and z2 = 10 - 9i. What are the circle's center and radius? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-plane coordinate grids, Pythagorean right-triangle overlays, midpoint average strips, and straightedges on the desk, a circle on the complex plane has a diameter with endpoints z1 = -6 + 3i and z2 = 10 - 9i. What are the circle's center and radius? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-6-reteach", title: "Measure between points on the complex plane: another way in",
     skillId: S_ccssMathHsnCnB6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-b-6","steps"],
@@ -3658,10 +3105,8 @@ const activities: Activity[] = [
   }, [
     "Remember the operation rule: subtract for distance, average for midpoint. You can test a midpoint m visually and algebraically by checking whether the displacement m - z1 equals z2 - m; if both steps are identical, m sits strictly halfway between them. For distance, never add the two leg lengths |Δa| + |Δb|—square both coordinate gaps, sum the squares, and take the square root. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the operation rule: subtract for distance, average for midpoint. You can test a midpoint m visually and algebraically by checking whether the displacement m - z1 equals z2 - m; if both steps are identical, m sits strictly halfway between them. For distance, never add the two leg lengths |Δa| + |Δb|—square both coordinate gaps, sum the squares, and take the square root. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the operation rule: subtract for distance, average for midpoint. You can test a midpoint m visually and algebraically by checking whether the displacement m - z1 equals z2 - m; if both steps are identical, m sits strictly halfway between them. For distance, never add the two leg lengths |Δa| + |Δb|—square both coordinate gaps, sum the squares, and take the square root. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complex-plane coordinate grids, Pythagorean right-triangle overlays, midpoint average strips, and straightedges mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the operation rule: subtract for distance, average for midpoint. You can test a midpoint m visually and algebraically by checking whether the displacement m - z1 equals z2 - m; if both steps are identical, m sits strictly halfway between them. For distance, never add the two leg lengths |Δa| + |Δb|—square both coordinate gaps, sum the squares, and take the square root.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-6-transfer", title: "Measure between points on the complex plane: in a drone telemetry map",
     skillId: S_ccssMathHsnCnB6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3671,10 +3116,8 @@ const activities: Activity[] = [
   }, [
     "Two relay stations sit on a kilometer complex grid at p = -4 + 9i and q = 11 - 11i. A relay buoy is placed at their midpoint. What is the buoy's coordinate and its distance from station p? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two relay stations sit on a kilometer complex grid at p = -4 + 9i and q = 11 - 11i. A relay buoy is placed at their midpoint. What is the buoy's coordinate and its distance from station p? Answer with a single key word, number, tap, or card choice.",
-    "Two relay stations sit on a kilometer complex grid at p = -4 + 9i and q = 11 - 11i. A relay buoy is placed at their midpoint. What is the buoy's coordinate and its distance from station p? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-plane coordinate grids, Pythagorean right-triangle overlays, midpoint average strips, and straightedges on the desk, two relay stations sit on a kilometer complex grid at p = -4 + 9i and q = 11 - 11i. A relay buoy is placed at their midpoint. What is the buoy's coordinate and its distance from station p? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-b-6-show", title: "Measure between points on the complex plane: show what you know",
     skillId: S_ccssMathHsnCnB6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-b-6","rubric-cards","help-cards"],
@@ -3684,10 +3127,8 @@ const activities: Activity[] = [
   }, [
     "Point m = 3 - 2i is the midpoint of the segment connecting z1 = -5 + 4i and an unknown endpoint z2. Find z2 and the full segment length |z2 - z1|. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Point m = 3 - 2i is the midpoint of the segment connecting z1 = -5 + 4i and an unknown endpoint z2. Find z2 and the full segment length |z2 - z1|. Answer with a single key word, number, tap, or card choice.",
-    "Point m = 3 - 2i is the midpoint of the segment connecting z1 = -5 + 4i and an unknown endpoint z2. Find z2 and the full segment length |z2 - z1|. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complex-plane coordinate grids, Pythagorean right-triangle overlays, midpoint average strips, and straightedges on the desk, point m = 3 - 2i is the midpoint of the segment connecting z1 = -5 + 4i and an unknown endpoint z2. Find z2 and the full segment length |z2 - z1|. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-7-instruction", title: "Find quadratic roots outside the real line: worked example",
     skillId: S_ccssMathHsnCnC7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-c-7","steps"],
@@ -3695,10 +3136,8 @@ const activities: Activity[] = [
   }, [
     "When a quadratic equation ax^2 + bx + c = 0 with real coefficients has a negative discriminant Δ = b^2 - 4ac < 0, its graph does not cross the x-axis, and its two solutions form a complex conjugate pair p ± qi. Both the quadratic formula x = (-b ± sqrt(b^2 - 4ac)) / (2a) and completing the square uncover these roots cleanly. For x^2 - 6x + 25 = 0, completing the square gives (x - 3)^2 = -16, so x - 3 = ±4i and x = 3 ± 4i. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a quadratic equation ax^2 + bx + c = 0 with real coefficients has a negative discriminant Δ = b^2 - 4ac < 0, its graph does not cross the x-axis, and its two solutions form a complex conjugate pair p ± qi. Both the quadratic formula x = (-b ± sqrt(b^2 - 4ac)) / (2a) and completing the square uncover these roots cleanly. For x^2 - 6x + 25 = 0, completing the square gives (x - 3)^2 = -16, so x - 3 = ±4i and x = 3 ± 4i. Listen or read along; use a key word, tap, or card when ready.",
-    "When a quadratic equation ax^2 + bx + c = 0 with real coefficients has a negative discriminant Δ = b^2 - 4ac < 0, its graph does not cross the x-axis, and its two solutions form a complex conjugate pair p ± qi. Both the quadratic formula x = (-b ± sqrt(b^2 - 4ac)) / (2a) and completing the square uncover these roots cleanly. For x^2 - 6x + 25 = 0, completing the square gives (x - 3)^2 = -16, so x - 3 = ±4i and x = 3 ± 4i. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful quadratic-formula discriminant charts, completing-the-square algebra tiles, Vieta verification cards, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: When a quadratic equation ax^2 + bx + c = 0 with real coefficients has a negative discriminant Δ = b^2 - 4ac < 0, its graph does not cross the x-axis, and its two solutions form a complex conjugate pair p ± qi. Both the quadratic formula x = (-b ± sqrt(b^2 - 4ac)) / (2a) and completing the square uncover these roots cleanly. For x^2 - 6x + 25 = 0, completing the square gives (x - 3)^2 = -16, so x - 3 = ±4i and x = 3 ± 4i.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-7-guided", title: "Find quadratic roots outside the real line: guided practice",
     skillId: S_ccssMathHsnCnC7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-c-7","steps"],
@@ -3707,10 +3146,8 @@ const activities: Activity[] = [
   }, [
     "Solve x^2 - 8x + 25 = 0 over the complex numbers by completing the square or applying the quadratic formula. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Solve x^2 - 8x + 25 = 0 over the complex numbers by completing the square or applying the quadratic formula. Answer with a single key word, number, tap, or card choice.",
-    "Solve x^2 - 8x + 25 = 0 over the complex numbers by completing the square or applying the quadratic formula. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quadratic-formula discriminant charts, completing-the-square algebra tiles, Vieta verification cards, and graphing calculators on the desk, solve x^2 - 8x + 25 = 0 over the complex numbers by completing the square or applying the quadratic formula. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-7-independent", title: "Find quadratic roots outside the real line: independent check",
     skillId: S_ccssMathHsnCnC7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-7"],
@@ -3719,10 +3156,8 @@ const activities: Activity[] = [
   }, [
     "Determine both complex solutions of the quadratic equation 2x^2 + 12x + 50 = 0. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Determine both complex solutions of the quadratic equation 2x^2 + 12x + 50 = 0. Answer with a single key word, number, tap, or card choice.",
-    "Determine both complex solutions of the quadratic equation 2x^2 + 12x + 50 = 0. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quadratic-formula discriminant charts, completing-the-square algebra tiles, Vieta verification cards, and graphing calculators on the desk, determine both complex solutions of the quadratic equation 2x^2 + 12x + 50 = 0. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-7-match", title: "Find quadratic roots outside the real line: sort and match",
     skillId: S_ccssMathHsnCnC7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-7"],
@@ -3736,10 +3171,8 @@ const activities: Activity[] = [
   }, [
     "Group each real-coefficient quadratic equation with its exact pair of complex solutions. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Group each real-coefficient quadratic equation with its exact pair of complex solutions. Tap, slide, or name each matching pair.",
-    "Group each real-coefficient quadratic equation with its exact pair of complex solutions. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful quadratic-formula discriminant charts, completing-the-square algebra tiles, Vieta verification cards, and graphing calculators on the desk, group each real-coefficient quadratic equation with its exact pair of complex solutions. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-7-check", title: "Find quadratic roots outside the real line: formative check",
     skillId: S_ccssMathHsnCnC7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-7","rubric-cards"],
@@ -3748,10 +3181,8 @@ const activities: Activity[] = [
   }, [
     "Apply the quadratic formula to 4x^2 - 4x + 5 = 0 and write both complex roots in simplified a + bi form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the quadratic formula to 4x^2 - 4x + 5 = 0 and write both complex roots in simplified a + bi form. Answer with a single key word, number, tap, or card choice.",
-    "Apply the quadratic formula to 4x^2 - 4x + 5 = 0 and write both complex roots in simplified a + bi form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quadratic-formula discriminant charts, completing-the-square algebra tiles, Vieta verification cards, and graphing calculators on the desk, apply the quadratic formula to 4x^2 - 4x + 5 = 0 and write both complex roots in simplified a + bi form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-7-reteach", title: "Find quadratic roots outside the real line: another way in",
     skillId: S_ccssMathHsnCnC7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-c-7","steps"],
@@ -3759,10 +3190,8 @@ const activities: Activity[] = [
   }, [
     "Verify complex quadratic roots in seconds using Vieta's sum and product rules: for ax^2 + bx + c = 0, the sum of the two roots must equal -b/a and their product must equal c/a. For 4x^2 - 4x + 5 = 0, checking 1/2 + i and 1/2 - i gives sum 1 = -(-4)/4 and product (1/2)^2 + 1^2 = 5/4 = c/a. Watch the most common slip: when dividing (-b ± ki) by 2a, divide BOTH the real term and the imaginary term by 2a. Follow the worked example step by step; replay or pause any part before continuing.",
     "Verify complex quadratic roots in seconds using Vieta's sum and product rules: for ax^2 + bx + c = 0, the sum of the two roots must equal -b/a and their product must equal c/a. For 4x^2 - 4x + 5 = 0, checking 1/2 + i and 1/2 - i gives sum 1 = -(-4)/4 and product (1/2)^2 + 1^2 = 5/4 = c/a. Watch the most common slip: when dividing (-b ± ki) by 2a, divide BOTH the real term and the imaginary term by 2a. Listen or read along; use a key word, tap, or card when ready.",
-    "Verify complex quadratic roots in seconds using Vieta's sum and product rules: for ax^2 + bx + c = 0, the sum of the two roots must equal -b/a and their product must equal c/a. For 4x^2 - 4x + 5 = 0, checking 1/2 + i and 1/2 - i gives sum 1 = -(-4)/4 and product (1/2)^2 + 1^2 = 5/4 = c/a. Watch the most common slip: when dividing (-b ± ki) by 2a, divide BOTH the real term and the imaginary term by 2a. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful quadratic-formula discriminant charts, completing-the-square algebra tiles, Vieta verification cards, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Verify complex quadratic roots in seconds using Vieta's sum and product rules: for ax^2 + bx + c = 0, the sum of the two roots must equal -b/a and their product must equal c/a. For 4x^2 - 4x + 5 = 0, checking 1/2 + i and 1/2 - i gives sum 1 = -(-4)/4 and product (1/2)^2 + 1^2 = 5/4 = c/a. Watch the most common slip: when dividing (-b ± ki) by 2a, divide BOTH the real term and the imaginary term by 2a.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-7-transfer", title: "Find quadratic roots outside the real line: in an underdamped suspension model",
     skillId: S_ccssMathHsnCnC7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3772,10 +3201,8 @@ const activities: Activity[] = [
   }, [
     "An engineer solves the characteristic equation r^2 + 6r + 34 = 0, where the real part tracks damping decay and the imaginary part tracks oscillation frequency. What are both complex roots? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An engineer solves the characteristic equation r^2 + 6r + 34 = 0, where the real part tracks damping decay and the imaginary part tracks oscillation frequency. What are both complex roots? Answer with a single key word, number, tap, or card choice.",
-    "An engineer solves the characteristic equation r^2 + 6r + 34 = 0, where the real part tracks damping decay and the imaginary part tracks oscillation frequency. What are both complex roots? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quadratic-formula discriminant charts, completing-the-square algebra tiles, Vieta verification cards, and graphing calculators on the desk, an engineer solves the characteristic equation r^2 + 6r + 34 = 0, where the real part tracks damping decay and the imaginary part tracks oscillation frequency. What are both complex roots? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-7-show", title: "Find quadratic roots outside the real line: show what you know",
     skillId: S_ccssMathHsnCnC7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-7","rubric-cards","help-cards"],
@@ -3785,10 +3212,8 @@ const activities: Activity[] = [
   }, [
     "Find both complex solutions of 4x^2 + 12x + 25 = 0 and express them in completely reduced a + bi form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find both complex solutions of 4x^2 + 12x + 25 = 0 and express them in completely reduced a + bi form. Answer with a single key word, number, tap, or card choice.",
-    "Find both complex solutions of 4x^2 + 12x + 25 = 0 and express them in completely reduced a + bi form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quadratic-formula discriminant charts, completing-the-square algebra tiles, Vieta verification cards, and graphing calculators on the desk, find both complex solutions of 4x^2 + 12x + 25 = 0 and express them in completely reduced a + bi form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-8-instruction", title: "Factor polynomials using imaginary numbers: worked example",
     skillId: S_ccssMathHsnCnC8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-c-8","steps"],
@@ -3796,10 +3221,8 @@ const activities: Activity[] = [
   }, [
     "Over the real numbers, a sum of squares like x^2 + a^2 cannot be factored into real linear factors. Extending polynomial identities to the complex numbers rewrites +a^2 as -(ai)^2, so the familiar difference-of-squares identity now factors sums of squares: x^2 + a^2 = (x + ai)(x - ai). The same strategy unlocks higher degrees and shifted squares: x^4 - 16 = (x^2 - 4)(x^2 + 4) = (x - 2)(x + 2)(x - 2i)(x + 2i), and (x - h)^2 + k^2 = (x - h + ki)(x - h - ki). Follow the worked example step by step; replay or pause any part before continuing.",
     "Over the real numbers, a sum of squares like x^2 + a^2 cannot be factored into real linear factors. Extending polynomial identities to the complex numbers rewrites +a^2 as -(ai)^2, so the familiar difference-of-squares identity now factors sums of squares: x^2 + a^2 = (x + ai)(x - ai). The same strategy unlocks higher degrees and shifted squares: x^4 - 16 = (x^2 - 4)(x^2 + 4) = (x - 2)(x + 2)(x - 2i)(x + 2i), and (x - h)^2 + k^2 = (x - h + ki)(x - h - ki). Listen or read along; use a key word, tap, or card when ready.",
-    "Over the real numbers, a sum of squares like x^2 + a^2 cannot be factored into real linear factors. Extending polynomial identities to the complex numbers rewrites +a^2 as -(ai)^2, so the familiar difference-of-squares identity now factors sums of squares: x^2 + a^2 = (x + ai)(x - ai). The same strategy unlocks higher degrees and shifted squares: x^4 - 16 = (x^2 - 4)(x^2 + 4) = (x - 2)(x + 2)(x - 2i)(x + 2i), and (x - h)^2 + k^2 = (x - h + ki)(x - h - ki). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polynomial-identity extension cards, difference-of-squares tile frames, complex-factoring verification worksheets, and whiteboards mirroring the lesson board while reading aloud; no response is required yet. Say: Over the real numbers, a sum of squares like x^2 + a^2 cannot be factored into real linear factors. Extending polynomial identities to the complex numbers rewrites +a^2 as -(ai)^2, so the familiar difference-of-squares identity now factors sums of squares: x^2 + a^2 = (x + ai)(x - ai). The same strategy unlocks higher degrees and shifted squares: x^4 - 16 = (x^2 - 4)(x^2 + 4) = (x - 2)(x + 2)(x - 2i)(x + 2i), and (x - h)^2 + k^2 = (x - h + ki)(x - h - ki).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-8-guided", title: "Factor polynomials using imaginary numbers: guided practice",
     skillId: S_ccssMathHsnCnC8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-c-8","steps"],
@@ -3808,10 +3231,8 @@ const activities: Activity[] = [
   }, [
     "Factor x^2 + 49 completely over the complex numbers by extending the difference-of-squares identity. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Factor x^2 + 49 completely over the complex numbers by extending the difference-of-squares identity. Answer with a single key word, number, tap, or card choice.",
-    "Factor x^2 + 49 completely over the complex numbers by extending the difference-of-squares identity. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial-identity extension cards, difference-of-squares tile frames, complex-factoring verification worksheets, and whiteboards on the desk, factor x^2 + 49 completely over the complex numbers by extending the difference-of-squares identity. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-8-independent", title: "Factor polynomials using imaginary numbers: independent check",
     skillId: S_ccssMathHsnCnC8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-8"],
@@ -3820,10 +3241,8 @@ const activities: Activity[] = [
   }, [
     "Factor the quadratic binomial 4x^2 + 81 completely into linear factors over the complex numbers. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Factor the quadratic binomial 4x^2 + 81 completely into linear factors over the complex numbers. Answer with a single key word, number, tap, or card choice.",
-    "Factor the quadratic binomial 4x^2 + 81 completely into linear factors over the complex numbers. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial-identity extension cards, difference-of-squares tile frames, complex-factoring verification worksheets, and whiteboards on the desk, factor the quadratic binomial 4x^2 + 81 completely into linear factors over the complex numbers. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-8-match", title: "Factor polynomials using imaginary numbers: sort and match",
     skillId: S_ccssMathHsnCnC8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-8"],
@@ -3837,10 +3256,8 @@ const activities: Activity[] = [
   }, [
     "Match each polynomial expression to its complete factorization into linear factors over the complex numbers. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each polynomial expression to its complete factorization into linear factors over the complex numbers. Tap, slide, or name each matching pair.",
-    "Match each polynomial expression to its complete factorization into linear factors over the complex numbers. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful polynomial-identity extension cards, difference-of-squares tile frames, complex-factoring verification worksheets, and whiteboards on the desk, match each polynomial expression to its complete factorization into linear factors over the complex numbers. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-8-check", title: "Factor polynomials using imaginary numbers: formative check",
     skillId: S_ccssMathHsnCnC8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-8","rubric-cards"],
@@ -3849,10 +3266,8 @@ const activities: Activity[] = [
   }, [
     "Complete the square on x^2 - 10x + 29 first, then factor it completely into linear factors over the complex numbers. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Complete the square on x^2 - 10x + 29 first, then factor it completely into linear factors over the complex numbers. Answer with a single key word, number, tap, or card choice.",
-    "Complete the square on x^2 - 10x + 29 first, then factor it completely into linear factors over the complex numbers. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial-identity extension cards, difference-of-squares tile frames, complex-factoring verification worksheets, and whiteboards on the desk, complete the square on x^2 - 10x + 29 first, then factor it completely into linear factors over the complex numbers. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-8-reteach", title: "Factor polynomials using imaginary numbers: another way in",
     skillId: S_ccssMathHsnCnC8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-c-8","steps"],
@@ -3860,10 +3275,8 @@ const activities: Activity[] = [
   }, [
     "Always multiply your candidate factors back together to check every sign! Grouping u = x - 5 turns (x - 5 + 2i)(x - 5 - 2i) into (u + 2i)(u - 2i) = u^2 - 4i^2 = (x - 5)^2 + 4 = x^2 - 10x + 29. Notice why (x + ai)^2 cannot equal x^2 + a^2: squaring (x + ai) creates a middle term +2axi and a negative constant -a^2, whereas conjugate factors cancel the imaginary middle term and flip -a^2i^2 to +a^2. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always multiply your candidate factors back together to check every sign! Grouping u = x - 5 turns (x - 5 + 2i)(x - 5 - 2i) into (u + 2i)(u - 2i) = u^2 - 4i^2 = (x - 5)^2 + 4 = x^2 - 10x + 29. Notice why (x + ai)^2 cannot equal x^2 + a^2: squaring (x + ai) creates a middle term +2axi and a negative constant -a^2, whereas conjugate factors cancel the imaginary middle term and flip -a^2i^2 to +a^2. Listen or read along; use a key word, tap, or card when ready.",
-    "Always multiply your candidate factors back together to check every sign! Grouping u = x - 5 turns (x - 5 + 2i)(x - 5 - 2i) into (u + 2i)(u - 2i) = u^2 - 4i^2 = (x - 5)^2 + 4 = x^2 - 10x + 29. Notice why (x + ai)^2 cannot equal x^2 + a^2: squaring (x + ai) creates a middle term +2axi and a negative constant -a^2, whereas conjugate factors cancel the imaginary middle term and flip -a^2i^2 to +a^2. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polynomial-identity extension cards, difference-of-squares tile frames, complex-factoring verification worksheets, and whiteboards mirroring the lesson board while reading aloud; no response is required yet. Say: Always multiply your candidate factors back together to check every sign! Grouping u = x - 5 turns (x - 5 + 2i)(x - 5 - 2i) into (u + 2i)(u - 2i) = u^2 - 4i^2 = (x - 5)^2 + 4 = x^2 - 10x + 29. Notice why (x + ai)^2 cannot equal x^2 + a^2: squaring (x + ai) creates a middle term +2axi and a negative constant -a^2, whereas conjugate factors cancel the imaginary middle term and flip -a^2i^2 to +a^2.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-8-transfer", title: "Factor polynomials using imaginary numbers: in a symbolic algebra system",
     skillId: S_ccssMathHsnCnC8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3873,10 +3286,8 @@ const activities: Activity[] = [
   }, [
     "A control-systems model factors the characteristic polynomial P(s) = s^4 - 1 completely over the complex numbers to locate all four poles. Which factorization is equivalent to P(s)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A control-systems model factors the characteristic polynomial P(s) = s^4 - 1 completely over the complex numbers to locate all four poles. Which factorization is equivalent to P(s)? Answer with a single key word, number, tap, or card choice.",
-    "A control-systems model factors the characteristic polynomial P(s) = s^4 - 1 completely over the complex numbers to locate all four poles. Which factorization is equivalent to P(s)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial-identity extension cards, difference-of-squares tile frames, complex-factoring verification worksheets, and whiteboards on the desk, a control-systems model factors the characteristic polynomial P(s) = s^4 - 1 completely over the complex numbers to locate all four poles. Which factorization is equivalent to P(s)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-8-show", title: "Factor polynomials using imaginary numbers: show what you know",
     skillId: S_ccssMathHsnCnC8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-8","rubric-cards","help-cards"],
@@ -3886,10 +3297,8 @@ const activities: Activity[] = [
   }, [
     "Use grouping and a sum-of-squares identity to break x^3 + 2x^2 + 16x + 32 down into three complex linear factors. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use grouping and a sum-of-squares identity to break x^3 + 2x^2 + 16x + 32 down into three complex linear factors. Answer with a single key word, number, tap, or card choice.",
-    "Use grouping and a sum-of-squares identity to break x^3 + 2x^2 + 16x + 32 down into three complex linear factors. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polynomial-identity extension cards, difference-of-squares tile frames, complex-factoring verification worksheets, and whiteboards on the desk, use grouping and a sum-of-squares identity to break x^3 + 2x^2 + 16x + 32 down into three complex linear factors. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-9-instruction", title: "Count complex roots with multiplicity: worked example",
     skillId: S_ccssMathHsnCnC9, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-c-9","steps"],
@@ -3897,10 +3306,8 @@ const activities: Activity[] = [
   }, [
     "The Fundamental Theorem of Algebra guarantees that every nonconstant polynomial of degree n with complex coefficients factors into exactly n linear complex factors—meaning it has exactly n complex roots when repeated roots are counted with their multiplicity. For any quadratic ax^2 + bx + c (a ≠ 0), every real number is already a complex number with b = 0, so all three discriminant cases yield 2 complex roots: Δ > 0 gives two distinct real roots, Δ = 0 gives one real root of multiplicity 2, and Δ < 0 gives two nonreal complex conjugate roots. Follow the worked example step by step; replay or pause any part before continuing.",
     "The Fundamental Theorem of Algebra guarantees that every nonconstant polynomial of degree n with complex coefficients factors into exactly n linear complex factors—meaning it has exactly n complex roots when repeated roots are counted with their multiplicity. For any quadratic ax^2 + bx + c (a ≠ 0), every real number is already a complex number with b = 0, so all three discriminant cases yield 2 complex roots: Δ > 0 gives two distinct real roots, Δ = 0 gives one real root of multiplicity 2, and Δ < 0 gives two nonreal complex conjugate roots. Listen or read along; use a key word, tap, or card when ready.",
-    "The Fundamental Theorem of Algebra guarantees that every nonconstant polynomial of degree n with complex coefficients factors into exactly n linear complex factors—meaning it has exactly n complex roots when repeated roots are counted with their multiplicity. For any quadratic ax^2 + bx + c (a ≠ 0), every real number is already a complex number with b = 0, so all three discriminant cases yield 2 complex roots: Δ > 0 gives two distinct real roots, Δ = 0 gives one real root of multiplicity 2, and Δ < 0 gives two nonreal complex conjugate roots. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Fundamental Theorem of Algebra multiplicity tables, quadratic discriminant-case cards, graphing calculators, and factored-form strips mirroring the lesson board while reading aloud; no response is required yet. Say: The Fundamental Theorem of Algebra guarantees that every nonconstant polynomial of degree n with complex coefficients factors into exactly n linear complex factors—meaning it has exactly n complex roots when repeated roots are counted with their multiplicity. For any quadratic ax^2 + bx + c (a ≠ 0), every real number is already a complex number with b = 0, so all three discriminant cases yield 2 complex roots: Δ > 0 gives two distinct real roots, Δ = 0 gives one real root of multiplicity 2, and Δ < 0 gives two nonreal complex conjugate roots.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-9-guided", title: "Count complex roots with multiplicity: guided practice",
     skillId: S_ccssMathHsnCnC9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-c-9","steps"],
@@ -3909,10 +3316,8 @@ const activities: Activity[] = [
   }, [
     "By the Fundamental Theorem of Algebra, how many complex roots (counting multiplicity) does f(x) = x^2 - 14x + 49 have, and what type are they? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "By the Fundamental Theorem of Algebra, how many complex roots (counting multiplicity) does f(x) = x^2 - 14x + 49 have, and what type are they? Answer with a single key word, number, tap, or card choice.",
-    "By the Fundamental Theorem of Algebra, how many complex roots (counting multiplicity) does f(x) = x^2 - 14x + 49 have, and what type are they? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Fundamental Theorem of Algebra multiplicity tables, quadratic discriminant-case cards, graphing calculators, and factored-form strips on the desk, by the Fundamental Theorem of Algebra, how many complex roots (counting multiplicity) does f(x) = x^2 - 14x + 49 have, and what type are they? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-9-independent", title: "Count complex roots with multiplicity: independent check",
     skillId: S_ccssMathHsnCnC9, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-9"],
@@ -3921,10 +3326,8 @@ const activities: Activity[] = [
   }, [
     "A degree-3 polynomial P(x) with real coefficients has known roots x = -4 and x = 2 + 5i. What must the third root be to satisfy the Fundamental Theorem of Algebra? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A degree-3 polynomial P(x) with real coefficients has known roots x = -4 and x = 2 + 5i. What must the third root be to satisfy the Fundamental Theorem of Algebra? Answer with a single key word, number, tap, or card choice.",
-    "A degree-3 polynomial P(x) with real coefficients has known roots x = -4 and x = 2 + 5i. What must the third root be to satisfy the Fundamental Theorem of Algebra? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Fundamental Theorem of Algebra multiplicity tables, quadratic discriminant-case cards, graphing calculators, and factored-form strips on the desk, a degree-3 polynomial P(x) with real coefficients has known roots x = -4 and x = 2 + 5i. What must the third root be to satisfy the Fundamental Theorem of Algebra? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-9-match", title: "Count complex roots with multiplicity: sort and match",
     skillId: S_ccssMathHsnCnC9, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-9"],
@@ -3938,10 +3341,8 @@ const activities: Activity[] = [
   }, [
     "Classify each polynomial by the exact root structure predicted by the Fundamental Theorem of Algebra. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each polynomial by the exact root structure predicted by the Fundamental Theorem of Algebra. Tap, slide, or name each matching pair.",
-    "Classify each polynomial by the exact root structure predicted by the Fundamental Theorem of Algebra. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Fundamental Theorem of Algebra multiplicity tables, quadratic discriminant-case cards, graphing calculators, and factored-form strips on the desk, classify each polynomial by the exact root structure predicted by the Fundamental Theorem of Algebra. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-9-check", title: "Count complex roots with multiplicity: formative check",
     skillId: S_ccssMathHsnCnC9, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-9","rubric-cards"],
@@ -3950,10 +3351,8 @@ const activities: Activity[] = [
   }, [
     "Verify the Fundamental Theorem of Algebra for q(x) = 3x^2 - 12x + 12 by factoring it completely into the form a(x - r1)(x - r2). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Verify the Fundamental Theorem of Algebra for q(x) = 3x^2 - 12x + 12 by factoring it completely into the form a(x - r1)(x - r2). Answer with a single key word, number, tap, or card choice.",
-    "Verify the Fundamental Theorem of Algebra for q(x) = 3x^2 - 12x + 12 by factoring it completely into the form a(x - r1)(x - r2). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Fundamental Theorem of Algebra multiplicity tables, quadratic discriminant-case cards, graphing calculators, and factored-form strips on the desk, verify the Fundamental Theorem of Algebra for q(x) = 3x^2 - 12x + 12 by factoring it completely into the form a(x - r1)(x - r2). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-9-reteach", title: "Count complex roots with multiplicity: another way in",
     skillId: S_ccssMathHsnCnC9, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-cn-c-9","steps"],
@@ -3961,10 +3360,8 @@ const activities: Activity[] = [
   }, [
     "Count x-intercepts carefully: the real number line shows only the REAL roots of a polynomial, never its nonreal complex roots! When a parabola touches the x-axis at a single point, its factor (x - r) appears squared, giving multiplicity 2. When a parabola stays completely above or below the x-axis, its two roots are still present as a complex conjugate pair off the real axis, so the sum of all root multiplicities always matches the degree. Follow the worked example step by step; replay or pause any part before continuing.",
     "Count x-intercepts carefully: the real number line shows only the REAL roots of a polynomial, never its nonreal complex roots! When a parabola touches the x-axis at a single point, its factor (x - r) appears squared, giving multiplicity 2. When a parabola stays completely above or below the x-axis, its two roots are still present as a complex conjugate pair off the real axis, so the sum of all root multiplicities always matches the degree. Listen or read along; use a key word, tap, or card when ready.",
-    "Count x-intercepts carefully: the real number line shows only the REAL roots of a polynomial, never its nonreal complex roots! When a parabola touches the x-axis at a single point, its factor (x - r) appears squared, giving multiplicity 2. When a parabola stays completely above or below the x-axis, its two roots are still present as a complex conjugate pair off the real axis, so the sum of all root multiplicities always matches the degree. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Fundamental Theorem of Algebra multiplicity tables, quadratic discriminant-case cards, graphing calculators, and factored-form strips mirroring the lesson board while reading aloud; no response is required yet. Say: Count x-intercepts carefully: the real number line shows only the REAL roots of a polynomial, never its nonreal complex roots! When a parabola touches the x-axis at a single point, its factor (x - r) appears squared, giving multiplicity 2. When a parabola stays completely above or below the x-axis, its two roots are still present as a complex conjugate pair off the real axis, so the sum of all root multiplicities always matches the degree.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-9-transfer", title: "Count complex roots with multiplicity: in a polynomial curve-fitting audit",
     skillId: S_ccssMathHsnCnC9, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -3974,10 +3371,8 @@ const activities: Activity[] = [
   }, [
     "A student graphs g(x) = x^4 + 5x^2 + 4, sees zero x-intercepts, and concludes the graph disproves the Fundamental Theorem of Algebra. Which algebraic factorization resolves the apparent paradox? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student graphs g(x) = x^4 + 5x^2 + 4, sees zero x-intercepts, and concludes the graph disproves the Fundamental Theorem of Algebra. Which algebraic factorization resolves the apparent paradox? Answer with a single key word, number, tap, or card choice.",
-    "A student graphs g(x) = x^4 + 5x^2 + 4, sees zero x-intercepts, and concludes the graph disproves the Fundamental Theorem of Algebra. Which algebraic factorization resolves the apparent paradox? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Fundamental Theorem of Algebra multiplicity tables, quadratic discriminant-case cards, graphing calculators, and factored-form strips on the desk, a student graphs g(x) = x^4 + 5x^2 + 4, sees zero x-intercepts, and concludes the graph disproves the Fundamental Theorem of Algebra. Which algebraic factorization resolves the apparent paradox? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-cn-c-9-show", title: "Count complex roots with multiplicity: show what you know",
     skillId: S_ccssMathHsnCnC9, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-cn-c-9","rubric-cards","help-cards"],
@@ -3987,10 +3382,8 @@ const activities: Activity[] = [
   }, [
     "Construct the monic polynomial of least degree with real coefficients that has x = 3 (multiplicity 2) and x = 1 - 2i among its roots, and state its total degree. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Construct the monic polynomial of least degree with real coefficients that has x = 3 (multiplicity 2) and x = 1 - 2i among its roots, and state its total degree. Answer with a single key word, number, tap, or card choice.",
-    "Construct the monic polynomial of least degree with real coefficients that has x = 3 (multiplicity 2) and x = 1 - 2i among its roots, and state its total degree. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Fundamental Theorem of Algebra multiplicity tables, quadratic discriminant-case cards, graphing calculators, and factored-form strips on the desk, construct the monic polynomial of least degree with real coefficients that has x = 3 (multiplicity 2) and x = 1 - 2i among its roots, and state its total degree. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-1-instruction", title: "Keep units consistent through a model: worked example",
     skillId: S_ccssMathHsnQA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-q-a-1","steps"],
@@ -3998,10 +3391,8 @@ const activities: Activity[] = [
   }, [
     "Units act like algebraic factors that guide multi-step calculations and catch setup errors before arithmetic even begins. In dimensional analysis, multiply by unit-equivalent ratios equal to 1 so unwanted units cancel diagonally—for instance, 54 km/h × (1000 m / 1 km) × (1 h / 3600 s) = 15 m/s. When building graphs and data displays, choosing consistent axis intervals and anchoring bar charts at a zero origin ensures visual proportions accurately reflect underlying numerical ratios. Follow the worked example step by step; replay or pause any part before continuing.",
     "Units act like algebraic factors that guide multi-step calculations and catch setup errors before arithmetic even begins. In dimensional analysis, multiply by unit-equivalent ratios equal to 1 so unwanted units cancel diagonally—for instance, 54 km/h × (1000 m / 1 km) × (1 h / 3600 s) = 15 m/s. When building graphs and data displays, choosing consistent axis intervals and anchoring bar charts at a zero origin ensures visual proportions accurately reflect underlying numerical ratios. Listen or read along; use a key word, tap, or card when ready.",
-    "Units act like algebraic factors that guide multi-step calculations and catch setup errors before arithmetic even begins. In dimensional analysis, multiply by unit-equivalent ratios equal to 1 so unwanted units cancel diagonally—for instance, 54 km/h × (1000 m / 1 km) × (1 h / 3600 s) = 15 m/s. When building graphs and data displays, choosing consistent axis intervals and anchoring bar charts at a zero origin ensures visual proportions accurately reflect underlying numerical ratios. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dimensional-analysis conversion strips, compound-unit fraction cards, graph-scale critique boards, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Units act like algebraic factors that guide multi-step calculations and catch setup errors before arithmetic even begins. In dimensional analysis, multiply by unit-equivalent ratios equal to 1 so unwanted units cancel diagonally—for instance, 54 km/h × (1000 m / 1 km) × (1 h / 3600 s) = 15 m/s. When building graphs and data displays, choosing consistent axis intervals and anchoring bar charts at a zero origin ensures visual proportions accurately reflect underlying numerical ratios.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-1-guided", title: "Keep units consistent through a model: guided practice",
     skillId: S_ccssMathHsnQA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-q-a-1","steps"],
@@ -4010,10 +3401,8 @@ const activities: Activity[] = [
   }, [
     "A laboratory cooling pump circulates water at 18 liters per minute. Use dimensional analysis to convert this flow rate into milliliters per second. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A laboratory cooling pump circulates water at 18 liters per minute. Use dimensional analysis to convert this flow rate into milliliters per second. Answer with a single key word, number, tap, or card choice.",
-    "A laboratory cooling pump circulates water at 18 liters per minute. Use dimensional analysis to convert this flow rate into milliliters per second. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dimensional-analysis conversion strips, compound-unit fraction cards, graph-scale critique boards, and scientific calculators on the desk, a laboratory cooling pump circulates water at 18 liters per minute. Use dimensional analysis to convert this flow rate into milliliters per second. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-1-independent", title: "Keep units consistent through a model: independent check",
     skillId: S_ccssMathHsnQA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-1"],
@@ -4022,10 +3411,8 @@ const activities: Activity[] = [
   }, [
     "A commuter cyclist travels at a steady 9 meters per second. Convert this speed into kilometers per hour. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A commuter cyclist travels at a steady 9 meters per second. Convert this speed into kilometers per hour. Answer with a single key word, number, tap, or card choice.",
-    "A commuter cyclist travels at a steady 9 meters per second. Convert this speed into kilometers per hour. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dimensional-analysis conversion strips, compound-unit fraction cards, graph-scale critique boards, and scientific calculators on the desk, a commuter cyclist travels at a steady 9 meters per second. Convert this speed into kilometers per hour. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-1-match", title: "Keep units consistent through a model: sort and match",
     skillId: S_ccssMathHsnQA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-1"],
@@ -4039,10 +3426,8 @@ const activities: Activity[] = [
   }, [
     "Align each multi-step rate or unit conversion problem with its unit-consistent final quantity. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Align each multi-step rate or unit conversion problem with its unit-consistent final quantity. Tap, slide, or name each matching pair.",
-    "Align each multi-step rate or unit conversion problem with its unit-consistent final quantity. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dimensional-analysis conversion strips, compound-unit fraction cards, graph-scale critique boards, and scientific calculators on the desk, align each multi-step rate or unit conversion problem with its unit-consistent final quantity. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-1-check", title: "Keep units consistent through a model: formative check",
     skillId: S_ccssMathHsnQA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-1","rubric-cards"],
@@ -4051,10 +3436,8 @@ const activities: Activity[] = [
   }, [
     "A rooftop solar array spans 24 square meters and delivers 175 watts per square meter across 6 hours of sunlight each day. How many kilowatt-hours (kWh) does it generate daily? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rooftop solar array spans 24 square meters and delivers 175 watts per square meter across 6 hours of sunlight each day. How many kilowatt-hours (kWh) does it generate daily? Answer with a single key word, number, tap, or card choice.",
-    "A rooftop solar array spans 24 square meters and delivers 175 watts per square meter across 6 hours of sunlight each day. How many kilowatt-hours (kWh) does it generate daily? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dimensional-analysis conversion strips, compound-unit fraction cards, graph-scale critique boards, and scientific calculators on the desk, a rooftop solar array spans 24 square meters and delivers 175 watts per square meter across 6 hours of sunlight each day. How many kilowatt-hours (kWh) does it generate daily? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-1-reteach", title: "Keep units consistent through a model: another way in",
     skillId: S_ccssMathHsnQA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-q-a-1","steps"],
@@ -4062,10 +3445,8 @@ const activities: Activity[] = [
   }, [
     "Write every rate as an explicit fraction with numerator units on top and denominator units on the bottom before multiplying! If seconds sit in the denominator of m/s, your time conversion factor must place 3600 s in the numerator so seconds cancel diagonally. On graphs, inspect the origin first: truncating a bar graph's vertical axis inflates small percentage differences visually even when the plotted endpoints are numerically accurate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write every rate as an explicit fraction with numerator units on top and denominator units on the bottom before multiplying! If seconds sit in the denominator of m/s, your time conversion factor must place 3600 s in the numerator so seconds cancel diagonally. On graphs, inspect the origin first: truncating a bar graph's vertical axis inflates small percentage differences visually even when the plotted endpoints are numerically accurate. Listen or read along; use a key word, tap, or card when ready.",
-    "Write every rate as an explicit fraction with numerator units on top and denominator units on the bottom before multiplying! If seconds sit in the denominator of m/s, your time conversion factor must place 3600 s in the numerator so seconds cancel diagonally. On graphs, inspect the origin first: truncating a bar graph's vertical axis inflates small percentage differences visually even when the plotted endpoints are numerically accurate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dimensional-analysis conversion strips, compound-unit fraction cards, graph-scale critique boards, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Write every rate as an explicit fraction with numerator units on top and denominator units on the bottom before multiplying! If seconds sit in the denominator of m/s, your time conversion factor must place 3600 s in the numerator so seconds cancel diagonally. On graphs, inspect the origin first: truncating a bar graph's vertical axis inflates small percentage differences visually even when the plotted endpoints are numerically accurate.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-1-transfer", title: "Keep units consistent through a model: in a hospital pharmacy dosage check",
     skillId: S_ccssMathHsnQA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -4075,10 +3456,8 @@ const activities: Activity[] = [
   }, [
     "An intravenous protocol prescribes 0.45 grams of medication per hour from a solution mixed at 15 mg/mL. To what volume rate in mL/h should the infusion pump be set? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An intravenous protocol prescribes 0.45 grams of medication per hour from a solution mixed at 15 mg/mL. To what volume rate in mL/h should the infusion pump be set? Answer with a single key word, number, tap, or card choice.",
-    "An intravenous protocol prescribes 0.45 grams of medication per hour from a solution mixed at 15 mg/mL. To what volume rate in mL/h should the infusion pump be set? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dimensional-analysis conversion strips, compound-unit fraction cards, graph-scale critique boards, and scientific calculators on the desk, an intravenous protocol prescribes 0.45 grams of medication per hour from a solution mixed at 15 mg/mL. To what volume rate in mL/h should the infusion pump be set? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-1-show", title: "Keep units consistent through a model: show what you know",
     skillId: S_ccssMathHsnQA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-1","rubric-cards","help-cards"],
@@ -4088,10 +3467,8 @@ const activities: Activity[] = [
   }, [
     "A town budget bar chart compares $800,000 in 2024 to $840,000 in 2025 with the vertical axis starting at $780,000, making the 2025 bar appear three times taller. What is the true percent increase, and how should the scale be fixed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town budget bar chart compares $800,000 in 2024 to $840,000 in 2025 with the vertical axis starting at $780,000, making the 2025 bar appear three times taller. What is the true percent increase, and how should the scale be fixed? Answer with a single key word, number, tap, or card choice.",
-    "A town budget bar chart compares $800,000 in 2024 to $840,000 in 2025 with the vertical axis starting at $780,000, making the 2025 bar appear three times taller. What is the true percent increase, and how should the scale be fixed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dimensional-analysis conversion strips, compound-unit fraction cards, graph-scale critique boards, and scientific calculators on the desk, a town budget bar chart compares $800,000 in 2024 to $840,000 in 2025 with the vertical axis starting at $780,000, making the 2025 bar appear three times taller. What is the true percent increase, and how should the scale be fixed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-2-instruction", title: "Decide what a model should measure: worked example",
     skillId: S_ccssMathHsnQA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-q-a-2","steps"],
@@ -4099,10 +3476,8 @@ const activities: Activity[] = [
   }, [
     "Strong mathematical modeling starts by defining measurable quantities that answer the real question fairly rather than grabbing the easiest raw total. When two populations, buildings, or fleets differ in scale, raw counts mislead—for instance, comparing safety across two highway corridors requires collisions per 100 million vehicle-miles rather than raw crash counts alone. Constructing intensive rates such as kilowatt-hours per square foot, yield per acre-foot, or labor cost per shipped unit puts different systems on an equal footing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Strong mathematical modeling starts by defining measurable quantities that answer the real question fairly rather than grabbing the easiest raw total. When two populations, buildings, or fleets differ in scale, raw counts mislead—for instance, comparing safety across two highway corridors requires collisions per 100 million vehicle-miles rather than raw crash counts alone. Constructing intensive rates such as kilowatt-hours per square foot, yield per acre-foot, or labor cost per shipped unit puts different systems on an equal footing. Listen or read along; use a key word, tap, or card when ready.",
-    "Strong mathematical modeling starts by defining measurable quantities that answer the real question fairly rather than grabbing the easiest raw total. When two populations, buildings, or fleets differ in scale, raw counts mislead—for instance, comparing safety across two highway corridors requires collisions per 100 million vehicle-miles rather than raw crash counts alone. Constructing intensive rates such as kilowatt-hours per square foot, yield per acre-foot, or labor cost per shipped unit puts different systems on an equal footing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful descriptive-modeling prompt cards, rate-normalization comparison tables, civic-data briefs, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Strong mathematical modeling starts by defining measurable quantities that answer the real question fairly rather than grabbing the easiest raw total. When two populations, buildings, or fleets differ in scale, raw counts mislead—for instance, comparing safety across two highway corridors requires collisions per 100 million vehicle-miles rather than raw crash counts alone. Constructing intensive rates such as kilowatt-hours per square foot, yield per acre-foot, or labor cost per shipped unit puts different systems on an equal footing.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-2-guided", title: "Decide what a model should measure: guided practice",
     skillId: S_ccssMathHsnQA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-q-a-2","steps"],
@@ -4111,10 +3486,8 @@ const activities: Activity[] = [
   }, [
     "School A has 1,800 students and School B has 650 students, and both want to compare how effectively their campuses recycle paper. Which derived quantity supports the fairest comparison? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "School A has 1,800 students and School B has 650 students, and both want to compare how effectively their campuses recycle paper. Which derived quantity supports the fairest comparison? Answer with a single key word, number, tap, or card choice.",
-    "School A has 1,800 students and School B has 650 students, and both want to compare how effectively their campuses recycle paper. Which derived quantity supports the fairest comparison? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful descriptive-modeling prompt cards, rate-normalization comparison tables, civic-data briefs, and graphing calculators on the desk, school A has 1,800 students and School B has 650 students, and both want to compare how effectively their campuses recycle paper. Which derived quantity supports the fairest comparison? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-2-independent", title: "Decide what a model should measure: independent check",
     skillId: S_ccssMathHsnQA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-2"],
@@ -4123,10 +3496,8 @@ const activities: Activity[] = [
   }, [
     "A regional transit board wants to compare energy efficiency between a 45-seat commuter bus and a 4-seat sedan along the same 30-mile highway corridor. Which quantity best models fuel efficiency per traveler? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A regional transit board wants to compare energy efficiency between a 45-seat commuter bus and a 4-seat sedan along the same 30-mile highway corridor. Which quantity best models fuel efficiency per traveler? Answer with a single key word, number, tap, or card choice.",
-    "A regional transit board wants to compare energy efficiency between a 45-seat commuter bus and a 4-seat sedan along the same 30-mile highway corridor. Which quantity best models fuel efficiency per traveler? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful descriptive-modeling prompt cards, rate-normalization comparison tables, civic-data briefs, and graphing calculators on the desk, a regional transit board wants to compare energy efficiency between a 45-seat commuter bus and a 4-seat sedan along the same 30-mile highway corridor. Which quantity best models fuel efficiency per traveler? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-2-match", title: "Decide what a model should measure: sort and match",
     skillId: S_ccssMathHsnQA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-2"],
@@ -4140,10 +3511,8 @@ const activities: Activity[] = [
   }, [
     "Pair each real-world comparison goal with the normalized modeling quantity that best captures it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each real-world comparison goal with the normalized modeling quantity that best captures it. Tap, slide, or name each matching pair.",
-    "Pair each real-world comparison goal with the normalized modeling quantity that best captures it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful descriptive-modeling prompt cards, rate-normalization comparison tables, civic-data briefs, and graphing calculators on the desk, pair each real-world comparison goal with the normalized modeling quantity that best captures it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-2-check", title: "Decide what a model should measure: formative check",
     skillId: S_ccssMathHsnQA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-2","rubric-cards"],
@@ -4152,10 +3521,8 @@ const activities: Activity[] = [
   }, [
     "District North logged 144 bicycle collisions across 12 million bicycle-miles, while District South logged 90 collisions across 5 million bicycle-miles. Using collisions per million bicycle-miles, which conclusion is justified? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "District North logged 144 bicycle collisions across 12 million bicycle-miles, while District South logged 90 collisions across 5 million bicycle-miles. Using collisions per million bicycle-miles, which conclusion is justified? Answer with a single key word, number, tap, or card choice.",
-    "District North logged 144 bicycle collisions across 12 million bicycle-miles, while District South logged 90 collisions across 5 million bicycle-miles. Using collisions per million bicycle-miles, which conclusion is justified? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful descriptive-modeling prompt cards, rate-normalization comparison tables, civic-data briefs, and graphing calculators on the desk, district North logged 144 bicycle collisions across 12 million bicycle-miles, while District South logged 90 collisions across 5 million bicycle-miles. Using collisions per million bicycle-miles, which conclusion is justified? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-2-reteach", title: "Decide what a model should measure: another way in",
     skillId: S_ccssMathHsnQA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-q-a-2","steps"],
@@ -4163,10 +3530,8 @@ const activities: Activity[] = [
   }, [
     "Before choosing a modeling variable, ask two questions: what outcome are we trying to evaluate, and what exposure factor (population, area, hours, or miles) varies between groups? Dividing the outcome by the exposure turns a raw count into a comparable rate. In the cycling data, 144 looks worse than 90 until dividing by millions of miles reveals 12 collisions per million miles in North compared to 18 in South. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before choosing a modeling variable, ask two questions: what outcome are we trying to evaluate, and what exposure factor (population, area, hours, or miles) varies between groups? Dividing the outcome by the exposure turns a raw count into a comparable rate. In the cycling data, 144 looks worse than 90 until dividing by millions of miles reveals 12 collisions per million miles in North compared to 18 in South. Listen or read along; use a key word, tap, or card when ready.",
-    "Before choosing a modeling variable, ask two questions: what outcome are we trying to evaluate, and what exposure factor (population, area, hours, or miles) varies between groups? Dividing the outcome by the exposure turns a raw count into a comparable rate. In the cycling data, 144 looks worse than 90 until dividing by millions of miles reveals 12 collisions per million miles in North compared to 18 in South. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful descriptive-modeling prompt cards, rate-normalization comparison tables, civic-data briefs, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Before choosing a modeling variable, ask two questions: what outcome are we trying to evaluate, and what exposure factor (population, area, hours, or miles) varies between groups? Dividing the outcome by the exposure turns a raw count into a comparable rate. In the cycling data, 144 looks worse than 90 until dividing by millions of miles reveals 12 collisions per million miles in North compared to 18 in South.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-2-transfer", title: "Decide what a model should measure: in a water-conservation briefing",
     skillId: S_ccssMathHsnQA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -4176,10 +3541,8 @@ const activities: Activity[] = [
   }, [
     "A city council wants to measure whether a low-flow fixture rebate reduced household water consumption across a dry summer and a wet summer. Which pair of quantities best separates conservation behavior from household size and weather? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city council wants to measure whether a low-flow fixture rebate reduced household water consumption across a dry summer and a wet summer. Which pair of quantities best separates conservation behavior from household size and weather? Answer with a single key word, number, tap, or card choice.",
-    "A city council wants to measure whether a low-flow fixture rebate reduced household water consumption across a dry summer and a wet summer. Which pair of quantities best separates conservation behavior from household size and weather? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful descriptive-modeling prompt cards, rate-normalization comparison tables, civic-data briefs, and graphing calculators on the desk, a city council wants to measure whether a low-flow fixture rebate reduced household water consumption across a dry summer and a wet summer. Which pair of quantities best separates conservation behavior from household size and weather? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-2-show", title: "Decide what a model should measure: show what you know",
     skillId: S_ccssMathHsnQA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-2","rubric-cards","help-cards"],
@@ -4189,10 +3552,8 @@ const activities: Activity[] = [
   }, [
     "Warehouse Alpha ships 28,800 parcels in 400 labor-hours at a labor cost of $10,080, while Warehouse Beta ships 21,600 parcels in 240 labor-hours at a labor cost of $6,480. Compare productivity (parcels per labor-hour) and unit labor cost (dollars per parcel). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Warehouse Alpha ships 28,800 parcels in 400 labor-hours at a labor cost of $10,080, while Warehouse Beta ships 21,600 parcels in 240 labor-hours at a labor cost of $6,480. Compare productivity (parcels per labor-hour) and unit labor cost (dollars per parcel). Answer with a single key word, number, tap, or card choice.",
-    "Warehouse Alpha ships 28,800 parcels in 400 labor-hours at a labor cost of $10,080, while Warehouse Beta ships 21,600 parcels in 240 labor-hours at a labor cost of $6,480. Compare productivity (parcels per labor-hour) and unit labor cost (dollars per parcel). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful descriptive-modeling prompt cards, rate-normalization comparison tables, civic-data briefs, and graphing calculators on the desk, warehouse Alpha ships 28,800 parcels in 400 labor-hours at a labor cost of $10,080, while Warehouse Beta ships 21,600 parcels in 240 labor-hours at a labor cost of $6,480. Compare productivity (parcels per labor-hour) and unit labor cost (dollars per parcel). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-3-instruction", title: "Report only supported precision: worked example",
     skillId: S_ccssMathHsnQA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-q-a-3","steps"],
@@ -4200,10 +3561,8 @@ const activities: Activity[] = [
   }, [
     "Every physical measurement is an approximation bounded by the instrument's smallest marking—typically within ±0.5 of the final reported place value. Reporting every digit from a calculator screen creates false precision that the measurements cannot support. When multiplying or dividing measured values, round the final result to the fewest significant digits among the inputs; when adding or subtracting, round to the least precise decimal place. Evaluating minimum and maximum possible inputs also gives an exact error interval for any derived quantity. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every physical measurement is an approximation bounded by the instrument's smallest marking—typically within ±0.5 of the final reported place value. Reporting every digit from a calculator screen creates false precision that the measurements cannot support. When multiplying or dividing measured values, round the final result to the fewest significant digits among the inputs; when adding or subtracting, round to the least precise decimal place. Evaluating minimum and maximum possible inputs also gives an exact error interval for any derived quantity. Listen or read along; use a key word, tap, or card when ready.",
-    "Every physical measurement is an approximation bounded by the instrument's smallest marking—typically within ±0.5 of the final reported place value. Reporting every digit from a calculator screen creates false precision that the measurements cannot support. When multiplying or dividing measured values, round the final result to the fewest significant digits among the inputs; when adding or subtracting, round to the least precise decimal place. Evaluating minimum and maximum possible inputs also gives an exact error interval for any derived quantity. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful measurement-tolerance interval cards, metric calipers and rulers, significant-digit decision charts, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Every physical measurement is an approximation bounded by the instrument's smallest marking—typically within ±0.5 of the final reported place value. Reporting every digit from a calculator screen creates false precision that the measurements cannot support. When multiplying or dividing measured values, round the final result to the fewest significant digits among the inputs; when adding or subtracting, round to the least precise decimal place. Evaluating minimum and maximum possible inputs also gives an exact error interval for any derived quantity.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-3-guided", title: "Report only supported precision: guided practice",
     skillId: S_ccssMathHsnQA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-q-a-3","steps"],
@@ -4212,10 +3571,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular solar panel is measured to the nearest tenth of a meter as 2.4 m by 1.3 m. A calculator displays 2.4 × 1.3 = 3.12 m^2. Which reported area respects the measurement precision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular solar panel is measured to the nearest tenth of a meter as 2.4 m by 1.3 m. A calculator displays 2.4 × 1.3 = 3.12 m^2. Which reported area respects the measurement precision? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular solar panel is measured to the nearest tenth of a meter as 2.4 m by 1.3 m. A calculator displays 2.4 × 1.3 = 3.12 m^2. Which reported area respects the measurement precision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful measurement-tolerance interval cards, metric calipers and rulers, significant-digit decision charts, and scientific calculators on the desk, a rectangular solar panel is measured to the nearest tenth of a meter as 2.4 m by 1.3 m. A calculator displays 2.4 × 1.3 = 3.12 m^2. Which reported area respects the measurement precision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-3-independent", title: "Report only supported precision: independent check",
     skillId: S_ccssMathHsnQA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-3"],
@@ -4224,10 +3581,8 @@ const activities: Activity[] = [
   }, [
     "A machined aluminum rod is measured to the nearest whole millimeter as 48 mm. What is the interval of possible true lengths? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A machined aluminum rod is measured to the nearest whole millimeter as 48 mm. What is the interval of possible true lengths? Answer with a single key word, number, tap, or card choice.",
-    "A machined aluminum rod is measured to the nearest whole millimeter as 48 mm. What is the interval of possible true lengths? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful measurement-tolerance interval cards, metric calipers and rulers, significant-digit decision charts, and scientific calculators on the desk, a machined aluminum rod is measured to the nearest whole millimeter as 48 mm. What is the interval of possible true lengths? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-3-match", title: "Report only supported precision: sort and match",
     skillId: S_ccssMathHsnQA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-3"],
@@ -4241,10 +3596,8 @@ const activities: Activity[] = [
   }, [
     "Connect each calculation on measured quantities with the result rounded to the precision supported by the inputs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each calculation on measured quantities with the result rounded to the precision supported by the inputs. Tap, slide, or name each matching pair.",
-    "Connect each calculation on measured quantities with the result rounded to the precision supported by the inputs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful measurement-tolerance interval cards, metric calipers and rulers, significant-digit decision charts, and scientific calculators on the desk, connect each calculation on measured quantities with the result rounded to the precision supported by the inputs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-3-check", title: "Report only supported precision: formative check",
     skillId: S_ccssMathHsnQA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-3","rubric-cards"],
@@ -4253,10 +3606,8 @@ const activities: Activity[] = [
   }, [
     "A square ceramic tile is measured to the nearest centimeter as 12 cm per side, meaning each side lies between 11.5 cm and 12.5 cm. What is the resulting interval of possible true areas? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A square ceramic tile is measured to the nearest centimeter as 12 cm per side, meaning each side lies between 11.5 cm and 12.5 cm. What is the resulting interval of possible true areas? Answer with a single key word, number, tap, or card choice.",
-    "A square ceramic tile is measured to the nearest centimeter as 12 cm per side, meaning each side lies between 11.5 cm and 12.5 cm. What is the resulting interval of possible true areas? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful measurement-tolerance interval cards, metric calipers and rulers, significant-digit decision charts, and scientific calculators on the desk, a square ceramic tile is measured to the nearest centimeter as 12 cm per side, meaning each side lies between 11.5 cm and 12.5 cm. What is the resulting interval of possible true areas? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-3-reteach", title: "Report only supported precision: another way in",
     skillId: S_ccssMathHsnQA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-q-a-3","steps"],
@@ -4264,10 +3615,8 @@ const activities: Activity[] = [
   }, [
     "Keep all unrounded calculator digits during intermediate steps so rounding errors do not build up, and round ONLY when reporting the final answer. Notice how rapidly measurement uncertainty expands under multiplication: a ±0.5 cm uncertainty on a 12 cm tile side does NOT create a ±0.5 cm^2 error in area—squaring 11.5 cm and 12.5 cm shows the true area can swing by roughly ±12 cm^2 around 144 cm^2! Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep all unrounded calculator digits during intermediate steps so rounding errors do not build up, and round ONLY when reporting the final answer. Notice how rapidly measurement uncertainty expands under multiplication: a ±0.5 cm uncertainty on a 12 cm tile side does NOT create a ±0.5 cm^2 error in area—squaring 11.5 cm and 12.5 cm shows the true area can swing by roughly ±12 cm^2 around 144 cm^2! Listen or read along; use a key word, tap, or card when ready.",
-    "Keep all unrounded calculator digits during intermediate steps so rounding errors do not build up, and round ONLY when reporting the final answer. Notice how rapidly measurement uncertainty expands under multiplication: a ±0.5 cm uncertainty on a 12 cm tile side does NOT create a ±0.5 cm^2 error in area—squaring 11.5 cm and 12.5 cm shows the true area can swing by roughly ±12 cm^2 around 144 cm^2! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful measurement-tolerance interval cards, metric calipers and rulers, significant-digit decision charts, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Keep all unrounded calculator digits during intermediate steps so rounding errors do not build up, and round ONLY when reporting the final answer. Notice how rapidly measurement uncertainty expands under multiplication: a ±0.5 cm uncertainty on a 12 cm tile side does NOT create a ±0.5 cm^2 error in area—squaring 11.5 cm and 12.5 cm shows the true area can swing by roughly ±12 cm^2 around 144 cm^2!",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-3-transfer", title: "Report only supported precision: in a chemistry titration lab",
     skillId: S_ccssMathHsnQA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -4277,10 +3626,8 @@ const activities: Activity[] = [
   }, [
     "A chemist weighs 12.4 g of reagent on a tenth-gram balance and dissolves it in 0.250 L of solvent in a volumetric flask. The calculator gives 49.6000 g/L. Which concentration reports only supported precision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A chemist weighs 12.4 g of reagent on a tenth-gram balance and dissolves it in 0.250 L of solvent in a volumetric flask. The calculator gives 49.6000 g/L. Which concentration reports only supported precision? Answer with a single key word, number, tap, or card choice.",
-    "A chemist weighs 12.4 g of reagent on a tenth-gram balance and dissolves it in 0.250 L of solvent in a volumetric flask. The calculator gives 49.6000 g/L. Which concentration reports only supported precision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful measurement-tolerance interval cards, metric calipers and rulers, significant-digit decision charts, and scientific calculators on the desk, a chemist weighs 12.4 g of reagent on a tenth-gram balance and dissolves it in 0.250 L of solvent in a volumetric flask. The calculator gives 49.6000 g/L. Which concentration reports only supported precision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-q-a-3-show", title: "Report only supported precision: show what you know",
     skillId: S_ccssMathHsnQA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-q-a-3","rubric-cards","help-cards"],
@@ -4290,10 +3637,8 @@ const activities: Activity[] = [
   }, [
     "A circular garden bed's radius is measured to the nearest tenth of a meter as 4.2 m (4.15 m <= r < 4.25 m). Using π ≈ 3.14159, find the interval of possible areas and the appropriately rounded nominal area. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A circular garden bed's radius is measured to the nearest tenth of a meter as 4.2 m (4.15 m <= r < 4.25 m). Using π ≈ 3.14159, find the interval of possible areas and the appropriately rounded nominal area. Answer with a single key word, number, tap, or card choice.",
-    "A circular garden bed's radius is measured to the nearest tenth of a meter as 4.2 m (4.15 m <= r < 4.25 m). Using π ≈ 3.14159, find the interval of possible areas and the appropriately rounded nominal area. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful measurement-tolerance interval cards, metric calipers and rulers, significant-digit decision charts, and scientific calculators on the desk, a circular garden bed's radius is measured to the nearest tenth of a meter as 4.2 m (4.15 m <= r < 4.25 m). Using π ≈ 3.14159, find the interval of possible areas and the appropriately rounded nominal area. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-1-laws-instruction", title: "Make fractional powers fit exponent rules: worked example",
     skillId: S_ccssMathHsnRnA1Laws, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-rn-a-1-laws","steps"],
@@ -4301,10 +3646,8 @@ const activities: Activity[] = [
   }, [
     "We define rational exponents so that every integer-exponent law stays intact for positive bases b > 0. Under the power-of-a-power rule (b^p)^q = b^(pq), raising b^(1/n) to the n-th power must give (b^(1/n))^n = b^((1/n)·n) = b^1 = b. Because the unique positive real number whose n-th power equals b is the principal n-th root, b^(1/n) MUST equal the n-th root of b. Extending one step further gives b^(m/n) = (b^(1/n))^m = (n-th root of b)^m—for example, (5^(1/3))^3 = 5 forces 5^(1/3) = cube root of 5. Follow the worked example step by step; replay or pause any part before continuing.",
     "We define rational exponents so that every integer-exponent law stays intact for positive bases b > 0. Under the power-of-a-power rule (b^p)^q = b^(pq), raising b^(1/n) to the n-th power must give (b^(1/n))^n = b^((1/n)·n) = b^1 = b. Because the unique positive real number whose n-th power equals b is the principal n-th root, b^(1/n) MUST equal the n-th root of b. Extending one step further gives b^(m/n) = (b^(1/n))^m = (n-th root of b)^m—for example, (5^(1/3))^3 = 5 forces 5^(1/3) = cube root of 5. Listen or read along; use a key word, tap, or card when ready.",
-    "We define rational exponents so that every integer-exponent law stays intact for positive bases b > 0. Under the power-of-a-power rule (b^p)^q = b^(pq), raising b^(1/n) to the n-th power must give (b^(1/n))^n = b^((1/n)·n) = b^1 = b. Because the unique positive real number whose n-th power equals b is the principal n-th root, b^(1/n) MUST equal the n-th root of b. Extending one step further gives b^(m/n) = (b^(1/n))^m = (n-th root of b)^m—for example, (5^(1/3))^3 = 5 forces 5^(1/3) = cube root of 5. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponent-law extension cards, exponential half-step tables, radical-to-power bridge strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: We define rational exponents so that every integer-exponent law stays intact for positive bases b > 0. Under the power-of-a-power rule (b^p)^q = b^(pq), raising b^(1/n) to the n-th power must give (b^(1/n))^n = b^((1/n)·n) = b^1 = b. Because the unique positive real number whose n-th power equals b is the principal n-th root, b^(1/n) MUST equal the n-th root of b. Extending one step further gives b^(m/n) = (b^(1/n))^m = (n-th root of b)^m—for example, (5^(1/3))^3 = 5 forces 5^(1/3) = cube root of 5.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-1-laws-guided", title: "Make fractional powers fit exponent rules: guided practice",
     skillId: S_ccssMathHsnRnA1Laws, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-rn-a-1-laws","steps"],
@@ -4313,10 +3656,8 @@ const activities: Activity[] = [
   }, [
     "To preserve the power-of-a-power law (a^p)^q = a^(pq), raising 7^(1/4) to the 4th power must equal 7^1 = 7. What must 7^(1/4) therefore represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To preserve the power-of-a-power law (a^p)^q = a^(pq), raising 7^(1/4) to the 4th power must equal 7^1 = 7. What must 7^(1/4) therefore represent? Answer with a single key word, number, tap, or card choice.",
-    "To preserve the power-of-a-power law (a^p)^q = a^(pq), raising 7^(1/4) to the 4th power must equal 7^1 = 7. What must 7^(1/4) therefore represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law extension cards, exponential half-step tables, radical-to-power bridge strips, and dry-erase boards on the desk, to preserve the power-of-a-power law (a^p)^q = a^(pq), raising 7^(1/4) to the 4th power must equal 7^1 = 7. What must 7^(1/4) therefore represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-1-laws-independent", title: "Make fractional powers fit exponent rules: independent check",
     skillId: S_ccssMathHsnRnA1Laws, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-a-1-laws"],
@@ -4325,10 +3666,8 @@ const activities: Activity[] = [
   }, [
     "Apply the product rule b^p · b^q = b^(p + q) to the expression 11^(1/3) · 11^(1/3) · 11^(1/3). What does the result establish about 11^(1/3)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the product rule b^p · b^q = b^(p + q) to the expression 11^(1/3) · 11^(1/3) · 11^(1/3). What does the result establish about 11^(1/3)? Answer with a single key word, number, tap, or card choice.",
-    "Apply the product rule b^p · b^q = b^(p + q) to the expression 11^(1/3) · 11^(1/3) · 11^(1/3). What does the result establish about 11^(1/3)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law extension cards, exponential half-step tables, radical-to-power bridge strips, and dry-erase boards on the desk, apply the product rule b^p · b^q = b^(p + q) to the expression 11^(1/3) · 11^(1/3) · 11^(1/3). What does the result establish about 11^(1/3)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-1-laws-match", title: "Make fractional powers fit exponent rules: sort and match",
     skillId: S_ccssMathHsnRnA1Laws, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-a-1-laws"],
@@ -4342,10 +3681,8 @@ const activities: Activity[] = [
   }, [
     "Link each integer-exponent law application (for a > 0) to the radical definition it forces. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Link each integer-exponent law application (for a > 0) to the radical definition it forces. Tap, slide, or name each matching pair.",
-    "Link each integer-exponent law application (for a > 0) to the radical definition it forces. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful exponent-law extension cards, exponential half-step tables, radical-to-power bridge strips, and dry-erase boards on the desk, link each integer-exponent law application (for a > 0) to the radical definition it forces. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-1-laws-check", title: "Make fractional powers fit exponent rules: formative check",
     skillId: S_ccssMathHsnRnA1Laws, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-a-1-laws","rubric-cards"],
@@ -4354,10 +3691,8 @@ const activities: Activity[] = [
   }, [
     "Which chain of exponent-law steps legitimately justifies why 16^(3/4) equals 8? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which chain of exponent-law steps legitimately justifies why 16^(3/4) equals 8? Answer with a single key word, number, tap, or card choice.",
-    "Which chain of exponent-law steps legitimately justifies why 16^(3/4) equals 8? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law extension cards, exponential half-step tables, radical-to-power bridge strips, and dry-erase boards on the desk, which chain of exponent-law steps legitimately justifies why 16^(3/4) equals 8? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-1-laws-reteach", title: "Make fractional powers fit exponent rules: another way in",
     skillId: S_ccssMathHsnRnA1Laws, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-rn-a-1-laws","steps"],
@@ -4365,10 +3700,8 @@ const activities: Activity[] = [
   }, [
     "Picture an exponential table for y = 2^x where every +1 step in x multiplies y by 2. To insert an evenly spaced halfway step at x = 1/2, two equal multiplicative hops from 2^0 = 1 to 2^1 = 2 must use the same factor k, meaning k · k = 2, so k = sqrt(2). That is why fractional exponents represent roots rather than multiplying the base by a fraction. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture an exponential table for y = 2^x where every +1 step in x multiplies y by 2. To insert an evenly spaced halfway step at x = 1/2, two equal multiplicative hops from 2^0 = 1 to 2^1 = 2 must use the same factor k, meaning k · k = 2, so k = sqrt(2). That is why fractional exponents represent roots rather than multiplying the base by a fraction. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture an exponential table for y = 2^x where every +1 step in x multiplies y by 2. To insert an evenly spaced halfway step at x = 1/2, two equal multiplicative hops from 2^0 = 1 to 2^1 = 2 must use the same factor k, meaning k · k = 2, so k = sqrt(2). That is why fractional exponents represent roots rather than multiplying the base by a fraction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exponent-law extension cards, exponential half-step tables, radical-to-power bridge strips, and dry-erase boards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture an exponential table for y = 2^x where every +1 step in x multiplies y by 2. To insert an evenly spaced halfway step at x = 1/2, two equal multiplicative hops from 2^0 = 1 to 2^1 = 2 must use the same factor k, meaning k · k = 2, so k = sqrt(2). That is why fractional exponents represent roots rather than multiplying the base by a fraction.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-1-laws-transfer", title: "Make fractional powers fit exponent rules: in a radioactive decay lab",
     skillId: S_ccssMathHsnRnA1Laws, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -4378,10 +3711,8 @@ const activities: Activity[] = [
   }, [
     "An isotope's remaining fraction after t half-lives is M(t) = (1/2)^t. Why does t = 1/3 half-life scale the sample by the cube root of 1/2 rather than dividing 1/2 by 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An isotope's remaining fraction after t half-lives is M(t) = (1/2)^t. Why does t = 1/3 half-life scale the sample by the cube root of 1/2 rather than dividing 1/2 by 3? Answer with a single key word, number, tap, or card choice.",
-    "An isotope's remaining fraction after t half-lives is M(t) = (1/2)^t. Why does t = 1/3 half-life scale the sample by the cube root of 1/2 rather than dividing 1/2 by 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law extension cards, exponential half-step tables, radical-to-power bridge strips, and dry-erase boards on the desk, an isotope's remaining fraction after t half-lives is M(t) = (1/2)^t. Why does t = 1/3 half-life scale the sample by the cube root of 1/2 rather than dividing 1/2 by 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-1-laws-show", title: "Make fractional powers fit exponent rules: show what you know",
     skillId: S_ccssMathHsnRnA1Laws, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-a-1-laws","rubric-cards","help-cards"],
@@ -4391,10 +3722,8 @@ const activities: Activity[] = [
   }, [
     "For any positive real number x, justify why x^(-2/3) equals 1 / (cube root of x)^2 by combining negative-exponent and rational-exponent laws. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For any positive real number x, justify why x^(-2/3) equals 1 / (cube root of x)^2 by combining negative-exponent and rational-exponent laws. Answer with a single key word, number, tap, or card choice.",
-    "For any positive real number x, justify why x^(-2/3) equals 1 / (cube root of x)^2 by combining negative-exponent and rational-exponent laws. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exponent-law extension cards, exponential half-step tables, radical-to-power bridge strips, and dry-erase boards on the desk, for any positive real number x, justify why x^(-2/3) equals 1 / (cube root of x)^2 by combining negative-exponent and rational-exponent laws. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-2-instruction", title: "Simplify expressions with fractional powers: worked example",
     skillId: S_ccssMathHsnRnA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-rn-a-2","steps"],
@@ -4402,10 +3731,8 @@ const activities: Activity[] = [
   }, [
     "Converting radicals into rational exponents unifies mixed roots under ordinary fraction arithmetic. Because the n-th root of x^m equals x^(m/n) for x > 0, products like sqrt(x) · (cube root of x) rewrite as x^(1/2) · x^(1/3) = x^(5/6). When evaluating numerical powers such as 27^(-2/3), apply the denominator's root before the numerator's power to keep values manageable: (cube root of 27)^(-2) = 3^(-2) = 1/9. Follow the worked example step by step; replay or pause any part before continuing.",
     "Converting radicals into rational exponents unifies mixed roots under ordinary fraction arithmetic. Because the n-th root of x^m equals x^(m/n) for x > 0, products like sqrt(x) · (cube root of x) rewrite as x^(1/2) · x^(1/3) = x^(5/6). When evaluating numerical powers such as 27^(-2/3), apply the denominator's root before the numerator's power to keep values manageable: (cube root of 27)^(-2) = 3^(-2) = 1/9. Listen or read along; use a key word, tap, or card when ready.",
-    "Converting radicals into rational exponents unifies mixed roots under ordinary fraction arithmetic. Because the n-th root of x^m equals x^(m/n) for x > 0, products like sqrt(x) · (cube root of x) rewrite as x^(1/2) · x^(1/3) = x^(5/6). When evaluating numerical powers such as 27^(-2/3), apply the denominator's root before the numerator's power to keep values manageable: (cube root of 27)^(-2) = 3^(-2) = 1/9. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful radical-to-fractional-exponent conversion cards, fraction-exponent arithmetic strips, algebraic simplification mats, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Converting radicals into rational exponents unifies mixed roots under ordinary fraction arithmetic. Because the n-th root of x^m equals x^(m/n) for x > 0, products like sqrt(x) · (cube root of x) rewrite as x^(1/2) · x^(1/3) = x^(5/6). When evaluating numerical powers such as 27^(-2/3), apply the denominator's root before the numerator's power to keep values manageable: (cube root of 27)^(-2) = 3^(-2) = 1/9.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-2-guided", title: "Simplify expressions with fractional powers: guided practice",
     skillId: S_ccssMathHsnRnA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-rn-a-2","steps"],
@@ -4414,10 +3741,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate 27^(4/3) by applying the cube root first and then raising to the fourth power. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate 27^(4/3) by applying the cube root first and then raising to the fourth power. Answer with a single key word, number, tap, or card choice.",
-    "Evaluate 27^(4/3) by applying the cube root first and then raising to the fourth power. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful radical-to-fractional-exponent conversion cards, fraction-exponent arithmetic strips, algebraic simplification mats, and calculators on the desk, evaluate 27^(4/3) by applying the cube root first and then raising to the fourth power. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-2-independent", title: "Simplify expressions with fractional powers: independent check",
     skillId: S_ccssMathHsnRnA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-a-2"],
@@ -4426,10 +3751,8 @@ const activities: Activity[] = [
   }, [
     "For x > 0, rewrite the product (fourth root of x^3) · sqrt(x) as a single simplified power of x. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For x > 0, rewrite the product (fourth root of x^3) · sqrt(x) as a single simplified power of x. Answer with a single key word, number, tap, or card choice.",
-    "For x > 0, rewrite the product (fourth root of x^3) · sqrt(x) as a single simplified power of x. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful radical-to-fractional-exponent conversion cards, fraction-exponent arithmetic strips, algebraic simplification mats, and calculators on the desk, for x > 0, rewrite the product (fourth root of x^3) · sqrt(x) as a single simplified power of x. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-2-match", title: "Simplify expressions with fractional powers: sort and match",
     skillId: S_ccssMathHsnRnA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-a-2"],
@@ -4443,10 +3766,8 @@ const activities: Activity[] = [
   }, [
     "Connect each radical or rational-exponent expression (with x > 0) to its simplified equivalent. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each radical or rational-exponent expression (with x > 0) to its simplified equivalent. Tap, slide, or name each matching pair.",
-    "Connect each radical or rational-exponent expression (with x > 0) to its simplified equivalent. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful radical-to-fractional-exponent conversion cards, fraction-exponent arithmetic strips, algebraic simplification mats, and calculators on the desk, connect each radical or rational-exponent expression (with x > 0) to its simplified equivalent. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-2-check", title: "Simplify expressions with fractional powers: formative check",
     skillId: S_ccssMathHsnRnA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-a-2","rubric-cards"],
@@ -4455,10 +3776,8 @@ const activities: Activity[] = [
   }, [
     "Simplify the quotient (16x^8)^(3/4) / x^2 completely for x > 0. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Simplify the quotient (16x^8)^(3/4) / x^2 completely for x > 0. Answer with a single key word, number, tap, or card choice.",
-    "Simplify the quotient (16x^8)^(3/4) / x^2 completely for x > 0. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful radical-to-fractional-exponent conversion cards, fraction-exponent arithmetic strips, algebraic simplification mats, and calculators on the desk, simplify the quotient (16x^8)^(3/4) / x^2 completely for x > 0. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-2-reteach", title: "Simplify expressions with fractional powers: another way in",
     skillId: S_ccssMathHsnRnA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-rn-a-2","steps"],
@@ -4466,10 +3785,8 @@ const activities: Activity[] = [
   }, [
     "Translate every radical sign into a fractional exponent before combining anything! Multiply identical bases by adding their fraction exponents over a common denominator, divide identical bases by subtracting top minus bottom, and raise a product (c · x^k)^p by applying the exponent p to BOTH the numerical coefficient c and the variable power x^k. Follow the worked example step by step; replay or pause any part before continuing.",
     "Translate every radical sign into a fractional exponent before combining anything! Multiply identical bases by adding their fraction exponents over a common denominator, divide identical bases by subtracting top minus bottom, and raise a product (c · x^k)^p by applying the exponent p to BOTH the numerical coefficient c and the variable power x^k. Listen or read along; use a key word, tap, or card when ready.",
-    "Translate every radical sign into a fractional exponent before combining anything! Multiply identical bases by adding their fraction exponents over a common denominator, divide identical bases by subtracting top minus bottom, and raise a product (c · x^k)^p by applying the exponent p to BOTH the numerical coefficient c and the variable power x^k. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful radical-to-fractional-exponent conversion cards, fraction-exponent arithmetic strips, algebraic simplification mats, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Translate every radical sign into a fractional exponent before combining anything! Multiply identical bases by adding their fraction exponents over a common denominator, divide identical bases by subtracting top minus bottom, and raise a product (c · x^k)^p by applying the exponent p to BOTH the numerical coefficient c and the variable power x^k.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-2-transfer", title: "Simplify expressions with fractional powers: in an astrophysics orbital calculation",
     skillId: S_ccssMathHsnRnA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -4479,10 +3796,8 @@ const activities: Activity[] = [
   }, [
     "Kepler's third law relates a planet's orbital period T (in Earth years) to its orbital radius a (in astronomical units) by T = a^(3/2). What is the orbital period when a = 9 AU? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Kepler's third law relates a planet's orbital period T (in Earth years) to its orbital radius a (in astronomical units) by T = a^(3/2). What is the orbital period when a = 9 AU? Answer with a single key word, number, tap, or card choice.",
-    "Kepler's third law relates a planet's orbital period T (in Earth years) to its orbital radius a (in astronomical units) by T = a^(3/2). What is the orbital period when a = 9 AU? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful radical-to-fractional-exponent conversion cards, fraction-exponent arithmetic strips, algebraic simplification mats, and calculators on the desk, kepler's third law relates a planet's orbital period T (in Earth years) to its orbital radius a (in astronomical units) by T = a^(3/2). What is the orbital period when a = 9 AU? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-a-2-show", title: "Simplify expressions with fractional powers: show what you know",
     skillId: S_ccssMathHsnRnA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-a-2","rubric-cards","help-cards"],
@@ -4492,10 +3807,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite and simplify the quotient (cube root of (64x^7)) / (sixth root of x^2) completely for x > 0. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite and simplify the quotient (cube root of (64x^7)) / (sixth root of x^2) completely for x > 0. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite and simplify the quotient (cube root of (64x^7)) / (sixth root of x^2) completely for x > 0. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful radical-to-fractional-exponent conversion cards, fraction-exponent arithmetic strips, algebraic simplification mats, and calculators on the desk, rewrite and simplify the quotient (cube root of (64x^7)) / (sixth root of x^2) completely for x > 0. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-b-3-instruction", title: "Test which operations keep numbers rational: worked example",
     skillId: S_ccssMathHsnRnB3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-rn-b-3","steps"],
@@ -4503,10 +3816,8 @@ const activities: Activity[] = [
   }, [
     "The rational numbers are closed under addition and multiplication: for integers p, q, r, s with q ≠ 0 and s ≠ 0, both p/q + r/s = (ps + qr)/(qs) and (p/q)(r/s) = (pr)/(qs) remain ratios of integers with nonzero denominators. By contradiction, adding any rational r to an irrational x MUST be irrational—if r + x = k were rational, then x = k - r would be rational. Similarly, multiplying a nonzero rational r by an irrational x is always irrational, whereas 0 times an irrational equals 0 (rational), and combining two irrationals can yield either type (for example, sqrt(2)·sqrt(8) = 4). Follow the worked example step by step; replay or pause any part before continuing.",
     "The rational numbers are closed under addition and multiplication: for integers p, q, r, s with q ≠ 0 and s ≠ 0, both p/q + r/s = (ps + qr)/(qs) and (p/q)(r/s) = (pr)/(qs) remain ratios of integers with nonzero denominators. By contradiction, adding any rational r to an irrational x MUST be irrational—if r + x = k were rational, then x = k - r would be rational. Similarly, multiplying a nonzero rational r by an irrational x is always irrational, whereas 0 times an irrational equals 0 (rational), and combining two irrationals can yield either type (for example, sqrt(2)·sqrt(8) = 4). Listen or read along; use a key word, tap, or card when ready.",
-    "The rational numbers are closed under addition and multiplication: for integers p, q, r, s with q ≠ 0 and s ≠ 0, both p/q + r/s = (ps + qr)/(qs) and (p/q)(r/s) = (pr)/(qs) remain ratios of integers with nonzero denominators. By contradiction, adding any rational r to an irrational x MUST be irrational—if r + x = k were rational, then x = k - r would be rational. Similarly, multiplying a nonzero rational r by an irrational x is always irrational, whereas 0 times an irrational equals 0 (rational), and combining two irrationals can yield either type (for example, sqrt(2)·sqrt(8) = 4). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rational-irrational closure sorting cards, proof-by-contradiction templates, counterexample strips, and number-system diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: The rational numbers are closed under addition and multiplication: for integers p, q, r, s with q ≠ 0 and s ≠ 0, both p/q + r/s = (ps + qr)/(qs) and (p/q)(r/s) = (pr)/(qs) remain ratios of integers with nonzero denominators. By contradiction, adding any rational r to an irrational x MUST be irrational—if r + x = k were rational, then x = k - r would be rational. Similarly, multiplying a nonzero rational r by an irrational x is always irrational, whereas 0 times an irrational equals 0 (rational), and combining two irrationals can yield either type (for example, sqrt(2)·sqrt(8) = 4).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-b-3-guided", title: "Test which operations keep numbers rational: guided practice",
     skillId: S_ccssMathHsnRnB3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-rn-b-3","steps"],
@@ -4515,10 +3826,8 @@ const activities: Activity[] = [
   }, [
     "Using closure of the rational numbers, why must the sum 3/5 + sqrt(7) be irrational? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using closure of the rational numbers, why must the sum 3/5 + sqrt(7) be irrational? Answer with a single key word, number, tap, or card choice.",
-    "Using closure of the rational numbers, why must the sum 3/5 + sqrt(7) be irrational? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-irrational closure sorting cards, proof-by-contradiction templates, counterexample strips, and number-system diagrams on the desk, using closure of the rational numbers, why must the sum 3/5 + sqrt(7) be irrational? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-b-3-independent", title: "Test which operations keep numbers rational: independent check",
     skillId: S_ccssMathHsnRnB3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-b-3"],
@@ -4527,10 +3836,8 @@ const activities: Activity[] = [
   }, [
     "Which numerical example disproves the statement 'the product of two irrational numbers is always irrational'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which numerical example disproves the statement 'the product of two irrational numbers is always irrational'? Answer with a single key word, number, tap, or card choice.",
-    "Which numerical example disproves the statement 'the product of two irrational numbers is always irrational'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-irrational closure sorting cards, proof-by-contradiction templates, counterexample strips, and number-system diagrams on the desk, which numerical example disproves the statement 'the product of two irrational numbers is always irrational'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-b-3-match", title: "Test which operations keep numbers rational: sort and match",
     skillId: S_ccssMathHsnRnB3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-b-3"],
@@ -4544,10 +3851,8 @@ const activities: Activity[] = [
   }, [
     "Classify each combination of real numbers according to whether its outcome is guaranteed rational, guaranteed irrational, or dependent on the specific numbers. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each combination of real numbers according to whether its outcome is guaranteed rational, guaranteed irrational, or dependent on the specific numbers. Tap, slide, or name each matching pair.",
-    "Classify each combination of real numbers according to whether its outcome is guaranteed rational, guaranteed irrational, or dependent on the specific numbers. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful rational-irrational closure sorting cards, proof-by-contradiction templates, counterexample strips, and number-system diagrams on the desk, classify each combination of real numbers according to whether its outcome is guaranteed rational, guaranteed irrational, or dependent on the specific numbers. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-b-3-check", title: "Test which operations keep numbers rational: formative check",
     skillId: S_ccssMathHsnRnB3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-b-3","rubric-cards"],
@@ -4556,10 +3861,8 @@ const activities: Activity[] = [
   }, [
     "For which rational value of k is the product k · π rational, and what happens for every other rational value of k? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For which rational value of k is the product k · π rational, and what happens for every other rational value of k? Answer with a single key word, number, tap, or card choice.",
-    "For which rational value of k is the product k · π rational, and what happens for every other rational value of k? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-irrational closure sorting cards, proof-by-contradiction templates, counterexample strips, and number-system diagrams on the desk, for which rational value of k is the product k · π rational, and what happens for every other rational value of k? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-b-3-reteach", title: "Test which operations keep numbers rational: another way in",
     skillId: S_ccssMathHsnRnB3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-rn-b-3","steps"],
@@ -4567,10 +3870,8 @@ const activities: Activity[] = [
   }, [
     "Distinguish proving an 'always' statement from disproving one! To prove rational + rational is always rational, represent arbitrary fractions a/b and c/d and show (ad + bc)/(bd) is a ratio of integers with bd ≠ 0. To disprove 'irrational + irrational is always irrational,' one clean counterexample settles the claim immediately: (4 + sqrt(5)) + (4 - sqrt(5)) = 8 cancels the radical completely. Follow the worked example step by step; replay or pause any part before continuing.",
     "Distinguish proving an 'always' statement from disproving one! To prove rational + rational is always rational, represent arbitrary fractions a/b and c/d and show (ad + bc)/(bd) is a ratio of integers with bd ≠ 0. To disprove 'irrational + irrational is always irrational,' one clean counterexample settles the claim immediately: (4 + sqrt(5)) + (4 - sqrt(5)) = 8 cancels the radical completely. Listen or read along; use a key word, tap, or card when ready.",
-    "Distinguish proving an 'always' statement from disproving one! To prove rational + rational is always rational, represent arbitrary fractions a/b and c/d and show (ad + bc)/(bd) is a ratio of integers with bd ≠ 0. To disprove 'irrational + irrational is always irrational,' one clean counterexample settles the claim immediately: (4 + sqrt(5)) + (4 - sqrt(5)) = 8 cancels the radical completely. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rational-irrational closure sorting cards, proof-by-contradiction templates, counterexample strips, and number-system diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Distinguish proving an 'always' statement from disproving one! To prove rational + rational is always rational, represent arbitrary fractions a/b and c/d and show (ad + bc)/(bd) is a ratio of integers with bd ≠ 0. To disprove 'irrational + irrational is always irrational,' one clean counterexample settles the claim immediately: (4 + sqrt(5)) + (4 - sqrt(5)) = 8 cancels the radical completely.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-b-3-transfer", title: "Test which operations keep numbers rational: in an architectural patio specification",
     skillId: S_ccssMathHsnRnB3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -4580,10 +3881,8 @@ const activities: Activity[] = [
   }, [
     "A square courtyard has exact side length s = 5√2 meters. Determine whether its perimeter P = 4s and its area A = s^2 are rational or irrational. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A square courtyard has exact side length s = 5√2 meters. Determine whether its perimeter P = 4s and its area A = s^2 are rational or irrational. Answer with a single key word, number, tap, or card choice.",
-    "A square courtyard has exact side length s = 5√2 meters. Determine whether its perimeter P = 4s and its area A = s^2 are rational or irrational. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-irrational closure sorting cards, proof-by-contradiction templates, counterexample strips, and number-system diagrams on the desk, a square courtyard has exact side length s = 5√2 meters. Determine whether its perimeter P = 4s and its area A = s^2 are rational or irrational. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-rn-b-3-show", title: "Test which operations keep numbers rational: show what you know",
     skillId: S_ccssMathHsnRnB3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-rn-b-3","rubric-cards","help-cards"],
@@ -4593,10 +3892,8 @@ const activities: Activity[] = [
   }, [
     "Let a and b be rational numbers with b ≠ 0, and let w be irrational. Classify a + bw and justify your conclusion using closure of the rational numbers. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Let a and b be rational numbers with b ≠ 0, and let w be irrational. Classify a + bw and justify your conclusion using closure of the rational numbers. Answer with a single key word, number, tap, or card choice.",
-    "Let a and b be rational numbers with b ≠ 0, and let w be irrational. Classify a + bw and justify your conclusion using closure of the rational numbers. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rational-irrational closure sorting cards, proof-by-contradiction templates, counterexample strips, and number-system diagrams on the desk, let a and b be rational numbers with b ≠ 0, and let w be irrational. Classify a + bw and justify your conclusion using closure of the rational numbers. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-1-instruction", title: "Describe a quantity with an arrow: worked example",
     skillId: S_ccssMathHsnVmA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-a-1","steps"],
@@ -4604,10 +3901,8 @@ const activities: Activity[] = [
   }, [
     "A scalar quantity—such as 22°C or 15 kg—is completely specified by magnitude alone, whereas a vector quantity carries both magnitude and direction, such as a wind velocity of 40 km/h toward bearing 315° or a force of 120 N at 35°. We denote a vector in boldface v, with an arrow above it, or as a directed segment AB from initial point A to terminal point B, writing its magnitude (length) as ||v||. Any two arrows sharing identical magnitude and direction represent the exact same vector regardless of where they start in the plane. Follow the worked example step by step; replay or pause any part before continuing.",
     "A scalar quantity—such as 22°C or 15 kg—is completely specified by magnitude alone, whereas a vector quantity carries both magnitude and direction, such as a wind velocity of 40 km/h toward bearing 315° or a force of 120 N at 35°. We denote a vector in boldface v, with an arrow above it, or as a directed segment AB from initial point A to terminal point B, writing its magnitude (length) as ||v||. Any two arrows sharing identical magnitude and direction represent the exact same vector regardless of where they start in the plane. Listen or read along; use a key word, tap, or card when ready.",
-    "A scalar quantity—such as 22°C or 15 kg—is completely specified by magnitude alone, whereas a vector quantity carries both magnitude and direction, such as a wind velocity of 40 km/h toward bearing 315° or a force of 120 N at 35°. We denote a vector in boldface v, with an arrow above it, or as a directed segment AB from initial point A to terminal point B, writing its magnitude (length) as ||v||. Any two arrows sharing identical magnitude and direction represent the exact same vector regardless of where they start in the plane. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful directed-arrow grid boards, scalar-versus-vector sorting cards, Pythagorean magnitude rulers, and coordinate notebooks mirroring the lesson board while reading aloud; no response is required yet. Say: A scalar quantity—such as 22°C or 15 kg—is completely specified by magnitude alone, whereas a vector quantity carries both magnitude and direction, such as a wind velocity of 40 km/h toward bearing 315° or a force of 120 N at 35°. We denote a vector in boldface v, with an arrow above it, or as a directed segment AB from initial point A to terminal point B, writing its magnitude (length) as ||v||. Any two arrows sharing identical magnitude and direction represent the exact same vector regardless of where they start in the plane.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-1-guided", title: "Describe a quantity with an arrow: guided practice",
     skillId: S_ccssMathHsnVmA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-a-1","steps"],
@@ -4616,10 +3911,8 @@ const activities: Activity[] = [
   }, [
     "Which of the following measurements describes a vector quantity rather than a scalar quantity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which of the following measurements describes a vector quantity rather than a scalar quantity? Answer with a single key word, number, tap, or card choice.",
-    "Which of the following measurements describes a vector quantity rather than a scalar quantity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful directed-arrow grid boards, scalar-versus-vector sorting cards, Pythagorean magnitude rulers, and coordinate notebooks on the desk, which of the following measurements describes a vector quantity rather than a scalar quantity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-1-independent", title: "Describe a quantity with an arrow: independent check",
     skillId: S_ccssMathHsnVmA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-1"],
@@ -4628,10 +3921,8 @@ const activities: Activity[] = [
   }, [
     "Arrow u starts at (0, 0) and ends at (3, 4), while arrow w starts at (5, -2) and ends at (8, 2). How do vectors u and w compare, and what is ||w||? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Arrow u starts at (0, 0) and ends at (3, 4), while arrow w starts at (5, -2) and ends at (8, 2). How do vectors u and w compare, and what is ||w||? Answer with a single key word, number, tap, or card choice.",
-    "Arrow u starts at (0, 0) and ends at (3, 4), while arrow w starts at (5, -2) and ends at (8, 2). How do vectors u and w compare, and what is ||w||? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful directed-arrow grid boards, scalar-versus-vector sorting cards, Pythagorean magnitude rulers, and coordinate notebooks on the desk, arrow u starts at (0, 0) and ends at (3, 4), while arrow w starts at (5, -2) and ends at (8, 2). How do vectors u and w compare, and what is ||w||? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-1-match", title: "Describe a quantity with an arrow: sort and match",
     skillId: S_ccssMathHsnVmA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-1"],
@@ -4645,10 +3936,8 @@ const activities: Activity[] = [
   }, [
     "Pair each vector notation symbol or physical description with its exact mathematical meaning. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each vector notation symbol or physical description with its exact mathematical meaning. Tap, slide, or name each matching pair.",
-    "Pair each vector notation symbol or physical description with its exact mathematical meaning. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful directed-arrow grid boards, scalar-versus-vector sorting cards, Pythagorean magnitude rulers, and coordinate notebooks on the desk, pair each vector notation symbol or physical description with its exact mathematical meaning. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-1-check", title: "Describe a quantity with an arrow: formative check",
     skillId: S_ccssMathHsnVmA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-1","rubric-cards"],
@@ -4657,10 +3946,8 @@ const activities: Activity[] = [
   }, [
     "A warehouse robot's displacement vector is p = <-8, 15> meters. Which notation and value give its magnitude? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A warehouse robot's displacement vector is p = <-8, 15> meters. Which notation and value give its magnitude? Answer with a single key word, number, tap, or card choice.",
-    "A warehouse robot's displacement vector is p = <-8, 15> meters. Which notation and value give its magnitude? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful directed-arrow grid boards, scalar-versus-vector sorting cards, Pythagorean magnitude rulers, and coordinate notebooks on the desk, a warehouse robot's displacement vector is p = <-8, 15> meters. Which notation and value give its magnitude? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-1-reteach", title: "Describe a quantity with an arrow: another way in",
     skillId: S_ccssMathHsnVmA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-a-1","steps"],
@@ -4668,10 +3955,8 @@ const activities: Activity[] = [
   }, [
     "Location never alters a vector's identity! Slide an arrow anywhere across a coordinate grid without changing its length or angle, and it stays the exact same vector because its horizontal and vertical shifts remain identical. Keep angle brackets <x, y> for vector components and parentheses (x, y) for fixed point locations, and compute ||v|| with the Pythagorean theorem sqrt(x^2 + y^2), never by adding |x| + |y|. Follow the worked example step by step; replay or pause any part before continuing.",
     "Location never alters a vector's identity! Slide an arrow anywhere across a coordinate grid without changing its length or angle, and it stays the exact same vector because its horizontal and vertical shifts remain identical. Keep angle brackets <x, y> for vector components and parentheses (x, y) for fixed point locations, and compute ||v|| with the Pythagorean theorem sqrt(x^2 + y^2), never by adding |x| + |y|. Listen or read along; use a key word, tap, or card when ready.",
-    "Location never alters a vector's identity! Slide an arrow anywhere across a coordinate grid without changing its length or angle, and it stays the exact same vector because its horizontal and vertical shifts remain identical. Keep angle brackets <x, y> for vector components and parentheses (x, y) for fixed point locations, and compute ||v|| with the Pythagorean theorem sqrt(x^2 + y^2), never by adding |x| + |y|. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful directed-arrow grid boards, scalar-versus-vector sorting cards, Pythagorean magnitude rulers, and coordinate notebooks mirroring the lesson board while reading aloud; no response is required yet. Say: Location never alters a vector's identity! Slide an arrow anywhere across a coordinate grid without changing its length or angle, and it stays the exact same vector because its horizontal and vertical shifts remain identical. Keep angle brackets <x, y> for vector components and parentheses (x, y) for fixed point locations, and compute ||v|| with the Pythagorean theorem sqrt(x^2 + y^2), never by adding |x| + |y|.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-1-transfer", title: "Describe a quantity with an arrow: in an ocean-current chart",
     skillId: S_ccssMathHsnVmA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -4681,10 +3966,8 @@ const activities: Activity[] = [
   }, [
     "Two moored buoys several miles apart both log a water current with components <-1.2, 0.9> m/s. How are these two vectors related, and what is the current's magnitude? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two moored buoys several miles apart both log a water current with components <-1.2, 0.9> m/s. How are these two vectors related, and what is the current's magnitude? Answer with a single key word, number, tap, or card choice.",
-    "Two moored buoys several miles apart both log a water current with components <-1.2, 0.9> m/s. How are these two vectors related, and what is the current's magnitude? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful directed-arrow grid boards, scalar-versus-vector sorting cards, Pythagorean magnitude rulers, and coordinate notebooks on the desk, two moored buoys several miles apart both log a water current with components <-1.2, 0.9> m/s. How are these two vectors related, and what is the current's magnitude? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-1-show", title: "Describe a quantity with an arrow: show what you know",
     skillId: S_ccssMathHsnVmA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-1","rubric-cards","help-cards"],
@@ -4694,10 +3977,8 @@ const activities: Activity[] = [
   }, [
     "One plane flies along directed segment PQ from beacon P to beacon Q, while a second flies along directed segment QP back from Q to P. How do vectors PQ and QP compare in magnitude and direction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "One plane flies along directed segment PQ from beacon P to beacon Q, while a second flies along directed segment QP back from Q to P. How do vectors PQ and QP compare in magnitude and direction? Answer with a single key word, number, tap, or card choice.",
-    "One plane flies along directed segment PQ from beacon P to beacon Q, while a second flies along directed segment QP back from Q to P. How do vectors PQ and QP compare in magnitude and direction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful directed-arrow grid boards, scalar-versus-vector sorting cards, Pythagorean magnitude rulers, and coordinate notebooks on the desk, one plane flies along directed segment PQ from beacon P to beacon Q, while a second flies along directed segment QP back from Q to P. How do vectors PQ and QP compare in magnitude and direction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-2-instruction", title: "Recover a vector from its endpoints: worked example",
     skillId: S_ccssMathHsnVmA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-a-2","steps"],
@@ -4705,10 +3986,8 @@ const activities: Activity[] = [
   }, [
     "To convert a directed arrow AB with initial point A(x1, y1) and terminal point B(x2, y2) into component form, subtract the initial coordinates from the terminal coordinates: AB = <x2 - x1, y2 - y1>. Order is critical because subtracting in reverse yields the opposite vector BA = -AB. For instance, an arrow starting at A(-3, 5) and ending at B(4, -1) has component form <4 - (-3), -1 - 5> = <7, -6>, meaning 7 units right and 6 units down. Follow the worked example step by step; replay or pause any part before continuing.",
     "To convert a directed arrow AB with initial point A(x1, y1) and terminal point B(x2, y2) into component form, subtract the initial coordinates from the terminal coordinates: AB = <x2 - x1, y2 - y1>. Order is critical because subtracting in reverse yields the opposite vector BA = -AB. For instance, an arrow starting at A(-3, 5) and ending at B(4, -1) has component form <4 - (-3), -1 - 5> = <7, -6>, meaning 7 units right and 6 units down. Listen or read along; use a key word, tap, or card when ready.",
-    "To convert a directed arrow AB with initial point A(x1, y1) and terminal point B(x2, y2) into component form, subtract the initial coordinates from the terminal coordinates: AB = <x2 - x1, y2 - y1>. Order is critical because subtracting in reverse yields the opposite vector BA = -AB. For instance, an arrow starting at A(-3, 5) and ending at B(4, -1) has component form <4 - (-3), -1 - 5> = <7, -6>, meaning 7 units right and 6 units down. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate-plane initial-to-terminal strips, component-subtraction cards, grid rulers, and dry-erase markers mirroring the lesson board while reading aloud; no response is required yet. Say: To convert a directed arrow AB with initial point A(x1, y1) and terminal point B(x2, y2) into component form, subtract the initial coordinates from the terminal coordinates: AB = <x2 - x1, y2 - y1>. Order is critical because subtracting in reverse yields the opposite vector BA = -AB. For instance, an arrow starting at A(-3, 5) and ending at B(4, -1) has component form <4 - (-3), -1 - 5> = <7, -6>, meaning 7 units right and 6 units down.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-2-guided", title: "Recover a vector from its endpoints: guided practice",
     skillId: S_ccssMathHsnVmA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-a-2","steps"],
@@ -4717,10 +3996,8 @@ const activities: Activity[] = [
   }, [
     "Find the component form of vector MN whose initial point is M(2, -5) and whose terminal point is N(-4, 7). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the component form of vector MN whose initial point is M(2, -5) and whose terminal point is N(-4, 7). Answer with a single key word, number, tap, or card choice.",
-    "Find the component form of vector MN whose initial point is M(2, -5) and whose terminal point is N(-4, 7). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-plane initial-to-terminal strips, component-subtraction cards, grid rulers, and dry-erase markers on the desk, find the component form of vector MN whose initial point is M(2, -5) and whose terminal point is N(-4, 7). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-2-independent", title: "Recover a vector from its endpoints: independent check",
     skillId: S_ccssMathHsnVmA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-2"],
@@ -4729,10 +4006,8 @@ const activities: Activity[] = [
   }, [
     "Vector v = <9, -4> begins at initial point P(-3, 10). What are the coordinates of its terminal point Q? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vector v = <9, -4> begins at initial point P(-3, 10). What are the coordinates of its terminal point Q? Answer with a single key word, number, tap, or card choice.",
-    "Vector v = <9, -4> begins at initial point P(-3, 10). What are the coordinates of its terminal point Q? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-plane initial-to-terminal strips, component-subtraction cards, grid rulers, and dry-erase markers on the desk, vector v = <9, -4> begins at initial point P(-3, 10). What are the coordinates of its terminal point Q? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-2-match", title: "Recover a vector from its endpoints: sort and match",
     skillId: S_ccssMathHsnVmA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-2"],
@@ -4746,10 +4021,8 @@ const activities: Activity[] = [
   }, [
     "Match each initial-to-terminal endpoint pair with its exact component vector AB. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each initial-to-terminal endpoint pair with its exact component vector AB. Tap, slide, or name each matching pair.",
-    "Match each initial-to-terminal endpoint pair with its exact component vector AB. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful coordinate-plane initial-to-terminal strips, component-subtraction cards, grid rulers, and dry-erase markers on the desk, match each initial-to-terminal endpoint pair with its exact component vector AB. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-2-check", title: "Recover a vector from its endpoints: formative check",
     skillId: S_ccssMathHsnVmA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-2","rubric-cards"],
@@ -4758,10 +4031,8 @@ const activities: Activity[] = [
   }, [
     "Vector RS has component form <-7, 11> and ends at terminal point S(5, 3). What are the coordinates of its initial point R? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vector RS has component form <-7, 11> and ends at terminal point S(5, 3). What are the coordinates of its initial point R? Answer with a single key word, number, tap, or card choice.",
-    "Vector RS has component form <-7, 11> and ends at terminal point S(5, 3). What are the coordinates of its initial point R? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-plane initial-to-terminal strips, component-subtraction cards, grid rulers, and dry-erase markers on the desk, vector RS has component form <-7, 11> and ends at terminal point S(5, 3). What are the coordinates of its initial point R? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-2-reteach", title: "Recover a vector from its endpoints: another way in",
     skillId: S_ccssMathHsnVmA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-a-2","steps"],
@@ -4769,10 +4040,8 @@ const activities: Activity[] = [
   }, [
     "Anchor the formula 'terminal minus initial' by tracing your finger from start to finish on a grid! Moving from x1 = 2 to x2 = -4 travels 6 units left, so the x-component MUST be -6. When solving backward for a missing initial point R(x1, y1) given S(5, 3) and RS = <-7, 11>, write 5 - x1 = -7 and 3 - y1 = 11, then verify that R + RS = S. Follow the worked example step by step; replay or pause any part before continuing.",
     "Anchor the formula 'terminal minus initial' by tracing your finger from start to finish on a grid! Moving from x1 = 2 to x2 = -4 travels 6 units left, so the x-component MUST be -6. When solving backward for a missing initial point R(x1, y1) given S(5, 3) and RS = <-7, 11>, write 5 - x1 = -7 and 3 - y1 = 11, then verify that R + RS = S. Listen or read along; use a key word, tap, or card when ready.",
-    "Anchor the formula 'terminal minus initial' by tracing your finger from start to finish on a grid! Moving from x1 = 2 to x2 = -4 travels 6 units left, so the x-component MUST be -6. When solving backward for a missing initial point R(x1, y1) given S(5, 3) and RS = <-7, 11>, write 5 - x1 = -7 and 3 - y1 = 11, then verify that R + RS = S. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate-plane initial-to-terminal strips, component-subtraction cards, grid rulers, and dry-erase markers mirroring the lesson board while reading aloud; no response is required yet. Say: Anchor the formula 'terminal minus initial' by tracing your finger from start to finish on a grid! Moving from x1 = 2 to x2 = -4 travels 6 units left, so the x-component MUST be -6. When solving backward for a missing initial point R(x1, y1) given S(5, 3) and RS = <-7, 11>, write 5 - x1 = -7 and 3 - y1 = 11, then verify that R + RS = S.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-2-transfer", title: "Recover a vector from its endpoints: in a CNC milling toolpath log",
     skillId: S_ccssMathHsnVmA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -4782,10 +4051,8 @@ const activities: Activity[] = [
   }, [
     "A milling spindle cuts linearly from start position (-14, 22) mm to end position (10, 15) mm. What displacement vector describes this cut, and what is the exact cut length? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A milling spindle cuts linearly from start position (-14, 22) mm to end position (10, 15) mm. What displacement vector describes this cut, and what is the exact cut length? Answer with a single key word, number, tap, or card choice.",
-    "A milling spindle cuts linearly from start position (-14, 22) mm to end position (10, 15) mm. What displacement vector describes this cut, and what is the exact cut length? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-plane initial-to-terminal strips, component-subtraction cards, grid rulers, and dry-erase markers on the desk, a milling spindle cuts linearly from start position (-14, 22) mm to end position (10, 15) mm. What displacement vector describes this cut, and what is the exact cut length? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-2-show", title: "Recover a vector from its endpoints: show what you know",
     skillId: S_ccssMathHsnVmA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-2","rubric-cards","help-cards"],
@@ -4795,10 +4062,8 @@ const activities: Activity[] = [
   }, [
     "Given points A(-5, 8), B(3, 2), and C(11, -4), compute component vectors AB and BC and state how the two vectors compare. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given points A(-5, 8), B(3, 2), and C(11, -4), compute component vectors AB and BC and state how the two vectors compare. Answer with a single key word, number, tap, or card choice.",
-    "Given points A(-5, 8), B(3, 2), and C(11, -4), compute component vectors AB and BC and state how the two vectors compare. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-plane initial-to-terminal strips, component-subtraction cards, grid rulers, and dry-erase markers on the desk, given points A(-5, 8), B(3, 2), and C(11, -4), compute component vectors AB and BC and state how the two vectors compare. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-3-instruction", title: "Combine directed quantities in a situation: worked example",
     skillId: S_ccssMathHsnVmA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-a-3","steps"],
@@ -4806,10 +4071,8 @@ const activities: Activity[] = [
   }, [
     "Applied motion and static-force problems are solved by expressing every velocity or force as horizontal (x = ||v|| cos θ) and vertical (y = ||v|| sin θ) components, combining matching components, and finding the resultant magnitude and direction. For example, a boat propelled due east at 12 km/h across a river flowing due north at 5 km/h has resultant velocity <12, 5> km/h and ground speed sqrt(12^2 + 5^2) = 13 km/h. In static equilibrium, all forces acting on a stationary object sum to the zero vector <0, 0>. Follow the worked example step by step; replay or pause any part before continuing.",
     "Applied motion and static-force problems are solved by expressing every velocity or force as horizontal (x = ||v|| cos θ) and vertical (y = ||v|| sin θ) components, combining matching components, and finding the resultant magnitude and direction. For example, a boat propelled due east at 12 km/h across a river flowing due north at 5 km/h has resultant velocity <12, 5> km/h and ground speed sqrt(12^2 + 5^2) = 13 km/h. In static equilibrium, all forces acting on a stationary object sum to the zero vector <0, 0>. Listen or read along; use a key word, tap, or card when ready.",
-    "Applied motion and static-force problems are solved by expressing every velocity or force as horizontal (x = ||v|| cos θ) and vertical (y = ||v|| sin θ) components, combining matching components, and finding the resultant magnitude and direction. For example, a boat propelled due east at 12 km/h across a river flowing due north at 5 km/h has resultant velocity <12, 5> km/h and ground speed sqrt(12^2 + 5^2) = 13 km/h. In static equilibrium, all forces acting on a stationary object sum to the zero vector <0, 0>. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful velocity-and-force vector decomposition grids, navigation compass templates, right-triangle trigonometry charts, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Applied motion and static-force problems are solved by expressing every velocity or force as horizontal (x = ||v|| cos θ) and vertical (y = ||v|| sin θ) components, combining matching components, and finding the resultant magnitude and direction. For example, a boat propelled due east at 12 km/h across a river flowing due north at 5 km/h has resultant velocity <12, 5> km/h and ground speed sqrt(12^2 + 5^2) = 13 km/h. In static equilibrium, all forces acting on a stationary object sum to the zero vector <0, 0>.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-3-guided", title: "Combine directed quantities in a situation: guided practice",
     skillId: S_ccssMathHsnVmA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-a-3","steps"],
@@ -4818,10 +4081,8 @@ const activities: Activity[] = [
   }, [
     "A cargo aircraft maintains an airspeed of 240 km/h due east while a steady crosswind blows at 70 km/h due north. What is the aircraft's resultant ground speed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cargo aircraft maintains an airspeed of 240 km/h due east while a steady crosswind blows at 70 km/h due north. What is the aircraft's resultant ground speed? Answer with a single key word, number, tap, or card choice.",
-    "A cargo aircraft maintains an airspeed of 240 km/h due east while a steady crosswind blows at 70 km/h due north. What is the aircraft's resultant ground speed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful velocity-and-force vector decomposition grids, navigation compass templates, right-triangle trigonometry charts, and scientific calculators on the desk, a cargo aircraft maintains an airspeed of 240 km/h due east while a steady crosswind blows at 70 km/h due north. What is the aircraft's resultant ground speed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-3-independent", title: "Combine directed quantities in a situation: independent check",
     skillId: S_ccssMathHsnVmA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-3"],
@@ -4830,10 +4091,8 @@ const activities: Activity[] = [
   }, [
     "Two tow cables pull a crate with forces F1 = <45, 30> N and F2 = <-15, 10> N. What is the magnitude of the net force F1 + F2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two tow cables pull a crate with forces F1 = <45, 30> N and F2 = <-15, 10> N. What is the magnitude of the net force F1 + F2? Answer with a single key word, number, tap, or card choice.",
-    "Two tow cables pull a crate with forces F1 = <45, 30> N and F2 = <-15, 10> N. What is the magnitude of the net force F1 + F2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful velocity-and-force vector decomposition grids, navigation compass templates, right-triangle trigonometry charts, and scientific calculators on the desk, two tow cables pull a crate with forces F1 = <45, 30> N and F2 = <-15, 10> N. What is the magnitude of the net force F1 + F2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-3-match", title: "Combine directed quantities in a situation: sort and match",
     skillId: S_ccssMathHsnVmA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-3"],
@@ -4847,10 +4106,8 @@ const activities: Activity[] = [
   }, [
     "Connect each applied velocity or force situation to its exact resultant vector or speed. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each applied velocity or force situation to its exact resultant vector or speed. Tap, slide, or name each matching pair.",
-    "Connect each applied velocity or force situation to its exact resultant vector or speed. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful velocity-and-force vector decomposition grids, navigation compass templates, right-triangle trigonometry charts, and scientific calculators on the desk, connect each applied velocity or force situation to its exact resultant vector or speed. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-3-check", title: "Combine directed quantities in a situation: formative check",
     skillId: S_ccssMathHsnVmA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-3","rubric-cards"],
@@ -4859,10 +4116,8 @@ const activities: Activity[] = [
   }, [
     "Force F1 has magnitude 80 N at 60° above the positive x-axis, and force F2 has magnitude 40 N along the negative x-axis (180°). What is the net force vector F1 + F2 in component form? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Force F1 has magnitude 80 N at 60° above the positive x-axis, and force F2 has magnitude 40 N along the negative x-axis (180°). What is the net force vector F1 + F2 in component form? Answer with a single key word, number, tap, or card choice.",
-    "Force F1 has magnitude 80 N at 60° above the positive x-axis, and force F2 has magnitude 40 N along the negative x-axis (180°). What is the net force vector F1 + F2 in component form? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful velocity-and-force vector decomposition grids, navigation compass templates, right-triangle trigonometry charts, and scientific calculators on the desk, force F1 has magnitude 80 N at 60° above the positive x-axis, and force F2 has magnitude 40 N along the negative x-axis (180°). What is the net force vector F1 + F2 in component form? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-3-reteach", title: "Combine directed quantities in a situation: another way in",
     skillId: S_ccssMathHsnVmA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-a-3","steps"],
@@ -4870,10 +4125,8 @@ const activities: Activity[] = [
   }, [
     "Never add raw speeds or force magnitudes directly unless both arrows point along the exact same line! Always resolve angled arrows into x-components (magnitude × cos θ) and y-components (magnitude × sin θ) first, add all x-values together and all y-values together, and only THEN compute the resultant magnitude sqrt(x^2 + y^2). To balance a bracket in static equilibrium, reverse both signs of the combined known forces so the total lands at <0, 0>. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never add raw speeds or force magnitudes directly unless both arrows point along the exact same line! Always resolve angled arrows into x-components (magnitude × cos θ) and y-components (magnitude × sin θ) first, add all x-values together and all y-values together, and only THEN compute the resultant magnitude sqrt(x^2 + y^2). To balance a bracket in static equilibrium, reverse both signs of the combined known forces so the total lands at <0, 0>. Listen or read along; use a key word, tap, or card when ready.",
-    "Never add raw speeds or force magnitudes directly unless both arrows point along the exact same line! Always resolve angled arrows into x-components (magnitude × cos θ) and y-components (magnitude × sin θ) first, add all x-values together and all y-values together, and only THEN compute the resultant magnitude sqrt(x^2 + y^2). To balance a bracket in static equilibrium, reverse both signs of the combined known forces so the total lands at <0, 0>. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful velocity-and-force vector decomposition grids, navigation compass templates, right-triangle trigonometry charts, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Never add raw speeds or force magnitudes directly unless both arrows point along the exact same line! Always resolve angled arrows into x-components (magnitude × cos θ) and y-components (magnitude × sin θ) first, add all x-values together and all y-values together, and only THEN compute the resultant magnitude sqrt(x^2 + y^2). To balance a bracket in static equilibrium, reverse both signs of the combined known forces so the total lands at <0, 0>.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-3-transfer", title: "Combine directed quantities in a situation: in a harbor ferry navigation check",
     skillId: S_ccssMathHsnVmA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -4883,10 +4136,8 @@ const activities: Activity[] = [
   }, [
     "A ferry steers upstream with velocity <-6, 8> km/h relative to the water while the river current flows due east at <6, 0> km/h. What is the ferry's actual velocity relative to the shore and its crossing speed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A ferry steers upstream with velocity <-6, 8> km/h relative to the water while the river current flows due east at <6, 0> km/h. What is the ferry's actual velocity relative to the shore and its crossing speed? Answer with a single key word, number, tap, or card choice.",
-    "A ferry steers upstream with velocity <-6, 8> km/h relative to the water while the river current flows due east at <6, 0> km/h. What is the ferry's actual velocity relative to the shore and its crossing speed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful velocity-and-force vector decomposition grids, navigation compass templates, right-triangle trigonometry charts, and scientific calculators on the desk, a ferry steers upstream with velocity <-6, 8> km/h relative to the water while the river current flows due east at <6, 0> km/h. What is the ferry's actual velocity relative to the shore and its crossing speed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-a-3-show", title: "Combine directed quantities in a situation: show what you know",
     skillId: S_ccssMathHsnVmA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-a-3","rubric-cards","help-cards"],
@@ -4896,10 +4147,8 @@ const activities: Activity[] = [
   }, [
     "Three forces hold a suspension bracket in static equilibrium (F1 + F2 + F3 = <0, 0>). Given F1 = <22, -15> N and F2 = <-10, -20> N, find the balancing force F3 and its magnitude. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three forces hold a suspension bracket in static equilibrium (F1 + F2 + F3 = <0, 0>). Given F1 = <22, -15> N and F2 = <-10, -20> N, find the balancing force F3 and its magnitude. Answer with a single key word, number, tap, or card choice.",
-    "Three forces hold a suspension bracket in static equilibrium (F1 + F2 + F3 = <0, 0>). Given F1 = <22, -15> N and F2 = <-10, -20> N, find the balancing force F3 and its magnitude. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful velocity-and-force vector decomposition grids, navigation compass templates, right-triangle trigonometry charts, and scientific calculators on the desk, three forces hold a suspension bracket in static equilibrium (F1 + F2 + F3 = <0, 0>). Given F1 = <22, -15> N and F2 = <-10, -20> N, find the balancing force F3 and its magnitude. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4a-instruction", title: "Combine arrows in matching ways: worked example",
     skillId: S_ccssMathHsnVmB4a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-4a","steps"],
@@ -4907,10 +4156,8 @@ const activities: Activity[] = [
   }, [
     "Vector addition can be carried out in three matching ways: component-wise (<u1 + v1, u2 + v2>), head-to-tail (placing the tail of v at the tip of u and drawing from the tail of u to the tip of v), or by the parallelogram rule (placing both tails together and drawing the shared diagonal from that vertex). Crucially, the magnitude of a sum ||u + v|| is generally LESS than ||u|| + ||v|| by the triangle inequality; equality ||u + v|| = ||u|| + ||v|| holds ONLY when u and v point in the exact same direction. Follow the worked example step by step; replay or pause any part before continuing.",
     "Vector addition can be carried out in three matching ways: component-wise (<u1 + v1, u2 + v2>), head-to-tail (placing the tail of v at the tip of u and drawing from the tail of u to the tip of v), or by the parallelogram rule (placing both tails together and drawing the shared diagonal from that vertex). Crucially, the magnitude of a sum ||u + v|| is generally LESS than ||u|| + ||v|| by the triangle inequality; equality ||u + v|| = ||u|| + ||v|| holds ONLY when u and v point in the exact same direction. Listen or read along; use a key word, tap, or card when ready.",
-    "Vector addition can be carried out in three matching ways: component-wise (<u1 + v1, u2 + v2>), head-to-tail (placing the tail of v at the tip of u and drawing from the tail of u to the tip of v), or by the parallelogram rule (placing both tails together and drawing the shared diagonal from that vertex). Crucially, the magnitude of a sum ||u + v|| is generally LESS than ||u|| + ||v|| by the triangle inequality; equality ||u + v|| = ||u|| + ||v|| holds ONLY when u and v point in the exact same direction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful head-to-tail arrow tiles, parallelogram-rule grid mats, component addition strips, and straightedges mirroring the lesson board while reading aloud; no response is required yet. Say: Vector addition can be carried out in three matching ways: component-wise (<u1 + v1, u2 + v2>), head-to-tail (placing the tail of v at the tip of u and drawing from the tail of u to the tip of v), or by the parallelogram rule (placing both tails together and drawing the shared diagonal from that vertex). Crucially, the magnitude of a sum ||u + v|| is generally LESS than ||u|| + ||v|| by the triangle inequality; equality ||u + v|| = ||u|| + ||v|| holds ONLY when u and v point in the exact same direction.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4a-guided", title: "Combine arrows in matching ways: guided practice",
     skillId: S_ccssMathHsnVmB4a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-4a","steps"],
@@ -4919,10 +4166,8 @@ const activities: Activity[] = [
   }, [
     "Compute the component-wise sum u + v for u = <7, -3> and v = <-2, 11>. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the component-wise sum u + v for u = <7, -3> and v = <-2, 11>. Answer with a single key word, number, tap, or card choice.",
-    "Compute the component-wise sum u + v for u = <7, -3> and v = <-2, 11>. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful head-to-tail arrow tiles, parallelogram-rule grid mats, component addition strips, and straightedges on the desk, compute the component-wise sum u + v for u = <7, -3> and v = <-2, 11>. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4a-independent", title: "Combine arrows in matching ways: independent check",
     skillId: S_ccssMathHsnVmB4a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4a"],
@@ -4931,10 +4176,8 @@ const activities: Activity[] = [
   }, [
     "Vectors a = <5, 12> (magnitude 13) and b = <4, 0> (magnitude 4) are added. Compare the sum's magnitude ||a + b|| with ||a|| + ||b||. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vectors a = <5, 12> (magnitude 13) and b = <4, 0> (magnitude 4) are added. Compare the sum's magnitude ||a + b|| with ||a|| + ||b||. Answer with a single key word, number, tap, or card choice.",
-    "Vectors a = <5, 12> (magnitude 13) and b = <4, 0> (magnitude 4) are added. Compare the sum's magnitude ||a + b|| with ||a|| + ||b||. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful head-to-tail arrow tiles, parallelogram-rule grid mats, component addition strips, and straightedges on the desk, vectors a = <5, 12> (magnitude 13) and b = <4, 0> (magnitude 4) are added. Compare the sum's magnitude ||a + b|| with ||a|| + ||b||. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4a-match", title: "Combine arrows in matching ways: sort and match",
     skillId: S_ccssMathHsnVmB4a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4a"],
@@ -4948,10 +4191,8 @@ const activities: Activity[] = [
   }, [
     "Associate each vector-addition construction or condition with its matching geometric or algebraic description. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Associate each vector-addition construction or condition with its matching geometric or algebraic description. Tap, slide, or name each matching pair.",
-    "Associate each vector-addition construction or condition with its matching geometric or algebraic description. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful head-to-tail arrow tiles, parallelogram-rule grid mats, component addition strips, and straightedges on the desk, associate each vector-addition construction or condition with its matching geometric or algebraic description. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4a-check", title: "Combine arrows in matching ways: formative check",
     skillId: S_ccssMathHsnVmB4a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4a","rubric-cards"],
@@ -4960,10 +4201,8 @@ const activities: Activity[] = [
   }, [
     "Vectors p = <6, 2> and q = <-1, 5> are placed tail-to-tail at the origin to form two adjacent sides of a parallelogram. What are the coordinates of the opposite vertex reached by p + q? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vectors p = <6, 2> and q = <-1, 5> are placed tail-to-tail at the origin to form two adjacent sides of a parallelogram. What are the coordinates of the opposite vertex reached by p + q? Answer with a single key word, number, tap, or card choice.",
-    "Vectors p = <6, 2> and q = <-1, 5> are placed tail-to-tail at the origin to form two adjacent sides of a parallelogram. What are the coordinates of the opposite vertex reached by p + q? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful head-to-tail arrow tiles, parallelogram-rule grid mats, component addition strips, and straightedges on the desk, vectors p = <6, 2> and q = <-1, 5> are placed tail-to-tail at the origin to form two adjacent sides of a parallelogram. What are the coordinates of the opposite vertex reached by p + q? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4a-reteach", title: "Combine arrows in matching ways: another way in",
     skillId: S_ccssMathHsnVmB4a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-4a","steps"],
@@ -4971,10 +4210,8 @@ const activities: Activity[] = [
   }, [
     "Head-to-tail and the parallelogram rule always agree because vector addition is commutative (u + v = v + u): walking along u first and v second finishes at the exact same corner as walking along v first and u second. Because those two arrows and their resultant form a triangle, the straight diagonal shortcut ||u + v|| can never exceed the two-leg path ||u|| + ||v||. Follow the worked example step by step; replay or pause any part before continuing.",
     "Head-to-tail and the parallelogram rule always agree because vector addition is commutative (u + v = v + u): walking along u first and v second finishes at the exact same corner as walking along v first and u second. Because those two arrows and their resultant form a triangle, the straight diagonal shortcut ||u + v|| can never exceed the two-leg path ||u|| + ||v||. Listen or read along; use a key word, tap, or card when ready.",
-    "Head-to-tail and the parallelogram rule always agree because vector addition is commutative (u + v = v + u): walking along u first and v second finishes at the exact same corner as walking along v first and u second. Because those two arrows and their resultant form a triangle, the straight diagonal shortcut ||u + v|| can never exceed the two-leg path ||u|| + ||v||. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful head-to-tail arrow tiles, parallelogram-rule grid mats, component addition strips, and straightedges mirroring the lesson board while reading aloud; no response is required yet. Say: Head-to-tail and the parallelogram rule always agree because vector addition is commutative (u + v = v + u): walking along u first and v second finishes at the exact same corner as walking along v first and u second. Because those two arrows and their resultant form a triangle, the straight diagonal shortcut ||u + v|| can never exceed the two-leg path ||u|| + ||v||.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4a-transfer", title: "Combine arrows in matching ways: in a trail GPS displacement log",
     skillId: S_ccssMathHsnVmB4a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -4984,10 +4221,8 @@ const activities: Activity[] = [
   }, [
     "A backcountry hiker completes three legs: d1 = <4.5, 2.0> km, d2 = <-1.5, 3.5> km, and d3 = <3.0, 2.5> km. What is the net displacement vector from trailhead to camp, and what is the straight-line distance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A backcountry hiker completes three legs: d1 = <4.5, 2.0> km, d2 = <-1.5, 3.5> km, and d3 = <3.0, 2.5> km. What is the net displacement vector from trailhead to camp, and what is the straight-line distance? Answer with a single key word, number, tap, or card choice.",
-    "A backcountry hiker completes three legs: d1 = <4.5, 2.0> km, d2 = <-1.5, 3.5> km, and d3 = <3.0, 2.5> km. What is the net displacement vector from trailhead to camp, and what is the straight-line distance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful head-to-tail arrow tiles, parallelogram-rule grid mats, component addition strips, and straightedges on the desk, a backcountry hiker completes three legs: d1 = <4.5, 2.0> km, d2 = <-1.5, 3.5> km, and d3 = <3.0, 2.5> km. What is the net displacement vector from trailhead to camp, and what is the straight-line distance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4a-show", title: "Combine arrows in matching ways: show what you know",
     skillId: S_ccssMathHsnVmB4a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4a","rubric-cards","help-cards"],
@@ -4997,10 +4232,8 @@ const activities: Activity[] = [
   }, [
     "Two nonzero vectors u and v have magnitudes 7 and 11. At what angle between them is ||u + v|| maximized, and what is the complete interval of possible values for ||u + v||? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two nonzero vectors u and v have magnitudes 7 and 11. At what angle between them is ||u + v|| maximized, and what is the complete interval of possible values for ||u + v||? Answer with a single key word, number, tap, or card choice.",
-    "Two nonzero vectors u and v have magnitudes 7 and 11. At what angle between them is ||u + v|| maximized, and what is the complete interval of possible values for ||u + v||? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful head-to-tail arrow tiles, parallelogram-rule grid mats, component addition strips, and straightedges on the desk, two nonzero vectors u and v have magnitudes 7 and 11. At what angle between them is ||u + v|| maximized, and what is the complete interval of possible values for ||u + v||? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4b-instruction", title: "Combine vectors given by length and bearing: worked example",
     skillId: S_ccssMathHsnVmB4b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-4b","steps"],
@@ -5008,10 +4241,8 @@ const activities: Activity[] = [
   }, [
     "When two vectors are given in magnitude-direction form (r1, θ1) and (r2, θ2), you cannot simply add magnitudes or average angles. Instead, resolve both vectors into rectangular components: x = r1 cos θ1 + r2 cos θ2 and y = r1 sin θ1 + r2 sin θ2. Then recover the resultant magnitude R = sqrt(x^2 + y^2) and determine its standard angle θ from cos θ = x/R and sin θ = y/R, adjusting arctan(y/x) for the quadrant of (x, y). When magnitudes are equal, symmetry also bisects the angle between them. Follow the worked example step by step; replay or pause any part before continuing.",
     "When two vectors are given in magnitude-direction form (r1, θ1) and (r2, θ2), you cannot simply add magnitudes or average angles. Instead, resolve both vectors into rectangular components: x = r1 cos θ1 + r2 cos θ2 and y = r1 sin θ1 + r2 sin θ2. Then recover the resultant magnitude R = sqrt(x^2 + y^2) and determine its standard angle θ from cos θ = x/R and sin θ = y/R, adjusting arctan(y/x) for the quadrant of (x, y). When magnitudes are equal, symmetry also bisects the angle between them. Listen or read along; use a key word, tap, or card when ready.",
-    "When two vectors are given in magnitude-direction form (r1, θ1) and (r2, θ2), you cannot simply add magnitudes or average angles. Instead, resolve both vectors into rectangular components: x = r1 cos θ1 + r2 cos θ2 and y = r1 sin θ1 + r2 sin θ2. Then recover the resultant magnitude R = sqrt(x^2 + y^2) and determine its standard angle θ from cos θ = x/R and sin θ = y/R, adjusting arctan(y/x) for the quadrant of (x, y). When magnitudes are equal, symmetry also bisects the angle between them. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polar-to-rectangular vector decomposition cards, trigonometry reference circles, compass protractors, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: When two vectors are given in magnitude-direction form (r1, θ1) and (r2, θ2), you cannot simply add magnitudes or average angles. Instead, resolve both vectors into rectangular components: x = r1 cos θ1 + r2 cos θ2 and y = r1 sin θ1 + r2 sin θ2. Then recover the resultant magnitude R = sqrt(x^2 + y^2) and determine its standard angle θ from cos θ = x/R and sin θ = y/R, adjusting arctan(y/x) for the quadrant of (x, y). When magnitudes are equal, symmetry also bisects the angle between them.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4b-guided", title: "Combine vectors given by length and bearing: guided practice",
     skillId: S_ccssMathHsnVmB4b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-4b","steps"],
@@ -5020,10 +4251,8 @@ const activities: Activity[] = [
   }, [
     "Vector u has magnitude 10 at 0° and vector v has magnitude 10 at 120°. Find the exact magnitude and direction angle of u + v. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vector u has magnitude 10 at 0° and vector v has magnitude 10 at 120°. Find the exact magnitude and direction angle of u + v. Answer with a single key word, number, tap, or card choice.",
-    "Vector u has magnitude 10 at 0° and vector v has magnitude 10 at 120°. Find the exact magnitude and direction angle of u + v. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polar-to-rectangular vector decomposition cards, trigonometry reference circles, compass protractors, and scientific calculators on the desk, vector u has magnitude 10 at 0° and vector v has magnitude 10 at 120°. Find the exact magnitude and direction angle of u + v. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4b-independent", title: "Combine vectors given by length and bearing: independent check",
     skillId: S_ccssMathHsnVmB4b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4b"],
@@ -5032,10 +4261,8 @@ const activities: Activity[] = [
   }, [
     "Vector a has magnitude 6 at 90° and vector b has magnitude 6√3 at 180°. Determine the magnitude and standard direction angle (0° <= θ < 360°) of a + b. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vector a has magnitude 6 at 90° and vector b has magnitude 6√3 at 180°. Determine the magnitude and standard direction angle (0° <= θ < 360°) of a + b. Answer with a single key word, number, tap, or card choice.",
-    "Vector a has magnitude 6 at 90° and vector b has magnitude 6√3 at 180°. Determine the magnitude and standard direction angle (0° <= θ < 360°) of a + b. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polar-to-rectangular vector decomposition cards, trigonometry reference circles, compass protractors, and scientific calculators on the desk, vector a has magnitude 6 at 90° and vector b has magnitude 6√3 at 180°. Determine the magnitude and standard direction angle (0° <= θ < 360°) of a + b. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4b-match", title: "Combine vectors given by length and bearing: sort and match",
     skillId: S_ccssMathHsnVmB4b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4b"],
@@ -5049,10 +4276,8 @@ const activities: Activity[] = [
   }, [
     "Pair each sum of magnitude-direction vectors with its exact resultant magnitude and standard direction angle. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each sum of magnitude-direction vectors with its exact resultant magnitude and standard direction angle. Tap, slide, or name each matching pair.",
-    "Pair each sum of magnitude-direction vectors with its exact resultant magnitude and standard direction angle. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful polar-to-rectangular vector decomposition cards, trigonometry reference circles, compass protractors, and scientific calculators on the desk, pair each sum of magnitude-direction vectors with its exact resultant magnitude and standard direction angle. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4b-check", title: "Combine vectors given by length and bearing: formative check",
     skillId: S_ccssMathHsnVmB4b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4b","rubric-cards"],
@@ -5061,10 +4286,8 @@ const activities: Activity[] = [
   }, [
     "Vector p has magnitude 16 at 30° and vector q has magnitude 16 at 150°. What are the resultant magnitude and direction angle of p + q? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vector p has magnitude 16 at 30° and vector q has magnitude 16 at 150°. What are the resultant magnitude and direction angle of p + q? Answer with a single key word, number, tap, or card choice.",
-    "Vector p has magnitude 16 at 30° and vector q has magnitude 16 at 150°. What are the resultant magnitude and direction angle of p + q? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polar-to-rectangular vector decomposition cards, trigonometry reference circles, compass protractors, and scientific calculators on the desk, vector p has magnitude 16 at 30° and vector q has magnitude 16 at 150°. What are the resultant magnitude and direction angle of p + q? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4b-reteach", title: "Combine vectors given by length and bearing: another way in",
     skillId: S_ccssMathHsnVmB4b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-4b","steps"],
@@ -5072,10 +4295,8 @@ const activities: Activity[] = [
   }, [
     "Always write down the signs of the combined x and y components before stating the final direction angle! For example, when x = -6√3 (negative) and y = 6 (positive), the resultant sits in Quadrant II between 90° and 180°, so a calculator readout of -30° must be shifted by +180° to 150°. Checking whether opposite horizontal components cancel—as in 30° and 150°—often reveals the answer cleanly without decimal rounding. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always write down the signs of the combined x and y components before stating the final direction angle! For example, when x = -6√3 (negative) and y = 6 (positive), the resultant sits in Quadrant II between 90° and 180°, so a calculator readout of -30° must be shifted by +180° to 150°. Checking whether opposite horizontal components cancel—as in 30° and 150°—often reveals the answer cleanly without decimal rounding. Listen or read along; use a key word, tap, or card when ready.",
-    "Always write down the signs of the combined x and y components before stating the final direction angle! For example, when x = -6√3 (negative) and y = 6 (positive), the resultant sits in Quadrant II between 90° and 180°, so a calculator readout of -30° must be shifted by +180° to 150°. Checking whether opposite horizontal components cancel—as in 30° and 150°—often reveals the answer cleanly without decimal rounding. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polar-to-rectangular vector decomposition cards, trigonometry reference circles, compass protractors, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Always write down the signs of the combined x and y components before stating the final direction angle! For example, when x = -6√3 (negative) and y = 6 (positive), the resultant sits in Quadrant II between 90° and 180°, so a calculator readout of -30° must be shifted by +180° to 150°. Checking whether opposite horizontal components cancel—as in 30° and 150°—often reveals the answer cleanly without decimal rounding.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4b-transfer", title: "Combine vectors given by length and bearing: in a harbor tugboat tow",
     skillId: S_ccssMathHsnVmB4b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -5085,10 +4306,8 @@ const activities: Activity[] = [
   }, [
     "Two harbor tugs pull a barge simultaneously: Tug A pulls with 20 kN at 0° and Tug B pulls with 20 kN at 60°. What is the resultant towing force in magnitude-direction form? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two harbor tugs pull a barge simultaneously: Tug A pulls with 20 kN at 0° and Tug B pulls with 20 kN at 60°. What is the resultant towing force in magnitude-direction form? Answer with a single key word, number, tap, or card choice.",
-    "Two harbor tugs pull a barge simultaneously: Tug A pulls with 20 kN at 0° and Tug B pulls with 20 kN at 60°. What is the resultant towing force in magnitude-direction form? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polar-to-rectangular vector decomposition cards, trigonometry reference circles, compass protractors, and scientific calculators on the desk, two harbor tugs pull a barge simultaneously: Tug A pulls with 20 kN at 0° and Tug B pulls with 20 kN at 60°. What is the resultant towing force in magnitude-direction form? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4b-show", title: "Combine vectors given by length and bearing: show what you know",
     skillId: S_ccssMathHsnVmB4b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4b","rubric-cards","help-cards"],
@@ -5098,10 +4317,8 @@ const activities: Activity[] = [
   }, [
     "Vector u has magnitude 14 at 210° and vector v has magnitude 14 at 330°. Compute the exact resultant magnitude and standard direction angle (0° <= θ < 360°) of u + v. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vector u has magnitude 14 at 210° and vector v has magnitude 14 at 330°. Compute the exact resultant magnitude and standard direction angle (0° <= θ < 360°) of u + v. Answer with a single key word, number, tap, or card choice.",
-    "Vector u has magnitude 14 at 210° and vector v has magnitude 14 at 330°. Compute the exact resultant magnitude and standard direction angle (0° <= θ < 360°) of u + v. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polar-to-rectangular vector decomposition cards, trigonometry reference circles, compass protractors, and scientific calculators on the desk, vector u has magnitude 14 at 210° and vector v has magnitude 14 at 330°. Compute the exact resultant magnitude and standard direction angle (0° <= θ < 360°) of u + v. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4c-instruction", title: "Subtract an arrow by reversing it: worked example",
     skillId: S_ccssMathHsnVmB4c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-4c","steps"],
@@ -5109,10 +4326,8 @@ const activities: Activity[] = [
   }, [
     "Vector subtraction is defined as adding the additive inverse: v - w = v + (-w), where -w has the same magnitude as w and points 180° in the opposite direction. In components, <v1, v2> - <w1, w2> = <v1 - w1, v2 - w2>. Geometrically, when v and w share the same tail, v - w is the arrow pointing from the tip of w to the tip of v—verified immediately because w + (v - w) = v. Follow the worked example step by step; replay or pause any part before continuing.",
     "Vector subtraction is defined as adding the additive inverse: v - w = v + (-w), where -w has the same magnitude as w and points 180° in the opposite direction. In components, <v1, v2> - <w1, w2> = <v1 - w1, v2 - w2>. Geometrically, when v and w share the same tail, v - w is the arrow pointing from the tip of w to the tip of v—verified immediately because w + (v - w) = v. Listen or read along; use a key word, tap, or card when ready.",
-    "Vector subtraction is defined as adding the additive inverse: v - w = v + (-w), where -w has the same magnitude as w and points 180° in the opposite direction. In components, <v1, v2> - <w1, w2> = <v1 - w1, v2 - w2>. Geometrically, when v and w share the same tail, v - w is the arrow pointing from the tip of w to the tip of v—verified immediately because w + (v - w) = v. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opposite-arrow reversal strips, tail-to-tail subtraction boards, component subtraction grids, and colored markers mirroring the lesson board while reading aloud; no response is required yet. Say: Vector subtraction is defined as adding the additive inverse: v - w = v + (-w), where -w has the same magnitude as w and points 180° in the opposite direction. In components, <v1, v2> - <w1, w2> = <v1 - w1, v2 - w2>. Geometrically, when v and w share the same tail, v - w is the arrow pointing from the tip of w to the tip of v—verified immediately because w + (v - w) = v.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4c-guided", title: "Subtract an arrow by reversing it: guided practice",
     skillId: S_ccssMathHsnVmB4c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-4c","steps"],
@@ -5121,10 +4336,8 @@ const activities: Activity[] = [
   }, [
     "Given v = <5, -9> and w = <-3, 4>, compute v - w by adding the additive inverse -w. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given v = <5, -9> and w = <-3, 4>, compute v - w by adding the additive inverse -w. Answer with a single key word, number, tap, or card choice.",
-    "Given v = <5, -9> and w = <-3, 4>, compute v - w by adding the additive inverse -w. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opposite-arrow reversal strips, tail-to-tail subtraction boards, component subtraction grids, and colored markers on the desk, given v = <5, -9> and w = <-3, 4>, compute v - w by adding the additive inverse -w. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4c-independent", title: "Subtract an arrow by reversing it: independent check",
     skillId: S_ccssMathHsnVmB4c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4c"],
@@ -5133,10 +4346,8 @@ const activities: Activity[] = [
   }, [
     "Two nonzero vectors v and w are drawn with both tails anchored at the origin. Which directed arrow represents the difference v - w? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two nonzero vectors v and w are drawn with both tails anchored at the origin. Which directed arrow represents the difference v - w? Answer with a single key word, number, tap, or card choice.",
-    "Two nonzero vectors v and w are drawn with both tails anchored at the origin. Which directed arrow represents the difference v - w? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opposite-arrow reversal strips, tail-to-tail subtraction boards, component subtraction grids, and colored markers on the desk, two nonzero vectors v and w are drawn with both tails anchored at the origin. Which directed arrow represents the difference v - w? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4c-match", title: "Subtract an arrow by reversing it: sort and match",
     skillId: S_ccssMathHsnVmB4c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4c"],
@@ -5150,10 +4361,8 @@ const activities: Activity[] = [
   }, [
     "Match each additive-inverse or vector-subtraction expression with its exact component result. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each additive-inverse or vector-subtraction expression with its exact component result. Tap, slide, or name each matching pair.",
-    "Match each additive-inverse or vector-subtraction expression with its exact component result. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful opposite-arrow reversal strips, tail-to-tail subtraction boards, component subtraction grids, and colored markers on the desk, match each additive-inverse or vector-subtraction expression with its exact component result. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4c-check", title: "Subtract an arrow by reversing it: formative check",
     skillId: S_ccssMathHsnVmB4c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4c","rubric-cards"],
@@ -5162,10 +4371,8 @@ const activities: Activity[] = [
   }, [
     "An aircraft logs ground velocity g = <195, 80> km/h and airspeed velocity a = <210, 44> km/h. Since g = a + w, find the wind velocity vector w = g - a and its speed. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An aircraft logs ground velocity g = <195, 80> km/h and airspeed velocity a = <210, 44> km/h. Since g = a + w, find the wind velocity vector w = g - a and its speed. Answer with a single key word, number, tap, or card choice.",
-    "An aircraft logs ground velocity g = <195, 80> km/h and airspeed velocity a = <210, 44> km/h. Since g = a + w, find the wind velocity vector w = g - a and its speed. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opposite-arrow reversal strips, tail-to-tail subtraction boards, component subtraction grids, and colored markers on the desk, an aircraft logs ground velocity g = <195, 80> km/h and airspeed velocity a = <210, 44> km/h. Since g = a + w, find the wind velocity vector w = g - a and its speed. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4c-reteach", title: "Subtract an arrow by reversing it: another way in",
     skillId: S_ccssMathHsnVmB4c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-4c","steps"],
@@ -5173,10 +4380,8 @@ const activities: Activity[] = [
   }, [
     "Check every vector subtraction by adding back! Just as 11 - 4 = 7 checks via 4 + 7 = 11, your candidate difference d = v - w MUST satisfy w + d = v. Geometrically, that check also guarantees you point the arrow in the right direction between two tips: start at the tip of w and walk along d to land at the tip of v. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check every vector subtraction by adding back! Just as 11 - 4 = 7 checks via 4 + 7 = 11, your candidate difference d = v - w MUST satisfy w + d = v. Geometrically, that check also guarantees you point the arrow in the right direction between two tips: start at the tip of w and walk along d to land at the tip of v. Listen or read along; use a key word, tap, or card when ready.",
-    "Check every vector subtraction by adding back! Just as 11 - 4 = 7 checks via 4 + 7 = 11, your candidate difference d = v - w MUST satisfy w + d = v. Geometrically, that check also guarantees you point the arrow in the right direction between two tips: start at the tip of w and walk along d to land at the tip of v. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opposite-arrow reversal strips, tail-to-tail subtraction boards, component subtraction grids, and colored markers mirroring the lesson board while reading aloud; no response is required yet. Say: Check every vector subtraction by adding back! Just as 11 - 4 = 7 checks via 4 + 7 = 11, your candidate difference d = v - w MUST satisfy w + d = v. Geometrically, that check also guarantees you point the arrow in the right direction between two tips: start at the tip of w and walk along d to land at the tip of v.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4c-transfer", title: "Subtract an arrow by reversing it: in a robotics collision sensor",
     skillId: S_ccssMathHsnVmB4c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -5186,10 +4391,8 @@ const activities: Activity[] = [
   }, [
     "Autonomous Robot A travels with velocity vA = <6, -2> m/s while Robot B travels with velocity vB = <-2, 4> m/s. Compute the relative velocity vA - vB of Robot A with respect to Robot B and its magnitude. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Autonomous Robot A travels with velocity vA = <6, -2> m/s while Robot B travels with velocity vB = <-2, 4> m/s. Compute the relative velocity vA - vB of Robot A with respect to Robot B and its magnitude. Answer with a single key word, number, tap, or card choice.",
-    "Autonomous Robot A travels with velocity vA = <6, -2> m/s while Robot B travels with velocity vB = <-2, 4> m/s. Compute the relative velocity vA - vB of Robot A with respect to Robot B and its magnitude. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opposite-arrow reversal strips, tail-to-tail subtraction boards, component subtraction grids, and colored markers on the desk, autonomous Robot A travels with velocity vA = <6, -2> m/s while Robot B travels with velocity vB = <-2, 4> m/s. Compute the relative velocity vA - vB of Robot A with respect to Robot B and its magnitude. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-4c-show", title: "Subtract an arrow by reversing it: show what you know",
     skillId: S_ccssMathHsnVmB4c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-4c","rubric-cards","help-cards"],
@@ -5199,10 +4402,8 @@ const activities: Activity[] = [
   }, [
     "Vector u has magnitude 12 at 30° and vector v has magnitude 12 at 150°. Compute u - v by rewriting it as u + (-v), giving both its component form and exact magnitude. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vector u has magnitude 12 at 30° and vector v has magnitude 12 at 150°. Compute u - v by rewriting it as u + (-v), giving both its component form and exact magnitude. Answer with a single key word, number, tap, or card choice.",
-    "Vector u has magnitude 12 at 30° and vector v has magnitude 12 at 150°. Compute u - v by rewriting it as u + (-v), giving both its component form and exact magnitude. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opposite-arrow reversal strips, tail-to-tail subtraction boards, component subtraction grids, and colored markers on the desk, vector u has magnitude 12 at 30° and vector v has magnitude 12 at 150°. Compute u - v by rewriting it as u + (-v), giving both its component form and exact magnitude. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5a-instruction", title: "Scale a vector on a diagram and in coordinates: worked example",
     skillId: S_ccssMathHsnVmB5a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-5a","steps"],
@@ -5210,10 +4411,8 @@ const activities: Activity[] = [
   }, [
     "Multiplying a vector v = <v1, v2> by a real scalar c multiplies EVERY component by c: c·v = <c·v1, c·v2>. Graphically, scalars with c > 1 stretch the arrow in the same direction, 0 < c < 1 shrink it in the same direction, c = 0 collapses it to the zero vector <0, 0>, and c < 0 reverses the arrow to point in the exact opposite direction while scaling length by |c|. Linear combinations like 4u - 3v scale each vector individually before adding or subtracting components. Follow the worked example step by step; replay or pause any part before continuing.",
     "Multiplying a vector v = <v1, v2> by a real scalar c multiplies EVERY component by c: c·v = <c·v1, c·v2>. Graphically, scalars with c > 1 stretch the arrow in the same direction, 0 < c < 1 shrink it in the same direction, c = 0 collapses it to the zero vector <0, 0>, and c < 0 reverses the arrow to point in the exact opposite direction while scaling length by |c|. Linear combinations like 4u - 3v scale each vector individually before adding or subtracting components. Listen or read along; use a key word, tap, or card when ready.",
-    "Multiplying a vector v = <v1, v2> by a real scalar c multiplies EVERY component by c: c·v = <c·v1, c·v2>. Graphically, scalars with c > 1 stretch the arrow in the same direction, 0 < c < 1 shrink it in the same direction, c = 0 collapses it to the zero vector <0, 0>, and c < 0 reverses the arrow to point in the exact opposite direction while scaling length by |c|. Linear combinations like 4u - 3v scale each vector individually before adding or subtracting components. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scalar-dilation arrow grids, linear-combination work mats, unit-vector fraction strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Multiplying a vector v = <v1, v2> by a real scalar c multiplies EVERY component by c: c·v = <c·v1, c·v2>. Graphically, scalars with c > 1 stretch the arrow in the same direction, 0 < c < 1 shrink it in the same direction, c = 0 collapses it to the zero vector <0, 0>, and c < 0 reverses the arrow to point in the exact opposite direction while scaling length by |c|. Linear combinations like 4u - 3v scale each vector individually before adding or subtracting components.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5a-guided", title: "Scale a vector on a diagram and in coordinates: guided practice",
     skillId: S_ccssMathHsnVmB5a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-5a","steps"],
@@ -5222,10 +4421,8 @@ const activities: Activity[] = [
   }, [
     "Given v = <-4, 6>, calculate the scalar multiple (-3/2)v in component form. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given v = <-4, 6>, calculate the scalar multiple (-3/2)v in component form. Answer with a single key word, number, tap, or card choice.",
-    "Given v = <-4, 6>, calculate the scalar multiple (-3/2)v in component form. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scalar-dilation arrow grids, linear-combination work mats, unit-vector fraction strips, and graphing calculators on the desk, given v = <-4, 6>, calculate the scalar multiple (-3/2)v in component form. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5a-independent", title: "Scale a vector on a diagram and in coordinates: independent check",
     skillId: S_ccssMathHsnVmB5a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-5a"],
@@ -5234,10 +4431,8 @@ const activities: Activity[] = [
   }, [
     "Let u = <3, -5> and v = <-2, 4>. Find the component form of the linear combination 4u - 3v. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Let u = <3, -5> and v = <-2, 4>. Find the component form of the linear combination 4u - 3v. Answer with a single key word, number, tap, or card choice.",
-    "Let u = <3, -5> and v = <-2, 4>. Find the component form of the linear combination 4u - 3v. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scalar-dilation arrow grids, linear-combination work mats, unit-vector fraction strips, and graphing calculators on the desk, let u = <3, -5> and v = <-2, 4>. Find the component form of the linear combination 4u - 3v. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5a-match", title: "Scale a vector on a diagram and in coordinates: sort and match",
     skillId: S_ccssMathHsnVmB5a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-5a"],
@@ -5251,10 +4446,8 @@ const activities: Activity[] = [
   }, [
     "Match each scalar multiple of w = <8, -12> with its component form and graphical effect. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each scalar multiple of w = <8, -12> with its component form and graphical effect. Tap, slide, or name each matching pair.",
-    "Match each scalar multiple of w = <8, -12> with its component form and graphical effect. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful scalar-dilation arrow grids, linear-combination work mats, unit-vector fraction strips, and graphing calculators on the desk, match each scalar multiple of w = <8, -12> with its component form and graphical effect. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5a-check", title: "Scale a vector on a diagram and in coordinates: formative check",
     skillId: S_ccssMathHsnVmB5a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-5a","rubric-cards"],
@@ -5263,10 +4456,8 @@ const activities: Activity[] = [
   }, [
     "Which vector is parallel to a = <6, -9> and points in the exact opposite direction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which vector is parallel to a = <6, -9> and points in the exact opposite direction? Answer with a single key word, number, tap, or card choice.",
-    "Which vector is parallel to a = <6, -9> and points in the exact opposite direction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scalar-dilation arrow grids, linear-combination work mats, unit-vector fraction strips, and graphing calculators on the desk, which vector is parallel to a = <6, -9> and points in the exact opposite direction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5a-reteach", title: "Scale a vector on a diagram and in coordinates: another way in",
     skillId: S_ccssMathHsnVmB5a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-5a","steps"],
@@ -5274,10 +4465,8 @@ const activities: Activity[] = [
   }, [
     "Distribute a scalar multiplier to BOTH components inside the angle brackets, never just the first! To test whether two nonzero vectors u and v are parallel scalar multiples, divide matching components: if u1/v1 = u2/v2 = c, then u = cv. A positive ratio c > 0 confirms they point in the same direction, while a negative ratio c < 0 confirms they point strictly opposite. Follow the worked example step by step; replay or pause any part before continuing.",
     "Distribute a scalar multiplier to BOTH components inside the angle brackets, never just the first! To test whether two nonzero vectors u and v are parallel scalar multiples, divide matching components: if u1/v1 = u2/v2 = c, then u = cv. A positive ratio c > 0 confirms they point in the same direction, while a negative ratio c < 0 confirms they point strictly opposite. Listen or read along; use a key word, tap, or card when ready.",
-    "Distribute a scalar multiplier to BOTH components inside the angle brackets, never just the first! To test whether two nonzero vectors u and v are parallel scalar multiples, divide matching components: if u1/v1 = u2/v2 = c, then u = cv. A positive ratio c > 0 confirms they point in the same direction, while a negative ratio c < 0 confirms they point strictly opposite. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scalar-dilation arrow grids, linear-combination work mats, unit-vector fraction strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Distribute a scalar multiplier to BOTH components inside the angle brackets, never just the first! To test whether two nonzero vectors u and v are parallel scalar multiples, divide matching components: if u1/v1 = u2/v2 = c, then u = cv. A positive ratio c > 0 confirms they point in the same direction, while a negative ratio c < 0 confirms they point strictly opposite.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5a-transfer", title: "Scale a vector on a diagram and in coordinates: in a CAD blueprint scaling check",
     skillId: S_ccssMathHsnVmB5a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -5287,10 +4476,8 @@ const activities: Activity[] = [
   }, [
     "A structural roof truss vector measures s = <15, -20> cm on a full-size CAD sheet. Multiplying s by 0.2 creates a 1:5 tabletop scale model. What are the scaled vector components and model segment length? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A structural roof truss vector measures s = <15, -20> cm on a full-size CAD sheet. Multiplying s by 0.2 creates a 1:5 tabletop scale model. What are the scaled vector components and model segment length? Answer with a single key word, number, tap, or card choice.",
-    "A structural roof truss vector measures s = <15, -20> cm on a full-size CAD sheet. Multiplying s by 0.2 creates a 1:5 tabletop scale model. What are the scaled vector components and model segment length? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scalar-dilation arrow grids, linear-combination work mats, unit-vector fraction strips, and graphing calculators on the desk, a structural roof truss vector measures s = <15, -20> cm on a full-size CAD sheet. Multiplying s by 0.2 creates a 1:5 tabletop scale model. What are the scaled vector components and model segment length? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5a-show", title: "Scale a vector on a diagram and in coordinates: show what you know",
     skillId: S_ccssMathHsnVmB5a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-5a","rubric-cards","help-cards"],
@@ -5300,10 +4487,8 @@ const activities: Activity[] = [
   }, [
     "Construct the unit vector (magnitude 1) pointing in the same direction as v = <-12, 5> by multiplying v by the scalar 1 / ||v||. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Construct the unit vector (magnitude 1) pointing in the same direction as v = <-12, 5> by multiplying v by the scalar 1 / ||v||. Answer with a single key word, number, tap, or card choice.",
-    "Construct the unit vector (magnitude 1) pointing in the same direction as v = <-12, 5> by multiplying v by the scalar 1 / ||v||. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scalar-dilation arrow grids, linear-combination work mats, unit-vector fraction strips, and graphing calculators on the desk, construct the unit vector (magnitude 1) pointing in the same direction as v = <-12, 5> by multiplying v by the scalar 1 / ||v||. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5b-instruction", title: "Predict the size and direction of a scaled vector: worked example",
     skillId: S_ccssMathHsnVmB5b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-5b","steps"],
@@ -5311,10 +4496,8 @@ const activities: Activity[] = [
   }, [
     "You can predict the exact magnitude and direction of c·v directly from ||v|| and θ without converting to components. The new magnitude is always ||c·v|| = |c|·||v||—using absolute value because vector length is never negative. When c > 0, the direction angle θ stays identical; when c < 0, the direction reverses by 180° (adjusted into 0° <= θ < 360°). For example, if ||v|| = 9 at 115°, then -4v has magnitude |-4|·9 = 36 and direction 115° + 180° = 295°. Follow the worked example step by step; replay or pause any part before continuing.",
     "You can predict the exact magnitude and direction of c·v directly from ||v|| and θ without converting to components. The new magnitude is always ||c·v|| = |c|·||v||—using absolute value because vector length is never negative. When c > 0, the direction angle θ stays identical; when c < 0, the direction reverses by 180° (adjusted into 0° <= θ < 360°). For example, if ||v|| = 9 at 115°, then -4v has magnitude |-4|·9 = 36 and direction 115° + 180° = 295°. Listen or read along; use a key word, tap, or card when ready.",
-    "You can predict the exact magnitude and direction of c·v directly from ||v|| and θ without converting to components. The new magnitude is always ||c·v|| = |c|·||v||—using absolute value because vector length is never negative. When c > 0, the direction angle θ stays identical; when c < 0, the direction reverses by 180° (adjusted into 0° <= θ < 360°). For example, if ||v|| = 9 at 115°, then -4v has magnitude |-4|·9 = 36 and direction 115° + 180° = 295°. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful magnitude-direction scalar dials, compass reversal cards, absolute-value scaling strips, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: You can predict the exact magnitude and direction of c·v directly from ||v|| and θ without converting to components. The new magnitude is always ||c·v|| = |c|·||v||—using absolute value because vector length is never negative. When c > 0, the direction angle θ stays identical; when c < 0, the direction reverses by 180° (adjusted into 0° <= θ < 360°). For example, if ||v|| = 9 at 115°, then -4v has magnitude |-4|·9 = 36 and direction 115° + 180° = 295°.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5b-guided", title: "Predict the size and direction of a scaled vector: guided practice",
     skillId: S_ccssMathHsnVmB5b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-5b","steps"],
@@ -5323,10 +4506,8 @@ const activities: Activity[] = [
   }, [
     "Suppose arrow v measures 14 units long at a heading of 52°. Predict the scaled length and new standard angle of -3v. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose arrow v measures 14 units long at a heading of 52°. Predict the scaled length and new standard angle of -3v. Answer with a single key word, number, tap, or card choice.",
-    "Suppose arrow v measures 14 units long at a heading of 52°. Predict the scaled length and new standard angle of -3v. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnitude-direction scalar dials, compass reversal cards, absolute-value scaling strips, and calculators on the desk, suppose arrow v measures 14 units long at a heading of 52°. Predict the scaled length and new standard angle of -3v. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5b-independent", title: "Predict the size and direction of a scaled vector: independent check",
     skillId: S_ccssMathHsnVmB5b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-5b"],
@@ -5335,10 +4516,8 @@ const activities: Activity[] = [
   }, [
     "An arrow u of length 24 points along compass angle 310°. When scaled by -1/4, what length and angle on 0° <= θ < 360° describe (-1/4)u? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An arrow u of length 24 points along compass angle 310°. When scaled by -1/4, what length and angle on 0° <= θ < 360° describe (-1/4)u? Answer with a single key word, number, tap, or card choice.",
-    "An arrow u of length 24 points along compass angle 310°. When scaled by -1/4, what length and angle on 0° <= θ < 360° describe (-1/4)u? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnitude-direction scalar dials, compass reversal cards, absolute-value scaling strips, and calculators on the desk, an arrow u of length 24 points along compass angle 310°. When scaled by -1/4, what length and angle on 0° <= θ < 360° describe (-1/4)u? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5b-match", title: "Predict the size and direction of a scaled vector: sort and match",
     skillId: S_ccssMathHsnVmB5b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-5b"],
@@ -5352,10 +4531,8 @@ const activities: Activity[] = [
   }, [
     "Link each scalar multiple of vector k (||k|| = 10 at θ = 220°) to its exact magnitude and standard angle. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Link each scalar multiple of vector k (||k|| = 10 at θ = 220°) to its exact magnitude and standard angle. Tap, slide, or name each matching pair.",
-    "Link each scalar multiple of vector k (||k|| = 10 at θ = 220°) to its exact magnitude and standard angle. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful magnitude-direction scalar dials, compass reversal cards, absolute-value scaling strips, and calculators on the desk, link each scalar multiple of vector k (||k|| = 10 at θ = 220°) to its exact magnitude and standard angle. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5b-check", title: "Predict the size and direction of a scaled vector: formative check",
     skillId: S_ccssMathHsnVmB5b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-5b","rubric-cards"],
@@ -5364,10 +4541,8 @@ const activities: Activity[] = [
   }, [
     "Vector v = <8, -15> has magnitude 17. What is ||-5v||, and how does the direction of -5v compare to v? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vector v = <8, -15> has magnitude 17. What is ||-5v||, and how does the direction of -5v compare to v? Answer with a single key word, number, tap, or card choice.",
-    "Vector v = <8, -15> has magnitude 17. What is ||-5v||, and how does the direction of -5v compare to v? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnitude-direction scalar dials, compass reversal cards, absolute-value scaling strips, and calculators on the desk, vector v = <8, -15> has magnitude 17. What is ||-5v||, and how does the direction of -5v compare to v? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5b-reteach", title: "Predict the size and direction of a scaled vector: another way in",
     skillId: S_ccssMathHsnVmB5b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-b-5b","steps"],
@@ -5375,10 +4550,8 @@ const activities: Activity[] = [
   }, [
     "Split scalar-multiple predictions into two independent checks: size first, direction second. For size, strip off any negative sign on c and compute |c|·||v|| so length stays nonnegative. For direction, check only the sign of c: positive leaves the angle completely untouched, while negative adds or subtracts 180° so the reversed arrow stays within [0°, 360°). Follow the worked example step by step; replay or pause any part before continuing.",
     "Split scalar-multiple predictions into two independent checks: size first, direction second. For size, strip off any negative sign on c and compute |c|·||v|| so length stays nonnegative. For direction, check only the sign of c: positive leaves the angle completely untouched, while negative adds or subtracts 180° so the reversed arrow stays within [0°, 360°). Listen or read along; use a key word, tap, or card when ready.",
-    "Split scalar-multiple predictions into two independent checks: size first, direction second. For size, strip off any negative sign on c and compute |c|·||v|| so length stays nonnegative. For direction, check only the sign of c: positive leaves the angle completely untouched, while negative adds or subtracts 180° so the reversed arrow stays within [0°, 360°). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful magnitude-direction scalar dials, compass reversal cards, absolute-value scaling strips, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Split scalar-multiple predictions into two independent checks: size first, direction second. For size, strip off any negative sign on c and compute |c|·||v|| so length stays nonnegative. For direction, check only the sign of c: positive leaves the angle completely untouched, while negative adds or subtracts 180° so the reversed arrow stays within [0°, 360°).",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5b-transfer", title: "Predict the size and direction of a scaled vector: in a wind-tunnel airflow test",
     skillId: S_ccssMathHsnVmB5b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -5388,10 +4561,8 @@ const activities: Activity[] = [
   }, [
     "Primary wind-tunnel flow is modeled by vector v with magnitude 18 m/s at 245°. A reverse-flow calibration runs at (-2/3)v. What are the calibration flow speed and direction angle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Primary wind-tunnel flow is modeled by vector v with magnitude 18 m/s at 245°. A reverse-flow calibration runs at (-2/3)v. What are the calibration flow speed and direction angle? Answer with a single key word, number, tap, or card choice.",
-    "Primary wind-tunnel flow is modeled by vector v with magnitude 18 m/s at 245°. A reverse-flow calibration runs at (-2/3)v. What are the calibration flow speed and direction angle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnitude-direction scalar dials, compass reversal cards, absolute-value scaling strips, and calculators on the desk, primary wind-tunnel flow is modeled by vector v with magnitude 18 m/s at 245°. A reverse-flow calibration runs at (-2/3)v. What are the calibration flow speed and direction angle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-b-5b-show", title: "Predict the size and direction of a scaled vector: show what you know",
     skillId: S_ccssMathHsnVmB5b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-b-5b","rubric-cards","help-cards"],
@@ -5401,10 +4572,8 @@ const activities: Activity[] = [
   }, [
     "Vector a has magnitude 15 at standard angle 140°. Determine the exact scalar c such that c·a has magnitude 6 and points at 320°. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Vector a has magnitude 15 at standard angle 140°. Determine the exact scalar c such that c·a has magnitude 6 and points at 320°. Answer with a single key word, number, tap, or card choice.",
-    "Vector a has magnitude 15 at standard angle 140°. Determine the exact scalar c such that c·a has magnitude 6 and points at 320°. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnitude-direction scalar dials, compass reversal cards, absolute-value scaling strips, and calculators on the desk, vector a has magnitude 15 at standard angle 140°. Determine the exact scalar c such that c·a has magnitude 6 and points at 320°. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-10-instruction", title: "Recognize matrix identities and invertibility: worked example",
     skillId: S_ccssMathHsnVmC10, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-10","steps"],
@@ -5412,10 +4581,8 @@ const activities: Activity[] = [
   }, [
     "In square n × n matrix algebra, the zero matrix O (every entry 0) serves as the additive identity (A + O = A), while the identity matrix I (1s along the main diagonal and 0s elsewhere) serves as the multiplicative identity (AI = IA = A). For a 2 × 2 matrix A = [[a, b], [c, d]], the determinant det(A) = ad - bc controls invertibility: A has a multiplicative inverse A^(-1) satisfying A·A^(-1) = A^(-1)·A = I if and only if det(A) ≠ 0, in which case A^(-1) = (1/(ad - bc))[[d, -b], [-c, a]]. Follow the worked example step by step; replay or pause any part before continuing.",
     "In square n × n matrix algebra, the zero matrix O (every entry 0) serves as the additive identity (A + O = A), while the identity matrix I (1s along the main diagonal and 0s elsewhere) serves as the multiplicative identity (AI = IA = A). For a 2 × 2 matrix A = [[a, b], [c, d]], the determinant det(A) = ad - bc controls invertibility: A has a multiplicative inverse A^(-1) satisfying A·A^(-1) = A^(-1)·A = I if and only if det(A) ≠ 0, in which case A^(-1) = (1/(ad - bc))[[d, -b], [-c, a]]. Listen or read along; use a key word, tap, or card when ready.",
-    "In square n × n matrix algebra, the zero matrix O (every entry 0) serves as the additive identity (A + O = A), while the identity matrix I (1s along the main diagonal and 0s elsewhere) serves as the multiplicative identity (AI = IA = A). For a 2 × 2 matrix A = [[a, b], [c, d]], the determinant det(A) = ad - bc controls invertibility: A has a multiplicative inverse A^(-1) satisfying A·A^(-1) = A^(-1)·A = I if and only if det(A) ≠ 0, in which case A^(-1) = (1/(ad - bc))[[d, -b], [-c, a]]. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful identity-and-zero matrix cards, determinant-formula tiles, 2 × 2 inverse verification strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: In square n × n matrix algebra, the zero matrix O (every entry 0) serves as the additive identity (A + O = A), while the identity matrix I (1s along the main diagonal and 0s elsewhere) serves as the multiplicative identity (AI = IA = A). For a 2 × 2 matrix A = [[a, b], [c, d]], the determinant det(A) = ad - bc controls invertibility: A has a multiplicative inverse A^(-1) satisfying A·A^(-1) = A^(-1)·A = I if and only if det(A) ≠ 0, in which case A^(-1) = (1/(ad - bc))[[d, -b], [-c, a]].",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-10-guided", title: "Recognize matrix identities and invertibility: guided practice",
     skillId: S_ccssMathHsnVmC10, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-10","steps"],
@@ -5424,10 +4591,8 @@ const activities: Activity[] = [
   }, [
     "Calculate the determinant of A = [[5, 3], [4, 2]] and decide whether A has a multiplicative inverse. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Calculate the determinant of A = [[5, 3], [4, 2]] and decide whether A has a multiplicative inverse. Answer with a single key word, number, tap, or card choice.",
-    "Calculate the determinant of A = [[5, 3], [4, 2]] and decide whether A has a multiplicative inverse. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful identity-and-zero matrix cards, determinant-formula tiles, 2 × 2 inverse verification strips, and graphing calculators on the desk, calculate the determinant of A = [[5, 3], [4, 2]] and decide whether A has a multiplicative inverse. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-10-independent", title: "Recognize matrix identities and invertibility: independent check",
     skillId: S_ccssMathHsnVmC10, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-10"],
@@ -5436,10 +4601,8 @@ const activities: Activity[] = [
   }, [
     "For which value of k is the matrix M = [[6, k], [9, 12]] singular (having no multiplicative inverse)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For which value of k is the matrix M = [[6, k], [9, 12]] singular (having no multiplicative inverse)? Answer with a single key word, number, tap, or card choice.",
-    "For which value of k is the matrix M = [[6, k], [9, 12]] singular (having no multiplicative inverse)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful identity-and-zero matrix cards, determinant-formula tiles, 2 × 2 inverse verification strips, and graphing calculators on the desk, for which value of k is the matrix M = [[6, k], [9, 12]] singular (having no multiplicative inverse)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-10-match", title: "Recognize matrix identities and invertibility: sort and match",
     skillId: S_ccssMathHsnVmC10, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-10"],
@@ -5453,10 +4616,8 @@ const activities: Activity[] = [
   }, [
     "Match each 2 × 2 matrix to its algebraic identity role or invertibility status. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each 2 × 2 matrix to its algebraic identity role or invertibility status. Tap, slide, or name each matching pair.",
-    "Match each 2 × 2 matrix to its algebraic identity role or invertibility status. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful identity-and-zero matrix cards, determinant-formula tiles, 2 × 2 inverse verification strips, and graphing calculators on the desk, match each 2 × 2 matrix to its algebraic identity role or invertibility status. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-10-check", title: "Recognize matrix identities and invertibility: formative check",
     skillId: S_ccssMathHsnVmC10, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-10","rubric-cards"],
@@ -5465,10 +4626,8 @@ const activities: Activity[] = [
   }, [
     "Find the multiplicative inverse A^(-1) of A = [[4, 7], [1, 2]] such that A · A^(-1) = I. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the multiplicative inverse A^(-1) of A = [[4, 7], [1, 2]] such that A · A^(-1) = I. Answer with a single key word, number, tap, or card choice.",
-    "Find the multiplicative inverse A^(-1) of A = [[4, 7], [1, 2]] such that A · A^(-1) = I. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful identity-and-zero matrix cards, determinant-formula tiles, 2 × 2 inverse verification strips, and graphing calculators on the desk, find the multiplicative inverse A^(-1) of A = [[4, 7], [1, 2]] such that A · A^(-1) = I. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-10-reteach", title: "Recognize matrix identities and invertibility: another way in",
     skillId: S_ccssMathHsnVmC10, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-10","steps"],
@@ -5476,10 +4635,8 @@ const activities: Activity[] = [
   }, [
     "Look at the determinant sitting in the denominator of A^(-1) = (1 / det(A))[[d, -b], [-c, a]]. Just as dividing by zero is undefined for real numbers, det(A) = 0 makes 1/det(A) impossible—so a zero determinant means no inverse exists. A negative determinant like -2 is completely fine because dividing by -2 works cleanly! Always check your inverse by multiplying A · A^(-1) to confirm you obtain [[1, 0], [0, 1]]. Follow the worked example step by step; replay or pause any part before continuing.",
     "Look at the determinant sitting in the denominator of A^(-1) = (1 / det(A))[[d, -b], [-c, a]]. Just as dividing by zero is undefined for real numbers, det(A) = 0 makes 1/det(A) impossible—so a zero determinant means no inverse exists. A negative determinant like -2 is completely fine because dividing by -2 works cleanly! Always check your inverse by multiplying A · A^(-1) to confirm you obtain [[1, 0], [0, 1]]. Listen or read along; use a key word, tap, or card when ready.",
-    "Look at the determinant sitting in the denominator of A^(-1) = (1 / det(A))[[d, -b], [-c, a]]. Just as dividing by zero is undefined for real numbers, det(A) = 0 makes 1/det(A) impossible—so a zero determinant means no inverse exists. A negative determinant like -2 is completely fine because dividing by -2 works cleanly! Always check your inverse by multiplying A · A^(-1) to confirm you obtain [[1, 0], [0, 1]]. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful identity-and-zero matrix cards, determinant-formula tiles, 2 × 2 inverse verification strips, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Look at the determinant sitting in the denominator of A^(-1) = (1 / det(A))[[d, -b], [-c, a]]. Just as dividing by zero is undefined for real numbers, det(A) = 0 makes 1/det(A) impossible—so a zero determinant means no inverse exists. A negative determinant like -2 is completely fine because dividing by -2 works cleanly! Always check your inverse by multiplying A · A^(-1) to confirm you obtain [[1, 0], [0, 1]].",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-10-transfer", title: "Recognize matrix identities and invertibility: in a linear-cipher decoding check",
     skillId: S_ccssMathHsnVmC10, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -5489,10 +4646,8 @@ const activities: Activity[] = [
   }, [
     "A cryptographic encoder uses matrix E = [[3, 2], [4, 3]]. Compute det(E) and the decoding matrix E^(-1) required to recover the original message. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cryptographic encoder uses matrix E = [[3, 2], [4, 3]]. Compute det(E) and the decoding matrix E^(-1) required to recover the original message. Answer with a single key word, number, tap, or card choice.",
-    "A cryptographic encoder uses matrix E = [[3, 2], [4, 3]]. Compute det(E) and the decoding matrix E^(-1) required to recover the original message. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful identity-and-zero matrix cards, determinant-formula tiles, 2 × 2 inverse verification strips, and graphing calculators on the desk, a cryptographic encoder uses matrix E = [[3, 2], [4, 3]]. Compute det(E) and the decoding matrix E^(-1) required to recover the original message. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-10-show", title: "Recognize matrix identities and invertibility: show what you know",
     skillId: S_ccssMathHsnVmC10, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-10","rubric-cards","help-cards"],
@@ -5502,10 +4657,8 @@ const activities: Activity[] = [
   }, [
     "Find the exact inverse B^(-1) of B = [[5, 2], [3, 2]] and state the product B · B^(-1). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the exact inverse B^(-1) of B = [[5, 2], [3, 2]] and state the product B · B^(-1). Answer with a single key word, number, tap, or card choice.",
-    "Find the exact inverse B^(-1) of B = [[5, 2], [3, 2]] and state the product B · B^(-1). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful identity-and-zero matrix cards, determinant-formula tiles, 2 × 2 inverse verification strips, and graphing calculators on the desk, find the exact inverse B^(-1) of B = [[5, 2], [3, 2]] and state the product B · B^(-1). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-11-instruction", title: "Transform a vector with a matrix: worked example",
     skillId: S_ccssMathHsnVmC11, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-11","steps"],
@@ -5513,10 +4666,8 @@ const activities: Activity[] = [
   }, [
     "Writing a 2D vector as a 2 × 1 column matrix [[x], [y]] lets any 2 × 2 matrix T = [[a, b], [c, d]] act as a geometric transformation: T·v = [[ax + by], [cx + dy]]. Look directly at the columns of T for instant geometric insight: Column 1 [[a], [c]] is where unit vector e1 = [[1], [0]] lands, and Column 2 [[b], [d]] is where unit vector e2 = [[0], [1]] lands. Thus [[1, 0], [0, -1]] reflects every vector across the x-axis, while [[0, -1], [1, 0]] rotates every vector 90° counterclockwise. Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing a 2D vector as a 2 × 1 column matrix [[x], [y]] lets any 2 × 2 matrix T = [[a, b], [c, d]] act as a geometric transformation: T·v = [[ax + by], [cx + dy]]. Look directly at the columns of T for instant geometric insight: Column 1 [[a], [c]] is where unit vector e1 = [[1], [0]] lands, and Column 2 [[b], [d]] is where unit vector e2 = [[0], [1]] lands. Thus [[1, 0], [0, -1]] reflects every vector across the x-axis, while [[0, -1], [1, 0]] rotates every vector 90° counterclockwise. Listen or read along; use a key word, tap, or card when ready.",
-    "Writing a 2D vector as a 2 × 1 column matrix [[x], [y]] lets any 2 × 2 matrix T = [[a, b], [c, d]] act as a geometric transformation: T·v = [[ax + by], [cx + dy]]. Look directly at the columns of T for instant geometric insight: Column 1 [[a], [c]] is where unit vector e1 = [[1], [0]] lands, and Column 2 [[b], [d]] is where unit vector e2 = [[0], [1]] lands. Thus [[1, 0], [0, -1]] reflects every vector across the x-axis, while [[0, -1], [1, 0]] rotates every vector 90° counterclockwise. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful basis-vector transformation mats, column-vector multiplication cards, coordinate-plane overlays, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Writing a 2D vector as a 2 × 1 column matrix [[x], [y]] lets any 2 × 2 matrix T = [[a, b], [c, d]] act as a geometric transformation: T·v = [[ax + by], [cx + dy]]. Look directly at the columns of T for instant geometric insight: Column 1 [[a], [c]] is where unit vector e1 = [[1], [0]] lands, and Column 2 [[b], [d]] is where unit vector e2 = [[0], [1]] lands. Thus [[1, 0], [0, -1]] reflects every vector across the x-axis, while [[0, -1], [1, 0]] rotates every vector 90° counterclockwise.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-11-guided", title: "Transform a vector with a matrix: guided practice",
     skillId: S_ccssMathHsnVmC11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-11","steps"],
@@ -5525,10 +4676,8 @@ const activities: Activity[] = [
   }, [
     "Apply transformation matrix T = [[2, -1], [3, 4]] to the column vector v = [[5], [-2]]. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply transformation matrix T = [[2, -1], [3, 4]] to the column vector v = [[5], [-2]]. Answer with a single key word, number, tap, or card choice.",
-    "Apply transformation matrix T = [[2, -1], [3, 4]] to the column vector v = [[5], [-2]]. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful basis-vector transformation mats, column-vector multiplication cards, coordinate-plane overlays, and graphing calculators on the desk, apply transformation matrix T = [[2, -1], [3, 4]] to the column vector v = [[5], [-2]]. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-11-independent", title: "Transform a vector with a matrix: independent check",
     skillId: S_ccssMathHsnVmC11, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-11"],
@@ -5537,10 +4686,8 @@ const activities: Activity[] = [
   }, [
     "Which 2 × 2 transformation matrix reflects every plane vector [[x], [y]] across the y-axis onto [[-x], [y]]? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which 2 × 2 transformation matrix reflects every plane vector [[x], [y]] across the y-axis onto [[-x], [y]]? Answer with a single key word, number, tap, or card choice.",
-    "Which 2 × 2 transformation matrix reflects every plane vector [[x], [y]] across the y-axis onto [[-x], [y]]? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful basis-vector transformation mats, column-vector multiplication cards, coordinate-plane overlays, and graphing calculators on the desk, which 2 × 2 transformation matrix reflects every plane vector [[x], [y]] across the y-axis onto [[-x], [y]]? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-11-match", title: "Transform a vector with a matrix: sort and match",
     skillId: S_ccssMathHsnVmC11, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-11"],
@@ -5554,10 +4701,8 @@ const activities: Activity[] = [
   }, [
     "Associate each 2 × 2 transformation matrix with the geometric motion it performs on plane vectors. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Associate each 2 × 2 transformation matrix with the geometric motion it performs on plane vectors. Tap, slide, or name each matching pair.",
-    "Associate each 2 × 2 transformation matrix with the geometric motion it performs on plane vectors. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful basis-vector transformation mats, column-vector multiplication cards, coordinate-plane overlays, and graphing calculators on the desk, associate each 2 × 2 transformation matrix with the geometric motion it performs on plane vectors. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-11-check", title: "Transform a vector with a matrix: formative check",
     skillId: S_ccssMathHsnVmC11, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-11","rubric-cards"],
@@ -5566,10 +4711,8 @@ const activities: Activity[] = [
   }, [
     "A linear transformation M maps basis vector e1 = [[1], [0]] to [[4], [-1]] and e2 = [[0], [1]] to [[2], [3]]. Identify matrix M and compute Mv for v = [[2], [-3]]. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A linear transformation M maps basis vector e1 = [[1], [0]] to [[4], [-1]] and e2 = [[0], [1]] to [[2], [3]]. Identify matrix M and compute Mv for v = [[2], [-3]]. Answer with a single key word, number, tap, or card choice.",
-    "A linear transformation M maps basis vector e1 = [[1], [0]] to [[4], [-1]] and e2 = [[0], [1]] to [[2], [3]]. Identify matrix M and compute Mv for v = [[2], [-3]]. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful basis-vector transformation mats, column-vector multiplication cards, coordinate-plane overlays, and graphing calculators on the desk, a linear transformation M maps basis vector e1 = [[1], [0]] to [[4], [-1]] and e2 = [[0], [1]] to [[2], [3]]. Identify matrix M and compute Mv for v = [[2], [-3]]. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-11-reteach", title: "Transform a vector with a matrix: another way in",
     skillId: S_ccssMathHsnVmC11, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-11","steps"],
@@ -5577,10 +4720,8 @@ const activities: Activity[] = [
   }, [
     "Read matrix-vector multiplication as a weighted combination of columns: [[a, b], [c, d]][[x], [y]] = x[[a], [c]] + y[[b], [d]]. That column picture explains why building a transformation matrix takes two quick questions: where does [[1], [0]] move (write it vertically as Column 1), and where does [[0], [1]] move (write it vertically as Column 2)? Putting images into columns rather than rows prevents the classic transpose mistake. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read matrix-vector multiplication as a weighted combination of columns: [[a, b], [c, d]][[x], [y]] = x[[a], [c]] + y[[b], [d]]. That column picture explains why building a transformation matrix takes two quick questions: where does [[1], [0]] move (write it vertically as Column 1), and where does [[0], [1]] move (write it vertically as Column 2)? Putting images into columns rather than rows prevents the classic transpose mistake. Listen or read along; use a key word, tap, or card when ready.",
-    "Read matrix-vector multiplication as a weighted combination of columns: [[a, b], [c, d]][[x], [y]] = x[[a], [c]] + y[[b], [d]]. That column picture explains why building a transformation matrix takes two quick questions: where does [[1], [0]] move (write it vertically as Column 1), and where does [[0], [1]] move (write it vertically as Column 2)? Putting images into columns rather than rows prevents the classic transpose mistake. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful basis-vector transformation mats, column-vector multiplication cards, coordinate-plane overlays, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Read matrix-vector multiplication as a weighted combination of columns: [[a, b], [c, d]][[x], [y]] = x[[a], [c]] + y[[b], [d]]. That column picture explains why building a transformation matrix takes two quick questions: where does [[1], [0]] move (write it vertically as Column 1), and where does [[0], [1]] move (write it vertically as Column 2)? Putting images into columns rather than rows prevents the classic transpose mistake.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-11-transfer", title: "Transform a vector with a matrix: in a typography shear engine",
     skillId: S_ccssMathHsnVmC11, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -5590,10 +4731,8 @@ const activities: Activity[] = [
   }, [
     "A font renderer italicizes glyphs using horizontal shear matrix H = [[1, 0.5], [0, 1]]. Where does H send the letter corner located at [[4], [6]]? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A font renderer italicizes glyphs using horizontal shear matrix H = [[1, 0.5], [0, 1]]. Where does H send the letter corner located at [[4], [6]]? Answer with a single key word, number, tap, or card choice.",
-    "A font renderer italicizes glyphs using horizontal shear matrix H = [[1, 0.5], [0, 1]]. Where does H send the letter corner located at [[4], [6]]? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful basis-vector transformation mats, column-vector multiplication cards, coordinate-plane overlays, and graphing calculators on the desk, a font renderer italicizes glyphs using horizontal shear matrix H = [[1, 0.5], [0, 1]]. Where does H send the letter corner located at [[4], [6]]? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-11-show", title: "Transform a vector with a matrix: show what you know",
     skillId: S_ccssMathHsnVmC11, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-11","rubric-cards","help-cards"],
@@ -5603,10 +4742,8 @@ const activities: Activity[] = [
   }, [
     "Apply reflection across y = x given by F = [[0, 1], [1, 0]] first, and then apply vertical stretch D = [[1, 0], [0, 3]] to vector p = [[2], [-5]]. Find the composite matrix DF and the final image (DF)p. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply reflection across y = x given by F = [[0, 1], [1, 0]] first, and then apply vertical stretch D = [[1, 0], [0, 3]] to vector p = [[2], [-5]]. Find the composite matrix DF and the final image (DF)p. Answer with a single key word, number, tap, or card choice.",
-    "Apply reflection across y = x given by F = [[0, 1], [1, 0]] first, and then apply vertical stretch D = [[1, 0], [0, 3]] to vector p = [[2], [-5]]. Find the composite matrix DF and the final image (DF)p. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful basis-vector transformation mats, column-vector multiplication cards, coordinate-plane overlays, and graphing calculators on the desk, apply reflection across y = x given by F = [[0, 1], [1, 0]] first, and then apply vertical stretch D = [[1, 0], [0, 3]] to vector p = [[2], [-5]]. Find the composite matrix DF and the final image (DF)p. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-12-instruction", title: "Connect a determinant with area change: worked example",
     skillId: S_ccssMathHsnVmC12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-12","steps"],
@@ -5614,10 +4751,8 @@ const activities: Activity[] = [
   }, [
     "Every 2 × 2 matrix A = [[a, b], [c, d]] transforms the unit square (area 1) into a parallelogram spanned by its column vectors [[a], [c]] and [[b], [d]], whose area equals |det(A)| = |ad - bc|. Because linear transformations scale uniformly everywhere, ANY polygon of area K maps to a new figure of area K · |det(A)|. Moreover, the sign of det(A) tracks orientation: det(A) > 0 preserves counterclockwise vertex order, det(A) < 0 reverses orientation (such as a reflection), and det(A) = 0 collapses the 2D plane onto a 1D line or point with area 0. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every 2 × 2 matrix A = [[a, b], [c, d]] transforms the unit square (area 1) into a parallelogram spanned by its column vectors [[a], [c]] and [[b], [d]], whose area equals |det(A)| = |ad - bc|. Because linear transformations scale uniformly everywhere, ANY polygon of area K maps to a new figure of area K · |det(A)|. Moreover, the sign of det(A) tracks orientation: det(A) > 0 preserves counterclockwise vertex order, det(A) < 0 reverses orientation (such as a reflection), and det(A) = 0 collapses the 2D plane onto a 1D line or point with area 0. Listen or read along; use a key word, tap, or card when ready.",
-    "Every 2 × 2 matrix A = [[a, b], [c, d]] transforms the unit square (area 1) into a parallelogram spanned by its column vectors [[a], [c]] and [[b], [d]], whose area equals |det(A)| = |ad - bc|. Because linear transformations scale uniformly everywhere, ANY polygon of area K maps to a new figure of area K · |det(A)|. Moreover, the sign of det(A) tracks orientation: det(A) > 0 preserves counterclockwise vertex order, det(A) < 0 reverses orientation (such as a reflection), and det(A) = 0 collapses the 2D plane onto a 1D line or point with area 0. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-square transformation grids, parallelogram area cutouts, determinant-orientation cards, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Every 2 × 2 matrix A = [[a, b], [c, d]] transforms the unit square (area 1) into a parallelogram spanned by its column vectors [[a], [c]] and [[b], [d]], whose area equals |det(A)| = |ad - bc|. Because linear transformations scale uniformly everywhere, ANY polygon of area K maps to a new figure of area K · |det(A)|. Moreover, the sign of det(A) tracks orientation: det(A) > 0 preserves counterclockwise vertex order, det(A) < 0 reverses orientation (such as a reflection), and det(A) = 0 collapses the 2D plane onto a 1D line or point with area 0.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-12-guided", title: "Connect a determinant with area change: guided practice",
     skillId: S_ccssMathHsnVmC12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-12","steps"],
@@ -5626,10 +4761,8 @@ const activities: Activity[] = [
   }, [
     "A triangle with area 12 square units is transformed by matrix A = [[3, 2], [-1, 2]]. What is the area of the transformed triangle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A triangle with area 12 square units is transformed by matrix A = [[3, 2], [-1, 2]]. What is the area of the transformed triangle? Answer with a single key word, number, tap, or card choice.",
-    "A triangle with area 12 square units is transformed by matrix A = [[3, 2], [-1, 2]]. What is the area of the transformed triangle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-square transformation grids, parallelogram area cutouts, determinant-orientation cards, and graphing calculators on the desk, a triangle with area 12 square units is transformed by matrix A = [[3, 2], [-1, 2]]. What is the area of the transformed triangle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-12-independent", title: "Connect a determinant with area change: independent check",
     skillId: S_ccssMathHsnVmC12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-12"],
@@ -5638,10 +4771,8 @@ const activities: Activity[] = [
   }, [
     "The unit square is transformed by B = [[2, 5], [4, 1]]. What is the area of the resulting parallelogram, and what does the sign of det(B) indicate about orientation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The unit square is transformed by B = [[2, 5], [4, 1]]. What is the area of the resulting parallelogram, and what does the sign of det(B) indicate about orientation? Answer with a single key word, number, tap, or card choice.",
-    "The unit square is transformed by B = [[2, 5], [4, 1]]. What is the area of the resulting parallelogram, and what does the sign of det(B) indicate about orientation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-square transformation grids, parallelogram area cutouts, determinant-orientation cards, and graphing calculators on the desk, the unit square is transformed by B = [[2, 5], [4, 1]]. What is the area of the resulting parallelogram, and what does the sign of det(B) indicate about orientation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-12-match", title: "Connect a determinant with area change: sort and match",
     skillId: S_ccssMathHsnVmC12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-12"],
@@ -5655,10 +4786,8 @@ const activities: Activity[] = [
   }, [
     "Pair each 2 × 2 transformation matrix with its exact effect on unit-square area and orientation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each 2 × 2 transformation matrix with its exact effect on unit-square area and orientation. Tap, slide, or name each matching pair.",
-    "Pair each 2 × 2 transformation matrix with its exact effect on unit-square area and orientation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful unit-square transformation grids, parallelogram area cutouts, determinant-orientation cards, and graphing calculators on the desk, pair each 2 × 2 transformation matrix with its exact effect on unit-square area and orientation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-12-check", title: "Connect a determinant with area change: formative check",
     skillId: S_ccssMathHsnVmC12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-12","rubric-cards"],
@@ -5667,10 +4796,8 @@ const activities: Activity[] = [
   }, [
     "Matrix M has det(M) = -3 and matrix N has det(N) = 5. If a polygon of area 10 cm^2 undergoes the composite transformation MN, what are the new area and orientation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Matrix M has det(M) = -3 and matrix N has det(N) = 5. If a polygon of area 10 cm^2 undergoes the composite transformation MN, what are the new area and orientation? Answer with a single key word, number, tap, or card choice.",
-    "Matrix M has det(M) = -3 and matrix N has det(N) = 5. If a polygon of area 10 cm^2 undergoes the composite transformation MN, what are the new area and orientation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-square transformation grids, parallelogram area cutouts, determinant-orientation cards, and graphing calculators on the desk, matrix M has det(M) = -3 and matrix N has det(N) = 5. If a polygon of area 10 cm^2 undergoes the composite transformation MN, what are the new area and orientation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-12-reteach", title: "Connect a determinant with area change: another way in",
     skillId: S_ccssMathHsnVmC12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-12","steps"],
@@ -5678,10 +4805,8 @@ const activities: Activity[] = [
   }, [
     "Connect geometry straight back to determinants! A shear like [[1, k], [0, 1]] slides a rectangle's top edge sideways without changing its base or height, so geometry says area stays 1—matching det = 1(1) - k(0) = 1. When one column is a multiple of the other, both unit edges land on the exact same line, squashing every 2D shape flat—which is why det(A) = 0 simultaneously signals zero area and no inverse matrix. Follow the worked example step by step; replay or pause any part before continuing.",
     "Connect geometry straight back to determinants! A shear like [[1, k], [0, 1]] slides a rectangle's top edge sideways without changing its base or height, so geometry says area stays 1—matching det = 1(1) - k(0) = 1. When one column is a multiple of the other, both unit edges land on the exact same line, squashing every 2D shape flat—which is why det(A) = 0 simultaneously signals zero area and no inverse matrix. Listen or read along; use a key word, tap, or card when ready.",
-    "Connect geometry straight back to determinants! A shear like [[1, k], [0, 1]] slides a rectangle's top edge sideways without changing its base or height, so geometry says area stays 1—matching det = 1(1) - k(0) = 1. When one column is a multiple of the other, both unit edges land on the exact same line, squashing every 2D shape flat—which is why det(A) = 0 simultaneously signals zero area and no inverse matrix. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-square transformation grids, parallelogram area cutouts, determinant-orientation cards, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Connect geometry straight back to determinants! A shear like [[1, k], [0, 1]] slides a rectangle's top edge sideways without changing its base or height, so geometry says area stays 1—matching det = 1(1) - k(0) = 1. When one column is a multiple of the other, both unit edges land on the exact same line, squashing every 2D shape flat—which is why det(A) = 0 simultaneously signals zero area and no inverse matrix.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-12-transfer", title: "Connect a determinant with area change: in a cartographic map projection",
     skillId: S_ccssMathHsnVmC12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -5691,10 +4816,8 @@ const activities: Activity[] = [
   }, [
     "A 2.5-hectare agricultural parcel is remapped onto a planar projection grid by P = [[1.5, -0.5], [0.5, 1.5]]. What is the parcel's transformed area under P? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 2.5-hectare agricultural parcel is remapped onto a planar projection grid by P = [[1.5, -0.5], [0.5, 1.5]]. What is the parcel's transformed area under P? Answer with a single key word, number, tap, or card choice.",
-    "A 2.5-hectare agricultural parcel is remapped onto a planar projection grid by P = [[1.5, -0.5], [0.5, 1.5]]. What is the parcel's transformed area under P? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-square transformation grids, parallelogram area cutouts, determinant-orientation cards, and graphing calculators on the desk, a 2.5-hectare agricultural parcel is remapped onto a planar projection grid by P = [[1.5, -0.5], [0.5, 1.5]]. What is the parcel's transformed area under P? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-12-show", title: "Connect a determinant with area change: show what you know",
     skillId: S_ccssMathHsnVmC12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-12","rubric-cards","help-cards"],
@@ -5704,10 +4827,8 @@ const activities: Activity[] = [
   }, [
     "Find the area of the parallelogram with vertices (0, 0), (5, 2), (3, 6), and (8, 8) by forming the matrix whose columns are the two edge vectors from the origin, and determine whether orientation is preserved. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the area of the parallelogram with vertices (0, 0), (5, 2), (3, 6), and (8, 8) by forming the matrix whose columns are the two edge vectors from the origin, and determine whether orientation is preserved. Answer with a single key word, number, tap, or card choice.",
-    "Find the area of the parallelogram with vertices (0, 0), (5, 2), (3, 6), and (8, 8) by forming the matrix whose columns are the two edge vectors from the origin, and determine whether orientation is preserved. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-square transformation grids, parallelogram area cutouts, determinant-orientation cards, and graphing calculators on the desk, find the area of the parallelogram with vertices (0, 0), (5, 2), (3, 6), and (8, 8) by forming the matrix whose columns are the two edge vectors from the origin, and determine whether orientation is preserved. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-6-instruction", title: "Organize relationships in a matrix: worked example",
     skillId: S_ccssMathHsnVmC6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-6","steps"],
@@ -5715,10 +4836,8 @@ const activities: Activity[] = [
   }, [
     "A matrix stores structured relational data in m horizontal rows and n vertical columns, giving it dimension m × n (always rows first, columns second). Entry a_{i,j} sits at row i and column j, making every position carry a precise contextual meaning. In a transit or network adjacency matrix, rows represent origins and columns represent destinations—so row sums measure total outbound connections while column sums measure total inbound connections. Game-theory payoff matrices likewise cross Player A's row choices against Player B's column choices. Follow the worked example step by step; replay or pause any part before continuing.",
     "A matrix stores structured relational data in m horizontal rows and n vertical columns, giving it dimension m × n (always rows first, columns second). Entry a_{i,j} sits at row i and column j, making every position carry a precise contextual meaning. In a transit or network adjacency matrix, rows represent origins and columns represent destinations—so row sums measure total outbound connections while column sums measure total inbound connections. Game-theory payoff matrices likewise cross Player A's row choices against Player B's column choices. Listen or read along; use a key word, tap, or card when ready.",
-    "A matrix stores structured relational data in m horizontal rows and n vertical columns, giving it dimension m × n (always rows first, columns second). Entry a_{i,j} sits at row i and column j, making every position carry a precise contextual meaning. In a transit or network adjacency matrix, rows represent origins and columns represent destinations—so row sums measure total outbound connections while column sums measure total inbound connections. Game-theory payoff matrices likewise cross Player A's row choices against Player B's column choices. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled row-column matrix boards, directed-network graph cards, payoff-table organizers, and highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: A matrix stores structured relational data in m horizontal rows and n vertical columns, giving it dimension m × n (always rows first, columns second). Entry a_{i,j} sits at row i and column j, making every position carry a precise contextual meaning. In a transit or network adjacency matrix, rows represent origins and columns represent destinations—so row sums measure total outbound connections while column sums measure total inbound connections. Game-theory payoff matrices likewise cross Player A's row choices against Player B's column choices.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-6-guided", title: "Organize relationships in a matrix: guided practice",
     skillId: S_ccssMathHsnVmC6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-6","steps"],
@@ -5727,10 +4846,8 @@ const activities: Activity[] = [
   }, [
     "Delivery matrix M = [[4, 1, 0], [2, 5, 3], [0, 6, 2]] tracks direct routes from origin rows (1: North, 2: Central, 3: South) to destination columns (1: East, 2: West, 3: Port). What are the value and meaning of entry m_{2,3}? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Delivery matrix M = [[4, 1, 0], [2, 5, 3], [0, 6, 2]] tracks direct routes from origin rows (1: North, 2: Central, 3: South) to destination columns (1: East, 2: West, 3: Port). What are the value and meaning of entry m_{2,3}? Answer with a single key word, number, tap, or card choice.",
-    "Delivery matrix M = [[4, 1, 0], [2, 5, 3], [0, 6, 2]] tracks direct routes from origin rows (1: North, 2: Central, 3: South) to destination columns (1: East, 2: West, 3: Port). What are the value and meaning of entry m_{2,3}? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled row-column matrix boards, directed-network graph cards, payoff-table organizers, and highlighters on the desk, delivery matrix M = [[4, 1, 0], [2, 5, 3], [0, 6, 2]] tracks direct routes from origin rows (1: North, 2: Central, 3: South) to destination columns (1: East, 2: West, 3: Port). What are the value and meaning of entry m_{2,3}? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-6-independent", title: "Organize relationships in a matrix: independent check",
     skillId: S_ccssMathHsnVmC6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-6"],
@@ -5739,10 +4856,8 @@ const activities: Activity[] = [
   }, [
     "A campus bookstore logs stock across 2 branches (rows: Main, Annex) and 3 product lines (columns: Calculators, Notebooks, Pens) in matrix B. What are the dimensions of B, and what does the sum of row 1 represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A campus bookstore logs stock across 2 branches (rows: Main, Annex) and 3 product lines (columns: Calculators, Notebooks, Pens) in matrix B. What are the dimensions of B, and what does the sum of row 1 represent? Answer with a single key word, number, tap, or card choice.",
-    "A campus bookstore logs stock across 2 branches (rows: Main, Annex) and 3 product lines (columns: Calculators, Notebooks, Pens) in matrix B. What are the dimensions of B, and what does the sum of row 1 represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled row-column matrix boards, directed-network graph cards, payoff-table organizers, and highlighters on the desk, a campus bookstore logs stock across 2 branches (rows: Main, Annex) and 3 product lines (columns: Calculators, Notebooks, Pens) in matrix B. What are the dimensions of B, and what does the sum of row 1 represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-6-match", title: "Organize relationships in a matrix: sort and match",
     skillId: S_ccssMathHsnVmC6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-6"],
@@ -5756,10 +4871,8 @@ const activities: Activity[] = [
   }, [
     "Connect each feature of a 3 × 4 regional sales matrix S (rows = 3 stores, columns = 4 quarters) to its exact interpretation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each feature of a 3 × 4 regional sales matrix S (rows = 3 stores, columns = 4 quarters) to its exact interpretation. Tap, slide, or name each matching pair.",
-    "Connect each feature of a 3 × 4 regional sales matrix S (rows = 3 stores, columns = 4 quarters) to its exact interpretation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful labeled row-column matrix boards, directed-network graph cards, payoff-table organizers, and highlighters on the desk, connect each feature of a 3 × 4 regional sales matrix S (rows = 3 stores, columns = 4 quarters) to its exact interpretation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-6-check", title: "Organize relationships in a matrix: formative check",
     skillId: S_ccssMathHsnVmC6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-6","rubric-cards"],
@@ -5768,10 +4881,8 @@ const activities: Activity[] = [
   }, [
     "In a 3-node network, adjacency matrix A = [[0, 1, 1], [1, 0, 0], [0, 1, 0]] sets a_{i,j} = 1 when node i sends directly to node j. Which node receives direct signals from BOTH other nodes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a 3-node network, adjacency matrix A = [[0, 1, 1], [1, 0, 0], [0, 1, 0]] sets a_{i,j} = 1 when node i sends directly to node j. Which node receives direct signals from BOTH other nodes? Answer with a single key word, number, tap, or card choice.",
-    "In a 3-node network, adjacency matrix A = [[0, 1, 1], [1, 0, 0], [0, 1, 0]] sets a_{i,j} = 1 when node i sends directly to node j. Which node receives direct signals from BOTH other nodes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled row-column matrix boards, directed-network graph cards, payoff-table organizers, and highlighters on the desk, in a 3-node network, adjacency matrix A = [[0, 1, 1], [1, 0, 0], [0, 1, 0]] sets a_{i,j} = 1 when node i sends directly to node j. Which node receives direct signals from BOTH other nodes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-6-reteach", title: "Organize relationships in a matrix: another way in",
     skillId: S_ccssMathHsnVmC6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-6","steps"],
@@ -5779,10 +4890,8 @@ const activities: Activity[] = [
   }, [
     "Lock in 'Row first, Column second' with the shorthand RC: sweep across to pick your row, then drop down to pick your column. Notice the difference between row sums and column sums in a directed network: row i counts arrows leaving node i, while column j counts arrows arriving at node j. Labeling row and column headers beside every matrix keeps every calculation grounded in context. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lock in 'Row first, Column second' with the shorthand RC: sweep across to pick your row, then drop down to pick your column. Notice the difference between row sums and column sums in a directed network: row i counts arrows leaving node i, while column j counts arrows arriving at node j. Labeling row and column headers beside every matrix keeps every calculation grounded in context. Listen or read along; use a key word, tap, or card when ready.",
-    "Lock in 'Row first, Column second' with the shorthand RC: sweep across to pick your row, then drop down to pick your column. Notice the difference between row sums and column sums in a directed network: row i counts arrows leaving node i, while column j counts arrows arriving at node j. Labeling row and column headers beside every matrix keeps every calculation grounded in context. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled row-column matrix boards, directed-network graph cards, payoff-table organizers, and highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Lock in 'Row first, Column second' with the shorthand RC: sweep across to pick your row, then drop down to pick your column. Notice the difference between row sums and column sums in a directed network: row i counts arrows leaving node i, while column j counts arrows arriving at node j. Labeling row and column headers beside every matrix keeps every calculation grounded in context.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-6-transfer", title: "Organize relationships in a matrix: in a game-theory payoff table",
     skillId: S_ccssMathHsnVmC6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -5792,10 +4901,8 @@ const activities: Activity[] = [
   }, [
     "Payoff matrix P = [[12, -4], [6, 9]] lists Player A's pricing strategies as rows (Row 1: High, Row 2: Low) and Player B's responses as columns (Col 1: Match, Col 2: Discount), showing Player A's profit in thousands of dollars. What is Player A's outcome if A chooses High and B chooses Discount? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Payoff matrix P = [[12, -4], [6, 9]] lists Player A's pricing strategies as rows (Row 1: High, Row 2: Low) and Player B's responses as columns (Col 1: Match, Col 2: Discount), showing Player A's profit in thousands of dollars. What is Player A's outcome if A chooses High and B chooses Discount? Answer with a single key word, number, tap, or card choice.",
-    "Payoff matrix P = [[12, -4], [6, 9]] lists Player A's pricing strategies as rows (Row 1: High, Row 2: Low) and Player B's responses as columns (Col 1: Match, Col 2: Discount), showing Player A's profit in thousands of dollars. What is Player A's outcome if A chooses High and B chooses Discount? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled row-column matrix boards, directed-network graph cards, payoff-table organizers, and highlighters on the desk, payoff matrix P = [[12, -4], [6, 9]] lists Player A's pricing strategies as rows (Row 1: High, Row 2: Low) and Player B's responses as columns (Col 1: Match, Col 2: Discount), showing Player A's profit in thousands of dollars. What is Player A's outcome if A chooses High and B chooses Discount? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-6-show", title: "Organize relationships in a matrix: show what you know",
     skillId: S_ccssMathHsnVmC6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-6","rubric-cards","help-cards"],
@@ -5805,10 +4912,8 @@ const activities: Activity[] = [
   }, [
     "Fiber-optic matrix C = [[0, 2, 1], [2, 0, 3], [1, 3, 0]] counts two-way cables linking Hubs 1, 2, and 3. Why is C symmetric with zeros on its main diagonal, and how many total cables connect to Hub 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Fiber-optic matrix C = [[0, 2, 1], [2, 0, 3], [1, 3, 0]] counts two-way cables linking Hubs 1, 2, and 3. Why is C symmetric with zeros on its main diagonal, and how many total cables connect to Hub 3? Answer with a single key word, number, tap, or card choice.",
-    "Fiber-optic matrix C = [[0, 2, 1], [2, 0, 3], [1, 3, 0]] counts two-way cables linking Hubs 1, 2, and 3. Why is C symmetric with zeros on its main diagonal, and how many total cables connect to Hub 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled row-column matrix boards, directed-network graph cards, payoff-table organizers, and highlighters on the desk, fiber-optic matrix C = [[0, 2, 1], [2, 0, 3], [1, 3, 0]] counts two-way cables linking Hubs 1, 2, and 3. Why is C symmetric with zeros on its main diagonal, and how many total cables connect to Hub 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-7-instruction", title: "Apply one multiplier to a whole matrix: worked example",
     skillId: S_ccssMathHsnVmC7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-7","steps"],
@@ -5816,10 +4921,8 @@ const activities: Activity[] = [
   }, [
     "Multiplying a matrix A by a real scalar k multiplies EVERY entry a_{i,j} by k, yielding a new matrix kA with the exact same dimensions as A. Scalar multiplication models any uniform scaling across an entire dataset—such as converting currency rates, applying a 25% discount (0.75P), or scaling recipe quantities for multiple batches. Scalar multiplication also distributes cleanly across matrix sums and differences: k(A + B) = kA + kB. Follow the worked example step by step; replay or pause any part before continuing.",
     "Multiplying a matrix A by a real scalar k multiplies EVERY entry a_{i,j} by k, yielding a new matrix kA with the exact same dimensions as A. Scalar multiplication models any uniform scaling across an entire dataset—such as converting currency rates, applying a 25% discount (0.75P), or scaling recipe quantities for multiple batches. Scalar multiplication also distributes cleanly across matrix sums and differences: k(A + B) = kA + kB. Listen or read along; use a key word, tap, or card when ready.",
-    "Multiplying a matrix A by a real scalar k multiplies EVERY entry a_{i,j} by k, yielding a new matrix kA with the exact same dimensions as A. Scalar multiplication models any uniform scaling across an entire dataset—such as converting currency rates, applying a 25% discount (0.75P), or scaling recipe quantities for multiple batches. Scalar multiplication also distributes cleanly across matrix sums and differences: k(A + B) = kA + kB. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scalar-matrix entry-grid boards, pricing-markup worksheets, percent-multiplier cards, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Multiplying a matrix A by a real scalar k multiplies EVERY entry a_{i,j} by k, yielding a new matrix kA with the exact same dimensions as A. Scalar multiplication models any uniform scaling across an entire dataset—such as converting currency rates, applying a 25% discount (0.75P), or scaling recipe quantities for multiple batches. Scalar multiplication also distributes cleanly across matrix sums and differences: k(A + B) = kA + kB.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-7-guided", title: "Apply one multiplier to a whole matrix: guided practice",
     skillId: S_ccssMathHsnVmC7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-7","steps"],
@@ -5828,10 +4931,8 @@ const activities: Activity[] = [
   }, [
     "Compute the scalar multiple 3M for the 2 × 2 matrix M = [[-2, 5], [4, -1]]. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the scalar multiple 3M for the 2 × 2 matrix M = [[-2, 5], [4, -1]]. Answer with a single key word, number, tap, or card choice.",
-    "Compute the scalar multiple 3M for the 2 × 2 matrix M = [[-2, 5], [4, -1]]. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scalar-matrix entry-grid boards, pricing-markup worksheets, percent-multiplier cards, and calculators on the desk, compute the scalar multiple 3M for the 2 × 2 matrix M = [[-2, 5], [4, -1]]. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-7-independent", title: "Apply one multiplier to a whole matrix: independent check",
     skillId: S_ccssMathHsnVmC7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-7"],
@@ -5840,10 +4941,8 @@ const activities: Activity[] = [
   }, [
     "A 2 × 3 store pricing matrix P = [[20, 36, 44], [12, 28, 60]] undergoes a uniform 25% markdown, modeled by 0.75P. What is the updated pricing matrix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 2 × 3 store pricing matrix P = [[20, 36, 44], [12, 28, 60]] undergoes a uniform 25% markdown, modeled by 0.75P. What is the updated pricing matrix? Answer with a single key word, number, tap, or card choice.",
-    "A 2 × 3 store pricing matrix P = [[20, 36, 44], [12, 28, 60]] undergoes a uniform 25% markdown, modeled by 0.75P. What is the updated pricing matrix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scalar-matrix entry-grid boards, pricing-markup worksheets, percent-multiplier cards, and calculators on the desk, a 2 × 3 store pricing matrix P = [[20, 36, 44], [12, 28, 60]] undergoes a uniform 25% markdown, modeled by 0.75P. What is the updated pricing matrix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-7-match", title: "Apply one multiplier to a whole matrix: sort and match",
     skillId: S_ccssMathHsnVmC7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-7"],
@@ -5857,10 +4956,8 @@ const activities: Activity[] = [
   }, [
     "Pair each scalar expression involving A = [[4, -8], [12, 6]] with its resulting 2 × 2 matrix. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each scalar expression involving A = [[4, -8], [12, 6]] with its resulting 2 × 2 matrix. Tap, slide, or name each matching pair.",
-    "Pair each scalar expression involving A = [[4, -8], [12, 6]] with its resulting 2 × 2 matrix. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful scalar-matrix entry-grid boards, pricing-markup worksheets, percent-multiplier cards, and calculators on the desk, pair each scalar expression involving A = [[4, -8], [12, 6]] with its resulting 2 × 2 matrix. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-7-check", title: "Apply one multiplier to a whole matrix: formative check",
     skillId: S_ccssMathHsnVmC7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-7","rubric-cards"],
@@ -5869,10 +4966,8 @@ const activities: Activity[] = [
   }, [
     "Given A = [[3, -1], [2, 5]] and B = [[-2, 4], [1, -3]], compute the linear combination 2A - 3B. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given A = [[3, -1], [2, 5]] and B = [[-2, 4], [1, -3]], compute the linear combination 2A - 3B. Answer with a single key word, number, tap, or card choice.",
-    "Given A = [[3, -1], [2, 5]] and B = [[-2, 4], [1, -3]], compute the linear combination 2A - 3B. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scalar-matrix entry-grid boards, pricing-markup worksheets, percent-multiplier cards, and calculators on the desk, given A = [[3, -1], [2, 5]] and B = [[-2, 4], [1, -3]], compute the linear combination 2A - 3B. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-7-reteach", title: "Apply one multiplier to a whole matrix: another way in",
     skillId: S_ccssMathHsnVmC7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-7","steps"],
@@ -5880,10 +4975,8 @@ const activities: Activity[] = [
   }, [
     "Every single entry in every row and column gets multiplied by the scalar k—never just the first row! For a discount of r%, remember to multiply by the retained fraction (1 - r) rather than by r itself (a 25% discount keeps 75%, or 0.75P). When evaluating 2A - 3B, it helps to compute 2A and (-3)B separately and then add corresponding entries so double negatives stay transparent. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every single entry in every row and column gets multiplied by the scalar k—never just the first row! For a discount of r%, remember to multiply by the retained fraction (1 - r) rather than by r itself (a 25% discount keeps 75%, or 0.75P). When evaluating 2A - 3B, it helps to compute 2A and (-3)B separately and then add corresponding entries so double negatives stay transparent. Listen or read along; use a key word, tap, or card when ready.",
-    "Every single entry in every row and column gets multiplied by the scalar k—never just the first row! For a discount of r%, remember to multiply by the retained fraction (1 - r) rather than by r itself (a 25% discount keeps 75%, or 0.75P). When evaluating 2A - 3B, it helps to compute 2A and (-3)B separately and then add corresponding entries so double negatives stay transparent. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scalar-matrix entry-grid boards, pricing-markup worksheets, percent-multiplier cards, and calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Every single entry in every row and column gets multiplied by the scalar k—never just the first row! For a discount of r%, remember to multiply by the retained fraction (1 - r) rather than by r itself (a 25% discount keeps 75%, or 0.75P). When evaluating 2A - 3B, it helps to compute 2A and (-3)B separately and then add corresponding entries so double negatives stay transparent.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-7-transfer", title: "Apply one multiplier to a whole matrix: in a commercial bakery production plan",
     skillId: S_ccssMathHsnVmC7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -5893,10 +4986,8 @@ const activities: Activity[] = [
   }, [
     "Matrix R = [[12, 8, 5], [9, 6, 4]] lists kilograms of flour, sugar, and butter per standard batch of cakes (Row 1) and tarts (Row 2). Compute 2.5R to scale ingredients for 2.5 batches of each. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Matrix R = [[12, 8, 5], [9, 6, 4]] lists kilograms of flour, sugar, and butter per standard batch of cakes (Row 1) and tarts (Row 2). Compute 2.5R to scale ingredients for 2.5 batches of each. Answer with a single key word, number, tap, or card choice.",
-    "Matrix R = [[12, 8, 5], [9, 6, 4]] lists kilograms of flour, sugar, and butter per standard batch of cakes (Row 1) and tarts (Row 2). Compute 2.5R to scale ingredients for 2.5 batches of each. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scalar-matrix entry-grid boards, pricing-markup worksheets, percent-multiplier cards, and calculators on the desk, matrix R = [[12, 8, 5], [9, 6, 4]] lists kilograms of flour, sugar, and butter per standard batch of cakes (Row 1) and tarts (Row 2). Compute 2.5R to scale ingredients for 2.5 batches of each. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-7-show", title: "Apply one multiplier to a whole matrix: show what you know",
     skillId: S_ccssMathHsnVmC7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-7","rubric-cards","help-cards"],
@@ -5906,10 +4997,8 @@ const activities: Activity[] = [
   }, [
     "Supplier cost matrix C = [[40, 80], [60, 100]] receives a 10% price increase (1.1C) followed by a 20% volume rebate on the updated prices, giving 0.8(1.1C). What single scalar multiple applies, and what is the resulting matrix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Supplier cost matrix C = [[40, 80], [60, 100]] receives a 10% price increase (1.1C) followed by a 20% volume rebate on the updated prices, giving 0.8(1.1C). What single scalar multiple applies, and what is the resulting matrix? Answer with a single key word, number, tap, or card choice.",
-    "Supplier cost matrix C = [[40, 80], [60, 100]] receives a 10% price increase (1.1C) followed by a 20% volume rebate on the updated prices, giving 0.8(1.1C). What single scalar multiple applies, and what is the resulting matrix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scalar-matrix entry-grid boards, pricing-markup worksheets, percent-multiplier cards, and calculators on the desk, supplier cost matrix C = [[40, 80], [60, 100]] receives a 10% price increase (1.1C) followed by a 20% volume rebate on the updated prices, giving 0.8(1.1C). What single scalar multiple applies, and what is the resulting matrix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-8-instruction", title: "Calculate with compatible matrices: worked example",
     skillId: S_ccssMathHsnVmC8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-8","steps"],
@@ -5917,10 +5006,8 @@ const activities: Activity[] = [
   }, [
     "Matrices can be added or subtracted ONLY when they share identical m × n dimensions, combining matching (i, j) positions. Matrix multiplication AB is defined ONLY when the number of columns in A equals the number of rows in B: multiplying an (m × p) matrix by a (p × n) matrix produces an (m × n) matrix. Every entry (AB)_{i,j} is the dot product of row i of A with column j of B—multiply paired entries in order and sum all products. Follow the worked example step by step; replay or pause any part before continuing.",
     "Matrices can be added or subtracted ONLY when they share identical m × n dimensions, combining matching (i, j) positions. Matrix multiplication AB is defined ONLY when the number of columns in A equals the number of rows in B: multiplying an (m × p) matrix by a (p × n) matrix produces an (m × n) matrix. Every entry (AB)_{i,j} is the dot product of row i of A with column j of B—multiply paired entries in order and sum all products. Listen or read along; use a key word, tap, or card when ready.",
-    "Matrices can be added or subtracted ONLY when they share identical m × n dimensions, combining matching (i, j) positions. Matrix multiplication AB is defined ONLY when the number of columns in A equals the number of rows in B: multiplying an (m × p) matrix by a (p × n) matrix produces an (m × n) matrix. Every entry (AB)_{i,j} is the dot product of row i of A with column j of B—multiply paired entries in order and sum all products. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful matrix-dimension compatibility dominoes, row-by-column dot-product templates, color-coded strip overlays, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Matrices can be added or subtracted ONLY when they share identical m × n dimensions, combining matching (i, j) positions. Matrix multiplication AB is defined ONLY when the number of columns in A equals the number of rows in B: multiplying an (m × p) matrix by a (p × n) matrix produces an (m × n) matrix. Every entry (AB)_{i,j} is the dot product of row i of A with column j of B—multiply paired entries in order and sum all products.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-8-guided", title: "Calculate with compatible matrices: guided practice",
     skillId: S_ccssMathHsnVmC8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-8","steps"],
@@ -5929,10 +5016,8 @@ const activities: Activity[] = [
   }, [
     "Compute the matrix product AB for A = [[2, 1], [3, -2]] and B = [[4, -1], [0, 5]]. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the matrix product AB for A = [[2, 1], [3, -2]] and B = [[4, -1], [0, 5]]. Answer with a single key word, number, tap, or card choice.",
-    "Compute the matrix product AB for A = [[2, 1], [3, -2]] and B = [[4, -1], [0, 5]]. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matrix-dimension compatibility dominoes, row-by-column dot-product templates, color-coded strip overlays, and graphing calculators on the desk, compute the matrix product AB for A = [[2, 1], [3, -2]] and B = [[4, -1], [0, 5]]. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-8-independent", title: "Calculate with compatible matrices: independent check",
     skillId: S_ccssMathHsnVmC8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-8"],
@@ -5941,10 +5026,8 @@ const activities: Activity[] = [
   }, [
     "Matrix P has dimension 2 × 3, matrix Q has dimension 3 × 4, and matrix R has dimension 2 × 4. Which combined operation is defined, and what are its resulting dimensions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Matrix P has dimension 2 × 3, matrix Q has dimension 3 × 4, and matrix R has dimension 2 × 4. Which combined operation is defined, and what are its resulting dimensions? Answer with a single key word, number, tap, or card choice.",
-    "Matrix P has dimension 2 × 3, matrix Q has dimension 3 × 4, and matrix R has dimension 2 × 4. Which combined operation is defined, and what are its resulting dimensions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matrix-dimension compatibility dominoes, row-by-column dot-product templates, color-coded strip overlays, and graphing calculators on the desk, matrix P has dimension 2 × 3, matrix Q has dimension 3 × 4, and matrix R has dimension 2 × 4. Which combined operation is defined, and what are its resulting dimensions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-8-match", title: "Calculate with compatible matrices: sort and match",
     skillId: S_ccssMathHsnVmC8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-8"],
@@ -5958,10 +5041,8 @@ const activities: Activity[] = [
   }, [
     "Group each matrix-dimension pairing with whether the indicated operation is defined and what output shape it produces. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Group each matrix-dimension pairing with whether the indicated operation is defined and what output shape it produces. Tap, slide, or name each matching pair.",
-    "Group each matrix-dimension pairing with whether the indicated operation is defined and what output shape it produces. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful matrix-dimension compatibility dominoes, row-by-column dot-product templates, color-coded strip overlays, and graphing calculators on the desk, group each matrix-dimension pairing with whether the indicated operation is defined and what output shape it produces. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-8-check", title: "Calculate with compatible matrices: formative check",
     skillId: S_ccssMathHsnVmC8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-8","rubric-cards"],
@@ -5970,10 +5051,8 @@ const activities: Activity[] = [
   }, [
     "Multiply the 2 × 3 matrix X = [[1, -2, 3], [0, 4, -1]] by the 3 × 2 matrix Y = [[2, 1], [-1, 3], [4, 0]]. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Multiply the 2 × 3 matrix X = [[1, -2, 3], [0, 4, -1]] by the 3 × 2 matrix Y = [[2, 1], [-1, 3], [4, 0]]. Answer with a single key word, number, tap, or card choice.",
-    "Multiply the 2 × 3 matrix X = [[1, -2, 3], [0, 4, -1]] by the 3 × 2 matrix Y = [[2, 1], [-1, 3], [4, 0]]. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matrix-dimension compatibility dominoes, row-by-column dot-product templates, color-coded strip overlays, and graphing calculators on the desk, multiply the 2 × 3 matrix X = [[1, -2, 3], [0, 4, -1]] by the 3 × 2 matrix Y = [[2, 1], [-1, 3], [4, 0]]. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-8-reteach", title: "Calculate with compatible matrices: another way in",
     skillId: S_ccssMathHsnVmC8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-8","steps"],
@@ -5981,10 +5060,8 @@ const activities: Activity[] = [
   }, [
     "Always write dimensions side by side as (m × p)(p × n) before multiplying! Check the two inner numbers first: if they match, multiplication is valid and the two outer numbers give the output shape m × n. Never multiply two matrices entry-by-entry as if you were adding them—trace across row i of the first matrix while moving down column j of the second, summing each product pair. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always write dimensions side by side as (m × p)(p × n) before multiplying! Check the two inner numbers first: if they match, multiplication is valid and the two outer numbers give the output shape m × n. Never multiply two matrices entry-by-entry as if you were adding them—trace across row i of the first matrix while moving down column j of the second, summing each product pair. Listen or read along; use a key word, tap, or card when ready.",
-    "Always write dimensions side by side as (m × p)(p × n) before multiplying! Check the two inner numbers first: if they match, multiplication is valid and the two outer numbers give the output shape m × n. Never multiply two matrices entry-by-entry as if you were adding them—trace across row i of the first matrix while moving down column j of the second, summing each product pair. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful matrix-dimension compatibility dominoes, row-by-column dot-product templates, color-coded strip overlays, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Always write dimensions side by side as (m × p)(p × n) before multiplying! Check the two inner numbers first: if they match, multiplication is valid and the two outer numbers give the output shape m × n. Never multiply two matrices entry-by-entry as if you were adding them—trace across row i of the first matrix while moving down column j of the second, summing each product pair.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-8-transfer", title: "Calculate with compatible matrices: in a sports-equipment retail ledger",
     skillId: S_ccssMathHsnVmC8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -5994,10 +5071,8 @@ const activities: Activity[] = [
   }, [
     "Quantity matrix Q = [[10, 6, 4], [8, 12, 5]] lists rackets, balls, and bags sold at Store 1 (Row 1) and Store 2 (Row 2). Price column P = [[50], [15], [30]] gives unit prices in dollars. Compute QP to find total revenue for each store. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Quantity matrix Q = [[10, 6, 4], [8, 12, 5]] lists rackets, balls, and bags sold at Store 1 (Row 1) and Store 2 (Row 2). Price column P = [[50], [15], [30]] gives unit prices in dollars. Compute QP to find total revenue for each store. Answer with a single key word, number, tap, or card choice.",
-    "Quantity matrix Q = [[10, 6, 4], [8, 12, 5]] lists rackets, balls, and bags sold at Store 1 (Row 1) and Store 2 (Row 2). Price column P = [[50], [15], [30]] gives unit prices in dollars. Compute QP to find total revenue for each store. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matrix-dimension compatibility dominoes, row-by-column dot-product templates, color-coded strip overlays, and graphing calculators on the desk, quantity matrix Q = [[10, 6, 4], [8, 12, 5]] lists rackets, balls, and bags sold at Store 1 (Row 1) and Store 2 (Row 2). Price column P = [[50], [15], [30]] gives unit prices in dollars. Compute QP to find total revenue for each store. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-8-show", title: "Calculate with compatible matrices: show what you know",
     skillId: S_ccssMathHsnVmC8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-8","rubric-cards","help-cards"],
@@ -6007,10 +5082,8 @@ const activities: Activity[] = [
   }, [
     "Given A = [[3, -1], [2, 4]], B = [[1, 2], [-3, 0]], and C = [[2, -5], [1, 3]], evaluate the expression AB - C completely. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given A = [[3, -1], [2, 4]], B = [[1, 2], [-3, 0]], and C = [[2, -5], [1, 3]], evaluate the expression AB - C completely. Answer with a single key word, number, tap, or card choice.",
-    "Given A = [[3, -1], [2, 4]], B = [[1, 2], [-3, 0]], and C = [[2, -5], [1, 3]], evaluate the expression AB - C completely. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matrix-dimension compatibility dominoes, row-by-column dot-product templates, color-coded strip overlays, and graphing calculators on the desk, given A = [[3, -1], [2, 4]], B = [[1, 2], [-3, 0]], and C = [[2, -5], [1, 3]], evaluate the expression AB - C completely. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-9-instruction", title: "Check which multiplication rules matrices obey: worked example",
     skillId: S_ccssMathHsnVmC9, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-9","steps"],
@@ -6018,10 +5091,8 @@ const activities: Activity[] = [
   }, [
     "Matrix multiplication obeys two core laws from real-number algebra whenever dimensions match: associativity (AB)C = A(BC) and distributivity A(B + C) = AB + AC (plus (B + C)A = BA + CA). Crucially, however, matrix multiplication is NOT commutative in general: AB usually differs from BA, and for rectangular matrices one product can exist while the reversed product is undefined. Because order cannot be swapped freely, expanding (A + B)^2 produces A^2 + AB + BA + B^2 rather than A^2 + 2AB + B^2. Follow the worked example step by step; replay or pause any part before continuing.",
     "Matrix multiplication obeys two core laws from real-number algebra whenever dimensions match: associativity (AB)C = A(BC) and distributivity A(B + C) = AB + AC (plus (B + C)A = BA + CA). Crucially, however, matrix multiplication is NOT commutative in general: AB usually differs from BA, and for rectangular matrices one product can exist while the reversed product is undefined. Because order cannot be swapped freely, expanding (A + B)^2 produces A^2 + AB + BA + B^2 rather than A^2 + 2AB + B^2. Listen or read along; use a key word, tap, or card when ready.",
-    "Matrix multiplication obeys two core laws from real-number algebra whenever dimensions match: associativity (AB)C = A(BC) and distributivity A(B + C) = AB + AC (plus (B + C)A = BA + CA). Crucially, however, matrix multiplication is NOT commutative in general: AB usually differs from BA, and for rectangular matrices one product can exist while the reversed product is undefined. Because order cannot be swapped freely, expanding (A + B)^2 produces A^2 + AB + BA + B^2 rather than A^2 + 2AB + B^2. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful matrix-property proof cards, non-commutativity counterexample pairs, 2D transformation overlays, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Matrix multiplication obeys two core laws from real-number algebra whenever dimensions match: associativity (AB)C = A(BC) and distributivity A(B + C) = AB + AC (plus (B + C)A = BA + CA). Crucially, however, matrix multiplication is NOT commutative in general: AB usually differs from BA, and for rectangular matrices one product can exist while the reversed product is undefined. Because order cannot be swapped freely, expanding (A + B)^2 produces A^2 + AB + BA + B^2 rather than A^2 + 2AB + B^2.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-9-guided", title: "Check which multiplication rules matrices obey: guided practice",
     skillId: S_ccssMathHsnVmC9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-9","steps"],
@@ -6030,10 +5101,8 @@ const activities: Activity[] = [
   }, [
     "Let A = [[1, 2], [0, 3]] and B = [[2, 0], [1, -1]]. Compute both AB and BA to test whether matrix multiplication commutes here. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Let A = [[1, 2], [0, 3]] and B = [[2, 0], [1, -1]]. Compute both AB and BA to test whether matrix multiplication commutes here. Answer with a single key word, number, tap, or card choice.",
-    "Let A = [[1, 2], [0, 3]] and B = [[2, 0], [1, -1]]. Compute both AB and BA to test whether matrix multiplication commutes here. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matrix-property proof cards, non-commutativity counterexample pairs, 2D transformation overlays, and graphing calculators on the desk, let A = [[1, 2], [0, 3]] and B = [[2, 0], [1, -1]]. Compute both AB and BA to test whether matrix multiplication commutes here. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-9-independent", title: "Check which multiplication rules matrices obey: independent check",
     skillId: S_ccssMathHsnVmC9, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-9"],
@@ -6042,10 +5111,8 @@ const activities: Activity[] = [
   }, [
     "For general 2 × 2 square matrices A and B, which expansion of (A + B)^2 is always guaranteed without assuming A and B commute? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For general 2 × 2 square matrices A and B, which expansion of (A + B)^2 is always guaranteed without assuming A and B commute? Answer with a single key word, number, tap, or card choice.",
-    "For general 2 × 2 square matrices A and B, which expansion of (A + B)^2 is always guaranteed without assuming A and B commute? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matrix-property proof cards, non-commutativity counterexample pairs, 2D transformation overlays, and graphing calculators on the desk, for general 2 × 2 square matrices A and B, which expansion of (A + B)^2 is always guaranteed without assuming A and B commute? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-9-match", title: "Check which multiplication rules matrices obey: sort and match",
     skillId: S_ccssMathHsnVmC9, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-9"],
@@ -6059,10 +5126,8 @@ const activities: Activity[] = [
   }, [
     "Classify each matrix algebra property (assuming compatible square dimensions) as universally valid or not generally valid. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each matrix algebra property (assuming compatible square dimensions) as universally valid or not generally valid. Tap, slide, or name each matching pair.",
-    "Classify each matrix algebra property (assuming compatible square dimensions) as universally valid or not generally valid. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful matrix-property proof cards, non-commutativity counterexample pairs, 2D transformation overlays, and graphing calculators on the desk, classify each matrix algebra property (assuming compatible square dimensions) as universally valid or not generally valid. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-9-check", title: "Check which multiplication rules matrices obey: formative check",
     skillId: S_ccssMathHsnVmC9, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-9","rubric-cards"],
@@ -6071,10 +5136,8 @@ const activities: Activity[] = [
   }, [
     "Let A = [[1, 0], [2, 1]], B = [[0, 1], [1, 0]], and C = [[2, -1], [0, 3]]. Compare A(B + C) against AB + AC. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Let A = [[1, 0], [2, 1]], B = [[0, 1], [1, 0]], and C = [[2, -1], [0, 3]]. Compare A(B + C) against AB + AC. Answer with a single key word, number, tap, or card choice.",
-    "Let A = [[1, 0], [2, 1]], B = [[0, 1], [1, 0]], and C = [[2, -1], [0, 3]]. Compare A(B + C) against AB + AC. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matrix-property proof cards, non-commutativity counterexample pairs, 2D transformation overlays, and graphing calculators on the desk, let A = [[1, 0], [2, 1]], B = [[0, 1], [1, 0]], and C = [[2, -1], [0, 3]]. Compare A(B + C) against AB + AC. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-9-reteach", title: "Check which multiplication rules matrices obey: another way in",
     skillId: S_ccssMathHsnVmC9, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-hsn-vm-c-9","steps"],
@@ -6082,10 +5145,8 @@ const activities: Activity[] = [
   }, [
     "Think of matrices as sequential actions: putting on socks (B) and then shoes (A) produces a completely different outcome from shoes first and socks second! Regrouping three consecutive actions as (AB)C or A(BC) keeps their left-to-right order untouched, so associativity holds—whereas swapping two adjacent matrices reverses which action runs first and usually changes the result. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of matrices as sequential actions: putting on socks (B) and then shoes (A) produces a completely different outcome from shoes first and socks second! Regrouping three consecutive actions as (AB)C or A(BC) keeps their left-to-right order untouched, so associativity holds—whereas swapping two adjacent matrices reverses which action runs first and usually changes the result. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of matrices as sequential actions: putting on socks (B) and then shoes (A) produces a completely different outcome from shoes first and socks second! Regrouping three consecutive actions as (AB)C or A(BC) keeps their left-to-right order untouched, so associativity holds—whereas swapping two adjacent matrices reverses which action runs first and usually changes the result. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful matrix-property proof cards, non-commutativity counterexample pairs, 2D transformation overlays, and graphing calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Think of matrices as sequential actions: putting on socks (B) and then shoes (A) produces a completely different outcome from shoes first and socks second! Regrouping three consecutive actions as (AB)C or A(BC) keeps their left-to-right order untouched, so associativity holds—whereas swapping two adjacent matrices reverses which action runs first and usually changes the result.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-9-transfer", title: "Check which multiplication rules matrices obey: in a 2D animation pipeline",
     skillId: S_ccssMathHsnVmC9, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g9-transfer","band:9-12"],
@@ -6095,10 +5156,8 @@ const activities: Activity[] = [
   }, [
     "Matrix R = [[0, -1], [1, 0]] rotates a sprite 90° counterclockwise, and S = [[2, 0], [0, 1]] doubles its horizontal coordinates. Compare the composite products SR and RS. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Matrix R = [[0, -1], [1, 0]] rotates a sprite 90° counterclockwise, and S = [[2, 0], [0, 1]] doubles its horizontal coordinates. Compare the composite products SR and RS. Answer with a single key word, number, tap, or card choice.",
-    "Matrix R = [[0, -1], [1, 0]] rotates a sprite 90° counterclockwise, and S = [[2, 0], [0, 1]] doubles its horizontal coordinates. Compare the composite products SR and RS. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matrix-property proof cards, non-commutativity counterexample pairs, 2D transformation overlays, and graphing calculators on the desk, matrix R = [[0, -1], [1, 0]] rotates a sprite 90° counterclockwise, and S = [[2, 0], [0, 1]] doubles its horizontal coordinates. Compare the composite products SR and RS. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
-  remActivity({
+  ], "9-12", "math-g9", unclaimedLevels),
+  remWaveActivity({
     id: "math-g9-ccss-math-hsn-vm-c-9-show", title: "Check which multiplication rules matrices obey: show what you know",
     skillId: S_ccssMathHsnVmC9, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-hsn-vm-c-9","rubric-cards","help-cards"],
@@ -6108,9 +5167,7 @@ const activities: Activity[] = [
   }, [
     "For two 2 × 2 matrices M and N, expanding (M - N)(M + N) by distributivity yields M^2 + MN - NM - N^2. Under what exact condition does (M - N)(M + N) equal M^2 - N^2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For two 2 × 2 matrices M and N, expanding (M - N)(M + N) by distributivity yields M^2 + MN - NM - N^2. Under what exact condition does (M - N)(M + N) equal M^2 - N^2? Answer with a single key word, number, tap, or card choice.",
-    "For two 2 × 2 matrices M and N, expanding (M - N)(M + N) by distributivity yields M^2 + MN - NM - N^2. Under what exact condition does (M - N)(M + N) equal M^2 - N^2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matrix-property proof cards, non-commutativity counterexample pairs, 2D transformation overlays, and graphing calculators on the desk, for two 2 × 2 matrices M and N, expanding (M - N)(M + N) by distributivity yields M^2 + MN - NM - N^2. Under what exact condition does (M - N)(M + N) equal M^2 - N^2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g9"),
+  ], "9-12", "math-g9", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -6130,7 +5187,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Math · Grade 9 · Algebra & Number · Skill Lessons · Fall 2026", "9-12", "polynomial algebra tiles, degree-sorted term strips, box-method grids, and dry-erase boards; synthetic-division templates, polynomial evaluation tables, remainder-factor cards, and calculators; factored polynomial cards, sign-chart strips, coordinate grids, and graphing calculators"),
+  levelAdaptations: remWaveLevelAdaptations("Math · Grade 9 · Algebra & Number · Skill Lessons · Fall 2026", "9-12", "polynomial algebra tiles, degree-sorted term strips, box-method grids, and dry-erase boards; synthetic-division templates, polynomial evaluation tables, remainder-factor cards, and calculators; factored polynomial cards, sign-chart strips, coordinate grids, and graphing calculators", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

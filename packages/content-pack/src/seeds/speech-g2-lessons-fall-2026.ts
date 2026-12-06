@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 20 skill(s) in `k12w2-speech-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -73,8 +72,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-ela-2-sl-6", "Add a reason or detail to a whole sentence", "Speech and Communication · Grade 2 · Skill Lessons · Fall 2026 · Grade 2", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Add a reason or detail to a whole sentence: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"This pack assesses particular speech or communication skills. A generic object choice cannot show a specific sound or communicative act, and no corresponding observation routine is authored here."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-belly-breath-speaking-instruction", title: "Use a visual cue for easy breathing: watch and learn",
     skillId: S_aivoSpeech2BellyBreathSpeaking, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-belly-breath-speaking","steps"],
@@ -82,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "Our breath is the gentle breeze that powers comfortable speaking! When we take a rushed gasp up high in our chest, our shoulders hike up toward our ears and our neck feels tight. When we take an easy belly breath, our shoulders stay low and soft while our belly rises gently like a tiny paper boat lifting on a calm wave! Rest a hand or soft cue card on your belly to feel that smooth rise before sharing a short message—or place the three picture steps in order via pointing or AAC! One step at a time: we look at one example first, then review the key idea together.",
     "Our breath is the gentle breeze that powers comfortable speaking! When we take a rushed gasp up high in our chest, our shoulders hike up toward our ears and our neck feels tight. When we take an easy belly breath, our shoulders stay low and soft while our belly rises gently like a tiny paper boat lifting on a calm wave! Rest a hand or soft cue card on your belly to feel that smooth rise before sharing a short message—or place the three picture steps in order via pointing or AAC! Watch and listen; tap, point, or say one word when ready.",
-    "Our breath is the gentle breeze that powers comfortable speaking! When we take a rushed gasp up high in our chest, our shoulders hike up toward our ears and our neck feels tight. When we take an easy belly breath, our shoulders stay low and soft while our belly rises gently like a tiny paper boat lifting on a calm wave! Rest a hand or soft cue card on your belly to feel that smooth rise before sharing a short message—or place the three picture steps in order via pointing or AAC! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a light paper sailboat or small plush toy, a 3-step Breath Sequence Strip (Relax Shoulders, Gentle Belly Rise, Share Message), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Our breath is the gentle breeze that powers comfortable speaking! When we take a rushed gasp up high in our chest, our shoulders hike up toward our ears and our neck feels tight. When we take an easy belly breath, our shoulders stay low and soft while our belly rises gently like a tiny paper boat lifting on a calm wave! Rest a hand or soft cue card on your belly to feel that smooth rise before sharing a short message—or place the three picture steps in order via pointing or AAC!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-belly-breath-speaking-guided", title: "Use a visual cue for easy breathing: try it together",
     skillId: S_aivoSpeech2BellyBreathSpeaking, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-belly-breath-speaking","steps"],
@@ -94,10 +93,8 @@ const activities: Activity[] = [
   }, [
     "Watch two puppets take a breath before saying hello. Frog Puppet keeps his shoulders down and lets his round belly rise gently like a wave. Crab Puppet lifts both shoulders high up by his ears with a tight gasp. Which puppet used a comfortable belly breath? Take your time; one step at a time with read-aloud available.",
     "Watch two puppets take a breath before saying hello. Frog Puppet keeps his shoulders down and lets his round belly rise gently like a wave. Crab Puppet lifts both shoulders high up by his ears with a tight gasp. Which puppet used a comfortable belly breath? Point, tap, or say one word to answer.",
-    "Watch two puppets take a breath before saying hello. Frog Puppet keeps his shoulders down and lets his round belly rise gently like a wave. Crab Puppet lifts both shoulders high up by his ears with a tight gasp. Which puppet used a comfortable belly breath? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a light paper sailboat or small plush toy, a 3-step Breath Sequence Strip (Relax Shoulders, Gentle Belly Rise, Share Message), and an AAC board on the table, watch two puppets take a breath before saying hello. Frog Puppet keeps his shoulders down and lets his round belly rise gently like a wave. Crab Puppet lifts both shoulders high up by his ears with a tight gasp. Which puppet used a comfortable belly breath? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-belly-breath-speaking-independent", title: "Use a visual cue for easy breathing: your turn",
     skillId: S_aivoSpeech2BellyBreathSpeaking, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-belly-breath-speaking"],
@@ -107,10 +104,8 @@ const activities: Activity[] = [
   }, [
     "Look at the three picture steps on our visual breath strip: Relax Shoulders, Gentle Belly Rise, and Share Your Message. Which order puts those easy-breathing steps from first to last? Take your time; one step at a time with read-aloud available.",
     "Look at the three picture steps on our visual breath strip: Relax Shoulders, Gentle Belly Rise, and Share Your Message. Which order puts those easy-breathing steps from first to last? Point, tap, or say one word to answer.",
-    "Look at the three picture steps on our visual breath strip: Relax Shoulders, Gentle Belly Rise, and Share Your Message. Which order puts those easy-breathing steps from first to last? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a light paper sailboat or small plush toy, a 3-step Breath Sequence Strip (Relax Shoulders, Gentle Belly Rise, Share Message), and an AAC board on the table, look at the three picture steps on our visual breath strip: Relax Shoulders, Gentle Belly Rise, and Share Your Message. Which order puts those easy-breathing steps from first to last? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-belly-breath-speaking-match", title: "Use a visual cue for easy breathing: sort and match",
     skillId: S_aivoSpeech2BellyBreathSpeaking, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-belly-breath-speaking"],
@@ -125,10 +120,8 @@ const activities: Activity[] = [
   }, [
     "Sort each breathing clue into either the Comfortable belly breath bin or the Tight chest gasp bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each breathing clue into either the Comfortable belly breath bin or the Tight chest gasp bin. Point, tap, or slide each card to its partner.",
-    "Sort each breathing clue into either the Comfortable belly breath bin or the Tight chest gasp bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a light paper sailboat or small plush toy, a 3-step Breath Sequence Strip (Relax Shoulders, Gentle Belly Rise, Share Message), and an AAC board on the table, sort each breathing clue into either the Comfortable belly breath bin or the Tight chest gasp bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-belly-breath-speaking-check", title: "Use a visual cue for easy breathing: quick check",
     skillId: S_aivoSpeech2BellyBreathSpeaking, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-belly-breath-speaking","rubric-cards"],
@@ -138,10 +131,8 @@ const activities: Activity[] = [
   }, [
     "If you rest your open hand gently over your stomach during an easy belly breath in, what do you notice your hand doing? Take your time; one step at a time with read-aloud available.",
     "If you rest your open hand gently over your stomach during an easy belly breath in, what do you notice your hand doing? Point, tap, or say one word to answer.",
-    "If you rest your open hand gently over your stomach during an easy belly breath in, what do you notice your hand doing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a light paper sailboat or small plush toy, a 3-step Breath Sequence Strip (Relax Shoulders, Gentle Belly Rise, Share Message), and an AAC board on the table, if you rest your open hand gently over your stomach during an easy belly breath in, what do you notice your hand doing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-belly-breath-speaking-reteach", title: "Use a visual cue for easy breathing: another way in",
     skillId: S_aivoSpeech2BellyBreathSpeaking, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-belly-breath-speaking","steps"],
@@ -149,10 +140,8 @@ const activities: Activity[] = [
   }, [
     "Picture a tiny green plush frog riding right on your belly while you sit or lie back comfortably! Watch the picture cards: Card 1 shows shoulders melting down low; Card 2 shows the plush frog rising gently like a hill as calm air comes in; Card 3 shows the frog gliding back down as an easy short message or AAC button shares your thought! Never squeeze or hold your breath—just notice a soft rise and fall. Arranging the picture cards counts just as much as trying a breath aloud. One step at a time: we look at one example first, then review the key idea together.",
     "Picture a tiny green plush frog riding right on your belly while you sit or lie back comfortably! Watch the picture cards: Card 1 shows shoulders melting down low; Card 2 shows the plush frog rising gently like a hill as calm air comes in; Card 3 shows the frog gliding back down as an easy short message or AAC button shares your thought! Never squeeze or hold your breath—just notice a soft rise and fall. Arranging the picture cards counts just as much as trying a breath aloud. Watch and listen; tap, point, or say one word when ready.",
-    "Picture a tiny green plush frog riding right on your belly while you sit or lie back comfortably! Watch the picture cards: Card 1 shows shoulders melting down low; Card 2 shows the plush frog rising gently like a hill as calm air comes in; Card 3 shows the frog gliding back down as an easy short message or AAC button shares your thought! Never squeeze or hold your breath—just notice a soft rise and fall. Arranging the picture cards counts just as much as trying a breath aloud. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a light paper sailboat or small plush toy, a 3-step Breath Sequence Strip (Relax Shoulders, Gentle Belly Rise, Share Message), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Picture a tiny green plush frog riding right on your belly while you sit or lie back comfortably! Watch the picture cards: Card 1 shows shoulders melting down low; Card 2 shows the plush frog rising gently like a hill as calm air comes in; Card 3 shows the frog gliding back down as an easy short message or AAC button shares your thought! Never squeeze or hold your breath—just notice a soft rise and fall. Arranging the picture cards counts just as much as trying a breath aloud.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-belly-breath-speaking-transfer", title: "Use a visual cue for easy breathing: at show-and-share",
     skillId: S_aivoSpeech2BellyBreathSpeaking, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -163,10 +152,8 @@ const activities: Activity[] = [
   }, [
     "Right before introducing your favorite rock collection to a small table group, which visual breath cue helps you begin comfortably? Take your time; one step at a time with read-aloud available.",
     "Right before introducing your favorite rock collection to a small table group, which visual breath cue helps you begin comfortably? Point, tap, or say one word to answer.",
-    "Right before introducing your favorite rock collection to a small table group, which visual breath cue helps you begin comfortably? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a light paper sailboat or small plush toy, a 3-step Breath Sequence Strip (Relax Shoulders, Gentle Belly Rise, Share Message), and an AAC board on the table, right before introducing your favorite rock collection to a small table group, which visual breath cue helps you begin comfortably? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-belly-breath-speaking-show", title: "Use a visual cue for easy breathing: show what you know",
     skillId: S_aivoSpeech2BellyBreathSpeaking, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-belly-breath-speaking","rubric-cards","help-cards"],
@@ -177,10 +164,8 @@ const activities: Activity[] = [
   }, [
     "Here are two breathing-cue cards before a spoken or AAC turn: Card A shows low shoulders with a gentle hand rise on the belly; Card B shows hunched shoulders and a tight neck. Which choice identifies the comfortable breath option and step order? Take your time; one step at a time with read-aloud available.",
     "Here are two breathing-cue cards before a spoken or AAC turn: Card A shows low shoulders with a gentle hand rise on the belly; Card B shows hunched shoulders and a tight neck. Which choice identifies the comfortable breath option and step order? Point, tap, or say one word to answer.",
-    "Here are two breathing-cue cards before a spoken or AAC turn: Card A shows low shoulders with a gentle hand rise on the belly; Card B shows hunched shoulders and a tight neck. Which choice identifies the comfortable breath option and step order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a light paper sailboat or small plush toy, a 3-step Breath Sequence Strip (Relax Shoulders, Gentle Belly Rise, Share Message), and an AAC board on the table, here are two breathing-cue cards before a spoken or AAC turn: Card A shows low shoulders with a gentle hand rise on the belly; Card B shows hunched shoulders and a tight neck. Which choice identifies the comfortable breath option and step order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-chart-easy-hard-talks-instruction", title: "Show how two talking situations feel: watch and learn",
     skillId: S_aivoSpeech2ChartEasyHardTalks, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-chart-easy-hard-talks","steps"],
@@ -188,10 +173,8 @@ const activities: Activity[] = [
   }, [
     "Different talking situations can feel totally different from person to person—and even from day to day! Look at fictional student Kai's Talk Map: Kai put 'chatting with my dog on the porch' in his Feels Easier column with a 'calm' feeling card, and put 'calling out an answer in a noisy gym' in his Feels Harder column with a 'loud and crowded' card. No feeling is ever wrong! Organizing talking situations on a chart with a feeling or reason helps you and your speech teacher understand what supports you best. One step at a time: we look at one example first, then review the key idea together.",
     "Different talking situations can feel totally different from person to person—and even from day to day! Look at fictional student Kai's Talk Map: Kai put 'chatting with my dog on the porch' in his Feels Easier column with a 'calm' feeling card, and put 'calling out an answer in a noisy gym' in his Feels Harder column with a 'loud and crowded' card. No feeling is ever wrong! Organizing talking situations on a chart with a feeling or reason helps you and your speech teacher understand what supports you best. Watch and listen; tap, point, or say one word when ready.",
-    "Different talking situations can feel totally different from person to person—and even from day to day! Look at fictional student Kai's Talk Map: Kai put 'chatting with my dog on the porch' in his Feels Easier column with a 'calm' feeling card, and put 'calling out an answer in a noisy gym' in his Feels Harder column with a 'loud and crowded' card. No feeling is ever wrong! Organizing talking situations on a chart with a feeling or reason helps you and your speech teacher understand what supports you best. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a two-column personal Talk Map (Feels Easier / Feels Harder), talking-situation picture cards, feeling/reason symbols (calm, noisy, lots of eyes, fun, tight), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Different talking situations can feel totally different from person to person—and even from day to day! Look at fictional student Kai's Talk Map: Kai put 'chatting with my dog on the porch' in his Feels Easier column with a 'calm' feeling card, and put 'calling out an answer in a noisy gym' in his Feels Harder column with a 'loud and crowded' card. No feeling is ever wrong! Organizing talking situations on a chart with a feeling or reason helps you and your speech teacher understand what supports you best.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-chart-easy-hard-talks-guided", title: "Show how two talking situations feel: try it together",
     skillId: S_aivoSpeech2ChartEasyHardTalks, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-chart-easy-hard-talks","steps"],
@@ -200,10 +183,8 @@ const activities: Activity[] = [
   }, [
     "On Kai's Talk Map, he placed 'talking with my best friend on a quiet park bench' in his Feels Easier column. Which feeling or reason card fits why Kai placed it there? Take your time; one step at a time with read-aloud available.",
     "On Kai's Talk Map, he placed 'talking with my best friend on a quiet park bench' in his Feels Easier column. Which feeling or reason card fits why Kai placed it there? Point, tap, or say one word to answer.",
-    "On Kai's Talk Map, he placed 'talking with my best friend on a quiet park bench' in his Feels Easier column. Which feeling or reason card fits why Kai placed it there? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-column personal Talk Map (Feels Easier / Feels Harder), talking-situation picture cards, feeling/reason symbols (calm, noisy, lots of eyes, fun, tight), and an AAC board on the table, on Kai's Talk Map, he placed 'talking with my best friend on a quiet park bench' in his Feels Easier column. Which feeling or reason card fits why Kai placed it there? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-chart-easy-hard-talks-independent", title: "Show how two talking situations feel: your turn",
     skillId: S_aivoSpeech2ChartEasyHardTalks, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-chart-easy-hard-talks"],
@@ -213,10 +194,8 @@ const activities: Activity[] = [
   }, [
     "Next, Kai placed 'ordering food in a bustling cafeteria line' in his Feels Harder column. Which reason symbol best explains that placement on Kai's chart? Take your time; one step at a time with read-aloud available.",
     "Next, Kai placed 'ordering food in a bustling cafeteria line' in his Feels Harder column. Which reason symbol best explains that placement on Kai's chart? Point, tap, or say one word to answer.",
-    "Next, Kai placed 'ordering food in a bustling cafeteria line' in his Feels Harder column. Which reason symbol best explains that placement on Kai's chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-column personal Talk Map (Feels Easier / Feels Harder), talking-situation picture cards, feeling/reason symbols (calm, noisy, lots of eyes, fun, tight), and an AAC board on the table, next, Kai placed 'ordering food in a bustling cafeteria line' in his Feels Harder column. Which reason symbol best explains that placement on Kai's chart? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-chart-easy-hard-talks-match", title: "Show how two talking situations feel: sort and match",
     skillId: S_aivoSpeech2ChartEasyHardTalks, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-chart-easy-hard-talks"],
@@ -231,10 +210,8 @@ const activities: Activity[] = [
   }, [
     "To build a Talk Map, we pair each talking situation with a feeling or reason. Sort each card into the Talking situation bin or the Feeling or reason bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "To build a Talk Map, we pair each talking situation with a feeling or reason. Sort each card into the Talking situation bin or the Feeling or reason bin. Point, tap, or slide each card to its partner.",
-    "To build a Talk Map, we pair each talking situation with a feeling or reason. Sort each card into the Talking situation bin or the Feeling or reason bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a two-column personal Talk Map (Feels Easier / Feels Harder), talking-situation picture cards, feeling/reason symbols (calm, noisy, lots of eyes, fun, tight), and an AAC board on the table, to build a Talk Map, we pair each talking situation with a feeling or reason. Sort each card into the Talking situation bin or the Feeling or reason bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-chart-easy-hard-talks-check", title: "Show how two talking situations feel: quick check",
     skillId: S_aivoSpeech2ChartEasyHardTalks, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-chart-easy-hard-talks","rubric-cards"],
@@ -244,10 +221,8 @@ const activities: Activity[] = [
   }, [
     "If two classmates sort the exact same set of talking-situation cards onto their personal charts, what is true about their two charts? Take your time; one step at a time with read-aloud available.",
     "If two classmates sort the exact same set of talking-situation cards onto their personal charts, what is true about their two charts? Point, tap, or say one word to answer.",
-    "If two classmates sort the exact same set of talking-situation cards onto their personal charts, what is true about their two charts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-column personal Talk Map (Feels Easier / Feels Harder), talking-situation picture cards, feeling/reason symbols (calm, noisy, lots of eyes, fun, tight), and an AAC board on the table, if two classmates sort the exact same set of talking-situation cards onto their personal charts, what is true about their two charts? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-chart-easy-hard-talks-reteach", title: "Show how two talking situations feel: another way in",
     skillId: S_aivoSpeech2ChartEasyHardTalks, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-chart-easy-hard-talks","steps"],
@@ -255,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "Let's use two colored folders—a Green Cozy Folder and a Blue Tricky Folder—to practice with fictional classmate Zoe's cards! First, pick a talking-situation picture (like 'telling a joke to my sister' or 'asking a new librarian a question') and tuck it into whichever folder feels right to you. Second, clip one feeling or reason card onto the folder—like 'safe,' 'exciting,' 'nervous,' or 'noisy.' And remember: you can move cards anytime your feelings change, or pick 'Not sure'! One step at a time: we look at one example first, then review the key idea together.",
     "Let's use two colored folders—a Green Cozy Folder and a Blue Tricky Folder—to practice with fictional classmate Zoe's cards! First, pick a talking-situation picture (like 'telling a joke to my sister' or 'asking a new librarian a question') and tuck it into whichever folder feels right to you. Second, clip one feeling or reason card onto the folder—like 'safe,' 'exciting,' 'nervous,' or 'noisy.' And remember: you can move cards anytime your feelings change, or pick 'Not sure'! Watch and listen; tap, point, or say one word when ready.",
-    "Let's use two colored folders—a Green Cozy Folder and a Blue Tricky Folder—to practice with fictional classmate Zoe's cards! First, pick a talking-situation picture (like 'telling a joke to my sister' or 'asking a new librarian a question') and tuck it into whichever folder feels right to you. Second, clip one feeling or reason card onto the folder—like 'safe,' 'exciting,' 'nervous,' or 'noisy.' And remember: you can move cards anytime your feelings change, or pick 'Not sure'! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a two-column personal Talk Map (Feels Easier / Feels Harder), talking-situation picture cards, feeling/reason symbols (calm, noisy, lots of eyes, fun, tight), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's use two colored folders—a Green Cozy Folder and a Blue Tricky Folder—to practice with fictional classmate Zoe's cards! First, pick a talking-situation picture (like 'telling a joke to my sister' or 'asking a new librarian a question') and tuck it into whichever folder feels right to you. Second, clip one feeling or reason card onto the folder—like 'safe,' 'exciting,' 'nervous,' or 'noisy.' And remember: you can move cards anytime your feelings change, or pick 'Not sure'!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-chart-easy-hard-talks-transfer", title: "Show how two talking situations feel: before a family gathering",
     skillId: S_aivoSpeech2ChartEasyHardTalks, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -269,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "Before a big family holiday dinner, fictional friend Maya puts 'greeting ten relatives at the front door' in her Harder column. Which feeling or reason card fits her chart? Take your time; one step at a time with read-aloud available.",
     "Before a big family holiday dinner, fictional friend Maya puts 'greeting ten relatives at the front door' in her Harder column. Which feeling or reason card fits her chart? Point, tap, or say one word to answer.",
-    "Before a big family holiday dinner, fictional friend Maya puts 'greeting ten relatives at the front door' in her Harder column. Which feeling or reason card fits her chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-column personal Talk Map (Feels Easier / Feels Harder), talking-situation picture cards, feeling/reason symbols (calm, noisy, lots of eyes, fun, tight), and an AAC board on the table, before a big family holiday dinner, fictional friend Maya puts 'greeting ten relatives at the front door' in her Harder column. Which feeling or reason card fits her chart? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-chart-easy-hard-talks-show", title: "Show how two talking situations feel: show what you know",
     skillId: S_aivoSpeech2ChartEasyHardTalks, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-chart-easy-hard-talks","rubric-cards","help-cards"],
@@ -283,10 +254,8 @@ const activities: Activity[] = [
   }, [
     "Fictional student Devin sorted 'chatting with a buddy at art' into Easier and 'giving a speech to the whole auditorium' into Harder. Which choice pairs one clear feeling or reason with each category? Take your time; one step at a time with read-aloud available.",
     "Fictional student Devin sorted 'chatting with a buddy at art' into Easier and 'giving a speech to the whole auditorium' into Harder. Which choice pairs one clear feeling or reason with each category? Point, tap, or say one word to answer.",
-    "Fictional student Devin sorted 'chatting with a buddy at art' into Easier and 'giving a speech to the whole auditorium' into Harder. Which choice pairs one clear feeling or reason with each category? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-column personal Talk Map (Feels Easier / Feels Harder), talking-situation picture cards, feeling/reason symbols (calm, noisy, lots of eyes, fun, tight), and an AAC board on the table, fictional student Devin sorted 'chatting with a buddy at art' into Easier and 'giving a speech to the whole auditorium' into Harder. Which choice pairs one clear feeling or reason with each category? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-core-plus-fringe-instruction", title: "Link a common word with a topic word: watch and learn",
     skillId: S_aivoSpeech2CorePlusFringe, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-core-plus-fringe","steps"],
@@ -294,10 +263,8 @@ const activities: Activity[] = [
   }, [
     "Your communication board holds two powerhouse word teams! Core words live on your Home page because you use them all day long—words like 'I,' 'open,' 'put,' 'more,' and 'like.' Fringe words live in topic folders for specific activities—words like 'watercolor,' 'xylophone,' or 'magnifying glass.' When you link core words with a fringe word into a three-symbol message like 'I + open + paintbox' or 'more + shiny + glitter,' your partner knows your exact meaning across every school routine! One step at a time: we look at one example first, then review the key idea together.",
     "Your communication board holds two powerhouse word teams! Core words live on your Home page because you use them all day long—words like 'I,' 'open,' 'put,' 'more,' and 'like.' Fringe words live in topic folders for specific activities—words like 'watercolor,' 'xylophone,' or 'magnifying glass.' When you link core words with a fringe word into a three-symbol message like 'I + open + paintbox' or 'more + shiny + glitter,' your partner knows your exact meaning across every school routine! Watch and listen; tap, point, or say one word when ready.",
-    "Your communication board holds two powerhouse word teams! Core words live on your Home page because you use them all day long—words like 'I,' 'open,' 'put,' 'more,' and 'like.' Fringe words live in topic folders for specific activities—words like 'watercolor,' 'xylophone,' or 'magnifying glass.' When you link core words with a fringe word into a three-symbol message like 'I + open + paintbox' or 'more + shiny + glitter,' your partner knows your exact meaning across every school routine! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real an AAC tablet or communication flip-book with core home-page words (I, want, like, open, put, look, more) and activity fringe folders (Art, Music, Science, Recess) mirroring the board while reading aloud one step at a time; no response required yet. Say: Your communication board holds two powerhouse word teams! Core words live on your Home page because you use them all day long—words like 'I,' 'open,' 'put,' 'more,' and 'like.' Fringe words live in topic folders for specific activities—words like 'watercolor,' 'xylophone,' or 'magnifying glass.' When you link core words with a fringe word into a three-symbol message like 'I + open + paintbox' or 'more + shiny + glitter,' your partner knows your exact meaning across every school routine!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-core-plus-fringe-guided", title: "Link a common word with a topic word: try it together",
     skillId: S_aivoSpeech2CorePlusFringe, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-core-plus-fringe","steps"],
@@ -306,10 +273,8 @@ const activities: Activity[] = [
   }, [
     "During art class, you want to tell your table partner that you would like to use the watercolor tray. Which three-symbol AAC message mixes reusable core words with an art fringe word? Take your time; one step at a time with read-aloud available.",
     "During art class, you want to tell your table partner that you would like to use the watercolor tray. Which three-symbol AAC message mixes reusable core words with an art fringe word? Point, tap, or say one word to answer.",
-    "During art class, you want to tell your table partner that you would like to use the watercolor tray. Which three-symbol AAC message mixes reusable core words with an art fringe word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an AAC tablet or communication flip-book with core home-page words (I, want, like, open, put, look, more) and activity fringe folders (Art, Music, Science, Recess) on the table, during art class, you want to tell your table partner that you would like to use the watercolor tray. Which three-symbol AAC message mixes reusable core words with an art fringe word? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-core-plus-fringe-independent", title: "Link a common word with a topic word: your turn",
     skillId: S_aivoSpeech2CorePlusFringe, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-core-plus-fringe"],
@@ -319,10 +284,8 @@ const activities: Activity[] = [
   }, [
     "During music class, your partner taps a sparkling metal xylophone and you want to share how much you enjoy it. Which three-symbol message pairs core words with the topic word? Take your time; one step at a time with read-aloud available.",
     "During music class, your partner taps a sparkling metal xylophone and you want to share how much you enjoy it. Which three-symbol message pairs core words with the topic word? Point, tap, or say one word to answer.",
-    "During music class, your partner taps a sparkling metal xylophone and you want to share how much you enjoy it. Which three-symbol message pairs core words with the topic word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an AAC tablet or communication flip-book with core home-page words (I, want, like, open, put, look, more) and activity fringe folders (Art, Music, Science, Recess) on the table, during music class, your partner taps a sparkling metal xylophone and you want to share how much you enjoy it. Which three-symbol message pairs core words with the topic word? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-core-plus-fringe-match", title: "Link a common word with a topic word: sort and match",
     skillId: S_aivoSpeech2CorePlusFringe, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-core-plus-fringe"],
@@ -337,10 +300,8 @@ const activities: Activity[] = [
   }, [
     "Sort each AAC symbol card into either the Everyday core word bin or the Activity fringe word bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each AAC symbol card into either the Everyday core word bin or the Activity fringe word bin. Point, tap, or slide each card to its partner.",
-    "Sort each AAC symbol card into either the Everyday core word bin or the Activity fringe word bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real an AAC tablet or communication flip-book with core home-page words (I, want, like, open, put, look, more) and activity fringe folders (Art, Music, Science, Recess) on the table, sort each AAC symbol card into either the Everyday core word bin or the Activity fringe word bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-core-plus-fringe-check", title: "Link a common word with a topic word: quick check",
     skillId: S_aivoSpeech2CorePlusFringe, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-core-plus-fringe","rubric-cards"],
@@ -350,10 +311,8 @@ const activities: Activity[] = [
   }, [
     "Out at recess, you want to invite a classmate to join you on the climbing wall. Which three-symbol combination uses both core words and a playground fringe word? Take your time; one step at a time with read-aloud available.",
     "Out at recess, you want to invite a classmate to join you on the climbing wall. Which three-symbol combination uses both core words and a playground fringe word? Point, tap, or say one word to answer.",
-    "Out at recess, you want to invite a classmate to join you on the climbing wall. Which three-symbol combination uses both core words and a playground fringe word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an AAC tablet or communication flip-book with core home-page words (I, want, like, open, put, look, more) and activity fringe folders (Art, Music, Science, Recess) on the table, out at recess, you want to invite a classmate to join you on the climbing wall. Which three-symbol combination uses both core words and a playground fringe word? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-core-plus-fringe-reteach", title: "Link a common word with a topic word: another way in",
     skillId: S_aivoSpeech2CorePlusFringe, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-core-plus-fringe","steps"],
@@ -361,10 +320,8 @@ const activities: Activity[] = [
   }, [
     "Think of building a craft with a toolbox! Your everyday core words ('I,' 'put,' 'open,' 'look') are like glue and tape—you use them in almost every project. Your fringe words ('sprout,' 'glitter,' 'spoon') are the special project pieces! Lay down two green core cards ('look' + 'big') beside one orange science fringe card ('caterpillar') to read 'look + big + caterpillar.' Mixing both colors lets you say almost anything across the school day. One step at a time: we look at one example first, then review the key idea together.",
     "Think of building a craft with a toolbox! Your everyday core words ('I,' 'put,' 'open,' 'look') are like glue and tape—you use them in almost every project. Your fringe words ('sprout,' 'glitter,' 'spoon') are the special project pieces! Lay down two green core cards ('look' + 'big') beside one orange science fringe card ('caterpillar') to read 'look + big + caterpillar.' Mixing both colors lets you say almost anything across the school day. Watch and listen; tap, point, or say one word when ready.",
-    "Think of building a craft with a toolbox! Your everyday core words ('I,' 'put,' 'open,' 'look') are like glue and tape—you use them in almost every project. Your fringe words ('sprout,' 'glitter,' 'spoon') are the special project pieces! Lay down two green core cards ('look' + 'big') beside one orange science fringe card ('caterpillar') to read 'look + big + caterpillar.' Mixing both colors lets you say almost anything across the school day. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real an AAC tablet or communication flip-book with core home-page words (I, want, like, open, put, look, more) and activity fringe folders (Art, Music, Science, Recess) mirroring the board while reading aloud one step at a time; no response required yet. Say: Think of building a craft with a toolbox! Your everyday core words ('I,' 'put,' 'open,' 'look') are like glue and tape—you use them in almost every project. Your fringe words ('sprout,' 'glitter,' 'spoon') are the special project pieces! Lay down two green core cards ('look' + 'big') beside one orange science fringe card ('caterpillar') to read 'look + big + caterpillar.' Mixing both colors lets you say almost anything across the school day.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-core-plus-fringe-transfer", title: "Link a common word with a topic word: in the school cafeteria",
     skillId: S_aivoSpeech2CorePlusFringe, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -375,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "In the cafeteria line, you want a helping of warm cornbread beside your soup. Which three-symbol AAC sequence joins core words with the cafeteria topic word? Take your time; one step at a time with read-aloud available.",
     "In the cafeteria line, you want a helping of warm cornbread beside your soup. Which three-symbol AAC sequence joins core words with the cafeteria topic word? Point, tap, or say one word to answer.",
-    "In the cafeteria line, you want a helping of warm cornbread beside your soup. Which three-symbol AAC sequence joins core words with the cafeteria topic word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an AAC tablet or communication flip-book with core home-page words (I, want, like, open, put, look, more) and activity fringe folders (Art, Music, Science, Recess) on the table, in the cafeteria line, you want a helping of warm cornbread beside your soup. Which three-symbol AAC sequence joins core words with the cafeteria topic word? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-core-plus-fringe-show", title: "Link a common word with a topic word: show what you know",
     skillId: S_aivoSpeech2CorePlusFringe, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-core-plus-fringe","rubric-cards","help-cards"],
@@ -389,10 +344,8 @@ const activities: Activity[] = [
   }, [
     "At the classroom planting table, you want to let your science partner know you are placing a soil scoop inside the pot. Which three-part AAC message links core words with a garden fringe word? Take your time; one step at a time with read-aloud available.",
     "At the classroom planting table, you want to let your science partner know you are placing a soil scoop inside the pot. Which three-part AAC message links core words with a garden fringe word? Point, tap, or say one word to answer.",
-    "At the classroom planting table, you want to let your science partner know you are placing a soil scoop inside the pot. Which three-part AAC message links core words with a garden fringe word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an AAC tablet or communication flip-book with core home-page words (I, want, like, open, put, look, more) and activity fringe folders (Art, Music, Science, Recess) on the table, at the classroom planting table, you want to let your science partner know you are placing a soil scoop inside the pot. Which three-part AAC message links core words with a garden fringe word? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-ease-out-of-stuck-instruction", title: "Choose a support when a word feels stuck: watch and learn",
     skillId: S_aivoSpeech2EaseOutOfStuck, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-ease-out-of-stuck","steps"],
@@ -400,10 +353,8 @@ const activities: Activity[] = [
   }, [
     "Think about what happens when a shoelace gets tangled in a knot: yanking it hard makes the knot pull even tighter! Instead, pausing for a beat and loosening the strings gently lets the knot open smoothly. Sometimes a spoken word feels stuck or locked in the same way. Low-pressure supports—like pausing briefly, slowly releasing tight lips or jaw, taking an easy breath, letting the bump happen without forcing it, or tapping your AAC board—keep talking comfortable without ever rushing! One step at a time: we look at one example first, then review the key idea together.",
     "Think about what happens when a shoelace gets tangled in a knot: yanking it hard makes the knot pull even tighter! Instead, pausing for a beat and loosening the strings gently lets the knot open smoothly. Sometimes a spoken word feels stuck or locked in the same way. Low-pressure supports—like pausing briefly, slowly releasing tight lips or jaw, taking an easy breath, letting the bump happen without forcing it, or tapping your AAC board—keep talking comfortable without ever rushing! Watch and listen; tap, point, or say one word when ready.",
-    "Think about what happens when a shoelace gets tangled in a knot: yanking it hard makes the knot pull even tighter! Instead, pausing for a beat and loosening the strings gently lets the knot open smoothly. Sometimes a spoken word feels stuck or locked in the same way. Low-pressure supports—like pausing briefly, slowly releasing tight lips or jaw, taking an easy breath, letting the bump happen without forcing it, or tapping your AAC board—keep talking comfortable without ever rushing! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a soft kitchen sponge, a loosely tied shoelace, low-pressure support cards (Pause, Loosen Slowly, Breathe, Use AAC or Point), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Think about what happens when a shoelace gets tangled in a knot: yanking it hard makes the knot pull even tighter! Instead, pausing for a beat and loosening the strings gently lets the knot open smoothly. Sometimes a spoken word feels stuck or locked in the same way. Low-pressure supports—like pausing briefly, slowly releasing tight lips or jaw, taking an easy breath, letting the bump happen without forcing it, or tapping your AAC board—keep talking comfortable without ever rushing!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-ease-out-of-stuck-guided", title: "Choose a support when a word feels stuck: try it together",
     skillId: S_aivoSpeech2EaseOutOfStuck, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-ease-out-of-stuck","steps"],
@@ -412,10 +363,8 @@ const activities: Activity[] = [
   }, [
     "In our story, Mateo starts to say 'bicycle' and feels his lips lock tightly on the first sound. Which choice shows a low-pressure ease-out support instead of pushing harder? Take your time; one step at a time with read-aloud available.",
     "In our story, Mateo starts to say 'bicycle' and feels his lips lock tightly on the first sound. Which choice shows a low-pressure ease-out support instead of pushing harder? Point, tap, or say one word to answer.",
-    "In our story, Mateo starts to say 'bicycle' and feels his lips lock tightly on the first sound. Which choice shows a low-pressure ease-out support instead of pushing harder? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a soft kitchen sponge, a loosely tied shoelace, low-pressure support cards (Pause, Loosen Slowly, Breathe, Use AAC or Point), and an AAC board on the table, in our story, Mateo starts to say 'bicycle' and feels his lips lock tightly on the first sound. Which choice shows a low-pressure ease-out support instead of pushing harder? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-ease-out-of-stuck-independent", title: "Choose a support when a word feels stuck: your turn",
     skillId: S_aivoSpeech2EaseOutOfStuck, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-ease-out-of-stuck"],
@@ -425,10 +374,8 @@ const activities: Activity[] = [
   }, [
     "While telling a puppet story, Ava notices her tongue pressing hard on the word 'melon.' Which calm support helps Ava handle that tight moment without feeling rushed? Take your time; one step at a time with read-aloud available.",
     "While telling a puppet story, Ava notices her tongue pressing hard on the word 'melon.' Which calm support helps Ava handle that tight moment without feeling rushed? Point, tap, or say one word to answer.",
-    "While telling a puppet story, Ava notices her tongue pressing hard on the word 'melon.' Which calm support helps Ava handle that tight moment without feeling rushed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a soft kitchen sponge, a loosely tied shoelace, low-pressure support cards (Pause, Loosen Slowly, Breathe, Use AAC or Point), and an AAC board on the table, while telling a puppet story, Ava notices her tongue pressing hard on the word 'melon.' Which calm support helps Ava handle that tight moment without feeling rushed? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-ease-out-of-stuck-match", title: "Choose a support when a word feels stuck: sort and match",
     skillId: S_aivoSpeech2EaseOutOfStuck, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-ease-out-of-stuck"],
@@ -443,10 +390,8 @@ const activities: Activity[] = [
   }, [
     "Sort each response to a tight, stuck word into either the Low-pressure support bin or the Adds extra pushing bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each response to a tight, stuck word into either the Low-pressure support bin or the Adds extra pushing bin. Point, tap, or slide each card to its partner.",
-    "Sort each response to a tight, stuck word into either the Low-pressure support bin or the Adds extra pushing bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a soft kitchen sponge, a loosely tied shoelace, low-pressure support cards (Pause, Loosen Slowly, Breathe, Use AAC or Point), and an AAC board on the table, sort each response to a tight, stuck word into either the Low-pressure support bin or the Adds extra pushing bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-ease-out-of-stuck-check", title: "Choose a support when a word feels stuck: quick check",
     skillId: S_aivoSpeech2EaseOutOfStuck, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-ease-out-of-stuck","rubric-cards"],
@@ -456,10 +401,8 @@ const activities: Activity[] = [
   }, [
     "Why does releasing muscle tightness gently help more than pushing harder when a word feels stuck? Take your time; one step at a time with read-aloud available.",
     "Why does releasing muscle tightness gently help more than pushing harder when a word feels stuck? Point, tap, or say one word to answer.",
-    "Why does releasing muscle tightness gently help more than pushing harder when a word feels stuck? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a soft kitchen sponge, a loosely tied shoelace, low-pressure support cards (Pause, Loosen Slowly, Breathe, Use AAC or Point), and an AAC board on the table, why does releasing muscle tightness gently help more than pushing harder when a word feels stuck? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-ease-out-of-stuck-reteach", title: "Choose a support when a word feels stuck: another way in",
     skillId: S_aivoSpeech2EaseOutOfStuck, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-ease-out-of-stuck","steps"],
@@ -467,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "Grab a soft kitchen sponge in your hand! Squeeze that sponge as hard as you can—that is what a tight, stuck word feels like. Now DO NOT squeeze harder—instead, pause one quiet beat and open your fingers slowly so the sponge puffs back up soft and round! That slow release is easing out! You can pick Pause, Ease Out Slowly, or AAC/Point on your support strip anytime—and trying any release aloud stays completely optional. One step at a time: we look at one example first, then review the key idea together.",
     "Grab a soft kitchen sponge in your hand! Squeeze that sponge as hard as you can—that is what a tight, stuck word feels like. Now DO NOT squeeze harder—instead, pause one quiet beat and open your fingers slowly so the sponge puffs back up soft and round! That slow release is easing out! You can pick Pause, Ease Out Slowly, or AAC/Point on your support strip anytime—and trying any release aloud stays completely optional. Watch and listen; tap, point, or say one word when ready.",
-    "Grab a soft kitchen sponge in your hand! Squeeze that sponge as hard as you can—that is what a tight, stuck word feels like. Now DO NOT squeeze harder—instead, pause one quiet beat and open your fingers slowly so the sponge puffs back up soft and round! That slow release is easing out! You can pick Pause, Ease Out Slowly, or AAC/Point on your support strip anytime—and trying any release aloud stays completely optional. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a soft kitchen sponge, a loosely tied shoelace, low-pressure support cards (Pause, Loosen Slowly, Breathe, Use AAC or Point), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Grab a soft kitchen sponge in your hand! Squeeze that sponge as hard as you can—that is what a tight, stuck word feels like. Now DO NOT squeeze harder—instead, pause one quiet beat and open your fingers slowly so the sponge puffs back up soft and round! That slow release is easing out! You can pick Pause, Ease Out Slowly, or AAC/Point on your support strip anytime—and trying any release aloud stays completely optional.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-ease-out-of-stuck-transfer", title: "Choose a support when a word feels stuck: at the library desk",
     skillId: S_aivoSpeech2EaseOutOfStuck, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -481,10 +422,8 @@ const activities: Activity[] = [
   }, [
     "In a fictional scene, Sam walks up to the library desk to ask for shark books and feels the word 'shark' catch tight. Which low-pressure choice supports Sam best? Take your time; one step at a time with read-aloud available.",
     "In a fictional scene, Sam walks up to the library desk to ask for shark books and feels the word 'shark' catch tight. Which low-pressure choice supports Sam best? Point, tap, or say one word to answer.",
-    "In a fictional scene, Sam walks up to the library desk to ask for shark books and feels the word 'shark' catch tight. Which low-pressure choice supports Sam best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a soft kitchen sponge, a loosely tied shoelace, low-pressure support cards (Pause, Loosen Slowly, Breathe, Use AAC or Point), and an AAC board on the table, in a fictional scene, Sam walks up to the library desk to ask for shark books and feels the word 'shark' catch tight. Which low-pressure choice supports Sam best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-ease-out-of-stuck-show", title: "Choose a support when a word feels stuck: show what you know",
     skillId: S_aivoSpeech2EaseOutOfStuck, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-ease-out-of-stuck","rubric-cards","help-cards"],
@@ -495,10 +434,8 @@ const activities: Activity[] = [
   }, [
     "During an optional science share, fictional classmate Priya feels a word lock tight on 'volcano.' Which choice identifies a low-pressure support via pointing, sign, or AAC? Take your time; one step at a time with read-aloud available.",
     "During an optional science share, fictional classmate Priya feels a word lock tight on 'volcano.' Which choice identifies a low-pressure support via pointing, sign, or AAC? Point, tap, or say one word to answer.",
-    "During an optional science share, fictional classmate Priya feels a word lock tight on 'volcano.' Which choice identifies a low-pressure support via pointing, sign, or AAC? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a soft kitchen sponge, a loosely tied shoelace, low-pressure support cards (Pause, Loosen Slowly, Breathe, Use AAC or Point), and an AAC board on the table, during an optional science share, fictional classmate Priya feels a word lock tight on 'volcano.' Which choice identifies a low-pressure support via pointing, sign, or AAC? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-r-words-instruction", title: "Find r in two word positions: watch and learn",
     skillId: S_aivoSpeech2ProduceRWords, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-produce-r-words","steps"],
@@ -507,10 +444,8 @@ const activities: Activity[] = [
   }, [
     "The r sound loves sitting in two different spots inside words! First, hear Front /r/ leading the start of a word—like 'rabbit,' 'rain,' and 'rocket.' Next, hear Vowel-Partner r hugging right next to a vowel inside or at the end of a word—like /ɑr/ in 'car' and 'barn,' or /ɝ/ in 'bird' and 'fern.' Spotting which position holds the r sound builds strong ear awareness. Saying any word aloud is always optional and unhurried—only if it fits your speech plan with your SLP! One step at a time: we look at one example first, then review the key idea together.",
     "The r sound loves sitting in two different spots inside words! First, hear Front /r/ leading the start of a word—like 'rabbit,' 'rain,' and 'rocket.' Next, hear Vowel-Partner r hugging right next to a vowel inside or at the end of a word—like /ɑr/ in 'car' and 'barn,' or /ɝ/ in 'bird' and 'fern.' Spotting which position holds the r sound builds strong ear awareness. Saying any word aloud is always optional and unhurried—only if it fits your speech plan with your SLP! Watch and listen; tap, point, or say one word when ready.",
-    "The r sound loves sitting in two different spots inside words! First, hear Front /r/ leading the start of a word—like 'rabbit,' 'rain,' and 'rocket.' Next, hear Vowel-Partner r hugging right next to a vowel inside or at the end of a word—like /ɑr/ in 'car' and 'barn,' or /ɝ/ in 'bird' and 'fern.' Spotting which position holds the r sound builds strong ear awareness. Saying any word aloud is always optional and unhurried—only if it fits your speech plan with your SLP! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two sound-position bins (Front /r/ Rocket Bin and Vowel-Partner r Star-Bird Bin), picture cards for rabbit, rocket, car, barn, bird, and turtle, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: The r sound loves sitting in two different spots inside words! First, hear Front /r/ leading the start of a word—like 'rabbit,' 'rain,' and 'rocket.' Next, hear Vowel-Partner r hugging right next to a vowel inside or at the end of a word—like /ɑr/ in 'car' and 'barn,' or /ɝ/ in 'bird' and 'fern.' Spotting which position holds the r sound builds strong ear awareness. Saying any word aloud is always optional and unhurried—only if it fits your speech plan with your SLP!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-r-words-guided", title: "Find r in two word positions: try it together",
     skillId: S_aivoSpeech2ProduceRWords, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-produce-r-words","steps"],
@@ -520,10 +455,8 @@ const activities: Activity[] = [
   }, [
     "Listen to Echo model the word 'radish'—rrr-radish—with the /r/ sound leading right at the front. Which position bin matches where /r/ lives in 'radish'? Take your time; one step at a time with read-aloud available.",
     "Listen to Echo model the word 'radish'—rrr-radish—with the /r/ sound leading right at the front. Which position bin matches where /r/ lives in 'radish'? Point, tap, or say one word to answer.",
-    "Listen to Echo model the word 'radish'—rrr-radish—with the /r/ sound leading right at the front. Which position bin matches where /r/ lives in 'radish'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two sound-position bins (Front /r/ Rocket Bin and Vowel-Partner r Star-Bird Bin), picture cards for rabbit, rocket, car, barn, bird, and turtle, and an AAC board on the table, listen to Echo model the word 'radish'—rrr-radish—with the /r/ sound leading right at the front. Which position bin matches where /r/ lives in 'radish'? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-r-words-independent", title: "Find r in two word positions: your turn",
     skillId: S_aivoSpeech2ProduceRWords, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-produce-r-words"],
@@ -534,10 +467,8 @@ const activities: Activity[] = [
   }, [
     "Echo models three picture words: 'boat,' 'bird,' and 'bell.' Which picture name contains a vowel-partner r sound (/ɝ/) tucked inside the word? Take your time; one step at a time with read-aloud available.",
     "Echo models three picture words: 'boat,' 'bird,' and 'bell.' Which picture name contains a vowel-partner r sound (/ɝ/) tucked inside the word? Point, tap, or say one word to answer.",
-    "Echo models three picture words: 'boat,' 'bird,' and 'bell.' Which picture name contains a vowel-partner r sound (/ɝ/) tucked inside the word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two sound-position bins (Front /r/ Rocket Bin and Vowel-Partner r Star-Bird Bin), picture cards for rabbit, rocket, car, barn, bird, and turtle, and an AAC board on the table, echo models three picture words: 'boat,' 'bird,' and 'bell.' Which picture name contains a vowel-partner r sound (/ɝ/) tucked inside the word? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-r-words-match", title: "Find r in two word positions: sort and match",
     skillId: S_aivoSpeech2ProduceRWords, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-produce-r-words"],
@@ -553,10 +484,8 @@ const activities: Activity[] = [
   }, [
     "Drag each picture word card into either the Front /r/ sound bin or the Vowel-partner r bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Drag each picture word card into either the Front /r/ sound bin or the Vowel-partner r bin. Point, tap, or slide each card to its partner.",
-    "Drag each picture word card into either the Front /r/ sound bin or the Vowel-partner r bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real two sound-position bins (Front /r/ Rocket Bin and Vowel-Partner r Star-Bird Bin), picture cards for rabbit, rocket, car, barn, bird, and turtle, and an AAC board on the table, drag each picture word card into either the Front /r/ sound bin or the Vowel-partner r bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-r-words-check", title: "Find r in two word positions: quick check",
     skillId: S_aivoSpeech2ProduceRWords, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-produce-r-words","rubric-cards"],
@@ -567,10 +496,8 @@ const activities: Activity[] = [
   }, [
     "Listen to Echo model 'car,' then listen to 'rug,' 'bun,' and 'barn.' Which word shares the same vowel-partner /ɑr/ sound as 'car'? Take your time; one step at a time with read-aloud available.",
     "Listen to Echo model 'car,' then listen to 'rug,' 'bun,' and 'barn.' Which word shares the same vowel-partner /ɑr/ sound as 'car'? Point, tap, or say one word to answer.",
-    "Listen to Echo model 'car,' then listen to 'rug,' 'bun,' and 'barn.' Which word shares the same vowel-partner /ɑr/ sound as 'car'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two sound-position bins (Front /r/ Rocket Bin and Vowel-Partner r Star-Bird Bin), picture cards for rabbit, rocket, car, barn, bird, and turtle, and an AAC board on the table, listen to Echo model 'car,' then listen to 'rug,' 'bun,' and 'barn.' Which word shares the same vowel-partner /ɑr/ sound as 'car'? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-r-words-reteach", title: "Find r in two word positions: another way in",
     skillId: S_aivoSpeech2ProduceRWords, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-produce-r-words","steps"],
@@ -579,10 +506,8 @@ const activities: Activity[] = [
   }, [
     "Let's sort two sound baskets using picture cards—pointing or tapping your AAC board counts fully! Put the Rocket picture on Basket One for words starting with front /r/, like 'rope' and 'ring.' Put the Star-and-Bird picture on Basket Two for words where r hugs a vowel inside or at the end, like 'scarf' (/ɑr/) and 'shirt' (/ɝ/). Listen calmly to Echo's model for each card, drop it in the matching basket, and decide for yourself whether to try one word with your speech teacher or pass. One step at a time: we look at one example first, then review the key idea together.",
     "Let's sort two sound baskets using picture cards—pointing or tapping your AAC board counts fully! Put the Rocket picture on Basket One for words starting with front /r/, like 'rope' and 'ring.' Put the Star-and-Bird picture on Basket Two for words where r hugs a vowel inside or at the end, like 'scarf' (/ɑr/) and 'shirt' (/ɝ/). Listen calmly to Echo's model for each card, drop it in the matching basket, and decide for yourself whether to try one word with your speech teacher or pass. Watch and listen; tap, point, or say one word when ready.",
-    "Let's sort two sound baskets using picture cards—pointing or tapping your AAC board counts fully! Put the Rocket picture on Basket One for words starting with front /r/, like 'rope' and 'ring.' Put the Star-and-Bird picture on Basket Two for words where r hugs a vowel inside or at the end, like 'scarf' (/ɑr/) and 'shirt' (/ɝ/). Listen calmly to Echo's model for each card, drop it in the matching basket, and decide for yourself whether to try one word with your speech teacher or pass. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two sound-position bins (Front /r/ Rocket Bin and Vowel-Partner r Star-Bird Bin), picture cards for rabbit, rocket, car, barn, bird, and turtle, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's sort two sound baskets using picture cards—pointing or tapping your AAC board counts fully! Put the Rocket picture on Basket One for words starting with front /r/, like 'rope' and 'ring.' Put the Star-and-Bird picture on Basket Two for words where r hugs a vowel inside or at the end, like 'scarf' (/ɑr/) and 'shirt' (/ɝ/). Listen calmly to Echo's model for each card, drop it in the matching basket, and decide for yourself whether to try one word with your speech teacher or pass.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-r-words-transfer", title: "Find r in two word positions: in the animal book bin",
     skillId: S_aivoSpeech2ProduceRWords, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -594,10 +519,8 @@ const activities: Activity[] = [
   }, [
     "While browsing animal cards in the classroom book bin, Echo models 'shark' and asks where the r sound sits in that word. Which choice matches what you hear? Take your time; one step at a time with read-aloud available.",
     "While browsing animal cards in the classroom book bin, Echo models 'shark' and asks where the r sound sits in that word. Which choice matches what you hear? Point, tap, or say one word to answer.",
-    "While browsing animal cards in the classroom book bin, Echo models 'shark' and asks where the r sound sits in that word. Which choice matches what you hear? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two sound-position bins (Front /r/ Rocket Bin and Vowel-Partner r Star-Bird Bin), picture cards for rabbit, rocket, car, barn, bird, and turtle, and an AAC board on the table, while browsing animal cards in the classroom book bin, Echo models 'shark' and asks where the r sound sits in that word. Which choice matches what you hear? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-r-words-show", title: "Find r in two word positions: show what you know",
     skillId: S_aivoSpeech2ProduceRWords, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-produce-r-words","rubric-cards","help-cards"],
@@ -609,10 +532,8 @@ const activities: Activity[] = [
   }, [
     "Echo models the picture word 'farm' beside the two position cards. Select where the r sound belongs—and if speech practice is in your plan, you may choose one word to try with your SLP or pass. Take your time; one step at a time with read-aloud available.",
     "Echo models the picture word 'farm' beside the two position cards. Select where the r sound belongs—and if speech practice is in your plan, you may choose one word to try with your SLP or pass. Point, tap, or say one word to answer.",
-    "Echo models the picture word 'farm' beside the two position cards. Select where the r sound belongs—and if speech practice is in your plan, you may choose one word to try with your SLP or pass. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two sound-position bins (Front /r/ Rocket Bin and Vowel-Partner r Star-Bird Bin), picture cards for rabbit, rocket, car, barn, bird, and turtle, and an AAC board on the table, echo models the picture word 'farm' beside the two position cards. Select where the r sound belongs—and if speech practice is in your plan, you may choose one word to try with your SLP or pass. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-th-words-instruction", title: "Match two different th sounds: watch and learn",
     skillId: S_aivoSpeech2ProduceThWords, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-produce-th-words","steps"],
@@ -621,10 +542,8 @@ const activities: Activity[] = [
   }, [
     "Did you know the two letters 't-h' actually make TWO different cousin sounds? Listen closely while Echo models both! Quiet-air /θ/ (like 'thumb' and 'three') uses only a gentle breeze of air—no buzz in the throat at all, like our Wind-Swirl card. Buzzy-voice /ð/ (like 'this' and 'feather') turns on a soft throat hum—like our Bumblebee card! You can rest two fingers lightly on the side of your throat while Echo models or match by ears alone. Saying words aloud is always optional with your SLP! One step at a time: we look at one example first, then review the key idea together.",
     "Did you know the two letters 't-h' actually make TWO different cousin sounds? Listen closely while Echo models both! Quiet-air /θ/ (like 'thumb' and 'three') uses only a gentle breeze of air—no buzz in the throat at all, like our Wind-Swirl card. Buzzy-voice /ð/ (like 'this' and 'feather') turns on a soft throat hum—like our Bumblebee card! You can rest two fingers lightly on the side of your throat while Echo models or match by ears alone. Saying words aloud is always optional with your SLP! Watch and listen; tap, point, or say one word when ready.",
-    "Did you know the two letters 't-h' actually make TWO different cousin sounds? Listen closely while Echo models both! Quiet-air /θ/ (like 'thumb' and 'three') uses only a gentle breeze of air—no buzz in the throat at all, like our Wind-Swirl card. Buzzy-voice /ð/ (like 'this' and 'feather') turns on a soft throat hum—like our Bumblebee card! You can rest two fingers lightly on the side of your throat while Echo models or match by ears alone. Saying words aloud is always optional with your SLP! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a Wind-Swirl card (quiet air /θ/), a Bumblebee card (buzzy voice /ð/), picture cards for thumb, bath, tooth, this, feather, and mother, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Did you know the two letters 't-h' actually make TWO different cousin sounds? Listen closely while Echo models both! Quiet-air /θ/ (like 'thumb' and 'three') uses only a gentle breeze of air—no buzz in the throat at all, like our Wind-Swirl card. Buzzy-voice /ð/ (like 'this' and 'feather') turns on a soft throat hum—like our Bumblebee card! You can rest two fingers lightly on the side of your throat while Echo models or match by ears alone. Saying words aloud is always optional with your SLP!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-th-words-guided", title: "Match two different th sounds: try it together",
     skillId: S_aivoSpeech2ProduceThWords, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-produce-th-words","steps"],
@@ -634,10 +553,8 @@ const activities: Activity[] = [
   }, [
     "Listen to Echo model 'tooth'—feeling or hearing only soft, quiet air at the end with zero buzz. Which cue card matches the th sound in 'tooth'? Take your time; one step at a time with read-aloud available.",
     "Listen to Echo model 'tooth'—feeling or hearing only soft, quiet air at the end with zero buzz. Which cue card matches the th sound in 'tooth'? Point, tap, or say one word to answer.",
-    "Listen to Echo model 'tooth'—feeling or hearing only soft, quiet air at the end with zero buzz. Which cue card matches the th sound in 'tooth'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Wind-Swirl card (quiet air /θ/), a Bumblebee card (buzzy voice /ð/), picture cards for thumb, bath, tooth, this, feather, and mother, and an AAC board on the table, listen to Echo model 'tooth'—feeling or hearing only soft, quiet air at the end with zero buzz. Which cue card matches the th sound in 'tooth'? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-th-words-independent", title: "Match two different th sounds: your turn",
     skillId: S_aivoSpeech2ProduceThWords, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-produce-th-words"],
@@ -648,10 +565,8 @@ const activities: Activity[] = [
   }, [
     "Echo models the word 'weather' and highlights the warm humming sound right in the middle. Which th sound group belongs with 'weather'? Take your time; one step at a time with read-aloud available.",
     "Echo models the word 'weather' and highlights the warm humming sound right in the middle. Which th sound group belongs with 'weather'? Point, tap, or say one word to answer.",
-    "Echo models the word 'weather' and highlights the warm humming sound right in the middle. Which th sound group belongs with 'weather'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Wind-Swirl card (quiet air /θ/), a Bumblebee card (buzzy voice /ð/), picture cards for thumb, bath, tooth, this, feather, and mother, and an AAC board on the table, echo models the word 'weather' and highlights the warm humming sound right in the middle. Which th sound group belongs with 'weather'? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-th-words-match", title: "Match two different th sounds: sort and match",
     skillId: S_aivoSpeech2ProduceThWords, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-produce-th-words"],
@@ -667,10 +582,8 @@ const activities: Activity[] = [
   }, [
     "Sort each modeled th picture word into either the Quiet air /θ/ bin or the Buzzy voice /ð/ bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each modeled th picture word into either the Quiet air /θ/ bin or the Buzzy voice /ð/ bin. Point, tap, or slide each card to its partner.",
-    "Sort each modeled th picture word into either the Quiet air /θ/ bin or the Buzzy voice /ð/ bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a Wind-Swirl card (quiet air /θ/), a Bumblebee card (buzzy voice /ð/), picture cards for thumb, bath, tooth, this, feather, and mother, and an AAC board on the table, sort each modeled th picture word into either the Quiet air /θ/ bin or the Buzzy voice /ð/ bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-th-words-check", title: "Match two different th sounds: quick check",
     skillId: S_aivoSpeech2ProduceThWords, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-produce-th-words","rubric-cards"],
@@ -681,10 +594,8 @@ const activities: Activity[] = [
   }, [
     "Listen to Echo model 'three' (quiet air /θ/), followed by 'thorn,' 'they,' and 'them.' Which word shares the exact same quiet-air /θ/ sound as 'three'? Take your time; one step at a time with read-aloud available.",
     "Listen to Echo model 'three' (quiet air /θ/), followed by 'thorn,' 'they,' and 'them.' Which word shares the exact same quiet-air /θ/ sound as 'three'? Point, tap, or say one word to answer.",
-    "Listen to Echo model 'three' (quiet air /θ/), followed by 'thorn,' 'they,' and 'them.' Which word shares the exact same quiet-air /θ/ sound as 'three'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Wind-Swirl card (quiet air /θ/), a Bumblebee card (buzzy voice /ð/), picture cards for thumb, bath, tooth, this, feather, and mother, and an AAC board on the table, listen to Echo model 'three' (quiet air /θ/), followed by 'thorn,' 'they,' and 'them.' Which word shares the exact same quiet-air /θ/ sound as 'three'? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-th-words-reteach", title: "Match two different th sounds: another way in",
     skillId: S_aivoSpeech2ProduceThWords, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-produce-th-words","steps"],
@@ -693,10 +604,8 @@ const activities: Activity[] = [
   }, [
     "Let's compare our two cousin cards side by side—no talking required unless you choose to try! Put the blue Wind-Swirl card on the left for quiet whisper-breeze /θ/ words like 'moth' and 'path.' Put the yellow Bumblebee card on the right for gentle humming /ð/ words like 'that' and 'brother.' Notice how both look identical in spelling ('th'), yet our ears can spot the quiet breeze versus the soft bee hum! Pointing, marking, or tapping AAC shows full mastery. One step at a time: we look at one example first, then review the key idea together.",
     "Let's compare our two cousin cards side by side—no talking required unless you choose to try! Put the blue Wind-Swirl card on the left for quiet whisper-breeze /θ/ words like 'moth' and 'path.' Put the yellow Bumblebee card on the right for gentle humming /ð/ words like 'that' and 'brother.' Notice how both look identical in spelling ('th'), yet our ears can spot the quiet breeze versus the soft bee hum! Pointing, marking, or tapping AAC shows full mastery. Watch and listen; tap, point, or say one word when ready.",
-    "Let's compare our two cousin cards side by side—no talking required unless you choose to try! Put the blue Wind-Swirl card on the left for quiet whisper-breeze /θ/ words like 'moth' and 'path.' Put the yellow Bumblebee card on the right for gentle humming /ð/ words like 'that' and 'brother.' Notice how both look identical in spelling ('th'), yet our ears can spot the quiet breeze versus the soft bee hum! Pointing, marking, or tapping AAC shows full mastery. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a Wind-Swirl card (quiet air /θ/), a Bumblebee card (buzzy voice /ð/), picture cards for thumb, bath, tooth, this, feather, and mother, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's compare our two cousin cards side by side—no talking required unless you choose to try! Put the blue Wind-Swirl card on the left for quiet whisper-breeze /θ/ words like 'moth' and 'path.' Put the yellow Bumblebee card on the right for gentle humming /ð/ words like 'that' and 'brother.' Notice how both look identical in spelling ('th'), yet our ears can spot the quiet breeze versus the soft bee hum! Pointing, marking, or tapping AAC shows full mastery.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-th-words-transfer", title: "Match two different th sounds: on a nature walk",
     skillId: S_aivoSpeech2ProduceThWords, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -708,10 +617,8 @@ const activities: Activity[] = [
   }, [
     "On a class nature walk, you find a soft striped 'feather' on the trail, and Echo models its warm humming middle sound. Which sound card matches 'feather'? Take your time; one step at a time with read-aloud available.",
     "On a class nature walk, you find a soft striped 'feather' on the trail, and Echo models its warm humming middle sound. Which sound card matches 'feather'? Point, tap, or say one word to answer.",
-    "On a class nature walk, you find a soft striped 'feather' on the trail, and Echo models its warm humming middle sound. Which sound card matches 'feather'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Wind-Swirl card (quiet air /θ/), a Bumblebee card (buzzy voice /ð/), picture cards for thumb, bath, tooth, this, feather, and mother, and an AAC board on the table, on a class nature walk, you find a soft striped 'feather' on the trail, and Echo models its warm humming middle sound. Which sound card matches 'feather'? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-produce-th-words-show", title: "Match two different th sounds: show what you know",
     skillId: S_aivoSpeech2ProduceThWords, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-produce-th-words","rubric-cards","help-cards"],
@@ -723,10 +630,8 @@ const activities: Activity[] = [
   }, [
     "Echo models two words side by side: 'think' (quiet breeze) and 'smooth' (gentle buzz). Which choice pairs each word with its matching th sound group? Take your time; one step at a time with read-aloud available.",
     "Echo models two words side by side: 'think' (quiet breeze) and 'smooth' (gentle buzz). Which choice pairs each word with its matching th sound group? Point, tap, or say one word to answer.",
-    "Echo models two words side by side: 'think' (quiet breeze) and 'smooth' (gentle buzz). Which choice pairs each word with its matching th sound group? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Wind-Swirl card (quiet air /θ/), a Bumblebee card (buzzy voice /ð/), picture cards for thumb, bath, tooth, this, feather, and mother, and an AAC board on the table, echo models two words side by side: 'think' (quiet breeze) and 'smooth' (gentle buzz). Which choice pairs each word with its matching th sound group? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-rate-daily-voice-instruction", title: "Choose a word for how my voice feels: watch and learn",
     skillId: S_aivoSpeech2RateDailyVoice, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-rate-daily-voice","steps"],
@@ -734,10 +639,8 @@ const activities: Activity[] = [
   }, [
     "At the end of a busy school day, checking in on how your voice feels is like checking the evening sky—just neutral noticing, never a grade! Voices can feel smooth and comfortable like a silk ribbon, scratchy like a pinecone, quiet or tired like a whisper cloud, or simply 'Not sure.' Today we match voice-feeling cards to fictional student Eli's daily diary cards. And if you ever want to log your own voice feeling privately, 'Not sure' is always a 100% honest choice! One step at a time: we look at one example first, then review the key idea together.",
     "At the end of a busy school day, checking in on how your voice feels is like checking the evening sky—just neutral noticing, never a grade! Voices can feel smooth and comfortable like a silk ribbon, scratchy like a pinecone, quiet or tired like a whisper cloud, or simply 'Not sure.' Today we match voice-feeling cards to fictional student Eli's daily diary cards. And if you ever want to log your own voice feeling privately, 'Not sure' is always a 100% honest choice! Watch and listen; tap, point, or say one word when ready.",
-    "At the end of a busy school day, checking in on how your voice feels is like checking the evening sky—just neutral noticing, never a grade! Voices can feel smooth and comfortable like a silk ribbon, scratchy like a pinecone, quiet or tired like a whisper cloud, or simply 'Not sure.' Today we match voice-feeling cards to fictional student Eli's daily diary cards. And if you ever want to log your own voice feeling privately, 'Not sure' is always a 100% honest choice! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four neutral voice-feeling cards (Smooth Silk Ribbon, Scratchy Pinecone, Quiet/Lost Whisper Cloud, Not Sure Question Card) and fictional daily voice logs mirroring the board while reading aloud one step at a time; no response required yet. Say: At the end of a busy school day, checking in on how your voice feels is like checking the evening sky—just neutral noticing, never a grade! Voices can feel smooth and comfortable like a silk ribbon, scratchy like a pinecone, quiet or tired like a whisper cloud, or simply 'Not sure.' Today we match voice-feeling cards to fictional student Eli's daily diary cards. And if you ever want to log your own voice feeling privately, 'Not sure' is always a 100% honest choice!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-rate-daily-voice-guided", title: "Choose a word for how my voice feels: try it together",
     skillId: S_aivoSpeech2RateDailyVoice, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-rate-daily-voice","steps"],
@@ -746,10 +649,8 @@ const activities: Activity[] = [
   }, [
     "On Eli's fictional Tuesday diary card, Eli cheered loudly at recess and wrote, 'My throat feels rough and raspy when I talk.' Which voice-feeling card matches Eli's Tuesday log? Take your time; one step at a time with read-aloud available.",
     "On Eli's fictional Tuesday diary card, Eli cheered loudly at recess and wrote, 'My throat feels rough and raspy when I talk.' Which voice-feeling card matches Eli's Tuesday log? Point, tap, or say one word to answer.",
-    "On Eli's fictional Tuesday diary card, Eli cheered loudly at recess and wrote, 'My throat feels rough and raspy when I talk.' Which voice-feeling card matches Eli's Tuesday log? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four neutral voice-feeling cards (Smooth Silk Ribbon, Scratchy Pinecone, Quiet/Lost Whisper Cloud, Not Sure Question Card) and fictional daily voice logs on the table, on Eli's fictional Tuesday diary card, Eli cheered loudly at recess and wrote, 'My throat feels rough and raspy when I talk.' Which voice-feeling card matches Eli's Tuesday log? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-rate-daily-voice-independent", title: "Choose a word for how my voice feels: your turn",
     skillId: S_aivoSpeech2RateDailyVoice, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-rate-daily-voice"],
@@ -759,10 +660,8 @@ const activities: Activity[] = [
   }, [
     "On Eli's fictional Wednesday card, Eli drank plenty of water, used indoor voice, and noted, 'Talking felt easy and clear all afternoon.' Which voice-feeling card fits Wednesday? Take your time; one step at a time with read-aloud available.",
     "On Eli's fictional Wednesday card, Eli drank plenty of water, used indoor voice, and noted, 'Talking felt easy and clear all afternoon.' Which voice-feeling card fits Wednesday? Point, tap, or say one word to answer.",
-    "On Eli's fictional Wednesday card, Eli drank plenty of water, used indoor voice, and noted, 'Talking felt easy and clear all afternoon.' Which voice-feeling card fits Wednesday? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four neutral voice-feeling cards (Smooth Silk Ribbon, Scratchy Pinecone, Quiet/Lost Whisper Cloud, Not Sure Question Card) and fictional daily voice logs on the table, on Eli's fictional Wednesday card, Eli drank plenty of water, used indoor voice, and noted, 'Talking felt easy and clear all afternoon.' Which voice-feeling card fits Wednesday? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-rate-daily-voice-match", title: "Choose a word for how my voice feels: sort and match",
     skillId: S_aivoSpeech2RateDailyVoice, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-rate-daily-voice"],
@@ -777,10 +676,8 @@ const activities: Activity[] = [
   }, [
     "Sort each fictional end-of-day voice note into the matching voice-feeling card bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each fictional end-of-day voice note into the matching voice-feeling card bin. Point, tap, or slide each card to its partner.",
-    "Sort each fictional end-of-day voice note into the matching voice-feeling card bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real four neutral voice-feeling cards (Smooth Silk Ribbon, Scratchy Pinecone, Quiet/Lost Whisper Cloud, Not Sure Question Card) and fictional daily voice logs on the table, sort each fictional end-of-day voice note into the matching voice-feeling card bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-rate-daily-voice-check", title: "Choose a word for how my voice feels: quick check",
     skillId: S_aivoSpeech2RateDailyVoice, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-rate-daily-voice","rubric-cards"],
@@ -790,10 +687,8 @@ const activities: Activity[] = [
   }, [
     "At dismissal, Eli checks his fictional voice chart after art class and genuinely cannot tell whether his voice feels smooth or a tiny bit scratchy. Which card honors his honest check-in? Take your time; one step at a time with read-aloud available.",
     "At dismissal, Eli checks his fictional voice chart after art class and genuinely cannot tell whether his voice feels smooth or a tiny bit scratchy. Which card honors his honest check-in? Point, tap, or say one word to answer.",
-    "At dismissal, Eli checks his fictional voice chart after art class and genuinely cannot tell whether his voice feels smooth or a tiny bit scratchy. Which card honors his honest check-in? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four neutral voice-feeling cards (Smooth Silk Ribbon, Scratchy Pinecone, Quiet/Lost Whisper Cloud, Not Sure Question Card) and fictional daily voice logs on the table, at dismissal, Eli checks his fictional voice chart after art class and genuinely cannot tell whether his voice feels smooth or a tiny bit scratchy. Which card honors his honest check-in? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-rate-daily-voice-reteach", title: "Choose a word for how my voice feels: another way in",
     skillId: S_aivoSpeech2RateDailyVoice, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-rate-daily-voice","steps"],
@@ -801,10 +696,8 @@ const activities: Activity[] = [
   }, [
     "Look at our four friendly picture cards lined up across the mat: Silk Ribbon means smooth and easy; Pinecone means rough or scratchy; Whisper Cloud means super quiet or lost; Question Mark means 'I am not sure.' Let's read two pretend friend notes together—one says 'My voice barely came out above a whisper after a cold' (Whisper Cloud!), and one says 'My voice felt comfy and bright all day' (Silk Ribbon!). Your own personal check-in is always opt-in and private. One step at a time: we look at one example first, then review the key idea together.",
     "Look at our four friendly picture cards lined up across the mat: Silk Ribbon means smooth and easy; Pinecone means rough or scratchy; Whisper Cloud means super quiet or lost; Question Mark means 'I am not sure.' Let's read two pretend friend notes together—one says 'My voice barely came out above a whisper after a cold' (Whisper Cloud!), and one says 'My voice felt comfy and bright all day' (Silk Ribbon!). Your own personal check-in is always opt-in and private. Watch and listen; tap, point, or say one word when ready.",
-    "Look at our four friendly picture cards lined up across the mat: Silk Ribbon means smooth and easy; Pinecone means rough or scratchy; Whisper Cloud means super quiet or lost; Question Mark means 'I am not sure.' Let's read two pretend friend notes together—one says 'My voice barely came out above a whisper after a cold' (Whisper Cloud!), and one says 'My voice felt comfy and bright all day' (Silk Ribbon!). Your own personal check-in is always opt-in and private. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four neutral voice-feeling cards (Smooth Silk Ribbon, Scratchy Pinecone, Quiet/Lost Whisper Cloud, Not Sure Question Card) and fictional daily voice logs mirroring the board while reading aloud one step at a time; no response required yet. Say: Look at our four friendly picture cards lined up across the mat: Silk Ribbon means smooth and easy; Pinecone means rough or scratchy; Whisper Cloud means super quiet or lost; Question Mark means 'I am not sure.' Let's read two pretend friend notes together—one says 'My voice barely came out above a whisper after a cold' (Whisper Cloud!), and one says 'My voice felt comfy and bright all day' (Silk Ribbon!). Your own personal check-in is always opt-in and private.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-rate-daily-voice-transfer", title: "Choose a word for how my voice feels: after music club",
     skillId: S_aivoSpeech2RateDailyVoice, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -815,10 +708,8 @@ const activities: Activity[] = [
   }, [
     "In a fictional after-school story, Sofia sang high notes for an hour and noticed her voice felt gravelly and tired afterward. Which card fits Sofia's end-of-day note? Take your time; one step at a time with read-aloud available.",
     "In a fictional after-school story, Sofia sang high notes for an hour and noticed her voice felt gravelly and tired afterward. Which card fits Sofia's end-of-day note? Point, tap, or say one word to answer.",
-    "In a fictional after-school story, Sofia sang high notes for an hour and noticed her voice felt gravelly and tired afterward. Which card fits Sofia's end-of-day note? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four neutral voice-feeling cards (Smooth Silk Ribbon, Scratchy Pinecone, Quiet/Lost Whisper Cloud, Not Sure Question Card) and fictional daily voice logs on the table, in a fictional after-school story, Sofia sang high notes for an hour and noticed her voice felt gravelly and tired afterward. Which card fits Sofia's end-of-day note? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-rate-daily-voice-show", title: "Choose a word for how my voice feels: show what you know",
     skillId: S_aivoSpeech2RateDailyVoice, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-rate-daily-voice","rubric-cards","help-cards"],
@@ -829,10 +720,8 @@ const activities: Activity[] = [
   }, [
     "Look at two fictional day notes: Day 1 says 'Voice felt easy and clear through reading'; Day 2 says 'Voice felt rough after yelling outdoors.' Which choice matches both days accurately? Take your time; one step at a time with read-aloud available.",
     "Look at two fictional day notes: Day 1 says 'Voice felt easy and clear through reading'; Day 2 says 'Voice felt rough after yelling outdoors.' Which choice matches both days accurately? Point, tap, or say one word to answer.",
-    "Look at two fictional day notes: Day 1 says 'Voice felt easy and clear through reading'; Day 2 says 'Voice felt rough after yelling outdoors.' Which choice matches both days accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four neutral voice-feeling cards (Smooth Silk Ribbon, Scratchy Pinecone, Quiet/Lost Whisper Cloud, Not Sure Question Card) and fictional daily voice logs on the table, look at two fictional day notes: Day 1 says 'Voice felt easy and clear through reading'; Day 2 says 'Voice felt rough after yelling outdoors.' Which choice matches both days accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-repair-misunderstood-instruction", title: "Send a different version of a missed message: watch and learn",
     skillId: S_aivoSpeech2RepairMisunderstood, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-repair-misunderstood","steps"],
@@ -840,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "Even when you send a clear message, a communication partner can sometimes mishear, look away, or guess the wrong thing! When a misunderstanding happens, it is NEVER your fault—and you have three calm repair superpowers! First, signal 'Not that' or 'Wait.' Next, either repeat your message clearly, swap in a sharper or different word, or add a point or sign. Finally, check your partner's face or action to make sure your true meaning landed! One step at a time: we look at one example first, then review the key idea together.",
     "Even when you send a clear message, a communication partner can sometimes mishear, look away, or guess the wrong thing! When a misunderstanding happens, it is NEVER your fault—and you have three calm repair superpowers! First, signal 'Not that' or 'Wait.' Next, either repeat your message clearly, swap in a sharper or different word, or add a point or sign. Finally, check your partner's face or action to make sure your true meaning landed! Watch and listen; tap, point, or say one word when ready.",
-    "Even when you send a clear message, a communication partner can sometimes mishear, look away, or guess the wrong thing! When a misunderstanding happens, it is NEVER your fault—and you have three calm repair superpowers! First, signal 'Not that' or 'Wait.' Next, either repeat your message clearly, swap in a sharper or different word, or add a point or sign. Finally, check your partner's face or action to make sure your true meaning landed! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real an AAC board with a 'Not that / Try again' button, repair-strategy picture cards (Repeat Clearly, Pick Different Word, Point and Show), and partner role-play props mirroring the board while reading aloud one step at a time; no response required yet. Say: Even when you send a clear message, a communication partner can sometimes mishear, look away, or guess the wrong thing! When a misunderstanding happens, it is NEVER your fault—and you have three calm repair superpowers! First, signal 'Not that' or 'Wait.' Next, either repeat your message clearly, swap in a sharper or different word, or add a point or sign. Finally, check your partner's face or action to make sure your true meaning landed!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-repair-misunderstood-guided", title: "Send a different version of a missed message: try it together",
     skillId: S_aivoSpeech2RepairMisunderstood, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-repair-misunderstood","steps"],
@@ -852,10 +739,8 @@ const activities: Activity[] = [
   }, [
     "You tap 'cold' on your AAC device because you want cold water from your bottle, yet the helper walks over and closes the classroom window. Which repair message clears up the mix-up? Take your time; one step at a time with read-aloud available.",
     "You tap 'cold' on your AAC device because you want cold water from your bottle, yet the helper walks over and closes the classroom window. Which repair message clears up the mix-up? Point, tap, or say one word to answer.",
-    "You tap 'cold' on your AAC device because you want cold water from your bottle, yet the helper walks over and closes the classroom window. Which repair message clears up the mix-up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an AAC board with a 'Not that / Try again' button, repair-strategy picture cards (Repeat Clearly, Pick Different Word, Point and Show), and partner role-play props on the table, you tap 'cold' on your AAC device because you want cold water from your bottle, yet the helper walks over and closes the classroom window. Which repair message clears up the mix-up? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-repair-misunderstood-independent", title: "Send a different version of a missed message: your turn",
     skillId: S_aivoSpeech2RepairMisunderstood, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-repair-misunderstood"],
@@ -865,10 +750,8 @@ const activities: Activity[] = [
   }, [
     "During an art project, your partner thinks you asked for a 'clean table' when you actually wanted the 'green marker.' Which repair step helps your partner catch your real meaning? Take your time; one step at a time with read-aloud available.",
     "During an art project, your partner thinks you asked for a 'clean table' when you actually wanted the 'green marker.' Which repair step helps your partner catch your real meaning? Point, tap, or say one word to answer.",
-    "During an art project, your partner thinks you asked for a 'clean table' when you actually wanted the 'green marker.' Which repair step helps your partner catch your real meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an AAC board with a 'Not that / Try again' button, repair-strategy picture cards (Repeat Clearly, Pick Different Word, Point and Show), and partner role-play props on the table, during an art project, your partner thinks you asked for a 'clean table' when you actually wanted the 'green marker.' Which repair step helps your partner catch your real meaning? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-repair-misunderstood-match", title: "Send a different version of a missed message: sort and match",
     skillId: S_aivoSpeech2RepairMisunderstood, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-repair-misunderstood"],
@@ -883,10 +766,8 @@ const activities: Activity[] = [
   }, [
     "Sort each response to a partner mix-up into either the Helpful message repair bin or the Leaves partner guessing bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each response to a partner mix-up into either the Helpful message repair bin or the Leaves partner guessing bin. Point, tap, or slide each card to its partner.",
-    "Sort each response to a partner mix-up into either the Helpful message repair bin or the Leaves partner guessing bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real an AAC board with a 'Not that / Try again' button, repair-strategy picture cards (Repeat Clearly, Pick Different Word, Point and Show), and partner role-play props on the table, sort each response to a partner mix-up into either the Helpful message repair bin or the Leaves partner guessing bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-repair-misunderstood-check", title: "Send a different version of a missed message: quick check",
     skillId: S_aivoSpeech2RepairMisunderstood, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-repair-misunderstood","rubric-cards"],
@@ -896,10 +777,8 @@ const activities: Activity[] = [
   }, [
     "After a mix-up over art supplies, you repair your message to say 'want + red + clay.' How do you check that your intended meaning actually reached your partner? Take your time; one step at a time with read-aloud available.",
     "After a mix-up over art supplies, you repair your message to say 'want + red + clay.' How do you check that your intended meaning actually reached your partner? Point, tap, or say one word to answer.",
-    "After a mix-up over art supplies, you repair your message to say 'want + red + clay.' How do you check that your intended meaning actually reached your partner? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an AAC board with a 'Not that / Try again' button, repair-strategy picture cards (Repeat Clearly, Pick Different Word, Point and Show), and partner role-play props on the table, after a mix-up over art supplies, you repair your message to say 'want + red + clay.' How do you check that your intended meaning actually reached your partner? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-repair-misunderstood-reteach", title: "Send a different version of a missed message: another way in",
     skillId: S_aivoSpeech2RepairMisunderstood, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-repair-misunderstood","steps"],
@@ -907,10 +786,8 @@ const activities: Activity[] = [
   }, [
     "Imagine walking on a trail and finding a fallen branch blocking one path—you simply step onto a second clear path to reach the same park! Repairing a missed message works the exact same way. Try our three-card Repair Bridge with Echo Puppet: Card 1 says 'No, not that,' Card 2 chooses either Repeat Slowly, Swap to a Clearer Word, or Add a Gesture/Point, and Card 3 checks that Echo Puppet holds up the right object. Your meaning deserves to be understood! One step at a time: we look at one example first, then review the key idea together.",
     "Imagine walking on a trail and finding a fallen branch blocking one path—you simply step onto a second clear path to reach the same park! Repairing a missed message works the exact same way. Try our three-card Repair Bridge with Echo Puppet: Card 1 says 'No, not that,' Card 2 chooses either Repeat Slowly, Swap to a Clearer Word, or Add a Gesture/Point, and Card 3 checks that Echo Puppet holds up the right object. Your meaning deserves to be understood! Watch and listen; tap, point, or say one word when ready.",
-    "Imagine walking on a trail and finding a fallen branch blocking one path—you simply step onto a second clear path to reach the same park! Repairing a missed message works the exact same way. Try our three-card Repair Bridge with Echo Puppet: Card 1 says 'No, not that,' Card 2 chooses either Repeat Slowly, Swap to a Clearer Word, or Add a Gesture/Point, and Card 3 checks that Echo Puppet holds up the right object. Your meaning deserves to be understood! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real an AAC board with a 'Not that / Try again' button, repair-strategy picture cards (Repeat Clearly, Pick Different Word, Point and Show), and partner role-play props mirroring the board while reading aloud one step at a time; no response required yet. Say: Imagine walking on a trail and finding a fallen branch blocking one path—you simply step onto a second clear path to reach the same park! Repairing a missed message works the exact same way. Try our three-card Repair Bridge with Echo Puppet: Card 1 says 'No, not that,' Card 2 chooses either Repeat Slowly, Swap to a Clearer Word, or Add a Gesture/Point, and Card 3 checks that Echo Puppet holds up the right object. Your meaning deserves to be understood!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-repair-misunderstood-transfer", title: "Send a different version of a missed message: at the school office",
     skillId: S_aivoSpeech2RepairMisunderstood, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -921,10 +798,8 @@ const activities: Activity[] = [
   }, [
     "At the school office desk, you ask for an ice pack after bumping your wrist, yet the office helper thinks you asked for a hall pass. Which repair action gets your message across? Take your time; one step at a time with read-aloud available.",
     "At the school office desk, you ask for an ice pack after bumping your wrist, yet the office helper thinks you asked for a hall pass. Which repair action gets your message across? Point, tap, or say one word to answer.",
-    "At the school office desk, you ask for an ice pack after bumping your wrist, yet the office helper thinks you asked for a hall pass. Which repair action gets your message across? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an AAC board with a 'Not that / Try again' button, repair-strategy picture cards (Repeat Clearly, Pick Different Word, Point and Show), and partner role-play props on the table, at the school office desk, you ask for an ice pack after bumping your wrist, yet the office helper thinks you asked for a hall pass. Which repair action gets your message across? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-repair-misunderstood-show", title: "Send a different version of a missed message: show what you know",
     skillId: S_aivoSpeech2RepairMisunderstood, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-repair-misunderstood","rubric-cards","help-cards"],
@@ -935,10 +810,8 @@ const activities: Activity[] = [
   }, [
     "During library checkout, your partner hands you a book about trucks when you asked for a book about ducks. Which sequence repairs the misunderstanding and confirms your meaning landed? Take your time; one step at a time with read-aloud available.",
     "During library checkout, your partner hands you a book about trucks when you asked for a book about ducks. Which sequence repairs the misunderstanding and confirms your meaning landed? Point, tap, or say one word to answer.",
-    "During library checkout, your partner hands you a book about trucks when you asked for a book about ducks. Which sequence repairs the misunderstanding and confirms your meaning landed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an AAC board with a 'Not that / Try again' button, repair-strategy picture cards (Repeat Clearly, Pick Different Word, Point and Show), and partner role-play props on the table, during library checkout, your partner hands you a book about trucks when you asked for a book about ducks. Which sequence repairs the misunderstanding and confirms your meaning landed? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-share-daily-news-instruction", title: "Share one chosen bit of news: watch and learn",
     skillId: S_aivoSpeech2ShareDailyNews, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-share-daily-news","steps"],
@@ -946,10 +819,8 @@ const activities: Activity[] = [
   }, [
     "Sharing one chosen piece of daily news is a friendly way to connect with classmates each morning! Best of all, YOU stay in charge of what you share—it can be real home news, something cool from school, or a fun pretend news card from our basket if you prefer to keep home private. Pick ONE event and send ONE clear detail on your device or board—like 'Yesterday + puppy + splashed' or 'Pretend + robot + baked muffins'—so your partner can tell right away what happened! One step at a time: we look at one example first, then review the key idea together.",
     "Sharing one chosen piece of daily news is a friendly way to connect with classmates each morning! Best of all, YOU stay in charge of what you share—it can be real home news, something cool from school, or a fun pretend news card from our basket if you prefer to keep home private. Pick ONE event and send ONE clear detail on your device or board—like 'Yesterday + puppy + splashed' or 'Pretend + robot + baked muffins'—so your partner can tell right away what happened! Watch and listen; tap, point, or say one word when ready.",
-    "Sharing one chosen piece of daily news is a friendly way to connect with classmates each morning! Best of all, YOU stay in charge of what you share—it can be real home news, something cool from school, or a fun pretend news card from our basket if you prefer to keep home private. Pick ONE event and send ONE clear detail on your device or board—like 'Yesterday + puppy + splashed' or 'Pretend + robot + baked muffins'—so your partner can tell right away what happened! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a Morning News Choice Board (Home News, Classroom News, Pretend Story Card), AAC device or board, and news-detail picture frames mirroring the board while reading aloud one step at a time; no response required yet. Say: Sharing one chosen piece of daily news is a friendly way to connect with classmates each morning! Best of all, YOU stay in charge of what you share—it can be real home news, something cool from school, or a fun pretend news card from our basket if you prefer to keep home private. Pick ONE event and send ONE clear detail on your device or board—like 'Yesterday + puppy + splashed' or 'Pretend + robot + baked muffins'—so your partner can tell right away what happened!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-share-daily-news-guided", title: "Share one chosen bit of news: try it together",
     skillId: S_aivoSpeech2ShareDailyNews, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-share-daily-news","steps"],
@@ -958,10 +829,8 @@ const activities: Activity[] = [
   }, [
     "You want to use your AAC board at morning meeting to share one chosen bit of news so your partner can picture what happened. Which news message gives a clear, meaningful detail? Take your time; one step at a time with read-aloud available.",
     "You want to use your AAC board at morning meeting to share one chosen bit of news so your partner can picture what happened. Which news message gives a clear, meaningful detail? Point, tap, or say one word to answer.",
-    "You want to use your AAC board at morning meeting to share one chosen bit of news so your partner can picture what happened. Which news message gives a clear, meaningful detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Morning News Choice Board (Home News, Classroom News, Pretend Story Card), AAC device or board, and news-detail picture frames on the table, you want to use your AAC board at morning meeting to share one chosen bit of news so your partner can picture what happened. Which news message gives a clear, meaningful detail? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-share-daily-news-independent", title: "Share one chosen bit of news: your turn",
     skillId: S_aivoSpeech2ShareDailyNews, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-share-daily-news"],
@@ -971,10 +840,8 @@ const activities: Activity[] = [
   }, [
     "Leo arrives at school feeling quiet and does not want to share anything personal from home today. Which choice on the Morning News Board honors Leo's privacy while still letting him share? Take your time; one step at a time with read-aloud available.",
     "Leo arrives at school feeling quiet and does not want to share anything personal from home today. Which choice on the Morning News Board honors Leo's privacy while still letting him share? Point, tap, or say one word to answer.",
-    "Leo arrives at school feeling quiet and does not want to share anything personal from home today. Which choice on the Morning News Board honors Leo's privacy while still letting him share? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Morning News Choice Board (Home News, Classroom News, Pretend Story Card), AAC device or board, and news-detail picture frames on the table, leo arrives at school feeling quiet and does not want to share anything personal from home today. Which choice on the Morning News Board honors Leo's privacy while still letting him share? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-share-daily-news-match", title: "Share one chosen bit of news: sort and match",
     skillId: S_aivoSpeech2ShareDailyNews, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-share-daily-news"],
@@ -989,10 +856,8 @@ const activities: Activity[] = [
   }, [
     "Sort each morning AAC message into either the Clear news detail bin or the Too vague to tell bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each morning AAC message into either the Clear news detail bin or the Too vague to tell bin. Point, tap, or slide each card to its partner.",
-    "Sort each morning AAC message into either the Clear news detail bin or the Too vague to tell bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a Morning News Choice Board (Home News, Classroom News, Pretend Story Card), AAC device or board, and news-detail picture frames on the table, sort each morning AAC message into either the Clear news detail bin or the Too vague to tell bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-share-daily-news-check", title: "Share one chosen bit of news: quick check",
     skillId: S_aivoSpeech2ShareDailyNews, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-share-daily-news","rubric-cards"],
@@ -1002,10 +867,8 @@ const activities: Activity[] = [
   }, [
     "Maya uses her AAC tablet to share her morning news strip: 'Sunday + grandma + planted + tulips.' What meaningful detail can Maya's partner identify from her message? Take your time; one step at a time with read-aloud available.",
     "Maya uses her AAC tablet to share her morning news strip: 'Sunday + grandma + planted + tulips.' What meaningful detail can Maya's partner identify from her message? Point, tap, or say one word to answer.",
-    "Maya uses her AAC tablet to share her morning news strip: 'Sunday + grandma + planted + tulips.' What meaningful detail can Maya's partner identify from her message? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Morning News Choice Board (Home News, Classroom News, Pretend Story Card), AAC device or board, and news-detail picture frames on the table, maya uses her AAC tablet to share her morning news strip: 'Sunday + grandma + planted + tulips.' What meaningful detail can Maya's partner identify from her message? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-share-daily-news-reteach", title: "Share one chosen bit of news: another way in",
     skillId: S_aivoSpeech2ShareDailyNews, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-share-daily-news","steps"],
@@ -1013,10 +876,8 @@ const activities: Activity[] = [
   }, [
     "Look at our Morning News Postcard! It has just two picture windows: Window 1 shows WHO the news is about (you, a pet, a classmate, or a silly pretend character), and Window 2 shows ONE THING THAT HAPPENED! Let's try a supplied pretend card together: Window 1 = 'penguin,' Window 2 = 'wore rain boots.' Tap 'penguin + wore + boots' on your board! Your partner smiles and says, 'A penguin wore rain boots!' One chosen item plus one clear detail makes great daily news. One step at a time: we look at one example first, then review the key idea together.",
     "Look at our Morning News Postcard! It has just two picture windows: Window 1 shows WHO the news is about (you, a pet, a classmate, or a silly pretend character), and Window 2 shows ONE THING THAT HAPPENED! Let's try a supplied pretend card together: Window 1 = 'penguin,' Window 2 = 'wore rain boots.' Tap 'penguin + wore + boots' on your board! Your partner smiles and says, 'A penguin wore rain boots!' One chosen item plus one clear detail makes great daily news. Watch and listen; tap, point, or say one word when ready.",
-    "Look at our Morning News Postcard! It has just two picture windows: Window 1 shows WHO the news is about (you, a pet, a classmate, or a silly pretend character), and Window 2 shows ONE THING THAT HAPPENED! Let's try a supplied pretend card together: Window 1 = 'penguin,' Window 2 = 'wore rain boots.' Tap 'penguin + wore + boots' on your board! Your partner smiles and says, 'A penguin wore rain boots!' One chosen item plus one clear detail makes great daily news. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a Morning News Choice Board (Home News, Classroom News, Pretend Story Card), AAC device or board, and news-detail picture frames mirroring the board while reading aloud one step at a time; no response required yet. Say: Look at our Morning News Postcard! It has just two picture windows: Window 1 shows WHO the news is about (you, a pet, a classmate, or a silly pretend character), and Window 2 shows ONE THING THAT HAPPENED! Let's try a supplied pretend card together: Window 1 = 'penguin,' Window 2 = 'wore rain boots.' Tap 'penguin + wore + boots' on your board! Your partner smiles and says, 'A penguin wore rain boots!' One chosen item plus one clear detail makes great daily news.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-share-daily-news-transfer", title: "Share one chosen bit of news: riding home after school",
     skillId: S_aivoSpeech2ShareDailyNews, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -1027,10 +888,8 @@ const activities: Activity[] = [
   }, [
     "On the ride home, a family member asks for one bit of news from your school day. Which AAC or spoken message gives one clear school detail they can picture? Take your time; one step at a time with read-aloud available.",
     "On the ride home, a family member asks for one bit of news from your school day. Which AAC or spoken message gives one clear school detail they can picture? Point, tap, or say one word to answer.",
-    "On the ride home, a family member asks for one bit of news from your school day. Which AAC or spoken message gives one clear school detail they can picture? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Morning News Choice Board (Home News, Classroom News, Pretend Story Card), AAC device or board, and news-detail picture frames on the table, on the ride home, a family member asks for one bit of news from your school day. Which AAC or spoken message gives one clear school detail they can picture? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-share-daily-news-show", title: "Share one chosen bit of news: show what you know",
     skillId: S_aivoSpeech2ShareDailyNews, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-share-daily-news","rubric-cards","help-cards"],
@@ -1041,10 +900,8 @@ const activities: Activity[] = [
   }, [
     "You pick a supplied classroom news card showing our librarian unboxing shiny new space books. Which AAC message sends one meaningful detail so your partner knows what happened? Take your time; one step at a time with read-aloud available.",
     "You pick a supplied classroom news card showing our librarian unboxing shiny new space books. Which AAC message sends one meaningful detail so your partner knows what happened? Point, tap, or say one word to answer.",
-    "You pick a supplied classroom news card showing our librarian unboxing shiny new space books. Which AAC message sends one meaningful detail so your partner knows what happened? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Morning News Choice Board (Home News, Classroom News, Pretend Story Card), AAC device or board, and news-detail picture frames on the table, you pick a supplied classroom news card showing our librarian unboxing shiny new space books. Which AAC message sends one meaningful detail so your partner knows what happened? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-stretch-in-reading-instruction", title: "Show a comfortable start to a reading line: watch and learn",
     skillId: S_aivoSpeech2StretchInReading, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-stretch-in-reading","steps"],
@@ -1052,10 +909,8 @@ const activities: Activity[] = [
   }, [
     "Reading a short passage aloud can feel much more predictable when you spot the very first word of every sentence ahead of time! Take a tiny green dot sticker and place it under the opening word of each sentence: '*The* red fox rests by a log. *A* soft breeze blows.' When you reach a green dot, you get a tiny built-in pause—and if you want, you can glide softly into that first word, read at your own calm pace, or use AAC read-aloud. You are always the boss of your reading pace! One step at a time: we look at one example first, then review the key idea together.",
     "Reading a short passage aloud can feel much more predictable when you spot the very first word of every sentence ahead of time! Take a tiny green dot sticker and place it under the opening word of each sentence: '*The* red fox rests by a log. *A* soft breeze blows.' When you reach a green dot, you get a tiny built-in pause—and if you want, you can glide softly into that first word, read at your own calm pace, or use AAC read-aloud. You are always the boss of your reading pace! Watch and listen; tap, point, or say one word when ready.",
-    "Reading a short passage aloud can feel much more predictable when you spot the very first word of every sentence ahead of time! Take a tiny green dot sticker and place it under the opening word of each sentence: '*The* red fox rests by a log. *A* soft breeze blows.' When you reach a green dot, you get a tiny built-in pause—and if you want, you can glide softly into that first word, read at your own calm pace, or use AAC read-aloud. You are always the boss of your reading pace! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real short printed reading-line strips, small green dot stickers to mark sentence starts, a floating-glide cue card, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Reading a short passage aloud can feel much more predictable when you spot the very first word of every sentence ahead of time! Take a tiny green dot sticker and place it under the opening word of each sentence: '*The* red fox rests by a log. *A* soft breeze blows.' When you reach a green dot, you get a tiny built-in pause—and if you want, you can glide softly into that first word, read at your own calm pace, or use AAC read-aloud. You are always the boss of your reading pace!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-stretch-in-reading-guided", title: "Show a comfortable start to a reading line: try it together",
     skillId: S_aivoSpeech2StretchInReading, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-stretch-in-reading","steps"],
@@ -1064,10 +919,8 @@ const activities: Activity[] = [
   }, [
     "Look at these two short sentences: 'Green frogs jump. Soft rain falls on the pond.' Which word starts the SECOND sentence and gets a green start dot? Take your time; one step at a time with read-aloud available.",
     "Look at these two short sentences: 'Green frogs jump. Soft rain falls on the pond.' Which word starts the SECOND sentence and gets a green start dot? Point, tap, or say one word to answer.",
-    "Look at these two short sentences: 'Green frogs jump. Soft rain falls on the pond.' Which word starts the SECOND sentence and gets a green start dot? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real short printed reading-line strips, small green dot stickers to mark sentence starts, a floating-glide cue card, and an AAC board on the table, look at these two short sentences: 'Green frogs jump. Soft rain falls on the pond.' Which word starts the SECOND sentence and gets a green start dot? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-stretch-in-reading-independent", title: "Show a comfortable start to a reading line: your turn",
     skillId: S_aivoSpeech2StretchInReading, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-stretch-in-reading"],
@@ -1077,10 +930,8 @@ const activities: Activity[] = [
   }, [
     "You marked the opening word of 'Sunny mornings feel warm.' with a green dot. Which reading approach shows an optional gentle stretched start on that line? Take your time; one step at a time with read-aloud available.",
     "You marked the opening word of 'Sunny mornings feel warm.' with a green dot. Which reading approach shows an optional gentle stretched start on that line? Point, tap, or say one word to answer.",
-    "You marked the opening word of 'Sunny mornings feel warm.' with a green dot. Which reading approach shows an optional gentle stretched start on that line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real short printed reading-line strips, small green dot stickers to mark sentence starts, a floating-glide cue card, and an AAC board on the table, you marked the opening word of 'Sunny mornings feel warm.' with a green dot. Which reading approach shows an optional gentle stretched start on that line? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-stretch-in-reading-match", title: "Show a comfortable start to a reading line: sort and match",
     skillId: S_aivoSpeech2StretchInReading, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-stretch-in-reading"],
@@ -1095,10 +946,8 @@ const activities: Activity[] = [
   }, [
     "Look at the passage 'Big clouds drift. Cool wind sweeps the grass.' Sort each piece into the Sentence start word bin or the Middle or end word bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Look at the passage 'Big clouds drift. Cool wind sweeps the grass.' Sort each piece into the Sentence start word bin or the Middle or end word bin. Point, tap, or slide each card to its partner.",
-    "Look at the passage 'Big clouds drift. Cool wind sweeps the grass.' Sort each piece into the Sentence start word bin or the Middle or end word bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real short printed reading-line strips, small green dot stickers to mark sentence starts, a floating-glide cue card, and an AAC board on the table, look at the passage 'Big clouds drift. Cool wind sweeps the grass.' Sort each piece into the Sentence start word bin or the Middle or end word bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-stretch-in-reading-check", title: "Show a comfortable start to a reading line: quick check",
     skillId: S_aivoSpeech2StretchInReading, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-stretch-in-reading","rubric-cards"],
@@ -1108,10 +957,8 @@ const activities: Activity[] = [
   }, [
     "Why does placing a small visual dot under each sentence start help a reader who wants a calm beginning? Take your time; one step at a time with read-aloud available.",
     "Why does placing a small visual dot under each sentence start help a reader who wants a calm beginning? Point, tap, or say one word to answer.",
-    "Why does placing a small visual dot under each sentence start help a reader who wants a calm beginning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real short printed reading-line strips, small green dot stickers to mark sentence starts, a floating-glide cue card, and an AAC board on the table, why does placing a small visual dot under each sentence start help a reader who wants a calm beginning? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-stretch-in-reading-reteach", title: "Show a comfortable start to a reading line: another way in",
     skillId: S_aivoSpeech2StretchInReading, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-stretch-in-reading","steps"],
@@ -1119,10 +966,8 @@ const activities: Activity[] = [
   }, [
     "Let's trace a short two-sentence nature card with our finger: 'Little owls wake. Bright stars shine.' Whenever our finger hits a capital letter right at the start of a line or right after a period, we stick a green dot right underneath: under 'Little' and under 'Bright'! That green dot simply whispers, 'Take a comfy breath—choose your own pace, try a gentle glide if you want, or tap AAC read-aloud.' Optional gentle starts are only ever tools to help you feel comfy. One step at a time: we look at one example first, then review the key idea together.",
     "Let's trace a short two-sentence nature card with our finger: 'Little owls wake. Bright stars shine.' Whenever our finger hits a capital letter right at the start of a line or right after a period, we stick a green dot right underneath: under 'Little' and under 'Bright'! That green dot simply whispers, 'Take a comfy breath—choose your own pace, try a gentle glide if you want, or tap AAC read-aloud.' Optional gentle starts are only ever tools to help you feel comfy. Watch and listen; tap, point, or say one word when ready.",
-    "Let's trace a short two-sentence nature card with our finger: 'Little owls wake. Bright stars shine.' Whenever our finger hits a capital letter right at the start of a line or right after a period, we stick a green dot right underneath: under 'Little' and under 'Bright'! That green dot simply whispers, 'Take a comfy breath—choose your own pace, try a gentle glide if you want, or tap AAC read-aloud.' Optional gentle starts are only ever tools to help you feel comfy. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real short printed reading-line strips, small green dot stickers to mark sentence starts, a floating-glide cue card, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's trace a short two-sentence nature card with our finger: 'Little owls wake. Bright stars shine.' Whenever our finger hits a capital letter right at the start of a line or right after a period, we stick a green dot right underneath: under 'Little' and under 'Bright'! That green dot simply whispers, 'Take a comfy breath—choose your own pace, try a gentle glide if you want, or tap AAC read-aloud.' Optional gentle starts are only ever tools to help you feel comfy.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-stretch-in-reading-transfer", title: "Show a comfortable start to a reading line: at the nature center",
     skillId: S_aivoSpeech2StretchInReading, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -1133,10 +978,8 @@ const activities: Activity[] = [
   }, [
     "At a nature center display, you and a buddy see a plaque reading: 'Wild otters dive. Silver fish dart past rocks.' Which two words get start markers before reading at your own pace? Take your time; one step at a time with read-aloud available.",
     "At a nature center display, you and a buddy see a plaque reading: 'Wild otters dive. Silver fish dart past rocks.' Which two words get start markers before reading at your own pace? Point, tap, or say one word to answer.",
-    "At a nature center display, you and a buddy see a plaque reading: 'Wild otters dive. Silver fish dart past rocks.' Which two words get start markers before reading at your own pace? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real short printed reading-line strips, small green dot stickers to mark sentence starts, a floating-glide cue card, and an AAC board on the table, at a nature center display, you and a buddy see a plaque reading: 'Wild otters dive. Silver fish dart past rocks.' Which two words get start markers before reading at your own pace? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-stretch-in-reading-show", title: "Show a comfortable start to a reading line: show what you know",
     skillId: S_aivoSpeech2StretchInReading, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-stretch-in-reading","rubric-cards","help-cards"],
@@ -1147,10 +990,8 @@ const activities: Activity[] = [
   }, [
     "On the passage card 'Warm bread bakes. Sweet smells fill the room,' which choice marks both sentence starts AND picks a comfortable reading option? Take your time; one step at a time with read-aloud available.",
     "On the passage card 'Warm bread bakes. Sweet smells fill the room,' which choice marks both sentence starts AND picks a comfortable reading option? Point, tap, or say one word to answer.",
-    "On the passage card 'Warm bread bakes. Sweet smells fill the room,' which choice marks both sentence starts AND picks a comfortable reading option? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real short printed reading-line strips, small green dot stickers to mark sentence starts, a floating-glide cue card, and an AAC board on the table, on the passage card 'Warm bread bakes. Sweet smells fill the room,' which choice marks both sentence starts AND picks a comfortable reading option? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-targets-in-sentences-instruction", title: "Notice a target sound in a whole sentence: watch and learn",
     skillId: S_aivoSpeech2TargetsInSentences, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-targets-in-sentences","steps"],
@@ -1159,10 +1000,8 @@ const activities: Activity[] = [
   }, [
     "Spotting a single target sound inside a whole sentence makes you a true Sentence Sound Detective! Listen to Echo read: 'The puppy hid by the blue tent.' If our chosen sound is /l/, we scan one word at a time until our ears catch 'blue' and slide our clear counter right onto it! Finding your sound inside sentences builds awesome listening awareness. Remember: this screen checks your sound spotting—any spoken practice is strictly optional and recorded separately with your SLP at your own pace. One step at a time: we look at one example first, then review the key idea together.",
     "Spotting a single target sound inside a whole sentence makes you a true Sentence Sound Detective! Listen to Echo read: 'The puppy hid by the blue tent.' If our chosen sound is /l/, we scan one word at a time until our ears catch 'blue' and slide our clear counter right onto it! Finding your sound inside sentences builds awesome listening awareness. Remember: this screen checks your sound spotting—any spoken practice is strictly optional and recorded separately with your SLP at your own pace. Watch and listen; tap, point, or say one word when ready.",
-    "Spotting a single target sound inside a whole sentence makes you a true Sentence Sound Detective! Listen to Echo read: 'The puppy hid by the blue tent.' If our chosen sound is /l/, we scan one word at a time until our ears catch 'blue' and slide our clear counter right onto it! Finding your sound inside sentences builds awesome listening awareness. Remember: this screen checks your sound spotting—any spoken practice is strictly optional and recorded separately with your SLP at your own pace. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sentence word-strip cards, a transparent highlighting counter, target-sound icon cards (/s/, /l/, /r/, /ʃ/), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Spotting a single target sound inside a whole sentence makes you a true Sentence Sound Detective! Listen to Echo read: 'The puppy hid by the blue tent.' If our chosen sound is /l/, we scan one word at a time until our ears catch 'blue' and slide our clear counter right onto it! Finding your sound inside sentences builds awesome listening awareness. Remember: this screen checks your sound spotting—any spoken practice is strictly optional and recorded separately with your SLP at your own pace.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-targets-in-sentences-guided", title: "Notice a target sound in a whole sentence: try it together",
     skillId: S_aivoSpeech2TargetsInSentences, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-targets-in-sentences","steps"],
@@ -1172,10 +1011,8 @@ const activities: Activity[] = [
   }, [
     "Echo reads the sentence: 'My cat sat on a warm mat.' Slide your mental counter to the one word in that sentence that contains the /s/ sound. Take your time; one step at a time with read-aloud available.",
     "Echo reads the sentence: 'My cat sat on a warm mat.' Slide your mental counter to the one word in that sentence that contains the /s/ sound. Point, tap, or say one word to answer.",
-    "Echo reads the sentence: 'My cat sat on a warm mat.' Slide your mental counter to the one word in that sentence that contains the /s/ sound. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sentence word-strip cards, a transparent highlighting counter, target-sound icon cards (/s/, /l/, /r/, /ʃ/), and an AAC board on the table, echo reads the sentence: 'My cat sat on a warm mat.' Slide your mental counter to the one word in that sentence that contains the /s/ sound. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-targets-in-sentences-independent", title: "Notice a target sound in a whole sentence: your turn",
     skillId: S_aivoSpeech2TargetsInSentences, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-targets-in-sentences"],
@@ -1186,10 +1023,8 @@ const activities: Activity[] = [
   }, [
     "Listen carefully to Echo read: 'Ben ate a big red fig.' Which word in this short sentence carries the /r/ sound? Take your time; one step at a time with read-aloud available.",
     "Listen carefully to Echo read: 'Ben ate a big red fig.' Which word in this short sentence carries the /r/ sound? Point, tap, or say one word to answer.",
-    "Listen carefully to Echo read: 'Ben ate a big red fig.' Which word in this short sentence carries the /r/ sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sentence word-strip cards, a transparent highlighting counter, target-sound icon cards (/s/, /l/, /r/, /ʃ/), and an AAC board on the table, listen carefully to Echo read: 'Ben ate a big red fig.' Which word in this short sentence carries the /r/ sound? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-targets-in-sentences-match", title: "Notice a target sound in a whole sentence: sort and match",
     skillId: S_aivoSpeech2TargetsInSentences, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-targets-in-sentences"],
@@ -1205,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "Listen to each short sentence and sort it into the bin for the target sound hiding inside one of its words. Match one pair at a time; I can read each card aloud as often as you need.",
     "Listen to each short sentence and sort it into the bin for the target sound hiding inside one of its words. Point, tap, or slide each card to its partner.",
-    "Listen to each short sentence and sort it into the bin for the target sound hiding inside one of its words. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real sentence word-strip cards, a transparent highlighting counter, target-sound icon cards (/s/, /l/, /r/, /ʃ/), and an AAC board on the table, listen to each short sentence and sort it into the bin for the target sound hiding inside one of its words. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-targets-in-sentences-check", title: "Notice a target sound in a whole sentence: quick check",
     skillId: S_aivoSpeech2TargetsInSentences, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-targets-in-sentences","rubric-cards"],
@@ -1219,10 +1052,8 @@ const activities: Activity[] = [
   }, [
     "Echo models this question slowly: 'Did Ava pack a blue dish?' Which word in the sentence holds the quiet /ʃ/ (sh) sound? Take your time; one step at a time with read-aloud available.",
     "Echo models this question slowly: 'Did Ava pack a blue dish?' Which word in the sentence holds the quiet /ʃ/ (sh) sound? Point, tap, or say one word to answer.",
-    "Echo models this question slowly: 'Did Ava pack a blue dish?' Which word in the sentence holds the quiet /ʃ/ (sh) sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sentence word-strip cards, a transparent highlighting counter, target-sound icon cards (/s/, /l/, /r/, /ʃ/), and an AAC board on the table, echo models this question slowly: 'Did Ava pack a blue dish?' Which word in the sentence holds the quiet /ʃ/ (sh) sound? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-targets-in-sentences-reteach", title: "Notice a target sound in a whole sentence: another way in",
     skillId: S_aivoSpeech2TargetsInSentences, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-2-targets-in-sentences","steps"],
@@ -1231,10 +1062,8 @@ const activities: Activity[] = [
   }, [
     "When a whole sentence feels busy, let's place each word on its own stepping-stone card! Lay out 'Tom — gave — me — a — pink — sock' in a neat row. Tell your ears which single sound we are hunting—like /s/! Tap each stone while Echo reads it slowly: 'Tom' (no), 'gave' (no), 'me' (no), 'a' (no), 'pink' (no), 'sock' (yes—/s/!). Pointing to the winning stone or tapping it on your AAC board shows great ear power, and trying the sentence aloud is always your choice with your SLP. One step at a time: we look at one example first, then review the key idea together.",
     "When a whole sentence feels busy, let's place each word on its own stepping-stone card! Lay out 'Tom — gave — me — a — pink — sock' in a neat row. Tell your ears which single sound we are hunting—like /s/! Tap each stone while Echo reads it slowly: 'Tom' (no), 'gave' (no), 'me' (no), 'a' (no), 'pink' (no), 'sock' (yes—/s/!). Pointing to the winning stone or tapping it on your AAC board shows great ear power, and trying the sentence aloud is always your choice with your SLP. Watch and listen; tap, point, or say one word when ready.",
-    "When a whole sentence feels busy, let's place each word on its own stepping-stone card! Lay out 'Tom — gave — me — a — pink — sock' in a neat row. Tell your ears which single sound we are hunting—like /s/! Tap each stone while Echo reads it slowly: 'Tom' (no), 'gave' (no), 'me' (no), 'a' (no), 'pink' (no), 'sock' (yes—/s/!). Pointing to the winning stone or tapping it on your AAC board shows great ear power, and trying the sentence aloud is always your choice with your SLP. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real sentence word-strip cards, a transparent highlighting counter, target-sound icon cards (/s/, /l/, /r/, /ʃ/), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: When a whole sentence feels busy, let's place each word on its own stepping-stone card! Lay out 'Tom — gave — me — a — pink — sock' in a neat row. Tell your ears which single sound we are hunting—like /s/! Tap each stone while Echo reads it slowly: 'Tom' (no), 'gave' (no), 'me' (no), 'a' (no), 'pink' (no), 'sock' (yes—/s/!). Pointing to the winning stone or tapping it on your AAC board shows great ear power, and trying the sentence aloud is always your choice with your SLP.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-targets-in-sentences-transfer", title: "Notice a target sound in a whole sentence: in the reading corner",
     skillId: S_aivoSpeech2TargetsInSentences, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -1246,10 +1075,8 @@ const activities: Activity[] = [
   }, [
     "In the reading corner, you scan the sentence 'Dad can bake a plum pie' hunting for the /l/ sound. Which word holds /l/? Take your time; one step at a time with read-aloud available.",
     "In the reading corner, you scan the sentence 'Dad can bake a plum pie' hunting for the /l/ sound. Which word holds /l/? Point, tap, or say one word to answer.",
-    "In the reading corner, you scan the sentence 'Dad can bake a plum pie' hunting for the /l/ sound. Which word holds /l/? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sentence word-strip cards, a transparent highlighting counter, target-sound icon cards (/s/, /l/, /r/, /ʃ/), and an AAC board on the table, in the reading corner, you scan the sentence 'Dad can bake a plum pie' hunting for the /l/ sound. Which word holds /l/? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-aivo-speech-2-targets-in-sentences-show", title: "Notice a target sound in a whole sentence: show what you know",
     skillId: S_aivoSpeech2TargetsInSentences, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-2-targets-in-sentences","rubric-cards","help-cards"],
@@ -1261,10 +1088,8 @@ const activities: Activity[] = [
   }, [
     "Echo reads the short sentence 'Tom gave me a pink sock' while you hunt for the /s/ sound. Which word do you mark by pointing, matching, or AAC? Take your time; one step at a time with read-aloud available.",
     "Echo reads the short sentence 'Tom gave me a pink sock' while you hunt for the /s/ sound. Which word do you mark by pointing, matching, or AAC? Point, tap, or say one word to answer.",
-    "Echo reads the short sentence 'Tom gave me a pink sock' while you hunt for the /s/ sound. Which word do you mark by pointing, matching, or AAC? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real sentence word-strip cards, a transparent highlighting counter, target-sound icon cards (/s/, /l/, /r/, /ʃ/), and an AAC board on the table, echo reads the short sentence 'Tom gave me a pink sock' while you hunt for the /s/ sound. Which word do you mark by pointing, matching, or AAC? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1-instruction", title: "Add a related turn with peers and an adult: watch and learn",
     skillId: S_ccssEla2Sl1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1","steps"],
@@ -1272,10 +1097,8 @@ const activities: Activity[] = [
   }, [
     "In Grade 2, we grow our ideas by talking about class books and topics in BOTH small pairs and larger groups with classmates and an adult! First, in a pair chat, you share a focused idea about our topic—like weather or rocks. Next, in the larger group with your teacher, you listen to a peer's remark and link your turn right onto theirs—such as 'Like Noor said about sleeping volcanoes, some stay quiet for hundreds of years!' Speech, sign, pictures, and AAC are all full ways to join both groups. One step at a time: we look at one example first, then review the key idea together.",
     "In Grade 2, we grow our ideas by talking about class books and topics in BOTH small pairs and larger groups with classmates and an adult! First, in a pair chat, you share a focused idea about our topic—like weather or rocks. Next, in the larger group with your teacher, you listen to a peer's remark and link your turn right onto theirs—such as 'Like Noor said about sleeping volcanoes, some stay quiet for hundreds of years!' Speech, sign, pictures, and AAC are all full ways to join both groups. Watch and listen; tap, point, or say one word when ready.",
-    "In Grade 2, we grow our ideas by talking about class books and topics in BOTH small pairs and larger groups with classmates and an adult! First, in a pair chat, you share a focused idea about our topic—like weather or rocks. Next, in the larger group with your teacher, you listen to a peer's remark and link your turn right onto theirs—such as 'Like Noor said about sleeping volcanoes, some stay quiet for hundreds of years!' Speech, sign, pictures, and AAC are all full ways to join both groups. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a Pair-Chat card, a Larger-Group Circle card, Bridge-Phrase starter cards ('Like ___ said...', 'That connects to...'), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: In Grade 2, we grow our ideas by talking about class books and topics in BOTH small pairs and larger groups with classmates and an adult! First, in a pair chat, you share a focused idea about our topic—like weather or rocks. Next, in the larger group with your teacher, you listen to a peer's remark and link your turn right onto theirs—such as 'Like Noor said about sleeping volcanoes, some stay quiet for hundreds of years!' Speech, sign, pictures, and AAC are all full ways to join both groups.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1-guided", title: "Add a related turn with peers and an adult: try it together",
     skillId: S_ccssEla2Sl1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1","steps"],
@@ -1284,10 +1107,8 @@ const activities: Activity[] = [
   }, [
     "You and Tessa are in a pair chat about our Grade 2 nonfiction book on volcanoes, which explained how hot melted rock rises through vents. Which remark contributes a relevant idea to your pair chat? Take your time; one step at a time with read-aloud available.",
     "You and Tessa are in a pair chat about our Grade 2 nonfiction book on volcanoes, which explained how hot melted rock rises through vents. Which remark contributes a relevant idea to your pair chat? Point, tap, or say one word to answer.",
-    "You and Tessa are in a pair chat about our Grade 2 nonfiction book on volcanoes, which explained how hot melted rock rises through vents. Which remark contributes a relevant idea to your pair chat? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Pair-Chat card, a Larger-Group Circle card, Bridge-Phrase starter cards ('Like ___ said...', 'That connects to...'), and an AAC board on the table, you and Tessa are in a pair chat about our Grade 2 nonfiction book on volcanoes, which explained how hot melted rock rises through vents. Which remark contributes a relevant idea to your pair chat? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1-independent", title: "Add a related turn with peers and an adult: your turn",
     skillId: S_ccssEla2Sl1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1"],
@@ -1297,10 +1118,8 @@ const activities: Activity[] = [
   }, [
     "Now six classmates and Ms. Park gather in a larger group to discuss the same volcano book. Noor says, 'Some volcanoes sleep quietly for years.' Which turn links directly to Noor's idea? Take your time; one step at a time with read-aloud available.",
     "Now six classmates and Ms. Park gather in a larger group to discuss the same volcano book. Noor says, 'Some volcanoes sleep quietly for years.' Which turn links directly to Noor's idea? Point, tap, or say one word to answer.",
-    "Now six classmates and Ms. Park gather in a larger group to discuss the same volcano book. Noor says, 'Some volcanoes sleep quietly for years.' Which turn links directly to Noor's idea? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Pair-Chat card, a Larger-Group Circle card, Bridge-Phrase starter cards ('Like ___ said...', 'That connects to...'), and an AAC board on the table, now six classmates and Ms. Park gather in a larger group to discuss the same volcano book. Noor says, 'Some volcanoes sleep quietly for years.' Which turn links directly to Noor's idea? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1-match", title: "Add a related turn with peers and an adult: sort and match",
     skillId: S_ccssEla2Sl1, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1"],
@@ -1315,10 +1134,8 @@ const activities: Activity[] = [
   }, [
     "During a class discussion on desert animals, sort each turn into either the Connects to group topic bin or the Save for another time bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "During a class discussion on desert animals, sort each turn into either the Connects to group topic bin or the Save for another time bin. Point, tap, or slide each card to its partner.",
-    "During a class discussion on desert animals, sort each turn into either the Connects to group topic bin or the Save for another time bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a Pair-Chat card, a Larger-Group Circle card, Bridge-Phrase starter cards ('Like ___ said...', 'That connects to...'), and an AAC board on the table, during a class discussion on desert animals, sort each turn into either the Connects to group topic bin or the Save for another time bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1-check", title: "Add a related turn with peers and an adult: quick check",
     skillId: S_ccssEla2Sl1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1","rubric-cards"],
@@ -1328,10 +1145,8 @@ const activities: Activity[] = [
   }, [
     "How can a Grade 2 classmate who uses an AAC device or sign language participate fully in an adult-led group discussion? Take your time; one step at a time with read-aloud available.",
     "How can a Grade 2 classmate who uses an AAC device or sign language participate fully in an adult-led group discussion? Point, tap, or say one word to answer.",
-    "How can a Grade 2 classmate who uses an AAC device or sign language participate fully in an adult-led group discussion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Pair-Chat card, a Larger-Group Circle card, Bridge-Phrase starter cards ('Like ___ said...', 'That connects to...'), and an AAC board on the table, how can a Grade 2 classmate who uses an AAC device or sign language participate fully in an adult-led group discussion? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1-reteach", title: "Add a related turn with peers and an adult: another way in",
     skillId: S_ccssEla2Sl1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1","steps"],
@@ -1339,10 +1154,8 @@ const activities: Activity[] = [
   }, [
     "Put two cards side by side: the Two-Seat Pair Card and the Big-Circle Group Card. Practice with our ocean-tides book! On the Pair Card, tap or share one clear topic fact with your buddy ('Low tide leaves crabs inside tide pools'). Move to the Big-Circle Card with the adult: listen for one peer's keyword ('sea stars'), grab a Bridge Phrase ('Like Maya said about sea stars...'), and link your turn ('...they cling tight to wet rocks so waves do not wash them away'). One step at a time: we look at one example first, then review the key idea together.",
     "Put two cards side by side: the Two-Seat Pair Card and the Big-Circle Group Card. Practice with our ocean-tides book! On the Pair Card, tap or share one clear topic fact with your buddy ('Low tide leaves crabs inside tide pools'). Move to the Big-Circle Card with the adult: listen for one peer's keyword ('sea stars'), grab a Bridge Phrase ('Like Maya said about sea stars...'), and link your turn ('...they cling tight to wet rocks so waves do not wash them away'). Watch and listen; tap, point, or say one word when ready.",
-    "Put two cards side by side: the Two-Seat Pair Card and the Big-Circle Group Card. Practice with our ocean-tides book! On the Pair Card, tap or share one clear topic fact with your buddy ('Low tide leaves crabs inside tide pools'). Move to the Big-Circle Card with the adult: listen for one peer's keyword ('sea stars'), grab a Bridge Phrase ('Like Maya said about sea stars...'), and link your turn ('...they cling tight to wet rocks so waves do not wash them away'). Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a Pair-Chat card, a Larger-Group Circle card, Bridge-Phrase starter cards ('Like ___ said...', 'That connects to...'), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Put two cards side by side: the Two-Seat Pair Card and the Big-Circle Group Card. Practice with our ocean-tides book! On the Pair Card, tap or share one clear topic fact with your buddy ('Low tide leaves crabs inside tide pools'). Move to the Big-Circle Card with the adult: listen for one peer's keyword ('sea stars'), grab a Bridge Phrase ('Like Maya said about sea stars...'), and link your turn ('...they cling tight to wet rocks so waves do not wash them away').",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1-transfer", title: "Add a related turn with peers and an adult: at a library book talk",
     skillId: S_ccssEla2Sl1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -1353,10 +1166,8 @@ const activities: Activity[] = [
   }, [
     "At a library book talk with four peers and the librarian about a chapter book on treehouses, Eli mentions the rope ladder. Which turn connects your idea to Eli's remark? Take your time; one step at a time with read-aloud available.",
     "At a library book talk with four peers and the librarian about a chapter book on treehouses, Eli mentions the rope ladder. Which turn connects your idea to Eli's remark? Point, tap, or say one word to answer.",
-    "At a library book talk with four peers and the librarian about a chapter book on treehouses, Eli mentions the rope ladder. Which turn connects your idea to Eli's remark? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Pair-Chat card, a Larger-Group Circle card, Bridge-Phrase starter cards ('Like ___ said...', 'That connects to...'), and an AAC board on the table, at a library book talk with four peers and the librarian about a chapter book on treehouses, Eli mentions the rope ladder. Which turn connects your idea to Eli's remark? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1-show", title: "Add a related turn with peers and an adult: show what you know",
     skillId: S_ccssEla2Sl1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1","rubric-cards","help-cards"],
@@ -1367,10 +1178,8 @@ const activities: Activity[] = [
   }, [
     "In a unit on ocean tides, you talk with a partner first and then join the adult-led circle after a peer says, 'Waves carry shiny shells onto the wet sand.' Which option shows strong turns in both settings? Take your time; one step at a time with read-aloud available.",
     "In a unit on ocean tides, you talk with a partner first and then join the adult-led circle after a peer says, 'Waves carry shiny shells onto the wet sand.' Which option shows strong turns in both settings? Point, tap, or say one word to answer.",
-    "In a unit on ocean tides, you talk with a partner first and then join the adult-led circle after a peer says, 'Waves carry shiny shells onto the wet sand.' Which option shows strong turns in both settings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Pair-Chat card, a Larger-Group Circle card, Bridge-Phrase starter cards ('Like ___ said...', 'That connects to...'), and an AAC board on the table, in a unit on ocean tides, you talk with a partner first and then join the adult-led circle after a peer says, 'Waves carry shiny shells onto the wet sand.' Which option shows strong turns in both settings? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1a-instruction", title: "Ask for a turn without stopping another: watch and learn",
     skillId: S_ccssEla2Sl1a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1a","steps"],
@@ -1378,10 +1187,8 @@ const activities: Activity[] = [
   }, [
     "When an awesome idea sparks in your head while a classmate is mid-sentence, jumping in right away stops their thought in its tracks! Our Grade 2 group rule gives you a respectful way to get in line without interrupting: show your agreed turn signal—raise a quiet hand, set your turn card upright, or tap your 'My turn next' cue—keep listening in your own comfortable way while they finish, and step in once the group cue signals your turn! One step at a time: we look at one example first, then review the key idea together.",
     "When an awesome idea sparks in your head while a classmate is mid-sentence, jumping in right away stops their thought in its tracks! Our Grade 2 group rule gives you a respectful way to get in line without interrupting: show your agreed turn signal—raise a quiet hand, set your turn card upright, or tap your 'My turn next' cue—keep listening in your own comfortable way while they finish, and step in once the group cue signals your turn! Watch and listen; tap, point, or say one word when ready.",
-    "When an awesome idea sparks in your head while a classmate is mid-sentence, jumping in right away stops their thought in its tracks! Our Grade 2 group rule gives you a respectful way to get in line without interrupting: show your agreed turn signal—raise a quiet hand, set your turn card upright, or tap your 'My turn next' cue—keep listening in your own comfortable way while they finish, and step in once the group cue signals your turn! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a class Turn-Signal Card, a quiet 'My turn next' AAC symbol, a Yellow-Wait / Green-Go Turn Strip, and tabletop discussion puppets mirroring the board while reading aloud one step at a time; no response required yet. Say: When an awesome idea sparks in your head while a classmate is mid-sentence, jumping in right away stops their thought in its tracks! Our Grade 2 group rule gives you a respectful way to get in line without interrupting: show your agreed turn signal—raise a quiet hand, set your turn card upright, or tap your 'My turn next' cue—keep listening in your own comfortable way while they finish, and step in once the group cue signals your turn!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1a-guided", title: "Ask for a turn without stopping another: try it together",
     skillId: S_ccssEla2Sl1a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1a","steps"],
@@ -1390,10 +1197,8 @@ const activities: Activity[] = [
   }, [
     "During STEM circle, Priya is halfway through explaining how her cardboard bridge held ten pennies when a helpful idea pops into your mind. Which action asks for a turn without stopping Priya? Take your time; one step at a time with read-aloud available.",
     "During STEM circle, Priya is halfway through explaining how her cardboard bridge held ten pennies when a helpful idea pops into your mind. Which action asks for a turn without stopping Priya? Point, tap, or say one word to answer.",
-    "During STEM circle, Priya is halfway through explaining how her cardboard bridge held ten pennies when a helpful idea pops into your mind. Which action asks for a turn without stopping Priya? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a class Turn-Signal Card, a quiet 'My turn next' AAC symbol, a Yellow-Wait / Green-Go Turn Strip, and tabletop discussion puppets on the table, during STEM circle, Priya is halfway through explaining how her cardboard bridge held ten pennies when a helpful idea pops into your mind. Which action asks for a turn without stopping Priya? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1a-independent", title: "Ask for a turn without stopping another: your turn",
     skillId: S_ccssEla2Sl1a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1a"],
@@ -1403,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "Priya finishes explaining her bridge, and your teacher nods toward your upright turn card to signal your turn. What is your next step? Take your time; one step at a time with read-aloud available.",
     "Priya finishes explaining her bridge, and your teacher nods toward your upright turn card to signal your turn. What is your next step? Point, tap, or say one word to answer.",
-    "Priya finishes explaining her bridge, and your teacher nods toward your upright turn card to signal your turn. What is your next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a class Turn-Signal Card, a quiet 'My turn next' AAC symbol, a Yellow-Wait / Green-Go Turn Strip, and tabletop discussion puppets on the table, priya finishes explaining her bridge, and your teacher nods toward your upright turn card to signal your turn. What is your next step? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1a-match", title: "Ask for a turn without stopping another: sort and match",
     skillId: S_ccssEla2Sl1a, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1a"],
@@ -1421,10 +1224,8 @@ const activities: Activity[] = [
   }, [
     "Sort each classroom discussion behavior into either the Lets speaker finish bin or the Cuts off speaker bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each classroom discussion behavior into either the Lets speaker finish bin or the Cuts off speaker bin. Point, tap, or slide each card to its partner.",
-    "Sort each classroom discussion behavior into either the Lets speaker finish bin or the Cuts off speaker bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a class Turn-Signal Card, a quiet 'My turn next' AAC symbol, a Yellow-Wait / Green-Go Turn Strip, and tabletop discussion puppets on the table, sort each classroom discussion behavior into either the Lets speaker finish bin or the Cuts off speaker bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1a-check", title: "Ask for a turn without stopping another: quick check",
     skillId: S_ccssEla2Sl1a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1a","rubric-cards"],
@@ -1434,10 +1235,8 @@ const activities: Activity[] = [
   }, [
     "Which behavior signals respectful attention to another contributor while waiting for your turn—without forcing uncomfortable eye contact? Take your time; one step at a time with read-aloud available.",
     "Which behavior signals respectful attention to another contributor while waiting for your turn—without forcing uncomfortable eye contact? Point, tap, or say one word to answer.",
-    "Which behavior signals respectful attention to another contributor while waiting for your turn—without forcing uncomfortable eye contact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a class Turn-Signal Card, a quiet 'My turn next' AAC symbol, a Yellow-Wait / Green-Go Turn Strip, and tabletop discussion puppets on the table, which behavior signals respectful attention to another contributor while waiting for your turn—without forcing uncomfortable eye contact? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1a-reteach", title: "Ask for a turn without stopping another: another way in",
     skillId: S_ccssEla2Sl1a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1a","steps"],
@@ -1445,10 +1244,8 @@ const activities: Activity[] = [
   }, [
     "Practice with our Yellow-and-Green Turn Strip and two talking puppets! While Fox Puppet explains our field-trip map, flip your strip to YELLOW—that means hold your quiet turn signal (hand up, turn card upright, or 'Next turn' icon) and park your idea calmly until Fox finishes! The instant Fox pauses and the group points to you, flip your strip to GREEN and deliver your idea by voice, sign, gesture, or AAC. Everyone finishes their whole thought! One step at a time: we look at one example first, then review the key idea together.",
     "Practice with our Yellow-and-Green Turn Strip and two talking puppets! While Fox Puppet explains our field-trip map, flip your strip to YELLOW—that means hold your quiet turn signal (hand up, turn card upright, or 'Next turn' icon) and park your idea calmly until Fox finishes! The instant Fox pauses and the group points to you, flip your strip to GREEN and deliver your idea by voice, sign, gesture, or AAC. Everyone finishes their whole thought! Watch and listen; tap, point, or say one word when ready.",
-    "Practice with our Yellow-and-Green Turn Strip and two talking puppets! While Fox Puppet explains our field-trip map, flip your strip to YELLOW—that means hold your quiet turn signal (hand up, turn card upright, or 'Next turn' icon) and park your idea calmly until Fox finishes! The instant Fox pauses and the group points to you, flip your strip to GREEN and deliver your idea by voice, sign, gesture, or AAC. Everyone finishes their whole thought! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a class Turn-Signal Card, a quiet 'My turn next' AAC symbol, a Yellow-Wait / Green-Go Turn Strip, and tabletop discussion puppets mirroring the board while reading aloud one step at a time; no response required yet. Say: Practice with our Yellow-and-Green Turn Strip and two talking puppets! While Fox Puppet explains our field-trip map, flip your strip to YELLOW—that means hold your quiet turn signal (hand up, turn card upright, or 'Next turn' icon) and park your idea calmly until Fox finishes! The instant Fox pauses and the group points to you, flip your strip to GREEN and deliver your idea by voice, sign, gesture, or AAC. Everyone finishes their whole thought!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1a-transfer", title: "Ask for a turn without stopping another: at Monday morning circle",
     skillId: S_ccssEla2Sl1a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -1459,10 +1256,8 @@ const activities: Activity[] = [
   }, [
     "At Monday morning circle, Devon is in the middle of describing his weekend museum visit using his AAC device, which takes a few calm moments to build. What follows the group's agreed rules? Take your time; one step at a time with read-aloud available.",
     "At Monday morning circle, Devon is in the middle of describing his weekend museum visit using his AAC device, which takes a few calm moments to build. What follows the group's agreed rules? Point, tap, or say one word to answer.",
-    "At Monday morning circle, Devon is in the middle of describing his weekend museum visit using his AAC device, which takes a few calm moments to build. What follows the group's agreed rules? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a class Turn-Signal Card, a quiet 'My turn next' AAC symbol, a Yellow-Wait / Green-Go Turn Strip, and tabletop discussion puppets on the table, at Monday morning circle, Devon is in the middle of describing his weekend museum visit using his AAC device, which takes a few calm moments to build. What follows the group's agreed rules? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1a-show", title: "Ask for a turn without stopping another: show what you know",
     skillId: S_ccssEla2Sl1a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1a","rubric-cards","help-cards"],
@@ -1473,10 +1268,8 @@ const activities: Activity[] = [
   }, [
     "During a staged group talk about our butterfly habitat, a peer is mid-thought when you want to add an observation. Which sequence matches all three group cues? Take your time; one step at a time with read-aloud available.",
     "During a staged group talk about our butterfly habitat, a peer is mid-thought when you want to add an observation. Which sequence matches all three group cues? Point, tap, or say one word to answer.",
-    "During a staged group talk about our butterfly habitat, a peer is mid-thought when you want to add an observation. Which sequence matches all three group cues? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a class Turn-Signal Card, a quiet 'My turn next' AAC symbol, a Yellow-Wait / Green-Go Turn Strip, and tabletop discussion puppets on the table, during a staged group talk about our butterfly habitat, a peer is mid-thought when you want to add an observation. Which sequence matches all three group cues? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1b-instruction", title: "Show which idea my comment builds on: watch and learn",
     skillId: S_ccssEla2Sl1b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1b","steps"],
@@ -1484,10 +1277,8 @@ const activities: Activity[] = [
   }, [
     "In a rich Grade 2 conversation, we show our partners we truly listened by doing a two-step 'Point + Add' move! First, name or point to the exact idea your classmate just shared—like 'About Sam's idea that owls have soft feathers...' Second, add ONE brand-new connected fact or example instead of just repeating Sam's words—'...those soft feathers let owls glide quietly over tall grass at night!' Pointing to their idea plus adding something fresh builds real teamwork! One step at a time: we look at one example first, then review the key idea together.",
     "In a rich Grade 2 conversation, we show our partners we truly listened by doing a two-step 'Point + Add' move! First, name or point to the exact idea your classmate just shared—like 'About Sam's idea that owls have soft feathers...' Second, add ONE brand-new connected fact or example instead of just repeating Sam's words—'...those soft feathers let owls glide quietly over tall grass at night!' Pointing to their idea plus adding something fresh builds real teamwork! Watch and listen; tap, point, or say one word when ready.",
-    "In a rich Grade 2 conversation, we show our partners we truly listened by doing a two-step 'Point + Add' move! First, name or point to the exact idea your classmate just shared—like 'About Sam's idea that owls have soft feathers...' Second, add ONE brand-new connected fact or example instead of just repeating Sam's words—'...those soft feathers let owls glide quietly over tall grass at night!' Pointing to their idea plus adding something fresh builds real teamwork! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a two-slot Comment Builder Strip (Slot A: Peer's Idea I Heard + Slot B: My Fresh Connected Detail), conversation cards, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: In a rich Grade 2 conversation, we show our partners we truly listened by doing a two-step 'Point + Add' move! First, name or point to the exact idea your classmate just shared—like 'About Sam's idea that owls have soft feathers...' Second, add ONE brand-new connected fact or example instead of just repeating Sam's words—'...those soft feathers let owls glide quietly over tall grass at night!' Pointing to their idea plus adding something fresh builds real teamwork!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1b-guided", title: "Show which idea my comment builds on: try it together",
     skillId: S_ccssEla2Sl1b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1b","steps"],
@@ -1496,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "Your classmate says, 'Our school compost bin turns leftover apple cores into rich garden soil.' Which reply clearly shows which idea you heard AND adds a fresh connected detail? Take your time; one step at a time with read-aloud available.",
     "Your classmate says, 'Our school compost bin turns leftover apple cores into rich garden soil.' Which reply clearly shows which idea you heard AND adds a fresh connected detail? Point, tap, or say one word to answer.",
-    "Your classmate says, 'Our school compost bin turns leftover apple cores into rich garden soil.' Which reply clearly shows which idea you heard AND adds a fresh connected detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-slot Comment Builder Strip (Slot A: Peer's Idea I Heard + Slot B: My Fresh Connected Detail), conversation cards, and an AAC board on the table, your classmate says, 'Our school compost bin turns leftover apple cores into rich garden soil.' Which reply clearly shows which idea you heard AND adds a fresh connected detail? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1b-independent", title: "Show which idea my comment builds on: your turn",
     skillId: S_ccssEla2Sl1b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1b"],
@@ -1509,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Your classmate says, 'Rainbows show up when bright sunlight passes through floating raindrops.' Why does replying 'Sunlight passes through raindrops' NOT yet build on your classmate's remark? Take your time; one step at a time with read-aloud available.",
     "Your classmate says, 'Rainbows show up when bright sunlight passes through floating raindrops.' Why does replying 'Sunlight passes through raindrops' NOT yet build on your classmate's remark? Point, tap, or say one word to answer.",
-    "Your classmate says, 'Rainbows show up when bright sunlight passes through floating raindrops.' Why does replying 'Sunlight passes through raindrops' NOT yet build on your classmate's remark? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-slot Comment Builder Strip (Slot A: Peer's Idea I Heard + Slot B: My Fresh Connected Detail), conversation cards, and an AAC board on the table, your classmate says, 'Rainbows show up when bright sunlight passes through floating raindrops.' Why does replying 'Sunlight passes through raindrops' NOT yet build on your classmate's remark? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1b-match", title: "Show which idea my comment builds on: sort and match",
     skillId: S_ccssEla2Sl1b, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1b"],
@@ -1527,10 +1314,8 @@ const activities: Activity[] = [
   }, [
     "A peer shares, 'Honeybees carry yellow pollen on fuzzy legs from flower to flower.' Sort each reply into the Points and adds new fact bin or the Repeats or drifts off bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "A peer shares, 'Honeybees carry yellow pollen on fuzzy legs from flower to flower.' Sort each reply into the Points and adds new fact bin or the Repeats or drifts off bin. Point, tap, or slide each card to its partner.",
-    "A peer shares, 'Honeybees carry yellow pollen on fuzzy legs from flower to flower.' Sort each reply into the Points and adds new fact bin or the Repeats or drifts off bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a two-slot Comment Builder Strip (Slot A: Peer's Idea I Heard + Slot B: My Fresh Connected Detail), conversation cards, and an AAC board on the table, a peer shares, 'Honeybees carry yellow pollen on fuzzy legs from flower to flower.' Sort each reply into the Points and adds new fact bin or the Repeats or drifts off bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1b-check", title: "Show which idea my comment builds on: quick check",
     skillId: S_ccssEla2Sl1b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1b","rubric-cards"],
@@ -1540,10 +1325,8 @@ const activities: Activity[] = [
   }, [
     "Maya says, 'Bicycles need bright reflectors on the pedals so drivers spot riders at dusk.' You reply, 'Just like Maya's pedal reflectors, a glowing white headlamp on the handlebars lights the path ahead!' Which part of Maya's comment did you build on? Take your time; one step at a time with read-aloud available.",
     "Maya says, 'Bicycles need bright reflectors on the pedals so drivers spot riders at dusk.' You reply, 'Just like Maya's pedal reflectors, a glowing white headlamp on the handlebars lights the path ahead!' Which part of Maya's comment did you build on? Point, tap, or say one word to answer.",
-    "Maya says, 'Bicycles need bright reflectors on the pedals so drivers spot riders at dusk.' You reply, 'Just like Maya's pedal reflectors, a glowing white headlamp on the handlebars lights the path ahead!' Which part of Maya's comment did you build on? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-slot Comment Builder Strip (Slot A: Peer's Idea I Heard + Slot B: My Fresh Connected Detail), conversation cards, and an AAC board on the table, maya says, 'Bicycles need bright reflectors on the pedals so drivers spot riders at dusk.' You reply, 'Just like Maya's pedal reflectors, a glowing white headlamp on the handlebars lights the path ahead!' Which part of Maya's comment did you build on? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1b-reteach", title: "Show which idea my comment builds on: another way in",
     skillId: S_ccssEla2Sl1b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1b","steps"],
@@ -1551,10 +1334,8 @@ const activities: Activity[] = [
   }, [
     "Let's snap ideas onto our two-slot Comment Builder Strip! Slot A is blue: write, sign, or tap the peer's keyword you heard ('soft owl feathers'). Slot B is green: add ONE fresh example or fact that was NOT said yet ('so field mice do not hear them swooping'). Check both slots before sharing—if Slot B repeats Slot A, trade Slot B for a brand-new linked detail! Speech, sign, text, picture cards, and AAC all snap right into both slots. One step at a time: we look at one example first, then review the key idea together.",
     "Let's snap ideas onto our two-slot Comment Builder Strip! Slot A is blue: write, sign, or tap the peer's keyword you heard ('soft owl feathers'). Slot B is green: add ONE fresh example or fact that was NOT said yet ('so field mice do not hear them swooping'). Check both slots before sharing—if Slot B repeats Slot A, trade Slot B for a brand-new linked detail! Speech, sign, text, picture cards, and AAC all snap right into both slots. Watch and listen; tap, point, or say one word when ready.",
-    "Let's snap ideas onto our two-slot Comment Builder Strip! Slot A is blue: write, sign, or tap the peer's keyword you heard ('soft owl feathers'). Slot B is green: add ONE fresh example or fact that was NOT said yet ('so field mice do not hear them swooping'). Check both slots before sharing—if Slot B repeats Slot A, trade Slot B for a brand-new linked detail! Speech, sign, text, picture cards, and AAC all snap right into both slots. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a two-slot Comment Builder Strip (Slot A: Peer's Idea I Heard + Slot B: My Fresh Connected Detail), conversation cards, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's snap ideas onto our two-slot Comment Builder Strip! Slot A is blue: write, sign, or tap the peer's keyword you heard ('soft owl feathers'). Slot B is green: add ONE fresh example or fact that was NOT said yet ('so field mice do not hear them swooping'). Check both slots before sharing—if Slot B repeats Slot A, trade Slot B for a brand-new linked detail! Speech, sign, text, picture cards, and AAC all snap right into both slots.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1b-transfer", title: "Show which idea my comment builds on: at the magnet station",
     skillId: S_ccssEla2Sl1b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -1565,10 +1346,8 @@ const activities: Activity[] = [
   }, [
     "At the science magnet station, Leo observes, 'This bar magnet pulled five steel paper clips right across the desk!' Which reply names Leo's idea and adds one new connected example? Take your time; one step at a time with read-aloud available.",
     "At the science magnet station, Leo observes, 'This bar magnet pulled five steel paper clips right across the desk!' Which reply names Leo's idea and adds one new connected example? Point, tap, or say one word to answer.",
-    "At the science magnet station, Leo observes, 'This bar magnet pulled five steel paper clips right across the desk!' Which reply names Leo's idea and adds one new connected example? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-slot Comment Builder Strip (Slot A: Peer's Idea I Heard + Slot B: My Fresh Connected Detail), conversation cards, and an AAC board on the table, at the science magnet station, Leo observes, 'This bar magnet pulled five steel paper clips right across the desk!' Which reply names Leo's idea and adds one new connected example? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1b-show", title: "Show which idea my comment builds on: show what you know",
     skillId: S_ccssEla2Sl1b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1b","rubric-cards","help-cards"],
@@ -1579,10 +1358,8 @@ const activities: Activity[] = [
   }, [
     "During a group read-aloud talk, Noor shares, 'Monarch butterflies fly thousands of miles south before winter frost arrives.' Which response indicates Noor's idea and adds one fresh connected detail? Take your time; one step at a time with read-aloud available.",
     "During a group read-aloud talk, Noor shares, 'Monarch butterflies fly thousands of miles south before winter frost arrives.' Which response indicates Noor's idea and adds one fresh connected detail? Point, tap, or say one word to answer.",
-    "During a group read-aloud talk, Noor shares, 'Monarch butterflies fly thousands of miles south before winter frost arrives.' Which response indicates Noor's idea and adds one fresh connected detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-slot Comment Builder Strip (Slot A: Peer's Idea I Heard + Slot B: My Fresh Connected Detail), conversation cards, and an AAC board on the table, during a group read-aloud talk, Noor shares, 'Monarch butterflies fly thousands of miles south before winter frost arrives.' Which response indicates Noor's idea and adds one fresh connected detail? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1c-instruction", title: "Ask for a clearer example: watch and learn",
     skillId: S_ccssEla2Sl1c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1c","steps"],
@@ -1590,10 +1367,8 @@ const activities: Activity[] = [
   }, [
     "Sometimes a speaker explains a brand-new Grade 2 word or rule, and even after listening carefully, the idea still feels foggy! Asking for a clearer example or extra detail—like 'Could you give an example of camouflage?'—is a smart learning habit, never something to hide. After the speaker offers a new example, do a quick check-in: 'Oh, like a green katydid blending onto a leaf—now it makes sense!' And if it is still foggy, asking one more time is totally okay! One step at a time: we look at one example first, then review the key idea together.",
     "Sometimes a speaker explains a brand-new Grade 2 word or rule, and even after listening carefully, the idea still feels foggy! Asking for a clearer example or extra detail—like 'Could you give an example of camouflage?'—is a smart learning habit, never something to hide. After the speaker offers a new example, do a quick check-in: 'Oh, like a green katydid blending onto a leaf—now it makes sense!' And if it is still foggy, asking one more time is totally okay! Watch and listen; tap, point, or say one word when ready.",
-    "Sometimes a speaker explains a brand-new Grade 2 word or rule, and even after listening carefully, the idea still feels foggy! Asking for a clearer example or extra detail—like 'Could you give an example of camouflage?'—is a smart learning habit, never something to hide. After the speaker offers a new example, do a quick check-in: 'Oh, like a green katydid blending onto a leaf—now it makes sense!' And if it is still foggy, asking one more time is totally okay! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a Foggy-to-Clear Window card, clarification starter cards ('Can you give another example?', 'Could you explain ___ another way?'), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Sometimes a speaker explains a brand-new Grade 2 word or rule, and even after listening carefully, the idea still feels foggy! Asking for a clearer example or extra detail—like 'Could you give an example of camouflage?'—is a smart learning habit, never something to hide. After the speaker offers a new example, do a quick check-in: 'Oh, like a green katydid blending onto a leaf—now it makes sense!' And if it is still foggy, asking one more time is totally okay!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1c-guided", title: "Ask for a clearer example: try it together",
     skillId: S_ccssEla2Sl1c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1c","steps"],
@@ -1602,10 +1377,8 @@ const activities: Activity[] = [
   }, [
     "During science circle, your teacher says, 'Some woodland animals hibernate all winter,' and you are still unsure what that looks like. Which prompt asks clearly for an example or more explanation? Take your time; one step at a time with read-aloud available.",
     "During science circle, your teacher says, 'Some woodland animals hibernate all winter,' and you are still unsure what that looks like. Which prompt asks clearly for an example or more explanation? Point, tap, or say one word to answer.",
-    "During science circle, your teacher says, 'Some woodland animals hibernate all winter,' and you are still unsure what that looks like. Which prompt asks clearly for an example or more explanation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Foggy-to-Clear Window card, clarification starter cards ('Can you give another example?', 'Could you explain ___ another way?'), and an AAC board on the table, during science circle, your teacher says, 'Some woodland animals hibernate all winter,' and you are still unsure what that looks like. Which prompt asks clearly for an example or more explanation? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1c-independent", title: "Ask for a clearer example: your turn",
     skillId: S_ccssEla2Sl1c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1c"],
@@ -1615,10 +1388,8 @@ const activities: Activity[] = [
   }, [
     "Your teacher answers with a new example: 'A groundhog curls up in an underground burrow and sleeps deeply all winter without eating.' How can you check and show whether that resolved your question? Take your time; one step at a time with read-aloud available.",
     "Your teacher answers with a new example: 'A groundhog curls up in an underground burrow and sleeps deeply all winter without eating.' How can you check and show whether that resolved your question? Point, tap, or say one word to answer.",
-    "Your teacher answers with a new example: 'A groundhog curls up in an underground burrow and sleeps deeply all winter without eating.' How can you check and show whether that resolved your question? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Foggy-to-Clear Window card, clarification starter cards ('Can you give another example?', 'Could you explain ___ another way?'), and an AAC board on the table, your teacher answers with a new example: 'A groundhog curls up in an underground burrow and sleeps deeply all winter without eating.' How can you check and show whether that resolved your question? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1c-match", title: "Ask for a clearer example: sort and match",
     skillId: S_ccssEla2Sl1c, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1c"],
@@ -1633,10 +1404,8 @@ const activities: Activity[] = [
   }, [
     "When a class explanation still does not make sense, sort each learner response into the Asks for clearer example bin or the Does not ask for clarity bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "When a class explanation still does not make sense, sort each learner response into the Asks for clearer example bin or the Does not ask for clarity bin. Point, tap, or slide each card to its partner.",
-    "When a class explanation still does not make sense, sort each learner response into the Asks for clearer example bin or the Does not ask for clarity bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a Foggy-to-Clear Window card, clarification starter cards ('Can you give another example?', 'Could you explain ___ another way?'), and an AAC board on the table, when a class explanation still does not make sense, sort each learner response into the Asks for clearer example bin or the Does not ask for clarity bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1c-check", title: "Ask for a clearer example: quick check",
     skillId: S_ccssEla2Sl1c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1c","rubric-cards"],
@@ -1646,10 +1415,8 @@ const activities: Activity[] = [
   }, [
     "Your partner explains a new card game rule super briefly, and you are still puzzled about how a round ends. What is the strongest move next? Take your time; one step at a time with read-aloud available.",
     "Your partner explains a new card game rule super briefly, and you are still puzzled about how a round ends. What is the strongest move next? Point, tap, or say one word to answer.",
-    "Your partner explains a new card game rule super briefly, and you are still puzzled about how a round ends. What is the strongest move next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Foggy-to-Clear Window card, clarification starter cards ('Can you give another example?', 'Could you explain ___ another way?'), and an AAC board on the table, your partner explains a new card game rule super briefly, and you are still puzzled about how a round ends. What is the strongest move next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1c-reteach", title: "Ask for a clearer example: another way in",
     skillId: S_ccssEla2Sl1c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-1c","steps"],
@@ -1657,10 +1424,8 @@ const activities: Activity[] = [
   }, [
     "Hold up our Foggy-to-Clear Window card! When an explanation leaves your brain feeling misty like a steamy bathroom mirror, point to the Foggy side and tap a clarification starter on your board or card: 'Can you give a clearer example?' or 'What does that look like?' Listen to the speaker's fresh example, then check your card—if the picture became clear, flip to the Clear Window side! If it is still misty, ask once more calmly. One step at a time: we look at one example first, then review the key idea together.",
     "Hold up our Foggy-to-Clear Window card! When an explanation leaves your brain feeling misty like a steamy bathroom mirror, point to the Foggy side and tap a clarification starter on your board or card: 'Can you give a clearer example?' or 'What does that look like?' Listen to the speaker's fresh example, then check your card—if the picture became clear, flip to the Clear Window side! If it is still misty, ask once more calmly. Watch and listen; tap, point, or say one word when ready.",
-    "Hold up our Foggy-to-Clear Window card! When an explanation leaves your brain feeling misty like a steamy bathroom mirror, point to the Foggy side and tap a clarification starter on your board or card: 'Can you give a clearer example?' or 'What does that look like?' Listen to the speaker's fresh example, then check your card—if the picture became clear, flip to the Clear Window side! If it is still misty, ask once more calmly. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a Foggy-to-Clear Window card, clarification starter cards ('Can you give another example?', 'Could you explain ___ another way?'), and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Hold up our Foggy-to-Clear Window card! When an explanation leaves your brain feeling misty like a steamy bathroom mirror, point to the Foggy side and tap a clarification starter on your board or card: 'Can you give a clearer example?' or 'What does that look like?' Listen to the speaker's fresh example, then check your card—if the picture became clear, flip to the Clear Window side! If it is still misty, ask once more calmly.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1c-transfer", title: "Ask for a clearer example: during partner math games",
     skillId: S_ccssEla2Sl1c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -1671,10 +1436,8 @@ const activities: Activity[] = [
   }, [
     "During partner math games, your buddy says, 'Match shapes that are symmetrical,' and the word 'symmetrical' still feels hazy. Which prompt asks for a clearer example? Take your time; one step at a time with read-aloud available.",
     "During partner math games, your buddy says, 'Match shapes that are symmetrical,' and the word 'symmetrical' still feels hazy. Which prompt asks for a clearer example? Point, tap, or say one word to answer.",
-    "During partner math games, your buddy says, 'Match shapes that are symmetrical,' and the word 'symmetrical' still feels hazy. Which prompt asks for a clearer example? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Foggy-to-Clear Window card, clarification starter cards ('Can you give another example?', 'Could you explain ___ another way?'), and an AAC board on the table, during partner math games, your buddy says, 'Match shapes that are symmetrical,' and the word 'symmetrical' still feels hazy. Which prompt asks for a clearer example? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-1c-show", title: "Ask for a clearer example: show what you know",
     skillId: S_ccssEla2Sl1c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-1c","rubric-cards","help-cards"],
@@ -1685,10 +1448,8 @@ const activities: Activity[] = [
   }, [
     "In a geography talk, a speaker says, 'Rivers cause erosion along rocky banks,' and you want more explanation. Which choice asks for a clearer example AND checks whether the follow-up resolved your confusion? Take your time; one step at a time with read-aloud available.",
     "In a geography talk, a speaker says, 'Rivers cause erosion along rocky banks,' and you want more explanation. Which choice asks for a clearer example AND checks whether the follow-up resolved your confusion? Point, tap, or say one word to answer.",
-    "In a geography talk, a speaker says, 'Rivers cause erosion along rocky banks,' and you want more explanation. Which choice asks for a clearer example AND checks whether the follow-up resolved your confusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a Foggy-to-Clear Window card, clarification starter cards ('Can you give another example?', 'Could you explain ___ another way?'), and an AAC board on the table, in a geography talk, a speaker says, 'Rivers cause erosion along rocky banks,' and you want more explanation. Which choice asks for a clearer example AND checks whether the follow-up resolved your confusion? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-2-instruction", title: "Put the important pieces of a presentation in order: watch and learn",
     skillId: S_ccssEla2Sl2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-2","steps"],
@@ -1696,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "After listening to a read-aloud, a short talk, or a class video clip, strong listeners can retell the big important pieces in order AND explain how those pieces connect! Listen to this short talk: 'First, maple farmers tap tree trunks in chilly early spring to gather clear watery sap. Next, they boil the sap in wide steaming pans until it thickens into sweet amber syrup.' Putting gathering sap first and boiling second—and seeing that boiling turns thin sap into thick syrup—shows deep understanding! One step at a time: we look at one example first, then review the key idea together.",
     "After listening to a read-aloud, a short talk, or a class video clip, strong listeners can retell the big important pieces in order AND explain how those pieces connect! Listen to this short talk: 'First, maple farmers tap tree trunks in chilly early spring to gather clear watery sap. Next, they boil the sap in wide steaming pans until it thickens into sweet amber syrup.' Putting gathering sap first and boiling second—and seeing that boiling turns thin sap into thick syrup—shows deep understanding! Watch and listen; tap, point, or say one word when ready.",
-    "After listening to a read-aloud, a short talk, or a class video clip, strong listeners can retell the big important pieces in order AND explain how those pieces connect! Listen to this short talk: 'First, maple farmers tap tree trunks in chilly early spring to gather clear watery sap. Next, they boil the sap in wide steaming pans until it thickens into sweet amber syrup.' Putting gathering sap first and boiling second—and seeing that boiling turns thin sap into thick syrup—shows deep understanding! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a 3-box Storyboard Strip (First Idea, Next Idea, How They Connect), sequence picture cards, short audio-clip prompts, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: After listening to a read-aloud, a short talk, or a class video clip, strong listeners can retell the big important pieces in order AND explain how those pieces connect! Listen to this short talk: 'First, maple farmers tap tree trunks in chilly early spring to gather clear watery sap. Next, they boil the sap in wide steaming pans until it thickens into sweet amber syrup.' Putting gathering sap first and boiling second—and seeing that boiling turns thin sap into thick syrup—shows deep understanding!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-2-guided", title: "Put the important pieces of a presentation in order: try it together",
     skillId: S_ccssEla2Sl2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-2","steps"],
@@ -1708,10 +1467,8 @@ const activities: Activity[] = [
   }, [
     "Listen to this short clip: 'First, a plump caterpillar spins a safe green chrysalis on a twig. Weeks later, the shell opens and a painted-lady butterfly stretches its bright wings.' Which choice puts the two key events in the right order? Take your time; one step at a time with read-aloud available.",
     "Listen to this short clip: 'First, a plump caterpillar spins a safe green chrysalis on a twig. Weeks later, the shell opens and a painted-lady butterfly stretches its bright wings.' Which choice puts the two key events in the right order? Point, tap, or say one word to answer.",
-    "Listen to this short clip: 'First, a plump caterpillar spins a safe green chrysalis on a twig. Weeks later, the shell opens and a painted-lady butterfly stretches its bright wings.' Which choice puts the two key events in the right order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 3-box Storyboard Strip (First Idea, Next Idea, How They Connect), sequence picture cards, short audio-clip prompts, and an AAC board on the table, listen to this short clip: 'First, a plump caterpillar spins a safe green chrysalis on a twig. Weeks later, the shell opens and a painted-lady butterfly stretches its bright wings.' Which choice puts the two key events in the right order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-2-independent", title: "Put the important pieces of a presentation in order: your turn",
     skillId: S_ccssEla2Sl2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-2"],
@@ -1721,10 +1478,8 @@ const activities: Activity[] = [
   }, [
     "Remember our short maple-syrup talk: farmers gather thin sap from trees, then boil it in wide pans to make thick syrup. How do those two important steps connect? Take your time; one step at a time with read-aloud available.",
     "Remember our short maple-syrup talk: farmers gather thin sap from trees, then boil it in wide pans to make thick syrup. How do those two important steps connect? Point, tap, or say one word to answer.",
-    "Remember our short maple-syrup talk: farmers gather thin sap from trees, then boil it in wide pans to make thick syrup. How do those two important steps connect? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 3-box Storyboard Strip (First Idea, Next Idea, How They Connect), sequence picture cards, short audio-clip prompts, and an AAC board on the table, remember our short maple-syrup talk: farmers gather thin sap from trees, then boil it in wide pans to make thick syrup. How do those two important steps connect? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-2-match", title: "Put the important pieces of a presentation in order: sort and match",
     skillId: S_ccssEla2Sl2, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-2"],
@@ -1739,10 +1494,8 @@ const activities: Activity[] = [
   }, [
     "After a short presentation on growing pumpkins ('Plant seeds in warm soil, water green sprouts, watch yellow blossoms open, and harvest orange pumpkins'), sort each key step into the Happens earlier bin or the Happens later bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "After a short presentation on growing pumpkins ('Plant seeds in warm soil, water green sprouts, watch yellow blossoms open, and harvest orange pumpkins'), sort each key step into the Happens earlier bin or the Happens later bin. Point, tap, or slide each card to its partner.",
-    "After a short presentation on growing pumpkins ('Plant seeds in warm soil, water green sprouts, watch yellow blossoms open, and harvest orange pumpkins'), sort each key step into the Happens earlier bin or the Happens later bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a 3-box Storyboard Strip (First Idea, Next Idea, How They Connect), sequence picture cards, short audio-clip prompts, and an AAC board on the table, after a short presentation on growing pumpkins ('Plant seeds in warm soil, water green sprouts, watch yellow blossoms open, and harvest orange pumpkins'), sort each key step into the Happens earlier bin or the Happens later bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-2-check", title: "Put the important pieces of a presentation in order: quick check",
     skillId: S_ccssEla2Sl2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-2","rubric-cards"],
@@ -1752,10 +1505,8 @@ const activities: Activity[] = [
   }, [
     "Listen to this brief story: 'A gusty storm snapped a heavy pine branch across the neighborhood bike path. The next morning, neighbors brought hand saws and wheeled the branches aside so kids could ride safely again.' How do the two key events connect? Take your time; one step at a time with read-aloud available.",
     "Listen to this brief story: 'A gusty storm snapped a heavy pine branch across the neighborhood bike path. The next morning, neighbors brought hand saws and wheeled the branches aside so kids could ride safely again.' How do the two key events connect? Point, tap, or say one word to answer.",
-    "Listen to this brief story: 'A gusty storm snapped a heavy pine branch across the neighborhood bike path. The next morning, neighbors brought hand saws and wheeled the branches aside so kids could ride safely again.' How do the two key events connect? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 3-box Storyboard Strip (First Idea, Next Idea, How They Connect), sequence picture cards, short audio-clip prompts, and an AAC board on the table, listen to this brief story: 'A gusty storm snapped a heavy pine branch across the neighborhood bike path. The next morning, neighbors brought hand saws and wheeled the branches aside so kids could ride safely again.' How do the two key events connect? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-2-reteach", title: "Put the important pieces of a presentation in order: another way in",
     skillId: S_ccssEla2Sl2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-2","steps"],
@@ -1763,10 +1514,8 @@ const activities: Activity[] = [
   }, [
     "Lay out our three-box Storyboard Strip while listening to a short beaver clip: 'Beavers stack muddy logs across a stream so the water slows down and forms a deep safe pond for their home.' Put Card 1 in Box One: 'Beavers stack logs across the stream.' Put Card 2 in Box Two: 'Water slows into a deep safe pond.' Now tap Box Three—the Arrow Box—showing WHY they connect: stacking the logs CAUSES the safe pond to form! Pictures, sign, AAC, and speech all tell the order clearly. One step at a time: we look at one example first, then review the key idea together.",
     "Lay out our three-box Storyboard Strip while listening to a short beaver clip: 'Beavers stack muddy logs across a stream so the water slows down and forms a deep safe pond for their home.' Put Card 1 in Box One: 'Beavers stack logs across the stream.' Put Card 2 in Box Two: 'Water slows into a deep safe pond.' Now tap Box Three—the Arrow Box—showing WHY they connect: stacking the logs CAUSES the safe pond to form! Pictures, sign, AAC, and speech all tell the order clearly. Watch and listen; tap, point, or say one word when ready.",
-    "Lay out our three-box Storyboard Strip while listening to a short beaver clip: 'Beavers stack muddy logs across a stream so the water slows down and forms a deep safe pond for their home.' Put Card 1 in Box One: 'Beavers stack logs across the stream.' Put Card 2 in Box Two: 'Water slows into a deep safe pond.' Now tap Box Three—the Arrow Box—showing WHY they connect: stacking the logs CAUSES the safe pond to form! Pictures, sign, AAC, and speech all tell the order clearly. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a 3-box Storyboard Strip (First Idea, Next Idea, How They Connect), sequence picture cards, short audio-clip prompts, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Lay out our three-box Storyboard Strip while listening to a short beaver clip: 'Beavers stack muddy logs across a stream so the water slows down and forms a deep safe pond for their home.' Put Card 1 in Box One: 'Beavers stack logs across the stream.' Put Card 2 in Box Two: 'Water slows into a deep safe pond.' Now tap Box Three—the Arrow Box—showing WHY they connect: stacking the logs CAUSES the safe pond to form! Pictures, sign, AAC, and speech all tell the order clearly.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-2-transfer", title: "Put the important pieces of a presentation in order: after a school assembly",
     skillId: S_ccssEla2Sl2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -1777,10 +1526,8 @@ const activities: Activity[] = [
   }, [
     "At a morning assembly, the principal announced: 'Bring one gently used book on Tuesday to receive a golden swap ticket, then use your ticket on Friday to pick a brand-new-to-you book.' Which retelling shows the right order and link? Take your time; one step at a time with read-aloud available.",
     "At a morning assembly, the principal announced: 'Bring one gently used book on Tuesday to receive a golden swap ticket, then use your ticket on Friday to pick a brand-new-to-you book.' Which retelling shows the right order and link? Point, tap, or say one word to answer.",
-    "At a morning assembly, the principal announced: 'Bring one gently used book on Tuesday to receive a golden swap ticket, then use your ticket on Friday to pick a brand-new-to-you book.' Which retelling shows the right order and link? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 3-box Storyboard Strip (First Idea, Next Idea, How They Connect), sequence picture cards, short audio-clip prompts, and an AAC board on the table, at a morning assembly, the principal announced: 'Bring one gently used book on Tuesday to receive a golden swap ticket, then use your ticket on Friday to pick a brand-new-to-you book.' Which retelling shows the right order and link? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-2-show", title: "Put the important pieces of a presentation in order: show what you know",
     skillId: S_ccssEla2Sl2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-2","rubric-cards","help-cards"],
@@ -1791,10 +1538,8 @@ const activities: Activity[] = [
   }, [
     "Listen to this short clip: 'First, students sort clean notebook paper into the blue recycling bin. Next, a paper mill mashes those fibers with water and presses them into fresh cardboard boxes.' Which choice orders both key ideas AND explains their connection? Take your time; one step at a time with read-aloud available.",
     "Listen to this short clip: 'First, students sort clean notebook paper into the blue recycling bin. Next, a paper mill mashes those fibers with water and presses them into fresh cardboard boxes.' Which choice orders both key ideas AND explains their connection? Point, tap, or say one word to answer.",
-    "Listen to this short clip: 'First, students sort clean notebook paper into the blue recycling bin. Next, a paper mill mashes those fibers with water and presses them into fresh cardboard boxes.' Which choice orders both key ideas AND explains their connection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 3-box Storyboard Strip (First Idea, Next Idea, How They Connect), sequence picture cards, short audio-clip prompts, and an AAC board on the table, listen to this short clip: 'First, students sort clean notebook paper into the blue recycling bin. Next, a paper mill mashes those fibers with water and presses them into fresh cardboard boxes.' Which choice orders both key ideas AND explains their connection? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-3-instruction", title: "Check a speaker's detail with a follow-up question: watch and learn",
     skillId: S_ccssEla2Sl3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-3","steps"],
@@ -1802,10 +1547,8 @@ const activities: Activity[] = [
   }, [
     "Great listeners do two awesome things when a speaker shares information! First, they check that they understood a key detail accurately—like hearing Baker Ortiz say, 'Sourdough bread rises slowly because wild yeast makes tiny air bubbles inside the dough.' Second, they ask a connected follow-up question to verify a detail or dive deeper—like 'How many hours does that dough need to rise?' Checking first and following up next helps you learn even more from every speaker! One step at a time: we look at one example first, then review the key idea together.",
     "Great listeners do two awesome things when a speaker shares information! First, they check that they understood a key detail accurately—like hearing Baker Ortiz say, 'Sourdough bread rises slowly because wild yeast makes tiny air bubbles inside the dough.' Second, they ask a connected follow-up question to verify a detail or dive deeper—like 'How many hours does that dough need to rise?' Checking first and following up next helps you learn even more from every speaker! Watch and listen; tap, point, or say one word when ready.",
-    "Great listeners do two awesome things when a speaker shares information! First, they check that they understood a key detail accurately—like hearing Baker Ortiz say, 'Sourdough bread rises slowly because wild yeast makes tiny air bubbles inside the dough.' Second, they ask a connected follow-up question to verify a detail or dive deeper—like 'How many hours does that dough need to rise?' Checking first and following up next helps you learn even more from every speaker! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a two-card Listening Kit (Check-It Card + Go-Deeper Question Card), short guest-speaker audio cards, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Great listeners do two awesome things when a speaker shares information! First, they check that they understood a key detail accurately—like hearing Baker Ortiz say, 'Sourdough bread rises slowly because wild yeast makes tiny air bubbles inside the dough.' Second, they ask a connected follow-up question to verify a detail or dive deeper—like 'How many hours does that dough need to rise?' Checking first and following up next helps you learn even more from every speaker!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-3-guided", title: "Check a speaker's detail with a follow-up question: try it together",
     skillId: S_ccssEla2Sl3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-3","steps"],
@@ -1814,10 +1557,8 @@ const activities: Activity[] = [
   }, [
     "Listen to Park Ranger Lin explain: 'Raccoons often dip and feel their snacks beside shallow streams because wet front paws help their sensitive skin sense every bump and shell.' Which answer accurately checks what Ranger Lin said? Take your time; one step at a time with read-aloud available.",
     "Listen to Park Ranger Lin explain: 'Raccoons often dip and feel their snacks beside shallow streams because wet front paws help their sensitive skin sense every bump and shell.' Which answer accurately checks what Ranger Lin said? Point, tap, or say one word to answer.",
-    "Listen to Park Ranger Lin explain: 'Raccoons often dip and feel their snacks beside shallow streams because wet front paws help their sensitive skin sense every bump and shell.' Which answer accurately checks what Ranger Lin said? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-card Listening Kit (Check-It Card + Go-Deeper Question Card), short guest-speaker audio cards, and an AAC board on the table, listen to Park Ranger Lin explain: 'Raccoons often dip and feel their snacks beside shallow streams because wet front paws help their sensitive skin sense every bump and shell.' Which answer accurately checks what Ranger Lin said? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-3-independent", title: "Check a speaker's detail with a follow-up question: your turn",
     skillId: S_ccssEla2Sl3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-3"],
@@ -1827,10 +1568,8 @@ const activities: Activity[] = [
   }, [
     "Now you want to ask Park Ranger Lin one related follow-up question to go deeper into what she just shared about raccoons near streams. Which question fits best? Take your time; one step at a time with read-aloud available.",
     "Now you want to ask Park Ranger Lin one related follow-up question to go deeper into what she just shared about raccoons near streams. Which question fits best? Point, tap, or say one word to answer.",
-    "Now you want to ask Park Ranger Lin one related follow-up question to go deeper into what she just shared about raccoons near streams. Which question fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-card Listening Kit (Check-It Card + Go-Deeper Question Card), short guest-speaker audio cards, and an AAC board on the table, now you want to ask Park Ranger Lin one related follow-up question to go deeper into what she just shared about raccoons near streams. Which question fits best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-3-match", title: "Check a speaker's detail with a follow-up question: sort and match",
     skillId: S_ccssEla2Sl3, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-3"],
@@ -1845,10 +1584,8 @@ const activities: Activity[] = [
   }, [
     "Visiting Firefighter Vega just explained that fire-truck hoses connect to street hydrants so strong water streams reach high rooftops. Sort each question into the Checks or deepens the detail bin or the Unrelated question bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Visiting Firefighter Vega just explained that fire-truck hoses connect to street hydrants so strong water streams reach high rooftops. Sort each question into the Checks or deepens the detail bin or the Unrelated question bin. Point, tap, or slide each card to its partner.",
-    "Visiting Firefighter Vega just explained that fire-truck hoses connect to street hydrants so strong water streams reach high rooftops. Sort each question into the Checks or deepens the detail bin or the Unrelated question bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a two-card Listening Kit (Check-It Card + Go-Deeper Question Card), short guest-speaker audio cards, and an AAC board on the table, visiting Firefighter Vega just explained that fire-truck hoses connect to street hydrants so strong water streams reach high rooftops. Sort each question into the Checks or deepens the detail bin or the Unrelated question bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-3-check", title: "Check a speaker's detail with a follow-up question: quick check",
     skillId: S_ccssEla2Sl3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-3","rubric-cards"],
@@ -1858,10 +1595,8 @@ const activities: Activity[] = [
   }, [
     "During a short talk about bird migration, you thought the speaker said geese fly 'three hundred miles,' yet you want to verify that exact number. Which follow-up checks your understanding cleanly? Take your time; one step at a time with read-aloud available.",
     "During a short talk about bird migration, you thought the speaker said geese fly 'three hundred miles,' yet you want to verify that exact number. Which follow-up checks your understanding cleanly? Point, tap, or say one word to answer.",
-    "During a short talk about bird migration, you thought the speaker said geese fly 'three hundred miles,' yet you want to verify that exact number. Which follow-up checks your understanding cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-card Listening Kit (Check-It Card + Go-Deeper Question Card), short guest-speaker audio cards, and an AAC board on the table, during a short talk about bird migration, you thought the speaker said geese fly 'three hundred miles,' yet you want to verify that exact number. Which follow-up checks your understanding cleanly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-3-reteach", title: "Check a speaker's detail with a follow-up question: another way in",
     skillId: S_ccssEla2Sl3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-3","steps"],
@@ -1869,10 +1604,8 @@ const activities: Activity[] = [
   }, [
     "Hold up both cards in our Listening Kit while Ms. Brooks the librarian explains: 'Picture books are lined up on low shelves by the first three letters of the author's last name.' Tap the green Check-It Card first: 'So books by an author named Chen sit under C-H-E!' Now tap the blue Go-Deeper Card for a related follow-up: 'Where do books go if two authors share the same last name?' Picture choices, sign, AAC, and voice all nail both steps! One step at a time: we look at one example first, then review the key idea together.",
     "Hold up both cards in our Listening Kit while Ms. Brooks the librarian explains: 'Picture books are lined up on low shelves by the first three letters of the author's last name.' Tap the green Check-It Card first: 'So books by an author named Chen sit under C-H-E!' Now tap the blue Go-Deeper Card for a related follow-up: 'Where do books go if two authors share the same last name?' Picture choices, sign, AAC, and voice all nail both steps! Watch and listen; tap, point, or say one word when ready.",
-    "Hold up both cards in our Listening Kit while Ms. Brooks the librarian explains: 'Picture books are lined up on low shelves by the first three letters of the author's last name.' Tap the green Check-It Card first: 'So books by an author named Chen sit under C-H-E!' Now tap the blue Go-Deeper Card for a related follow-up: 'Where do books go if two authors share the same last name?' Picture choices, sign, AAC, and voice all nail both steps! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a two-card Listening Kit (Check-It Card + Go-Deeper Question Card), short guest-speaker audio cards, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Hold up both cards in our Listening Kit while Ms. Brooks the librarian explains: 'Picture books are lined up on low shelves by the first three letters of the author's last name.' Tap the green Check-It Card first: 'So books by an author named Chen sit under C-H-E!' Now tap the blue Go-Deeper Card for a related follow-up: 'Where do books go if two authors share the same last name?' Picture choices, sign, AAC, and voice all nail both steps!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-3-transfer", title: "Check a speaker's detail with a follow-up question: inside a greenhouse",
     skillId: S_ccssEla2Sl3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -1883,10 +1616,8 @@ const activities: Activity[] = [
   }, [
     "Inside a neighborhood greenhouse, the gardener explains: 'Clear glass panels trap warm sunlight inside so tropical ferns stay cozy even when snow falls outside.' Which choice shows a sharp follow-up question to deepen your learning? Take your time; one step at a time with read-aloud available.",
     "Inside a neighborhood greenhouse, the gardener explains: 'Clear glass panels trap warm sunlight inside so tropical ferns stay cozy even when snow falls outside.' Which choice shows a sharp follow-up question to deepen your learning? Point, tap, or say one word to answer.",
-    "Inside a neighborhood greenhouse, the gardener explains: 'Clear glass panels trap warm sunlight inside so tropical ferns stay cozy even when snow falls outside.' Which choice shows a sharp follow-up question to deepen your learning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-card Listening Kit (Check-It Card + Go-Deeper Question Card), short guest-speaker audio cards, and an AAC board on the table, inside a neighborhood greenhouse, the gardener explains: 'Clear glass panels trap warm sunlight inside so tropical ferns stay cozy even when snow falls outside.' Which choice shows a sharp follow-up question to deepen your learning? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-3-show", title: "Check a speaker's detail with a follow-up question: show what you know",
     skillId: S_ccssEla2Sl3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-3","rubric-cards","help-cards"],
@@ -1897,10 +1628,8 @@ const activities: Activity[] = [
   }, [
     "A marine scientist tells the class: 'Baby sea turtles hatch on sandy beaches at night and crawl toward the bright moonlight reflecting off the ocean waves.' Which option gives BOTH an accurate detail answer AND a connected follow-up question? Take your time; one step at a time with read-aloud available.",
     "A marine scientist tells the class: 'Baby sea turtles hatch on sandy beaches at night and crawl toward the bright moonlight reflecting off the ocean waves.' Which option gives BOTH an accurate detail answer AND a connected follow-up question? Point, tap, or say one word to answer.",
-    "A marine scientist tells the class: 'Baby sea turtles hatch on sandy beaches at night and crawl toward the bright moonlight reflecting off the ocean waves.' Which option gives BOTH an accurate detail answer AND a connected follow-up question? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a two-card Listening Kit (Check-It Card + Go-Deeper Question Card), short guest-speaker audio cards, and an AAC board on the table, a marine scientist tells the class: 'Baby sea turtles hatch on sandy beaches at night and crawl toward the bright moonlight reflecting off the ocean waves.' Which option gives BOTH an accurate detail answer AND a connected follow-up question? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-4-instruction", title: "Tell an event using connected details: watch and learn",
     skillId: S_ccssEla2Sl4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-4","steps"],
@@ -1908,10 +1637,8 @@ const activities: Activity[] = [
   }, [
     "Telling a story or real experience so a listener feels like they were right beside you takes two ingredients: put the events in clear connected order AND weave in fitting descriptive details! Compare 'We got wet. I saw a frog' with 'First we hiked down the muddy creek trail in our rain boots. Then a bright green frog leaped off a mossy rock and splashed cold creek drops onto our knees!' Connected sentences plus vivid facts paint a clear movie in your listener's mind! One step at a time: we look at one example first, then review the key idea together.",
     "Telling a story or real experience so a listener feels like they were right beside you takes two ingredients: put the events in clear connected order AND weave in fitting descriptive details! Compare 'We got wet. I saw a frog' with 'First we hiked down the muddy creek trail in our rain boots. Then a bright green frog leaped off a mossy rock and splashed cold creek drops onto our knees!' Connected sentences plus vivid facts paint a clear movie in your listener's mind! Watch and listen; tap, point, or say one word when ready.",
-    "Telling a story or real experience so a listener feels like they were right beside you takes two ingredients: put the events in clear connected order AND weave in fitting descriptive details! Compare 'We got wet. I saw a frog' with 'First we hiked down the muddy creek trail in our rain boots. Then a bright green frog leaped off a mossy rock and splashed cold creek drops onto our knees!' Connected sentences plus vivid facts paint a clear movie in your listener's mind! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three colored Story-Link Cards (First, Then, Vivid Picture Detail), event sequence strips, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Telling a story or real experience so a listener feels like they were right beside you takes two ingredients: put the events in clear connected order AND weave in fitting descriptive details! Compare 'We got wet. I saw a frog' with 'First we hiked down the muddy creek trail in our rain boots. Then a bright green frog leaped off a mossy rock and splashed cold creek drops onto our knees!' Connected sentences plus vivid facts paint a clear movie in your listener's mind!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-4-guided", title: "Tell an event using connected details: try it together",
     skillId: S_ccssEla2Sl4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-4","steps"],
@@ -1920,10 +1647,8 @@ const activities: Activity[] = [
   }, [
     "You want to tell a partner about flying a kite at the breezy meadow. Which recount puts two events in connected order AND adds a fitting picture detail? Take your time; one step at a time with read-aloud available.",
     "You want to tell a partner about flying a kite at the breezy meadow. Which recount puts two events in connected order AND adds a fitting picture detail? Point, tap, or say one word to answer.",
-    "You want to tell a partner about flying a kite at the breezy meadow. Which recount puts two events in connected order AND adds a fitting picture detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three colored Story-Link Cards (First, Then, Vivid Picture Detail), event sequence strips, and an AAC board on the table, you want to tell a partner about flying a kite at the breezy meadow. Which recount puts two events in connected order AND adds a fitting picture detail? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-4-independent", title: "Tell an event using connected details: your turn",
     skillId: S_ccssEla2Sl4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-4"],
@@ -1933,10 +1658,8 @@ const activities: Activity[] = [
   }, [
     "You already told your classmate, 'First our class stepped inside the science museum lobby, and next we explored the giant planet room.' Which true descriptive detail helps your classmate picture that room clearly? Take your time; one step at a time with read-aloud available.",
     "You already told your classmate, 'First our class stepped inside the science museum lobby, and next we explored the giant planet room.' Which true descriptive detail helps your classmate picture that room clearly? Point, tap, or say one word to answer.",
-    "You already told your classmate, 'First our class stepped inside the science museum lobby, and next we explored the giant planet room.' Which true descriptive detail helps your classmate picture that room clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three colored Story-Link Cards (First, Then, Vivid Picture Detail), event sequence strips, and an AAC board on the table, you already told your classmate, 'First our class stepped inside the science museum lobby, and next we explored the giant planet room.' Which true descriptive detail helps your classmate picture that room clearly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-4-match", title: "Tell an event using connected details: sort and match",
     skillId: S_ccssEla2Sl4, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-4"],
@@ -1951,10 +1674,8 @@ const activities: Activity[] = [
   }, [
     "You are telling about baking banana bread at home. Sort each sentence into the Connected detail that helps picture it bin or the Vague or out-of-order bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "You are telling about baking banana bread at home. Sort each sentence into the Connected detail that helps picture it bin or the Vague or out-of-order bin. Point, tap, or slide each card to its partner.",
-    "You are telling about baking banana bread at home. Sort each sentence into the Connected detail that helps picture it bin or the Vague or out-of-order bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three colored Story-Link Cards (First, Then, Vivid Picture Detail), event sequence strips, and an AAC board on the table, you are telling about baking banana bread at home. Sort each sentence into the Connected detail that helps picture it bin or the Vague or out-of-order bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-4-check", title: "Tell an event using connected details: quick check",
     skillId: S_ccssEla2Sl4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-4","rubric-cards"],
@@ -1964,10 +1685,8 @@ const activities: Activity[] = [
   }, [
     "Which short story about losing a red wool mitten flows smoothly in connected order with helpful details? Take your time; one step at a time with read-aloud available.",
     "Which short story about losing a red wool mitten flows smoothly in connected order with helpful details? Point, tap, or say one word to answer.",
-    "Which short story about losing a red wool mitten flows smoothly in connected order with helpful details? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three colored Story-Link Cards (First, Then, Vivid Picture Detail), event sequence strips, and an AAC board on the table, which short story about losing a red wool mitten flows smoothly in connected order with helpful details? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-4-reteach", title: "Tell an event using connected details: another way in",
     skillId: S_ccssEla2Sl4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-4","steps"],
@@ -1975,10 +1694,8 @@ const activities: Activity[] = [
   }, [
     "Lay our three colored Story-Link Cards in a neat row across the desk! Tap Card 1 (Blue — First): 'First we spread our checkered quilt under the shady maple tree.' Tap Card 2 (Green — Then): 'Then a curious gray chipmunk scampered right up to our picnic basket.' Tap Card 3 (Gold — Vivid Detail): 'Its plump striped cheeks puffed wide as it carried away one stray pretzel!' Whether you tell it with a picture strip, sign, AAC, or voice, linking all three cards makes your story shine. One step at a time: we look at one example first, then review the key idea together.",
     "Lay our three colored Story-Link Cards in a neat row across the desk! Tap Card 1 (Blue — First): 'First we spread our checkered quilt under the shady maple tree.' Tap Card 2 (Green — Then): 'Then a curious gray chipmunk scampered right up to our picnic basket.' Tap Card 3 (Gold — Vivid Detail): 'Its plump striped cheeks puffed wide as it carried away one stray pretzel!' Whether you tell it with a picture strip, sign, AAC, or voice, linking all three cards makes your story shine. Watch and listen; tap, point, or say one word when ready.",
-    "Lay our three colored Story-Link Cards in a neat row across the desk! Tap Card 1 (Blue — First): 'First we spread our checkered quilt under the shady maple tree.' Tap Card 2 (Green — Then): 'Then a curious gray chipmunk scampered right up to our picnic basket.' Tap Card 3 (Gold — Vivid Detail): 'Its plump striped cheeks puffed wide as it carried away one stray pretzel!' Whether you tell it with a picture strip, sign, AAC, or voice, linking all three cards makes your story shine. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three colored Story-Link Cards (First, Then, Vivid Picture Detail), event sequence strips, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Lay our three colored Story-Link Cards in a neat row across the desk! Tap Card 1 (Blue — First): 'First we spread our checkered quilt under the shady maple tree.' Tap Card 2 (Green — Then): 'Then a curious gray chipmunk scampered right up to our picnic basket.' Tap Card 3 (Gold — Vivid Detail): 'Its plump striped cheeks puffed wide as it carried away one stray pretzel!' Whether you tell it with a picture strip, sign, AAC, or voice, linking all three cards makes your story shine.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-4-transfer", title: "Tell an event using connected details: on a family video call",
     skillId: S_ccssEla2Sl4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -1989,10 +1706,8 @@ const activities: Activity[] = [
   }, [
     "On a video call with your grandparent, you recount your classroom radish experiment. Which connected recount helps your grandparent picture what happened? Take your time; one step at a time with read-aloud available.",
     "On a video call with your grandparent, you recount your classroom radish experiment. Which connected recount helps your grandparent picture what happened? Point, tap, or say one word to answer.",
-    "On a video call with your grandparent, you recount your classroom radish experiment. Which connected recount helps your grandparent picture what happened? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three colored Story-Link Cards (First, Then, Vivid Picture Detail), event sequence strips, and an AAC board on the table, on a video call with your grandparent, you recount your classroom radish experiment. Which connected recount helps your grandparent picture what happened? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-4-show", title: "Tell an event using connected details: show what you know",
     skillId: S_ccssEla2Sl4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-4","rubric-cards","help-cards"],
@@ -2003,10 +1718,8 @@ const activities: Activity[] = [
   }, [
     "You want to tell a classmate about a rainy bike ride home from the park. Which recount links two events in order and includes a true descriptive detail that helps the listener picture the ride? Take your time; one step at a time with read-aloud available.",
     "You want to tell a classmate about a rainy bike ride home from the park. Which recount links two events in order and includes a true descriptive detail that helps the listener picture the ride? Point, tap, or say one word to answer.",
-    "You want to tell a classmate about a rainy bike ride home from the park. Which recount links two events in order and includes a true descriptive detail that helps the listener picture the ride? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three colored Story-Link Cards (First, Then, Vivid Picture Detail), event sequence strips, and an AAC board on the table, you want to tell a classmate about a rainy bike ride home from the park. Which recount links two events in order and includes a true descriptive detail that helps the listener picture the ride? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-5-instruction", title: "Make a recording with a useful picture: watch and learn",
     skillId: S_ccssEla2Sl5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-5","steps"],
@@ -2014,10 +1727,8 @@ const activities: Activity[] = [
   }, [
     "Recording a short story or poem lets listeners replay your words anytime—and you can record using your own voice, your AAC device speaker, or an accessible audio tool! Pairing your audio recording with a matching drawing or visual makes your story doubly clear! For example, if your recording says, 'The silver train puffed up the snowy hill while Maya cheered,' adding a sketch showing Maya waving her red scarf beside the steep snowy track lets listeners SEE the excitement you recorded! One step at a time: we look at one example first, then review the key idea together.",
     "Recording a short story or poem lets listeners replay your words anytime—and you can record using your own voice, your AAC device speaker, or an accessible audio tool! Pairing your audio recording with a matching drawing or visual makes your story doubly clear! For example, if your recording says, 'The silver train puffed up the snowy hill while Maya cheered,' adding a sketch showing Maya waving her red scarf beside the steep snowy track lets listeners SEE the excitement you recorded! Watch and listen; tap, point, or say one word when ready.",
-    "Recording a short story or poem lets listeners replay your words anytime—and you can record using your own voice, your AAC device speaker, or an accessible audio tool! Pairing your audio recording with a matching drawing or visual makes your story doubly clear! For example, if your recording says, 'The silver train puffed up the snowy hill while Maya cheered,' adding a sketch showing Maya waving her red scarf beside the steep snowy track lets listeners SEE the excitement you recorded! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a tablet or voice/AAC audio recorder, two-sided Audio Postcard frames (Drawing Front + Audio Story Back), colored pencils, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Recording a short story or poem lets listeners replay your words anytime—and you can record using your own voice, your AAC device speaker, or an accessible audio tool! Pairing your audio recording with a matching drawing or visual makes your story doubly clear! For example, if your recording says, 'The silver train puffed up the snowy hill while Maya cheered,' adding a sketch showing Maya waving her red scarf beside the steep snowy track lets listeners SEE the excitement you recorded!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-5-guided", title: "Make a recording with a useful picture: try it together",
     skillId: S_ccssEla2Sl5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-5","steps"],
@@ -2026,10 +1737,8 @@ const activities: Activity[] = [
   }, [
     "You record a two-line autumn poem on your audio tool: 'A prickly little hedgehog curls beneath bright orange maple leaves as chilly breezes whisper.' Which picture paired with your recording clarifies the poem best? Take your time; one step at a time with read-aloud available.",
     "You record a two-line autumn poem on your audio tool: 'A prickly little hedgehog curls beneath bright orange maple leaves as chilly breezes whisper.' Which picture paired with your recording clarifies the poem best? Point, tap, or say one word to answer.",
-    "You record a two-line autumn poem on your audio tool: 'A prickly little hedgehog curls beneath bright orange maple leaves as chilly breezes whisper.' Which picture paired with your recording clarifies the poem best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a tablet or voice/AAC audio recorder, two-sided Audio Postcard frames (Drawing Front + Audio Story Back), colored pencils, and an AAC board on the table, you record a two-line autumn poem on your audio tool: 'A prickly little hedgehog curls beneath bright orange maple leaves as chilly breezes whisper.' Which picture paired with your recording clarifies the poem best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-5-independent", title: "Make a recording with a useful picture: your turn",
     skillId: S_ccssEla2Sl5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-5"],
@@ -2039,10 +1748,8 @@ const activities: Activity[] = [
   }, [
     "Using your AAC speaker, you record a short story: 'My cardboard boat floated across the wading pool without sinking, and I jumped for joy!' You attach a drawing of the smiling boat-builder holding a blue ribbon beside the floating boat. What does your visual clarify most? Take your time; one step at a time with read-aloud available.",
     "Using your AAC speaker, you record a short story: 'My cardboard boat floated across the wading pool without sinking, and I jumped for joy!' You attach a drawing of the smiling boat-builder holding a blue ribbon beside the floating boat. What does your visual clarify most? Point, tap, or say one word to answer.",
-    "Using your AAC speaker, you record a short story: 'My cardboard boat floated across the wading pool without sinking, and I jumped for joy!' You attach a drawing of the smiling boat-builder holding a blue ribbon beside the floating boat. What does your visual clarify most? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a tablet or voice/AAC audio recorder, two-sided Audio Postcard frames (Drawing Front + Audio Story Back), colored pencils, and an AAC board on the table, using your AAC speaker, you record a short story: 'My cardboard boat floated across the wading pool without sinking, and I jumped for joy!' You attach a drawing of the smiling boat-builder holding a blue ribbon beside the floating boat. What does your visual clarify most? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-5-match", title: "Make a recording with a useful picture: sort and match",
     skillId: S_ccssEla2Sl5, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-5"],
@@ -2057,10 +1764,8 @@ const activities: Activity[] = [
   }, [
     "Sort each step for building a class Audio-and-Picture Story into the Audio recording step bin or the Clarifying picture step bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each step for building a class Audio-and-Picture Story into the Audio recording step bin or the Clarifying picture step bin. Point, tap, or slide each card to its partner.",
-    "Sort each step for building a class Audio-and-Picture Story into the Audio recording step bin or the Clarifying picture step bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a tablet or voice/AAC audio recorder, two-sided Audio Postcard frames (Drawing Front + Audio Story Back), colored pencils, and an AAC board on the table, sort each step for building a class Audio-and-Picture Story into the Audio recording step bin or the Clarifying picture step bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-5-check", title: "Make a recording with a useful picture: quick check",
     skillId: S_ccssEla2Sl5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-5","rubric-cards"],
@@ -2070,10 +1775,8 @@ const activities: Activity[] = [
   }, [
     "Sam uses an AAC tablet's audio output to record his four-line space poem and attaches his drawing of a purple comet. Is Sam's recording a valid class audio story? Take your time; one step at a time with read-aloud available.",
     "Sam uses an AAC tablet's audio output to record his four-line space poem and attaches his drawing of a purple comet. Is Sam's recording a valid class audio story? Point, tap, or say one word to answer.",
-    "Sam uses an AAC tablet's audio output to record his four-line space poem and attaches his drawing of a purple comet. Is Sam's recording a valid class audio story? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a tablet or voice/AAC audio recorder, two-sided Audio Postcard frames (Drawing Front + Audio Story Back), colored pencils, and an AAC board on the table, sam uses an AAC tablet's audio output to record his four-line space poem and attaches his drawing of a purple comet. Is Sam's recording a valid class audio story? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-5-reteach", title: "Make a recording with a useful picture: another way in",
     skillId: S_ccssEla2Sl5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-5","steps"],
@@ -2081,10 +1784,8 @@ const activities: Activity[] = [
   }, [
     "Let's create a two-sided Audio Postcard! On the Audio Side, plan two calm lines about raindrops ('Silver raindrops drum on the tin roof while two cozy kittens curl on the rug') and capture them at an unhurried pace with voice, AAC audio output, or an audio button. Flip to the Visual Side: sketch or choose a picture showing two curled kittens beneath a rainy window, then point to show how your picture matches the cozy mood in the recording! One step at a time: we look at one example first, then review the key idea together.",
     "Let's create a two-sided Audio Postcard! On the Audio Side, plan two calm lines about raindrops ('Silver raindrops drum on the tin roof while two cozy kittens curl on the rug') and capture them at an unhurried pace with voice, AAC audio output, or an audio button. Flip to the Visual Side: sketch or choose a picture showing two curled kittens beneath a rainy window, then point to show how your picture matches the cozy mood in the recording! Watch and listen; tap, point, or say one word when ready.",
-    "Let's create a two-sided Audio Postcard! On the Audio Side, plan two calm lines about raindrops ('Silver raindrops drum on the tin roof while two cozy kittens curl on the rug') and capture them at an unhurried pace with voice, AAC audio output, or an audio button. Flip to the Visual Side: sketch or choose a picture showing two curled kittens beneath a rainy window, then point to show how your picture matches the cozy mood in the recording! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a tablet or voice/AAC audio recorder, two-sided Audio Postcard frames (Drawing Front + Audio Story Back), colored pencils, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's create a two-sided Audio Postcard! On the Audio Side, plan two calm lines about raindrops ('Silver raindrops drum on the tin roof while two cozy kittens curl on the rug') and capture them at an unhurried pace with voice, AAC audio output, or an audio button. Flip to the Visual Side: sketch or choose a picture showing two curled kittens beneath a rainy window, then point to show how your picture matches the cozy mood in the recording!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-5-transfer", title: "Make a recording with a useful picture: for the class audio album",
     skillId: S_ccssEla2Sl5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -2095,10 +1796,8 @@ const activities: Activity[] = [
   }, [
     "For the class audio album, you record a short memory about roasting gooey marshmallows at a backyard campfire. Which added visual best helps classmates picture your recording? Take your time; one step at a time with read-aloud available.",
     "For the class audio album, you record a short memory about roasting gooey marshmallows at a backyard campfire. Which added visual best helps classmates picture your recording? Point, tap, or say one word to answer.",
-    "For the class audio album, you record a short memory about roasting gooey marshmallows at a backyard campfire. Which added visual best helps classmates picture your recording? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a tablet or voice/AAC audio recorder, two-sided Audio Postcard frames (Drawing Front + Audio Story Back), colored pencils, and an AAC board on the table, for the class audio album, you record a short memory about roasting gooey marshmallows at a backyard campfire. Which added visual best helps classmates picture your recording? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-5-show", title: "Make a recording with a useful picture: show what you know",
     skillId: S_ccssEla2Sl5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-5","rubric-cards","help-cards"],
@@ -2109,10 +1808,8 @@ const activities: Activity[] = [
   }, [
     "You record a short story clip via speech or AAC: 'The tiny spotted puppy shivered in the rain until Leo wrapped it in his warm yellow towel.' Which choice adds a helpful visual AND explains its connection to the recording? Take your time; one step at a time with read-aloud available.",
     "You record a short story clip via speech or AAC: 'The tiny spotted puppy shivered in the rain until Leo wrapped it in his warm yellow towel.' Which choice adds a helpful visual AND explains its connection to the recording? Point, tap, or say one word to answer.",
-    "You record a short story clip via speech or AAC: 'The tiny spotted puppy shivered in the rain until Leo wrapped it in his warm yellow towel.' Which choice adds a helpful visual AND explains its connection to the recording? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a tablet or voice/AAC audio recorder, two-sided Audio Postcard frames (Drawing Front + Audio Story Back), colored pencils, and an AAC board on the table, you record a short story clip via speech or AAC: 'The tiny spotted puppy shivered in the rain until Leo wrapped it in his warm yellow towel.' Which choice adds a helpful visual AND explains its connection to the recording? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-6-instruction", title: "Add a reason or detail to a whole sentence: watch and learn",
     skillId: S_ccssEla2Sl6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-6","steps"],
@@ -2120,10 +1817,8 @@ const activities: Activity[] = [
   }, [
     "When someone asks you a 'why' or 'which/where' question that calls for an explanation, a tiny one-word answer leaves out half the bridge! Imagine your partner asks, 'Why did you put heavy wooden blocks at the bottom of our tower?' Just saying 'Strong' leaves the sentence unfinished. Putting together a complete sentence with the exact reason—'I placed heavy wooden blocks at the bottom because they keep the tall tower sturdy'—delivers the full explanation cleanly by picture words, sign, speech, or AAC! One step at a time: we look at one example first, then review the key idea together.",
     "When someone asks you a 'why' or 'which/where' question that calls for an explanation, a tiny one-word answer leaves out half the bridge! Imagine your partner asks, 'Why did you put heavy wooden blocks at the bottom of our tower?' Just saying 'Strong' leaves the sentence unfinished. Putting together a complete sentence with the exact reason—'I placed heavy wooden blocks at the bottom because they keep the tall tower sturdy'—delivers the full explanation cleanly by picture words, sign, speech, or AAC! Watch and listen; tap, point, or say one word when ready.",
-    "When someone asks you a 'why' or 'which/where' question that calls for an explanation, a tiny one-word answer leaves out half the bridge! Imagine your partner asks, 'Why did you put heavy wooden blocks at the bottom of our tower?' Just saying 'Strong' leaves the sentence unfinished. Putting together a complete sentence with the exact reason—'I placed heavy wooden blocks at the bottom because they keep the tall tower sturdy'—delivers the full explanation cleanly by picture words, sign, speech, or AAC! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a 3-part Sentence Bridge (Who/What + Action + Because/Detail), word-tile strips, question prompt cards, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: When someone asks you a 'why' or 'which/where' question that calls for an explanation, a tiny one-word answer leaves out half the bridge! Imagine your partner asks, 'Why did you put heavy wooden blocks at the bottom of our tower?' Just saying 'Strong' leaves the sentence unfinished. Putting together a complete sentence with the exact reason—'I placed heavy wooden blocks at the bottom because they keep the tall tower sturdy'—delivers the full explanation cleanly by picture words, sign, speech, or AAC!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-6-guided", title: "Add a reason or detail to a whole sentence: try it together",
     skillId: S_ccssEla2Sl6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-6","steps"],
@@ -2132,10 +1827,8 @@ const activities: Activity[] = [
   }, [
     "The school librarian asks, 'Why did you choose that big blue book about humpback whales?' Which response uses a complete sentence to give the exact reason she asked for? Take your time; one step at a time with read-aloud available.",
     "The school librarian asks, 'Why did you choose that big blue book about humpback whales?' Which response uses a complete sentence to give the exact reason she asked for? Point, tap, or say one word to answer.",
-    "The school librarian asks, 'Why did you choose that big blue book about humpback whales?' Which response uses a complete sentence to give the exact reason she asked for? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 3-part Sentence Bridge (Who/What + Action + Because/Detail), word-tile strips, question prompt cards, and an AAC board on the table, the school librarian asks, 'Why did you choose that big blue book about humpback whales?' Which response uses a complete sentence to give the exact reason she asked for? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-6-independent", title: "Add a reason or detail to a whole sentence: your turn",
     skillId: S_ccssEla2Sl6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-6"],
@@ -2145,10 +1838,8 @@ const activities: Activity[] = [
   }, [
     "Your teacher asks, 'Where did your table group store the extra glue sticks after art?' Which choice gives a complete sentence supplying the exact detail requested? Take your time; one step at a time with read-aloud available.",
     "Your teacher asks, 'Where did your table group store the extra glue sticks after art?' Which choice gives a complete sentence supplying the exact detail requested? Point, tap, or say one word to answer.",
-    "Your teacher asks, 'Where did your table group store the extra glue sticks after art?' Which choice gives a complete sentence supplying the exact detail requested? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 3-part Sentence Bridge (Who/What + Action + Because/Detail), word-tile strips, question prompt cards, and an AAC board on the table, your teacher asks, 'Where did your table group store the extra glue sticks after art?' Which choice gives a complete sentence supplying the exact detail requested? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-6-match", title: "Add a reason or detail to a whole sentence: sort and match",
     skillId: S_ccssEla2Sl6, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-6"],
@@ -2163,10 +1854,8 @@ const activities: Activity[] = [
   }, [
     "Someone asks, 'Why do riders wear helmets on scooters?' Sort each response into the Complete sentence with reason bin or the Short fragment bin. Match one pair at a time; I can read each card aloud as often as you need.",
     "Someone asks, 'Why do riders wear helmets on scooters?' Sort each response into the Complete sentence with reason bin or the Short fragment bin. Point, tap, or slide each card to its partner.",
-    "Someone asks, 'Why do riders wear helmets on scooters?' Sort each response into the Complete sentence with reason bin or the Short fragment bin. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a 3-part Sentence Bridge (Who/What + Action + Because/Detail), word-tile strips, question prompt cards, and an AAC board on the table, someone asks, 'Why do riders wear helmets on scooters?' Sort each response into the Complete sentence with reason bin or the Short fragment bin. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-6-check", title: "Add a reason or detail to a whole sentence: quick check",
     skillId: S_ccssEla2Sl6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-6","rubric-cards"],
@@ -2176,10 +1865,8 @@ const activities: Activity[] = [
   }, [
     "A classmate asks, 'Why is the shiny metal slide closed after lunch today?' Which complete sentence gives the full requested explanation? Take your time; one step at a time with read-aloud available.",
     "A classmate asks, 'Why is the shiny metal slide closed after lunch today?' Which complete sentence gives the full requested explanation? Point, tap, or say one word to answer.",
-    "A classmate asks, 'Why is the shiny metal slide closed after lunch today?' Which complete sentence gives the full requested explanation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 3-part Sentence Bridge (Who/What + Action + Because/Detail), word-tile strips, question prompt cards, and an AAC board on the table, a classmate asks, 'Why is the shiny metal slide closed after lunch today?' Which complete sentence gives the full requested explanation? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-6-reteach", title: "Add a reason or detail to a whole sentence: another way in",
     skillId: S_ccssEla2Sl6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-2-sl-6","steps"],
@@ -2187,10 +1874,8 @@ const activities: Activity[] = [
   }, [
     "Snap together our three-piece Sentence Bridge! Piece 1 names WHO or WHAT ('We'); Piece 2 names the ACTION ('moved the easel'); Piece 3 hooks on the REASON OR DETAIL asked for ('because bright glare shone onto the paper'). Lay down picture-word tiles, tap your AAC sequence, sign, or speak all three connected pieces so no gap is left in the middle of the bridge! One step at a time: we look at one example first, then review the key idea together.",
     "Snap together our three-piece Sentence Bridge! Piece 1 names WHO or WHAT ('We'); Piece 2 names the ACTION ('moved the easel'); Piece 3 hooks on the REASON OR DETAIL asked for ('because bright glare shone onto the paper'). Lay down picture-word tiles, tap your AAC sequence, sign, or speak all three connected pieces so no gap is left in the middle of the bridge! Watch and listen; tap, point, or say one word when ready.",
-    "Snap together our three-piece Sentence Bridge! Piece 1 names WHO or WHAT ('We'); Piece 2 names the ACTION ('moved the easel'); Piece 3 hooks on the REASON OR DETAIL asked for ('because bright glare shone onto the paper'). Lay down picture-word tiles, tap your AAC sequence, sign, or speak all three connected pieces so no gap is left in the middle of the bridge! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a 3-part Sentence Bridge (Who/What + Action + Because/Detail), word-tile strips, question prompt cards, and an AAC board mirroring the board while reading aloud one step at a time; no response required yet. Say: Snap together our three-piece Sentence Bridge! Piece 1 names WHO or WHAT ('We'); Piece 2 names the ACTION ('moved the easel'); Piece 3 hooks on the REASON OR DETAIL asked for ('because bright glare shone onto the paper'). Lay down picture-word tiles, tap your AAC sequence, sign, or speak all three connected pieces so no gap is left in the middle of the bridge!",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-6-transfer", title: "Add a reason or detail to a whole sentence: at the school garden fence",
     skillId: S_ccssEla2Sl6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g2-transfer","band:1-2"],
@@ -2201,10 +1886,8 @@ const activities: Activity[] = [
   }, [
     "Beside the school garden fence, a family member asks, 'Why did your second-grade class plant milkweed seeds along this border?' Which answer supplies a complete sentence with the reason? Take your time; one step at a time with read-aloud available.",
     "Beside the school garden fence, a family member asks, 'Why did your second-grade class plant milkweed seeds along this border?' Which answer supplies a complete sentence with the reason? Point, tap, or say one word to answer.",
-    "Beside the school garden fence, a family member asks, 'Why did your second-grade class plant milkweed seeds along this border?' Which answer supplies a complete sentence with the reason? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 3-part Sentence Bridge (Who/What + Action + Because/Detail), word-tile strips, question prompt cards, and an AAC board on the table, beside the school garden fence, a family member asks, 'Why did your second-grade class plant milkweed seeds along this border?' Which answer supplies a complete sentence with the reason? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
-  remActivity({
+  ], "1-2", "speech-g2", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g2-ccss-ela-2-sl-6-show", title: "Add a reason or detail to a whole sentence: show what you know",
     skillId: S_ccssEla2Sl6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-2-sl-6","rubric-cards","help-cards"],
@@ -2215,9 +1898,7 @@ const activities: Activity[] = [
   }, [
     "Your science partner asks, 'Why did Ms. Patel move our classroom fish tank away from the sunny window?' Which choice assembles a complete sentence that includes the requested explanation? Take your time; one step at a time with read-aloud available.",
     "Your science partner asks, 'Why did Ms. Patel move our classroom fish tank away from the sunny window?' Which choice assembles a complete sentence that includes the requested explanation? Point, tap, or say one word to answer.",
-    "Your science partner asks, 'Why did Ms. Patel move our classroom fish tank away from the sunny window?' Which choice assembles a complete sentence that includes the requested explanation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a 3-part Sentence Bridge (Who/What + Action + Because/Detail), word-tile strips, question prompt cards, and an AAC board on the table, your science partner asks, 'Why did Ms. Patel move our classroom fish tank away from the sunny window?' Which choice assembles a complete sentence that includes the requested explanation? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "speech-g2"),
+  ], "1-2", "speech-g2", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -2237,7 +1918,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Speech and Communication · Grade 2 · Skill Lessons · Fall 2026", "1-2", "a light paper sailboat or small plush toy, a 3-step Breath Sequence Strip (Relax Shoulders, Gentle Belly Rise, Share Message), and an AAC board; a two-column personal Talk Map (Feels Easier / Feels Harder), talking-situation picture cards, feeling/reason symbols (calm, noisy, lots of eyes, fun, tight), and an AAC board; an AAC tablet or communication flip-book with core home-page words (I, want, like, open, put, look, more) and activity fringe folders (Art, Music, Science, Recess)"),
+  levelAdaptations: remWaveLevelAdaptations("Speech and Communication · Grade 2 · Skill Lessons · Fall 2026", "1-2", "a light paper sailboat or small plush toy, a 3-step Breath Sequence Strip (Relax Shoulders, Gentle Belly Rise, Share Message), and an AAC board; a two-column personal Talk Map (Feels Easier / Feels Harder), talking-situation picture cards, feeling/reason symbols (calm, noisy, lots of eyes, fun, tight), and an AAC board; an AAC tablet or communication flip-book with core home-page words (I, want, like, open, put, look, more) and activity fringe folders (Art, Music, Science, Recess)", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

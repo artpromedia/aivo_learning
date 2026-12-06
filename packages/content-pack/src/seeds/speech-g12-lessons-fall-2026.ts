@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 7 skill(s) in `k12w2-speech-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -47,8 +46,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-speech-12-train-new-partners", "Coach a new partner on my access needs", "Speech and Communication · Grade 12 · Skill Lessons · Fall 2026 · Grade 12", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Coach a new partner on my access needs: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"This pack assesses particular speech or communication skills. A generic object choice cannot show a specific sound or communicative act, and no corresponding observation routine is authored here."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-adult-setting-clarity-instruction", title: "Repair messages across adult settings: worked example",
     skillId: S_aivoSpeech12AdultSettingClarity, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-adult-setting-clarity","steps"],
@@ -58,10 +59,8 @@ const activities: Activity[] = [
   }, [
     "After high school, clear communication on jobs, phone calls, and clinic visits protects real outcomes—exact shift hours, safe doses, and right bills. Phone lines and loud rooms often blur tight sounds like /r/ and /l/, /s/ and /z/, /th/, or final /k/. That is an everyday audio reality, never a flaw in you. Using a calm repair ladder—breaking digits apart, naming anchor letters, showing text or AAC, and checking read-back—keeps key facts solid. Follow the worked example step by step; replay or pause any part before continuing.",
     "After high school, clear communication on jobs, phone calls, and clinic visits protects real outcomes—exact shift hours, safe doses, and right bills. Phone lines and loud rooms often blur tight sounds like /r/ and /l/, /s/ and /z/, /th/, or final /k/. That is an everyday audio reality, never a flaw in you. Using a calm repair ladder—breaking digits apart, naming anchor letters, showing text or AAC, and checking read-back—keeps key facts solid. Listen or read along; use a key word, tap, or card when ready.",
-    "After high school, clear communication on jobs, phone calls, and clinic visits protects real outcomes—exact shift hours, safe doses, and right bills. Phone lines and loud rooms often blur tight sounds like /r/ and /l/, /s/ and /z/, /th/, or final /k/. That is an everyday audio reality, never a flaw in you. Using a calm repair ladder—breaking digits apart, naming anchor letters, showing text or AAC, and checking read-back—keeps key facts solid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adult-setting repair cards (work shift, phone call, medical counter), high-stakes consonant contrast strips (/r/, /l/, /s/, /z/, /th/, /k/), phonetic-alphabet reference card, and text/portal backup checklist mirroring the lesson board while reading aloud; no response is required yet. Say: After high school, clear communication on jobs, phone calls, and clinic visits protects real outcomes—exact shift hours, safe doses, and right bills. Phone lines and loud rooms often blur tight sounds like /r/ and /l/, /s/ and /z/, /th/, or final /k/. That is an everyday audio reality, never a flaw in you. Using a calm repair ladder—breaking digits apart, naming anchor letters, showing text or AAC, and checking read-back—keeps key facts solid.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-adult-setting-clarity-guided", title: "Repair messages across adult settings: guided practice",
     skillId: S_aivoSpeech12AdultSettingClarity, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-adult-setting-clarity","steps"],
@@ -72,10 +71,8 @@ const activities: Activity[] = [
   }, [
     "Use the Repair Card above. On a clinic call, the clerk repeats your unit back as '30-B' when you live in '13-B' (/th/-/r/ stress shift). Which repair fixes it fastest and cleanest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Repair Card above. On a clinic call, the clerk repeats your unit back as '30-B' when you live in '13-B' (/th/-/r/ stress shift). Which repair fixes it fastest and cleanest? Answer with a single key word, number, tap, or card choice.",
-    "Use the Repair Card above. On a clinic call, the clerk repeats your unit back as '30-B' when you live in '13-B' (/th/-/r/ stress shift). Which repair fixes it fastest and cleanest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult-setting repair cards (work shift, phone call, medical counter), high-stakes consonant contrast strips (/r/, /l/, /s/, /z/, /th/, /k/), phonetic-alphabet reference card, and text/portal backup checklist on the desk, use the Repair Card above. On a clinic call, the clerk repeats your unit back as '30-B' when you live in '13-B' (/th/-/r/ stress shift). Which repair fixes it fastest and cleanest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-adult-setting-clarity-independent", title: "Repair messages across adult settings: independent check",
     skillId: S_aivoSpeech12AdultSettingClarity, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-adult-setting-clarity"],
@@ -87,10 +84,8 @@ const activities: Activity[] = [
   }, [
     "On a loud loading dock, a driver hears your count of 'eight crates' as 'eight plates' (/r/ vs. /l/ over engine roar). Which move clears up the manifest cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a loud loading dock, a driver hears your count of 'eight crates' as 'eight plates' (/r/ vs. /l/ over engine roar). Which move clears up the manifest cleanly? Answer with a single key word, number, tap, or card choice.",
-    "On a loud loading dock, a driver hears your count of 'eight crates' as 'eight plates' (/r/ vs. /l/ over engine roar). Which move clears up the manifest cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult-setting repair cards (work shift, phone call, medical counter), high-stakes consonant contrast strips (/r/, /l/, /s/, /z/, /th/, /k/), phonetic-alphabet reference card, and text/portal backup checklist on the desk, on a loud loading dock, a driver hears your count of 'eight crates' as 'eight plates' (/r/ vs. /l/ over engine roar). Which move clears up the manifest cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-adult-setting-clarity-match", title: "Repair messages across adult settings: sort and match",
     skillId: S_aivoSpeech12AdultSettingClarity, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-adult-setting-clarity"],
@@ -107,10 +102,8 @@ const activities: Activity[] = [
   }, [
     "Drag each adult-setting communication move into either the Secures the Critical Adult Detail bin or the Risks a Costly Misunderstanding bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Drag each adult-setting communication move into either the Secures the Critical Adult Detail bin or the Risks a Costly Misunderstanding bin. Tap, slide, or name each matching pair.",
-    "Drag each adult-setting communication move into either the Secures the Critical Adult Detail bin or the Risks a Costly Misunderstanding bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful adult-setting repair cards (work shift, phone call, medical counter), high-stakes consonant contrast strips (/r/, /l/, /s/, /z/, /th/, /k/), phonetic-alphabet reference card, and text/portal backup checklist on the desk, drag each adult-setting communication move into either the Secures the Critical Adult Detail bin or the Risks a Costly Misunderstanding bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-adult-setting-clarity-check", title: "Repair messages across adult settings: formative check",
     skillId: S_aivoSpeech12AdultSettingClarity, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-adult-setting-clarity","rubric-cards"],
@@ -122,10 +115,8 @@ const activities: Activity[] = [
   }, [
     "You call an auto shop to ask if they checked your 'brake' or 'plate' part (/r/-/l/ and final /k/-/t/), and line static cuts in. Which repair locks down clarity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You call an auto shop to ask if they checked your 'brake' or 'plate' part (/r/-/l/ and final /k/-/t/), and line static cuts in. Which repair locks down clarity? Answer with a single key word, number, tap, or card choice.",
-    "You call an auto shop to ask if they checked your 'brake' or 'plate' part (/r/-/l/ and final /k/-/t/), and line static cuts in. Which repair locks down clarity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult-setting repair cards (work shift, phone call, medical counter), high-stakes consonant contrast strips (/r/, /l/, /s/, /z/, /th/, /k/), phonetic-alphabet reference card, and text/portal backup checklist on the desk, you call an auto shop to ask if they checked your 'brake' or 'plate' part (/r/-/l/ and final /k/-/t/), and line static cuts in. Which repair locks down clarity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-adult-setting-clarity-reteach", title: "Repair messages across adult settings: another way in",
     skillId: S_aivoSpeech12AdultSettingClarity, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-adult-setting-clarity","steps"],
@@ -135,10 +126,8 @@ const activities: Activity[] = [
   }, [
     "Think of adult high-stakes clarity as 'Verify, Never Guess.' Phone lines clip /s/, /z/, /th/, and /k/ endings, and busy shops mask /r/ versus /l/ for every speaker. Whenever health, pay, housing, or schedules ride on one word, jump into your repair kit. Slow down on that single word, split digits ('one-three'), add letter cues ('S as in Sam'), or confirm via text, AAC, or read-back. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of adult high-stakes clarity as 'Verify, Never Guess.' Phone lines clip /s/, /z/, /th/, and /k/ endings, and busy shops mask /r/ versus /l/ for every speaker. Whenever health, pay, housing, or schedules ride on one word, jump into your repair kit. Slow down on that single word, split digits ('one-three'), add letter cues ('S as in Sam'), or confirm via text, AAC, or read-back. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of adult high-stakes clarity as 'Verify, Never Guess.' Phone lines clip /s/, /z/, /th/, and /k/ endings, and busy shops mask /r/ versus /l/ for every speaker. Whenever health, pay, housing, or schedules ride on one word, jump into your repair kit. Slow down on that single word, split digits ('one-three'), add letter cues ('S as in Sam'), or confirm via text, AAC, or read-back. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adult-setting repair cards (work shift, phone call, medical counter), high-stakes consonant contrast strips (/r/, /l/, /s/, /z/, /th/, /k/), phonetic-alphabet reference card, and text/portal backup checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Think of adult high-stakes clarity as 'Verify, Never Guess.' Phone lines clip /s/, /z/, /th/, and /k/ endings, and busy shops mask /r/ versus /l/ for every speaker. Whenever health, pay, housing, or schedules ride on one word, jump into your repair kit. Slow down on that single word, split digits ('one-three'), add letter cues ('S as in Sam'), or confirm via text, AAC, or read-back.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-adult-setting-clarity-transfer", title: "Repair messages across adult settings: at a municipal housing office",
     skillId: S_aivoSpeech12AdultSettingClarity, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g12-transfer","band:9-12"],
@@ -151,10 +140,8 @@ const activities: Activity[] = [
   }, [
     "At a city housing desk, you check a lease start of 'March sixteenth' and 'Unit 4-K' (final /k/). The clerk types 'March sixth, Unit 4-A' on screen. How do you repair cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a city housing desk, you check a lease start of 'March sixteenth' and 'Unit 4-K' (final /k/). The clerk types 'March sixth, Unit 4-A' on screen. How do you repair cleanly? Answer with a single key word, number, tap, or card choice.",
-    "At a city housing desk, you check a lease start of 'March sixteenth' and 'Unit 4-K' (final /k/). The clerk types 'March sixth, Unit 4-A' on screen. How do you repair cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult-setting repair cards (work shift, phone call, medical counter), high-stakes consonant contrast strips (/r/, /l/, /s/, /z/, /th/, /k/), phonetic-alphabet reference card, and text/portal backup checklist on the desk, at a city housing desk, you check a lease start of 'March sixteenth' and 'Unit 4-K' (final /k/). The clerk types 'March sixth, Unit 4-A' on screen. How do you repair cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-adult-setting-clarity-show", title: "Repair messages across adult settings: show what you know",
     skillId: S_aivoSpeech12AdultSettingClarity, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-adult-setting-clarity","rubric-cards","help-cards"],
@@ -167,10 +154,8 @@ const activities: Activity[] = [
   }, [
     "Which habit keeps key facts clear across adult jobs, calls, and clinic desks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which habit keeps key facts clear across adult jobs, calls, and clinic desks? Answer with a single key word, number, tap, or card choice.",
-    "Which habit keeps key facts clear across adult jobs, calls, and clinic desks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult-setting repair cards (work shift, phone call, medical counter), high-stakes consonant contrast strips (/r/, /l/, /s/, /z/, /th/, /k/), phonetic-alphabet reference card, and text/portal backup checklist on the desk, which habit keeps key facts clear across adult jobs, calls, and clinic desks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-full-conversation-control-instruction", title: "Guide a conversation from start to close: worked example",
     skillId: S_aivoSpeech12FullConversationControl, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-full-conversation-control","steps"],
@@ -179,10 +164,8 @@ const activities: Activity[] = [
   }, [
     "Adult independence with AAC means guiding the whole talk—not just answering prompts other people hand you. You get to open on topics you care about, keep exchanges moving or shift gears, and close when you are ready. This applies with close friends and brand-new adult partners alike. Putting quick Openers, Topic Pivots, and Closers within one or two taps lets every exchange run on your terms. Follow the worked example step by step; replay or pause any part before continuing.",
     "Adult independence with AAC means guiding the whole talk—not just answering prompts other people hand you. You get to open on topics you care about, keep exchanges moving or shift gears, and close when you are ready. This applies with close friends and brand-new adult partners alike. Putting quick Openers, Topic Pivots, and Closers within one or two taps lets every exchange run on your terms. Listen or read along; use a key word, tap, or card when ready.",
-    "Adult independence with AAC means guiding the whole talk—not just answering prompts other people hand you. You get to open on topics you care about, keep exchanges moving or shift gears, and close when you are ready. This applies with close friends and brand-new adult partners alike. Putting quick Openers, Topic Pivots, and Closers within one or two taps lets every exchange run on your terms. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an AAC device or communication board organized with Openers, Follow-Up/Topic-Pivot phrases, and Closers; adult conversation-arc planner; familiar vs. unfamiliar partner scenario cards mirroring the lesson board while reading aloud; no response is required yet. Say: Adult independence with AAC means guiding the whole talk—not just answering prompts other people hand you. You get to open on topics you care about, keep exchanges moving or shift gears, and close when you are ready. This applies with close friends and brand-new adult partners alike. Putting quick Openers, Topic Pivots, and Closers within one or two taps lets every exchange run on your terms.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-full-conversation-control-guided", title: "Guide a conversation from start to close: guided practice",
     skillId: S_aivoSpeech12FullConversationControl, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-full-conversation-control","steps"],
@@ -192,10 +175,8 @@ const activities: Activity[] = [
   }, [
     "Look at the AAC Map above. Ten minutes in, Dr. Lin drifts into spring study-abroad flyers while you still need textbook access and a 3:20 bus. Which AAC move keeps control? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the AAC Map above. Ten minutes in, Dr. Lin drifts into spring study-abroad flyers while you still need textbook access and a 3:20 bus. Which AAC move keeps control? Answer with a single key word, number, tap, or card choice.",
-    "Look at the AAC Map above. Ten minutes in, Dr. Lin drifts into spring study-abroad flyers while you still need textbook access and a 3:20 bus. Which AAC move keeps control? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or communication board organized with Openers, Follow-Up/Topic-Pivot phrases, and Closers; adult conversation-arc planner; familiar vs. unfamiliar partner scenario cards on the desk, look at the AAC Map above. Ten minutes in, Dr. Lin drifts into spring study-abroad flyers while you still need textbook access and a 3:20 bus. Which AAC move keeps control? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-full-conversation-control-independent", title: "Guide a conversation from start to close: independent check",
     skillId: S_aivoSpeech12FullConversationControl, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-full-conversation-control"],
@@ -206,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "On break with your coworker Sam, you want to open a chat about your weekend shelf build, keep it two-way, and close cleanly before clocking back in. Which AAC arc covers all three? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On break with your coworker Sam, you want to open a chat about your weekend shelf build, keep it two-way, and close cleanly before clocking back in. Which AAC arc covers all three? Answer with a single key word, number, tap, or card choice.",
-    "On break with your coworker Sam, you want to open a chat about your weekend shelf build, keep it two-way, and close cleanly before clocking back in. Which AAC arc covers all three? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or communication board organized with Openers, Follow-Up/Topic-Pivot phrases, and Closers; adult conversation-arc planner; familiar vs. unfamiliar partner scenario cards on the desk, on break with your coworker Sam, you want to open a chat about your weekend shelf build, keep it two-way, and close cleanly before clocking back in. Which AAC arc covers all three? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-full-conversation-control-match", title: "Guide a conversation from start to close: sort and match",
     skillId: S_aivoSpeech12FullConversationControl, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-full-conversation-control"],
@@ -225,10 +204,8 @@ const activities: Activity[] = [
   }, [
     "Sort each AAC interaction move into either the Exercises Full Conversation Control bin or the Hands Away Topic Control bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each AAC interaction move into either the Exercises Full Conversation Control bin or the Hands Away Topic Control bin. Tap, slide, or name each matching pair.",
-    "Sort each AAC interaction move into either the Exercises Full Conversation Control bin or the Hands Away Topic Control bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful an AAC device or communication board organized with Openers, Follow-Up/Topic-Pivot phrases, and Closers; adult conversation-arc planner; familiar vs. unfamiliar partner scenario cards on the desk, sort each AAC interaction move into either the Exercises Full Conversation Control bin or the Hands Away Topic Control bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-full-conversation-control-check", title: "Guide a conversation from start to close: formative check",
     skillId: S_aivoSpeech12FullConversationControl, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-full-conversation-control","rubric-cards"],
@@ -239,10 +216,8 @@ const activities: Activity[] = [
   }, [
     "Chatting with a new guest at an art-center opening, you finish explaining your print work and feel ready to walk the gallery. Which AAC closer ends the talk cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Chatting with a new guest at an art-center opening, you finish explaining your print work and feel ready to walk the gallery. Which AAC closer ends the talk cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Chatting with a new guest at an art-center opening, you finish explaining your print work and feel ready to walk the gallery. Which AAC closer ends the talk cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or communication board organized with Openers, Follow-Up/Topic-Pivot phrases, and Closers; adult conversation-arc planner; familiar vs. unfamiliar partner scenario cards on the desk, chatting with a new guest at an art-center opening, you finish explaining your print work and feel ready to walk the gallery. Which AAC closer ends the talk cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-full-conversation-control-reteach", title: "Guide a conversation from start to close: another way in",
     skillId: S_aivoSpeech12FullConversationControl, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-full-conversation-control","steps"],
@@ -251,10 +226,8 @@ const activities: Activity[] = [
   }, [
     "Map any young-adult talk onto three quick controls on your AAC screen or backup card: Launch, Steer, and Land. Launch puts your own chosen topic out front ('Got a minute to talk about...?'). Steer keeps momentum alive or changes lanes ('Good point—next I want to ask about...'). Land gives you a warm, clear exit on your schedule ('Thanks for talking—I need to head out now'). Follow the worked example step by step; replay or pause any part before continuing.",
     "Map any young-adult talk onto three quick controls on your AAC screen or backup card: Launch, Steer, and Land. Launch puts your own chosen topic out front ('Got a minute to talk about...?'). Steer keeps momentum alive or changes lanes ('Good point—next I want to ask about...'). Land gives you a warm, clear exit on your schedule ('Thanks for talking—I need to head out now'). Listen or read along; use a key word, tap, or card when ready.",
-    "Map any young-adult talk onto three quick controls on your AAC screen or backup card: Launch, Steer, and Land. Launch puts your own chosen topic out front ('Got a minute to talk about...?'). Steer keeps momentum alive or changes lanes ('Good point—next I want to ask about...'). Land gives you a warm, clear exit on your schedule ('Thanks for talking—I need to head out now'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an AAC device or communication board organized with Openers, Follow-Up/Topic-Pivot phrases, and Closers; adult conversation-arc planner; familiar vs. unfamiliar partner scenario cards mirroring the lesson board while reading aloud; no response is required yet. Say: Map any young-adult talk onto three quick controls on your AAC screen or backup card: Launch, Steer, and Land. Launch puts your own chosen topic out front ('Got a minute to talk about...?'). Steer keeps momentum alive or changes lanes ('Good point—next I want to ask about...'). Land gives you a warm, clear exit on your schedule ('Thanks for talking—I need to head out now').",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-full-conversation-control-transfer", title: "Guide a conversation from start to close: at a community college orientation",
     skillId: S_aivoSpeech12FullConversationControl, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g12-transfer","band:9-12"],
@@ -266,10 +239,8 @@ const activities: Activity[] = [
   }, [
     "At a college club fair, you approach a new film-club lead to ask about editing labs, follow up on software access, and reach the aid table before closing. Which arc shows full control? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a college club fair, you approach a new film-club lead to ask about editing labs, follow up on software access, and reach the aid table before closing. Which arc shows full control? Answer with a single key word, number, tap, or card choice.",
-    "At a college club fair, you approach a new film-club lead to ask about editing labs, follow up on software access, and reach the aid table before closing. Which arc shows full control? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or communication board organized with Openers, Follow-Up/Topic-Pivot phrases, and Closers; adult conversation-arc planner; familiar vs. unfamiliar partner scenario cards on the desk, at a college club fair, you approach a new film-club lead to ask about editing labs, follow up on software access, and reach the aid table before closing. Which arc shows full control? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-full-conversation-control-show", title: "Guide a conversation from start to close: show what you know",
     skillId: S_aivoSpeech12FullConversationControl, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-full-conversation-control","rubric-cards","help-cards"],
@@ -281,10 +252,8 @@ const activities: Activity[] = [
   }, [
     "Which profile shows full Grade 12 AAC control with both familiar and new partners? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which profile shows full Grade 12 AAC control with both familiar and new partners? Answer with a single key word, number, tap, or card choice.",
-    "Which profile shows full Grade 12 AAC control with both familiar and new partners? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or communication board organized with Openers, Follow-Up/Topic-Pivot phrases, and Closers; adult conversation-arc planner; familiar vs. unfamiliar partner scenario cards on the desk, which profile shows full Grade 12 AAC control with both familiar and new partners? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-maintenance-plan-instruction", title: "Plan communication checks after school: worked example",
     skillId: S_aivoSpeech12MaintenancePlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-maintenance-plan","steps"],
@@ -294,10 +263,8 @@ const activities: Activity[] = [
   }, [
     "School IEP speech services wrap up at graduation, yet adult jobs and colleges bring brand-new noise levels and technical words. A personal post-school plan keeps your communication supports steady on your terms. Map your next settings and key word contrasts—like /r/, /l/, /s/, /th/, /ch/, and /sh/ terms in a trade or clinic. Add your go-to repair tools, a clear update trigger, and adult contacts like college access offices, vocational rehab, or an outpatient SLP. Follow the worked example step by step; replay or pause any part before continuing.",
     "School IEP speech services wrap up at graduation, yet adult jobs and colleges bring brand-new noise levels and technical words. A personal post-school plan keeps your communication supports steady on your terms. Map your next settings and key word contrasts—like /r/, /l/, /s/, /th/, /ch/, and /sh/ terms in a trade or clinic. Add your go-to repair tools, a clear update trigger, and adult contacts like college access offices, vocational rehab, or an outpatient SLP. Listen or read along; use a key word, tap, or card when ready.",
-    "School IEP speech services wrap up at graduation, yet adult jobs and colleges bring brand-new noise levels and technical words. A personal post-school plan keeps your communication supports steady on your terms. Map your next settings and key word contrasts—like /r/, /l/, /s/, /th/, /ch/, and /sh/ terms in a trade or clinic. Add your go-to repair tools, a clear update trigger, and adult contacts like college access offices, vocational rehab, or an outpatient SLP. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a post-graduation communication maintenance blueprint, technical-vocabulary sound-pattern cards (/r/, /s/, /l/, /th/, /ch/, /sh/), adult service directory (college disability services, vocational rehab, outpatient SLP), and quarterly self-check log mirroring the lesson board while reading aloud; no response is required yet. Say: School IEP speech services wrap up at graduation, yet adult jobs and colleges bring brand-new noise levels and technical words. A personal post-school plan keeps your communication supports steady on your terms. Map your next settings and key word contrasts—like /r/, /l/, /s/, /th/, /ch/, and /sh/ terms in a trade or clinic. Add your go-to repair tools, a clear update trigger, and adult contacts like college access offices, vocational rehab, or an outpatient SLP.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-maintenance-plan-guided", title: "Plan communication checks after school: guided practice",
     skillId: S_aivoSpeech12MaintenancePlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-maintenance-plan","steps"],
@@ -308,10 +275,8 @@ const activities: Activity[] = [
   }, [
     "Check Mateo's Blueprint above. Three months into diesel school, a louder hydraulic bay causes peers to mishear 'thread' as 'shed' and 'clutch' as 'crush' for two weeks. What fits his plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check Mateo's Blueprint above. Three months into diesel school, a louder hydraulic bay causes peers to mishear 'thread' as 'shed' and 'clutch' as 'crush' for two weeks. What fits his plan? Answer with a single key word, number, tap, or card choice.",
-    "Check Mateo's Blueprint above. Three months into diesel school, a louder hydraulic bay causes peers to mishear 'thread' as 'shed' and 'clutch' as 'crush' for two weeks. What fits his plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-graduation communication maintenance blueprint, technical-vocabulary sound-pattern cards (/r/, /s/, /l/, /th/, /ch/, /sh/), adult service directory (college disability services, vocational rehab, outpatient SLP), and quarterly self-check log on the desk, check Mateo's Blueprint above. Three months into diesel school, a louder hydraulic bay causes peers to mishear 'thread' as 'shed' and 'clutch' as 'crush' for two weeks. What fits his plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-maintenance-plan-independent", title: "Plan communication checks after school: independent check",
     skillId: S_aivoSpeech12MaintenancePlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-maintenance-plan"],
@@ -323,10 +288,8 @@ const activities: Activity[] = [
   }, [
     "Before graduation, Priya drafts her post-school plan for a pharmacy-tech program. Which element turns a wish list into a real adult plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before graduation, Priya drafts her post-school plan for a pharmacy-tech program. Which element turns a wish list into a real adult plan? Answer with a single key word, number, tap, or card choice.",
-    "Before graduation, Priya drafts her post-school plan for a pharmacy-tech program. Which element turns a wish list into a real adult plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-graduation communication maintenance blueprint, technical-vocabulary sound-pattern cards (/r/, /s/, /l/, /th/, /ch/, /sh/), adult service directory (college disability services, vocational rehab, outpatient SLP), and quarterly self-check log on the desk, before graduation, Priya drafts her post-school plan for a pharmacy-tech program. Which element turns a wish list into a real adult plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-maintenance-plan-match", title: "Plan communication checks after school: sort and match",
     skillId: S_aivoSpeech12MaintenancePlan, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-maintenance-plan"],
@@ -343,10 +306,8 @@ const activities: Activity[] = [
   }, [
     "Sort each transition-planning element into either the Sustainable Post-School Plan bin or the Unplanned Gap After Graduation bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each transition-planning element into either the Sustainable Post-School Plan bin or the Unplanned Gap After Graduation bin. Tap, slide, or name each matching pair.",
-    "Sort each transition-planning element into either the Sustainable Post-School Plan bin or the Unplanned Gap After Graduation bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a post-graduation communication maintenance blueprint, technical-vocabulary sound-pattern cards (/r/, /s/, /l/, /th/, /ch/, /sh/), adult service directory (college disability services, vocational rehab, outpatient SLP), and quarterly self-check log on the desk, sort each transition-planning element into either the Sustainable Post-School Plan bin or the Unplanned Gap After Graduation bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-maintenance-plan-check", title: "Plan communication checks after school: formative check",
     skillId: S_aivoSpeech12MaintenancePlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-maintenance-plan","rubric-cards"],
@@ -358,10 +319,8 @@ const activities: Activity[] = [
   }, [
     "Six months after graduation, Jordan's morning calls go fine, yet a new afternoon warehouse shift adds unfamiliar parts with /r/, /s/, and /sh/ blends. Which move updates his plan well? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Six months after graduation, Jordan's morning calls go fine, yet a new afternoon warehouse shift adds unfamiliar parts with /r/, /s/, and /sh/ blends. Which move updates his plan well? Answer with a single key word, number, tap, or card choice.",
-    "Six months after graduation, Jordan's morning calls go fine, yet a new afternoon warehouse shift adds unfamiliar parts with /r/, /s/, and /sh/ blends. Which move updates his plan well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-graduation communication maintenance blueprint, technical-vocabulary sound-pattern cards (/r/, /s/, /l/, /th/, /ch/, /sh/), adult service directory (college disability services, vocational rehab, outpatient SLP), and quarterly self-check log on the desk, six months after graduation, Jordan's morning calls go fine, yet a new afternoon warehouse shift adds unfamiliar parts with /r/, /s/, and /sh/ blends. Which move updates his plan well? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-maintenance-plan-reteach", title: "Plan communication checks after school: another way in",
     skillId: S_aivoSpeech12MaintenancePlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-maintenance-plan","steps"],
@@ -371,10 +330,8 @@ const activities: Activity[] = [
   }, [
     "After senior year, communication planning shifts from school IEPs to self-run adult habits—much like keeping up with dental checkups. Save four short blocks in one phone note. One: My Next Settings & Key Terms. Two: My Go-To Clarity Tools (pacing, spelling, text/AAC, checklists). Three: My Update Trigger (two weeks of repeat mix-ups in a new space). Four: My Adult Contacts (college access office, vocational rehab, doctor or adult SLP). Follow the worked example step by step; replay or pause any part before continuing.",
     "After senior year, communication planning shifts from school IEPs to self-run adult habits—much like keeping up with dental checkups. Save four short blocks in one phone note. One: My Next Settings & Key Terms. Two: My Go-To Clarity Tools (pacing, spelling, text/AAC, checklists). Three: My Update Trigger (two weeks of repeat mix-ups in a new space). Four: My Adult Contacts (college access office, vocational rehab, doctor or adult SLP). Listen or read along; use a key word, tap, or card when ready.",
-    "After senior year, communication planning shifts from school IEPs to self-run adult habits—much like keeping up with dental checkups. Save four short blocks in one phone note. One: My Next Settings & Key Terms. Two: My Go-To Clarity Tools (pacing, spelling, text/AAC, checklists). Three: My Update Trigger (two weeks of repeat mix-ups in a new space). Four: My Adult Contacts (college access office, vocational rehab, doctor or adult SLP). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a post-graduation communication maintenance blueprint, technical-vocabulary sound-pattern cards (/r/, /s/, /l/, /th/, /ch/, /sh/), adult service directory (college disability services, vocational rehab, outpatient SLP), and quarterly self-check log mirroring the lesson board while reading aloud; no response is required yet. Say: After senior year, communication planning shifts from school IEPs to self-run adult habits—much like keeping up with dental checkups. Save four short blocks in one phone note. One: My Next Settings & Key Terms. Two: My Go-To Clarity Tools (pacing, spelling, text/AAC, checklists). Three: My Update Trigger (two weeks of repeat mix-ups in a new space). Four: My Adult Contacts (college access office, vocational rehab, doctor or adult SLP).",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-maintenance-plan-transfer", title: "Plan communication checks after school: before starting a trade apprenticeship",
     skillId: S_aivoSpeech12MaintenancePlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g12-transfer","band:9-12"],
@@ -387,10 +344,8 @@ const activities: Activity[] = [
   }, [
     "You start a kitchen apprenticeship in two weeks where noisy hoods blur tight word pairs ('roast/toast', 'chives/slices', 'shell/sell'). Which pre-start step updates your plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You start a kitchen apprenticeship in two weeks where noisy hoods blur tight word pairs ('roast/toast', 'chives/slices', 'shell/sell'). Which pre-start step updates your plan? Answer with a single key word, number, tap, or card choice.",
-    "You start a kitchen apprenticeship in two weeks where noisy hoods blur tight word pairs ('roast/toast', 'chives/slices', 'shell/sell'). Which pre-start step updates your plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-graduation communication maintenance blueprint, technical-vocabulary sound-pattern cards (/r/, /s/, /l/, /th/, /ch/, /sh/), adult service directory (college disability services, vocational rehab, outpatient SLP), and quarterly self-check log on the desk, you start a kitchen apprenticeship in two weeks where noisy hoods blur tight word pairs ('roast/toast', 'chives/slices', 'shell/sell'). Which pre-start step updates your plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-maintenance-plan-show", title: "Plan communication checks after school: show what you know",
     skillId: S_aivoSpeech12MaintenancePlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-maintenance-plan","rubric-cards","help-cards"],
@@ -403,10 +358,8 @@ const activities: Activity[] = [
   }, [
     "Which post-school plan best keeps communication supports working after graduation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which post-school plan best keeps communication supports working after graduation? Answer with a single key word, number, tap, or card choice.",
-    "Which post-school plan best keeps communication supports working after graduation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-graduation communication maintenance blueprint, technical-vocabulary sound-pattern cards (/r/, /s/, /l/, /th/, /ch/, /sh/), adult service directory (college disability services, vocational rehab, outpatient SLP), and quarterly self-check log on the desk, which post-school plan best keeps communication supports working after graduation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-plan-career-voice-care-instruction", title: "Plan for a job's communication demands: worked example",
     skillId: S_aivoSpeech12PlanCareerVoiceCare, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-plan-career-voice-care","steps"],
@@ -415,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Different jobs put very different loads on your voice—from preschool gyms and busy warehouses to clinic desks and lecture halls. Checking a career's sound load BEFORE Day 1 helps you spot dry air, loud fans, crowd echo, and nonstop queues early. Then match each risk with real protections. Portable mics, headsets, printed info cards, text/AAC handoffs, and spaced rest breaks keep you comfortable long term. Follow the worked example step by step; replay or pause any part before continuing.",
     "Different jobs put very different loads on your voice—from preschool gyms and busy warehouses to clinic desks and lecture halls. Checking a career's sound load BEFORE Day 1 helps you spot dry air, loud fans, crowd echo, and nonstop queues early. Then match each risk with real protections. Portable mics, headsets, printed info cards, text/AAC handoffs, and spaced rest breaks keep you comfortable long term. Listen or read along; use a key word, tap, or card when ready.",
-    "Different jobs put very different loads on your voice—from preschool gyms and busy warehouses to clinic desks and lecture halls. Checking a career's sound load BEFORE Day 1 helps you spot dry air, loud fans, crowd echo, and nonstop queues early. Then match each risk with real protections. Portable mics, headsets, printed info cards, text/AAC handoffs, and spaced rest breaks keep you comfortable long term. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a career vocal-demand audit matrix, workplace acoustic-risk checklist, ADA reasonable-accommodation guide, and shift-level vocal protection planner mirroring the lesson board while reading aloud; no response is required yet. Say: Different jobs put very different loads on your voice—from preschool gyms and busy warehouses to clinic desks and lecture halls. Checking a career's sound load BEFORE Day 1 helps you spot dry air, loud fans, crowd echo, and nonstop queues early. Then match each risk with real protections. Portable mics, headsets, printed info cards, text/AAC handoffs, and spaced rest breaks keep you comfortable long term.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-plan-career-voice-care-guided", title: "Plan for a job's communication demands: guided practice",
     skillId: S_aivoSpeech12PlanCareerVoiceCare, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-plan-career-voice-care","steps"],
@@ -428,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "Check Hannah's Hospitality Audit above. Which step directly eases the load of repeating lobby directions to 80 guests over background hum? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check Hannah's Hospitality Audit above. Which step directly eases the load of repeating lobby directions to 80 guests over background hum? Answer with a single key word, number, tap, or card choice.",
-    "Check Hannah's Hospitality Audit above. Which step directly eases the load of repeating lobby directions to 80 guests over background hum? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a career vocal-demand audit matrix, workplace acoustic-risk checklist, ADA reasonable-accommodation guide, and shift-level vocal protection planner on the desk, check Hannah's Hospitality Audit above. Which step directly eases the load of repeating lobby directions to 80 guests over background hum? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-plan-career-voice-care-independent", title: "Plan for a job's communication demands: independent check",
     skillId: S_aivoSpeech12PlanCareerVoiceCare, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-plan-career-voice-care"],
@@ -442,10 +391,8 @@ const activities: Activity[] = [
   }, [
     "Diego plans to study early-childhood teaching and work inside an echo-heavy preschool gym. Which career setup protects his voice best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Diego plans to study early-childhood teaching and work inside an echo-heavy preschool gym. Which career setup protects his voice best? Answer with a single key word, number, tap, or card choice.",
-    "Diego plans to study early-childhood teaching and work inside an echo-heavy preschool gym. Which career setup protects his voice best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a career vocal-demand audit matrix, workplace acoustic-risk checklist, ADA reasonable-accommodation guide, and shift-level vocal protection planner on the desk, diego plans to study early-childhood teaching and work inside an echo-heavy preschool gym. Which career setup protects his voice best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-plan-career-voice-care-match", title: "Plan for a job's communication demands: sort and match",
     skillId: S_aivoSpeech12PlanCareerVoiceCare, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-plan-career-voice-care"],
@@ -461,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Sort each workplace communication choice into either the Proactive Career Voice Protection bin or the Unchecked Workplace Vocal Load bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each workplace communication choice into either the Proactive Career Voice Protection bin or the Unchecked Workplace Vocal Load bin. Tap, slide, or name each matching pair.",
-    "Sort each workplace communication choice into either the Proactive Career Voice Protection bin or the Unchecked Workplace Vocal Load bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a career vocal-demand audit matrix, workplace acoustic-risk checklist, ADA reasonable-accommodation guide, and shift-level vocal protection planner on the desk, sort each workplace communication choice into either the Proactive Career Voice Protection bin or the Unchecked Workplace Vocal Load bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-plan-career-voice-care-check", title: "Plan for a job's communication demands: formative check",
     skillId: S_aivoSpeech12PlanCareerVoiceCare, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-plan-career-voice-care","rubric-cards"],
@@ -475,10 +420,8 @@ const activities: Activity[] = [
   }, [
     "During onboarding at a support desk, Priya finds the open office far louder than expected and feels throat strain by noon. Which work step solves the demand best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During onboarding at a support desk, Priya finds the open office far louder than expected and feels throat strain by noon. Which work step solves the demand best? Answer with a single key word, number, tap, or card choice.",
-    "During onboarding at a support desk, Priya finds the open office far louder than expected and feels throat strain by noon. Which work step solves the demand best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a career vocal-demand audit matrix, workplace acoustic-risk checklist, ADA reasonable-accommodation guide, and shift-level vocal protection planner on the desk, during onboarding at a support desk, Priya finds the open office far louder than expected and feels throat strain by noon. Which work step solves the demand best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-plan-career-voice-care-reteach", title: "Plan for a job's communication demands: another way in",
     skillId: S_aivoSpeech12PlanCareerVoiceCare, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-plan-career-voice-care","steps"],
@@ -487,10 +430,8 @@ const activities: Activity[] = [
   }, [
     "Auditing a job's voice demands works like checking posture before lifting heavy boxes. Ask three clear questions about any career or major. How loud is the space? How long must I talk without a break? Which repeating info can move onto mics, headsets, screens, or printed cards? Fixing the workspace first protects your voice far better than trying to out-shout bad acoustics. Follow the worked example step by step; replay or pause any part before continuing.",
     "Auditing a job's voice demands works like checking posture before lifting heavy boxes. Ask three clear questions about any career or major. How loud is the space? How long must I talk without a break? Which repeating info can move onto mics, headsets, screens, or printed cards? Fixing the workspace first protects your voice far better than trying to out-shout bad acoustics. Listen or read along; use a key word, tap, or card when ready.",
-    "Auditing a job's voice demands works like checking posture before lifting heavy boxes. Ask three clear questions about any career or major. How loud is the space? How long must I talk without a break? Which repeating info can move onto mics, headsets, screens, or printed cards? Fixing the workspace first protects your voice far better than trying to out-shout bad acoustics. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a career vocal-demand audit matrix, workplace acoustic-risk checklist, ADA reasonable-accommodation guide, and shift-level vocal protection planner mirroring the lesson board while reading aloud; no response is required yet. Say: Auditing a job's voice demands works like checking posture before lifting heavy boxes. Ask three clear questions about any career or major. How loud is the space? How long must I talk without a break? Which repeating info can move onto mics, headsets, screens, or printed cards? Fixing the workspace first protects your voice far better than trying to out-shout bad acoustics.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-plan-career-voice-care-transfer", title: "Plan for a job's communication demands: during a college teaching-assistant prep",
     skillId: S_aivoSpeech12PlanCareerVoiceCare, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g12-transfer","band:9-12"],
@@ -502,10 +443,8 @@ const activities: Activity[] = [
   }, [
     "You will soon lead three back-to-back fifty-minute chemistry labs in a large 90-seat hall. How do you plan voice tools before Week 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You will soon lead three back-to-back fifty-minute chemistry labs in a large 90-seat hall. How do you plan voice tools before Week 1? Answer with a single key word, number, tap, or card choice.",
-    "You will soon lead three back-to-back fifty-minute chemistry labs in a large 90-seat hall. How do you plan voice tools before Week 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a career vocal-demand audit matrix, workplace acoustic-risk checklist, ADA reasonable-accommodation guide, and shift-level vocal protection planner on the desk, you will soon lead three back-to-back fifty-minute chemistry labs in a large 90-seat hall. How do you plan voice tools before Week 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-plan-career-voice-care-show", title: "Plan for a job's communication demands: show what you know",
     skillId: S_aivoSpeech12PlanCareerVoiceCare, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-plan-career-voice-care","rubric-cards","help-cards"],
@@ -517,10 +456,8 @@ const activities: Activity[] = [
   }, [
     "Which career step best plans ahead for a job's voice demands? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which career step best plans ahead for a job's voice demands? Answer with a single key word, number, tap, or card choice.",
-    "Which career step best plans ahead for a job's voice demands? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a career vocal-demand audit matrix, workplace acoustic-risk checklist, ADA reasonable-accommodation guide, and shift-level vocal protection planner on the desk, which career step best plans ahead for a job's voice demands? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-post-school-fluency-plan-instruction", title: "Plan access for work or college talk: worked example",
     skillId: S_aivoSpeech12PostSchoolFluencyPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-post-school-fluency-plan","steps"],
@@ -529,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "College lectures, trade programs, and adult jobs bring new talking situations—cold-calling, strict phone trees, and fast shift huddles. A strong fluency plan names your exact pressure points early and pairs each one with tools you actually like. Under ADA and Section 504, campus access offices and employers can support practical options like prompt previews, chat replies, extra turn time, or relay. Disclosure always remains your choice, never a requirement. Follow the worked example step by step; replay or pause any part before continuing.",
     "College lectures, trade programs, and adult jobs bring new talking situations—cold-calling, strict phone trees, and fast shift huddles. A strong fluency plan names your exact pressure points early and pairs each one with tools you actually like. Under ADA and Section 504, campus access offices and employers can support practical options like prompt previews, chat replies, extra turn time, or relay. Disclosure always remains your choice, never a requirement. Listen or read along; use a key word, tap, or card when ready.",
-    "College lectures, trade programs, and adult jobs bring new talking situations—cold-calling, strict phone trees, and fast shift huddles. A strong fluency plan names your exact pressure points early and pairs each one with tools you actually like. Under ADA and Section 504, campus access offices and employers can support practical options like prompt previews, chat replies, extra turn time, or relay. Disclosure always remains your choice, never a requirement. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a post-school fluency access planner, trigger-to-support mapping cards, ADA/college disability-services request guide, and optional self-advocacy email templates mirroring the lesson board while reading aloud; no response is required yet. Say: College lectures, trade programs, and adult jobs bring new talking situations—cold-calling, strict phone trees, and fast shift huddles. A strong fluency plan names your exact pressure points early and pairs each one with tools you actually like. Under ADA and Section 504, campus access offices and employers can support practical options like prompt previews, chat replies, extra turn time, or relay. Disclosure always remains your choice, never a requirement.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-post-school-fluency-plan-guided", title: "Plan access for work or college talk: guided practice",
     skillId: S_aivoSpeech12PostSchoolFluencyPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-post-school-fluency-plan","steps"],
@@ -542,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sofia's Access Plan above. How does meeting College Disability Services BEFORE Week 1 help with Trigger 1 (rapid lecture cold-calling)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sofia's Access Plan above. How does meeting College Disability Services BEFORE Week 1 help with Trigger 1 (rapid lecture cold-calling)? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sofia's Access Plan above. How does meeting College Disability Services BEFORE Week 1 help with Trigger 1 (rapid lecture cold-calling)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-school fluency access planner, trigger-to-support mapping cards, ADA/college disability-services request guide, and optional self-advocacy email templates on the desk, look at Sofia's Access Plan above. How does meeting College Disability Services BEFORE Week 1 help with Trigger 1 (rapid lecture cold-calling)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-post-school-fluency-plan-independent", title: "Plan access for work or college talk: independent check",
     skillId: S_aivoSpeech12PostSchoolFluencyPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-post-school-fluency-plan"],
@@ -556,10 +489,8 @@ const activities: Activity[] = [
   }, [
     "Amir starts a shipping job where brisk warehouse stand-ups create tension when he needs to report delays. Which step belongs in his plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Amir starts a shipping job where brisk warehouse stand-ups create tension when he needs to report delays. Which step belongs in his plan? Answer with a single key word, number, tap, or card choice.",
-    "Amir starts a shipping job where brisk warehouse stand-ups create tension when he needs to report delays. Which step belongs in his plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-school fluency access planner, trigger-to-support mapping cards, ADA/college disability-services request guide, and optional self-advocacy email templates on the desk, amir starts a shipping job where brisk warehouse stand-ups create tension when he needs to report delays. Which step belongs in his plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-post-school-fluency-plan-match", title: "Plan access for work or college talk: sort and match",
     skillId: S_aivoSpeech12PostSchoolFluencyPlan, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-post-school-fluency-plan"],
@@ -575,10 +506,8 @@ const activities: Activity[] = [
   }, [
     "Sort each post-school fluency statement into either the Concrete Trigger-to-Support Match bin or the Vague Wish or Avoidance Trap bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each post-school fluency statement into either the Concrete Trigger-to-Support Match bin or the Vague Wish or Avoidance Trap bin. Tap, slide, or name each matching pair.",
-    "Sort each post-school fluency statement into either the Concrete Trigger-to-Support Match bin or the Vague Wish or Avoidance Trap bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a post-school fluency access planner, trigger-to-support mapping cards, ADA/college disability-services request guide, and optional self-advocacy email templates on the desk, sort each post-school fluency statement into either the Concrete Trigger-to-Support Match bin or the Vague Wish or Avoidance Trap bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-post-school-fluency-plan-check", title: "Plan access for work or college talk: formative check",
     skillId: S_aivoSpeech12PostSchoolFluencyPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-post-school-fluency-plan","rubric-cards"],
@@ -589,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "You email a college instructor about class discussion access. Which message shows strong adult self-advocacy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You email a college instructor about class discussion access. Which message shows strong adult self-advocacy? Answer with a single key word, number, tap, or card choice.",
-    "You email a college instructor about class discussion access. Which message shows strong adult self-advocacy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-school fluency access planner, trigger-to-support mapping cards, ADA/college disability-services request guide, and optional self-advocacy email templates on the desk, you email a college instructor about class discussion access. Which message shows strong adult self-advocacy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-post-school-fluency-plan-reteach", title: "Plan access for work or college talk: another way in",
     skillId: S_aivoSpeech12PostSchoolFluencyPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-post-school-fluency-plan","steps"],
@@ -601,10 +528,8 @@ const activities: Activity[] = [
   }, [
     "Shape your post-school fluency plan in three plain columns. Column 1: Where Pressure Spikes (phone trees, cold-calls, noisy huddles). Column 2: What Helps Me (pausing, notes, chat or portals, relay, optional disclosure). Column 3: Who Sets Up Access (campus access office, HR under ADA, or peers). Planning for real access—not chasing stutter-free speech—keeps every path open. Follow the worked example step by step; replay or pause any part before continuing.",
     "Shape your post-school fluency plan in three plain columns. Column 1: Where Pressure Spikes (phone trees, cold-calls, noisy huddles). Column 2: What Helps Me (pausing, notes, chat or portals, relay, optional disclosure). Column 3: Who Sets Up Access (campus access office, HR under ADA, or peers). Planning for real access—not chasing stutter-free speech—keeps every path open. Listen or read along; use a key word, tap, or card when ready.",
-    "Shape your post-school fluency plan in three plain columns. Column 1: Where Pressure Spikes (phone trees, cold-calls, noisy huddles). Column 2: What Helps Me (pausing, notes, chat or portals, relay, optional disclosure). Column 3: Who Sets Up Access (campus access office, HR under ADA, or peers). Planning for real access—not chasing stutter-free speech—keeps every path open. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a post-school fluency access planner, trigger-to-support mapping cards, ADA/college disability-services request guide, and optional self-advocacy email templates mirroring the lesson board while reading aloud; no response is required yet. Say: Shape your post-school fluency plan in three plain columns. Column 1: Where Pressure Spikes (phone trees, cold-calls, noisy huddles). Column 2: What Helps Me (pausing, notes, chat or portals, relay, optional disclosure). Column 3: Who Sets Up Access (campus access office, HR under ADA, or peers). Planning for real access—not chasing stutter-free speech—keeps every path open.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-post-school-fluency-plan-transfer", title: "Plan access for work or college talk: at a college disability services intake",
     skillId: S_aivoSpeech12PostSchoolFluencyPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g12-transfer","band:9-12"],
@@ -616,10 +541,8 @@ const activities: Activity[] = [
   }, [
     "You meet a college access advisor before fall classes to plan for a required public-speaking course. What should you bring and propose? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You meet a college access advisor before fall classes to plan for a required public-speaking course. What should you bring and propose? Answer with a single key word, number, tap, or card choice.",
-    "You meet a college access advisor before fall classes to plan for a required public-speaking course. What should you bring and propose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-school fluency access planner, trigger-to-support mapping cards, ADA/college disability-services request guide, and optional self-advocacy email templates on the desk, you meet a college access advisor before fall classes to plan for a required public-speaking course. What should you bring and propose? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-post-school-fluency-plan-show", title: "Plan access for work or college talk: show what you know",
     skillId: S_aivoSpeech12PostSchoolFluencyPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-post-school-fluency-plan","rubric-cards","help-cards"],
@@ -631,10 +554,8 @@ const activities: Activity[] = [
   }, [
     "Which post-school plan best backs a senior moving into work or college? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which post-school plan best backs a senior moving into work or college? Answer with a single key word, number, tap, or card choice.",
-    "Which post-school plan best backs a senior moving into work or college? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a post-school fluency access planner, trigger-to-support mapping cards, ADA/college disability-services request guide, and optional self-advocacy email templates on the desk, which post-school plan best backs a senior moving into work or college? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-real-world-calls-instruction", title: "Manage a consequential call and debrief it: worked example",
     skillId: S_aivoSpeech12RealWorldCalls, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-real-world-calls","steps"],
@@ -643,10 +564,8 @@ const activities: Activity[] = [
   }, [
     "Important adult calls—financial aid, insurance, housing repairs, or transit renewals—feel steadier in three steps: Prep, Call with Your Tools, and Debrief. Prep means writing your ID and three bullet questions, then picking the mode that fits you best (voice, 711/IP Relay, captioned phone, AAC, or web portal). Afterward, run a calm Keep/Adjust check. Judge success by whether your task got done and what tweak helps next time—never by rating vocal smoothness. Follow the worked example step by step; replay or pause any part before continuing.",
     "Important adult calls—financial aid, insurance, housing repairs, or transit renewals—feel steadier in three steps: Prep, Call with Your Tools, and Debrief. Prep means writing your ID and three bullet questions, then picking the mode that fits you best (voice, 711/IP Relay, captioned phone, AAC, or web portal). Afterward, run a calm Keep/Adjust check. Judge success by whether your task got done and what tweak helps next time—never by rating vocal smoothness. Listen or read along; use a key word, tap, or card when ready.",
-    "Important adult calls—financial aid, insurance, housing repairs, or transit renewals—feel steadier in three steps: Prep, Call with Your Tools, and Debrief. Prep means writing your ID and three bullet questions, then picking the mode that fits you best (voice, 711/IP Relay, captioned phone, AAC, or web portal). Afterward, run a calm Keep/Adjust check. Judge success by whether your task got done and what tweak helps next time—never by rating vocal smoothness. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful high-stakes call preparation card, multimodal access menu (voice, 711/IP Relay, captioned phone, written portal), automated-menu bypass tips, and neutral Keep/Adjust debrief log mirroring the lesson board while reading aloud; no response is required yet. Say: Important adult calls—financial aid, insurance, housing repairs, or transit renewals—feel steadier in three steps: Prep, Call with Your Tools, and Debrief. Prep means writing your ID and three bullet questions, then picking the mode that fits you best (voice, 711/IP Relay, captioned phone, AAC, or web portal). Afterward, run a calm Keep/Adjust check. Judge success by whether your task got done and what tweak helps next time—never by rating vocal smoothness.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-real-world-calls-guided", title: "Manage a consequential call and debrief it: guided practice",
     skillId: S_aivoSpeech12RealWorldCalls, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-real-world-calls","steps"],
@@ -656,10 +575,8 @@ const activities: Activity[] = [
   }, [
     "Review Keon's Call Log above. Why is Keon's post-call debrief a smart adult habit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review Keon's Call Log above. Why is Keon's post-call debrief a smart adult habit? Answer with a single key word, number, tap, or card choice.",
-    "Review Keon's Call Log above. Why is Keon's post-call debrief a smart adult habit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful high-stakes call preparation card, multimodal access menu (voice, 711/IP Relay, captioned phone, written portal), automated-menu bypass tips, and neutral Keep/Adjust debrief log on the desk, review Keon's Call Log above. Why is Keon's post-call debrief a smart adult habit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-real-world-calls-independent", title: "Manage a consequential call and debrief it: independent check",
     skillId: S_aivoSpeech12RealWorldCalls, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-real-world-calls"],
@@ -670,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "You must call your apartment maintenance office about a leaking kitchen sink that needs same-week repair. Which prep setup serves you best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You must call your apartment maintenance office about a leaking kitchen sink that needs same-week repair. Which prep setup serves you best? Answer with a single key word, number, tap, or card choice.",
-    "You must call your apartment maintenance office about a leaking kitchen sink that needs same-week repair. Which prep setup serves you best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful high-stakes call preparation card, multimodal access menu (voice, 711/IP Relay, captioned phone, written portal), automated-menu bypass tips, and neutral Keep/Adjust debrief log on the desk, you must call your apartment maintenance office about a leaking kitchen sink that needs same-week repair. Which prep setup serves you best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-real-world-calls-match", title: "Manage a consequential call and debrief it: sort and match",
     skillId: S_aivoSpeech12RealWorldCalls, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-real-world-calls"],
@@ -689,10 +604,8 @@ const activities: Activity[] = [
   }, [
     "Sort each call-management habit into either the Actionable Call Prep or Debrief bin or the Unhelpful Self-Criticism or Skip bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each call-management habit into either the Actionable Call Prep or Debrief bin or the Unhelpful Self-Criticism or Skip bin. Tap, slide, or name each matching pair.",
-    "Sort each call-management habit into either the Actionable Call Prep or Debrief bin or the Unhelpful Self-Criticism or Skip bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful high-stakes call preparation card, multimodal access menu (voice, 711/IP Relay, captioned phone, written portal), automated-menu bypass tips, and neutral Keep/Adjust debrief log on the desk, sort each call-management habit into either the Actionable Call Prep or Debrief bin or the Unhelpful Self-Criticism or Skip bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-real-world-calls-check", title: "Manage a consequential call and debrief it: formative check",
     skillId: S_aivoSpeech12RealWorldCalls, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-real-world-calls","rubric-cards"],
@@ -703,10 +616,8 @@ const activities: Activity[] = [
   }, [
     "Mid-call with an insurance rep, she rushes through three copay numbers and asks if you follow. Which live move keeps you in charge? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Mid-call with an insurance rep, she rushes through three copay numbers and asks if you follow. Which live move keeps you in charge? Answer with a single key word, number, tap, or card choice.",
-    "Mid-call with an insurance rep, she rushes through three copay numbers and asks if you follow. Which live move keeps you in charge? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful high-stakes call preparation card, multimodal access menu (voice, 711/IP Relay, captioned phone, written portal), automated-menu bypass tips, and neutral Keep/Adjust debrief log on the desk, mid-call with an insurance rep, she rushes through three copay numbers and asks if you follow. Which live move keeps you in charge? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-real-world-calls-reteach", title: "Manage a consequential call and debrief it: another way in",
     skillId: S_aivoSpeech12RealWorldCalls, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-real-world-calls","steps"],
@@ -715,10 +626,8 @@ const activities: Activity[] = [
   }, [
     "Every high-stakes adult call gets simpler with a 3×3 Playbook. Before calling: jot your ID, main goal, and three questions, and pick your channel (voice, AAC, relay, captions, or portal). During the call: bypass voice menus with '0', ask reps to slow down on numbers, and grab a confirmation code. Afterward: write one Keep and one Adjust—measuring success strictly by whether your goal was met. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every high-stakes adult call gets simpler with a 3×3 Playbook. Before calling: jot your ID, main goal, and three questions, and pick your channel (voice, AAC, relay, captions, or portal). During the call: bypass voice menus with '0', ask reps to slow down on numbers, and grab a confirmation code. Afterward: write one Keep and one Adjust—measuring success strictly by whether your goal was met. Listen or read along; use a key word, tap, or card when ready.",
-    "Every high-stakes adult call gets simpler with a 3×3 Playbook. Before calling: jot your ID, main goal, and three questions, and pick your channel (voice, AAC, relay, captions, or portal). During the call: bypass voice menus with '0', ask reps to slow down on numbers, and grab a confirmation code. Afterward: write one Keep and one Adjust—measuring success strictly by whether your goal was met. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful high-stakes call preparation card, multimodal access menu (voice, 711/IP Relay, captioned phone, written portal), automated-menu bypass tips, and neutral Keep/Adjust debrief log mirroring the lesson board while reading aloud; no response is required yet. Say: Every high-stakes adult call gets simpler with a 3×3 Playbook. Before calling: jot your ID, main goal, and three questions, and pick your channel (voice, AAC, relay, captions, or portal). During the call: bypass voice menus with '0', ask reps to slow down on numbers, and grab a confirmation code. Afterward: write one Keep and one Adjust—measuring success strictly by whether your goal was met.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-real-world-calls-transfer", title: "Manage a consequential call and debrief it: when calling a financial aid office",
     skillId: S_aivoSpeech12RealWorldCalls, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g12-transfer","band:9-12"],
@@ -730,10 +639,8 @@ const activities: Activity[] = [
   }, [
     "You called financial aid with a prep card and IP Relay to fix a missing form, yet hold time caught you without a pen for the reference code. What belongs in your debrief? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You called financial aid with a prep card and IP Relay to fix a missing form, yet hold time caught you without a pen for the reference code. What belongs in your debrief? Answer with a single key word, number, tap, or card choice.",
-    "You called financial aid with a prep card and IP Relay to fix a missing form, yet hold time caught you without a pen for the reference code. What belongs in your debrief? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful high-stakes call preparation card, multimodal access menu (voice, 711/IP Relay, captioned phone, written portal), automated-menu bypass tips, and neutral Keep/Adjust debrief log on the desk, you called financial aid with a prep card and IP Relay to fix a missing form, yet hold time caught you without a pen for the reference code. What belongs in your debrief? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-real-world-calls-show", title: "Manage a consequential call and debrief it: show what you know",
     skillId: S_aivoSpeech12RealWorldCalls, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-real-world-calls","rubric-cards","help-cards"],
@@ -745,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "Which routine shows strong Grade 12 skill on an important call or visit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which routine shows strong Grade 12 skill on an important call or visit? Answer with a single key word, number, tap, or card choice.",
-    "Which routine shows strong Grade 12 skill on an important call or visit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful high-stakes call preparation card, multimodal access menu (voice, 711/IP Relay, captioned phone, written portal), automated-menu bypass tips, and neutral Keep/Adjust debrief log on the desk, which routine shows strong Grade 12 skill on an important call or visit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-train-new-partners-instruction", title: "Coach a new partner on my access needs: worked example",
     skillId: S_aivoSpeech12TrainNewPartners, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-train-new-partners","steps"],
@@ -757,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "Most new bosses, lab partners, roommates, and nurses truly want to communicate well with an AAC user—they just have never learned how. Hoping strangers guess your rules often leads to awkward word-guessing, talking to bystanders, or grabbing your tablet unasked. Coaching a new partner early with a short AAC intro, pocket card, or quick email gives clear steps for waiting, checking, and helping with respect. Follow the worked example step by step; replay or pause any part before continuing.",
     "Most new bosses, lab partners, roommates, and nurses truly want to communicate well with an AAC user—they just have never learned how. Hoping strangers guess your rules often leads to awkward word-guessing, talking to bystanders, or grabbing your tablet unasked. Coaching a new partner early with a short AAC intro, pocket card, or quick email gives clear steps for waiting, checking, and helping with respect. Listen or read along; use a key word, tap, or card when ready.",
-    "Most new bosses, lab partners, roommates, and nurses truly want to communicate well with an AAC user—they just have never learned how. Hoping strangers guess your rules often leads to awkward word-guessing, talking to bystanders, or grabbing your tablet unasked. Coaching a new partner early with a short AAC intro, pocket card, or quick email gives clear steps for waiting, checking, and helping with respect. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a pocket AAC Partner Coaching Quick-Card, partner-wait simulation prompts, workplace/campus onboarding role cards, and direct-address etiquette checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Most new bosses, lab partners, roommates, and nurses truly want to communicate well with an AAC user—they just have never learned how. Hoping strangers guess your rules often leads to awkward word-guessing, talking to bystanders, or grabbing your tablet unasked. Coaching a new partner early with a short AAC intro, pocket card, or quick email gives clear steps for waiting, checking, and helping with respect.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-train-new-partners-guided", title: "Coach a new partner on my access needs: guided practice",
     skillId: S_aivoSpeech12TrainNewPartners, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-train-new-partners","steps"],
@@ -770,10 +673,8 @@ const activities: Activity[] = [
   }, [
     "Look at Andre's Quick-Card above. On Day 2 in the bakery, a friendly coworker hovers over Andre's screen and guesses words after every two letters. Which coaching move fixes it cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Andre's Quick-Card above. On Day 2 in the bakery, a friendly coworker hovers over Andre's screen and guesses words after every two letters. Which coaching move fixes it cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Look at Andre's Quick-Card above. On Day 2 in the bakery, a friendly coworker hovers over Andre's screen and guesses words after every two letters. Which coaching move fixes it cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a pocket AAC Partner Coaching Quick-Card, partner-wait simulation prompts, workplace/campus onboarding role cards, and direct-address etiquette checklist on the desk, look at Andre's Quick-Card above. On Day 2 in the bakery, a friendly coworker hovers over Andre's screen and guesses words after every two letters. Which coaching move fixes it cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-train-new-partners-independent", title: "Coach a new partner on my access needs: independent check",
     skillId: S_aivoSpeech12TrainNewPartners, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-train-new-partners"],
@@ -784,10 +685,8 @@ const activities: Activity[] = [
   }, [
     "At a campus clinic, the intake staff looks past you and asks your roommate, 'What brings them in today?' How do you coach the staff clearly with AAC or a pocket card? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a campus clinic, the intake staff looks past you and asks your roommate, 'What brings them in today?' How do you coach the staff clearly with AAC or a pocket card? Answer with a single key word, number, tap, or card choice.",
-    "At a campus clinic, the intake staff looks past you and asks your roommate, 'What brings them in today?' How do you coach the staff clearly with AAC or a pocket card? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a pocket AAC Partner Coaching Quick-Card, partner-wait simulation prompts, workplace/campus onboarding role cards, and direct-address etiquette checklist on the desk, at a campus clinic, the intake staff looks past you and asks your roommate, 'What brings them in today?' How do you coach the staff clearly with AAC or a pocket card? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-train-new-partners-match", title: "Coach a new partner on my access needs: sort and match",
     skillId: S_aivoSpeech12TrainNewPartners, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-train-new-partners"],
@@ -803,10 +702,8 @@ const activities: Activity[] = [
   }, [
     "Sort each onboarding action into either the Effective Partner Coaching Move bin or the Unclear or Passive Expectation bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each onboarding action into either the Effective Partner Coaching Move bin or the Unclear or Passive Expectation bin. Tap, slide, or name each matching pair.",
-    "Sort each onboarding action into either the Effective Partner Coaching Move bin or the Unclear or Passive Expectation bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a pocket AAC Partner Coaching Quick-Card, partner-wait simulation prompts, workplace/campus onboarding role cards, and direct-address etiquette checklist on the desk, sort each onboarding action into either the Effective Partner Coaching Move bin or the Unclear or Passive Expectation bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-train-new-partners-check", title: "Coach a new partner on my access needs: formative check",
     skillId: S_aivoSpeech12TrainNewPartners, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-train-new-partners","rubric-cards"],
@@ -817,10 +714,8 @@ const activities: Activity[] = [
   }, [
     "Before starting a fall internship at a design firm, Maya wants to orient her new team without a long Day 1 lecture. Which coaching format fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before starting a fall internship at a design firm, Maya wants to orient her new team without a long Day 1 lecture. Which coaching format fits best? Answer with a single key word, number, tap, or card choice.",
-    "Before starting a fall internship at a design firm, Maya wants to orient her new team without a long Day 1 lecture. Which coaching format fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a pocket AAC Partner Coaching Quick-Card, partner-wait simulation prompts, workplace/campus onboarding role cards, and direct-address etiquette checklist on the desk, before starting a fall internship at a design firm, Maya wants to orient her new team without a long Day 1 lecture. Which coaching format fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-train-new-partners-reteach", title: "Coach a new partner on my access needs: another way in",
     skillId: S_aivoSpeech12TrainNewPartners, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-12-train-new-partners","steps"],
@@ -829,10 +724,8 @@ const activities: Activity[] = [
   }, [
     "Partner coaching works best when rules stay short, clear, and action-based—think 'Do this' rather than vague hints. Cover four basics in under a minute via stored AAC clip, pocket card, or email. One: Wait quietly while I type. Two: Talk straight to me. Three: Ask for a replay or read numbers back to check. Four: Ask before moving or touching my gear. Clear tips turn beginners into great partners quickly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Partner coaching works best when rules stay short, clear, and action-based—think 'Do this' rather than vague hints. Cover four basics in under a minute via stored AAC clip, pocket card, or email. One: Wait quietly while I type. Two: Talk straight to me. Three: Ask for a replay or read numbers back to check. Four: Ask before moving or touching my gear. Clear tips turn beginners into great partners quickly. Listen or read along; use a key word, tap, or card when ready.",
-    "Partner coaching works best when rules stay short, clear, and action-based—think 'Do this' rather than vague hints. Cover four basics in under a minute via stored AAC clip, pocket card, or email. One: Wait quietly while I type. Two: Talk straight to me. Three: Ask for a replay or read numbers back to check. Four: Ask before moving or touching my gear. Clear tips turn beginners into great partners quickly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a pocket AAC Partner Coaching Quick-Card, partner-wait simulation prompts, workplace/campus onboarding role cards, and direct-address etiquette checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Partner coaching works best when rules stay short, clear, and action-based—think 'Do this' rather than vague hints. Cover four basics in under a minute via stored AAC clip, pocket card, or email. One: Wait quietly while I type. Two: Talk straight to me. Three: Ask for a replay or read numbers back to check. Four: Ask before moving or touching my gear. Clear tips turn beginners into great partners quickly.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-train-new-partners-transfer", title: "Coach a new partner on my access needs: with a new college lab partner",
     skillId: S_aivoSpeech12TrainNewPartners, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g12-transfer","band:9-12"],
@@ -844,10 +737,8 @@ const activities: Activity[] = [
   }, [
     "In college chemistry lab, a brand-new partner keeps reaching over your AAC tablet to tap 'Speak' before you finish a formula. How do you coach them clearly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In college chemistry lab, a brand-new partner keeps reaching over your AAC tablet to tap 'Speak' before you finish a formula. How do you coach them clearly? Answer with a single key word, number, tap, or card choice.",
-    "In college chemistry lab, a brand-new partner keeps reaching over your AAC tablet to tap 'Speak' before you finish a formula. How do you coach them clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a pocket AAC Partner Coaching Quick-Card, partner-wait simulation prompts, workplace/campus onboarding role cards, and direct-address etiquette checklist on the desk, in college chemistry lab, a brand-new partner keeps reaching over your AAC tablet to tap 'Speak' before you finish a formula. How do you coach them clearly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
-  remActivity({
+  ], "9-12", "speech-g12", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g12-aivo-speech-12-train-new-partners-show", title: "Coach a new partner on my access needs: show what you know",
     skillId: S_aivoSpeech12TrainNewPartners, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-12-train-new-partners","rubric-cards","help-cards"],
@@ -859,9 +750,7 @@ const activities: Activity[] = [
   }, [
     "Which habit shows strong Grade 12 skill in coaching a new partner on AAC access? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which habit shows strong Grade 12 skill in coaching a new partner on AAC access? Answer with a single key word, number, tap, or card choice.",
-    "Which habit shows strong Grade 12 skill in coaching a new partner on AAC access? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a pocket AAC Partner Coaching Quick-Card, partner-wait simulation prompts, workplace/campus onboarding role cards, and direct-address etiquette checklist on the desk, which habit shows strong Grade 12 skill in coaching a new partner on AAC access? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "speech-g12"),
+  ], "9-12", "speech-g12", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -881,7 +770,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Speech and Communication · Grade 12 · Skill Lessons · Fall 2026", "9-12", "adult-setting repair cards (work shift, phone call, medical counter), high-stakes consonant contrast strips (/r/, /l/, /s/, /z/, /th/, /k/), phonetic-alphabet reference card, and text/portal backup checklist; an AAC device or communication board organized with Openers, Follow-Up/Topic-Pivot phrases, and Closers; adult conversation-arc planner; familiar vs. unfamiliar partner scenario cards; a post-graduation communication maintenance blueprint, technical-vocabulary sound-pattern cards (/r/, /s/, /l/, /th/, /ch/, /sh/), adult service directory (college disability services, vocational rehab, outpatient SLP), and quarterly self-check log"),
+  levelAdaptations: remWaveLevelAdaptations("Speech and Communication · Grade 12 · Skill Lessons · Fall 2026", "9-12", "adult-setting repair cards (work shift, phone call, medical counter), high-stakes consonant contrast strips (/r/, /l/, /s/, /z/, /th/, /k/), phonetic-alphabet reference card, and text/portal backup checklist; an AAC device or communication board organized with Openers, Follow-Up/Topic-Pivot phrases, and Closers; adult conversation-arc planner; familiar vs. unfamiliar partner scenario cards; a post-graduation communication maintenance blueprint, technical-vocabulary sound-pattern cards (/r/, /s/, /l/, /th/, /ch/, /sh/), adult service directory (college disability services, vocational rehab, outpatient SLP), and quarterly self-check log", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

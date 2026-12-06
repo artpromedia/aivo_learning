@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 17 skill(s) in `k12w2-geography-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -67,8 +66,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-geography-12-weigh-geospatial-ethics", "Design safeguards for location data", "Geography · Grade 12 · Skill Lessons · Fall 2026 · Grade 12", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Design safeguards for location data: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities ask for responses about features or spatial relationships from maps and descriptions. No separately authored object-based spatial task aligns with the evidence in this pack."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-argue-place-distinctiveness-instruction", title: "Make a case for a place's distinctiveness: worked example",
     skillId: S_aivoGeography12ArguePlaceDistinctiveness, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-argue-place-distinctiveness","steps"],
@@ -77,10 +78,8 @@ const activities: Activity[] = [
   }, [
     "Arguing what makes a place genuinely distinctive requires more than listing scenic adjectives—it demands a fair comparison against a peer place using multiple independent sources, paired with explicit boundaries on where the distinctiveness claim stops. Comparing Valparaíso with peer Pacific port Callao across three documented sources isolates real structural differences: Source 1 explains how Valparaíso's sub-400 m coastal shelf drove vertical hillside urbanism linked by 16 funiculars, unlike Callao's flat alluvial plain, while Source 2 contrasts Valparaíso's heritage-port niche (0.8M TEUs) with Callao's megaport scale (2.7M TEUs). Equally important, Source 3 establishes the argument's limits: Valparaíso is not uniquely immune to subduction-zone earthquakes or port-truck congestion, which it shares with Callao. Strong geographic arguments prove distinctiveness through controlled comparison and intellectual honesty. Follow the worked example step by step; replay or pause any part before continuing.",
     "Arguing what makes a place genuinely distinctive requires more than listing scenic adjectives—it demands a fair comparison against a peer place using multiple independent sources, paired with explicit boundaries on where the distinctiveness claim stops. Comparing Valparaíso with peer Pacific port Callao across three documented sources isolates real structural differences: Source 1 explains how Valparaíso's sub-400 m coastal shelf drove vertical hillside urbanism linked by 16 funiculars, unlike Callao's flat alluvial plain, while Source 2 contrasts Valparaíso's heritage-port niche (0.8M TEUs) with Callao's megaport scale (2.7M TEUs). Equally important, Source 3 establishes the argument's limits: Valparaíso is not uniquely immune to subduction-zone earthquakes or port-truck congestion, which it shares with Callao. Strong geographic arguments prove distinctiveness through controlled comparison and intellectual honesty. Listen or read along; use a key word, tap, or card when ready.",
-    "Arguing what makes a place genuinely distinctive requires more than listing scenic adjectives—it demands a fair comparison against a peer place using multiple independent sources, paired with explicit boundaries on where the distinctiveness claim stops. Comparing Valparaíso with peer Pacific port Callao across three documented sources isolates real structural differences: Source 1 explains how Valparaíso's sub-400 m coastal shelf drove vertical hillside urbanism linked by 16 funiculars, unlike Callao's flat alluvial plain, while Source 2 contrasts Valparaíso's heritage-port niche (0.8M TEUs) with Callao's megaport scale (2.7M TEUs). Equally important, Source 3 establishes the argument's limits: Valparaíso is not uniquely immune to subduction-zone earthquakes or port-truck congestion, which it shares with Callao. Strong geographic arguments prove distinctiveness through controlled comparison and intellectual honesty. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful comparative city dossiers, coastal topographic transects, and port-throughput reference tables mirroring the lesson board while reading aloud; no response is required yet. Say: Arguing what makes a place genuinely distinctive requires more than listing scenic adjectives—it demands a fair comparison against a peer place using multiple independent sources, paired with explicit boundaries on where the distinctiveness claim stops. Comparing Valparaíso with peer Pacific port Callao across three documented sources isolates real structural differences: Source 1 explains how Valparaíso's sub-400 m coastal shelf drove vertical hillside urbanism linked by 16 funiculars, unlike Callao's flat alluvial plain, while Source 2 contrasts Valparaíso's heritage-port niche (0.8M TEUs) with Callao's megaport scale (2.7M TEUs). Equally important, Source 3 establishes the argument's limits: Valparaíso is not uniquely immune to subduction-zone earthquakes or port-truck congestion, which it shares with Callao. Strong geographic arguments prove distinctiveness through controlled comparison and intellectual honesty.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-argue-place-distinctiveness-guided", title: "Make a case for a place's distinctiveness: guided practice",
     skillId: S_aivoGeography12ArguePlaceDistinctiveness, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-argue-place-distinctiveness","steps"],
@@ -90,10 +89,8 @@ const activities: Activity[] = [
   }, [
     "Using all three sources in the dossier, why does comparing Valparaíso with Callao strengthen an argument about Valparaíso's distinctiveness more than describing Valparaíso alone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using all three sources in the dossier, why does comparing Valparaíso with Callao strengthen an argument about Valparaíso's distinctiveness more than describing Valparaíso alone? Answer with a single key word, number, tap, or card choice.",
-    "Using all three sources in the dossier, why does comparing Valparaíso with Callao strengthen an argument about Valparaíso's distinctiveness more than describing Valparaíso alone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparative city dossiers, coastal topographic transects, and port-throughput reference tables on the desk, using all three sources in the dossier, why does comparing Valparaíso with Callao strengthen an argument about Valparaíso's distinctiveness more than describing Valparaíso alone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-argue-place-distinctiveness-independent", title: "Make a case for a place's distinctiveness: independent check",
     skillId: S_aivoGeography12ArguePlaceDistinctiveness, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-argue-place-distinctiveness"],
@@ -103,10 +100,8 @@ const activities: Activity[] = [
   }, [
     "Which evidence-based thesis statement accurately cites multiple dossier sources while stating an honest limit on Valparaíso's distinctiveness? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which evidence-based thesis statement accurately cites multiple dossier sources while stating an honest limit on Valparaíso's distinctiveness? Answer with a single key word, number, tap, or card choice.",
-    "Which evidence-based thesis statement accurately cites multiple dossier sources while stating an honest limit on Valparaíso's distinctiveness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparative city dossiers, coastal topographic transects, and port-throughput reference tables on the desk, which evidence-based thesis statement accurately cites multiple dossier sources while stating an honest limit on Valparaíso's distinctiveness? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-argue-place-distinctiveness-match", title: "Make a case for a place's distinctiveness: sort and match",
     skillId: S_aivoGeography12ArguePlaceDistinctiveness, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-argue-place-distinctiveness"],
@@ -121,10 +116,8 @@ const activities: Activity[] = [
   }, [
     "Match each dossier element to its specific argumentative function in a Grade 12 place-distinctiveness essay. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each dossier element to its specific argumentative function in a Grade 12 place-distinctiveness essay. Tap, slide, or name each matching pair.",
-    "Match each dossier element to its specific argumentative function in a Grade 12 place-distinctiveness essay. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful comparative city dossiers, coastal topographic transects, and port-throughput reference tables on the desk, match each dossier element to its specific argumentative function in a Grade 12 place-distinctiveness essay. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-argue-place-distinctiveness-check", title: "Make a case for a place's distinctiveness: formative check",
     skillId: S_aivoGeography12ArguePlaceDistinctiveness, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-argue-place-distinctiveness","rubric-cards"],
@@ -134,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "A student submits a draft arguing that Valparaíso is distinctive solely because 'it has colorful painted houses and a lively harbor atmosphere,' citing one travel blog. What two upgrades does the argument require? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student submits a draft arguing that Valparaíso is distinctive solely because 'it has colorful painted houses and a lively harbor atmosphere,' citing one travel blog. What two upgrades does the argument require? Answer with a single key word, number, tap, or card choice.",
-    "A student submits a draft arguing that Valparaíso is distinctive solely because 'it has colorful painted houses and a lively harbor atmosphere,' citing one travel blog. What two upgrades does the argument require? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparative city dossiers, coastal topographic transects, and port-throughput reference tables on the desk, a student submits a draft arguing that Valparaíso is distinctive solely because 'it has colorful painted houses and a lively harbor atmosphere,' citing one travel blog. What two upgrades does the argument require? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-argue-place-distinctiveness-reteach", title: "Make a case for a place's distinctiveness: another way in",
     skillId: S_aivoGeography12ArguePlaceDistinctiveness, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-argue-place-distinctiveness","steps"],
@@ -146,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "Build a place-distinctiveness argument with the C–T–L triangle: Fair Comparator, Three-Source Evidence, and Explicit Limit. First, pick a fair comparator (compare a Pacific port to another Pacific port, not to an inland desert town) so shared background traits cancel out. Second, cite three distinct empirical lenses—for instance physical site/morphology, economic function, and cultural/historical landscape. Third, write one candid qualifier sentence naming regional dynamics the two places share, proving your claim rests on evidence rather than boosterism. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a place-distinctiveness argument with the C–T–L triangle: Fair Comparator, Three-Source Evidence, and Explicit Limit. First, pick a fair comparator (compare a Pacific port to another Pacific port, not to an inland desert town) so shared background traits cancel out. Second, cite three distinct empirical lenses—for instance physical site/morphology, economic function, and cultural/historical landscape. Third, write one candid qualifier sentence naming regional dynamics the two places share, proving your claim rests on evidence rather than boosterism. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a place-distinctiveness argument with the C–T–L triangle: Fair Comparator, Three-Source Evidence, and Explicit Limit. First, pick a fair comparator (compare a Pacific port to another Pacific port, not to an inland desert town) so shared background traits cancel out. Second, cite three distinct empirical lenses—for instance physical site/morphology, economic function, and cultural/historical landscape. Third, write one candid qualifier sentence naming regional dynamics the two places share, proving your claim rests on evidence rather than boosterism. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful comparative city dossiers, coastal topographic transects, and port-throughput reference tables mirroring the lesson board while reading aloud; no response is required yet. Say: Build a place-distinctiveness argument with the C–T–L triangle: Fair Comparator, Three-Source Evidence, and Explicit Limit. First, pick a fair comparator (compare a Pacific port to another Pacific port, not to an inland desert town) so shared background traits cancel out. Second, cite three distinct empirical lenses—for instance physical site/morphology, economic function, and cultural/historical landscape. Third, write one candid qualifier sentence naming regional dynamics the two places share, proving your claim rests on evidence rather than boosterism.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-argue-place-distinctiveness-transfer", title: "Make a case for a place's distinctiveness: gulf Coast regional symposium",
     skillId: S_aivoGeography12ArguePlaceDistinctiveness, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -160,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "A student argues New Orleans is distinctive compared with peer Gulf port Mobile, Alabama, citing: (1) USGS elevation maps showing below-sea-level Mississippi delta basins inside ring levees, (2) USACE tonnage records linking New Orleans to the entire interior Mississippi River watershed, and (3) architectural/linguistic surveys of Creole and Afro-Caribbean neighborhoods. Which qualifying sentence appropriately states a limit on this claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student argues New Orleans is distinctive compared with peer Gulf port Mobile, Alabama, citing: (1) USGS elevation maps showing below-sea-level Mississippi delta basins inside ring levees, (2) USACE tonnage records linking New Orleans to the entire interior Mississippi River watershed, and (3) architectural/linguistic surveys of Creole and Afro-Caribbean neighborhoods. Which qualifying sentence appropriately states a limit on this claim? Answer with a single key word, number, tap, or card choice.",
-    "A student argues New Orleans is distinctive compared with peer Gulf port Mobile, Alabama, citing: (1) USGS elevation maps showing below-sea-level Mississippi delta basins inside ring levees, (2) USACE tonnage records linking New Orleans to the entire interior Mississippi River watershed, and (3) architectural/linguistic surveys of Creole and Afro-Caribbean neighborhoods. Which qualifying sentence appropriately states a limit on this claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparative city dossiers, coastal topographic transects, and port-throughput reference tables on the desk, a student argues New Orleans is distinctive compared with peer Gulf port Mobile, Alabama, citing: (1) USGS elevation maps showing below-sea-level Mississippi delta basins inside ring levees, (2) USACE tonnage records linking New Orleans to the entire interior Mississippi River watershed, and (3) architectural/linguistic surveys of Creole and Afro-Caribbean neighborhoods. Which qualifying sentence appropriately states a limit on this claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-argue-place-distinctiveness-show", title: "Make a case for a place's distinctiveness: show what you know",
     skillId: S_aivoGeography12ArguePlaceDistinctiveness, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-argue-place-distinctiveness","rubric-cards","help-cards"],
@@ -174,10 +161,8 @@ const activities: Activity[] = [
   }, [
     "To argue what sets Rotterdam apart from peer North Sea port Antwerp using three sources—a Rhine-Meuse delta bathymetry chart, Eurostat bulk-and-container tonnage tables, and a post-1940 urban-reconstruction archive—which statement best synthesizes distinctiveness and its analytical limits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To argue what sets Rotterdam apart from peer North Sea port Antwerp using three sources—a Rhine-Meuse delta bathymetry chart, Eurostat bulk-and-container tonnage tables, and a post-1940 urban-reconstruction archive—which statement best synthesizes distinctiveness and its analytical limits? Answer with a single key word, number, tap, or card choice.",
-    "To argue what sets Rotterdam apart from peer North Sea port Antwerp using three sources—a Rhine-Meuse delta bathymetry chart, Eurostat bulk-and-container tonnage tables, and a post-1940 urban-reconstruction archive—which statement best synthesizes distinctiveness and its analytical limits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparative city dossiers, coastal topographic transects, and port-throughput reference tables on the desk, to argue what sets Rotterdam apart from peer North Sea port Antwerp using three sources—a Rhine-Meuse delta bathymetry chart, Eurostat bulk-and-container tonnage tables, and a post-1940 urban-reconstruction archive—which statement best synthesizes distinctiveness and its analytical limits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-brief-decision-makers-instruction", title: "Brief a local decision maker: worked example",
     skillId: S_aivoGeography12BriefDecisionMakers, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-brief-decision-makers","steps"],
@@ -186,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "Briefing elected officials, agency directors, or community boards demands translating complex GIS layers and statistical tables into plain-language, decision-ready recommendations—without hiding data uncertainty. Commissioners facing a five-minute vote on $450,000 do not need a lecture on geocoding algorithms; they need the bottom-line action up front, backed by crisp comparative metrics and a transparent caveat. Here, Precinct 4 clearly warrants primary immediate funding (48 heat EMS calls per 10,000, 31% without AC, zero walkable cooling hubs, high data confidence), while Precinct 9 merits secondary support plus improved street-intersection logging because 22% missing unhoused coordinates likely understate its true burden. Leading with a clear recommendation, pairing plain numbers with a visual map/table, and flagging uncertainty builds executive trust. Follow the worked example step by step; replay or pause any part before continuing.",
     "Briefing elected officials, agency directors, or community boards demands translating complex GIS layers and statistical tables into plain-language, decision-ready recommendations—without hiding data uncertainty. Commissioners facing a five-minute vote on $450,000 do not need a lecture on geocoding algorithms; they need the bottom-line action up front, backed by crisp comparative metrics and a transparent caveat. Here, Precinct 4 clearly warrants primary immediate funding (48 heat EMS calls per 10,000, 31% without AC, zero walkable cooling hubs, high data confidence), while Precinct 9 merits secondary support plus improved street-intersection logging because 22% missing unhoused coordinates likely understate its true burden. Leading with a clear recommendation, pairing plain numbers with a visual map/table, and flagging uncertainty builds executive trust. Listen or read along; use a key word, tap, or card when ready.",
-    "Briefing elected officials, agency directors, or community boards demands translating complex GIS layers and statistical tables into plain-language, decision-ready recommendations—without hiding data uncertainty. Commissioners facing a five-minute vote on $450,000 do not need a lecture on geocoding algorithms; they need the bottom-line action up front, backed by crisp comparative metrics and a transparent caveat. Here, Precinct 4 clearly warrants primary immediate funding (48 heat EMS calls per 10,000, 31% without AC, zero walkable cooling hubs, high data confidence), while Precinct 9 merits secondary support plus improved street-intersection logging because 22% missing unhoused coordinates likely understate its true burden. Leading with a clear recommendation, pairing plain numbers with a visual map/table, and flagging uncertainty builds executive trust. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful precinct heat-emergency tables, executive one-page briefing templates, and confidence-rating legends mirroring the lesson board while reading aloud; no response is required yet. Say: Briefing elected officials, agency directors, or community boards demands translating complex GIS layers and statistical tables into plain-language, decision-ready recommendations—without hiding data uncertainty. Commissioners facing a five-minute vote on $450,000 do not need a lecture on geocoding algorithms; they need the bottom-line action up front, backed by crisp comparative metrics and a transparent caveat. Here, Precinct 4 clearly warrants primary immediate funding (48 heat EMS calls per 10,000, 31% without AC, zero walkable cooling hubs, high data confidence), while Precinct 9 merits secondary support plus improved street-intersection logging because 22% missing unhoused coordinates likely understate its true burden. Leading with a clear recommendation, pairing plain numbers with a visual map/table, and flagging uncertainty builds executive trust.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-brief-decision-makers-guided", title: "Brief a local decision maker: guided practice",
     skillId: S_aivoGeography12BriefDecisionMakers, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-brief-decision-makers","steps"],
@@ -199,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "Opening a 5-minute briefing for County Commissioners using this dataset, which recommendation lead communicates the spatial evidence most effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Opening a 5-minute briefing for County Commissioners using this dataset, which recommendation lead communicates the spatial evidence most effectively? Answer with a single key word, number, tap, or card choice.",
-    "Opening a 5-minute briefing for County Commissioners using this dataset, which recommendation lead communicates the spatial evidence most effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precinct heat-emergency tables, executive one-page briefing templates, and confidence-rating legends on the desk, opening a 5-minute briefing for County Commissioners using this dataset, which recommendation lead communicates the spatial evidence most effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-brief-decision-makers-independent", title: "Brief a local decision maker: independent check",
     skillId: S_aivoGeography12BriefDecisionMakers, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-brief-decision-makers"],
@@ -212,10 +193,8 @@ const activities: Activity[] = [
   }, [
     "Why must the briefing explicitly mention that 22% of unhoused EMS logs in Precinct 9 lacked exact street intersections rather than quietly omitting that technical footnote? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why must the briefing explicitly mention that 22% of unhoused EMS logs in Precinct 9 lacked exact street intersections rather than quietly omitting that technical footnote? Answer with a single key word, number, tap, or card choice.",
-    "Why must the briefing explicitly mention that 22% of unhoused EMS logs in Precinct 9 lacked exact street intersections rather than quietly omitting that technical footnote? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precinct heat-emergency tables, executive one-page briefing templates, and confidence-rating legends on the desk, why must the briefing explicitly mention that 22% of unhoused EMS logs in Precinct 9 lacked exact street intersections rather than quietly omitting that technical footnote? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-brief-decision-makers-match", title: "Brief a local decision maker: sort and match",
     skillId: S_aivoGeography12BriefDecisionMakers, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-brief-decision-makers"],
@@ -230,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "Match each executive briefing component to the communication standard it satisfies for non-technical decision makers. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each executive briefing component to the communication standard it satisfies for non-technical decision makers. Tap, slide, or name each matching pair.",
-    "Match each executive briefing component to the communication standard it satisfies for non-technical decision makers. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful precinct heat-emergency tables, executive one-page briefing templates, and confidence-rating legends on the desk, match each executive briefing component to the communication standard it satisfies for non-technical decision makers. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-brief-decision-makers-check", title: "Brief a local decision maker: formative check",
     skillId: S_aivoGeography12BriefDecisionMakers, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-brief-decision-makers","rubric-cards"],
@@ -243,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "A draft memo replaces the plain-language Precinct table with four paragraphs of GIS jargon ('kernel density bandwidths, WGS84 datum transforms, Moran's I z-scores') and buries the Precinct 4 recommendation on page three. What core briefing flaw does this create? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A draft memo replaces the plain-language Precinct table with four paragraphs of GIS jargon ('kernel density bandwidths, WGS84 datum transforms, Moran's I z-scores') and buries the Precinct 4 recommendation on page three. What core briefing flaw does this create? Answer with a single key word, number, tap, or card choice.",
-    "A draft memo replaces the plain-language Precinct table with four paragraphs of GIS jargon ('kernel density bandwidths, WGS84 datum transforms, Moran's I z-scores') and buries the Precinct 4 recommendation on page three. What core briefing flaw does this create? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precinct heat-emergency tables, executive one-page briefing templates, and confidence-rating legends on the desk, a draft memo replaces the plain-language Precinct table with four paragraphs of GIS jargon ('kernel density bandwidths, WGS84 datum transforms, Moran's I z-scores') and buries the Precinct 4 recommendation on page three. What core briefing flaw does this create? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-brief-decision-makers-reteach", title: "Brief a local decision maker: another way in",
     skillId: S_aivoGeography12BriefDecisionMakers, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-brief-decision-makers","steps"],
@@ -255,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "Structure any decision-maker brief with the B–E–C–N four-part frame: Bottom Line (what exact action should they take?), Evidence (two or three plain-language numbers anchored to a clean map or table), Caveat (where does the data leave room for doubt, and which way could that doubt tilt the result?), and Next Step (how will we verify impact or close the data gap?). Plain language never means dumbing down the geography—it means stripping jargon so the geographic evidence drives the decision. Follow the worked example step by step; replay or pause any part before continuing.",
     "Structure any decision-maker brief with the B–E–C–N four-part frame: Bottom Line (what exact action should they take?), Evidence (two or three plain-language numbers anchored to a clean map or table), Caveat (where does the data leave room for doubt, and which way could that doubt tilt the result?), and Next Step (how will we verify impact or close the data gap?). Plain language never means dumbing down the geography—it means stripping jargon so the geographic evidence drives the decision. Listen or read along; use a key word, tap, or card when ready.",
-    "Structure any decision-maker brief with the B–E–C–N four-part frame: Bottom Line (what exact action should they take?), Evidence (two or three plain-language numbers anchored to a clean map or table), Caveat (where does the data leave room for doubt, and which way could that doubt tilt the result?), and Next Step (how will we verify impact or close the data gap?). Plain language never means dumbing down the geography—it means stripping jargon so the geographic evidence drives the decision. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful precinct heat-emergency tables, executive one-page briefing templates, and confidence-rating legends mirroring the lesson board while reading aloud; no response is required yet. Say: Structure any decision-maker brief with the B–E–C–N four-part frame: Bottom Line (what exact action should they take?), Evidence (two or three plain-language numbers anchored to a clean map or table), Caveat (where does the data leave room for doubt, and which way could that doubt tilt the result?), and Next Step (how will we verify impact or close the data gap?). Plain language never means dumbing down the geography—it means stripping jargon so the geographic evidence drives the decision.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-brief-decision-makers-transfer", title: "Brief a local decision maker: coastal town council hearing",
     skillId: S_aivoGeography12BriefDecisionMakers, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -269,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "A planner briefs a town council on a 30-meter salt-marsh building setback. Which closing caveat best communicates scientific uncertainty without paralyzing council action? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A planner briefs a town council on a 30-meter salt-marsh building setback. Which closing caveat best communicates scientific uncertainty without paralyzing council action? Answer with a single key word, number, tap, or card choice.",
-    "A planner briefs a town council on a 30-meter salt-marsh building setback. Which closing caveat best communicates scientific uncertainty without paralyzing council action? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precinct heat-emergency tables, executive one-page briefing templates, and confidence-rating legends on the desk, a planner briefs a town council on a 30-meter salt-marsh building setback. Which closing caveat best communicates scientific uncertainty without paralyzing council action? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-brief-decision-makers-show", title: "Brief a local decision maker: show what you know",
     skillId: S_aivoGeography12BriefDecisionMakers, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-brief-decision-makers","rubric-cards","help-cards"],
@@ -283,10 +254,8 @@ const activities: Activity[] = [
   }, [
     "A school superintendent has five minutes to choose which 10 diesel school buses to replace first with electric buses. Your data shows South Depot routes average 19.2 µg/m³ cabin PM2.5 and serve schools with 18% student asthma rates (complete sensor data), West Depot averages 9.1 µg/m³ (complete data), and East Depot has 14% asthma rates but 4 of 10 onboard air sensors malfunctioned. Which briefing statement is strongest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school superintendent has five minutes to choose which 10 diesel school buses to replace first with electric buses. Your data shows South Depot routes average 19.2 µg/m³ cabin PM2.5 and serve schools with 18% student asthma rates (complete sensor data), West Depot averages 9.1 µg/m³ (complete data), and East Depot has 14% asthma rates but 4 of 10 onboard air sensors malfunctioned. Which briefing statement is strongest? Answer with a single key word, number, tap, or card choice.",
-    "A school superintendent has five minutes to choose which 10 diesel school buses to replace first with electric buses. Your data shows South Depot routes average 19.2 µg/m³ cabin PM2.5 and serve schools with 18% student asthma rates (complete sensor data), West Depot averages 9.1 µg/m³ (complete data), and East Depot has 14% asthma rates but 4 of 10 onboard air sensors malfunctioned. Which briefing statement is strongest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precinct heat-emergency tables, executive one-page briefing templates, and confidence-rating legends on the desk, a school superintendent has five minutes to choose which 10 diesel school buses to replace first with electric buses. Your data shows South Depot routes average 19.2 µg/m³ cabin PM2.5 and serve schools with 18% student asthma rates (complete sensor data), West Depot averages 9.1 µg/m³ (complete data), and East Depot has 14% asthma rates but 4 of 10 onboard air sensors malfunctioned. Which briefing statement is strongest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-construct-own-regions-instruction", title: "Build a regional map from several measures: worked example",
     skillId: S_aivoGeography12ConstructOwnRegions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-construct-own-regions","steps"],
@@ -295,10 +264,8 @@ const activities: Activity[] = [
   }, [
     "Constructing an original regionalization of a continent is an explicit classification exercise: another geographer should be able to apply your variables, weights, and cutoff rules to the same table and reproduce the exact same map. Look at the standardized South America matrix: because all four indicators share a 0–100 scale, no single unit (like meters versus millimeters) silently overwhelms the rest. Yet how you weight variables reshapes continental borders dramatically. Weighting Elevation heavily (say 60%) fuses Zone 1 (92) and Zone 2 (96) into one High Andean Cordillera region; weighting Precipitation and Forest Cover equally splits humid, forested Northern Andes (78 precip, 45 forest) from arid Central Altiplano (24 precip, 8 forest) while grouping Amazon Basin (95, 94) with Guiana Shield (88, 89). Defending original regions means stating your repeatable rule and proving how sensitivity to weights shifts border zones. Follow the worked example step by step; replay or pause any part before continuing.",
     "Constructing an original regionalization of a continent is an explicit classification exercise: another geographer should be able to apply your variables, weights, and cutoff rules to the same table and reproduce the exact same map. Look at the standardized South America matrix: because all four indicators share a 0–100 scale, no single unit (like meters versus millimeters) silently overwhelms the rest. Yet how you weight variables reshapes continental borders dramatically. Weighting Elevation heavily (say 60%) fuses Zone 1 (92) and Zone 2 (96) into one High Andean Cordillera region; weighting Precipitation and Forest Cover equally splits humid, forested Northern Andes (78 precip, 45 forest) from arid Central Altiplano (24 precip, 8 forest) while grouping Amazon Basin (95, 94) with Guiana Shield (88, 89). Defending original regions means stating your repeatable rule and proving how sensitivity to weights shifts border zones. Listen or read along; use a key word, tap, or card when ready.",
-    "Constructing an original regionalization of a continent is an explicit classification exercise: another geographer should be able to apply your variables, weights, and cutoff rules to the same table and reproduce the exact same map. Look at the standardized South America matrix: because all four indicators share a 0–100 scale, no single unit (like meters versus millimeters) silently overwhelms the rest. Yet how you weight variables reshapes continental borders dramatically. Weighting Elevation heavily (say 60%) fuses Zone 1 (92) and Zone 2 (96) into one High Andean Cordillera region; weighting Precipitation and Forest Cover equally splits humid, forested Northern Andes (78 precip, 45 forest) from arid Central Altiplano (24 precip, 8 forest) while grouping Amazon Basin (95, 94) with Guiana Shield (88, 89). Defending original regions means stating your repeatable rule and proving how sensitivity to weights shifts border zones. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful standardized multi-variable continental tables, weighted-distance worksheets, and blank continental outline maps mirroring the lesson board while reading aloud; no response is required yet. Say: Constructing an original regionalization of a continent is an explicit classification exercise: another geographer should be able to apply your variables, weights, and cutoff rules to the same table and reproduce the exact same map. Look at the standardized South America matrix: because all four indicators share a 0–100 scale, no single unit (like meters versus millimeters) silently overwhelms the rest. Yet how you weight variables reshapes continental borders dramatically. Weighting Elevation heavily (say 60%) fuses Zone 1 (92) and Zone 2 (96) into one High Andean Cordillera region; weighting Precipitation and Forest Cover equally splits humid, forested Northern Andes (78 precip, 45 forest) from arid Central Altiplano (24 precip, 8 forest) while grouping Amazon Basin (95, 94) with Guiana Shield (88, 89). Defending original regions means stating your repeatable rule and proving how sensitivity to weights shifts border zones.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-construct-own-regions-guided", title: "Build a regional map from several measures: guided practice",
     skillId: S_aivoGeography12ConstructOwnRegions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-construct-own-regions","steps"],
@@ -308,10 +275,8 @@ const activities: Activity[] = [
   }, [
     "Using the standardized South America matrix, which two zones stay tightly grouped together under a moisture-and-forest regionalization (weighting Precip 50% + Forest 50%)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the standardized South America matrix, which two zones stay tightly grouped together under a moisture-and-forest regionalization (weighting Precip 50% + Forest 50%)? Answer with a single key word, number, tap, or card choice.",
-    "Using the standardized South America matrix, which two zones stay tightly grouped together under a moisture-and-forest regionalization (weighting Precip 50% + Forest 50%)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standardized multi-variable continental tables, weighted-distance worksheets, and blank continental outline maps on the desk, using the standardized South America matrix, which two zones stay tightly grouped together under a moisture-and-forest regionalization (weighting Precip 50% + Forest 50%)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-construct-own-regions-independent", title: "Build a regional map from several measures: independent check",
     skillId: S_aivoGeography12ConstructOwnRegions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-construct-own-regions"],
@@ -321,10 +286,8 @@ const activities: Activity[] = [
   }, [
     "Why did the geographer standardize precipitation, elevation, urbanization, and forest cover onto a common 0–100 scale before grouping the six zones? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did the geographer standardize precipitation, elevation, urbanization, and forest cover onto a common 0–100 scale before grouping the six zones? Answer with a single key word, number, tap, or card choice.",
-    "Why did the geographer standardize precipitation, elevation, urbanization, and forest cover onto a common 0–100 scale before grouping the six zones? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standardized multi-variable continental tables, weighted-distance worksheets, and blank continental outline maps on the desk, why did the geographer standardize precipitation, elevation, urbanization, and forest cover onto a common 0–100 scale before grouping the six zones? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-construct-own-regions-match", title: "Build a regional map from several measures: sort and match",
     skillId: S_aivoGeography12ConstructOwnRegions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-construct-own-regions"],
@@ -339,10 +302,8 @@ const activities: Activity[] = [
   }, [
     "Match each weighting scheme applied to the South America matrix to the regional grouping it produces. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each weighting scheme applied to the South America matrix to the regional grouping it produces. Tap, slide, or name each matching pair.",
-    "Match each weighting scheme applied to the South America matrix to the regional grouping it produces. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful standardized multi-variable continental tables, weighted-distance worksheets, and blank continental outline maps on the desk, match each weighting scheme applied to the South America matrix to the regional grouping it produces. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-construct-own-regions-check", title: "Build a regional map from several measures: formative check",
     skillId: S_aivoGeography12ConstructOwnRegions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-construct-own-regions","rubric-cards"],
@@ -352,10 +313,8 @@ const activities: Activity[] = [
   }, [
     "A peer draws continental regions freehand on a blank map 'where the landscapes feel different,' without recording cutoffs or weights. Why does this violate scientific regionalization standards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A peer draws continental regions freehand on a blank map 'where the landscapes feel different,' without recording cutoffs or weights. Why does this violate scientific regionalization standards? Answer with a single key word, number, tap, or card choice.",
-    "A peer draws continental regions freehand on a blank map 'where the landscapes feel different,' without recording cutoffs or weights. Why does this violate scientific regionalization standards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standardized multi-variable continental tables, weighted-distance worksheets, and blank continental outline maps on the desk, a peer draws continental regions freehand on a blank map 'where the landscapes feel different,' without recording cutoffs or weights. Why does this violate scientific regionalization standards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-construct-own-regions-reteach", title: "Build a regional map from several measures: another way in",
     skillId: S_aivoGeography12ConstructOwnRegions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-construct-own-regions","steps"],
@@ -364,10 +323,8 @@ const activities: Activity[] = [
   }, [
     "Build reproducible regions in four transparent steps: (1) Select 3–5 variables matched to your question (physical, economic, or human-environment); (2) Standardize every variable onto the same 0–100 or z-score scale so units stay fair; (3) State an explicit clustering rule or threshold (e.g., 'group contiguous zones within 15 points on weighted average'); and (4) Run a sensitivity check—double one variable's weight and document exactly which border zone switches region. Showing what shifts under new weights proves your regional map is a rigorous analytical model, not an arbitrary sketch. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build reproducible regions in four transparent steps: (1) Select 3–5 variables matched to your question (physical, economic, or human-environment); (2) Standardize every variable onto the same 0–100 or z-score scale so units stay fair; (3) State an explicit clustering rule or threshold (e.g., 'group contiguous zones within 15 points on weighted average'); and (4) Run a sensitivity check—double one variable's weight and document exactly which border zone switches region. Showing what shifts under new weights proves your regional map is a rigorous analytical model, not an arbitrary sketch. Listen or read along; use a key word, tap, or card when ready.",
-    "Build reproducible regions in four transparent steps: (1) Select 3–5 variables matched to your question (physical, economic, or human-environment); (2) Standardize every variable onto the same 0–100 or z-score scale so units stay fair; (3) State an explicit clustering rule or threshold (e.g., 'group contiguous zones within 15 points on weighted average'); and (4) Run a sensitivity check—double one variable's weight and document exactly which border zone switches region. Showing what shifts under new weights proves your regional map is a rigorous analytical model, not an arbitrary sketch. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful standardized multi-variable continental tables, weighted-distance worksheets, and blank continental outline maps mirroring the lesson board while reading aloud; no response is required yet. Say: Build reproducible regions in four transparent steps: (1) Select 3–5 variables matched to your question (physical, economic, or human-environment); (2) Standardize every variable onto the same 0–100 or z-score scale so units stay fair; (3) State an explicit clustering rule or threshold (e.g., 'group contiguous zones within 15 points on weighted average'); and (4) Run a sensitivity check—double one variable's weight and document exactly which border zone switches region. Showing what shifts under new weights proves your regional map is a rigorous analytical model, not an arbitrary sketch.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-construct-own-regions-transfer", title: "Build a regional map from several measures: african continental planning lab",
     skillId: S_aivoGeography12ConstructOwnRegions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -378,10 +335,8 @@ const activities: Activity[] = [
   }, [
     "Students regionalize Africa using four standardized variables: Aridity Index, GDP Share in Manufacturing, Median Age, and Coastal Port Access. Under an ecological weighting (Aridity 70%), the Sahel pairs with North African Sahara belts; under an economic-demographic weighting (Manufacturing + Median Age 70%), coastal North Africa pairs instead with Southern Africa's older, more industrialized economies. What does this sensitivity shift demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students regionalize Africa using four standardized variables: Aridity Index, GDP Share in Manufacturing, Median Age, and Coastal Port Access. Under an ecological weighting (Aridity 70%), the Sahel pairs with North African Sahara belts; under an economic-demographic weighting (Manufacturing + Median Age 70%), coastal North Africa pairs instead with Southern Africa's older, more industrialized economies. What does this sensitivity shift demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "Students regionalize Africa using four standardized variables: Aridity Index, GDP Share in Manufacturing, Median Age, and Coastal Port Access. Under an ecological weighting (Aridity 70%), the Sahel pairs with North African Sahara belts; under an economic-demographic weighting (Manufacturing + Median Age 70%), coastal North Africa pairs instead with Southern Africa's older, more industrialized economies. What does this sensitivity shift demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standardized multi-variable continental tables, weighted-distance worksheets, and blank continental outline maps on the desk, students regionalize Africa using four standardized variables: Aridity Index, GDP Share in Manufacturing, Median Age, and Coastal Port Access. Under an ecological weighting (Aridity 70%), the Sahel pairs with North African Sahara belts; under an economic-demographic weighting (Manufacturing + Median Age 70%), coastal North Africa pairs instead with Southern Africa's older, more industrialized economies. What does this sensitivity shift demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-construct-own-regions-show", title: "Build a regional map from several measures: show what you know",
     skillId: S_aivoGeography12ConstructOwnRegions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-construct-own-regions","rubric-cards","help-cards"],
@@ -392,10 +347,8 @@ const activities: Activity[] = [
   }, [
     "Looking back at the South America matrix, Zone 5 (Pampas: Precip 52, Elev 8, Urban 91, Forest 12) and Zone 6 (Patagonia: Precip 18, Elev 34, Urban 86, Forest 14) merge into one 'Southern Urbanized Cone' when Urbanization gets 60% weight, yet split into 'Temperate Grassland' vs. 'Arid Steppe' when Precipitation gets 60% weight. Which defense best justifies a repeatable regionalization? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking back at the South America matrix, Zone 5 (Pampas: Precip 52, Elev 8, Urban 91, Forest 12) and Zone 6 (Patagonia: Precip 18, Elev 34, Urban 86, Forest 14) merge into one 'Southern Urbanized Cone' when Urbanization gets 60% weight, yet split into 'Temperate Grassland' vs. 'Arid Steppe' when Precipitation gets 60% weight. Which defense best justifies a repeatable regionalization? Answer with a single key word, number, tap, or card choice.",
-    "Looking back at the South America matrix, Zone 5 (Pampas: Precip 52, Elev 8, Urban 91, Forest 12) and Zone 6 (Patagonia: Precip 18, Elev 34, Urban 86, Forest 14) merge into one 'Southern Urbanized Cone' when Urbanization gets 60% weight, yet split into 'Temperate Grassland' vs. 'Arid Steppe' when Precipitation gets 60% weight. Which defense best justifies a repeatable regionalization? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standardized multi-variable continental tables, weighted-distance worksheets, and blank continental outline maps on the desk, looking back at the South America matrix, Zone 5 (Pampas: Precip 52, Elev 8, Urban 91, Forest 12) and Zone 6 (Patagonia: Precip 18, Elev 34, Urban 86, Forest 14) merge into one 'Southern Urbanized Cone' when Urbanization gets 60% weight, yet split into 'Temperate Grassland' vs. 'Arid Steppe' when Precipitation gets 60% weight. Which defense best justifies a repeatable regionalization? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-development-indicators-instruction", title: "Check what development measures miss: worked example",
     skillId: S_aivoGeography12CritiqueDevelopmentIndicators, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-critique-development-indicators","steps"],
@@ -404,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "Development is multidimensional—combining economic output, health, education, equity, gender inclusion, and ecological sustainability—so relying on any single headline indicator produces serious blind spots. Comparing Country Solara and Country Verda illustrates why geographers cross-check at least three indicators: Solara's GDP per capita ($34,200 PPP) is roughly 1.8 times higher than Verda's ($18,900), yet Solara trails Verda by 8.7 years in life expectancy, 3.6 years in mean schooling, and 39 percentage points in female secondary completion, while carrying steep income inequality (Gini 0.56) and 4.6× higher per-capita carbon emissions. Even composite metrics like the standard Human Development Index (HDI) miss within-country inequality and carbon overshoot unless paired with the Inequality-Adjusted HDI (IHDI), Gender Inequality Index (GII), and ecological footprint. Follow the worked example step by step; replay or pause any part before continuing.",
     "Development is multidimensional—combining economic output, health, education, equity, gender inclusion, and ecological sustainability—so relying on any single headline indicator produces serious blind spots. Comparing Country Solara and Country Verda illustrates why geographers cross-check at least three indicators: Solara's GDP per capita ($34,200 PPP) is roughly 1.8 times higher than Verda's ($18,900), yet Solara trails Verda by 8.7 years in life expectancy, 3.6 years in mean schooling, and 39 percentage points in female secondary completion, while carrying steep income inequality (Gini 0.56) and 4.6× higher per-capita carbon emissions. Even composite metrics like the standard Human Development Index (HDI) miss within-country inequality and carbon overshoot unless paired with the Inequality-Adjusted HDI (IHDI), Gender Inequality Index (GII), and ecological footprint. Listen or read along; use a key word, tap, or card when ready.",
-    "Development is multidimensional—combining economic output, health, education, equity, gender inclusion, and ecological sustainability—so relying on any single headline indicator produces serious blind spots. Comparing Country Solara and Country Verda illustrates why geographers cross-check at least three indicators: Solara's GDP per capita ($34,200 PPP) is roughly 1.8 times higher than Verda's ($18,900), yet Solara trails Verda by 8.7 years in life expectancy, 3.6 years in mean schooling, and 39 percentage points in female secondary completion, while carrying steep income inequality (Gini 0.56) and 4.6× higher per-capita carbon emissions. Even composite metrics like the standard Human Development Index (HDI) miss within-country inequality and carbon overshoot unless paired with the Inequality-Adjusted HDI (IHDI), Gender Inequality Index (GII), and ecological footprint. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful comparative UNDP/World Bank indicator profiles, Gini and IHDI lookup charts, and sub-national equity briefs mirroring the lesson board while reading aloud; no response is required yet. Say: Development is multidimensional—combining economic output, health, education, equity, gender inclusion, and ecological sustainability—so relying on any single headline indicator produces serious blind spots. Comparing Country Solara and Country Verda illustrates why geographers cross-check at least three indicators: Solara's GDP per capita ($34,200 PPP) is roughly 1.8 times higher than Verda's ($18,900), yet Solara trails Verda by 8.7 years in life expectancy, 3.6 years in mean schooling, and 39 percentage points in female secondary completion, while carrying steep income inequality (Gini 0.56) and 4.6× higher per-capita carbon emissions. Even composite metrics like the standard Human Development Index (HDI) miss within-country inequality and carbon overshoot unless paired with the Inequality-Adjusted HDI (IHDI), Gender Inequality Index (GII), and ecological footprint.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-development-indicators-guided", title: "Check what development measures miss: guided practice",
     skillId: S_aivoGeography12CritiqueDevelopmentIndicators, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-critique-development-indicators","steps"],
@@ -417,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Comparing Solara and Verda across the 2024 profile table, why does Solara's $34,200 GDP per capita give a misleading picture of typical household living conditions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing Solara and Verda across the 2024 profile table, why does Solara's $34,200 GDP per capita give a misleading picture of typical household living conditions? Answer with a single key word, number, tap, or card choice.",
-    "Comparing Solara and Verda across the 2024 profile table, why does Solara's $34,200 GDP per capita give a misleading picture of typical household living conditions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparative UNDP/World Bank indicator profiles, Gini and IHDI lookup charts, and sub-national equity briefs on the desk, comparing Solara and Verda across the 2024 profile table, why does Solara's $34,200 GDP per capita give a misleading picture of typical household living conditions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-development-indicators-independent", title: "Check what development measures miss: independent check",
     skillId: S_aivoGeography12CritiqueDevelopmentIndicators, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-critique-development-indicators"],
@@ -430,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "Suppose an analyst replaces GDP per capita with the standard Human Development Index (HDI: income + life expectancy + schooling). Which two major developmental blind spots from the Solara–Verda table would standard HDI STILL leave unmeasured? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose an analyst replaces GDP per capita with the standard Human Development Index (HDI: income + life expectancy + schooling). Which two major developmental blind spots from the Solara–Verda table would standard HDI STILL leave unmeasured? Answer with a single key word, number, tap, or card choice.",
-    "Suppose an analyst replaces GDP per capita with the standard Human Development Index (HDI: income + life expectancy + schooling). Which two major developmental blind spots from the Solara–Verda table would standard HDI STILL leave unmeasured? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparative UNDP/World Bank indicator profiles, Gini and IHDI lookup charts, and sub-national equity briefs on the desk, suppose an analyst replaces GDP per capita with the standard Human Development Index (HDI: income + life expectancy + schooling). Which two major developmental blind spots from the Solara–Verda table would standard HDI STILL leave unmeasured? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-development-indicators-match", title: "Check what development measures miss: sort and match",
     skillId: S_aivoGeography12CritiqueDevelopmentIndicators, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-critique-development-indicators"],
@@ -448,10 +395,8 @@ const activities: Activity[] = [
   }, [
     "Match each development indicator to what it successfully captures and the critical reality it still misses. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each development indicator to what it successfully captures and the critical reality it still misses. Tap, slide, or name each matching pair.",
-    "Match each development indicator to what it successfully captures and the critical reality it still misses. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful comparative UNDP/World Bank indicator profiles, Gini and IHDI lookup charts, and sub-national equity briefs on the desk, match each development indicator to what it successfully captures and the critical reality it still misses. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-development-indicators-check", title: "Check what development measures miss: formative check",
     skillId: S_aivoGeography12CritiqueDevelopmentIndicators, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-critique-development-indicators","rubric-cards"],
@@ -461,10 +406,8 @@ const activities: Activity[] = [
   }, [
     "A trade advisor argues that because Verda has a low Gini index (0.31), Verda must be wealthier than Solara in total economic output per person. What conceptual error about the Gini index does that claim commit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A trade advisor argues that because Verda has a low Gini index (0.31), Verda must be wealthier than Solara in total economic output per person. What conceptual error about the Gini index does that claim commit? Answer with a single key word, number, tap, or card choice.",
-    "A trade advisor argues that because Verda has a low Gini index (0.31), Verda must be wealthier than Solara in total economic output per person. What conceptual error about the Gini index does that claim commit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparative UNDP/World Bank indicator profiles, Gini and IHDI lookup charts, and sub-national equity briefs on the desk, a trade advisor argues that because Verda has a low Gini index (0.31), Verda must be wealthier than Solara in total economic output per person. What conceptual error about the Gini index does that claim commit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-development-indicators-reteach", title: "Check what development measures miss: another way in",
     skillId: S_aivoGeography12CritiqueDevelopmentIndicators, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-critique-development-indicators","steps"],
@@ -473,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "Never judge a country's well-being with one gauge when you need a full dashboard. Remember the three classic traps of development metrics: (1) The Mean Trap—GDP per capita rises when a few extractive sectors boom even if most households stagnate (check Gini/IHDI); (2) The Domain Trap—economic output doesn't automatically translate into clinics, clean water, or girls' schools (check life expectancy, maternal health, schooling); and (3) The Sustainability & Scale Trap—national averages hide rural/urban divides and high-carbon overshoot (check sub-national data and per-capita CO₂). Follow the worked example step by step; replay or pause any part before continuing.",
     "Never judge a country's well-being with one gauge when you need a full dashboard. Remember the three classic traps of development metrics: (1) The Mean Trap—GDP per capita rises when a few extractive sectors boom even if most households stagnate (check Gini/IHDI); (2) The Domain Trap—economic output doesn't automatically translate into clinics, clean water, or girls' schools (check life expectancy, maternal health, schooling); and (3) The Sustainability & Scale Trap—national averages hide rural/urban divides and high-carbon overshoot (check sub-national data and per-capita CO₂). Listen or read along; use a key word, tap, or card when ready.",
-    "Never judge a country's well-being with one gauge when you need a full dashboard. Remember the three classic traps of development metrics: (1) The Mean Trap—GDP per capita rises when a few extractive sectors boom even if most households stagnate (check Gini/IHDI); (2) The Domain Trap—economic output doesn't automatically translate into clinics, clean water, or girls' schools (check life expectancy, maternal health, schooling); and (3) The Sustainability & Scale Trap—national averages hide rural/urban divides and high-carbon overshoot (check sub-national data and per-capita CO₂). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful comparative UNDP/World Bank indicator profiles, Gini and IHDI lookup charts, and sub-national equity briefs mirroring the lesson board while reading aloud; no response is required yet. Say: Never judge a country's well-being with one gauge when you need a full dashboard. Remember the three classic traps of development metrics: (1) The Mean Trap—GDP per capita rises when a few extractive sectors boom even if most households stagnate (check Gini/IHDI); (2) The Domain Trap—economic output doesn't automatically translate into clinics, clean water, or girls' schools (check life expectancy, maternal health, schooling); and (3) The Sustainability & Scale Trap—national averages hide rural/urban divides and high-carbon overshoot (check sub-national data and per-capita CO₂).",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-development-indicators-transfer", title: "Check what development measures miss: sub-national development audit",
     skillId: S_aivoGeography12CritiqueDevelopmentIndicators, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -487,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "Between 2015 and 2024, Country K's national GNI per capita climbed 35% and national literacy hit 92%, yet disaggregated provincial health surveys show child stunting rose from 28% to 34% in three remote upland provinces lacking paved clinics and clean water. Which indicator limitation does this reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Between 2015 and 2024, Country K's national GNI per capita climbed 35% and national literacy hit 92%, yet disaggregated provincial health surveys show child stunting rose from 28% to 34% in three remote upland provinces lacking paved clinics and clean water. Which indicator limitation does this reveal? Answer with a single key word, number, tap, or card choice.",
-    "Between 2015 and 2024, Country K's national GNI per capita climbed 35% and national literacy hit 92%, yet disaggregated provincial health surveys show child stunting rose from 28% to 34% in three remote upland provinces lacking paved clinics and clean water. Which indicator limitation does this reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparative UNDP/World Bank indicator profiles, Gini and IHDI lookup charts, and sub-national equity briefs on the desk, between 2015 and 2024, Country K's national GNI per capita climbed 35% and national literacy hit 92%, yet disaggregated provincial health surveys show child stunting rose from 28% to 34% in three remote upland provinces lacking paved clinics and clean water. Which indicator limitation does this reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-development-indicators-show", title: "Check what development measures miss: show what you know",
     skillId: S_aivoGeography12CritiqueDevelopmentIndicators, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-critique-development-indicators","rubric-cards","help-cards"],
@@ -501,10 +440,8 @@ const activities: Activity[] = [
   }, [
     "A finance ministry releases a report citing only a 22% ten-year rise in GNI per capita to declare 'broad-based, sustainable human development.' Which trio of counter-indicators best tests what the ministry's single metric could be hiding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A finance ministry releases a report citing only a 22% ten-year rise in GNI per capita to declare 'broad-based, sustainable human development.' Which trio of counter-indicators best tests what the ministry's single metric could be hiding? Answer with a single key word, number, tap, or card choice.",
-    "A finance ministry releases a report citing only a 22% ten-year rise in GNI per capita to declare 'broad-based, sustainable human development.' Which trio of counter-indicators best tests what the ministry's single metric could be hiding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparative UNDP/World Bank indicator profiles, Gini and IHDI lookup charts, and sub-national equity briefs on the desk, a finance ministry releases a report citing only a 22% ten-year rise in GNI per capita to declare 'broad-based, sustainable human development.' Which trio of counter-indicators best tests what the ministry's single metric could be hiding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-model-forecast-instruction", title: "Stress-test a physical forecast: worked example",
     skillId: S_aivoGeography12CritiqueModelForecast, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-critique-model-forecast","steps"],
@@ -513,10 +450,8 @@ const activities: Activity[] = [
   }, [
     "Physical geographic models—whether simulating river floods, sea-level surges, or wildfire plumes—are indispensable planning tools, yet every forecast output depends directly on the assumptions, spatial resolution, and boundary conditions chosen by the modeler. Stress-testing the Red Cedar River 2050 forecast exposes three major vulnerabilities hidden behind its crisp '410 parcels' headline: (1) Stationarity—assuming 1970–2000 rainfall statistics still hold in 2050 ignores warmer-atmosphere cloudburst intensification (jumping exposure to 690 parcels); (2) Frozen land cover—ignoring ongoing suburban paving misses additional runoff (pushing exposure to 980 parcels); and (3) Structural/resolution limits—a 10 m DEM smooths narrow drainage culverts, while assuming a 1962 earthen levee never fails omits high-consequence tail risk. Critiquing a physical model means separating robust conclusions from fragile assumption-driven ones. Follow the worked example step by step; replay or pause any part before continuing.",
     "Physical geographic models—whether simulating river floods, sea-level surges, or wildfire plumes—are indispensable planning tools, yet every forecast output depends directly on the assumptions, spatial resolution, and boundary conditions chosen by the modeler. Stress-testing the Red Cedar River 2050 forecast exposes three major vulnerabilities hidden behind its crisp '410 parcels' headline: (1) Stationarity—assuming 1970–2000 rainfall statistics still hold in 2050 ignores warmer-atmosphere cloudburst intensification (jumping exposure to 690 parcels); (2) Frozen land cover—ignoring ongoing suburban paving misses additional runoff (pushing exposure to 980 parcels); and (3) Structural/resolution limits—a 10 m DEM smooths narrow drainage culverts, while assuming a 1962 earthen levee never fails omits high-consequence tail risk. Critiquing a physical model means separating robust conclusions from fragile assumption-driven ones. Listen or read along; use a key word, tap, or card when ready.",
-    "Physical geographic models—whether simulating river floods, sea-level surges, or wildfire plumes—are indispensable planning tools, yet every forecast output depends directly on the assumptions, spatial resolution, and boundary conditions chosen by the modeler. Stress-testing the Red Cedar River 2050 forecast exposes three major vulnerabilities hidden behind its crisp '410 parcels' headline: (1) Stationarity—assuming 1970–2000 rainfall statistics still hold in 2050 ignores warmer-atmosphere cloudburst intensification (jumping exposure to 690 parcels); (2) Frozen land cover—ignoring ongoing suburban paving misses additional runoff (pushing exposure to 980 parcels); and (3) Structural/resolution limits—a 10 m DEM smooths narrow drainage culverts, while assuming a 1962 earthen levee never fails omits high-consequence tail risk. Critiquing a physical model means separating robust conclusions from fragile assumption-driven ones. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful hydrologic flood-model specification sheets, DEM resolution diagrams, and scenario sensitivity tables mirroring the lesson board while reading aloud; no response is required yet. Say: Physical geographic models—whether simulating river floods, sea-level surges, or wildfire plumes—are indispensable planning tools, yet every forecast output depends directly on the assumptions, spatial resolution, and boundary conditions chosen by the modeler. Stress-testing the Red Cedar River 2050 forecast exposes three major vulnerabilities hidden behind its crisp '410 parcels' headline: (1) Stationarity—assuming 1970–2000 rainfall statistics still hold in 2050 ignores warmer-atmosphere cloudburst intensification (jumping exposure to 690 parcels); (2) Frozen land cover—ignoring ongoing suburban paving misses additional runoff (pushing exposure to 980 parcels); and (3) Structural/resolution limits—a 10 m DEM smooths narrow drainage culverts, while assuming a 1962 earthen levee never fails omits high-consequence tail risk. Critiquing a physical model means separating robust conclusions from fragile assumption-driven ones.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-model-forecast-guided", title: "Stress-test a physical forecast: guided practice",
     skillId: S_aivoGeography12CritiqueModelForecast, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-critique-model-forecast","steps"],
@@ -526,10 +461,8 @@ const activities: Activity[] = [
   }, [
     "Examining the Red Cedar River sensitivity runs, which two modeling assumptions cause the Baseline forecast (410 parcels) to understate plausible 2050 flood exposure by more than half? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examining the Red Cedar River sensitivity runs, which two modeling assumptions cause the Baseline forecast (410 parcels) to understate plausible 2050 flood exposure by more than half? Answer with a single key word, number, tap, or card choice.",
-    "Examining the Red Cedar River sensitivity runs, which two modeling assumptions cause the Baseline forecast (410 parcels) to understate plausible 2050 flood exposure by more than half? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hydrologic flood-model specification sheets, DEM resolution diagrams, and scenario sensitivity tables on the desk, examining the Red Cedar River sensitivity runs, which two modeling assumptions cause the Baseline forecast (410 parcels) to understate plausible 2050 flood exposure by more than half? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-model-forecast-independent", title: "Stress-test a physical forecast: independent check",
     skillId: S_aivoGeography12CritiqueModelForecast, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-critique-model-forecast"],
@@ -539,10 +472,8 @@ const activities: Activity[] = [
   }, [
     "Why does using a 10 m DEM and excluding any levee-breach scenario create localized blind spots even inside Run C's higher 980-parcel estimate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does using a 10 m DEM and excluding any levee-breach scenario create localized blind spots even inside Run C's higher 980-parcel estimate? Answer with a single key word, number, tap, or card choice.",
-    "Why does using a 10 m DEM and excluding any levee-breach scenario create localized blind spots even inside Run C's higher 980-parcel estimate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hydrologic flood-model specification sheets, DEM resolution diagrams, and scenario sensitivity tables on the desk, why does using a 10 m DEM and excluding any levee-breach scenario create localized blind spots even inside Run C's higher 980-parcel estimate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-model-forecast-match", title: "Stress-test a physical forecast: sort and match",
     skillId: S_aivoGeography12CritiqueModelForecast, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-critique-model-forecast"],
@@ -557,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "Match each modeling choice in the Red Cedar River study to the specific physical-forecast limitation it creates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each modeling choice in the Red Cedar River study to the specific physical-forecast limitation it creates. Tap, slide, or name each matching pair.",
-    "Match each modeling choice in the Red Cedar River study to the specific physical-forecast limitation it creates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful hydrologic flood-model specification sheets, DEM resolution diagrams, and scenario sensitivity tables on the desk, match each modeling choice in the Red Cedar River study to the specific physical-forecast limitation it creates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-model-forecast-check", title: "Stress-test a physical forecast: formative check",
     skillId: S_aivoGeography12CritiqueModelForecast, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-critique-model-forecast","rubric-cards"],
@@ -570,10 +499,8 @@ const activities: Activity[] = [
   }, [
     "After viewing the stress test, a council member concludes: 'Since the model ranges from 410 to 980 parcels, physical flood models are useless and we should skip flood mapping altogether.' How should a geographer respond? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After viewing the stress test, a council member concludes: 'Since the model ranges from 410 to 980 parcels, physical flood models are useless and we should skip flood mapping altogether.' How should a geographer respond? Answer with a single key word, number, tap, or card choice.",
-    "After viewing the stress test, a council member concludes: 'Since the model ranges from 410 to 980 parcels, physical flood models are useless and we should skip flood mapping altogether.' How should a geographer respond? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hydrologic flood-model specification sheets, DEM resolution diagrams, and scenario sensitivity tables on the desk, after viewing the stress test, a council member concludes: 'Since the model ranges from 410 to 980 parcels, physical flood models are useless and we should skip flood mapping altogether.' How should a geographer respond? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-model-forecast-reteach", title: "Stress-test a physical forecast: another way in",
     skillId: S_aivoGeography12CritiqueModelForecast, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-critique-model-forecast","steps"],
@@ -582,10 +509,8 @@ const activities: Activity[] = [
   }, [
     "Stress-test any physical forecast with four engineering questions: (1) Stationarity—does it assume past weather statistics still apply? (2) Coupled Human Change—did it freeze land use, pumping, or infrastructure growth? (3) Resolution—are grid cells fine enough to see the ditches, levees, or canyons that matter? (4) Edge Cases—what happens if a dam, levee, or wind shift breaks normal bounds? Remember: critiquing a model's limits does not mean discarding science—it shows which conclusions hold steady across scenarios and which depend heavily on sensitive inputs. Follow the worked example step by step; replay or pause any part before continuing.",
     "Stress-test any physical forecast with four engineering questions: (1) Stationarity—does it assume past weather statistics still apply? (2) Coupled Human Change—did it freeze land use, pumping, or infrastructure growth? (3) Resolution—are grid cells fine enough to see the ditches, levees, or canyons that matter? (4) Edge Cases—what happens if a dam, levee, or wind shift breaks normal bounds? Remember: critiquing a model's limits does not mean discarding science—it shows which conclusions hold steady across scenarios and which depend heavily on sensitive inputs. Listen or read along; use a key word, tap, or card when ready.",
-    "Stress-test any physical forecast with four engineering questions: (1) Stationarity—does it assume past weather statistics still apply? (2) Coupled Human Change—did it freeze land use, pumping, or infrastructure growth? (3) Resolution—are grid cells fine enough to see the ditches, levees, or canyons that matter? (4) Edge Cases—what happens if a dam, levee, or wind shift breaks normal bounds? Remember: critiquing a model's limits does not mean discarding science—it shows which conclusions hold steady across scenarios and which depend heavily on sensitive inputs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful hydrologic flood-model specification sheets, DEM resolution diagrams, and scenario sensitivity tables mirroring the lesson board while reading aloud; no response is required yet. Say: Stress-test any physical forecast with four engineering questions: (1) Stationarity—does it assume past weather statistics still apply? (2) Coupled Human Change—did it freeze land use, pumping, or infrastructure growth? (3) Resolution—are grid cells fine enough to see the ditches, levees, or canyons that matter? (4) Edge Cases—what happens if a dam, levee, or wind shift breaks normal bounds? Remember: critiquing a model's limits does not mean discarding science—it shows which conclusions hold steady across scenarios and which depend heavily on sensitive inputs.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-model-forecast-transfer", title: "Stress-test a physical forecast: coastal aquifer salinity review",
     skillId: S_aivoGeography12CritiqueModelForecast, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -596,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "A groundwater-salinity model forecasts that municipal wells 3 km inland will remain freshwater through 2045, assuming steady 2018 pumping rates, average rainfall, and zero sea-level rise. Which stress test best probes the model's key assumptions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A groundwater-salinity model forecasts that municipal wells 3 km inland will remain freshwater through 2045, assuming steady 2018 pumping rates, average rainfall, and zero sea-level rise. Which stress test best probes the model's key assumptions? Answer with a single key word, number, tap, or card choice.",
-    "A groundwater-salinity model forecasts that municipal wells 3 km inland will remain freshwater through 2045, assuming steady 2018 pumping rates, average rainfall, and zero sea-level rise. Which stress test best probes the model's key assumptions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hydrologic flood-model specification sheets, DEM resolution diagrams, and scenario sensitivity tables on the desk, a groundwater-salinity model forecasts that municipal wells 3 km inland will remain freshwater through 2045, assuming steady 2018 pumping rates, average rainfall, and zero sea-level rise. Which stress test best probes the model's key assumptions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-critique-model-forecast-show", title: "Stress-test a physical forecast: show what you know",
     skillId: S_aivoGeography12CritiqueModelForecast, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-critique-model-forecast","rubric-cards","help-cards"],
@@ -610,10 +533,8 @@ const activities: Activity[] = [
   }, [
     "A regional agency publishes a single deterministic 2040 wildfire-smoke forecast map using 12 km grid cells, historical 1990–2010 wind patterns, and constant timber fuel loads, concluding Valley Town will stay 'low smoke.' Which critique best identifies the forecast's assumption limits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A regional agency publishes a single deterministic 2040 wildfire-smoke forecast map using 12 km grid cells, historical 1990–2010 wind patterns, and constant timber fuel loads, concluding Valley Town will stay 'low smoke.' Which critique best identifies the forecast's assumption limits? Answer with a single key word, number, tap, or card choice.",
-    "A regional agency publishes a single deterministic 2040 wildfire-smoke forecast map using 12 km grid cells, historical 1990–2010 wind patterns, and constant timber fuel loads, concluding Valley Town will stay 'low smoke.' Which critique best identifies the forecast's assumption limits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hydrologic flood-model specification sheets, DEM resolution diagrams, and scenario sensitivity tables on the desk, a regional agency publishes a single deterministic 2040 wildfire-smoke forecast map using 12 km grid cells, historical 1990–2010 wind patterns, and constant timber fuel loads, concluding Valley Town will stay 'low smoke.' Which critique best identifies the forecast's assumption limits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-project-position-instruction", title: "Defend a recommendation on a contested project: worked example",
     skillId: S_aivoGeography12DefendProjectPosition, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-defend-project-position","steps"],
@@ -622,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "Defending a position on a contested environmental project at the Grade 12 level goes far beyond binary 'build it / ban it' slogans. A persuasive geographic recommendation synthesizes evidence from all four sources, selects the spatially smartest path, and directly answers the strongest counterargument. In the Desert Sun dossier, approving the undisturbed mesa ignores severe ecological and cultural-heritage losses (Sources 2 and 3), while rejecting utility solar outright sacrifices 520,000 t CO₂/yr in emissions reductions, grid reliability for 140,000 homes, and $3.4M/yr in school revenues (Sources 1 and 4). Defending conditional approval on the retired-farmland brownfield 18 km west integrates all four sources and directly rebuts the developer's +8% cost objection by weighing modest upfront grading against avoided wildlife litigation delays and permanent cultural-site preservation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Defending a position on a contested environmental project at the Grade 12 level goes far beyond binary 'build it / ban it' slogans. A persuasive geographic recommendation synthesizes evidence from all four sources, selects the spatially smartest path, and directly answers the strongest counterargument. In the Desert Sun dossier, approving the undisturbed mesa ignores severe ecological and cultural-heritage losses (Sources 2 and 3), while rejecting utility solar outright sacrifices 520,000 t CO₂/yr in emissions reductions, grid reliability for 140,000 homes, and $3.4M/yr in school revenues (Sources 1 and 4). Defending conditional approval on the retired-farmland brownfield 18 km west integrates all four sources and directly rebuts the developer's +8% cost objection by weighing modest upfront grading against avoided wildlife litigation delays and permanent cultural-site preservation. Listen or read along; use a key word, tap, or card when ready.",
-    "Defending a position on a contested environmental project at the Grade 12 level goes far beyond binary 'build it / ban it' slogans. A persuasive geographic recommendation synthesizes evidence from all four sources, selects the spatially smartest path, and directly answers the strongest counterargument. In the Desert Sun dossier, approving the undisturbed mesa ignores severe ecological and cultural-heritage losses (Sources 2 and 3), while rejecting utility solar outright sacrifices 520,000 t CO₂/yr in emissions reductions, grid reliability for 140,000 homes, and $3.4M/yr in school revenues (Sources 1 and 4). Defending conditional approval on the retired-farmland brownfield 18 km west integrates all four sources and directly rebuts the developer's +8% cost objection by weighing modest upfront grading against avoided wildlife litigation delays and permanent cultural-site preservation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-source project evidence dossiers, stakeholder trade-off matrices, and rebuttal planning sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Defending a position on a contested environmental project at the Grade 12 level goes far beyond binary 'build it / ban it' slogans. A persuasive geographic recommendation synthesizes evidence from all four sources, selects the spatially smartest path, and directly answers the strongest counterargument. In the Desert Sun dossier, approving the undisturbed mesa ignores severe ecological and cultural-heritage losses (Sources 2 and 3), while rejecting utility solar outright sacrifices 520,000 t CO₂/yr in emissions reductions, grid reliability for 140,000 homes, and $3.4M/yr in school revenues (Sources 1 and 4). Defending conditional approval on the retired-farmland brownfield 18 km west integrates all four sources and directly rebuts the developer's +8% cost objection by weighing modest upfront grading against avoided wildlife litigation delays and permanent cultural-site preservation.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-project-position-guided", title: "Defend a recommendation on a contested project: guided practice",
     skillId: S_aivoGeography12DefendProjectPosition, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-defend-project-position","steps"],
@@ -635,10 +554,8 @@ const activities: Activity[] = [
   }, [
     "Synthesizing all four sources in the Desert Sun dossier, which position statement delivers the strongest evidence-based recommendation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Synthesizing all four sources in the Desert Sun dossier, which position statement delivers the strongest evidence-based recommendation? Answer with a single key word, number, tap, or card choice.",
-    "Synthesizing all four sources in the Desert Sun dossier, which position statement delivers the strongest evidence-based recommendation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-source project evidence dossiers, stakeholder trade-off matrices, and rebuttal planning sheets on the desk, synthesizing all four sources in the Desert Sun dossier, which position statement delivers the strongest evidence-based recommendation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-project-position-independent", title: "Defend a recommendation on a contested project: independent check",
     skillId: S_aivoGeography12DefendProjectPosition, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-defend-project-position"],
@@ -648,10 +565,8 @@ const activities: Activity[] = [
   }, [
     "The solar developer raises the strongest objection against moving to the retired-farmland alternative: 'Interconnection and site grading raise upfront capital cost by 8%.' Which rebuttal best answers this objection using dossier evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The solar developer raises the strongest objection against moving to the retired-farmland alternative: 'Interconnection and site grading raise upfront capital cost by 8%.' Which rebuttal best answers this objection using dossier evidence? Answer with a single key word, number, tap, or card choice.",
-    "The solar developer raises the strongest objection against moving to the retired-farmland alternative: 'Interconnection and site grading raise upfront capital cost by 8%.' Which rebuttal best answers this objection using dossier evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-source project evidence dossiers, stakeholder trade-off matrices, and rebuttal planning sheets on the desk, the solar developer raises the strongest objection against moving to the retired-farmland alternative: 'Interconnection and site grading raise upfront capital cost by 8%.' Which rebuttal best answers this objection using dossier evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-project-position-match", title: "Defend a recommendation on a contested project: sort and match",
     skillId: S_aivoGeography12DefendProjectPosition, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-defend-project-position"],
@@ -666,10 +581,8 @@ const activities: Activity[] = [
   }, [
     "Match each source from the Desert Sun dossier to the specific evidence domain it contributes to a multi-source defense. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each source from the Desert Sun dossier to the specific evidence domain it contributes to a multi-source defense. Tap, slide, or name each matching pair.",
-    "Match each source from the Desert Sun dossier to the specific evidence domain it contributes to a multi-source defense. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-source project evidence dossiers, stakeholder trade-off matrices, and rebuttal planning sheets on the desk, match each source from the Desert Sun dossier to the specific evidence domain it contributes to a multi-source defense. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-project-position-check", title: "Defend a recommendation on a contested project: formative check",
     skillId: S_aivoGeography12DefendProjectPosition, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-defend-project-position","rubric-cards"],
@@ -679,10 +592,8 @@ const activities: Activity[] = [
   }, [
     "A classmate defends rejecting the mesa by citing only Source 2 (desert tortoise) and Source 3 (ancestral trails), never mentioning Sources 1 or 4. Why does that weaken the essay's persuasiveness before county commissioners? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate defends rejecting the mesa by citing only Source 2 (desert tortoise) and Source 3 (ancestral trails), never mentioning Sources 1 or 4. Why does that weaken the essay's persuasiveness before county commissioners? Answer with a single key word, number, tap, or card choice.",
-    "A classmate defends rejecting the mesa by citing only Source 2 (desert tortoise) and Source 3 (ancestral trails), never mentioning Sources 1 or 4. Why does that weaken the essay's persuasiveness before county commissioners? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-source project evidence dossiers, stakeholder trade-off matrices, and rebuttal planning sheets on the desk, a classmate defends rejecting the mesa by citing only Source 2 (desert tortoise) and Source 3 (ancestral trails), never mentioning Sources 1 or 4. Why does that weaken the essay's persuasiveness before county commissioners? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-project-position-reteach", title: "Defend a recommendation on a contested project: another way in",
     skillId: S_aivoGeography12DefendProjectPosition, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-defend-project-position","steps"],
@@ -691,10 +602,8 @@ const activities: Activity[] = [
   }, [
     "Use the 4-Source Synthesis Grid before writing any contested-project defense: list each source's core metric in four boxes (e.g., Climate/Technical, Ecological, Cultural/Equity, Economic). Next, ask if a spatial mitigation or alternative site resolves key conflicts. Finally, draft your recommendation in three crisp moves: (1) Clear position + spatial condition, (2) Evidence from all four sources linked directly to local facts, and (3) Steel-manned objection + your direct rebuttal showing why your option outperforms the rival choice. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 4-Source Synthesis Grid before writing any contested-project defense: list each source's core metric in four boxes (e.g., Climate/Technical, Ecological, Cultural/Equity, Economic). Next, ask if a spatial mitigation or alternative site resolves key conflicts. Finally, draft your recommendation in three crisp moves: (1) Clear position + spatial condition, (2) Evidence from all four sources linked directly to local facts, and (3) Steel-manned objection + your direct rebuttal showing why your option outperforms the rival choice. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 4-Source Synthesis Grid before writing any contested-project defense: list each source's core metric in four boxes (e.g., Climate/Technical, Ecological, Cultural/Equity, Economic). Next, ask if a spatial mitigation or alternative site resolves key conflicts. Finally, draft your recommendation in three crisp moves: (1) Clear position + spatial condition, (2) Evidence from all four sources linked directly to local facts, and (3) Steel-manned objection + your direct rebuttal showing why your option outperforms the rival choice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-source project evidence dossiers, stakeholder trade-off matrices, and rebuttal planning sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 4-Source Synthesis Grid before writing any contested-project defense: list each source's core metric in four boxes (e.g., Climate/Technical, Ecological, Cultural/Equity, Economic). Next, ask if a spatial mitigation or alternative site resolves key conflicts. Finally, draft your recommendation in three crisp moves: (1) Clear position + spatial condition, (2) Evidence from all four sources linked directly to local facts, and (3) Steel-manned objection + your direct rebuttal showing why your option outperforms the rival choice.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-project-position-transfer", title: "Defend a recommendation on a contested project: estuarine port dredging hearing",
     skillId: S_aivoGeography12DefendProjectPosition, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -705,10 +614,8 @@ const activities: Activity[] = [
   }, [
     "A port proposes deepening its ship channel by 3 meters. Four sources show: (1) +$180M/yr regional trade capacity, (2) dredged sediment contains legacy industrial metals threatening estuarine oyster reefs unless placed in sealed upland containment (+$24M), (3) larger ships could raise diesel exhaust in portside neighborhoods unless shore-power hookups are required, and (4) rival ports threaten to capture regional exports without deeper drafts. Which conditional position best integrates all four sources? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A port proposes deepening its ship channel by 3 meters. Four sources show: (1) +$180M/yr regional trade capacity, (2) dredged sediment contains legacy industrial metals threatening estuarine oyster reefs unless placed in sealed upland containment (+$24M), (3) larger ships could raise diesel exhaust in portside neighborhoods unless shore-power hookups are required, and (4) rival ports threaten to capture regional exports without deeper drafts. Which conditional position best integrates all four sources? Answer with a single key word, number, tap, or card choice.",
-    "A port proposes deepening its ship channel by 3 meters. Four sources show: (1) +$180M/yr regional trade capacity, (2) dredged sediment contains legacy industrial metals threatening estuarine oyster reefs unless placed in sealed upland containment (+$24M), (3) larger ships could raise diesel exhaust in portside neighborhoods unless shore-power hookups are required, and (4) rival ports threaten to capture regional exports without deeper drafts. Which conditional position best integrates all four sources? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-source project evidence dossiers, stakeholder trade-off matrices, and rebuttal planning sheets on the desk, a port proposes deepening its ship channel by 3 meters. Four sources show: (1) +$180M/yr regional trade capacity, (2) dredged sediment contains legacy industrial metals threatening estuarine oyster reefs unless placed in sealed upland containment (+$24M), (3) larger ships could raise diesel exhaust in portside neighborhoods unless shore-power hookups are required, and (4) rival ports threaten to capture regional exports without deeper drafts. Which conditional position best integrates all four sources? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-project-position-show", title: "Defend a recommendation on a contested project: show what you know",
     skillId: S_aivoGeography12DefendProjectPosition, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-defend-project-position","rubric-cards","help-cards"],
@@ -719,10 +626,8 @@ const activities: Activity[] = [
   }, [
     "Four sources evaluate a proposed lithium-brine plant in an arid basin: (1) supplies domestic EV battery minerals cutting transport emissions, (2) traditional open evaporation ponds consume 45% of local freshwater recharge, whereas Direct Lithium Extraction (DLE) reinjects 90% of brine at 12% higher capital cost, (3) Indigenous pastoralists rely on basin springs fed by that aquifer, and (4) royalty sharing funds local clinics. Which defended position best answers the strongest objection? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four sources evaluate a proposed lithium-brine plant in an arid basin: (1) supplies domestic EV battery minerals cutting transport emissions, (2) traditional open evaporation ponds consume 45% of local freshwater recharge, whereas Direct Lithium Extraction (DLE) reinjects 90% of brine at 12% higher capital cost, (3) Indigenous pastoralists rely on basin springs fed by that aquifer, and (4) royalty sharing funds local clinics. Which defended position best answers the strongest objection? Answer with a single key word, number, tap, or card choice.",
-    "Four sources evaluate a proposed lithium-brine plant in an arid basin: (1) supplies domestic EV battery minerals cutting transport emissions, (2) traditional open evaporation ponds consume 45% of local freshwater recharge, whereas Direct Lithium Extraction (DLE) reinjects 90% of brine at 12% higher capital cost, (3) Indigenous pastoralists rely on basin springs fed by that aquifer, and (4) royalty sharing funds local clinics. Which defended position best answers the strongest objection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-source project evidence dossiers, stakeholder trade-off matrices, and rebuttal planning sheets on the desk, four sources evaluate a proposed lithium-brine plant in an arid basin: (1) supplies domestic EV battery minerals cutting transport emissions, (2) traditional open evaporation ponds consume 45% of local freshwater recharge, whereas Direct Lithium Extraction (DLE) reinjects 90% of brine at 12% higher capital cost, (3) Indigenous pastoralists rely on basin springs fed by that aquifer, and (4) royalty sharing funds local clinics. Which defended position best answers the strongest objection? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-risk-argument-instruction", title: "Choose a region's priority physical risk: worked example",
     skillId: S_aivoGeography12DefendRiskArgument, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-defend-risk-argument","steps"],
@@ -731,10 +636,8 @@ const activities: Activity[] = [
   }, [
     "Defending an argument about a region's single highest-priority physical risk requires weaving evidence from at least three Earth systems—lithosphere, hydrosphere, atmosphere, and biosphere—and showing how hazards cascade across systems to threaten lives and lifelines. In this Pacific Northwest valley, two competing priorities stand out: a Cascadia M9.0 earthquake-tsunami-landslide cascade (lower 50-year probability at ~15%, yet catastrophic fatalities within 20 minutes plus severed pre-1975 bridges isolating the entire coast) versus recurring atmospheric-biosphere WUI wildfires (higher 5–8-year frequency affecting 9,500 residents). A compelling Grade 12 priority defense explicitly weighs recurrence interval, irreversible fatality potential, and cross-system cascading—proving why your chosen hazard demands first attention without pretending the secondary hazards vanish. Follow the worked example step by step; replay or pause any part before continuing.",
     "Defending an argument about a region's single highest-priority physical risk requires weaving evidence from at least three Earth systems—lithosphere, hydrosphere, atmosphere, and biosphere—and showing how hazards cascade across systems to threaten lives and lifelines. In this Pacific Northwest valley, two competing priorities stand out: a Cascadia M9.0 earthquake-tsunami-landslide cascade (lower 50-year probability at ~15%, yet catastrophic fatalities within 20 minutes plus severed pre-1975 bridges isolating the entire coast) versus recurring atmospheric-biosphere WUI wildfires (higher 5–8-year frequency affecting 9,500 residents). A compelling Grade 12 priority defense explicitly weighs recurrence interval, irreversible fatality potential, and cross-system cascading—proving why your chosen hazard demands first attention without pretending the secondary hazards vanish. Listen or read along; use a key word, tap, or card when ready.",
-    "Defending an argument about a region's single highest-priority physical risk requires weaving evidence from at least three Earth systems—lithosphere, hydrosphere, atmosphere, and biosphere—and showing how hazards cascade across systems to threaten lives and lifelines. In this Pacific Northwest valley, two competing priorities stand out: a Cascadia M9.0 earthquake-tsunami-landslide cascade (lower 50-year probability at ~15%, yet catastrophic fatalities within 20 minutes plus severed pre-1975 bridges isolating the entire coast) versus recurring atmospheric-biosphere WUI wildfires (higher 5–8-year frequency affecting 9,500 residents). A compelling Grade 12 priority defense explicitly weighs recurrence interval, irreversible fatality potential, and cross-system cascading—proving why your chosen hazard demands first attention without pretending the secondary hazards vanish. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-sphere hazard overlays (lithosphere, hydrosphere, atmosphere/biosphere) and infrastructure-cascade diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Defending an argument about a region's single highest-priority physical risk requires weaving evidence from at least three Earth systems—lithosphere, hydrosphere, atmosphere, and biosphere—and showing how hazards cascade across systems to threaten lives and lifelines. In this Pacific Northwest valley, two competing priorities stand out: a Cascadia M9.0 earthquake-tsunami-landslide cascade (lower 50-year probability at ~15%, yet catastrophic fatalities within 20 minutes plus severed pre-1975 bridges isolating the entire coast) versus recurring atmospheric-biosphere WUI wildfires (higher 5–8-year frequency affecting 9,500 residents). A compelling Grade 12 priority defense explicitly weighs recurrence interval, irreversible fatality potential, and cross-system cascading—proving why your chosen hazard demands first attention without pretending the secondary hazards vanish.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-risk-argument-guided", title: "Choose a region's priority physical risk: guided practice",
     skillId: S_aivoGeography12DefendRiskArgument, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-defend-risk-argument","steps"],
@@ -744,10 +647,8 @@ const activities: Activity[] = [
   }, [
     "To defend the Cascadia earthquake-tsunami sequence as the valley's top priority risk, how do lithosphere and hydrosphere evidence interact to amplify potential harm? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To defend the Cascadia earthquake-tsunami sequence as the valley's top priority risk, how do lithosphere and hydrosphere evidence interact to amplify potential harm? Answer with a single key word, number, tap, or card choice.",
-    "To defend the Cascadia earthquake-tsunami sequence as the valley's top priority risk, how do lithosphere and hydrosphere evidence interact to amplify potential harm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-sphere hazard overlays (lithosphere, hydrosphere, atmosphere/biosphere) and infrastructure-cascade diagrams on the desk, to defend the Cascadia earthquake-tsunami sequence as the valley's top priority risk, how do lithosphere and hydrosphere evidence interact to amplify potential harm? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-risk-argument-independent", title: "Choose a region's priority physical risk: independent check",
     skillId: S_aivoGeography12DefendRiskArgument, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-defend-risk-argument"],
@@ -757,10 +658,8 @@ const activities: Activity[] = [
   }, [
     "Suppose another analyst argues that August WUI wildfire—not the Cascadia earthquake—deserves first priority for near-term municipal action. Which cross-system evidence chain best supports that competing priority argument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose another analyst argues that August WUI wildfire—not the Cascadia earthquake—deserves first priority for near-term municipal action. Which cross-system evidence chain best supports that competing priority argument? Answer with a single key word, number, tap, or card choice.",
-    "Suppose another analyst argues that August WUI wildfire—not the Cascadia earthquake—deserves first priority for near-term municipal action. Which cross-system evidence chain best supports that competing priority argument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-sphere hazard overlays (lithosphere, hydrosphere, atmosphere/biosphere) and infrastructure-cascade diagrams on the desk, suppose another analyst argues that August WUI wildfire—not the Cascadia earthquake—deserves first priority for near-term municipal action. Which cross-system evidence chain best supports that competing priority argument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-risk-argument-match", title: "Choose a region's priority physical risk: sort and match",
     skillId: S_aivoGeography12DefendRiskArgument, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-defend-risk-argument"],
@@ -775,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "Classify each hazard mechanism from the Pacific Northwest valley dossier into its primary Earth system. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each hazard mechanism from the Pacific Northwest valley dossier into its primary Earth system. Tap, slide, or name each matching pair.",
-    "Classify each hazard mechanism from the Pacific Northwest valley dossier into its primary Earth system. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-sphere hazard overlays (lithosphere, hydrosphere, atmosphere/biosphere) and infrastructure-cascade diagrams on the desk, classify each hazard mechanism from the Pacific Northwest valley dossier into its primary Earth system. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-risk-argument-check", title: "Choose a region's priority physical risk: formative check",
     skillId: S_aivoGeography12DefendRiskArgument, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-defend-risk-argument","rubric-cards"],
@@ -788,10 +685,8 @@ const activities: Activity[] = [
   }, [
     "Why does a priority risk argument that compares probability, fatality window, and multi-system cascades outperform one that simply says 'earthquakes are scarier than fires'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does a priority risk argument that compares probability, fatality window, and multi-system cascades outperform one that simply says 'earthquakes are scarier than fires'? Answer with a single key word, number, tap, or card choice.",
-    "Why does a priority risk argument that compares probability, fatality window, and multi-system cascades outperform one that simply says 'earthquakes are scarier than fires'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-sphere hazard overlays (lithosphere, hydrosphere, atmosphere/biosphere) and infrastructure-cascade diagrams on the desk, why does a priority risk argument that compares probability, fatality window, and multi-system cascades outperform one that simply says 'earthquakes are scarier than fires'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-risk-argument-reteach", title: "Choose a region's priority physical risk: another way in",
     skillId: S_aivoGeography12DefendRiskArgument, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-defend-risk-argument","steps"],
@@ -800,10 +695,8 @@ const activities: Activity[] = [
   }, [
     "Defend a regional priority risk using the 3-Sphere Cascade Rubric: (1) Map at least three Earth systems contributing evidence (e.g., Lithosphere terrain/faults + Hydrosphere water/surge + Atmosphere/Biosphere weather/fuels); (2) Trace at least one cross-system cascade (how System A triggers or worsens damage in System B, like fire stripping biosphere roots → winter hydrosphere debris flows); and (3) Explicitly compare your top risk against the runner-up on frequency, warning time, and catastrophic irreversibility. Follow the worked example step by step; replay or pause any part before continuing.",
     "Defend a regional priority risk using the 3-Sphere Cascade Rubric: (1) Map at least three Earth systems contributing evidence (e.g., Lithosphere terrain/faults + Hydrosphere water/surge + Atmosphere/Biosphere weather/fuels); (2) Trace at least one cross-system cascade (how System A triggers or worsens damage in System B, like fire stripping biosphere roots → winter hydrosphere debris flows); and (3) Explicitly compare your top risk against the runner-up on frequency, warning time, and catastrophic irreversibility. Listen or read along; use a key word, tap, or card when ready.",
-    "Defend a regional priority risk using the 3-Sphere Cascade Rubric: (1) Map at least three Earth systems contributing evidence (e.g., Lithosphere terrain/faults + Hydrosphere water/surge + Atmosphere/Biosphere weather/fuels); (2) Trace at least one cross-system cascade (how System A triggers or worsens damage in System B, like fire stripping biosphere roots → winter hydrosphere debris flows); and (3) Explicitly compare your top risk against the runner-up on frequency, warning time, and catastrophic irreversibility. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-sphere hazard overlays (lithosphere, hydrosphere, atmosphere/biosphere) and infrastructure-cascade diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Defend a regional priority risk using the 3-Sphere Cascade Rubric: (1) Map at least three Earth systems contributing evidence (e.g., Lithosphere terrain/faults + Hydrosphere water/surge + Atmosphere/Biosphere weather/fuels); (2) Trace at least one cross-system cascade (how System A triggers or worsens damage in System B, like fire stripping biosphere roots → winter hydrosphere debris flows); and (3) Explicitly compare your top risk against the runner-up on frequency, warning time, and catastrophic irreversibility.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-risk-argument-transfer", title: "Choose a region's priority physical risk: mediterranean foothill hazard panel",
     skillId: S_aivoGeography12DefendRiskArgument, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -814,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "In a steep semi-arid Mediterranean basin, planners weigh multi-year drought + chaparral wildfire + post-fire winter rainstorms. Which statement accurately traces a three-system physical cascade explaining why post-fire debris flows pose an acute regional priority? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a steep semi-arid Mediterranean basin, planners weigh multi-year drought + chaparral wildfire + post-fire winter rainstorms. Which statement accurately traces a three-system physical cascade explaining why post-fire debris flows pose an acute regional priority? Answer with a single key word, number, tap, or card choice.",
-    "In a steep semi-arid Mediterranean basin, planners weigh multi-year drought + chaparral wildfire + post-fire winter rainstorms. Which statement accurately traces a three-system physical cascade explaining why post-fire debris flows pose an acute regional priority? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-sphere hazard overlays (lithosphere, hydrosphere, atmosphere/biosphere) and infrastructure-cascade diagrams on the desk, in a steep semi-arid Mediterranean basin, planners weigh multi-year drought + chaparral wildfire + post-fire winter rainstorms. Which statement accurately traces a three-system physical cascade explaining why post-fire debris flows pose an acute regional priority? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-defend-risk-argument-show", title: "Choose a region's priority physical risk: show what you know",
     skillId: S_aivoGeography12DefendRiskArgument, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-defend-risk-argument","rubric-cards","help-cards"],
@@ -828,10 +719,8 @@ const activities: Activity[] = [
   }, [
     "A low-lying Pacific coral-atoll nation defends sea-level rise and marine heatwaves as its existential priority risk using data from three Earth systems. Which argument integrates hydrosphere, lithosphere, and biosphere evidence most rigorously? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A low-lying Pacific coral-atoll nation defends sea-level rise and marine heatwaves as its existential priority risk using data from three Earth systems. Which argument integrates hydrosphere, lithosphere, and biosphere evidence most rigorously? Answer with a single key word, number, tap, or card choice.",
-    "A low-lying Pacific coral-atoll nation defends sea-level rise and marine heatwaves as its existential priority risk using data from three Earth systems. Which argument integrates hydrosphere, lithosphere, and biosphere evidence most rigorously? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-sphere hazard overlays (lithosphere, hydrosphere, atmosphere/biosphere) and infrastructure-cascade diagrams on the desk, a low-lying Pacific coral-atoll nation defends sea-level rise and marine heatwaves as its existential priority risk using data from three Earth systems. Which argument integrates hydrosphere, lithosphere, and biosphere evidence most rigorously? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-gis-workflow-instruction", title: "Design a reproducible map analysis: worked example",
     skillId: S_aivoGeography12DesignGisWorkflow, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-design-gis-workflow","steps"],
@@ -840,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "A reproducible GIS workflow reads like a scientific recipe: any other analyst given your raw layers and step-by-step sequence should produce the exact same output map. Designing this workflow for Metro County's stroke clinics requires four disciplined operations in strict logical order: (1) Project all vector layers into a metric projected coordinate reference system (NAD83 / UTM Zone 15N) so distance and road speeds calculate accurately; (2) Attribute-filter `hospitals_pts` to `stroke_cert = 'Yes'` before running a 12-minute Network Service Area along `road_network` (network drive time reflects actual streets and barriers, unlike raw straight-line circles); (3) Perform a verified 1-to-1 join of `acs_age65.csv` to `block_groups` on `GEOID`, compute `pct_65plus`, and filter `pct_65plus > 20`; and (4) Erase (spatial difference) the 12-minute service polygons from the filtered senior block groups to isolate underserved areas. Follow the worked example step by step; replay or pause any part before continuing.",
     "A reproducible GIS workflow reads like a scientific recipe: any other analyst given your raw layers and step-by-step sequence should produce the exact same output map. Designing this workflow for Metro County's stroke clinics requires four disciplined operations in strict logical order: (1) Project all vector layers into a metric projected coordinate reference system (NAD83 / UTM Zone 15N) so distance and road speeds calculate accurately; (2) Attribute-filter `hospitals_pts` to `stroke_cert = 'Yes'` before running a 12-minute Network Service Area along `road_network` (network drive time reflects actual streets and barriers, unlike raw straight-line circles); (3) Perform a verified 1-to-1 join of `acs_age65.csv` to `block_groups` on `GEOID`, compute `pct_65plus`, and filter `pct_65plus > 20`; and (4) Erase (spatial difference) the 12-minute service polygons from the filtered senior block groups to isolate underserved areas. Listen or read along; use a key word, tap, or card when ready.",
-    "A reproducible GIS workflow reads like a scientific recipe: any other analyst given your raw layers and step-by-step sequence should produce the exact same output map. Designing this workflow for Metro County's stroke clinics requires four disciplined operations in strict logical order: (1) Project all vector layers into a metric projected coordinate reference system (NAD83 / UTM Zone 15N) so distance and road speeds calculate accurately; (2) Attribute-filter `hospitals_pts` to `stroke_cert = 'Yes'` before running a 12-minute Network Service Area along `road_network` (network drive time reflects actual streets and barriers, unlike raw straight-line circles); (3) Perform a verified 1-to-1 join of `acs_age65.csv` to `block_groups` on `GEOID`, compute `pct_65plus`, and filter `pct_65plus > 20`; and (4) Erase (spatial difference) the 12-minute service polygons from the filtered senior block groups to isolate underserved areas. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful GIS model-builder flowcharts, CRS projection reference cards, and vector-operation syntax guides mirroring the lesson board while reading aloud; no response is required yet. Say: A reproducible GIS workflow reads like a scientific recipe: any other analyst given your raw layers and step-by-step sequence should produce the exact same output map. Designing this workflow for Metro County's stroke clinics requires four disciplined operations in strict logical order: (1) Project all vector layers into a metric projected coordinate reference system (NAD83 / UTM Zone 15N) so distance and road speeds calculate accurately; (2) Attribute-filter `hospitals_pts` to `stroke_cert = 'Yes'` before running a 12-minute Network Service Area along `road_network` (network drive time reflects actual streets and barriers, unlike raw straight-line circles); (3) Perform a verified 1-to-1 join of `acs_age65.csv` to `block_groups` on `GEOID`, compute `pct_65plus`, and filter `pct_65plus > 20`; and (4) Erase (spatial difference) the 12-minute service polygons from the filtered senior block groups to isolate underserved areas.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-gis-workflow-guided", title: "Design a reproducible map analysis: guided practice",
     skillId: S_aivoGeography12DesignGisWorkflow, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-design-gis-workflow","steps"],
@@ -853,10 +740,8 @@ const activities: Activity[] = [
   }, [
     "In the stroke-clinic GIS workflow, why must `hospitals_pts` be filtered to `stroke_cert = 'Yes'` BEFORE building the 12-minute network service areas? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the stroke-clinic GIS workflow, why must `hospitals_pts` be filtered to `stroke_cert = 'Yes'` BEFORE building the 12-minute network service areas? Answer with a single key word, number, tap, or card choice.",
-    "In the stroke-clinic GIS workflow, why must `hospitals_pts` be filtered to `stroke_cert = 'Yes'` BEFORE building the 12-minute network service areas? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful GIS model-builder flowcharts, CRS projection reference cards, and vector-operation syntax guides on the desk, in the stroke-clinic GIS workflow, why must `hospitals_pts` be filtered to `stroke_cert = 'Yes'` BEFORE building the 12-minute network service areas? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-gis-workflow-independent", title: "Design a reproducible map analysis: independent check",
     skillId: S_aivoGeography12DesignGisWorkflow, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-design-gis-workflow"],
@@ -866,10 +751,8 @@ const activities: Activity[] = [
   }, [
     "Why does Step 2 specify a 12-minute Network Service Area along `road_network` rather than a simple 10-kilometer Euclidean Buffer circle around each stroke hospital? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Step 2 specify a 12-minute Network Service Area along `road_network` rather than a simple 10-kilometer Euclidean Buffer circle around each stroke hospital? Answer with a single key word, number, tap, or card choice.",
-    "Why does Step 2 specify a 12-minute Network Service Area along `road_network` rather than a simple 10-kilometer Euclidean Buffer circle around each stroke hospital? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful GIS model-builder flowcharts, CRS projection reference cards, and vector-operation syntax guides on the desk, why does Step 2 specify a 12-minute Network Service Area along `road_network` rather than a simple 10-kilometer Euclidean Buffer circle around each stroke hospital? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-gis-workflow-match", title: "Design a reproducible map analysis: sort and match",
     skillId: S_aivoGeography12DesignGisWorkflow, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-design-gis-workflow"],
@@ -884,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "Order and match each GIS operation in the Metro County stroke-clinic workflow to its exact spatial transformation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Order and match each GIS operation in the Metro County stroke-clinic workflow to its exact spatial transformation. Tap, slide, or name each matching pair.",
-    "Order and match each GIS operation in the Metro County stroke-clinic workflow to its exact spatial transformation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful GIS model-builder flowcharts, CRS projection reference cards, and vector-operation syntax guides on the desk, order and match each GIS operation in the Metro County stroke-clinic workflow to its exact spatial transformation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-gis-workflow-check", title: "Design a reproducible map analysis: formative check",
     skillId: S_aivoGeography12DesignGisWorkflow, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-design-gis-workflow","rubric-cards"],
@@ -897,10 +778,8 @@ const activities: Activity[] = [
   }, [
     "Suppose an analyst uses Intersect instead of Erase in Step 4 between the high-senior block groups and the 12-minute service polygons. What exact error appears in the output map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose an analyst uses Intersect instead of Erase in Step 4 between the high-senior block groups and the 12-minute service polygons. What exact error appears in the output map? Answer with a single key word, number, tap, or card choice.",
-    "Suppose an analyst uses Intersect instead of Erase in Step 4 between the high-senior block groups and the 12-minute service polygons. What exact error appears in the output map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful GIS model-builder flowcharts, CRS projection reference cards, and vector-operation syntax guides on the desk, suppose an analyst uses Intersect instead of Erase in Step 4 between the high-senior block groups and the 12-minute service polygons. What exact error appears in the output map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-gis-workflow-reteach", title: "Design a reproducible map analysis: another way in",
     skillId: S_aivoGeography12DesignGisWorkflow, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-design-gis-workflow","steps"],
@@ -909,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "Design any GIS workflow with the I–P–O–V blueprint: Inputs (exact layers, geometry types, and projected CRS), Preparation (reproject, clean attribute joins, attribute filters), Operations (named spatial tools in exact order: Buffer/Service Area, Overlay/Intersect/Erase, Raster Reclassify), and Verification (check CRS units, row counts, and whether the final output directly answers the spatial question—covered vs. uncovered!). Writing down exact field names and tool order guarantees reproducibility. Follow the worked example step by step; replay or pause any part before continuing.",
     "Design any GIS workflow with the I–P–O–V blueprint: Inputs (exact layers, geometry types, and projected CRS), Preparation (reproject, clean attribute joins, attribute filters), Operations (named spatial tools in exact order: Buffer/Service Area, Overlay/Intersect/Erase, Raster Reclassify), and Verification (check CRS units, row counts, and whether the final output directly answers the spatial question—covered vs. uncovered!). Writing down exact field names and tool order guarantees reproducibility. Listen or read along; use a key word, tap, or card when ready.",
-    "Design any GIS workflow with the I–P–O–V blueprint: Inputs (exact layers, geometry types, and projected CRS), Preparation (reproject, clean attribute joins, attribute filters), Operations (named spatial tools in exact order: Buffer/Service Area, Overlay/Intersect/Erase, Raster Reclassify), and Verification (check CRS units, row counts, and whether the final output directly answers the spatial question—covered vs. uncovered!). Writing down exact field names and tool order guarantees reproducibility. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful GIS model-builder flowcharts, CRS projection reference cards, and vector-operation syntax guides mirroring the lesson board while reading aloud; no response is required yet. Say: Design any GIS workflow with the I–P–O–V blueprint: Inputs (exact layers, geometry types, and projected CRS), Preparation (reproject, clean attribute joins, attribute filters), Operations (named spatial tools in exact order: Buffer/Service Area, Overlay/Intersect/Erase, Raster Reclassify), and Verification (check CRS units, row counts, and whether the final output directly answers the spatial question—covered vs. uncovered!). Writing down exact field names and tool order guarantees reproducibility.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-gis-workflow-transfer", title: "Design a reproducible map analysis: urban stormwater GIS lab",
     skillId: S_aivoGeography12DesignGisWorkflow, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -923,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "A city hydrologist asks: 'Which public parcels are suitable for bioswale rain gardens—requiring terrain slope < 8%, impervious cover > 60%, sandy-loam soil (Hydrologic Group A/B), and at least 10 meters clear of buried gas mains?' Which reproducible GIS workflow produces the exact candidate sites? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city hydrologist asks: 'Which public parcels are suitable for bioswale rain gardens—requiring terrain slope < 8%, impervious cover > 60%, sandy-loam soil (Hydrologic Group A/B), and at least 10 meters clear of buried gas mains?' Which reproducible GIS workflow produces the exact candidate sites? Answer with a single key word, number, tap, or card choice.",
-    "A city hydrologist asks: 'Which public parcels are suitable for bioswale rain gardens—requiring terrain slope < 8%, impervious cover > 60%, sandy-loam soil (Hydrologic Group A/B), and at least 10 meters clear of buried gas mains?' Which reproducible GIS workflow produces the exact candidate sites? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful GIS model-builder flowcharts, CRS projection reference cards, and vector-operation syntax guides on the desk, a city hydrologist asks: 'Which public parcels are suitable for bioswale rain gardens—requiring terrain slope < 8%, impervious cover > 60%, sandy-loam soil (Hydrologic Group A/B), and at least 10 meters clear of buried gas mains?' Which reproducible GIS workflow produces the exact candidate sites? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-gis-workflow-show", title: "Design a reproducible map analysis: show what you know",
     skillId: S_aivoGeography12DesignGisWorkflow, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-design-gis-workflow","rubric-cards","help-cards"],
@@ -937,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "Review a colleague's GIS plan for finding low-income tracts outside a 10-minute walk of public parks: '1. Keep layers in unprojected WGS84 degrees; 2. Draw 0.8-unit buffers around all city buildings; 3. Intersect with census tracts; 4. Export map.' Which diagnosis pinpoints the workflow's fatal breaks and specifies the valid fix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review a colleague's GIS plan for finding low-income tracts outside a 10-minute walk of public parks: '1. Keep layers in unprojected WGS84 degrees; 2. Draw 0.8-unit buffers around all city buildings; 3. Intersect with census tracts; 4. Export map.' Which diagnosis pinpoints the workflow's fatal breaks and specifies the valid fix? Answer with a single key word, number, tap, or card choice.",
-    "Review a colleague's GIS plan for finding low-income tracts outside a 10-minute walk of public parks: '1. Keep layers in unprojected WGS84 degrees; 2. Draw 0.8-unit buffers around all city buildings; 3. Intersect with census tracts; 4. Export map.' Which diagnosis pinpoints the workflow's fatal breaks and specifies the valid fix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful GIS model-builder flowcharts, CRS projection reference cards, and vector-operation syntax guides on the desk, review a colleague's GIS plan for finding low-income tracts outside a 10-minute walk of public parks: '1. Keep layers in unprojected WGS84 degrees; 2. Draw 0.8-unit buffers around all city buildings; 3. Intersect with census tracts; 4. Export map.' Which diagnosis pinpoints the workflow's fatal breaks and specifies the valid fix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-sustainability-plan-instruction", title: "Set measurable sustainability milestones: worked example",
     skillId: S_aivoGeography12DesignSustainabilityPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-design-sustainability-plan","steps"],
@@ -949,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "A credible community sustainability plan transforms broad environmental wishes into an accountable spatial management system with four locked gears: (1) an empirical Baseline tied to real places, (2) a quantified, time-bound Target, (3) a concrete Action with an identifiable owner and budget lever, and (4) an independent Verification Metric that measures progress objectively. For Riverbend City, writing 'plant more trees soon' is unmeasurable and risks planting saplings only in already leafy parks. By contrast, setting a milestone to 'lift Westside tract canopy from 9% to 20% by 2032 through 2,400 native street-tree plantings/year plus residential maintenance stipends, verified via biennial aerial LiDAR canopy mapping' targets the documented heat disparity, names the exact policy lever, and guarantees verifiable accountability. Follow the worked example step by step; replay or pause any part before continuing.",
     "A credible community sustainability plan transforms broad environmental wishes into an accountable spatial management system with four locked gears: (1) an empirical Baseline tied to real places, (2) a quantified, time-bound Target, (3) a concrete Action with an identifiable owner and budget lever, and (4) an independent Verification Metric that measures progress objectively. For Riverbend City, writing 'plant more trees soon' is unmeasurable and risks planting saplings only in already leafy parks. By contrast, setting a milestone to 'lift Westside tract canopy from 9% to 20% by 2032 through 2,400 native street-tree plantings/year plus residential maintenance stipends, verified via biennial aerial LiDAR canopy mapping' targets the documented heat disparity, names the exact policy lever, and guarantees verifiable accountability. Listen or read along; use a key word, tap, or card when ready.",
-    "A credible community sustainability plan transforms broad environmental wishes into an accountable spatial management system with four locked gears: (1) an empirical Baseline tied to real places, (2) a quantified, time-bound Target, (3) a concrete Action with an identifiable owner and budget lever, and (4) an independent Verification Metric that measures progress objectively. For Riverbend City, writing 'plant more trees soon' is unmeasurable and risks planting saplings only in already leafy parks. By contrast, setting a milestone to 'lift Westside tract canopy from 9% to 20% by 2032 through 2,400 native street-tree plantings/year plus residential maintenance stipends, verified via biennial aerial LiDAR canopy mapping' targets the documented heat disparity, names the exact policy lever, and guarantees verifiable accountability. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful municipal baseline dashboards, SMART-milestone planning matrices, and verification-protocol cards mirroring the lesson board while reading aloud; no response is required yet. Say: A credible community sustainability plan transforms broad environmental wishes into an accountable spatial management system with four locked gears: (1) an empirical Baseline tied to real places, (2) a quantified, time-bound Target, (3) a concrete Action with an identifiable owner and budget lever, and (4) an independent Verification Metric that measures progress objectively. For Riverbend City, writing 'plant more trees soon' is unmeasurable and risks planting saplings only in already leafy parks. By contrast, setting a milestone to 'lift Westside tract canopy from 9% to 20% by 2032 through 2,400 native street-tree plantings/year plus residential maintenance stipends, verified via biennial aerial LiDAR canopy mapping' targets the documented heat disparity, names the exact policy lever, and guarantees verifiable accountability.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-sustainability-plan-guided", title: "Set measurable sustainability milestones: guided practice",
     skillId: S_aivoGeography12DesignSustainabilityPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-design-sustainability-plan","steps"],
@@ -962,10 +833,8 @@ const activities: Activity[] = [
   }, [
     "Using Riverbend City's 2025 baseline audit, which solid-waste plan entry links baseline, quantified target, concrete action, and measurable verification properly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using Riverbend City's 2025 baseline audit, which solid-waste plan entry links baseline, quantified target, concrete action, and measurable verification properly? Answer with a single key word, number, tap, or card choice.",
-    "Using Riverbend City's 2025 baseline audit, which solid-waste plan entry links baseline, quantified target, concrete action, and measurable verification properly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal baseline dashboards, SMART-milestone planning matrices, and verification-protocol cards on the desk, using Riverbend City's 2025 baseline audit, which solid-waste plan entry links baseline, quantified target, concrete action, and measurable verification properly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-sustainability-plan-independent", title: "Set measurable sustainability milestones: independent check",
     skillId: S_aivoGeography12DesignSustainabilityPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-design-sustainability-plan"],
@@ -975,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "Why does setting Riverbend's canopy target specifically on Westside tracts (9% → 20% by 2032) outperform a purely citywide target (21% → 26%)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does setting Riverbend's canopy target specifically on Westside tracts (9% → 20% by 2032) outperform a purely citywide target (21% → 26%)? Answer with a single key word, number, tap, or card choice.",
-    "Why does setting Riverbend's canopy target specifically on Westside tracts (9% → 20% by 2032) outperform a purely citywide target (21% → 26%)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal baseline dashboards, SMART-milestone planning matrices, and verification-protocol cards on the desk, why does setting Riverbend's canopy target specifically on Westside tracts (9% → 20% by 2032) outperform a purely citywide target (21% → 26%)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-sustainability-plan-match", title: "Set measurable sustainability milestones: sort and match",
     skillId: S_aivoGeography12DesignSustainabilityPlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-design-sustainability-plan"],
@@ -993,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "Match each component of Riverbend City's sustainability architecture to its role in measurable plan design. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each component of Riverbend City's sustainability architecture to its role in measurable plan design. Tap, slide, or name each matching pair.",
-    "Match each component of Riverbend City's sustainability architecture to its role in measurable plan design. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful municipal baseline dashboards, SMART-milestone planning matrices, and verification-protocol cards on the desk, match each component of Riverbend City's sustainability architecture to its role in measurable plan design. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-sustainability-plan-check", title: "Set measurable sustainability milestones: formative check",
     skillId: S_aivoGeography12DesignSustainabilityPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-design-sustainability-plan","rubric-cards"],
@@ -1006,10 +871,8 @@ const activities: Activity[] = [
   }, [
     "A city committee proposes measuring transit sustainability strictly by 'number of brochures mailed about bus routes' rather than commuting mode share and ridership counts. What monitoring error does that introduce? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city committee proposes measuring transit sustainability strictly by 'number of brochures mailed about bus routes' rather than commuting mode share and ridership counts. What monitoring error does that introduce? Answer with a single key word, number, tap, or card choice.",
-    "A city committee proposes measuring transit sustainability strictly by 'number of brochures mailed about bus routes' rather than commuting mode share and ridership counts. What monitoring error does that introduce? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal baseline dashboards, SMART-milestone planning matrices, and verification-protocol cards on the desk, a city committee proposes measuring transit sustainability strictly by 'number of brochures mailed about bus routes' rather than commuting mode share and ridership counts. What monitoring error does that introduce? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-sustainability-plan-reteach", title: "Set measurable sustainability milestones: another way in",
     skillId: S_aivoGeography12DesignSustainabilityPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-design-sustainability-plan","steps"],
@@ -1018,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "Check every row of a community sustainability plan against the B–T–A–V lock: Baseline (exact starting number and neighborhood), Target (specific numeric milestone + year), Action (who builds, regulates, or funds what?), and Verification (independent measurement that cannot be gamed—like LiDAR canopy scans, landfill scale logs, metered water draw, or census mode share). If any of the four gears is missing—or if Verification measures effort instead of real-world outcomes—tighten the row before adopting the plan. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check every row of a community sustainability plan against the B–T–A–V lock: Baseline (exact starting number and neighborhood), Target (specific numeric milestone + year), Action (who builds, regulates, or funds what?), and Verification (independent measurement that cannot be gamed—like LiDAR canopy scans, landfill scale logs, metered water draw, or census mode share). If any of the four gears is missing—or if Verification measures effort instead of real-world outcomes—tighten the row before adopting the plan. Listen or read along; use a key word, tap, or card when ready.",
-    "Check every row of a community sustainability plan against the B–T–A–V lock: Baseline (exact starting number and neighborhood), Target (specific numeric milestone + year), Action (who builds, regulates, or funds what?), and Verification (independent measurement that cannot be gamed—like LiDAR canopy scans, landfill scale logs, metered water draw, or census mode share). If any of the four gears is missing—or if Verification measures effort instead of real-world outcomes—tighten the row before adopting the plan. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful municipal baseline dashboards, SMART-milestone planning matrices, and verification-protocol cards mirroring the lesson board while reading aloud; no response is required yet. Say: Check every row of a community sustainability plan against the B–T–A–V lock: Baseline (exact starting number and neighborhood), Target (specific numeric milestone + year), Action (who builds, regulates, or funds what?), and Verification (independent measurement that cannot be gamed—like LiDAR canopy scans, landfill scale logs, metered water draw, or census mode share). If any of the four gears is missing—or if Verification measures effort instead of real-world outcomes—tighten the row before adopting the plan.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-sustainability-plan-transfer", title: "Set measurable sustainability milestones: agricultural basin water board",
     skillId: S_aivoGeography12DesignSustainabilityPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -1032,10 +893,8 @@ const activities: Activity[] = [
   }, [
     "An arid farming valley loses 120 million m³/yr of net groundwater overdraft (water table dropping 0.9 m/yr). Which sustainability-plan milestone best translates this priority into accountable action? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An arid farming valley loses 120 million m³/yr of net groundwater overdraft (water table dropping 0.9 m/yr). Which sustainability-plan milestone best translates this priority into accountable action? Answer with a single key word, number, tap, or card choice.",
-    "An arid farming valley loses 120 million m³/yr of net groundwater overdraft (water table dropping 0.9 m/yr). Which sustainability-plan milestone best translates this priority into accountable action? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal baseline dashboards, SMART-milestone planning matrices, and verification-protocol cards on the desk, an arid farming valley loses 120 million m³/yr of net groundwater overdraft (water table dropping 0.9 m/yr). Which sustainability-plan milestone best translates this priority into accountable action? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-design-sustainability-plan-show", title: "Set measurable sustainability milestones: show what you know",
     skillId: S_aivoGeography12DesignSustainabilityPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-design-sustainability-plan","rubric-cards","help-cards"],
@@ -1046,10 +905,8 @@ const activities: Activity[] = [
   }, [
     "Riverbend City aims to lower its 74% single-occupancy vehicle share while protecting low-income commuter access. Which plan element demonstrates complete B–T–A–V rigor? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Riverbend City aims to lower its 74% single-occupancy vehicle share while protecting low-income commuter access. Which plan element demonstrates complete B–T–A–V rigor? Answer with a single key word, number, tap, or card choice.",
-    "Riverbend City aims to lower its 74% single-occupancy vehicle share while protecting low-income commuter access. Which plan element demonstrates complete B–T–A–V rigor? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal baseline dashboards, SMART-milestone planning matrices, and verification-protocol cards on the desk, riverbend City aims to lower its 74% single-occupancy vehicle share while protecting low-income commuter access. Which plan element demonstrates complete B–T–A–V rigor? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-evaluate-global-agreement-instruction", title: "Judge an environmental pact's performance: worked example",
     skillId: S_aivoGeography12EvaluateGlobalAgreement, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-evaluate-global-agreement","steps"],
@@ -1058,10 +915,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating an international environmental agreement means looking beyond celebratory signing ceremonies to inspect its institutional design: participation breadth, legal bindingness, independent verification, equity financing, and compliance incentives. Comparing the Kigali Amendment and the Paris Agreement exposes the core trade-off of global environmental governance. Paris achieved near-universal ratification (195 parties) by allowing self-determined pledges (NDCs), yet without binding sector enforcement or dependable climate-finance disbursements, aggregate pledges remain roughly 1 °C off the treaty's temperature target. By contrast, Kigali succeeded in phasing down hydrofluorocarbons by pairing clear binding timetables with Multilateral Fund technology financing and trade sanctions on non-compliant imports. Proposing a realistic treaty upgrade—such as verified satellite emissions monitoring coupled with binding climate-finance triggers or clean-tech trade clubs—strengthens institutional performance without assuming a non-existent world police force. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluating an international environmental agreement means looking beyond celebratory signing ceremonies to inspect its institutional design: participation breadth, legal bindingness, independent verification, equity financing, and compliance incentives. Comparing the Kigali Amendment and the Paris Agreement exposes the core trade-off of global environmental governance. Paris achieved near-universal ratification (195 parties) by allowing self-determined pledges (NDCs), yet without binding sector enforcement or dependable climate-finance disbursements, aggregate pledges remain roughly 1 °C off the treaty's temperature target. By contrast, Kigali succeeded in phasing down hydrofluorocarbons by pairing clear binding timetables with Multilateral Fund technology financing and trade sanctions on non-compliant imports. Proposing a realistic treaty upgrade—such as verified satellite emissions monitoring coupled with binding climate-finance triggers or clean-tech trade clubs—strengthens institutional performance without assuming a non-existent world police force. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluating an international environmental agreement means looking beyond celebratory signing ceremonies to inspect its institutional design: participation breadth, legal bindingness, independent verification, equity financing, and compliance incentives. Comparing the Kigali Amendment and the Paris Agreement exposes the core trade-off of global environmental governance. Paris achieved near-universal ratification (195 parties) by allowing self-determined pledges (NDCs), yet without binding sector enforcement or dependable climate-finance disbursements, aggregate pledges remain roughly 1 °C off the treaty's temperature target. By contrast, Kigali succeeded in phasing down hydrofluorocarbons by pairing clear binding timetables with Multilateral Fund technology financing and trade sanctions on non-compliant imports. Proposing a realistic treaty upgrade—such as verified satellite emissions monitoring coupled with binding climate-finance triggers or clean-tech trade clubs—strengthens institutional performance without assuming a non-existent world police force. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful international environmental treaty matrices, NDC emissions-gap charts, and compliance-mechanism briefs mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluating an international environmental agreement means looking beyond celebratory signing ceremonies to inspect its institutional design: participation breadth, legal bindingness, independent verification, equity financing, and compliance incentives. Comparing the Kigali Amendment and the Paris Agreement exposes the core trade-off of global environmental governance. Paris achieved near-universal ratification (195 parties) by allowing self-determined pledges (NDCs), yet without binding sector enforcement or dependable climate-finance disbursements, aggregate pledges remain roughly 1 °C off the treaty's temperature target. By contrast, Kigali succeeded in phasing down hydrofluorocarbons by pairing clear binding timetables with Multilateral Fund technology financing and trade sanctions on non-compliant imports. Proposing a realistic treaty upgrade—such as verified satellite emissions monitoring coupled with binding climate-finance triggers or clean-tech trade clubs—strengthens institutional performance without assuming a non-existent world police force.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-evaluate-global-agreement-guided", title: "Judge an environmental pact's performance: guided practice",
     skillId: S_aivoGeography12EvaluateGlobalAgreement, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-evaluate-global-agreement","steps"],
@@ -1071,10 +926,8 @@ const activities: Activity[] = [
   }, [
     "Comparing the Paris Agreement and the Kigali Amendment in the dossier, which design feature explains why Kigali achieved high compliance without alienating developing economies? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing the Paris Agreement and the Kigali Amendment in the dossier, which design feature explains why Kigali achieved high compliance without alienating developing economies? Answer with a single key word, number, tap, or card choice.",
-    "Comparing the Paris Agreement and the Kigali Amendment in the dossier, which design feature explains why Kigali achieved high compliance without alienating developing economies? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful international environmental treaty matrices, NDC emissions-gap charts, and compliance-mechanism briefs on the desk, comparing the Paris Agreement and the Kigali Amendment in the dossier, which design feature explains why Kigali achieved high compliance without alienating developing economies? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-evaluate-global-agreement-independent", title: "Judge an environmental pact's performance: independent check",
     skillId: S_aivoGeography12EvaluateGlobalAgreement, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-evaluate-global-agreement"],
@@ -1084,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "Why do global environmental geographers view the Paris Agreement's 195-party ratification rate as necessary but insufficient evidence of treaty effectiveness? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do global environmental geographers view the Paris Agreement's 195-party ratification rate as necessary but insufficient evidence of treaty effectiveness? Answer with a single key word, number, tap, or card choice.",
-    "Why do global environmental geographers view the Paris Agreement's 195-party ratification rate as necessary but insufficient evidence of treaty effectiveness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful international environmental treaty matrices, NDC emissions-gap charts, and compliance-mechanism briefs on the desk, why do global environmental geographers view the Paris Agreement's 195-party ratification rate as necessary but insufficient evidence of treaty effectiveness? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-evaluate-global-agreement-match", title: "Judge an environmental pact's performance: sort and match",
     skillId: S_aivoGeography12EvaluateGlobalAgreement, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-evaluate-global-agreement"],
@@ -1102,10 +953,8 @@ const activities: Activity[] = [
   }, [
     "Match each international treaty design mechanism to its primary governance effect. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each international treaty design mechanism to its primary governance effect. Tap, slide, or name each matching pair.",
-    "Match each international treaty design mechanism to its primary governance effect. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful international environmental treaty matrices, NDC emissions-gap charts, and compliance-mechanism briefs on the desk, match each international treaty design mechanism to its primary governance effect. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-evaluate-global-agreement-check", title: "Judge an environmental pact's performance: formative check",
     skillId: S_aivoGeography12EvaluateGlobalAgreement, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-evaluate-global-agreement","rubric-cards"],
@@ -1115,10 +964,8 @@ const activities: Activity[] = [
   }, [
     "A student proposes 'improving the Paris Agreement by having the UN arrest leaders whose countries miss pledges.' Why does a policy analyst recommend sectoral trade standards and verifiable climate-finance compacts instead? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student proposes 'improving the Paris Agreement by having the UN arrest leaders whose countries miss pledges.' Why does a policy analyst recommend sectoral trade standards and verifiable climate-finance compacts instead? Answer with a single key word, number, tap, or card choice.",
-    "A student proposes 'improving the Paris Agreement by having the UN arrest leaders whose countries miss pledges.' Why does a policy analyst recommend sectoral trade standards and verifiable climate-finance compacts instead? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful international environmental treaty matrices, NDC emissions-gap charts, and compliance-mechanism briefs on the desk, a student proposes 'improving the Paris Agreement by having the UN arrest leaders whose countries miss pledges.' Why does a policy analyst recommend sectoral trade standards and verifiable climate-finance compacts instead? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-evaluate-global-agreement-reteach", title: "Judge an environmental pact's performance: another way in",
     skillId: S_aivoGeography12EvaluateGlobalAgreement, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-evaluate-global-agreement","steps"],
@@ -1127,10 +974,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate any international environmental pact using the 4-P Governance Audit: Participation (who signed?), Precision (are targets concrete and time-bound?), Proof (is monitoring independent—like satellites and inventories—or strictly self-reported?), and Payoffs/Penalties (does the pact finance capacity in lower-income states and deter free-riders through trade or aid rules?). When recommending one improvement, target the weakest P with a mechanism proven to work among sovereign states. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluate any international environmental pact using the 4-P Governance Audit: Participation (who signed?), Precision (are targets concrete and time-bound?), Proof (is monitoring independent—like satellites and inventories—or strictly self-reported?), and Payoffs/Penalties (does the pact finance capacity in lower-income states and deter free-riders through trade or aid rules?). When recommending one improvement, target the weakest P with a mechanism proven to work among sovereign states. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluate any international environmental pact using the 4-P Governance Audit: Participation (who signed?), Precision (are targets concrete and time-bound?), Proof (is monitoring independent—like satellites and inventories—or strictly self-reported?), and Payoffs/Penalties (does the pact finance capacity in lower-income states and deter free-riders through trade or aid rules?). When recommending one improvement, target the weakest P with a mechanism proven to work among sovereign states. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful international environmental treaty matrices, NDC emissions-gap charts, and compliance-mechanism briefs mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluate any international environmental pact using the 4-P Governance Audit: Participation (who signed?), Precision (are targets concrete and time-bound?), Proof (is monitoring independent—like satellites and inventories—or strictly self-reported?), and Payoffs/Penalties (does the pact finance capacity in lower-income states and deter free-riders through trade or aid rules?). When recommending one improvement, target the weakest P with a mechanism proven to work among sovereign states.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-evaluate-global-agreement-transfer", title: "Judge an environmental pact's performance: high-seas biodiversity forum",
     skillId: S_aivoGeography12EvaluateGlobalAgreement, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -1141,10 +986,8 @@ const activities: Activity[] = [
   }, [
     "Under the UN High Seas Treaty (BBNJ), nations agreed to create marine protected areas covering 30% of international waters by 2030, yet many coastal developing states lack patrol vessels and satellite-tracking budgets to monitor distant-water illegal fishing fleets. Which single institutional upgrade best strengthens compliance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Under the UN High Seas Treaty (BBNJ), nations agreed to create marine protected areas covering 30% of international waters by 2030, yet many coastal developing states lack patrol vessels and satellite-tracking budgets to monitor distant-water illegal fishing fleets. Which single institutional upgrade best strengthens compliance? Answer with a single key word, number, tap, or card choice.",
-    "Under the UN High Seas Treaty (BBNJ), nations agreed to create marine protected areas covering 30% of international waters by 2030, yet many coastal developing states lack patrol vessels and satellite-tracking budgets to monitor distant-water illegal fishing fleets. Which single institutional upgrade best strengthens compliance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful international environmental treaty matrices, NDC emissions-gap charts, and compliance-mechanism briefs on the desk, under the UN High Seas Treaty (BBNJ), nations agreed to create marine protected areas covering 30% of international waters by 2030, yet many coastal developing states lack patrol vessels and satellite-tracking budgets to monitor distant-water illegal fishing fleets. Which single institutional upgrade best strengthens compliance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-evaluate-global-agreement-show", title: "Judge an environmental pact's performance: show what you know",
     skillId: S_aivoGeography12EvaluateGlobalAgreement, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-evaluate-global-agreement","rubric-cards","help-cards"],
@@ -1155,10 +998,8 @@ const activities: Activity[] = [
   }, [
     "An international treaty to cut transboundary methane emissions achieves 110 ratifications, yet five years later independent satellite inversions reveal global methane rose 4% because countries relied on outdated self-estimates and low-income producers lacked leak-repair financing. Which evaluation and proposed improvement is strongest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An international treaty to cut transboundary methane emissions achieves 110 ratifications, yet five years later independent satellite inversions reveal global methane rose 4% because countries relied on outdated self-estimates and low-income producers lacked leak-repair financing. Which evaluation and proposed improvement is strongest? Answer with a single key word, number, tap, or card choice.",
-    "An international treaty to cut transboundary methane emissions achieves 110 ratifications, yet five years later independent satellite inversions reveal global methane rose 4% because countries relied on outdated self-estimates and low-income producers lacked leak-repair financing. Which evaluation and proposed improvement is strongest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful international environmental treaty matrices, NDC emissions-gap charts, and compliance-mechanism briefs on the desk, an international treaty to cut transboundary methane emissions achieves 110 ratifications, yet five years later independent satellite inversions reveal global methane rose 4% because countries relied on outdated self-estimates and low-income producers lacked leak-repair financing. Which evaluation and proposed improvement is strongest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-region-futures-instruction", title: "Project possible futures for a region: worked example",
     skillId: S_aivoGeography12ForecastRegionFutures, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-forecast-region-futures","steps"],
@@ -1167,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Forecasting a region's 20-year future is disciplined conditional projection—never a single guaranteed fate. Grounding every claim in multi-decade empirical baselines anchors the trajectory: in the High Plains belt, 0.6 m/yr aquifer drawdown, +11 frost-free days, +310% renewable lease growth, and −14% school enrollment establish the physical and demographic momentum already underway. Because human policy choices and external shocks can bend that momentum, rigorous regional forecasters construct at least two structured branches—such as Business-as-Usual Pumping versus Managed Conservation and Energy Diversification—and explicitly name the inflection drivers (crop prices, conservation-district caps, or federal farm-bill subsidies) that would pivot the region from one path onto the other. Follow the worked example step by step; replay or pause any part before continuing.",
     "Forecasting a region's 20-year future is disciplined conditional projection—never a single guaranteed fate. Grounding every claim in multi-decade empirical baselines anchors the trajectory: in the High Plains belt, 0.6 m/yr aquifer drawdown, +11 frost-free days, +310% renewable lease growth, and −14% school enrollment establish the physical and demographic momentum already underway. Because human policy choices and external shocks can bend that momentum, rigorous regional forecasters construct at least two structured branches—such as Business-as-Usual Pumping versus Managed Conservation and Energy Diversification—and explicitly name the inflection drivers (crop prices, conservation-district caps, or federal farm-bill subsidies) that would pivot the region from one path onto the other. Listen or read along; use a key word, tap, or card when ready.",
-    "Forecasting a region's 20-year future is disciplined conditional projection—never a single guaranteed fate. Grounding every claim in multi-decade empirical baselines anchors the trajectory: in the High Plains belt, 0.6 m/yr aquifer drawdown, +11 frost-free days, +310% renewable lease growth, and −14% school enrollment establish the physical and demographic momentum already underway. Because human policy choices and external shocks can bend that momentum, rigorous regional forecasters construct at least two structured branches—such as Business-as-Usual Pumping versus Managed Conservation and Energy Diversification—and explicitly name the inflection drivers (crop prices, conservation-district caps, or federal farm-bill subsidies) that would pivot the region from one path onto the other. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 20-year regional trend dossiers, aquifer-depletion charts, and branching-scenario matrices mirroring the lesson board while reading aloud; no response is required yet. Say: Forecasting a region's 20-year future is disciplined conditional projection—never a single guaranteed fate. Grounding every claim in multi-decade empirical baselines anchors the trajectory: in the High Plains belt, 0.6 m/yr aquifer drawdown, +11 frost-free days, +310% renewable lease growth, and −14% school enrollment establish the physical and demographic momentum already underway. Because human policy choices and external shocks can bend that momentum, rigorous regional forecasters construct at least two structured branches—such as Business-as-Usual Pumping versus Managed Conservation and Energy Diversification—and explicitly name the inflection drivers (crop prices, conservation-district caps, or federal farm-bill subsidies) that would pivot the region from one path onto the other.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-region-futures-guided", title: "Project possible futures for a region: guided practice",
     skillId: S_aivoGeography12ForecastRegionFutures, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-forecast-region-futures","steps"],
@@ -1180,10 +1019,8 @@ const activities: Activity[] = [
   }, [
     "Using the High Plains dossier, which 2045 forecast claim is directly grounded in observed 2005–2025 trend data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the High Plains dossier, which 2045 forecast claim is directly grounded in observed 2005–2025 trend data? Answer with a single key word, number, tap, or card choice.",
-    "Using the High Plains dossier, which 2045 forecast claim is directly grounded in observed 2005–2025 trend data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 20-year regional trend dossiers, aquifer-depletion charts, and branching-scenario matrices on the desk, using the High Plains dossier, which 2045 forecast claim is directly grounded in observed 2005–2025 trend data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-region-futures-independent", title: "Project possible futures for a region: independent check",
     skillId: S_aivoGeography12ForecastRegionFutures, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-forecast-region-futures"],
@@ -1193,10 +1030,8 @@ const activities: Activity[] = [
   }, [
     "In the High Plains forecast, what role do binding groundwater-district pumping caps and county wind-energy tax revenues play in comparing Branch A and Branch B? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the High Plains forecast, what role do binding groundwater-district pumping caps and county wind-energy tax revenues play in comparing Branch A and Branch B? Answer with a single key word, number, tap, or card choice.",
-    "In the High Plains forecast, what role do binding groundwater-district pumping caps and county wind-energy tax revenues play in comparing Branch A and Branch B? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 20-year regional trend dossiers, aquifer-depletion charts, and branching-scenario matrices on the desk, in the High Plains forecast, what role do binding groundwater-district pumping caps and county wind-energy tax revenues play in comparing Branch A and Branch B? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-region-futures-match", title: "Project possible futures for a region: sort and match",
     skillId: S_aivoGeography12ForecastRegionFutures, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-forecast-region-futures"],
@@ -1211,10 +1046,8 @@ const activities: Activity[] = [
   }, [
     "Classify each statement from the High Plains 2025–2045 dossier by its role in conditional regional forecasting. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each statement from the High Plains 2025–2045 dossier by its role in conditional regional forecasting. Tap, slide, or name each matching pair.",
-    "Classify each statement from the High Plains 2025–2045 dossier by its role in conditional regional forecasting. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 20-year regional trend dossiers, aquifer-depletion charts, and branching-scenario matrices on the desk, classify each statement from the High Plains 2025–2045 dossier by its role in conditional regional forecasting. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-region-futures-check", title: "Project possible futures for a region: formative check",
     skillId: S_aivoGeography12ForecastRegionFutures, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-forecast-region-futures","rubric-cards"],
@@ -1224,10 +1057,8 @@ const activities: Activity[] = [
   }, [
     "A classmate submits a 2045 High Plains forecast declaring with 100% certainty: 'Every town in the region will become an abandoned ghost town by 2045.' Which two empirical facts from the dossier challenge that deterministic claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate submits a 2045 High Plains forecast declaring with 100% certainty: 'Every town in the region will become an abandoned ghost town by 2045.' Which two empirical facts from the dossier challenge that deterministic claim? Answer with a single key word, number, tap, or card choice.",
-    "A classmate submits a 2045 High Plains forecast declaring with 100% certainty: 'Every town in the region will become an abandoned ghost town by 2045.' Which two empirical facts from the dossier challenge that deterministic claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 20-year regional trend dossiers, aquifer-depletion charts, and branching-scenario matrices on the desk, a classmate submits a 2045 High Plains forecast declaring with 100% certainty: 'Every town in the region will become an abandoned ghost town by 2045.' Which two empirical facts from the dossier challenge that deterministic claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-region-futures-reteach", title: "Project possible futures for a region: another way in",
     skillId: S_aivoGeography12ForecastRegionFutures, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-forecast-region-futures","steps"],
@@ -1236,10 +1067,8 @@ const activities: Activity[] = [
   }, [
     "Write every 20-year regional forecast using the T–B–P structure: Trends (cite 3–4 concrete 10–20-year data trends across environment, economy, and demography), Branches (sketch a realistic continuation path AND a plausible adaptation/disruption path), and Pivots (name the specific policy decisions, resource thresholds, or global price shocks that determine which branch unfolds). Grounded forecasts distinguish high-confidence inertia (like depleting aquifers or aging populations) from genuinely open policy forks. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write every 20-year regional forecast using the T–B–P structure: Trends (cite 3–4 concrete 10–20-year data trends across environment, economy, and demography), Branches (sketch a realistic continuation path AND a plausible adaptation/disruption path), and Pivots (name the specific policy decisions, resource thresholds, or global price shocks that determine which branch unfolds). Grounded forecasts distinguish high-confidence inertia (like depleting aquifers or aging populations) from genuinely open policy forks. Listen or read along; use a key word, tap, or card when ready.",
-    "Write every 20-year regional forecast using the T–B–P structure: Trends (cite 3–4 concrete 10–20-year data trends across environment, economy, and demography), Branches (sketch a realistic continuation path AND a plausible adaptation/disruption path), and Pivots (name the specific policy decisions, resource thresholds, or global price shocks that determine which branch unfolds). Grounded forecasts distinguish high-confidence inertia (like depleting aquifers or aging populations) from genuinely open policy forks. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 20-year regional trend dossiers, aquifer-depletion charts, and branching-scenario matrices mirroring the lesson board while reading aloud; no response is required yet. Say: Write every 20-year regional forecast using the T–B–P structure: Trends (cite 3–4 concrete 10–20-year data trends across environment, economy, and demography), Branches (sketch a realistic continuation path AND a plausible adaptation/disruption path), and Pivots (name the specific policy decisions, resource thresholds, or global price shocks that determine which branch unfolds). Grounded forecasts distinguish high-confidence inertia (like depleting aquifers or aging populations) from genuinely open policy forks.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-region-futures-transfer", title: "Project possible futures for a region: arctic maritime policy forecast",
     skillId: S_aivoGeography12ForecastRegionFutures, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -1250,10 +1079,8 @@ const activities: Activity[] = [
   }, [
     "Over 2005–2025, Arctic September sea ice shrank ~12%/decade, summer shipping transits tripled, and coastal permafrost thaw damaged 22% of northern airstrips and pipelines. Forecasting the Arctic corridor to 2045, which statement pairs grounded trends with a credible inflection factor? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over 2005–2025, Arctic September sea ice shrank ~12%/decade, summer shipping transits tripled, and coastal permafrost thaw damaged 22% of northern airstrips and pipelines. Forecasting the Arctic corridor to 2045, which statement pairs grounded trends with a credible inflection factor? Answer with a single key word, number, tap, or card choice.",
-    "Over 2005–2025, Arctic September sea ice shrank ~12%/decade, summer shipping transits tripled, and coastal permafrost thaw damaged 22% of northern airstrips and pipelines. Forecasting the Arctic corridor to 2045, which statement pairs grounded trends with a credible inflection factor? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 20-year regional trend dossiers, aquifer-depletion charts, and branching-scenario matrices on the desk, over 2005–2025, Arctic September sea ice shrank ~12%/decade, summer shipping transits tripled, and coastal permafrost thaw damaged 22% of northern airstrips and pipelines. Forecasting the Arctic corridor to 2045, which statement pairs grounded trends with a credible inflection factor? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-region-futures-show", title: "Project possible futures for a region: show what you know",
     skillId: S_aivoGeography12ForecastRegionFutures, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-forecast-region-futures","rubric-cards","help-cards"],
@@ -1264,10 +1091,8 @@ const activities: Activity[] = [
   }, [
     "A coastal river delta shows 20-year trends of +4 mm/yr relative sea-level rise, −30% upstream sediment delivery due to new dams, and +65% growth in aquaculture exports alongside rising saltwater intrusion into rice paddies. Which 2045 regional forecast best satisfies Grade 12 forecasting standards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A coastal river delta shows 20-year trends of +4 mm/yr relative sea-level rise, −30% upstream sediment delivery due to new dams, and +65% growth in aquaculture exports alongside rising saltwater intrusion into rice paddies. Which 2045 regional forecast best satisfies Grade 12 forecasting standards? Answer with a single key word, number, tap, or card choice.",
-    "A coastal river delta shows 20-year trends of +4 mm/yr relative sea-level rise, −30% upstream sediment delivery due to new dams, and +65% growth in aquaculture exports alongside rising saltwater intrusion into rice paddies. Which 2045 regional forecast best satisfies Grade 12 forecasting standards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 20-year regional trend dossiers, aquifer-depletion charts, and branching-scenario matrices on the desk, a coastal river delta shows 20-year trends of +4 mm/yr relative sea-level rise, −30% upstream sediment delivery due to new dams, and +65% growth in aquaculture exports alongside rising saltwater intrusion into rice paddies. Which 2045 regional forecast best satisfies Grade 12 forecasting standards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-urban-futures-instruction", title: "Build a metro outlook with conditions: worked example",
     skillId: S_aivoGeography12ForecastUrbanFutures, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-forecast-urban-futures","steps"],
@@ -1276,10 +1101,8 @@ const activities: Activity[] = [
   }, [
     "Forecasting a metropolitan area to mid-century means linking demographic engines (migration, natural increase, and age-cohort shifts) directly to economic geography and physical infrastructure limits. In Suncrest MSA, continuing toward 2.9 million residents by 2050 is NOT automatic: because natural increase has already slowed to +5,200/yr, future growth depends overwhelmingly on sustaining +28,000/yr net in-migration. Yet fringe-only single-family zoning (78% of permits) is simultaneously pushing home prices to 5.8× income, lengthening ring-road commutes +19%, and colliding with a 2034 regional water cap. Meanwhile, the 65+ cohort will climb from 15% to 24% regardless of migration, reshaping healthcare and accessible transit needs. Building a conditional metro outlook explicitly links demographic and economic data to the zoning, housing, and water choices that will steer 2050 outcomes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Forecasting a metropolitan area to mid-century means linking demographic engines (migration, natural increase, and age-cohort shifts) directly to economic geography and physical infrastructure limits. In Suncrest MSA, continuing toward 2.9 million residents by 2050 is NOT automatic: because natural increase has already slowed to +5,200/yr, future growth depends overwhelmingly on sustaining +28,000/yr net in-migration. Yet fringe-only single-family zoning (78% of permits) is simultaneously pushing home prices to 5.8× income, lengthening ring-road commutes +19%, and colliding with a 2034 regional water cap. Meanwhile, the 65+ cohort will climb from 15% to 24% regardless of migration, reshaping healthcare and accessible transit needs. Building a conditional metro outlook explicitly links demographic and economic data to the zoning, housing, and water choices that will steer 2050 outcomes. Listen or read along; use a key word, tap, or card when ready.",
-    "Forecasting a metropolitan area to mid-century means linking demographic engines (migration, natural increase, and age-cohort shifts) directly to economic geography and physical infrastructure limits. In Suncrest MSA, continuing toward 2.9 million residents by 2050 is NOT automatic: because natural increase has already slowed to +5,200/yr, future growth depends overwhelmingly on sustaining +28,000/yr net in-migration. Yet fringe-only single-family zoning (78% of permits) is simultaneously pushing home prices to 5.8× income, lengthening ring-road commutes +19%, and colliding with a 2034 regional water cap. Meanwhile, the 65+ cohort will climb from 15% to 24% regardless of migration, reshaping healthcare and accessible transit needs. Building a conditional metro outlook explicitly links demographic and economic data to the zoning, housing, and water choices that will steer 2050 outcomes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful metro age-cohort pyramids, housing-permit spatial maps, and mid-century urban scenario worksheets mirroring the lesson board while reading aloud; no response is required yet. Say: Forecasting a metropolitan area to mid-century means linking demographic engines (migration, natural increase, and age-cohort shifts) directly to economic geography and physical infrastructure limits. In Suncrest MSA, continuing toward 2.9 million residents by 2050 is NOT automatic: because natural increase has already slowed to +5,200/yr, future growth depends overwhelmingly on sustaining +28,000/yr net in-migration. Yet fringe-only single-family zoning (78% of permits) is simultaneously pushing home prices to 5.8× income, lengthening ring-road commutes +19%, and colliding with a 2034 regional water cap. Meanwhile, the 65+ cohort will climb from 15% to 24% regardless of migration, reshaping healthcare and accessible transit needs. Building a conditional metro outlook explicitly links demographic and economic data to the zoning, housing, and water choices that will steer 2050 outcomes.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-urban-futures-guided", title: "Build a metro outlook with conditions: guided practice",
     skillId: S_aivoGeography12ForecastUrbanFutures, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-forecast-urban-futures","steps"],
@@ -1289,10 +1112,8 @@ const activities: Activity[] = [
   }, [
     "Based on the Suncrest MSA dataset, why is sustained population growth toward 2.9 million by 2050 highly sensitive to housing affordability and water policy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Based on the Suncrest MSA dataset, why is sustained population growth toward 2.9 million by 2050 highly sensitive to housing affordability and water policy? Answer with a single key word, number, tap, or card choice.",
-    "Based on the Suncrest MSA dataset, why is sustained population growth toward 2.9 million by 2050 highly sensitive to housing affordability and water policy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful metro age-cohort pyramids, housing-permit spatial maps, and mid-century urban scenario worksheets on the desk, based on the Suncrest MSA dataset, why is sustained population growth toward 2.9 million by 2050 highly sensitive to housing affordability and water policy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-urban-futures-independent", title: "Build a metro outlook with conditions: independent check",
     skillId: S_aivoGeography12ForecastUrbanFutures, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-forecast-urban-futures"],
@@ -1302,10 +1123,8 @@ const activities: Activity[] = [
   }, [
     "Which demographic shift in Suncrest MSA is largely 'baked in' by existing age cohorts—requiring municipal adaptation by 2050 even under slower-growth scenarios? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which demographic shift in Suncrest MSA is largely 'baked in' by existing age cohorts—requiring municipal adaptation by 2050 even under slower-growth scenarios? Answer with a single key word, number, tap, or card choice.",
-    "Which demographic shift in Suncrest MSA is largely 'baked in' by existing age cohorts—requiring municipal adaptation by 2050 even under slower-growth scenarios? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful metro age-cohort pyramids, housing-permit spatial maps, and mid-century urban scenario worksheets on the desk, which demographic shift in Suncrest MSA is largely 'baked in' by existing age cohorts—requiring municipal adaptation by 2050 even under slower-growth scenarios? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-urban-futures-match", title: "Build a metro outlook with conditions: sort and match",
     skillId: S_aivoGeography12ForecastUrbanFutures, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-forecast-urban-futures"],
@@ -1320,10 +1139,8 @@ const activities: Activity[] = [
   }, [
     "Match each Suncrest MSA trend to the mid-century spatial consequence it implies if current policies persist unchanged. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Suncrest MSA trend to the mid-century spatial consequence it implies if current policies persist unchanged. Tap, slide, or name each matching pair.",
-    "Match each Suncrest MSA trend to the mid-century spatial consequence it implies if current policies persist unchanged. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful metro age-cohort pyramids, housing-permit spatial maps, and mid-century urban scenario worksheets on the desk, match each Suncrest MSA trend to the mid-century spatial consequence it implies if current policies persist unchanged. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-urban-futures-check", title: "Build a metro outlook with conditions: formative check",
     skillId: S_aivoGeography12ForecastUrbanFutures, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-forecast-urban-futures","rubric-cards"],
@@ -1333,10 +1150,8 @@ const activities: Activity[] = [
   }, [
     "An urban planner writes a 2050 Suncrest outlook assuming constant 2024 in-migration (+28,000/yr) while ignoring the 2034 water compact and 5.8× home prices. How should a reviewer strengthen that outlook? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An urban planner writes a 2050 Suncrest outlook assuming constant 2024 in-migration (+28,000/yr) while ignoring the 2034 water compact and 5.8× home prices. How should a reviewer strengthen that outlook? Answer with a single key word, number, tap, or card choice.",
-    "An urban planner writes a 2050 Suncrest outlook assuming constant 2024 in-migration (+28,000/yr) while ignoring the 2034 water compact and 5.8× home prices. How should a reviewer strengthen that outlook? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful metro age-cohort pyramids, housing-permit spatial maps, and mid-century urban scenario worksheets on the desk, an urban planner writes a 2050 Suncrest outlook assuming constant 2024 in-migration (+28,000/yr) while ignoring the 2034 water compact and 5.8× home prices. How should a reviewer strengthen that outlook? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-urban-futures-reteach", title: "Build a metro outlook with conditions: another way in",
     skillId: S_aivoGeography12ForecastUrbanFutures, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-forecast-urban-futures","steps"],
@@ -1345,10 +1160,8 @@ const activities: Activity[] = [
   }, [
     "Forecast any metro area to mid-century with the 3-Engine Dashboard: (1) Demography (natural increase + migration + aging cohorts), (2) Jobs–Housing Spatial Fit (where are jobs clustering versus where are permits built, and what happens to prices and commutes?), and (3) Infrastructure & Ecological Ceilings (water, transit capacity, flood/heat exposure). Always separate high-certainty demographic momentum (aging cohorts already alive today) from conditional paths governed by zoning, affordability, and resource rules. Follow the worked example step by step; replay or pause any part before continuing.",
     "Forecast any metro area to mid-century with the 3-Engine Dashboard: (1) Demography (natural increase + migration + aging cohorts), (2) Jobs–Housing Spatial Fit (where are jobs clustering versus where are permits built, and what happens to prices and commutes?), and (3) Infrastructure & Ecological Ceilings (water, transit capacity, flood/heat exposure). Always separate high-certainty demographic momentum (aging cohorts already alive today) from conditional paths governed by zoning, affordability, and resource rules. Listen or read along; use a key word, tap, or card when ready.",
-    "Forecast any metro area to mid-century with the 3-Engine Dashboard: (1) Demography (natural increase + migration + aging cohorts), (2) Jobs–Housing Spatial Fit (where are jobs clustering versus where are permits built, and what happens to prices and commutes?), and (3) Infrastructure & Ecological Ceilings (water, transit capacity, flood/heat exposure). Always separate high-certainty demographic momentum (aging cohorts already alive today) from conditional paths governed by zoning, affordability, and resource rules. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful metro age-cohort pyramids, housing-permit spatial maps, and mid-century urban scenario worksheets mirroring the lesson board while reading aloud; no response is required yet. Say: Forecast any metro area to mid-century with the 3-Engine Dashboard: (1) Demography (natural increase + migration + aging cohorts), (2) Jobs–Housing Spatial Fit (where are jobs clustering versus where are permits built, and what happens to prices and commutes?), and (3) Infrastructure & Ecological Ceilings (water, transit capacity, flood/heat exposure). Always separate high-certainty demographic momentum (aging cohorts already alive today) from conditional paths governed by zoning, affordability, and resource rules.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-urban-futures-transfer", title: "Build a metro outlook with conditions: post-industrial metro planning summit",
     skillId: S_aivoGeography12ForecastUrbanFutures, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -1359,10 +1172,8 @@ const activities: Activity[] = [
   }, [
     "An East Asian manufacturing metro (pop. 1.6 million) records low fertility (1.05 births/woman), net youth out-migration to the national capital, 31% of residents already aged 65+, and high-speed rail linking its downtown core to national markets. Which 2050 urban forecast is best supported by these demographic and economic conditions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An East Asian manufacturing metro (pop. 1.6 million) records low fertility (1.05 births/woman), net youth out-migration to the national capital, 31% of residents already aged 65+, and high-speed rail linking its downtown core to national markets. Which 2050 urban forecast is best supported by these demographic and economic conditions? Answer with a single key word, number, tap, or card choice.",
-    "An East Asian manufacturing metro (pop. 1.6 million) records low fertility (1.05 births/woman), net youth out-migration to the national capital, 31% of residents already aged 65+, and high-speed rail linking its downtown core to national markets. Which 2050 urban forecast is best supported by these demographic and economic conditions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful metro age-cohort pyramids, housing-permit spatial maps, and mid-century urban scenario worksheets on the desk, an East Asian manufacturing metro (pop. 1.6 million) records low fertility (1.05 births/woman), net youth out-migration to the national capital, 31% of residents already aged 65+, and high-speed rail linking its downtown core to national markets. Which 2050 urban forecast is best supported by these demographic and economic conditions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-forecast-urban-futures-show", title: "Build a metro outlook with conditions: show what you know",
     skillId: S_aivoGeography12ForecastUrbanFutures, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-forecast-urban-futures","rubric-cards","help-cards"],
@@ -1373,10 +1184,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate three 2050 forecasts for Harbor City (pop. 1.4M; strong port/biotech job growth, shrinking birth rates, severe coastal flood exposure on east docks, tight greenbelt limiting outward sprawl). Which outlook integrates demographic, economic, and spatial conditions most rigorously? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate three 2050 forecasts for Harbor City (pop. 1.4M; strong port/biotech job growth, shrinking birth rates, severe coastal flood exposure on east docks, tight greenbelt limiting outward sprawl). Which outlook integrates demographic, economic, and spatial conditions most rigorously? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate three 2050 forecasts for Harbor City (pop. 1.4M; strong port/biotech job growth, shrinking birth rates, severe coastal flood exposure on east docks, tight greenbelt limiting outward sprawl). Which outlook integrates demographic, economic, and spatial conditions most rigorously? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful metro age-cohort pyramids, housing-permit spatial maps, and mid-century urban scenario worksheets on the desk, evaluate three 2050 forecasts for Harbor City (pop. 1.4M; strong port/biotech job growth, shrinking birth rates, severe coastal flood exposure on east docks, tight greenbelt limiting outward sprawl). Which outlook integrates demographic, economic, and spatial conditions most rigorously? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-judge-cooperation-case-instruction", title: "Explain why a shared agreement endures: worked example",
     skillId: S_aivoGeography12JudgeCooperationCase, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-judge-cooperation-case","steps"],
@@ -1385,10 +1194,8 @@ const activities: Activity[] = [
   }, [
     "Why do some cross-border resource agreements survive wars while others collapse during their first dry summer? Judging an international cooperation case requires dissecting both incentives (what each partner concretely gains by complying) and institutional machinery (how flows are measured and how disputes are settled before escalating into crisis). The 1960 Indus Waters Treaty endured over six decades across three wars because clear physical allocations, upfront World Bank infrastructure financing, mandatory Permanent Commission data exchange, and a tiered technical arbitration ladder kept water engineering insulated from broader political conflict. Yet honest case evaluation also spots emerging cracks: static 1960 flow rules did not anticipate 21st-century glacier retreat or groundwater depletion, showing why enduring treaties need adaptive climate clauses alongside dispute mechanisms. Follow the worked example step by step; replay or pause any part before continuing.",
     "Why do some cross-border resource agreements survive wars while others collapse during their first dry summer? Judging an international cooperation case requires dissecting both incentives (what each partner concretely gains by complying) and institutional machinery (how flows are measured and how disputes are settled before escalating into crisis). The 1960 Indus Waters Treaty endured over six decades across three wars because clear physical allocations, upfront World Bank infrastructure financing, mandatory Permanent Commission data exchange, and a tiered technical arbitration ladder kept water engineering insulated from broader political conflict. Yet honest case evaluation also spots emerging cracks: static 1960 flow rules did not anticipate 21st-century glacier retreat or groundwater depletion, showing why enduring treaties need adaptive climate clauses alongside dispute mechanisms. Listen or read along; use a key word, tap, or card when ready.",
-    "Why do some cross-border resource agreements survive wars while others collapse during their first dry summer? Judging an international cooperation case requires dissecting both incentives (what each partner concretely gains by complying) and institutional machinery (how flows are measured and how disputes are settled before escalating into crisis). The 1960 Indus Waters Treaty endured over six decades across three wars because clear physical allocations, upfront World Bank infrastructure financing, mandatory Permanent Commission data exchange, and a tiered technical arbitration ladder kept water engineering insulated from broader political conflict. Yet honest case evaluation also spots emerging cracks: static 1960 flow rules did not anticipate 21st-century glacier retreat or groundwater depletion, showing why enduring treaties need adaptive climate clauses alongside dispute mechanisms. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transboundary treaty case profiles, dispute-resolution flowcharts, and institutional-durability rubrics mirroring the lesson board while reading aloud; no response is required yet. Say: Why do some cross-border resource agreements survive wars while others collapse during their first dry summer? Judging an international cooperation case requires dissecting both incentives (what each partner concretely gains by complying) and institutional machinery (how flows are measured and how disputes are settled before escalating into crisis). The 1960 Indus Waters Treaty endured over six decades across three wars because clear physical allocations, upfront World Bank infrastructure financing, mandatory Permanent Commission data exchange, and a tiered technical arbitration ladder kept water engineering insulated from broader political conflict. Yet honest case evaluation also spots emerging cracks: static 1960 flow rules did not anticipate 21st-century glacier retreat or groundwater depletion, showing why enduring treaties need adaptive climate clauses alongside dispute mechanisms.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-judge-cooperation-case-guided", title: "Explain why a shared agreement endures: guided practice",
     skillId: S_aivoGeography12JudgeCooperationCase, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-judge-cooperation-case","steps"],
@@ -1398,10 +1205,8 @@ const activities: Activity[] = [
   }, [
     "According to the Indus Waters Treaty case study, which institutional features best explain why the pact held together through three major wars between India and Pakistan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the Indus Waters Treaty case study, which institutional features best explain why the pact held together through three major wars between India and Pakistan? Answer with a single key word, number, tap, or card choice.",
-    "According to the Indus Waters Treaty case study, which institutional features best explain why the pact held together through three major wars between India and Pakistan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transboundary treaty case profiles, dispute-resolution flowcharts, and institutional-durability rubrics on the desk, according to the Indus Waters Treaty case study, which institutional features best explain why the pact held together through three major wars between India and Pakistan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-judge-cooperation-case-independent", title: "Explain why a shared agreement endures: independent check",
     skillId: S_aivoGeography12JudgeCooperationCase, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-judge-cooperation-case"],
@@ -1411,10 +1216,8 @@ const activities: Activity[] = [
   }, [
     "What structural limitation now threatens the long-term durability of the 1960 Indus Waters Treaty even though its historic dispute machinery proved unusually resilient? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What structural limitation now threatens the long-term durability of the 1960 Indus Waters Treaty even though its historic dispute machinery proved unusually resilient? Answer with a single key word, number, tap, or card choice.",
-    "What structural limitation now threatens the long-term durability of the 1960 Indus Waters Treaty even though its historic dispute machinery proved unusually resilient? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transboundary treaty case profiles, dispute-resolution flowcharts, and institutional-durability rubrics on the desk, what structural limitation now threatens the long-term durability of the 1960 Indus Waters Treaty even though its historic dispute machinery proved unusually resilient? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-judge-cooperation-case-match", title: "Explain why a shared agreement endures: sort and match",
     skillId: S_aivoGeography12JudgeCooperationCase, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-judge-cooperation-case"],
@@ -1429,10 +1232,8 @@ const activities: Activity[] = [
   }, [
     "Classify each design attribute of a transboundary agreement by whether it strengthens treaty endurance or increases breakdown risk. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each design attribute of a transboundary agreement by whether it strengthens treaty endurance or increases breakdown risk. Tap, slide, or name each matching pair.",
-    "Classify each design attribute of a transboundary agreement by whether it strengthens treaty endurance or increases breakdown risk. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful transboundary treaty case profiles, dispute-resolution flowcharts, and institutional-durability rubrics on the desk, classify each design attribute of a transboundary agreement by whether it strengthens treaty endurance or increases breakdown risk. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-judge-cooperation-case-check", title: "Explain why a shared agreement endures: formative check",
     skillId: S_aivoGeography12JudgeCooperationCase, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-judge-cooperation-case","rubric-cards"],
@@ -1442,10 +1243,8 @@ const activities: Activity[] = [
   }, [
     "A student argues that transboundary river treaties endure ONLY when neighboring countries are already close political allies. How does the Indus Waters Treaty case disprove that generalization? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student argues that transboundary river treaties endure ONLY when neighboring countries are already close political allies. How does the Indus Waters Treaty case disprove that generalization? Answer with a single key word, number, tap, or card choice.",
-    "A student argues that transboundary river treaties endure ONLY when neighboring countries are already close political allies. How does the Indus Waters Treaty case disprove that generalization? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transboundary treaty case profiles, dispute-resolution flowcharts, and institutional-durability rubrics on the desk, a student argues that transboundary river treaties endure ONLY when neighboring countries are already close political allies. How does the Indus Waters Treaty case disprove that generalization? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-judge-cooperation-case-reteach", title: "Explain why a shared agreement endures: another way in",
     skillId: S_aivoGeography12JudgeCooperationCase, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-judge-cooperation-case","steps"],
@@ -1454,10 +1253,8 @@ const activities: Activity[] = [
   }, [
     "Judge any international cooperation case with the I–M–A–F durability test: Incentives (do ALL partners gain tangible benefits—water security, flood protection, power, or financing?), Monitoring (is hydrological or emissions data shared transparently and independently verifiable?), Arbitration (is there a step-by-step technical path to resolve disputes before politics hijack them?), and Flexibility (can quotas adjust proportionally during droughts or climate shifts?). Strong pacts score high across all four; failing pacts almost always break on missing verification, one-sided gains, or rigid rules. Follow the worked example step by step; replay or pause any part before continuing.",
     "Judge any international cooperation case with the I–M–A–F durability test: Incentives (do ALL partners gain tangible benefits—water security, flood protection, power, or financing?), Monitoring (is hydrological or emissions data shared transparently and independently verifiable?), Arbitration (is there a step-by-step technical path to resolve disputes before politics hijack them?), and Flexibility (can quotas adjust proportionally during droughts or climate shifts?). Strong pacts score high across all four; failing pacts almost always break on missing verification, one-sided gains, or rigid rules. Listen or read along; use a key word, tap, or card when ready.",
-    "Judge any international cooperation case with the I–M–A–F durability test: Incentives (do ALL partners gain tangible benefits—water security, flood protection, power, or financing?), Monitoring (is hydrological or emissions data shared transparently and independently verifiable?), Arbitration (is there a step-by-step technical path to resolve disputes before politics hijack them?), and Flexibility (can quotas adjust proportionally during droughts or climate shifts?). Strong pacts score high across all four; failing pacts almost always break on missing verification, one-sided gains, or rigid rules. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transboundary treaty case profiles, dispute-resolution flowcharts, and institutional-durability rubrics mirroring the lesson board while reading aloud; no response is required yet. Say: Judge any international cooperation case with the I–M–A–F durability test: Incentives (do ALL partners gain tangible benefits—water security, flood protection, power, or financing?), Monitoring (is hydrological or emissions data shared transparently and independently verifiable?), Arbitration (is there a step-by-step technical path to resolve disputes before politics hijack them?), and Flexibility (can quotas adjust proportionally during droughts or climate shifts?). Strong pacts score high across all four; failing pacts almost always break on missing verification, one-sided gains, or rigid rules.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-judge-cooperation-case-transfer", title: "Explain why a shared agreement endures: european watershed governance review",
     skillId: S_aivoGeography12JudgeCooperationCase, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -1468,10 +1265,8 @@ const activities: Activity[] = [
   }, [
     "After severe 1970s industrial chemical spills turned the Rhine River ecologically dead, Switzerland, France, Germany, and the Netherlands strengthened the International Commission for the Protection of the Rhine (ICPR) with continuous cross-border alarm stations, binding EU water-quality directives, and shared municipal drinking-water restoration targets—restoring salmon runs by the 2000s. Why did this cooperation succeed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After severe 1970s industrial chemical spills turned the Rhine River ecologically dead, Switzerland, France, Germany, and the Netherlands strengthened the International Commission for the Protection of the Rhine (ICPR) with continuous cross-border alarm stations, binding EU water-quality directives, and shared municipal drinking-water restoration targets—restoring salmon runs by the 2000s. Why did this cooperation succeed? Answer with a single key word, number, tap, or card choice.",
-    "After severe 1970s industrial chemical spills turned the Rhine River ecologically dead, Switzerland, France, Germany, and the Netherlands strengthened the International Commission for the Protection of the Rhine (ICPR) with continuous cross-border alarm stations, binding EU water-quality directives, and shared municipal drinking-water restoration targets—restoring salmon runs by the 2000s. Why did this cooperation succeed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transboundary treaty case profiles, dispute-resolution flowcharts, and institutional-durability rubrics on the desk, after severe 1970s industrial chemical spills turned the Rhine River ecologically dead, Switzerland, France, Germany, and the Netherlands strengthened the International Commission for the Protection of the Rhine (ICPR) with continuous cross-border alarm stations, binding EU water-quality directives, and shared municipal drinking-water restoration targets—restoring salmon runs by the 2000s. Why did this cooperation succeed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-judge-cooperation-case-show", title: "Explain why a shared agreement endures: show what you know",
     skillId: S_aivoGeography12JudgeCooperationCase, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-judge-cooperation-case","rubric-cards","help-cards"],
@@ -1482,10 +1277,8 @@ const activities: Activity[] = [
   }, [
     "Three neighboring states signed a brief 2012 transboundary aquifer memo pledging 'fair groundwater sharing,' yet the pact stalled by 2022 after upstream agricultural cities doubled deep-well pumping while refusing well metering, and downstream border towns lacked any joint commission or arbitration body to challenge the drawdown. Which case diagnosis identifies the root causes of failure and the most durable fix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three neighboring states signed a brief 2012 transboundary aquifer memo pledging 'fair groundwater sharing,' yet the pact stalled by 2022 after upstream agricultural cities doubled deep-well pumping while refusing well metering, and downstream border towns lacked any joint commission or arbitration body to challenge the drawdown. Which case diagnosis identifies the root causes of failure and the most durable fix? Answer with a single key word, number, tap, or card choice.",
-    "Three neighboring states signed a brief 2012 transboundary aquifer memo pledging 'fair groundwater sharing,' yet the pact stalled by 2022 after upstream agricultural cities doubled deep-well pumping while refusing well metering, and downstream border towns lacked any joint commission or arbitration body to challenge the drawdown. Which case diagnosis identifies the root causes of failure and the most durable fix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transboundary treaty case profiles, dispute-resolution flowcharts, and institutional-durability rubrics on the desk, three neighboring states signed a brief 2012 transboundary aquifer memo pledging 'fair groundwater sharing,' yet the pact stalled by 2022 after upstream agricultural cities doubled deep-well pumping while refusing well metering, and downstream border towns lacked any joint commission or arbitration body to challenge the drawdown. Which case diagnosis identifies the root causes of failure and the most durable fix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-present-spatial-findings-instruction", title: "Make map findings traceable: worked example",
     skillId: S_aivoGeography12PresentSpatialFindings, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-present-spatial-findings","steps"],
@@ -1494,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "Presenting a spatial analysis to a real audience requires making every single conclusion traceable and accessible. A listener—including a stakeholder using a screen reader, colorblind visual display, or printed table—must be able to verify exactly which map layer or table row backs every sentence you say. In the Metro Maternal-Care study, a traceable presentation never just waves at a red blob on a slide and says 'the southeast is struggling'; instead, it pairs each claim directly with Map M-1 and Table T-2 ('In Tracts 18, 19, and 24 along the Southeast Industrial Belt, average transit time reaches 34 minutes versus the 11-minute county median [Map M-1], coinciding with 19.4% late prenatal care versus 6.2% countywide [Table T-2]'). Providing exact units, denominators, accessible verbal spatial descriptions, and honest correlation-versus-causation language turns raw GIS output into trustworthy public evidence. Follow the worked example step by step; replay or pause any part before continuing.",
     "Presenting a spatial analysis to a real audience requires making every single conclusion traceable and accessible. A listener—including a stakeholder using a screen reader, colorblind visual display, or printed table—must be able to verify exactly which map layer or table row backs every sentence you say. In the Metro Maternal-Care study, a traceable presentation never just waves at a red blob on a slide and says 'the southeast is struggling'; instead, it pairs each claim directly with Map M-1 and Table T-2 ('In Tracts 18, 19, and 24 along the Southeast Industrial Belt, average transit time reaches 34 minutes versus the 11-minute county median [Map M-1], coinciding with 19.4% late prenatal care versus 6.2% countywide [Table T-2]'). Providing exact units, denominators, accessible verbal spatial descriptions, and honest correlation-versus-causation language turns raw GIS output into trustworthy public evidence. Listen or read along; use a key word, tap, or card when ready.",
-    "Presenting a spatial analysis to a real audience requires making every single conclusion traceable and accessible. A listener—including a stakeholder using a screen reader, colorblind visual display, or printed table—must be able to verify exactly which map layer or table row backs every sentence you say. In the Metro Maternal-Care study, a traceable presentation never just waves at a red blob on a slide and says 'the southeast is struggling'; instead, it pairs each claim directly with Map M-1 and Table T-2 ('In Tracts 18, 19, and 24 along the Southeast Industrial Belt, average transit time reaches 34 minutes versus the 11-minute county median [Map M-1], coinciding with 19.4% late prenatal care versus 6.2% countywide [Table T-2]'). Providing exact units, denominators, accessible verbal spatial descriptions, and honest correlation-versus-causation language turns raw GIS output into trustworthy public evidence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful traceable map-and-table brief templates, colorblind-safe legend guides, and accessible verbal-summary checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Presenting a spatial analysis to a real audience requires making every single conclusion traceable and accessible. A listener—including a stakeholder using a screen reader, colorblind visual display, or printed table—must be able to verify exactly which map layer or table row backs every sentence you say. In the Metro Maternal-Care study, a traceable presentation never just waves at a red blob on a slide and says 'the southeast is struggling'; instead, it pairs each claim directly with Map M-1 and Table T-2 ('In Tracts 18, 19, and 24 along the Southeast Industrial Belt, average transit time reaches 34 minutes versus the 11-minute county median [Map M-1], coinciding with 19.4% late prenatal care versus 6.2% countywide [Table T-2]'). Providing exact units, denominators, accessible verbal spatial descriptions, and honest correlation-versus-causation language turns raw GIS output into trustworthy public evidence.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-present-spatial-findings-guided", title: "Make map findings traceable: guided practice",
     skillId: S_aivoGeography12PresentSpatialFindings, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-present-spatial-findings","steps"],
@@ -1507,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Which presentation slide bullet best applies the traceable spatial-findings standard to the Metro Maternal-Care dataset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which presentation slide bullet best applies the traceable spatial-findings standard to the Metro Maternal-Care dataset? Answer with a single key word, number, tap, or card choice.",
-    "Which presentation slide bullet best applies the traceable spatial-findings standard to the Metro Maternal-Care dataset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful traceable map-and-table brief templates, colorblind-safe legend guides, and accessible verbal-summary checklists on the desk, which presentation slide bullet best applies the traceable spatial-findings standard to the Metro Maternal-Care dataset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-present-spatial-findings-independent", title: "Make map findings traceable: independent check",
     skillId: S_aivoGeography12PresentSpatialFindings, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-present-spatial-findings"],
@@ -1520,10 +1309,8 @@ const activities: Activity[] = [
   }, [
     "Why does pairing Map M-1 with Table T-2 and a plain-text verbal spatial summary (naming Tracts 18, 19, and 24 and cardinal directions) improve presentation rigor for ALL audiences? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does pairing Map M-1 with Table T-2 and a plain-text verbal spatial summary (naming Tracts 18, 19, and 24 and cardinal directions) improve presentation rigor for ALL audiences? Answer with a single key word, number, tap, or card choice.",
-    "Why does pairing Map M-1 with Table T-2 and a plain-text verbal spatial summary (naming Tracts 18, 19, and 24 and cardinal directions) improve presentation rigor for ALL audiences? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful traceable map-and-table brief templates, colorblind-safe legend guides, and accessible verbal-summary checklists on the desk, why does pairing Map M-1 with Table T-2 and a plain-text verbal spatial summary (naming Tracts 18, 19, and 24 and cardinal directions) improve presentation rigor for ALL audiences? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-present-spatial-findings-match", title: "Make map findings traceable: sort and match",
     skillId: S_aivoGeography12PresentSpatialFindings, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-present-spatial-findings"],
@@ -1538,10 +1325,8 @@ const activities: Activity[] = [
   }, [
     "Match each spatial presentation practice to the communication failure it prevents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each spatial presentation practice to the communication failure it prevents. Tap, slide, or name each matching pair.",
-    "Match each spatial presentation practice to the communication failure it prevents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful traceable map-and-table brief templates, colorblind-safe legend guides, and accessible verbal-summary checklists on the desk, match each spatial presentation practice to the communication failure it prevents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-present-spatial-findings-check", title: "Make map findings traceable: formative check",
     skillId: S_aivoGeography12PresentSpatialFindings, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-present-spatial-findings","rubric-cards"],
@@ -1551,10 +1336,8 @@ const activities: Activity[] = [
   }, [
     "A presenter tells the health board: 'Look at the green and red areas here—this proves long bus rides directly cause 19.4% late prenatal care.' Identify BOTH presentation flaws in that sentence. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A presenter tells the health board: 'Look at the green and red areas here—this proves long bus rides directly cause 19.4% late prenatal care.' Identify BOTH presentation flaws in that sentence. Answer with a single key word, number, tap, or card choice.",
-    "A presenter tells the health board: 'Look at the green and red areas here—this proves long bus rides directly cause 19.4% late prenatal care.' Identify BOTH presentation flaws in that sentence. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful traceable map-and-table brief templates, colorblind-safe legend guides, and accessible verbal-summary checklists on the desk, a presenter tells the health board: 'Look at the green and red areas here—this proves long bus rides directly cause 19.4% late prenatal care.' Identify BOTH presentation flaws in that sentence. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-present-spatial-findings-reteach", title: "Make map findings traceable: another way in",
     skillId: S_aivoGeography12PresentSpatialFindings, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-present-spatial-findings","steps"],
@@ -1563,10 +1346,8 @@ const activities: Activity[] = [
   }, [
     "Audit every slide or spoken claim with the L–U–A–C Traceability Check: Link (does the claim name its exact Map/Table ID and geographic unit?), Units (are denominators clear—per 10,000, % of births, transit minutes?), Access (could someone who cannot see red/green colors still follow every location and comparison through patterns, tables, and crisp verbal geography?), and Calibration (does the phrasing match what the spatial evidence proves—association vs. causation?). Follow the worked example step by step; replay or pause any part before continuing.",
     "Audit every slide or spoken claim with the L–U–A–C Traceability Check: Link (does the claim name its exact Map/Table ID and geographic unit?), Units (are denominators clear—per 10,000, % of births, transit minutes?), Access (could someone who cannot see red/green colors still follow every location and comparison through patterns, tables, and crisp verbal geography?), and Calibration (does the phrasing match what the spatial evidence proves—association vs. causation?). Listen or read along; use a key word, tap, or card when ready.",
-    "Audit every slide or spoken claim with the L–U–A–C Traceability Check: Link (does the claim name its exact Map/Table ID and geographic unit?), Units (are denominators clear—per 10,000, % of births, transit minutes?), Access (could someone who cannot see red/green colors still follow every location and comparison through patterns, tables, and crisp verbal geography?), and Calibration (does the phrasing match what the spatial evidence proves—association vs. causation?). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful traceable map-and-table brief templates, colorblind-safe legend guides, and accessible verbal-summary checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Audit every slide or spoken claim with the L–U–A–C Traceability Check: Link (does the claim name its exact Map/Table ID and geographic unit?), Units (are denominators clear—per 10,000, % of births, transit minutes?), Access (could someone who cannot see red/green colors still follow every location and comparison through patterns, tables, and crisp verbal geography?), and Calibration (does the phrasing match what the spatial evidence proves—association vs. causation?).",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-present-spatial-findings-transfer", title: "Make map findings traceable: neighborhood parks-equity town hall",
     skillId: S_aivoGeography12PresentSpatialFindings, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -1577,10 +1358,8 @@ const activities: Activity[] = [
   }, [
     "Presenting urban-canopy findings to neighborhood residents, a student shows a map and says, 'As you can see in purple, East Side lacks shade.' How should the student revise that statement so residents can verify and use the finding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Presenting urban-canopy findings to neighborhood residents, a student shows a map and says, 'As you can see in purple, East Side lacks shade.' How should the student revise that statement so residents can verify and use the finding? Answer with a single key word, number, tap, or card choice.",
-    "Presenting urban-canopy findings to neighborhood residents, a student shows a map and says, 'As you can see in purple, East Side lacks shade.' How should the student revise that statement so residents can verify and use the finding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful traceable map-and-table brief templates, colorblind-safe legend guides, and accessible verbal-summary checklists on the desk, presenting urban-canopy findings to neighborhood residents, a student shows a map and says, 'As you can see in purple, East Side lacks shade.' How should the student revise that statement so residents can verify and use the finding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-present-spatial-findings-show", title: "Make map findings traceable: show what you know",
     skillId: S_aivoGeography12PresentSpatialFindings, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-present-spatial-findings","rubric-cards","help-cards"],
@@ -1591,10 +1370,8 @@ const activities: Activity[] = [
   }, [
     "A regional housing analyst prepares an executive summary from Map H-3 (eviction rates per 100 renter households) and Table H-4 (median rent burden by ZIP code). Which excerpt makes every spatial conclusion traceable, accessible, and methodologically honest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A regional housing analyst prepares an executive summary from Map H-3 (eviction rates per 100 renter households) and Table H-4 (median rent burden by ZIP code). Which excerpt makes every spatial conclusion traceable, accessible, and methodologically honest? Answer with a single key word, number, tap, or card choice.",
-    "A regional housing analyst prepares an executive summary from Map H-3 (eviction rates per 100 renter households) and Table H-4 (median rent burden by ZIP code). Which excerpt makes every spatial conclusion traceable, accessible, and methodologically honest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful traceable map-and-table brief templates, colorblind-safe legend guides, and accessible verbal-summary checklists on the desk, a regional housing analyst prepares an executive summary from Map H-3 (eviction rates per 100 renter households) and Table H-4 (median rent burden by ZIP code). Which excerpt makes every spatial conclusion traceable, accessible, and methodologically honest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-run-capstone-inquiry-instruction", title: "Complete a spatial inquiry for an audience: worked example",
     skillId: S_aivoGeography12RunCapstoneInquiry, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-run-capstone-inquiry","steps"],
@@ -1603,10 +1380,8 @@ const activities: Activity[] = [
   }, [
     "Completing a geography capstone means carrying an authentic spatial problem end to end—from clarifying a real client's constraints to delivering an actionable recommendation they can actually implement Monday morning. Notice how every stage of the Tri-County Food Bank capstone feeds the next: Stage 1 locks real operational limits (ADA parking, van hours) so GIS never recommends an unusable roadside shoulder; Stage 2 verifies clean `GEOID` joins across USDA and local survey tables; Stage 3 runs network maximal-coverage analysis proving household reach rises from 44% to 78%; Stage 4 ground-truths sites and transparently discloses an 18-month data lag plus seasonal worker gaps; and Stage 5 delivers a concrete route schedule, coverage map, and 6-month evaluation trigger. Skipping scope alignment, data cleaning, or ground-truthing breaks the chain between spatial math and real-world impact. Follow the worked example step by step; replay or pause any part before continuing.",
     "Completing a geography capstone means carrying an authentic spatial problem end to end—from clarifying a real client's constraints to delivering an actionable recommendation they can actually implement Monday morning. Notice how every stage of the Tri-County Food Bank capstone feeds the next: Stage 1 locks real operational limits (ADA parking, van hours) so GIS never recommends an unusable roadside shoulder; Stage 2 verifies clean `GEOID` joins across USDA and local survey tables; Stage 3 runs network maximal-coverage analysis proving household reach rises from 44% to 78%; Stage 4 ground-truths sites and transparently discloses an 18-month data lag plus seasonal worker gaps; and Stage 5 delivers a concrete route schedule, coverage map, and 6-month evaluation trigger. Skipping scope alignment, data cleaning, or ground-truthing breaks the chain between spatial math and real-world impact. Listen or read along; use a key word, tap, or card when ready.",
-    "Completing a geography capstone means carrying an authentic spatial problem end to end—from clarifying a real client's constraints to delivering an actionable recommendation they can actually implement Monday morning. Notice how every stage of the Tri-County Food Bank capstone feeds the next: Stage 1 locks real operational limits (ADA parking, van hours) so GIS never recommends an unusable roadside shoulder; Stage 2 verifies clean `GEOID` joins across USDA and local survey tables; Stage 3 runs network maximal-coverage analysis proving household reach rises from 44% to 78%; Stage 4 ground-truths sites and transparently discloses an 18-month data lag plus seasonal worker gaps; and Stage 5 delivers a concrete route schedule, coverage map, and 6-month evaluation trigger. Skipping scope alignment, data cleaning, or ground-truthing breaks the chain between spatial math and real-world impact. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful client-scope charters, end-to-end capstone workflow trackers, and deliverable audit rubrics mirroring the lesson board while reading aloud; no response is required yet. Say: Completing a geography capstone means carrying an authentic spatial problem end to end—from clarifying a real client's constraints to delivering an actionable recommendation they can actually implement Monday morning. Notice how every stage of the Tri-County Food Bank capstone feeds the next: Stage 1 locks real operational limits (ADA parking, van hours) so GIS never recommends an unusable roadside shoulder; Stage 2 verifies clean `GEOID` joins across USDA and local survey tables; Stage 3 runs network maximal-coverage analysis proving household reach rises from 44% to 78%; Stage 4 ground-truths sites and transparently discloses an 18-month data lag plus seasonal worker gaps; and Stage 5 delivers a concrete route schedule, coverage map, and 6-month evaluation trigger. Skipping scope alignment, data cleaning, or ground-truthing breaks the chain between spatial math and real-world impact.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-run-capstone-inquiry-guided", title: "Complete a spatial inquiry for an audience: guided practice",
     skillId: S_aivoGeography12RunCapstoneInquiry, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-run-capstone-inquiry","steps"],
@@ -1616,10 +1391,8 @@ const activities: Activity[] = [
   }, [
     "In the Tri-County Food Bank capstone, why did Stage 1 (confirming ADA parking, van hours, and power hookups with staff) have to occur BEFORE running Stage 3's GIS location-allocation model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Tri-County Food Bank capstone, why did Stage 1 (confirming ADA parking, van hours, and power hookups with staff) have to occur BEFORE running Stage 3's GIS location-allocation model? Answer with a single key word, number, tap, or card choice.",
-    "In the Tri-County Food Bank capstone, why did Stage 1 (confirming ADA parking, van hours, and power hookups with staff) have to occur BEFORE running Stage 3's GIS location-allocation model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful client-scope charters, end-to-end capstone workflow trackers, and deliverable audit rubrics on the desk, in the Tri-County Food Bank capstone, why did Stage 1 (confirming ADA parking, van hours, and power hookups with staff) have to occur BEFORE running Stage 3's GIS location-allocation model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-run-capstone-inquiry-independent", title: "Complete a spatial inquiry for an audience: independent check",
     skillId: S_aivoGeography12RunCapstoneInquiry, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-run-capstone-inquiry"],
@@ -1629,10 +1402,8 @@ const activities: Activity[] = [
   }, [
     "Why does Stage 4's disclosure—that food-insecurity estimates lag by 18 months and omit seasonal farmworker camps—make the Stage 5 recommendation MORE useful to the Food Bank director? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Stage 4's disclosure—that food-insecurity estimates lag by 18 months and omit seasonal farmworker camps—make the Stage 5 recommendation MORE useful to the Food Bank director? Answer with a single key word, number, tap, or card choice.",
-    "Why does Stage 4's disclosure—that food-insecurity estimates lag by 18 months and omit seasonal farmworker camps—make the Stage 5 recommendation MORE useful to the Food Bank director? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful client-scope charters, end-to-end capstone workflow trackers, and deliverable audit rubrics on the desk, why does Stage 4's disclosure—that food-insecurity estimates lag by 18 months and omit seasonal farmworker camps—make the Stage 5 recommendation MORE useful to the Food Bank director? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-run-capstone-inquiry-match", title: "Complete a spatial inquiry for an audience: sort and match",
     skillId: S_aivoGeography12RunCapstoneInquiry, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-run-capstone-inquiry"],
@@ -1647,10 +1418,8 @@ const activities: Activity[] = [
   }, [
     "Match each capstone stage from the Mobile-Pantry project to the primary quality risk it prevents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each capstone stage from the Mobile-Pantry project to the primary quality risk it prevents. Tap, slide, or name each matching pair.",
-    "Match each capstone stage from the Mobile-Pantry project to the primary quality risk it prevents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful client-scope charters, end-to-end capstone workflow trackers, and deliverable audit rubrics on the desk, match each capstone stage from the Mobile-Pantry project to the primary quality risk it prevents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-run-capstone-inquiry-check", title: "Complete a spatial inquiry for an audience: formative check",
     skillId: S_aivoGeography12RunCapstoneInquiry, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-run-capstone-inquiry","rubric-cards"],
@@ -1660,10 +1429,8 @@ const activities: Activity[] = [
   }, [
     "A capstone team skips Stage 4 ground-truthing and delivers a 30-page academic paper explaining location-allocation math, without a site schedule or fuel-cost comparison. Why would the Food Bank client view this deliverable as incomplete? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A capstone team skips Stage 4 ground-truthing and delivers a 30-page academic paper explaining location-allocation math, without a site schedule or fuel-cost comparison. Why would the Food Bank client view this deliverable as incomplete? Answer with a single key word, number, tap, or card choice.",
-    "A capstone team skips Stage 4 ground-truthing and delivers a 30-page academic paper explaining location-allocation math, without a site schedule or fuel-cost comparison. Why would the Food Bank client view this deliverable as incomplete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful client-scope charters, end-to-end capstone workflow trackers, and deliverable audit rubrics on the desk, a capstone team skips Stage 4 ground-truthing and delivers a 30-page academic paper explaining location-allocation math, without a site schedule or fuel-cost comparison. Why would the Food Bank client view this deliverable as incomplete? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-run-capstone-inquiry-reteach", title: "Complete a spatial inquiry for an audience: another way in",
     skillId: S_aivoGeography12RunCapstoneInquiry, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-run-capstone-inquiry","steps"],
@@ -1672,10 +1439,8 @@ const activities: Activity[] = [
   }, [
     "Manage any geography capstone with the 5-Link Client Chain: (1) Clarify Client Question & Real Constraints → (2) Assemble & Audit Clean Spatial Data → (3) Execute Aligned Spatial Analysis → (4) Ground-Truth & Document Limitations → (5) Deliver Decision-Ready Recommendation + Evaluation Trigger. Test your finished capstone by asking one brutal question: 'Could our actual client execute Step 1 of this recommendation next month using only our brief, map, and table?' If not, tighten the deliverable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Manage any geography capstone with the 5-Link Client Chain: (1) Clarify Client Question & Real Constraints → (2) Assemble & Audit Clean Spatial Data → (3) Execute Aligned Spatial Analysis → (4) Ground-Truth & Document Limitations → (5) Deliver Decision-Ready Recommendation + Evaluation Trigger. Test your finished capstone by asking one brutal question: 'Could our actual client execute Step 1 of this recommendation next month using only our brief, map, and table?' If not, tighten the deliverable. Listen or read along; use a key word, tap, or card when ready.",
-    "Manage any geography capstone with the 5-Link Client Chain: (1) Clarify Client Question & Real Constraints → (2) Assemble & Audit Clean Spatial Data → (3) Execute Aligned Spatial Analysis → (4) Ground-Truth & Document Limitations → (5) Deliver Decision-Ready Recommendation + Evaluation Trigger. Test your finished capstone by asking one brutal question: 'Could our actual client execute Step 1 of this recommendation next month using only our brief, map, and table?' If not, tighten the deliverable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful client-scope charters, end-to-end capstone workflow trackers, and deliverable audit rubrics mirroring the lesson board while reading aloud; no response is required yet. Say: Manage any geography capstone with the 5-Link Client Chain: (1) Clarify Client Question & Real Constraints → (2) Assemble & Audit Clean Spatial Data → (3) Execute Aligned Spatial Analysis → (4) Ground-Truth & Document Limitations → (5) Deliver Decision-Ready Recommendation + Evaluation Trigger. Test your finished capstone by asking one brutal question: 'Could our actual client execute Step 1 of this recommendation next month using only our brief, map, and table?' If not, tighten the deliverable.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-run-capstone-inquiry-transfer", title: "Complete a spatial inquiry for an audience: municipal urban-forestry capstone",
     skillId: S_aivoGeography12RunCapstoneInquiry, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -1686,10 +1451,8 @@ const activities: Activity[] = [
   }, [
     "A city arborist asks a senior capstone team where to plant 1,200 shade trees next autumn to cool low-canopy walking corridors near public schools. Which capstone sequence carries the inquiry cleanly from question to client-ready recommendation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city arborist asks a senior capstone team where to plant 1,200 shade trees next autumn to cool low-canopy walking corridors near public schools. Which capstone sequence carries the inquiry cleanly from question to client-ready recommendation? Answer with a single key word, number, tap, or card choice.",
-    "A city arborist asks a senior capstone team where to plant 1,200 shade trees next autumn to cool low-canopy walking corridors near public schools. Which capstone sequence carries the inquiry cleanly from question to client-ready recommendation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful client-scope charters, end-to-end capstone workflow trackers, and deliverable audit rubrics on the desk, a city arborist asks a senior capstone team where to plant 1,200 shade trees next autumn to cool low-canopy walking corridors near public schools. Which capstone sequence carries the inquiry cleanly from question to client-ready recommendation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-run-capstone-inquiry-show", title: "Complete a spatial inquiry for an audience: show what you know",
     skillId: S_aivoGeography12RunCapstoneInquiry, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-run-capstone-inquiry","rubric-cards","help-cards"],
@@ -1700,10 +1463,8 @@ const activities: Activity[] = [
   }, [
     "Review a capstone draft for a county emergency manager asking which rural volunteer fire stations need upgraded water-tender trucks: The team mapped population density only, ignored hydrant coverage and road grades, skipped interviewing fire chiefs, and recommended buying six $400,000 trucks without budget options. Which revision plan turns this into a complete capstone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review a capstone draft for a county emergency manager asking which rural volunteer fire stations need upgraded water-tender trucks: The team mapped population density only, ignored hydrant coverage and road grades, skipped interviewing fire chiefs, and recommended buying six $400,000 trucks without budget options. Which revision plan turns this into a complete capstone? Answer with a single key word, number, tap, or card choice.",
-    "Review a capstone draft for a county emergency manager asking which rural volunteer fire stations need upgraded water-tender trucks: The team mapped population density only, ignored hydrant coverage and road grades, skipped interviewing fire chiefs, and recommended buying six $400,000 trucks without budget options. Which revision plan turns this into a complete capstone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful client-scope charters, end-to-end capstone workflow trackers, and deliverable audit rubrics on the desk, review a capstone draft for a county emergency manager asking which rural volunteer fire stations need upgraded water-tender trucks: The team mapped population density only, ignored hydrant coverage and road grades, skipped interviewing fire chiefs, and recommended buying six $400,000 trucks without budget options. Which revision plan turns this into a complete capstone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-synthesize-region-systems-instruction", title: "Connect a region's physical systems: worked example",
     skillId: S_aivoGeography12SynthesizeRegionSystems, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-synthesize-region-systems","steps"],
@@ -1712,10 +1473,8 @@ const activities: Activity[] = [
   }, [
     "Synthesizing a region's physical geography means explaining how landforms, climate, water, and ecosystems actively shape one another—never reciting four disconnected textbook paragraphs. Across the Sierra Nevada–Central Valley transect, every arrow connects: tectonic uplift (lithosphere) built a 4,000-meter barrier directly across moist Pacific westerlies (atmosphere), forcing orographic lift that piles up winter snowpack on western slopes and starves the leeward rain shadow. That snowpack governs hydrology (hydrosphere) by storing winter moisture until dry summer months, feeding fertile alluvial valleys and estuary marshes (biosphere). Pull on a single thread—such as winter warming shifting high-elevation snow to rain—and the cascade ripples across every system: faster winter flood spikes, reduced summer river flow, stressed aquifer recharge, and shrinking Pacific Flyway wetland habitat. Follow the worked example step by step; replay or pause any part before continuing.",
     "Synthesizing a region's physical geography means explaining how landforms, climate, water, and ecosystems actively shape one another—never reciting four disconnected textbook paragraphs. Across the Sierra Nevada–Central Valley transect, every arrow connects: tectonic uplift (lithosphere) built a 4,000-meter barrier directly across moist Pacific westerlies (atmosphere), forcing orographic lift that piles up winter snowpack on western slopes and starves the leeward rain shadow. That snowpack governs hydrology (hydrosphere) by storing winter moisture until dry summer months, feeding fertile alluvial valleys and estuary marshes (biosphere). Pull on a single thread—such as winter warming shifting high-elevation snow to rain—and the cascade ripples across every system: faster winter flood spikes, reduced summer river flow, stressed aquifer recharge, and shrinking Pacific Flyway wetland habitat. Listen or read along; use a key word, tap, or card when ready.",
-    "Synthesizing a region's physical geography means explaining how landforms, climate, water, and ecosystems actively shape one another—never reciting four disconnected textbook paragraphs. Across the Sierra Nevada–Central Valley transect, every arrow connects: tectonic uplift (lithosphere) built a 4,000-meter barrier directly across moist Pacific westerlies (atmosphere), forcing orographic lift that piles up winter snowpack on western slopes and starves the leeward rain shadow. That snowpack governs hydrology (hydrosphere) by storing winter moisture until dry summer months, feeding fertile alluvial valleys and estuary marshes (biosphere). Pull on a single thread—such as winter warming shifting high-elevation snow to rain—and the cascade ripples across every system: faster winter flood spikes, reduced summer river flow, stressed aquifer recharge, and shrinking Pacific Flyway wetland habitat. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-sphere transect diagrams (lithosphere, atmosphere, hydrosphere, biosphere) and watershed elevation profiles mirroring the lesson board while reading aloud; no response is required yet. Say: Synthesizing a region's physical geography means explaining how landforms, climate, water, and ecosystems actively shape one another—never reciting four disconnected textbook paragraphs. Across the Sierra Nevada–Central Valley transect, every arrow connects: tectonic uplift (lithosphere) built a 4,000-meter barrier directly across moist Pacific westerlies (atmosphere), forcing orographic lift that piles up winter snowpack on western slopes and starves the leeward rain shadow. That snowpack governs hydrology (hydrosphere) by storing winter moisture until dry summer months, feeding fertile alluvial valleys and estuary marshes (biosphere). Pull on a single thread—such as winter warming shifting high-elevation snow to rain—and the cascade ripples across every system: faster winter flood spikes, reduced summer river flow, stressed aquifer recharge, and shrinking Pacific Flyway wetland habitat.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-synthesize-region-systems-guided", title: "Connect a region's physical systems: guided practice",
     skillId: S_aivoGeography12SynthesizeRegionSystems, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-synthesize-region-systems","steps"],
@@ -1725,10 +1484,8 @@ const activities: Activity[] = [
   }, [
     "In the Sierra Nevada–Central Valley transect, which causal chain accurately links all four Earth systems in sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Sierra Nevada–Central Valley transect, which causal chain accurately links all four Earth systems in sequence? Answer with a single key word, number, tap, or card choice.",
-    "In the Sierra Nevada–Central Valley transect, which causal chain accurately links all four Earth systems in sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-sphere transect diagrams (lithosphere, atmosphere, hydrosphere, biosphere) and watershed elevation profiles on the desk, in the Sierra Nevada–Central Valley transect, which causal chain accurately links all four Earth systems in sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-synthesize-region-systems-independent", title: "Connect a region's physical systems: independent check",
     skillId: S_aivoGeography12SynthesizeRegionSystems, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-synthesize-region-systems"],
@@ -1738,10 +1495,8 @@ const activities: Activity[] = [
   }, [
     "According to the documented profile, how does an atmospheric shift—warmer winters causing more Sierra precipitation to fall as rain instead of snow—cascade through the hydrosphere and biosphere? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the documented profile, how does an atmospheric shift—warmer winters causing more Sierra precipitation to fall as rain instead of snow—cascade through the hydrosphere and biosphere? Answer with a single key word, number, tap, or card choice.",
-    "According to the documented profile, how does an atmospheric shift—warmer winters causing more Sierra precipitation to fall as rain instead of snow—cascade through the hydrosphere and biosphere? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-sphere transect diagrams (lithosphere, atmosphere, hydrosphere, biosphere) and watershed elevation profiles on the desk, according to the documented profile, how does an atmospheric shift—warmer winters causing more Sierra precipitation to fall as rain instead of snow—cascade through the hydrosphere and biosphere? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-synthesize-region-systems-match", title: "Connect a region's physical systems: sort and match",
     skillId: S_aivoGeography12SynthesizeRegionSystems, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-synthesize-region-systems"],
@@ -1756,10 +1511,8 @@ const activities: Activity[] = [
   }, [
     "Match each cross-system interaction in the Sierra–Central Valley transect to the specific pair of Earth systems interacting. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each cross-system interaction in the Sierra–Central Valley transect to the specific pair of Earth systems interacting. Tap, slide, or name each matching pair.",
-    "Match each cross-system interaction in the Sierra–Central Valley transect to the specific pair of Earth systems interacting. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-sphere transect diagrams (lithosphere, atmosphere, hydrosphere, biosphere) and watershed elevation profiles on the desk, match each cross-system interaction in the Sierra–Central Valley transect to the specific pair of Earth systems interacting. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-synthesize-region-systems-check", title: "Connect a region's physical systems: formative check",
     skillId: S_aivoGeography12SynthesizeRegionSystems, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-synthesize-region-systems","rubric-cards"],
@@ -1769,10 +1522,8 @@ const activities: Activity[] = [
   }, [
     "A student writes a regional profile with four neat headings (Landforms, Climate, Water, Ecosystems), listing accurate facts under each heading without a single sentence explaining how one affects another. Why does this profile fall short of geographic synthesis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes a regional profile with four neat headings (Landforms, Climate, Water, Ecosystems), listing accurate facts under each heading without a single sentence explaining how one affects another. Why does this profile fall short of geographic synthesis? Answer with a single key word, number, tap, or card choice.",
-    "A student writes a regional profile with four neat headings (Landforms, Climate, Water, Ecosystems), listing accurate facts under each heading without a single sentence explaining how one affects another. Why does this profile fall short of geographic synthesis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-sphere transect diagrams (lithosphere, atmosphere, hydrosphere, biosphere) and watershed elevation profiles on the desk, a student writes a regional profile with four neat headings (Landforms, Climate, Water, Ecosystems), listing accurate facts under each heading without a single sentence explaining how one affects another. Why does this profile fall short of geographic synthesis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-synthesize-region-systems-reteach", title: "Connect a region's physical systems: another way in",
     skillId: S_aivoGeography12SynthesizeRegionSystems, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-synthesize-region-systems","steps"],
@@ -1781,10 +1532,8 @@ const activities: Activity[] = [
   }, [
     "Turn four disconnected fact lists into a genuine synthesis using the Four-Sphere Interaction Web: place Landforms, Climate, Water, and Ecosystems at the four corners of a box and draw labeled causal arrows between them (at least four distinct arrows, naming the exact physical process on each arrow—such as 'orographic lift,' 'alluvial deposition,' 'snowmelt timing,' or 'root stabilization'). Then test your synthesis with a perturbation question: 'If climate warms or water shifts, what happens at the other three corners?' Follow the worked example step by step; replay or pause any part before continuing.",
     "Turn four disconnected fact lists into a genuine synthesis using the Four-Sphere Interaction Web: place Landforms, Climate, Water, and Ecosystems at the four corners of a box and draw labeled causal arrows between them (at least four distinct arrows, naming the exact physical process on each arrow—such as 'orographic lift,' 'alluvial deposition,' 'snowmelt timing,' or 'root stabilization'). Then test your synthesis with a perturbation question: 'If climate warms or water shifts, what happens at the other three corners?' Listen or read along; use a key word, tap, or card when ready.",
-    "Turn four disconnected fact lists into a genuine synthesis using the Four-Sphere Interaction Web: place Landforms, Climate, Water, and Ecosystems at the four corners of a box and draw labeled causal arrows between them (at least four distinct arrows, naming the exact physical process on each arrow—such as 'orographic lift,' 'alluvial deposition,' 'snowmelt timing,' or 'root stabilization'). Then test your synthesis with a perturbation question: 'If climate warms or water shifts, what happens at the other three corners?' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-sphere transect diagrams (lithosphere, atmosphere, hydrosphere, biosphere) and watershed elevation profiles mirroring the lesson board while reading aloud; no response is required yet. Say: Turn four disconnected fact lists into a genuine synthesis using the Four-Sphere Interaction Web: place Landforms, Climate, Water, and Ecosystems at the four corners of a box and draw labeled causal arrows between them (at least four distinct arrows, naming the exact physical process on each arrow—such as 'orographic lift,' 'alluvial deposition,' 'snowmelt timing,' or 'root stabilization'). Then test your synthesis with a perturbation question: 'If climate warms or water shifts, what happens at the other three corners?'",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-synthesize-region-systems-transfer", title: "Connect a region's physical systems: south Asian delta synthesis brief",
     skillId: S_aivoGeography12SynthesizeRegionSystems, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -1795,10 +1544,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Ganges–Brahmaputra–Meghna Delta profile: Himalayan tectonic uplift and glacial erosion supply vast river silt; summer monsoon circulation dumps intense seasonal rain; braided rivers deposit fertile low-lying alluvial islands; and coastal Sundarbans mangrove forests trap sediment and buffer cyclone storm surges. Which statement synthesizes all four systems accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Ganges–Brahmaputra–Meghna Delta profile: Himalayan tectonic uplift and glacial erosion supply vast river silt; summer monsoon circulation dumps intense seasonal rain; braided rivers deposit fertile low-lying alluvial islands; and coastal Sundarbans mangrove forests trap sediment and buffer cyclone storm surges. Which statement synthesizes all four systems accurately? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Ganges–Brahmaputra–Meghna Delta profile: Himalayan tectonic uplift and glacial erosion supply vast river silt; summer monsoon circulation dumps intense seasonal rain; braided rivers deposit fertile low-lying alluvial islands; and coastal Sundarbans mangrove forests trap sediment and buffer cyclone storm surges. Which statement synthesizes all four systems accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-sphere transect diagrams (lithosphere, atmosphere, hydrosphere, biosphere) and watershed elevation profiles on the desk, examine the Ganges–Brahmaputra–Meghna Delta profile: Himalayan tectonic uplift and glacial erosion supply vast river silt; summer monsoon circulation dumps intense seasonal rain; braided rivers deposit fertile low-lying alluvial islands; and coastal Sundarbans mangrove forests trap sediment and buffer cyclone storm surges. Which statement synthesizes all four systems accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-synthesize-region-systems-show", title: "Connect a region's physical systems: show what you know",
     skillId: S_aivoGeography12SynthesizeRegionSystems, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-synthesize-region-systems","rubric-cards","help-cards"],
@@ -1809,10 +1556,8 @@ const activities: Activity[] = [
   }, [
     "A senior drafts a four-system synthesis of the Andean Altiplano and coastal Atacama Desert. Which paragraph truly synthesizes lithosphere, atmosphere, hydrosphere, and biosphere interactions rather than listing isolated facts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A senior drafts a four-system synthesis of the Andean Altiplano and coastal Atacama Desert. Which paragraph truly synthesizes lithosphere, atmosphere, hydrosphere, and biosphere interactions rather than listing isolated facts? Answer with a single key word, number, tap, or card choice.",
-    "A senior drafts a four-system synthesis of the Andean Altiplano and coastal Atacama Desert. Which paragraph truly synthesizes lithosphere, atmosphere, hydrosphere, and biosphere interactions rather than listing isolated facts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-sphere transect diagrams (lithosphere, atmosphere, hydrosphere, biosphere) and watershed elevation profiles on the desk, a senior drafts a four-system synthesis of the Andean Altiplano and coastal Atacama Desert. Which paragraph truly synthesizes lithosphere, atmosphere, hydrosphere, and biosphere interactions rather than listing isolated facts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-weigh-geospatial-ethics-instruction", title: "Design safeguards for location data: worked example",
     skillId: S_aivoGeography12WeighGeospatialEthics, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-weigh-geospatial-ethics","steps"],
@@ -1821,10 +1566,8 @@ const activities: Activity[] = [
   }, [
     "Fine-grained geospatial data carries unique ethical risks because where a person sleeps, works, seeks medical care, and gathers reveals intimate identity even when their name is deleted. In the Smart Commute audit, stripping names while leaving a persistent Device ID and 1-second GPS tracks creates an illusion of anonymity: just four routine location-time points uniquely re-identify over 90% of commuters and can endanger vulnerable residents visiting shelters, clinics, or civic gatherings. Ethical geospatial stewardship pairs concrete technical safeguards (spatial aggregation, k-anonymity suppression of sparse cells, and trip-endpoint trimming) with binding governance safeguards (informed opt-in consent, strict purpose limitation, rapid raw-data deletion, and zero third-party resale)—delivering traffic-timing benefits without turning public mobility into permanent surveillance. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fine-grained geospatial data carries unique ethical risks because where a person sleeps, works, seeks medical care, and gathers reveals intimate identity even when their name is deleted. In the Smart Commute audit, stripping names while leaving a persistent Device ID and 1-second GPS tracks creates an illusion of anonymity: just four routine location-time points uniquely re-identify over 90% of commuters and can endanger vulnerable residents visiting shelters, clinics, or civic gatherings. Ethical geospatial stewardship pairs concrete technical safeguards (spatial aggregation, k-anonymity suppression of sparse cells, and trip-endpoint trimming) with binding governance safeguards (informed opt-in consent, strict purpose limitation, rapid raw-data deletion, and zero third-party resale)—delivering traffic-timing benefits without turning public mobility into permanent surveillance. Listen or read along; use a key word, tap, or card when ready.",
-    "Fine-grained geospatial data carries unique ethical risks because where a person sleeps, works, seeks medical care, and gathers reveals intimate identity even when their name is deleted. In the Smart Commute audit, stripping names while leaving a persistent Device ID and 1-second GPS tracks creates an illusion of anonymity: just four routine location-time points uniquely re-identify over 90% of commuters and can endanger vulnerable residents visiting shelters, clinics, or civic gatherings. Ethical geospatial stewardship pairs concrete technical safeguards (spatial aggregation, k-anonymity suppression of sparse cells, and trip-endpoint trimming) with binding governance safeguards (informed opt-in consent, strict purpose limitation, rapid raw-data deletion, and zero third-party resale)—delivering traffic-timing benefits without turning public mobility into permanent surveillance. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mobility-tracking privacy briefs, k-anonymity geomasking diagrams, and geospatial governance checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Fine-grained geospatial data carries unique ethical risks because where a person sleeps, works, seeks medical care, and gathers reveals intimate identity even when their name is deleted. In the Smart Commute audit, stripping names while leaving a persistent Device ID and 1-second GPS tracks creates an illusion of anonymity: just four routine location-time points uniquely re-identify over 90% of commuters and can endanger vulnerable residents visiting shelters, clinics, or civic gatherings. Ethical geospatial stewardship pairs concrete technical safeguards (spatial aggregation, k-anonymity suppression of sparse cells, and trip-endpoint trimming) with binding governance safeguards (informed opt-in consent, strict purpose limitation, rapid raw-data deletion, and zero third-party resale)—delivering traffic-timing benefits without turning public mobility into permanent surveillance.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-weigh-geospatial-ethics-guided", title: "Design safeguards for location data: guided practice",
     skillId: S_aivoGeography12WeighGeospatialEthics, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-weigh-geospatial-ethics","steps"],
@@ -1834,10 +1577,8 @@ const activities: Activity[] = [
   }, [
     "In the Smart Commute audit, why does replacing commuter names with a persistent Device ID fail to protect individual privacy in raw 1-second GPS logs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Smart Commute audit, why does replacing commuter names with a persistent Device ID fail to protect individual privacy in raw 1-second GPS logs? Answer with a single key word, number, tap, or card choice.",
-    "In the Smart Commute audit, why does replacing commuter names with a persistent Device ID fail to protect individual privacy in raw 1-second GPS logs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mobility-tracking privacy briefs, k-anonymity geomasking diagrams, and geospatial governance checklists on the desk, in the Smart Commute audit, why does replacing commuter names with a persistent Device ID fail to protect individual privacy in raw 1-second GPS logs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-weigh-geospatial-ethics-independent", title: "Design safeguards for location data: independent check",
     skillId: S_aivoGeography12WeighGeospatialEthics, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-weigh-geospatial-ethics"],
@@ -1847,10 +1588,8 @@ const activities: Activity[] = [
   }, [
     "Which pair of safeguards—one technical and one governance—preserves corridor traffic-timing value while genuinely lowering re-identification and resale harm? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pair of safeguards—one technical and one governance—preserves corridor traffic-timing value while genuinely lowering re-identification and resale harm? Answer with a single key word, number, tap, or card choice.",
-    "Which pair of safeguards—one technical and one governance—preserves corridor traffic-timing value while genuinely lowering re-identification and resale harm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mobility-tracking privacy briefs, k-anonymity geomasking diagrams, and geospatial governance checklists on the desk, which pair of safeguards—one technical and one governance—preserves corridor traffic-timing value while genuinely lowering re-identification and resale harm? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-weigh-geospatial-ethics-match", title: "Design safeguards for location data: sort and match",
     skillId: S_aivoGeography12WeighGeospatialEthics, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-weigh-geospatial-ethics"],
@@ -1865,10 +1604,8 @@ const activities: Activity[] = [
   }, [
     "Match each geospatial privacy practice from the audit to its actual ethical effect. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each geospatial privacy practice from the audit to its actual ethical effect. Tap, slide, or name each matching pair.",
-    "Match each geospatial privacy practice from the audit to its actual ethical effect. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful mobility-tracking privacy briefs, k-anonymity geomasking diagrams, and geospatial governance checklists on the desk, match each geospatial privacy practice from the audit to its actual ethical effect. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-weigh-geospatial-ethics-check", title: "Design safeguards for location data: formative check",
     skillId: S_aivoGeography12WeighGeospatialEthics, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-weigh-geospatial-ethics","rubric-cards"],
@@ -1878,10 +1615,8 @@ const activities: Activity[] = [
   }, [
     "A vendor argues: 'If we suppress road segments with fewer than 15 commuters (k-anonymity) and delete raw pings after 24 hours, the city cannot optimize rush-hour traffic lights.' How should a GIS ethicist evaluate that objection? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A vendor argues: 'If we suppress road segments with fewer than 15 commuters (k-anonymity) and delete raw pings after 24 hours, the city cannot optimize rush-hour traffic lights.' How should a GIS ethicist evaluate that objection? Answer with a single key word, number, tap, or card choice.",
-    "A vendor argues: 'If we suppress road segments with fewer than 15 commuters (k-anonymity) and delete raw pings after 24 hours, the city cannot optimize rush-hour traffic lights.' How should a GIS ethicist evaluate that objection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mobility-tracking privacy briefs, k-anonymity geomasking diagrams, and geospatial governance checklists on the desk, a vendor argues: 'If we suppress road segments with fewer than 15 commuters (k-anonymity) and delete raw pings after 24 hours, the city cannot optimize rush-hour traffic lights.' How should a GIS ethicist evaluate that objection? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-weigh-geospatial-ethics-reteach", title: "Design safeguards for location data: another way in",
     skillId: S_aivoGeography12WeighGeospatialEthics, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-12-weigh-geospatial-ethics","steps"],
@@ -1890,10 +1625,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate any geospatial data practice with the W–R–S Ethics Framework: Who could be harmed or exposed (especially vulnerable groups—patients, unhoused residents, Indigenous sacred sites, endangered wildlife, renters in informal settlements)? Re-identification test (could overlaying coordinates with public address parcels reveal who or what is there, even without names?). And Two Safeguards—always propose BOTH a Technical layer (spatial coarsening, k-anonymity, endpoint trimming, differential noise) AND a Governance layer (informed community consent, strict purpose limits, short retention, resale bans). Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluate any geospatial data practice with the W–R–S Ethics Framework: Who could be harmed or exposed (especially vulnerable groups—patients, unhoused residents, Indigenous sacred sites, endangered wildlife, renters in informal settlements)? Re-identification test (could overlaying coordinates with public address parcels reveal who or what is there, even without names?). And Two Safeguards—always propose BOTH a Technical layer (spatial coarsening, k-anonymity, endpoint trimming, differential noise) AND a Governance layer (informed community consent, strict purpose limits, short retention, resale bans). Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluate any geospatial data practice with the W–R–S Ethics Framework: Who could be harmed or exposed (especially vulnerable groups—patients, unhoused residents, Indigenous sacred sites, endangered wildlife, renters in informal settlements)? Re-identification test (could overlaying coordinates with public address parcels reveal who or what is there, even without names?). And Two Safeguards—always propose BOTH a Technical layer (spatial coarsening, k-anonymity, endpoint trimming, differential noise) AND a Governance layer (informed community consent, strict purpose limits, short retention, resale bans). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mobility-tracking privacy briefs, k-anonymity geomasking diagrams, and geospatial governance checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluate any geospatial data practice with the W–R–S Ethics Framework: Who could be harmed or exposed (especially vulnerable groups—patients, unhoused residents, Indigenous sacred sites, endangered wildlife, renters in informal settlements)? Re-identification test (could overlaying coordinates with public address parcels reveal who or what is there, even without names?). And Two Safeguards—always propose BOTH a Technical layer (spatial coarsening, k-anonymity, endpoint trimming, differential noise) AND a Governance layer (informed community consent, strict purpose limits, short retention, resale bans).",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-weigh-geospatial-ethics-transfer", title: "Design safeguards for location data: humanitarian drone-mapping ethics board",
     skillId: S_aivoGeography12WeighGeospatialEthics, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g12-transfer","band:9-12"],
@@ -1904,10 +1637,8 @@ const activities: Activity[] = [
   }, [
     "An NGO plans to publish ultra-high-resolution (5 cm) drone orthomosaics of an informal coastal settlement online to coordinate flood relief, plus exact GPS pins of rare medicinal plants harvested by local Indigenous stewards. What dual ethical risk does open raw publication create, and which two safeguards mitigate it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An NGO plans to publish ultra-high-resolution (5 cm) drone orthomosaics of an informal coastal settlement online to coordinate flood relief, plus exact GPS pins of rare medicinal plants harvested by local Indigenous stewards. What dual ethical risk does open raw publication create, and which two safeguards mitigate it? Answer with a single key word, number, tap, or card choice.",
-    "An NGO plans to publish ultra-high-resolution (5 cm) drone orthomosaics of an informal coastal settlement online to coordinate flood relief, plus exact GPS pins of rare medicinal plants harvested by local Indigenous stewards. What dual ethical risk does open raw publication create, and which two safeguards mitigate it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mobility-tracking privacy briefs, k-anonymity geomasking diagrams, and geospatial governance checklists on the desk, an NGO plans to publish ultra-high-resolution (5 cm) drone orthomosaics of an informal coastal settlement online to coordinate flood relief, plus exact GPS pins of rare medicinal plants harvested by local Indigenous stewards. What dual ethical risk does open raw publication create, and which two safeguards mitigate it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
-  remActivity({
+  ], "9-12", "geography-g12", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g12-aivo-geography-12-weigh-geospatial-ethics-show", title: "Design safeguards for location data: show what you know",
     skillId: S_aivoGeography12WeighGeospatialEthics, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-12-weigh-geospatial-ethics","rubric-cards","help-cards"],
@@ -1918,9 +1649,7 @@ const activities: Activity[] = [
   }, [
     "A regional transit agency wants to release an open dataset of smart-card tap-on/tap-off trips so university researchers can study bus equity. Raw logs contain unique card IDs, exact stop timestamps, and fare-discount type (youth, disability, low-income). Which pair of safeguards best balances open research utility with rider protection? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A regional transit agency wants to release an open dataset of smart-card tap-on/tap-off trips so university researchers can study bus equity. Raw logs contain unique card IDs, exact stop timestamps, and fare-discount type (youth, disability, low-income). Which pair of safeguards best balances open research utility with rider protection? Answer with a single key word, number, tap, or card choice.",
-    "A regional transit agency wants to release an open dataset of smart-card tap-on/tap-off trips so university researchers can study bus equity. Raw logs contain unique card IDs, exact stop timestamps, and fare-discount type (youth, disability, low-income). Which pair of safeguards best balances open research utility with rider protection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mobility-tracking privacy briefs, k-anonymity geomasking diagrams, and geospatial governance checklists on the desk, a regional transit agency wants to release an open dataset of smart-card tap-on/tap-off trips so university researchers can study bus equity. Raw logs contain unique card IDs, exact stop timestamps, and fare-discount type (youth, disability, low-income). Which pair of safeguards best balances open research utility with rider protection? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g12"),
+  ], "9-12", "geography-g12", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1940,7 +1669,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Geography · Grade 12 · Skill Lessons · Fall 2026", "9-12", "comparative city dossiers, coastal topographic transects, and port-throughput reference tables; precinct heat-emergency tables, executive one-page briefing templates, and confidence-rating legends; standardized multi-variable continental tables, weighted-distance worksheets, and blank continental outline maps"),
+  levelAdaptations: remWaveLevelAdaptations("Geography · Grade 12 · Skill Lessons · Fall 2026", "9-12", "comparative city dossiers, coastal topographic transects, and port-throughput reference tables; precinct heat-emergency tables, executive one-page briefing templates, and confidence-rating legends; standardized multi-variable continental tables, weighted-distance worksheets, and blank continental outline maps", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

@@ -1,0 +1,104 @@
+[
+  {
+    "communicationMode": "pre_symbolic",
+    "deviceInteraction": "independent",
+    "responseMethod": "typing",
+    "expectedLevel": "PRE_SYMBOLIC"
+  },
+  {
+    "communicationMode": "verbal",
+    "deviceInteraction": "partner_assisted",
+    "responseMethod": "typing",
+    "expectedLevel": "SUPPORTED"
+  },
+  {
+    "communicationMode": "verbal",
+    "deviceInteraction": "hand_over_hand",
+    "responseMethod": "typing",
+    "expectedLevel": "SUPPORTED"
+  },
+  {
+    "communicationMode": "pre_symbolic",
+    "deviceInteraction": "partner_assisted",
+    "responseMethod": "typing",
+    "expectedLevel": "PRE_SYMBOLIC"
+  },
+  {
+    "communicationMode": "non_verbal",
+    "deviceInteraction": "partner_assisted",
+    "responseMethod": "typing",
+    "expectedLevel": "NON_VERBAL"
+  },
+  {
+    "communicationMode": "verbal",
+    "deviceInteraction": "independent",
+    "responseMethod": "eye_gaze",
+    "expectedLevel": "NON_VERBAL"
+  },
+  {
+    "communicationMode": "verbal",
+    "deviceInteraction": "with_prompts",
+    "responseMethod": "typing",
+    "expectedLevel": "SUPPORTED"
+  },
+  {
+    "communicationMode": "non_verbal",
+    "deviceInteraction": "switch_access",
+    "responseMethod": "switch_scan",
+    "expectedLevel": "NON_VERBAL"
+  },
+  {
+    "communicationMode": "non_verbal",
+    "deviceInteraction": "independent",
+    "responseMethod": "typing",
+    "expectedLevel": "NON_VERBAL"
+  },
+  {
+    "communicationMode": "verbal",
+    "deviceInteraction": "eye_gaze",
+    "responseMethod": "typing",
+    "expectedLevel": "NON_VERBAL"
+  },
+  {
+    "communicationMode": "limited_verbal",
+    "deviceInteraction": "independent",
+    "responseMethod": "typing",
+    "expectedLevel": "LOW_VERBAL"
+  },
+  {
+    "communicationMode": "verbal",
+    "deviceInteraction": "switch_access",
+    "responseMethod": "typing",
+    "expectedLevel": "LOW_VERBAL"
+  },
+  {
+    "communicationMode": "verbal",
+    "deviceInteraction": "independent",
+    "responseMethod": "switch_scan",
+    "expectedLevel": "LOW_VERBAL"
+  },
+  {
+    "communicationMode": "aac_device",
+    "deviceInteraction": "independent",
+    "responseMethod": "typing",
+    "expectedLevel": "SUPPORTED"
+  },
+  {
+    "communicationMode": "sign_language",
+    "deviceInteraction": "independent",
+    "responseMethod": "typing",
+    "expectedLevel": "SUPPORTED"
+  },
+  {
+    "communicationMode": "verbal",
+    "deviceInteraction": "guided",
+    "responseMethod": "typing",
+    "expectedLevel": "SUPPORTED"
+  },
+  {
+    "communicationMode": "verbal",
+    "deviceInteraction": "independent",
+    "responseMethod": "typing",
+    "expectedLevel": "STANDARD"
+  }
+]

@@ -28,6 +28,11 @@ from ..services.answer_withholding import (
 )
 from ..services.budget_caps import require_tenant_budget
 from ..services.content_exclusions import build_content_exclusions_block
+from ..services.generation_support import (
+    GenerationSupportDenied,
+    check_generation_support,
+    generation_support_instruction,
+)
 from ..services.homework_presentation import homework_access_plan
 from ..services.llm_gateway import generate_completion_self_hosted
 from ..services.self_hosted_route import is_aivo_model
@@ -535,6 +540,17 @@ async def adapt_homework(
     )
 
     def _with_provenance(assignment: AdaptedAssignment) -> AdaptedAssignment:
+        if isinstance(support, dict):
+            visible = assignment.to_dict()
+            for problem in visible["adapted_problems"]:
+                problem.pop("expected_answer")
+            failed = [
+                gate["gate"]
+                for gate in check_generation_support(json.dumps(visible, ensure_ascii=False), support)
+                if not gate["passed"]
+            ]
+            if failed:
+                raise GenerationSupportDenied(failed)
         assignment.instructional_context_fingerprint = ic_fingerprint
         assignment.delivery_band = grade_level if instructional_context else None
         assignment.delivery_band_source = ic_delivery_source
@@ -545,6 +561,9 @@ async def adapt_homework(
     exclusions = build_content_exclusions_block(support)
     if exclusions:
         system_prompt += "\n\n" + exclusions
+    generation_support = generation_support_instruction(support)
+    if generation_support:
+        system_prompt += "\n\nGoverned presentation requirements:\n" + generation_support
 
     try:
         result = await generate_completion(
@@ -603,6 +622,10 @@ async def adapt_homework(
 
         return _with_provenance(adapted)
 
+    except GenerationSupportDenied:
+        # The selected fallback has been checked too, so a refusal cannot
+        # trigger another path that serves the excluded content.
+        raise
     except SelfHostedUnavailable:
         # Model policy: fail closed with the typed result — no hosted retry,
         # no silent "adaptation failed" that hides the availability state.

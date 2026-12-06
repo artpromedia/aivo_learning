@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 14 skill(s) in `k12w1-sel-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -61,8 +60,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-sel-5-week-feelings-log", "Find a pattern in my feelings", "Social-Emotional Learning · Grade 5 · Skill Lessons · Fall 2026 · Grade 5", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Find a pattern in my feelings: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess recognition of feelings or strategies in scenarios. They have no separately authored concrete activity that observes participation without scoring a learner’s feelings."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-compare-without-ranking-instruction", title: "Two ways, both okay: worked example",
     skillId: S_aivoSel5CompareWithoutRanking, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-compare-without-ranking","steps"],
@@ -70,10 +71,8 @@ const activities: Activity[] = [
   }, [
     "Families and cultures around the world—and even right on the same block—handle everyday routines in wonderful, varied ways. One household greets elders with a respectful bow or palms together, while another shakes hands or hugs; one family eats from shared platters at the center of the table, while another serves individual plates before sitting down. Comparing without ranking means noticing real differences with curiosity while avoiding ranking words like 'normal,' 'weird,' 'right,' or 'better.' Two traditions can work differently and both deserve equal respect. Follow the worked example step by step; replay or pause any part before continuing.",
     "Families and cultures around the world—and even right on the same block—handle everyday routines in wonderful, varied ways. One household greets elders with a respectful bow or palms together, while another shakes hands or hugs; one family eats from shared platters at the center of the table, while another serves individual plates before sitting down. Comparing without ranking means noticing real differences with curiosity while avoiding ranking words like 'normal,' 'weird,' 'right,' or 'better.' Two traditions can work differently and both deserve equal respect. Listen or read along; use a key word, tap, or card when ready.",
-    "Families and cultures around the world—and even right on the same block—handle everyday routines in wonderful, varied ways. One household greets elders with a respectful bow or palms together, while another shakes hands or hugs; one family eats from shared platters at the center of the table, while another serves individual plates before sitting down. Comparing without ranking means noticing real differences with curiosity while avoiding ranking words like 'normal,' 'weird,' 'right,' or 'better.' Two traditions can work differently and both deserve equal respect. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful everyday tradition scenario cards, two-column compare chart, and respectful-language editing strips mirroring the lesson board while reading aloud; no response is required yet. Say: Families and cultures around the world—and even right on the same block—handle everyday routines in wonderful, varied ways. One household greets elders with a respectful bow or palms together, while another shakes hands or hugs; one family eats from shared platters at the center of the table, while another serves individual plates before sitting down. Comparing without ranking means noticing real differences with curiosity while avoiding ranking words like 'normal,' 'weird,' 'right,' or 'better.' Two traditions can work differently and both deserve equal respect.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-compare-without-ranking-guided", title: "Two ways, both okay: guided practice",
     skillId: S_aivoSel5CompareWithoutRanking, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-compare-without-ranking","steps"],
@@ -82,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "On two scenario cards, Mei's family removes shoes at the front mat and wears indoor slippers, while Jordan's family keeps everyday shoes on downstairs and leaves boots only on snowy days. Which description compares both households without ranking them? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On two scenario cards, Mei's family removes shoes at the front mat and wears indoor slippers, while Jordan's family keeps everyday shoes on downstairs and leaves boots only on snowy days. Which description compares both households without ranking them? Answer with a single key word, number, tap, or card choice.",
-    "On two scenario cards, Mei's family removes shoes at the front mat and wears indoor slippers, while Jordan's family keeps everyday shoes on downstairs and leaves boots only on snowy days. Which description compares both households without ranking them? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful everyday tradition scenario cards, two-column compare chart, and respectful-language editing strips on the desk, on two scenario cards, Mei's family removes shoes at the front mat and wears indoor slippers, while Jordan's family keeps everyday shoes on downstairs and leaves boots only on snowy days. Which description compares both households without ranking them? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-compare-without-ranking-independent", title: "Two ways, both okay: independent check",
     skillId: S_aivoSel5CompareWithoutRanking, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-compare-without-ranking"],
@@ -95,10 +92,8 @@ const activities: Activity[] = [
   }, [
     "During a fifth-grade culture share, a classmate writes: 'In Mateo's family, everyone eats a big hot dinner late at 8:00 p.m., which is strange compared to eating at the proper time of 5:30 p.m.' How should that sentence be revised so it stays rank-free? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a fifth-grade culture share, a classmate writes: 'In Mateo's family, everyone eats a big hot dinner late at 8:00 p.m., which is strange compared to eating at the proper time of 5:30 p.m.' How should that sentence be revised so it stays rank-free? Answer with a single key word, number, tap, or card choice.",
-    "During a fifth-grade culture share, a classmate writes: 'In Mateo's family, everyone eats a big hot dinner late at 8:00 p.m., which is strange compared to eating at the proper time of 5:30 p.m.' How should that sentence be revised so it stays rank-free? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful everyday tradition scenario cards, two-column compare chart, and respectful-language editing strips on the desk, during a fifth-grade culture share, a classmate writes: 'In Mateo's family, everyone eats a big hot dinner late at 8:00 p.m., which is strange compared to eating at the proper time of 5:30 p.m.' How should that sentence be revised so it stays rank-free? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-compare-without-ranking-match", title: "Two ways, both okay: sort and match",
     skillId: S_aivoSel5CompareWithoutRanking, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-compare-without-ranking"],
@@ -113,10 +108,8 @@ const activities: Activity[] = [
   }, [
     "Classify each comparison statement as either 'Rank-free and respectful' or 'Ranks one way as better.' Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each comparison statement as either 'Rank-free and respectful' or 'Ranks one way as better.' Tap, slide, or name each matching pair.",
-    "Classify each comparison statement as either 'Rank-free and respectful' or 'Ranks one way as better.' Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful everyday tradition scenario cards, two-column compare chart, and respectful-language editing strips on the desk, classify each comparison statement as either 'Rank-free and respectful' or 'Ranks one way as better.' Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-compare-without-ranking-check", title: "Two ways, both okay: formative check",
     skillId: S_aivoSel5CompareWithoutRanking, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-compare-without-ranking","rubric-cards"],
@@ -126,10 +119,8 @@ const activities: Activity[] = [
   }, [
     "Why does calling your own family's custom 'the normal way' create an unfair rank even if you do not say a mean word? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does calling your own family's custom 'the normal way' create an unfair rank even if you do not say a mean word? Answer with a single key word, number, tap, or card choice.",
-    "Why does calling your own family's custom 'the normal way' create an unfair rank even if you do not say a mean word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful everyday tradition scenario cards, two-column compare chart, and respectful-language editing strips on the desk, why does calling your own family's custom 'the normal way' create an unfair rank even if you do not say a mean word? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-compare-without-ranking-reteach", title: "Two ways, both okay: another way in",
     skillId: S_aivoSel5CompareWithoutRanking, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-compare-without-ranking","steps"],
@@ -137,10 +128,8 @@ const activities: Activity[] = [
   }, [
     "When describing two different family or cultural ways of doing something, run a quick Rank Scan on your sentences. Replace judging adjectives ('weird,' 'proper,' 'normal,' 'better,' 'messier') with clear action words ('uses,' 'gathers,' 'greets,' 'serves'). A clean sentence frame helps: 'In one tradition, people ___; in another tradition, people ___; both show care in their own way.' Follow the worked example step by step; replay or pause any part before continuing.",
     "When describing two different family or cultural ways of doing something, run a quick Rank Scan on your sentences. Replace judging adjectives ('weird,' 'proper,' 'normal,' 'better,' 'messier') with clear action words ('uses,' 'gathers,' 'greets,' 'serves'). A clean sentence frame helps: 'In one tradition, people ___; in another tradition, people ___; both show care in their own way.' Listen or read along; use a key word, tap, or card when ready.",
-    "When describing two different family or cultural ways of doing something, run a quick Rank Scan on your sentences. Replace judging adjectives ('weird,' 'proper,' 'normal,' 'better,' 'messier') with clear action words ('uses,' 'gathers,' 'greets,' 'serves'). A clean sentence frame helps: 'In one tradition, people ___; in another tradition, people ___; both show care in their own way.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful everyday tradition scenario cards, two-column compare chart, and respectful-language editing strips mirroring the lesson board while reading aloud; no response is required yet. Say: When describing two different family or cultural ways of doing something, run a quick Rank Scan on your sentences. Replace judging adjectives ('weird,' 'proper,' 'normal,' 'better,' 'messier') with clear action words ('uses,' 'gathers,' 'greets,' 'serves'). A clean sentence frame helps: 'In one tradition, people ___; in another tradition, people ___; both show care in their own way.'",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-compare-without-ranking-transfer", title: "Two ways, both okay: visiting a friend's family celebration",
     skillId: S_aivoSel5CompareWithoutRanking, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -151,10 +140,8 @@ const activities: Activity[] = [
   }, [
     "After visiting his friend Aisha's family dinner where guests scooped stew with warm flatbread from a shared dish, Sam tells his cousin about it. Which summary describes the experience respectfully without ranking? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After visiting his friend Aisha's family dinner where guests scooped stew with warm flatbread from a shared dish, Sam tells his cousin about it. Which summary describes the experience respectfully without ranking? Answer with a single key word, number, tap, or card choice.",
-    "After visiting his friend Aisha's family dinner where guests scooped stew with warm flatbread from a shared dish, Sam tells his cousin about it. Which summary describes the experience respectfully without ranking? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful everyday tradition scenario cards, two-column compare chart, and respectful-language editing strips on the desk, after visiting his friend Aisha's family dinner where guests scooped stew with warm flatbread from a shared dish, Sam tells his cousin about it. Which summary describes the experience respectfully without ranking? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-compare-without-ranking-show", title: "Two ways, both okay: show what you know",
     skillId: S_aivoSel5CompareWithoutRanking, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-compare-without-ranking","rubric-cards","help-cards"],
@@ -165,10 +152,8 @@ const activities: Activity[] = [
   }, [
     "Two scenario cards show greeting traditions: Card A describes pressing palms together with a gentle nod; Card B describes offering a firm handshake and smile. Which statement accurately compares both without ranking? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two scenario cards show greeting traditions: Card A describes pressing palms together with a gentle nod; Card B describes offering a firm handshake and smile. Which statement accurately compares both without ranking? Answer with a single key word, number, tap, or card choice.",
-    "Two scenario cards show greeting traditions: Card A describes pressing palms together with a gentle nod; Card B describes offering a firm handshake and smile. Which statement accurately compares both without ranking? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful everyday tradition scenario cards, two-column compare chart, and respectful-language editing strips on the desk, two scenario cards show greeting traditions: Card A describes pressing palms together with a gentle nod; Card B describes offering a firm handshake and smile. Which statement accurately compares both without ranking? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-fairness-check-instruction", title: "Run a fairness check: worked example",
     skillId: S_aivoSel5FairnessCheck, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-fairness-check","steps"],
@@ -176,10 +161,8 @@ const activities: Activity[] = [
   }, [
     "A group vote can feel quick, yet sometimes a majority choice dumps all the hassle onto one or two quiet teammates. Running a Fairness Check tests any group decision with two sharp questions: Who benefits from this plan, and who carries the cost (extra work, lost turn, unfair burden)? When the chart shows one group gaining while someone else pays unfairly, a responsible fifth grader speaks up and proposes a balanced adjustment. Follow the worked example step by step; replay or pause any part before continuing.",
     "A group vote can feel quick, yet sometimes a majority choice dumps all the hassle onto one or two quiet teammates. Running a Fairness Check tests any group decision with two sharp questions: Who benefits from this plan, and who carries the cost (extra work, lost turn, unfair burden)? When the chart shows one group gaining while someone else pays unfairly, a responsible fifth grader speaks up and proposes a balanced adjustment. Listen or read along; use a key word, tap, or card when ready.",
-    "A group vote can feel quick, yet sometimes a majority choice dumps all the hassle onto one or two quiet teammates. Running a Fairness Check tests any group decision with two sharp questions: Who benefits from this plan, and who carries the cost (extra work, lost turn, unfair burden)? When the chart shows one group gaining while someone else pays unfairly, a responsible fifth grader speaks up and proposes a balanced adjustment. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Benefits-and-Costs audit card, group decision scenarios, and fair-revision sticky notes mirroring the lesson board while reading aloud; no response is required yet. Say: A group vote can feel quick, yet sometimes a majority choice dumps all the hassle onto one or two quiet teammates. Running a Fairness Check tests any group decision with two sharp questions: Who benefits from this plan, and who carries the cost (extra work, lost turn, unfair burden)? When the chart shows one group gaining while someone else pays unfairly, a responsible fifth grader speaks up and proposes a balanced adjustment.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-fairness-check-guided", title: "Run a fairness check: guided practice",
     skillId: S_aivoSel5FairnessCheck, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-fairness-check","steps"],
@@ -188,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "A five-person science team votes 4–1 to meet at Maya's house after school to finish their model. Four teammates live on Maya's street, while Leo lives across town and has no ride there. Running a Fairness Check, what is the split? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A five-person science team votes 4–1 to meet at Maya's house after school to finish their model. Four teammates live on Maya's street, while Leo lives across town and has no ride there. Running a Fairness Check, what is the split? Answer with a single key word, number, tap, or card choice.",
-    "A five-person science team votes 4–1 to meet at Maya's house after school to finish their model. Four teammates live on Maya's street, while Leo lives across town and has no ride there. Running a Fairness Check, what is the split? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Benefits-and-Costs audit card, group decision scenarios, and fair-revision sticky notes on the desk, a five-person science team votes 4–1 to meet at Maya's house after school to finish their model. Four teammates live on Maya's street, while Leo lives across town and has no ride there. Running a Fairness Check, what is the split? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-fairness-check-independent", title: "Run a fairness check: independent check",
     skillId: S_aivoSel5FairnessCheck, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-fairness-check"],
@@ -201,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "Four fifth graders run a class bake-table display. Three friends choose the fun job of decorating the banner together while assigning Nadia alone to sweep, wash every tray, and haul the heavy boxes afterward. Which fairness check and revision fixes this? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four fifth graders run a class bake-table display. Three friends choose the fun job of decorating the banner together while assigning Nadia alone to sweep, wash every tray, and haul the heavy boxes afterward. Which fairness check and revision fixes this? Answer with a single key word, number, tap, or card choice.",
-    "Four fifth graders run a class bake-table display. Three friends choose the fun job of decorating the banner together while assigning Nadia alone to sweep, wash every tray, and haul the heavy boxes afterward. Which fairness check and revision fixes this? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Benefits-and-Costs audit card, group decision scenarios, and fair-revision sticky notes on the desk, four fifth graders run a class bake-table display. Three friends choose the fun job of decorating the banner together while assigning Nadia alone to sweep, wash every tray, and haul the heavy boxes afterward. Which fairness check and revision fixes this? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-fairness-check-match", title: "Run a fairness check: sort and match",
     skillId: S_aivoSel5FairnessCheck, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-fairness-check"],
@@ -219,10 +198,8 @@ const activities: Activity[] = [
   }, [
     "Match each group-decision detail to whether it belongs under 'Who benefits,' 'Who carries the cost,' or 'Fair adjustment.' Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each group-decision detail to whether it belongs under 'Who benefits,' 'Who carries the cost,' or 'Fair adjustment.' Tap, slide, or name each matching pair.",
-    "Match each group-decision detail to whether it belongs under 'Who benefits,' 'Who carries the cost,' or 'Fair adjustment.' Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column Benefits-and-Costs audit card, group decision scenarios, and fair-revision sticky notes on the desk, match each group-decision detail to whether it belongs under 'Who benefits,' 'Who carries the cost,' or 'Fair adjustment.' Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-fairness-check-check", title: "Run a fairness check: formative check",
     skillId: S_aivoSel5FairnessCheck, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-fairness-check","rubric-cards"],
@@ -232,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "During recess planning, a class tests its new soccer-field schedule: Monday/Wednesday for big scrimmages, Tuesday/Thursday for casual passing games, Friday rotating choice. Why does this schedule pass a Fairness Check? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During recess planning, a class tests its new soccer-field schedule: Monday/Wednesday for big scrimmages, Tuesday/Thursday for casual passing games, Friday rotating choice. Why does this schedule pass a Fairness Check? Answer with a single key word, number, tap, or card choice.",
-    "During recess planning, a class tests its new soccer-field schedule: Monday/Wednesday for big scrimmages, Tuesday/Thursday for casual passing games, Friday rotating choice. Why does this schedule pass a Fairness Check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Benefits-and-Costs audit card, group decision scenarios, and fair-revision sticky notes on the desk, during recess planning, a class tests its new soccer-field schedule: Monday/Wednesday for big scrimmages, Tuesday/Thursday for casual passing games, Friday rotating choice. Why does this schedule pass a Fairness Check? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-fairness-check-reteach", title: "Run a fairness check: another way in",
     skillId: S_aivoSel5FairnessCheck, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-fairness-check","steps"],
@@ -243,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Draw a simple scale labeled BENEFITS on the left pan and COSTS on the right pan. Drop the names of who gets the good parts on the left, and who gets the extra work, lost access, or hassle on the right. If the exact same names keep landing on the Cost pan while other names sit on the Benefit pan, tip the scale back to level by trading shifts, picking an accessible spot, or rotating turns. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a simple scale labeled BENEFITS on the left pan and COSTS on the right pan. Drop the names of who gets the good parts on the left, and who gets the extra work, lost access, or hassle on the right. If the exact same names keep landing on the Cost pan while other names sit on the Benefit pan, tip the scale back to level by trading shifts, picking an accessible spot, or rotating turns. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a simple scale labeled BENEFITS on the left pan and COSTS on the right pan. Drop the names of who gets the good parts on the left, and who gets the extra work, lost access, or hassle on the right. If the exact same names keep landing on the Cost pan while other names sit on the Benefit pan, tip the scale back to level by trading shifts, picking an accessible spot, or rotating turns. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Benefits-and-Costs audit card, group decision scenarios, and fair-revision sticky notes mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a simple scale labeled BENEFITS on the left pan and COSTS on the right pan. Drop the names of who gets the good parts on the left, and who gets the extra work, lost access, or hassle on the right. If the exact same names keep landing on the Cost pan while other names sit on the Benefit pan, tip the scale back to level by trading shifts, picking an accessible spot, or rotating turns.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-fairness-check-transfer", title: "Run a fairness check: planning a neighborhood movie night",
     skillId: S_aivoSel5FairnessCheck, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -257,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "Five neighbors plan an outdoor movie night. Three older kids vote for a scary movie starting at 9:30 p.m., which leaves two younger neighbors unable to stay awake or feel comfortable watching. Which revision balances benefits and costs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Five neighbors plan an outdoor movie night. Three older kids vote for a scary movie starting at 9:30 p.m., which leaves two younger neighbors unable to stay awake or feel comfortable watching. Which revision balances benefits and costs? Answer with a single key word, number, tap, or card choice.",
-    "Five neighbors plan an outdoor movie night. Three older kids vote for a scary movie starting at 9:30 p.m., which leaves two younger neighbors unable to stay awake or feel comfortable watching. Which revision balances benefits and costs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Benefits-and-Costs audit card, group decision scenarios, and fair-revision sticky notes on the desk, five neighbors plan an outdoor movie night. Three older kids vote for a scary movie starting at 9:30 p.m., which leaves two younger neighbors unable to stay awake or feel comfortable watching. Which revision balances benefits and costs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-fairness-check-show", title: "Run a fairness check: show what you know",
     skillId: S_aivoSel5FairnessCheck, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-fairness-check","rubric-cards","help-cards"],
@@ -271,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "A student council committee proposes charging $5 per ticket for the fifth-grade spring dance to fund fancy decorations, realizing several families cannot spare extra money right now. Which fairness check and change addresses the cost imbalance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student council committee proposes charging $5 per ticket for the fifth-grade spring dance to fund fancy decorations, realizing several families cannot spare extra money right now. Which fairness check and change addresses the cost imbalance? Answer with a single key word, number, tap, or card choice.",
-    "A student council committee proposes charging $5 per ticket for the fifth-grade spring dance to fund fancy decorations, realizing several families cannot spare extra money right now. Which fairness check and change addresses the cost imbalance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Benefits-and-Costs audit card, group decision scenarios, and fair-revision sticky notes on the desk, a student council committee proposes charging $5 per ticket for the fifth-grade spring dance to fund fancy decorations, realizing several families cannot spare extra money right now. Which fairness check and change addresses the cost imbalance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-if-then-trigger-plan-instruction", title: "Make an if-then plan: worked example",
     skillId: S_aivoSel5IfThenTriggerPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-if-then-trigger-plan","steps"],
@@ -282,10 +251,8 @@ const activities: Activity[] = [
   }, [
     "When a known trigger hits in real time—like a roaring cafeteria, an unexpected pop quiz, or crowded hallway lockers—trying to invent a calm-down plan on the spot is tough because your brain is already busy! An If-Then Plan solves that ahead of time: 'IF [my exact trigger happens], THEN I will [my exact doable move].' For instance: 'If the cafeteria echo gets overwhelming, then I will slide to the quieter end bench or pop in my soft earplugs.' Rehearsing the plan once—and tracking whether it helped—turns preparation into calm habit. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a known trigger hits in real time—like a roaring cafeteria, an unexpected pop quiz, or crowded hallway lockers—trying to invent a calm-down plan on the spot is tough because your brain is already busy! An If-Then Plan solves that ahead of time: 'IF [my exact trigger happens], THEN I will [my exact doable move].' For instance: 'If the cafeteria echo gets overwhelming, then I will slide to the quieter end bench or pop in my soft earplugs.' Rehearsing the plan once—and tracking whether it helped—turns preparation into calm habit. Listen or read along; use a key word, tap, or card when ready.",
-    "When a known trigger hits in real time—like a roaring cafeteria, an unexpected pop quiz, or crowded hallway lockers—trying to invent a calm-down plan on the spot is tough because your brain is already busy! An If-Then Plan solves that ahead of time: 'IF [my exact trigger happens], THEN I will [my exact doable move].' For instance: 'If the cafeteria echo gets overwhelming, then I will slide to the quieter end bench or pop in my soft earplugs.' Rehearsing the plan once—and tracking whether it helped—turns preparation into calm habit. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful if-then planning strip, personal trigger inventory, and rehearsal check-off box mirroring the lesson board while reading aloud; no response is required yet. Say: When a known trigger hits in real time—like a roaring cafeteria, an unexpected pop quiz, or crowded hallway lockers—trying to invent a calm-down plan on the spot is tough because your brain is already busy! An If-Then Plan solves that ahead of time: 'IF [my exact trigger happens], THEN I will [my exact doable move].' For instance: 'If the cafeteria echo gets overwhelming, then I will slide to the quieter end bench or pop in my soft earplugs.' Rehearsing the plan once—and tracking whether it helped—turns preparation into calm habit.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-if-then-trigger-plan-guided", title: "Make an if-then plan: guided practice",
     skillId: S_aivoSel5IfThenTriggerPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-if-then-trigger-plan","steps"],
@@ -294,10 +261,8 @@ const activities: Activity[] = [
   }, [
     "Devon knows crowded hallway transitions after lunch reliably leave him feeling tense and jumpy. Which sentence is a clear, usable If-Then Plan for Devon? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon knows crowded hallway transitions after lunch reliably leave him feeling tense and jumpy. Which sentence is a clear, usable If-Then Plan for Devon? Answer with a single key word, number, tap, or card choice.",
-    "Devon knows crowded hallway transitions after lunch reliably leave him feeling tense and jumpy. Which sentence is a clear, usable If-Then Plan for Devon? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful if-then planning strip, personal trigger inventory, and rehearsal check-off box on the desk, devon knows crowded hallway transitions after lunch reliably leave him feeling tense and jumpy. Which sentence is a clear, usable If-Then Plan for Devon? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-if-then-trigger-plan-independent", title: "Make an if-then plan: independent check",
     skillId: S_aivoSel5IfThenTriggerPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-if-then-trigger-plan"],
@@ -307,10 +272,8 @@ const activities: Activity[] = [
   }, [
     "Elena wrote an If-Then Plan: 'If a classmate accidentally bumps my desk during art, then I will exhale slowly and count to four before speaking.' On Wednesday a neighbor bumps her elbow and Elena uses the plan. What finishes the cycle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena wrote an If-Then Plan: 'If a classmate accidentally bumps my desk during art, then I will exhale slowly and count to four before speaking.' On Wednesday a neighbor bumps her elbow and Elena uses the plan. What finishes the cycle? Answer with a single key word, number, tap, or card choice.",
-    "Elena wrote an If-Then Plan: 'If a classmate accidentally bumps my desk during art, then I will exhale slowly and count to four before speaking.' On Wednesday a neighbor bumps her elbow and Elena uses the plan. What finishes the cycle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful if-then planning strip, personal trigger inventory, and rehearsal check-off box on the desk, elena wrote an If-Then Plan: 'If a classmate accidentally bumps my desk during art, then I will exhale slowly and count to four before speaking.' On Wednesday a neighbor bumps her elbow and Elena uses the plan. What finishes the cycle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-if-then-trigger-plan-match", title: "Make an if-then plan: sort and match",
     skillId: S_aivoSel5IfThenTriggerPlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-if-then-trigger-plan"],
@@ -325,10 +288,8 @@ const activities: Activity[] = [
   }, [
     "Match each specific IF trigger with a concrete, realistic THEN action. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each specific IF trigger with a concrete, realistic THEN action. Tap, slide, or name each matching pair.",
-    "Match each specific IF trigger with a concrete, realistic THEN action. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful if-then planning strip, personal trigger inventory, and rehearsal check-off box on the desk, match each specific IF trigger with a concrete, realistic THEN action. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-if-then-trigger-plan-check", title: "Make an if-then plan: formative check",
     skillId: S_aivoSel5IfThenTriggerPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-if-then-trigger-plan","rubric-cards"],
@@ -338,10 +299,8 @@ const activities: Activity[] = [
   }, [
     "Compare Plan A ('If I get upset, then I'll calm down') with Plan B ('If a fire drill bell rings unexpectedly, then I'll cover my ears and stay right beside my line buddy'). Why is Plan B far more effective? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Plan A ('If I get upset, then I'll calm down') with Plan B ('If a fire drill bell rings unexpectedly, then I'll cover my ears and stay right beside my line buddy'). Why is Plan B far more effective? Answer with a single key word, number, tap, or card choice.",
-    "Compare Plan A ('If I get upset, then I'll calm down') with Plan B ('If a fire drill bell rings unexpectedly, then I'll cover my ears and stay right beside my line buddy'). Why is Plan B far more effective? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful if-then planning strip, personal trigger inventory, and rehearsal check-off box on the desk, compare Plan A ('If I get upset, then I'll calm down') with Plan B ('If a fire drill bell rings unexpectedly, then I'll cover my ears and stay right beside my line buddy'). Why is Plan B far more effective? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-if-then-trigger-plan-reteach", title: "Make an if-then plan: another way in",
     skillId: S_aivoSel5IfThenTriggerPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-if-then-trigger-plan","steps"],
@@ -349,10 +308,8 @@ const activities: Activity[] = [
   }, [
     "Think of an If-Then Plan like writing one clean line of code for your own brain! The IF half names the exact doorway, sound, or moment that sets off stress—never vague words like 'bad day.' The THEN half names one doable physical or communication move you already have permission to use. Test-run your plan once in rehearsal or real life, then check the box: Helped, Partly Helped, or Swap Action. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of an If-Then Plan like writing one clean line of code for your own brain! The IF half names the exact doorway, sound, or moment that sets off stress—never vague words like 'bad day.' The THEN half names one doable physical or communication move you already have permission to use. Test-run your plan once in rehearsal or real life, then check the box: Helped, Partly Helped, or Swap Action. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of an If-Then Plan like writing one clean line of code for your own brain! The IF half names the exact doorway, sound, or moment that sets off stress—never vague words like 'bad day.' The THEN half names one doable physical or communication move you already have permission to use. Test-run your plan once in rehearsal or real life, then check the box: Helped, Partly Helped, or Swap Action. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful if-then planning strip, personal trigger inventory, and rehearsal check-off box mirroring the lesson board while reading aloud; no response is required yet. Say: Think of an If-Then Plan like writing one clean line of code for your own brain! The IF half names the exact doorway, sound, or moment that sets off stress—never vague words like 'bad day.' The THEN half names one doable physical or communication move you already have permission to use. Test-run your plan once in rehearsal or real life, then check the box: Helped, Partly Helped, or Swap Action.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-if-then-trigger-plan-transfer", title: "Make an if-then plan: riding a noisy afternoon school bus",
     skillId: S_aivoSel5IfThenTriggerPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -363,10 +320,8 @@ const activities: Activity[] = [
   }, [
     "Amara knows the bumpy, chattering bus ride home often leaves her drained before homework. Which If-Then Plan best prepares Amara for the bus? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Amara knows the bumpy, chattering bus ride home often leaves her drained before homework. Which If-Then Plan best prepares Amara for the bus? Answer with a single key word, number, tap, or card choice.",
-    "Amara knows the bumpy, chattering bus ride home often leaves her drained before homework. Which If-Then Plan best prepares Amara for the bus? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful if-then planning strip, personal trigger inventory, and rehearsal check-off box on the desk, amara knows the bumpy, chattering bus ride home often leaves her drained before homework. Which If-Then Plan best prepares Amara for the bus? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-if-then-trigger-plan-show", title: "Make an if-then plan: show what you know",
     skillId: S_aivoSel5IfThenTriggerPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-if-then-trigger-plan","rubric-cards","help-cards"],
@@ -377,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "A fifth grader gets flustered whenever a teacher calls on them before they have organized an answer. Which complete If-Then Plan and check-in demonstrates this skill? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fifth grader gets flustered whenever a teacher calls on them before they have organized an answer. Which complete If-Then Plan and check-in demonstrates this skill? Answer with a single key word, number, tap, or card choice.",
-    "A fifth grader gets flustered whenever a teacher calls on them before they have organized an answer. Which complete If-Then Plan and check-in demonstrates this skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful if-then planning strip, personal trigger inventory, and rehearsal check-off box on the desk, a fifth grader gets flustered whenever a teacher calls on them before they have organized an answer. Which complete If-Then Plan and check-in demonstrates this skill? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-intent-vs-impact-instruction", title: "Meant it vs. how it landed: worked example",
     skillId: S_aivoSel5IntentVsImpact, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-intent-vs-impact","steps"],
@@ -388,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "Have you ever tried to help or tell a funny joke, only to realize your words or move actually stung someone? That gap is the difference between Intent (what you meant to do) and Impact (how it actually landed on the other person). Good intentions matter—they show you were not trying to be cruel—AND impact still matters just as much. Even when your intent was kind or accidental, taking care of the real impact ('I meant to joke around, yet I see that embarrassed you—I'm sorry, I'll stop') protects trust and friendship. Follow the worked example step by step; replay or pause any part before continuing.",
     "Have you ever tried to help or tell a funny joke, only to realize your words or move actually stung someone? That gap is the difference between Intent (what you meant to do) and Impact (how it actually landed on the other person). Good intentions matter—they show you were not trying to be cruel—AND impact still matters just as much. Even when your intent was kind or accidental, taking care of the real impact ('I meant to joke around, yet I see that embarrassed you—I'm sorry, I'll stop') protects trust and friendship. Listen or read along; use a key word, tap, or card when ready.",
-    "Have you ever tried to help or tell a funny joke, only to realize your words or move actually stung someone? That gap is the difference between Intent (what you meant to do) and Impact (how it actually landed on the other person). Good intentions matter—they show you were not trying to be cruel—AND impact still matters just as much. Even when your intent was kind or accidental, taking care of the real impact ('I meant to joke around, yet I see that embarrassed you—I'm sorry, I'll stop') protects trust and friendship. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-lens Intent-and-Impact cards, scenario transcripts, and repair-move stems mirroring the lesson board while reading aloud; no response is required yet. Say: Have you ever tried to help or tell a funny joke, only to realize your words or move actually stung someone? That gap is the difference between Intent (what you meant to do) and Impact (how it actually landed on the other person). Good intentions matter—they show you were not trying to be cruel—AND impact still matters just as much. Even when your intent was kind or accidental, taking care of the real impact ('I meant to joke around, yet I see that embarrassed you—I'm sorry, I'll stop') protects trust and friendship.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-intent-vs-impact-guided", title: "Meant it vs. how it landed: guided practice",
     skillId: S_aivoSel5IntentVsImpact, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-intent-vs-impact","steps"],
@@ -400,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "Wanting to be helpful during group art, Jonah grabs Priya's paintbrush and 'fixes' the sky on her canvas without asking. Priya's eyes fill with frustration because she wanted her sky painted her own way. How do Intent and Impact separate here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Wanting to be helpful during group art, Jonah grabs Priya's paintbrush and 'fixes' the sky on her canvas without asking. Priya's eyes fill with frustration because she wanted her sky painted her own way. How do Intent and Impact separate here? Answer with a single key word, number, tap, or card choice.",
-    "Wanting to be helpful during group art, Jonah grabs Priya's paintbrush and 'fixes' the sky on her canvas without asking. Priya's eyes fill with frustration because she wanted her sky painted her own way. How do Intent and Impact separate here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-lens Intent-and-Impact cards, scenario transcripts, and repair-move stems on the desk, wanting to be helpful during group art, Jonah grabs Priya's paintbrush and 'fixes' the sky on her canvas without asking. Priya's eyes fill with frustration because she wanted her sky painted her own way. How do Intent and Impact separate here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-intent-vs-impact-independent", title: "Meant it vs. how it landed: independent check",
     skillId: S_aivoSel5IntentVsImpact, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-intent-vs-impact"],
@@ -413,10 +362,8 @@ const activities: Activity[] = [
   }, [
     "In the hallway, Marcus playfully mimics Owen's slight stutter to get a laugh from his friends, genuinely thinking Owen will find it silly too. Owen looks down quietly and walks away hurt. What is Marcus's best next move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the hallway, Marcus playfully mimics Owen's slight stutter to get a laugh from his friends, genuinely thinking Owen will find it silly too. Owen looks down quietly and walks away hurt. What is Marcus's best next move? Answer with a single key word, number, tap, or card choice.",
-    "In the hallway, Marcus playfully mimics Owen's slight stutter to get a laugh from his friends, genuinely thinking Owen will find it silly too. Owen looks down quietly and walks away hurt. What is Marcus's best next move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-lens Intent-and-Impact cards, scenario transcripts, and repair-move stems on the desk, in the hallway, Marcus playfully mimics Owen's slight stutter to get a laugh from his friends, genuinely thinking Owen will find it silly too. Owen looks down quietly and walks away hurt. What is Marcus's best next move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-intent-vs-impact-match", title: "Meant it vs. how it landed: sort and match",
     skillId: S_aivoSel5IntentVsImpact, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-intent-vs-impact"],
@@ -431,10 +378,8 @@ const activities: Activity[] = [
   }, [
     "Identify whether each sentence describes the actor's Intent, the real Impact on the peer, or a Care-for-Impact repair move. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Identify whether each sentence describes the actor's Intent, the real Impact on the peer, or a Care-for-Impact repair move. Tap, slide, or name each matching pair.",
-    "Identify whether each sentence describes the actor's Intent, the real Impact on the peer, or a Care-for-Impact repair move. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-lens Intent-and-Impact cards, scenario transcripts, and repair-move stems on the desk, identify whether each sentence describes the actor's Intent, the real Impact on the peer, or a Care-for-Impact repair move. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-intent-vs-impact-check", title: "Meant it vs. how it landed: formative check",
     skillId: S_aivoSel5IntentVsImpact, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-intent-vs-impact","rubric-cards"],
@@ -444,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "If someone accidentally steps on your foot in a crowded hallway, they did not mean to hurt you—yet your toe still throbs! How does that everyday picture explain Intent vs. Impact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "If someone accidentally steps on your foot in a crowded hallway, they did not mean to hurt you—yet your toe still throbs! How does that everyday picture explain Intent vs. Impact? Answer with a single key word, number, tap, or card choice.",
-    "If someone accidentally steps on your foot in a crowded hallway, they did not mean to hurt you—yet your toe still throbs! How does that everyday picture explain Intent vs. Impact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-lens Intent-and-Impact cards, scenario transcripts, and repair-move stems on the desk, if someone accidentally steps on your foot in a crowded hallway, they did not mean to hurt you—yet your toe still throbs! How does that everyday picture explain Intent vs. Impact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-intent-vs-impact-reteach", title: "Meant it vs. how it landed: another way in",
     skillId: S_aivoSel5IntentVsImpact, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-intent-vs-impact","steps"],
@@ -455,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "Put two glasses on your desk—label the left lens INTENT ('What were they aiming for?') and the right lens IMPACT ('How did it actually land?'). Notice that both lenses can tell different truths at the exact same time: kind intent + hurtful impact happens often! Never use 'I didn't mean it!' as an eraser. Instead say, 'My intent was ___, AND I see the impact was ___—let me make that right.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Put two glasses on your desk—label the left lens INTENT ('What were they aiming for?') and the right lens IMPACT ('How did it actually land?'). Notice that both lenses can tell different truths at the exact same time: kind intent + hurtful impact happens often! Never use 'I didn't mean it!' as an eraser. Instead say, 'My intent was ___, AND I see the impact was ___—let me make that right.' Listen or read along; use a key word, tap, or card when ready.",
-    "Put two glasses on your desk—label the left lens INTENT ('What were they aiming for?') and the right lens IMPACT ('How did it actually land?'). Notice that both lenses can tell different truths at the exact same time: kind intent + hurtful impact happens often! Never use 'I didn't mean it!' as an eraser. Instead say, 'My intent was ___, AND I see the impact was ___—let me make that right.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-lens Intent-and-Impact cards, scenario transcripts, and repair-move stems mirroring the lesson board while reading aloud; no response is required yet. Say: Put two glasses on your desk—label the left lens INTENT ('What were they aiming for?') and the right lens IMPACT ('How did it actually land?'). Notice that both lenses can tell different truths at the exact same time: kind intent + hurtful impact happens often! Never use 'I didn't mean it!' as an eraser. Instead say, 'My intent was ___, AND I see the impact was ___—let me make that right.'",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-intent-vs-impact-transfer", title: "Meant it vs. how it landed: posting a photo in a family or team group chat",
     skillId: S_aivoSel5IntentVsImpact, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -469,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "Excited to celebrate her robotics team's win, Tessa posts a candid photo of teammates in the team chat where Tariq was blinking with messy hair. Tessa meant to celebrate; Tariq feels embarrassed seeing it shared. What should Tessa do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Excited to celebrate her robotics team's win, Tessa posts a candid photo of teammates in the team chat where Tariq was blinking with messy hair. Tessa meant to celebrate; Tariq feels embarrassed seeing it shared. What should Tessa do? Answer with a single key word, number, tap, or card choice.",
-    "Excited to celebrate her robotics team's win, Tessa posts a candid photo of teammates in the team chat where Tariq was blinking with messy hair. Tessa meant to celebrate; Tariq feels embarrassed seeing it shared. What should Tessa do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-lens Intent-and-Impact cards, scenario transcripts, and repair-move stems on the desk, excited to celebrate her robotics team's win, Tessa posts a candid photo of teammates in the team chat where Tariq was blinking with messy hair. Tessa meant to celebrate; Tariq feels embarrassed seeing it shared. What should Tessa do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-intent-vs-impact-show", title: "Meant it vs. how it landed: show what you know",
     skillId: S_aivoSel5IntentVsImpact, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-intent-vs-impact","rubric-cards","help-cards"],
@@ -483,10 +422,8 @@ const activities: Activity[] = [
   }, [
     "During reading group, Mateo loudly announces, 'Here, I'll read Elena's page so she doesn't get stuck!' Mateo meant to save Elena stress, yet Elena feels humiliated in front of the table. Which response accurately labels intent, labels impact, and repairs the impact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During reading group, Mateo loudly announces, 'Here, I'll read Elena's page so she doesn't get stuck!' Mateo meant to save Elena stress, yet Elena feels humiliated in front of the table. Which response accurately labels intent, labels impact, and repairs the impact? Answer with a single key word, number, tap, or card choice.",
-    "During reading group, Mateo loudly announces, 'Here, I'll read Elena's page so she doesn't get stuck!' Mateo meant to save Elena stress, yet Elena feels humiliated in front of the table. Which response accurately labels intent, labels impact, and repairs the impact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-lens Intent-and-Impact cards, scenario transcripts, and repair-move stems on the desk, during reading group, Mateo loudly announces, 'Here, I'll read Elena's page so she doesn't get stuck!' Mateo meant to save Elena stress, yet Elena feels humiliated in front of the table. Which response accurately labels intent, labels impact, and repairs the impact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-keep-change-feedback-instruction", title: "Give and take feedback: worked example",
     skillId: S_aivoSel5KeepChangeFeedback, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-keep-change-feedback","steps"],
@@ -494,10 +431,8 @@ const activities: Activity[] = [
   }, [
     "Giving and receiving feedback is how writers, coders, scientists, and artists level up their craft. When giving feedback, use the Keep-and-Change frame tied strictly to the work—never the person: name ONE specific strength to keep ('Keep your clear labeled volcano diagram') and ONE specific, actionable change to try ('Change the yellow title ink to dark navy so it reads clearly from the back'). When receiving feedback, resist arguing it down right away—listen calmly, say 'Thank you for pointing that out,' or ask a curious clarifying question. Follow the worked example step by step; replay or pause any part before continuing.",
     "Giving and receiving feedback is how writers, coders, scientists, and artists level up their craft. When giving feedback, use the Keep-and-Change frame tied strictly to the work—never the person: name ONE specific strength to keep ('Keep your clear labeled volcano diagram') and ONE specific, actionable change to try ('Change the yellow title ink to dark navy so it reads clearly from the back'). When receiving feedback, resist arguing it down right away—listen calmly, say 'Thank you for pointing that out,' or ask a curious clarifying question. Listen or read along; use a key word, tap, or card when ready.",
-    "Giving and receiving feedback is how writers, coders, scientists, and artists level up their craft. When giving feedback, use the Keep-and-Change frame tied strictly to the work—never the person: name ONE specific strength to keep ('Keep your clear labeled volcano diagram') and ONE specific, actionable change to try ('Change the yellow title ink to dark navy so it reads clearly from the back'). When receiving feedback, resist arguing it down right away—listen calmly, say 'Thank you for pointing that out,' or ask a curious clarifying question. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Keep-and-Change feedback cards, peer draft excerpts, and feedback-receiver response stems mirroring the lesson board while reading aloud; no response is required yet. Say: Giving and receiving feedback is how writers, coders, scientists, and artists level up their craft. When giving feedback, use the Keep-and-Change frame tied strictly to the work—never the person: name ONE specific strength to keep ('Keep your clear labeled volcano diagram') and ONE specific, actionable change to try ('Change the yellow title ink to dark navy so it reads clearly from the back'). When receiving feedback, resist arguing it down right away—listen calmly, say 'Thank you for pointing that out,' or ask a curious clarifying question.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-keep-change-feedback-guided", title: "Give and take feedback: guided practice",
     skillId: S_aivoSel5KeepChangeFeedback, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-keep-change-feedback","steps"],
@@ -506,10 +441,8 @@ const activities: Activity[] = [
   }, [
     "Noah reads Maya's rough draft of a persuasive paragraph about longer recess. Maya has a strong opening fact, yet her middle sentences repeat the exact same point twice. Which feedback uses the Keep-and-Change frame respectfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Noah reads Maya's rough draft of a persuasive paragraph about longer recess. Maya has a strong opening fact, yet her middle sentences repeat the exact same point twice. Which feedback uses the Keep-and-Change frame respectfully? Answer with a single key word, number, tap, or card choice.",
-    "Noah reads Maya's rough draft of a persuasive paragraph about longer recess. Maya has a strong opening fact, yet her middle sentences repeat the exact same point twice. Which feedback uses the Keep-and-Change frame respectfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Keep-and-Change feedback cards, peer draft excerpts, and feedback-receiver response stems on the desk, noah reads Maya's rough draft of a persuasive paragraph about longer recess. Maya has a strong opening fact, yet her middle sentences repeat the exact same point twice. Which feedback uses the Keep-and-Change frame respectfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-keep-change-feedback-independent", title: "Give and take feedback: independent check",
     skillId: S_aivoSel5KeepChangeFeedback, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-keep-change-feedback"],
@@ -519,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "During peer review of his science slideshow, Leo receives Keep-and-Change feedback: 'Keep your crisp frog habitat photos; try trimming the long text paragraph on Slide 3 into three short bullet points.' How does Leo show strong feedback-receiving skills? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During peer review of his science slideshow, Leo receives Keep-and-Change feedback: 'Keep your crisp frog habitat photos; try trimming the long text paragraph on Slide 3 into three short bullet points.' How does Leo show strong feedback-receiving skills? Answer with a single key word, number, tap, or card choice.",
-    "During peer review of his science slideshow, Leo receives Keep-and-Change feedback: 'Keep your crisp frog habitat photos; try trimming the long text paragraph on Slide 3 into three short bullet points.' How does Leo show strong feedback-receiving skills? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Keep-and-Change feedback cards, peer draft excerpts, and feedback-receiver response stems on the desk, during peer review of his science slideshow, Leo receives Keep-and-Change feedback: 'Keep your crisp frog habitat photos; try trimming the long text paragraph on Slide 3 into three short bullet points.' How does Leo show strong feedback-receiving skills? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-keep-change-feedback-match", title: "Give and take feedback: sort and match",
     skillId: S_aivoSel5KeepChangeFeedback, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-keep-change-feedback"],
@@ -537,10 +468,8 @@ const activities: Activity[] = [
   }, [
     "Match each feedback-exchange line to its role in constructive peer review. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each feedback-exchange line to its role in constructive peer review. Tap, slide, or name each matching pair.",
-    "Match each feedback-exchange line to its role in constructive peer review. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Keep-and-Change feedback cards, peer draft excerpts, and feedback-receiver response stems on the desk, match each feedback-exchange line to its role in constructive peer review. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-keep-change-feedback-check", title: "Give and take feedback: formative check",
     skillId: S_aivoSel5KeepChangeFeedback, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-keep-change-feedback","rubric-cards"],
@@ -550,10 +479,8 @@ const activities: Activity[] = [
   }, [
     "Why does tying both 'Keep' and 'Change' strictly to the work itself—instead of saying 'You are sloppy' or 'You are awesome'—help a classmate revise successfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does tying both 'Keep' and 'Change' strictly to the work itself—instead of saying 'You are sloppy' or 'You are awesome'—help a classmate revise successfully? Answer with a single key word, number, tap, or card choice.",
-    "Why does tying both 'Keep' and 'Change' strictly to the work itself—instead of saying 'You are sloppy' or 'You are awesome'—help a classmate revise successfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Keep-and-Change feedback cards, peer draft excerpts, and feedback-receiver response stems on the desk, why does tying both 'Keep' and 'Change' strictly to the work itself—instead of saying 'You are sloppy' or 'You are awesome'—help a classmate revise successfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-keep-change-feedback-reteach", title: "Give and take feedback: another way in",
     skillId: S_aivoSel5KeepChangeFeedback, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-keep-change-feedback","steps"],
@@ -561,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "Wear two clear hats during peer workshops. With your Giver Hat on, aim your spotlight at the page, slide, or model—never the classmate's character—and offer one concrete Keep plus one doable Change. With your Receiver Hat on, remember feedback is free coaching, not an attack! Take a breath, keep your defense shield lowered, and reply with either 'Thanks for spotting that' or 'Can you give an example of what you mean?' Follow the worked example step by step; replay or pause any part before continuing.",
     "Wear two clear hats during peer workshops. With your Giver Hat on, aim your spotlight at the page, slide, or model—never the classmate's character—and offer one concrete Keep plus one doable Change. With your Receiver Hat on, remember feedback is free coaching, not an attack! Take a breath, keep your defense shield lowered, and reply with either 'Thanks for spotting that' or 'Can you give an example of what you mean?' Listen or read along; use a key word, tap, or card when ready.",
-    "Wear two clear hats during peer workshops. With your Giver Hat on, aim your spotlight at the page, slide, or model—never the classmate's character—and offer one concrete Keep plus one doable Change. With your Receiver Hat on, remember feedback is free coaching, not an attack! Take a breath, keep your defense shield lowered, and reply with either 'Thanks for spotting that' or 'Can you give an example of what you mean?' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Keep-and-Change feedback cards, peer draft excerpts, and feedback-receiver response stems mirroring the lesson board while reading aloud; no response is required yet. Say: Wear two clear hats during peer workshops. With your Giver Hat on, aim your spotlight at the page, slide, or model—never the classmate's character—and offer one concrete Keep plus one doable Change. With your Receiver Hat on, remember feedback is free coaching, not an attack! Take a breath, keep your defense shield lowered, and reply with either 'Thanks for spotting that' or 'Can you give an example of what you mean?'",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-keep-change-feedback-transfer", title: "Give and take feedback: rehearsing a band duet with a partner",
     skillId: S_aivoSel5KeepChangeFeedback, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -575,10 +500,8 @@ const activities: Activity[] = [
   }, [
     "Practicing a flute-and-clarinet duet before the spring concert, Clara tells her partner Samir, 'Keep your steady tempo in the first section; try playing slightly softer during my solo melody in measure twelve.' How should Samir respond? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Practicing a flute-and-clarinet duet before the spring concert, Clara tells her partner Samir, 'Keep your steady tempo in the first section; try playing slightly softer during my solo melody in measure twelve.' How should Samir respond? Answer with a single key word, number, tap, or card choice.",
-    "Practicing a flute-and-clarinet duet before the spring concert, Clara tells her partner Samir, 'Keep your steady tempo in the first section; try playing slightly softer during my solo melody in measure twelve.' How should Samir respond? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Keep-and-Change feedback cards, peer draft excerpts, and feedback-receiver response stems on the desk, practicing a flute-and-clarinet duet before the spring concert, Clara tells her partner Samir, 'Keep your steady tempo in the first section; try playing slightly softer during my solo melody in measure twelve.' How should Samir respond? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-keep-change-feedback-show", title: "Give and take feedback: show what you know",
     skillId: S_aivoSel5KeepChangeFeedback, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-keep-change-feedback","rubric-cards","help-cards"],
@@ -589,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "A partner shares an illustrated comic explaining the water cycle. The drawings are vivid and funny, yet the arrows pointing from evaporation to condensation are missing. Which response models giving Keep-and-Change feedback? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A partner shares an illustrated comic explaining the water cycle. The drawings are vivid and funny, yet the arrows pointing from evaporation to condensation are missing. Which response models giving Keep-and-Change feedback? Answer with a single key word, number, tap, or card choice.",
-    "A partner shares an illustrated comic explaining the water cycle. The drawings are vivid and funny, yet the arrows pointing from evaporation to condensation are missing. Which response models giving Keep-and-Change feedback? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Keep-and-Change feedback cards, peer draft excerpts, and feedback-receiver response stems on the desk, a partner shares an illustrated comic explaining the water cycle. The drawings are vivid and funny, yet the arrows pointing from evaporation to condensation are missing. Which response models giving Keep-and-Change feedback? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-pre-test-routine-instruction", title: "Use my pre-test routine: worked example",
     skillId: S_aivoSel5PreTestRoutine, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-pre-test-routine","steps"],
@@ -600,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Right before a big test, spelling bee, piano recital, or class speech, a racing heart or tight shoulders simply means your body cares and is gearing up! A Pre-Test Routine is a short, pre-chosen sequence of 2–3 calming actions—like four slow box breaths, rolling your shoulders back, and repeating a grounding script ('I prepared, and I can take one question at a time')—that you run right before the event begins. Running the same brief routine signals your nervous system that you are safe, steady, and ready. Follow the worked example step by step; replay or pause any part before continuing.",
     "Right before a big test, spelling bee, piano recital, or class speech, a racing heart or tight shoulders simply means your body cares and is gearing up! A Pre-Test Routine is a short, pre-chosen sequence of 2–3 calming actions—like four slow box breaths, rolling your shoulders back, and repeating a grounding script ('I prepared, and I can take one question at a time')—that you run right before the event begins. Running the same brief routine signals your nervous system that you are safe, steady, and ready. Listen or read along; use a key word, tap, or card when ready.",
-    "Right before a big test, spelling bee, piano recital, or class speech, a racing heart or tight shoulders simply means your body cares and is gearing up! A Pre-Test Routine is a short, pre-chosen sequence of 2–3 calming actions—like four slow box breaths, rolling your shoulders back, and repeating a grounding script ('I prepared, and I can take one question at a time')—that you run right before the event begins. Running the same brief routine signals your nervous system that you are safe, steady, and ready. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pre-event routine menu card, 3-step desk checklist, and steady-readiness self-report slip mirroring the lesson board while reading aloud; no response is required yet. Say: Right before a big test, spelling bee, piano recital, or class speech, a racing heart or tight shoulders simply means your body cares and is gearing up! A Pre-Test Routine is a short, pre-chosen sequence of 2–3 calming actions—like four slow box breaths, rolling your shoulders back, and repeating a grounding script ('I prepared, and I can take one question at a time')—that you run right before the event begins. Running the same brief routine signals your nervous system that you are safe, steady, and ready.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-pre-test-routine-guided", title: "Use my pre-test routine: guided practice",
     skillId: S_aivoSel5PreTestRoutine, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-pre-test-routine","steps"],
@@ -612,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "Five minutes before the state reading assessment begins, Maya notices her breathing getting shallow and her mind jumping ahead to hard passages. She already chose her personal 3-step pre-test routine last week. What should Maya do right now? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Five minutes before the state reading assessment begins, Maya notices her breathing getting shallow and her mind jumping ahead to hard passages. She already chose her personal 3-step pre-test routine last week. What should Maya do right now? Answer with a single key word, number, tap, or card choice.",
-    "Five minutes before the state reading assessment begins, Maya notices her breathing getting shallow and her mind jumping ahead to hard passages. She already chose her personal 3-step pre-test routine last week. What should Maya do right now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-event routine menu card, 3-step desk checklist, and steady-readiness self-report slip on the desk, five minutes before the state reading assessment begins, Maya notices her breathing getting shallow and her mind jumping ahead to hard passages. She already chose her personal 3-step pre-test routine last week. What should Maya do right now? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-pre-test-routine-independent", title: "Use my pre-test routine: independent check",
     skillId: S_aivoSel5PreTestRoutine, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-pre-test-routine"],
@@ -625,10 +542,8 @@ const activities: Activity[] = [
   }, [
     "Tariq is designing his personal pre-performance routine before Friday's fifth-grade poetry reading. Which combination forms a realistic, calm pre-event routine he can actually run backstage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tariq is designing his personal pre-performance routine before Friday's fifth-grade poetry reading. Which combination forms a realistic, calm pre-event routine he can actually run backstage? Answer with a single key word, number, tap, or card choice.",
-    "Tariq is designing his personal pre-performance routine before Friday's fifth-grade poetry reading. Which combination forms a realistic, calm pre-event routine he can actually run backstage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-event routine menu card, 3-step desk checklist, and steady-readiness self-report slip on the desk, tariq is designing his personal pre-performance routine before Friday's fifth-grade poetry reading. Which combination forms a realistic, calm pre-event routine he can actually run backstage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-pre-test-routine-match", title: "Use my pre-test routine: sort and match",
     skillId: S_aivoSel5PreTestRoutine, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-pre-test-routine"],
@@ -643,10 +558,8 @@ const activities: Activity[] = [
   }, [
     "Pair each part of a balanced Pre-Test Routine with what it helps settle. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each part of a balanced Pre-Test Routine with what it helps settle. Tap, slide, or name each matching pair.",
-    "Pair each part of a balanced Pre-Test Routine with what it helps settle. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pre-event routine menu card, 3-step desk checklist, and steady-readiness self-report slip on the desk, pair each part of a balanced Pre-Test Routine with what it helps settle. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-pre-test-routine-check", title: "Use my pre-test routine: formative check",
     skillId: S_aivoSel5PreTestRoutine, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-pre-test-routine","rubric-cards"],
@@ -656,10 +569,8 @@ const activities: Activity[] = [
   }, [
     "Why is choosing and practicing your pre-test routine days ahead of time much better than trying to invent one when the test paper hits your desk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is choosing and practicing your pre-test routine days ahead of time much better than trying to invent one when the test paper hits your desk? Answer with a single key word, number, tap, or card choice.",
-    "Why is choosing and practicing your pre-test routine days ahead of time much better than trying to invent one when the test paper hits your desk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-event routine menu card, 3-step desk checklist, and steady-readiness self-report slip on the desk, why is choosing and practicing your pre-test routine days ahead of time much better than trying to invent one when the test paper hits your desk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-pre-test-routine-reteach", title: "Use my pre-test routine: another way in",
     skillId: S_aivoSel5PreTestRoutine, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-pre-test-routine","steps"],
@@ -667,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "Build your personal 60-second Ready Routine using B-S-S: Breathe, Stretch, Script. Pick ONE breathing pattern (like 4-in, 4-out), ONE discreet body release (shoulder roll or pressing palms flat on the desk), and ONE true, encouraging anchor line ('I know strategies to work through tough spots'). Write your B-S-S steps on a small index card and run them calmly right before tests, quizzes, or presentations. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build your personal 60-second Ready Routine using B-S-S: Breathe, Stretch, Script. Pick ONE breathing pattern (like 4-in, 4-out), ONE discreet body release (shoulder roll or pressing palms flat on the desk), and ONE true, encouraging anchor line ('I know strategies to work through tough spots'). Write your B-S-S steps on a small index card and run them calmly right before tests, quizzes, or presentations. Listen or read along; use a key word, tap, or card when ready.",
-    "Build your personal 60-second Ready Routine using B-S-S: Breathe, Stretch, Script. Pick ONE breathing pattern (like 4-in, 4-out), ONE discreet body release (shoulder roll or pressing palms flat on the desk), and ONE true, encouraging anchor line ('I know strategies to work through tough spots'). Write your B-S-S steps on a small index card and run them calmly right before tests, quizzes, or presentations. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pre-event routine menu card, 3-step desk checklist, and steady-readiness self-report slip mirroring the lesson board while reading aloud; no response is required yet. Say: Build your personal 60-second Ready Routine using B-S-S: Breathe, Stretch, Script. Pick ONE breathing pattern (like 4-in, 4-out), ONE discreet body release (shoulder roll or pressing palms flat on the desk), and ONE true, encouraging anchor line ('I know strategies to work through tough spots'). Write your B-S-S steps on a small index card and run them calmly right before tests, quizzes, or presentations.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-pre-test-routine-transfer", title: "Use my pre-test routine: before a community piano recital",
     skillId: S_aivoSel5PreTestRoutine, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -681,10 +590,8 @@ const activities: Activity[] = [
   }, [
     "Sitting in the front row waiting for her name to be called at a weekend piano recital, Elena feels butterflies swooping in her stomach. How does she apply her pre-event routine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sitting in the front row waiting for her name to be called at a weekend piano recital, Elena feels butterflies swooping in her stomach. How does she apply her pre-event routine? Answer with a single key word, number, tap, or card choice.",
-    "Sitting in the front row waiting for her name to be called at a weekend piano recital, Elena feels butterflies swooping in her stomach. How does she apply her pre-event routine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-event routine menu card, 3-step desk checklist, and steady-readiness self-report slip on the desk, sitting in the front row waiting for her name to be called at a weekend piano recital, Elena feels butterflies swooping in her stomach. How does she apply her pre-event routine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-pre-test-routine-show", title: "Use my pre-test routine: show what you know",
     skillId: S_aivoSel5PreTestRoutine, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-pre-test-routine","rubric-cards","help-cards"],
@@ -695,10 +602,8 @@ const activities: Activity[] = [
   }, [
     "Before a fifth-grade science unit exam, Sam checks off his pre-chosen card (3 slow breaths, neck roll, positive script 'Read carefully, one question at a time') and notes afterward that he felt steadier starting Question 1. Which element shows mastery of this skill? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a fifth-grade science unit exam, Sam checks off his pre-chosen card (3 slow breaths, neck roll, positive script 'Read carefully, one question at a time') and notes afterward that he felt steadier starting Question 1. Which element shows mastery of this skill? Answer with a single key word, number, tap, or card choice.",
-    "Before a fifth-grade science unit exam, Sam checks off his pre-chosen card (3 slow breaths, neck roll, positive script 'Read carefully, one question at a time') and notes afterward that he felt steadier starting Question 1. Which element shows mastery of this skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-event routine menu card, 3-step desk checklist, and steady-readiness self-report slip on the desk, before a fifth-grade science unit exam, Sam checks off his pre-chosen card (3 slow breaths, neck roll, positive script 'Read carefully, one question at a time') and notes afterward that he felt steadier starting Question 1. Which element shows mastery of this skill? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-review-past-decision-instruction", title: "Look back at a decision: worked example",
     skillId: S_aivoSel5ReviewPastDecision, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-review-past-decision","steps"],
@@ -706,10 +611,8 @@ const activities: Activity[] = [
   }, [
     "Good decision-makers do not just make choices and walk away—they look back like scientists studying an experiment! Reviewing a recent choice—such as which topic you picked for a research report, which club you joined, or how you spent your homework hour—helps you sort out what worked, what did not work, and one clear change to keep for next time. Looking back is never about beating yourself up; it is about pulling out one useful lesson your future self can actually use. Follow the worked example step by step; replay or pause any part before continuing.",
     "Good decision-makers do not just make choices and walk away—they look back like scientists studying an experiment! Reviewing a recent choice—such as which topic you picked for a research report, which club you joined, or how you spent your homework hour—helps you sort out what worked, what did not work, and one clear change to keep for next time. Looking back is never about beating yourself up; it is about pulling out one useful lesson your future self can actually use. Listen or read along; use a key word, tap, or card when ready.",
-    "Good decision-makers do not just make choices and walk away—they look back like scientists studying an experiment! Reviewing a recent choice—such as which topic you picked for a research report, which club you joined, or how you spent your homework hour—helps you sort out what worked, what did not work, and one clear change to keep for next time. Looking back is never about beating yourself up; it is about pulling out one useful lesson your future self can actually use. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful decision-review debrief sheet (worked / didn't work / change next time) and neutral past-choice cards mirroring the lesson board while reading aloud; no response is required yet. Say: Good decision-makers do not just make choices and walk away—they look back like scientists studying an experiment! Reviewing a recent choice—such as which topic you picked for a research report, which club you joined, or how you spent your homework hour—helps you sort out what worked, what did not work, and one clear change to keep for next time. Looking back is never about beating yourself up; it is about pulling out one useful lesson your future self can actually use.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-review-past-decision-guided", title: "Look back at a decision: guided practice",
     skillId: S_aivoSel5ReviewPastDecision, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-review-past-decision","steps"],
@@ -718,10 +621,8 @@ const activities: Activity[] = [
   }, [
     "Last month, Jonah picked 'Ancient Egypt' for his social studies project because it sounded exciting, yet waited until two nights before the due date to check out library books—and every Egypt book was already gone! Looking back objectively, what is Jonah's best review? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Last month, Jonah picked 'Ancient Egypt' for his social studies project because it sounded exciting, yet waited until two nights before the due date to check out library books—and every Egypt book was already gone! Looking back objectively, what is Jonah's best review? Answer with a single key word, number, tap, or card choice.",
-    "Last month, Jonah picked 'Ancient Egypt' for his social studies project because it sounded exciting, yet waited until two nights before the due date to check out library books—and every Egypt book was already gone! Looking back objectively, what is Jonah's best review? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decision-review debrief sheet (worked / didn't work / change next time) and neutral past-choice cards on the desk, last month, Jonah picked 'Ancient Egypt' for his social studies project because it sounded exciting, yet waited until two nights before the due date to check out library books—and every Egypt book was already gone! Looking back objectively, what is Jonah's best review? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-review-past-decision-independent", title: "Look back at a decision: independent check",
     skillId: S_aivoSel5ReviewPastDecision, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-review-past-decision"],
@@ -731,10 +632,8 @@ const activities: Activity[] = [
   }, [
     "Priya tried joining two after-school clubs on back-to-back days (Tuesday Art and Wednesday Robotics) this fall. At semester review, she loved both clubs yet felt exhausted finishing homework by Wednesday night. What single adjustment pulls out the clearest lesson? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Priya tried joining two after-school clubs on back-to-back days (Tuesday Art and Wednesday Robotics) this fall. At semester review, she loved both clubs yet felt exhausted finishing homework by Wednesday night. What single adjustment pulls out the clearest lesson? Answer with a single key word, number, tap, or card choice.",
-    "Priya tried joining two after-school clubs on back-to-back days (Tuesday Art and Wednesday Robotics) this fall. At semester review, she loved both clubs yet felt exhausted finishing homework by Wednesday night. What single adjustment pulls out the clearest lesson? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decision-review debrief sheet (worked / didn't work / change next time) and neutral past-choice cards on the desk, priya tried joining two after-school clubs on back-to-back days (Tuesday Art and Wednesday Robotics) this fall. At semester review, she loved both clubs yet felt exhausted finishing homework by Wednesday night. What single adjustment pulls out the clearest lesson? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-review-past-decision-match", title: "Look back at a decision: sort and match",
     skillId: S_aivoSel5ReviewPastDecision, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-review-past-decision"],
@@ -749,10 +648,8 @@ const activities: Activity[] = [
   }, [
     "Sort each reflection note from a completed science-fair partner choice into the three Decision Review boxes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each reflection note from a completed science-fair partner choice into the three Decision Review boxes. Tap, slide, or name each matching pair.",
-    "Sort each reflection note from a completed science-fair partner choice into the three Decision Review boxes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful decision-review debrief sheet (worked / didn't work / change next time) and neutral past-choice cards on the desk, sort each reflection note from a completed science-fair partner choice into the three Decision Review boxes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-review-past-decision-check", title: "Look back at a decision: formative check",
     skillId: S_aivoSel5ReviewPastDecision, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-review-past-decision","rubric-cards"],
@@ -762,10 +659,8 @@ const activities: Activity[] = [
   }, [
     "Why is writing down 'what worked' alongside 'what did not work' important when reviewing a past choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is writing down 'what worked' alongside 'what did not work' important when reviewing a past choice? Answer with a single key word, number, tap, or card choice.",
-    "Why is writing down 'what worked' alongside 'what did not work' important when reviewing a past choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decision-review debrief sheet (worked / didn't work / change next time) and neutral past-choice cards on the desk, why is writing down 'what worked' alongside 'what did not work' important when reviewing a past choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-review-past-decision-reteach", title: "Look back at a decision: another way in",
     skillId: S_aivoSel5ReviewPastDecision, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-review-past-decision","steps"],
@@ -773,10 +668,8 @@ const activities: Activity[] = [
   }, [
     "Use the three-box 'Keep / Snag / Tweak' review frame after any completed project, club choice, or schedule plan. Box 1 (Keep): What part went well that I want to repeat? Box 2 (Snag): Where did things bump, stall, or cost more than expected? Box 3 (Tweak): What ONE concrete thing will I adjust the next time a similar choice comes up? Stay curious and kind—treat past choices as data, never as shame. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the three-box 'Keep / Snag / Tweak' review frame after any completed project, club choice, or schedule plan. Box 1 (Keep): What part went well that I want to repeat? Box 2 (Snag): Where did things bump, stall, or cost more than expected? Box 3 (Tweak): What ONE concrete thing will I adjust the next time a similar choice comes up? Stay curious and kind—treat past choices as data, never as shame. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the three-box 'Keep / Snag / Tweak' review frame after any completed project, club choice, or schedule plan. Box 1 (Keep): What part went well that I want to repeat? Box 2 (Snag): Where did things bump, stall, or cost more than expected? Box 3 (Tweak): What ONE concrete thing will I adjust the next time a similar choice comes up? Stay curious and kind—treat past choices as data, never as shame. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful decision-review debrief sheet (worked / didn't work / change next time) and neutral past-choice cards mirroring the lesson board while reading aloud; no response is required yet. Say: Use the three-box 'Keep / Snag / Tweak' review frame after any completed project, club choice, or schedule plan. Box 1 (Keep): What part went well that I want to repeat? Box 2 (Snag): Where did things bump, stall, or cost more than expected? Box 3 (Tweak): What ONE concrete thing will I adjust the next time a similar choice comes up? Stay curious and kind—treat past choices as data, never as shame.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-review-past-decision-transfer", title: "Look back at a decision: reflecting on saving allowance for a weekend purchase",
     skillId: S_aivoSel5ReviewPastDecision, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -787,10 +680,8 @@ const activities: Activity[] = [
   }, [
     "Last weekend, Clara spent her saved $15 on a mystery blind-box toy at the mall and later wished she had saved it toward the art marker set she really wanted. Reviewing her choice calmly, what lesson helps Clara next time? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Last weekend, Clara spent her saved $15 on a mystery blind-box toy at the mall and later wished she had saved it toward the art marker set she really wanted. Reviewing her choice calmly, what lesson helps Clara next time? Answer with a single key word, number, tap, or card choice.",
-    "Last weekend, Clara spent her saved $15 on a mystery blind-box toy at the mall and later wished she had saved it toward the art marker set she really wanted. Reviewing her choice calmly, what lesson helps Clara next time? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decision-review debrief sheet (worked / didn't work / change next time) and neutral past-choice cards on the desk, last weekend, Clara spent her saved $15 on a mystery blind-box toy at the mall and later wished she had saved it toward the art marker set she really wanted. Reviewing her choice calmly, what lesson helps Clara next time? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-review-past-decision-show", title: "Look back at a decision: show what you know",
     skillId: S_aivoSel5ReviewPastDecision, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-review-past-decision","rubric-cards","help-cards"],
@@ -801,10 +692,8 @@ const activities: Activity[] = [
   }, [
     "After choosing a solo book report format instead of a partner podcast, Mateo reflects on the experience. Which completed review covers what worked, what did not, and one clear change for next time? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After choosing a solo book report format instead of a partner podcast, Mateo reflects on the experience. Which completed review covers what worked, what did not, and one clear change for next time? Answer with a single key word, number, tap, or card choice.",
-    "After choosing a solo book report format instead of a partner podcast, Mateo reflects on the experience. Which completed review covers what worked, what did not, and one clear change for next time? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decision-review debrief sheet (worked / didn't work / change next time) and neutral past-choice cards on the desk, after choosing a solo book report format instead of a partner podcast, Mateo reflects on the experience. Which completed review covers what worked, what did not, and one clear change for next time? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-run-group-project-instruction", title: "Run a group project: worked example",
     skillId: S_aivoSel5RunGroupProject, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-run-group-project","steps"],
@@ -812,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "Finishing a multi-day fifth-grade group project without last-minute panic takes more than good intentions—it takes a Shared Task List and planned Check-Ins! At kickoff, list every piece of the project and make sure every member owns at least one clear task with a target date. Then schedule TWO mid-project check-ins where each teammate reports honest status (Done, In Progress, or Stuck) so the team can rebalance help early rather than discovering missing parts five minutes before presentations. Follow the worked example step by step; replay or pause any part before continuing.",
     "Finishing a multi-day fifth-grade group project without last-minute panic takes more than good intentions—it takes a Shared Task List and planned Check-Ins! At kickoff, list every piece of the project and make sure every member owns at least one clear task with a target date. Then schedule TWO mid-project check-ins where each teammate reports honest status (Done, In Progress, or Stuck) so the team can rebalance help early rather than discovering missing parts five minutes before presentations. Listen or read along; use a key word, tap, or card when ready.",
-    "Finishing a multi-day fifth-grade group project without last-minute panic takes more than good intentions—it takes a Shared Task List and planned Check-Ins! At kickoff, list every piece of the project and make sure every member owns at least one clear task with a target date. Then schedule TWO mid-project check-ins where each teammate reports honest status (Done, In Progress, or Stuck) so the team can rebalance help early rather than discovering missing parts five minutes before presentations. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful shared group task-list board, owner name badges, and two mid-project check-in cards mirroring the lesson board while reading aloud; no response is required yet. Say: Finishing a multi-day fifth-grade group project without last-minute panic takes more than good intentions—it takes a Shared Task List and planned Check-Ins! At kickoff, list every piece of the project and make sure every member owns at least one clear task with a target date. Then schedule TWO mid-project check-ins where each teammate reports honest status (Done, In Progress, or Stuck) so the team can rebalance help early rather than discovering missing parts five minutes before presentations.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-run-group-project-guided", title: "Run a group project: guided practice",
     skillId: S_aivoSel5RunGroupProject, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-run-group-project","steps"],
@@ -824,10 +711,8 @@ const activities: Activity[] = [
   }, [
     "A four-student group has five days to create a solar-system model and fact booklet. On Day 1, they write all tasks on a shared board and assign one clear lead to each piece. What else should they write onto their Day 1 plan right away? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A four-student group has five days to create a solar-system model and fact booklet. On Day 1, they write all tasks on a shared board and assign one clear lead to each piece. What else should they write onto their Day 1 plan right away? Answer with a single key word, number, tap, or card choice.",
-    "A four-student group has five days to create a solar-system model and fact booklet. On Day 1, they write all tasks on a shared board and assign one clear lead to each piece. What else should they write onto their Day 1 plan right away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shared group task-list board, owner name badges, and two mid-project check-in cards on the desk, a four-student group has five days to create a solar-system model and fact booklet. On Day 1, they write all tasks on a shared board and assign one clear lead to each piece. What else should they write onto their Day 1 plan right away? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-run-group-project-independent", title: "Run a group project: independent check",
     skillId: S_aivoSel5RunGroupProject, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-run-group-project"],
@@ -837,10 +722,8 @@ const activities: Activity[] = [
   }, [
     "During Check-In #1 on Day 2 of a history timeline project, Leo reports honestly: 'My timeline dates are done, yet printing the portrait photos got stuck because the school printer jammed.' How should the group use this check-in? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During Check-In #1 on Day 2 of a history timeline project, Leo reports honestly: 'My timeline dates are done, yet printing the portrait photos got stuck because the school printer jammed.' How should the group use this check-in? Answer with a single key word, number, tap, or card choice.",
-    "During Check-In #1 on Day 2 of a history timeline project, Leo reports honestly: 'My timeline dates are done, yet printing the portrait photos got stuck because the school printer jammed.' How should the group use this check-in? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shared group task-list board, owner name badges, and two mid-project check-in cards on the desk, during Check-In #1 on Day 2 of a history timeline project, Leo reports honestly: 'My timeline dates are done, yet printing the portrait photos got stuck because the school printer jammed.' How should the group use this check-in? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-run-group-project-match", title: "Run a group project: sort and match",
     skillId: S_aivoSel5RunGroupProject, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-run-group-project"],
@@ -855,10 +738,8 @@ const activities: Activity[] = [
   }, [
     "Match each phase of running a smooth group project with the teamwork habit that belongs there. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each phase of running a smooth group project with the teamwork habit that belongs there. Tap, slide, or name each matching pair.",
-    "Match each phase of running a smooth group project with the teamwork habit that belongs there. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful shared group task-list board, owner name badges, and two mid-project check-in cards on the desk, match each phase of running a smooth group project with the teamwork habit that belongs there. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-run-group-project-check", title: "Run a group project: formative check",
     skillId: S_aivoSel5RunGroupProject, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-run-group-project","rubric-cards"],
@@ -868,10 +749,8 @@ const activities: Activity[] = [
   }, [
     "Why does assigning every teammate at least one clearly named task on a visible shared list prevent both bossiness and classmates getting left out? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does assigning every teammate at least one clearly named task on a visible shared list prevent both bossiness and classmates getting left out? Answer with a single key word, number, tap, or card choice.",
-    "Why does assigning every teammate at least one clearly named task on a visible shared list prevent both bossiness and classmates getting left out? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shared group task-list board, owner name badges, and two mid-project check-in cards on the desk, why does assigning every teammate at least one clearly named task on a visible shared list prevent both bossiness and classmates getting left out? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-run-group-project-reteach", title: "Run a group project: another way in",
     skillId: S_aivoSel5RunGroupProject, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-run-group-project","steps"],
@@ -879,10 +758,8 @@ const activities: Activity[] = [
   }, [
     "Run any multi-day team project on a simple three-column whiteboard: TASK | OWNER | STATUS. On Day 1, fill every row so no teammate has zero rows and no teammate has all the rows. Circle two check-in dates right on the calendar—one around one-third through, one two-thirds through. At each check-in, spend three calm minutes updating STATUS and shifting help wherever a yellow 'Stuck' sticker appears. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run any multi-day team project on a simple three-column whiteboard: TASK | OWNER | STATUS. On Day 1, fill every row so no teammate has zero rows and no teammate has all the rows. Circle two check-in dates right on the calendar—one around one-third through, one two-thirds through. At each check-in, spend three calm minutes updating STATUS and shifting help wherever a yellow 'Stuck' sticker appears. Listen or read along; use a key word, tap, or card when ready.",
-    "Run any multi-day team project on a simple three-column whiteboard: TASK | OWNER | STATUS. On Day 1, fill every row so no teammate has zero rows and no teammate has all the rows. Circle two check-in dates right on the calendar—one around one-third through, one two-thirds through. At each check-in, spend three calm minutes updating STATUS and shifting help wherever a yellow 'Stuck' sticker appears. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful shared group task-list board, owner name badges, and two mid-project check-in cards mirroring the lesson board while reading aloud; no response is required yet. Say: Run any multi-day team project on a simple three-column whiteboard: TASK | OWNER | STATUS. On Day 1, fill every row so no teammate has zero rows and no teammate has all the rows. Circle two check-in dates right on the calendar—one around one-third through, one two-thirds through. At each check-in, spend three calm minutes updating STATUS and shifting help wherever a yellow 'Stuck' sticker appears.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-run-group-project-transfer", title: "Run a group project: organizing a class canned-food drive",
     skillId: S_aivoSel5RunGroupProject, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -893,10 +770,8 @@ const activities: Activity[] = [
   }, [
     "Five fifth graders team up to organize a two-week neighborhood canned-food drive (posters, collection boxes, morning announcements, counting cans, thank-you notes). Which setup applies strong group project management? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Five fifth graders team up to organize a two-week neighborhood canned-food drive (posters, collection boxes, morning announcements, counting cans, thank-you notes). Which setup applies strong group project management? Answer with a single key word, number, tap, or card choice.",
-    "Five fifth graders team up to organize a two-week neighborhood canned-food drive (posters, collection boxes, morning announcements, counting cans, thank-you notes). Which setup applies strong group project management? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shared group task-list board, owner name badges, and two mid-project check-in cards on the desk, five fifth graders team up to organize a two-week neighborhood canned-food drive (posters, collection boxes, morning announcements, counting cans, thank-you notes). Which setup applies strong group project management? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-run-group-project-show", title: "Run a group project: show what you know",
     skillId: S_aivoSel5RunGroupProject, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-run-group-project","rubric-cards","help-cards"],
@@ -907,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "At Check-In #2 of a habitat diorama project, Maya finishes her ocean backdrop early while Samir is still halfway through sculpting six sea creatures and feeling swamped. What shows strong group-project leadership? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At Check-In #2 of a habitat diorama project, Maya finishes her ocean backdrop early while Samir is still halfway through sculpting six sea creatures and feeling swamped. What shows strong group-project leadership? Answer with a single key word, number, tap, or card choice.",
-    "At Check-In #2 of a habitat diorama project, Maya finishes her ocean backdrop early while Samir is still halfway through sculpting six sea creatures and feeling swamped. What shows strong group-project leadership? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shared group task-list board, owner name badges, and two mid-project check-in cards on the desk, at Check-In #2 of a habitat diorama project, Maya finishes her ocean backdrop early while Samir is still halfway through sculpting six sea creatures and feeling swamped. What shows strong group-project leadership? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-score-options-criteria-instruction", title: "Score options against my criteria: worked example",
     skillId: S_aivoSel5ScoreOptionsCriteria, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-score-options-criteria","steps"],
@@ -918,10 +791,8 @@ const activities: Activity[] = [
   }, [
     "When you face two or three appealing real choices—like picking an after-school club or fifth-grade elective—gut feelings alone can pull you in circles. A Criteria Scoring Grid makes your priorities visible! First, choose 2 or 3 personal criteria that matter to YOU (like 'Matches my interest,' 'Fits my open afternoon,' and 'Low extra supply cost'). Next, score each option from 1 to 3 on every criterion and add each row's total—for instance, Robotics (3 + 3 + 2 = 8) versus Drama (3 + 1 + 3 = 7). Finally, pick the top total and point to the grid as your clear reason. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you face two or three appealing real choices—like picking an after-school club or fifth-grade elective—gut feelings alone can pull you in circles. A Criteria Scoring Grid makes your priorities visible! First, choose 2 or 3 personal criteria that matter to YOU (like 'Matches my interest,' 'Fits my open afternoon,' and 'Low extra supply cost'). Next, score each option from 1 to 3 on every criterion and add each row's total—for instance, Robotics (3 + 3 + 2 = 8) versus Drama (3 + 1 + 3 = 7). Finally, pick the top total and point to the grid as your clear reason. Listen or read along; use a key word, tap, or card when ready.",
-    "When you face two or three appealing real choices—like picking an after-school club or fifth-grade elective—gut feelings alone can pull you in circles. A Criteria Scoring Grid makes your priorities visible! First, choose 2 or 3 personal criteria that matter to YOU (like 'Matches my interest,' 'Fits my open afternoon,' and 'Low extra supply cost'). Next, score each option from 1 to 3 on every criterion and add each row's total—for instance, Robotics (3 + 3 + 2 = 8) versus Drama (3 + 1 + 3 = 7). Finally, pick the top total and point to the grid as your clear reason. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful criteria scoring grid (1–3 scale), real-choice option cards (clubs, electives), and tally markers mirroring the lesson board while reading aloud; no response is required yet. Say: When you face two or three appealing real choices—like picking an after-school club or fifth-grade elective—gut feelings alone can pull you in circles. A Criteria Scoring Grid makes your priorities visible! First, choose 2 or 3 personal criteria that matter to YOU (like 'Matches my interest,' 'Fits my open afternoon,' and 'Low extra supply cost'). Next, score each option from 1 to 3 on every criterion and add each row's total—for instance, Robotics (3 + 3 + 2 = 8) versus Drama (3 + 1 + 3 = 7). Finally, pick the top total and point to the grid as your clear reason.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-score-options-criteria-guided", title: "Score options against my criteria: guided practice",
     skillId: S_aivoSel5ScoreOptionsCriteria, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-score-options-criteria","steps"],
@@ -930,10 +801,8 @@ const activities: Activity[] = [
   }, [
     "Amir scores three electives from 1 to 5 on two criteria he chose (Excites Me + Fits My Band Schedule): Chorus gets 4 + 3 = 7; Ceramics gets 5 + 4 = 9; Coding gets 3 + 5 = 8. Following his grid, which elective should Amir pick and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Amir scores three electives from 1 to 5 on two criteria he chose (Excites Me + Fits My Band Schedule): Chorus gets 4 + 3 = 7; Ceramics gets 5 + 4 = 9; Coding gets 3 + 5 = 8. Following his grid, which elective should Amir pick and why? Answer with a single key word, number, tap, or card choice.",
-    "Amir scores three electives from 1 to 5 on two criteria he chose (Excites Me + Fits My Band Schedule): Chorus gets 4 + 3 = 7; Ceramics gets 5 + 4 = 9; Coding gets 3 + 5 = 8. Following his grid, which elective should Amir pick and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful criteria scoring grid (1–3 scale), real-choice option cards (clubs, electives), and tally markers on the desk, amir scores three electives from 1 to 5 on two criteria he chose (Excites Me + Fits My Band Schedule): Chorus gets 4 + 3 = 7; Ceramics gets 5 + 4 = 9; Coding gets 3 + 5 = 8. Following his grid, which elective should Amir pick and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-score-options-criteria-independent", title: "Score options against my criteria: independent check",
     skillId: S_aivoSel5ScoreOptionsCriteria, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-score-options-criteria"],
@@ -943,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "Zoe wants to choose one Saturday community project using three criteria (1–3 scale: Helps Neighbors, Lets Me Work Outdoors, Finishes Before Noon). Park Trail Cleanup scores 3 + 3 + 3 = 9. Library Book Sort scores 3 + 1 + 2 = 6. What does Zoe's grid show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Zoe wants to choose one Saturday community project using three criteria (1–3 scale: Helps Neighbors, Lets Me Work Outdoors, Finishes Before Noon). Park Trail Cleanup scores 3 + 3 + 3 = 9. Library Book Sort scores 3 + 1 + 2 = 6. What does Zoe's grid show? Answer with a single key word, number, tap, or card choice.",
-    "Zoe wants to choose one Saturday community project using three criteria (1–3 scale: Helps Neighbors, Lets Me Work Outdoors, Finishes Before Noon). Park Trail Cleanup scores 3 + 3 + 3 = 9. Library Book Sort scores 3 + 1 + 2 = 6. What does Zoe's grid show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful criteria scoring grid (1–3 scale), real-choice option cards (clubs, electives), and tally markers on the desk, zoe wants to choose one Saturday community project using three criteria (1–3 scale: Helps Neighbors, Lets Me Work Outdoors, Finishes Before Noon). Park Trail Cleanup scores 3 + 3 + 3 = 9. Library Book Sort scores 3 + 1 + 2 = 6. What does Zoe's grid show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-score-options-criteria-match", title: "Score options against my criteria: sort and match",
     skillId: S_aivoSel5ScoreOptionsCriteria, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-score-options-criteria"],
@@ -961,10 +828,8 @@ const activities: Activity[] = [
   }, [
     "Order and match each step of using a Criteria Scoring Grid to what the decision-maker does. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Order and match each step of using a Criteria Scoring Grid to what the decision-maker does. Tap, slide, or name each matching pair.",
-    "Order and match each step of using a Criteria Scoring Grid to what the decision-maker does. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful criteria scoring grid (1–3 scale), real-choice option cards (clubs, electives), and tally markers on the desk, order and match each step of using a Criteria Scoring Grid to what the decision-maker does. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-score-options-criteria-check", title: "Score options against my criteria: formative check",
     skillId: S_aivoSel5ScoreOptionsCriteria, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-score-options-criteria","rubric-cards"],
@@ -974,10 +839,8 @@ const activities: Activity[] = [
   }, [
     "Suppose you score two clubs on a criteria grid, and Club B wins 8 to 6—yet seeing Club B win makes you realize you actually care way more about 'Fun creative art' than 'Close bus ride.' What does that tell you about criteria grids? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose you score two clubs on a criteria grid, and Club B wins 8 to 6—yet seeing Club B win makes you realize you actually care way more about 'Fun creative art' than 'Close bus ride.' What does that tell you about criteria grids? Answer with a single key word, number, tap, or card choice.",
-    "Suppose you score two clubs on a criteria grid, and Club B wins 8 to 6—yet seeing Club B win makes you realize you actually care way more about 'Fun creative art' than 'Close bus ride.' What does that tell you about criteria grids? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful criteria scoring grid (1–3 scale), real-choice option cards (clubs, electives), and tally markers on the desk, suppose you score two clubs on a criteria grid, and Club B wins 8 to 6—yet seeing Club B win makes you realize you actually care way more about 'Fun creative art' than 'Close bus ride.' What does that tell you about criteria grids? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-score-options-criteria-reteach", title: "Score options against my criteria: another way in",
     skillId: S_aivoSel5ScoreOptionsCriteria, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-score-options-criteria","steps"],
@@ -985,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "Think of a Criteria Scoring Grid like a judge's scorecard at a gymnastics meet—except YOU get to choose what the judges score! Write your 2 or 3 options down the left column and your 2 or 3 yardsticks across the top row. Give every box a fair 1 (low fit), 2 (medium fit), or 3 (strong fit), double-check each row's sum, and let the top score anchor your choice. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a Criteria Scoring Grid like a judge's scorecard at a gymnastics meet—except YOU get to choose what the judges score! Write your 2 or 3 options down the left column and your 2 or 3 yardsticks across the top row. Give every box a fair 1 (low fit), 2 (medium fit), or 3 (strong fit), double-check each row's sum, and let the top score anchor your choice. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a Criteria Scoring Grid like a judge's scorecard at a gymnastics meet—except YOU get to choose what the judges score! Write your 2 or 3 options down the left column and your 2 or 3 yardsticks across the top row. Give every box a fair 1 (low fit), 2 (medium fit), or 3 (strong fit), double-check each row's sum, and let the top score anchor your choice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful criteria scoring grid (1–3 scale), real-choice option cards (clubs, electives), and tally markers mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a Criteria Scoring Grid like a judge's scorecard at a gymnastics meet—except YOU get to choose what the judges score! Write your 2 or 3 options down the left column and your 2 or 3 yardsticks across the top row. Give every box a fair 1 (low fit), 2 (medium fit), or 3 (strong fit), double-check each row's sum, and let the top score anchor your choice.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-score-options-criteria-transfer", title: "Score options against my criteria: choosing a spring community sports league",
     skillId: S_aivoSel5ScoreOptionsCriteria, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -999,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "Elena compares two spring leagues on three personal criteria (1–3 scale: Close to Home, Open Practice Days, Affordable Gear). Neighborhood Soccer scores 3 + 3 + 2 = 8. Across-Town Swim scores 1 + 2 + 3 = 6. Which choice follows Elena's grid? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena compares two spring leagues on three personal criteria (1–3 scale: Close to Home, Open Practice Days, Affordable Gear). Neighborhood Soccer scores 3 + 3 + 2 = 8. Across-Town Swim scores 1 + 2 + 3 = 6. Which choice follows Elena's grid? Answer with a single key word, number, tap, or card choice.",
-    "Elena compares two spring leagues on three personal criteria (1–3 scale: Close to Home, Open Practice Days, Affordable Gear). Neighborhood Soccer scores 3 + 3 + 2 = 8. Across-Town Swim scores 1 + 2 + 3 = 6. Which choice follows Elena's grid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful criteria scoring grid (1–3 scale), real-choice option cards (clubs, electives), and tally markers on the desk, elena compares two spring leagues on three personal criteria (1–3 scale: Close to Home, Open Practice Days, Affordable Gear). Neighborhood Soccer scores 3 + 3 + 2 = 8. Across-Town Swim scores 1 + 2 + 3 = 6. Which choice follows Elena's grid? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-score-options-criteria-show", title: "Score options against my criteria: show what you know",
     skillId: S_aivoSel5ScoreOptionsCriteria, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-score-options-criteria","rubric-cards","help-cards"],
@@ -1013,10 +872,8 @@ const activities: Activity[] = [
   }, [
     "A student scores three after-school clubs on a 1–3 scale across three criteria (Fun Topic, Fits Schedule, Friend Joins): Garden Club scores 3 + 2 + 3 = 8; Chess Club scores 2 + 3 + 2 = 7; Photography Club scores 3 + 3 + 3 = 9. Which decision demonstrates using the grid accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student scores three after-school clubs on a 1–3 scale across three criteria (Fun Topic, Fits Schedule, Friend Joins): Garden Club scores 3 + 2 + 3 = 8; Chess Club scores 2 + 3 + 2 = 7; Photography Club scores 3 + 3 + 3 = 9. Which decision demonstrates using the grid accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student scores three after-school clubs on a 1–3 scale across three criteria (Fun Topic, Fits Schedule, Friend Joins): Garden Club scores 3 + 2 + 3 = 8; Chess Club scores 2 + 3 + 2 = 7; Photography Club scores 3 + 3 + 3 = 9. Which decision demonstrates using the grid accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful criteria scoring grid (1–3 scale), real-choice option cards (clubs, electives), and tally markers on the desk, a student scores three after-school clubs on a 1–3 scale across three criteria (Fun Topic, Fits Schedule, Friend Joins): Garden Club scores 3 + 2 + 3 = 8; Chess Club scores 2 + 3 + 2 = 7; Photography Club scores 3 + 3 + 3 = 9. Which decision demonstrates using the grid accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-sort-self-talk-instruction", title: "Sort and fix my self-talk: worked example",
     skillId: S_aivoSel5SortSelfTalk, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-sort-self-talk","steps"],
@@ -1024,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "Every day, a quiet coach inside your head comments on what happens—that inner voice is your self-talk. Sometimes self-talk is unhelpful because it exaggerates with extreme words like 'always,' 'never,' or 'I'm terrible at everything,' turning one bump into a huge wall. Helpful self-talk is not fake cheerfulness; it is honest, accurate, and practical—like turning 'I always blow fraction tests' into 'Dividing fractions is still tricky for me, so I can review my anchor chart and ask one question before Friday.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Every day, a quiet coach inside your head comments on what happens—that inner voice is your self-talk. Sometimes self-talk is unhelpful because it exaggerates with extreme words like 'always,' 'never,' or 'I'm terrible at everything,' turning one bump into a huge wall. Helpful self-talk is not fake cheerfulness; it is honest, accurate, and practical—like turning 'I always blow fraction tests' into 'Dividing fractions is still tricky for me, so I can review my anchor chart and ask one question before Friday.' Listen or read along; use a key word, tap, or card when ready.",
-    "Every day, a quiet coach inside your head comments on what happens—that inner voice is your self-talk. Sometimes self-talk is unhelpful because it exaggerates with extreme words like 'always,' 'never,' or 'I'm terrible at everything,' turning one bump into a huge wall. Helpful self-talk is not fake cheerfulness; it is honest, accurate, and practical—like turning 'I always blow fraction tests' into 'Dividing fractions is still tricky for me, so I can review my anchor chart and ask one question before Friday.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful self-talk sorting cards (helpful vs. unhelpful), sticky rewrite strips, and accuracy check card mirroring the lesson board while reading aloud; no response is required yet. Say: Every day, a quiet coach inside your head comments on what happens—that inner voice is your self-talk. Sometimes self-talk is unhelpful because it exaggerates with extreme words like 'always,' 'never,' or 'I'm terrible at everything,' turning one bump into a huge wall. Helpful self-talk is not fake cheerfulness; it is honest, accurate, and practical—like turning 'I always blow fraction tests' into 'Dividing fractions is still tricky for me, so I can review my anchor chart and ask one question before Friday.'",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-sort-self-talk-guided", title: "Sort and fix my self-talk: guided practice",
     skillId: S_aivoSel5SortSelfTalk, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-sort-self-talk","steps"],
@@ -1036,10 +891,8 @@ const activities: Activity[] = [
   }, [
     "After missing two notes during band sight-reading, Ben catches himself thinking: 'I never play anything right—I should just quit clarinet.' Which rewrite turns Ben's unhelpful self-talk into an accurate, helpful statement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After missing two notes during band sight-reading, Ben catches himself thinking: 'I never play anything right—I should just quit clarinet.' Which rewrite turns Ben's unhelpful self-talk into an accurate, helpful statement? Answer with a single key word, number, tap, or card choice.",
-    "After missing two notes during band sight-reading, Ben catches himself thinking: 'I never play anything right—I should just quit clarinet.' Which rewrite turns Ben's unhelpful self-talk into an accurate, helpful statement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-talk sorting cards (helpful vs. unhelpful), sticky rewrite strips, and accuracy check card on the desk, after missing two notes during band sight-reading, Ben catches himself thinking: 'I never play anything right—I should just quit clarinet.' Which rewrite turns Ben's unhelpful self-talk into an accurate, helpful statement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-sort-self-talk-independent", title: "Sort and fix my self-talk: independent check",
     skillId: S_aivoSel5SortSelfTalk, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-sort-self-talk"],
@@ -1049,10 +902,8 @@ const activities: Activity[] = [
   }, [
     "Which internal thought belongs in the Helpful Self-Talk pile when facing a challenging fifth-grade science lab? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which internal thought belongs in the Helpful Self-Talk pile when facing a challenging fifth-grade science lab? Answer with a single key word, number, tap, or card choice.",
-    "Which internal thought belongs in the Helpful Self-Talk pile when facing a challenging fifth-grade science lab? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-talk sorting cards (helpful vs. unhelpful), sticky rewrite strips, and accuracy check card on the desk, which internal thought belongs in the Helpful Self-Talk pile when facing a challenging fifth-grade science lab? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-sort-self-talk-match", title: "Sort and fix my self-talk: sort and match",
     skillId: S_aivoSel5SortSelfTalk, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-sort-self-talk"],
@@ -1067,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Sort each inner self-talk statement into the Helpful and Accurate pile or the Unhelpful pile. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each inner self-talk statement into the Helpful and Accurate pile or the Unhelpful pile. Tap, slide, or name each matching pair.",
-    "Sort each inner self-talk statement into the Helpful and Accurate pile or the Unhelpful pile. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful self-talk sorting cards (helpful vs. unhelpful), sticky rewrite strips, and accuracy check card on the desk, sort each inner self-talk statement into the Helpful and Accurate pile or the Unhelpful pile. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-sort-self-talk-check", title: "Sort and fix my self-talk: formative check",
     skillId: S_aivoSel5SortSelfTalk, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-sort-self-talk","rubric-cards"],
@@ -1080,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Why is accurate, steady self-talk ('This essay draft needs stronger transitions, which I can revise') healthier than extreme fake praise ('My draft is already 100 percent flawless')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is accurate, steady self-talk ('This essay draft needs stronger transitions, which I can revise') healthier than extreme fake praise ('My draft is already 100 percent flawless')? Answer with a single key word, number, tap, or card choice.",
-    "Why is accurate, steady self-talk ('This essay draft needs stronger transitions, which I can revise') healthier than extreme fake praise ('My draft is already 100 percent flawless')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-talk sorting cards (helpful vs. unhelpful), sticky rewrite strips, and accuracy check card on the desk, why is accurate, steady self-talk ('This essay draft needs stronger transitions, which I can revise') healthier than extreme fake praise ('My draft is already 100 percent flawless')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-sort-self-talk-reteach", title: "Sort and fix my self-talk: another way in",
     skillId: S_aivoSel5SortSelfTalk, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-sort-self-talk","steps"],
@@ -1091,10 +938,8 @@ const activities: Activity[] = [
   }, [
     "When your inner voice sounds harsh, run a quick Fact-Check Rewrite. First, underline any extreme alarm words like always, never, ruined, everyone, or stupid. Second, ask: 'What would I say to a good friend in this exact spot?' Third, rewrite the line using two honest halves: the true snag + one doable step ('This chapter is dense, so I'll take margin notes one page at a time'). Follow the worked example step by step; replay or pause any part before continuing.",
     "When your inner voice sounds harsh, run a quick Fact-Check Rewrite. First, underline any extreme alarm words like always, never, ruined, everyone, or stupid. Second, ask: 'What would I say to a good friend in this exact spot?' Third, rewrite the line using two honest halves: the true snag + one doable step ('This chapter is dense, so I'll take margin notes one page at a time'). Listen or read along; use a key word, tap, or card when ready.",
-    "When your inner voice sounds harsh, run a quick Fact-Check Rewrite. First, underline any extreme alarm words like always, never, ruined, everyone, or stupid. Second, ask: 'What would I say to a good friend in this exact spot?' Third, rewrite the line using two honest halves: the true snag + one doable step ('This chapter is dense, so I'll take margin notes one page at a time'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful self-talk sorting cards (helpful vs. unhelpful), sticky rewrite strips, and accuracy check card mirroring the lesson board while reading aloud; no response is required yet. Say: When your inner voice sounds harsh, run a quick Fact-Check Rewrite. First, underline any extreme alarm words like always, never, ruined, everyone, or stupid. Second, ask: 'What would I say to a good friend in this exact spot?' Third, rewrite the line using two honest halves: the true snag + one doable step ('This chapter is dense, so I'll take margin notes one page at a time').",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-sort-self-talk-transfer", title: "Sort and fix my self-talk: striking out during weekend softball",
     skillId: S_aivoSel5SortSelfTalk, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -1105,10 +950,8 @@ const activities: Activity[] = [
   }, [
     "After striking out in the third inning of a community softball game, Nadia hears unhelpful self-talk: 'I'm the worst hitter on the whole field.' Which rewrite keeps Nadia steady and accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After striking out in the third inning of a community softball game, Nadia hears unhelpful self-talk: 'I'm the worst hitter on the whole field.' Which rewrite keeps Nadia steady and accurate? Answer with a single key word, number, tap, or card choice.",
-    "After striking out in the third inning of a community softball game, Nadia hears unhelpful self-talk: 'I'm the worst hitter on the whole field.' Which rewrite keeps Nadia steady and accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-talk sorting cards (helpful vs. unhelpful), sticky rewrite strips, and accuracy check card on the desk, after striking out in the third inning of a community softball game, Nadia hears unhelpful self-talk: 'I'm the worst hitter on the whole field.' Which rewrite keeps Nadia steady and accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-sort-self-talk-show", title: "Sort and fix my self-talk: show what you know",
     skillId: S_aivoSel5SortSelfTalk, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-sort-self-talk","rubric-cards","help-cards"],
@@ -1119,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "During the week, a student wrote down their real unhelpful thought: 'I bombed this math warm-up, so I'm hopeless at fifth-grade math.' Which revision demonstrates rewriting unhelpful self-talk into a helpful, accurate line? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During the week, a student wrote down their real unhelpful thought: 'I bombed this math warm-up, so I'm hopeless at fifth-grade math.' Which revision demonstrates rewriting unhelpful self-talk into a helpful, accurate line? Answer with a single key word, number, tap, or card choice.",
-    "During the week, a student wrote down their real unhelpful thought: 'I bombed this math warm-up, so I'm hopeless at fifth-grade math.' Which revision demonstrates rewriting unhelpful self-talk into a helpful, accurate line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-talk sorting cards (helpful vs. unhelpful), sticky rewrite strips, and accuracy check card on the desk, during the week, a student wrote down their real unhelpful thought: 'I bombed this math warm-up, so I'm hopeless at fifth-grade math.' Which revision demonstrates rewriting unhelpful self-talk into a helpful, accurate line? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-spot-unfair-generalization-instruction", title: "Spot an unfair 'everyone': worked example",
     skillId: S_aivoSel5SpotUnfairGeneralization, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-spot-unfair-generalization","steps"],
@@ -1130,10 +971,8 @@ const activities: Activity[] = [
   }, [
     "Watch out for sweeping claims that paint an entire group of people with one giant brush—like an ad claiming 'All fifth graders hate reading chapter books' or a story character insisting 'Kids who wear glasses only like chess, never sports.' Those broad claims are unfair generalizations (often spotted by clue words like all, everyone, always, never, or none). Spotting an unfair generalization—and naming real people or examples it leaves out—keeps your thinking sharp, fair, and open-minded. Follow the worked example step by step; replay or pause any part before continuing.",
     "Watch out for sweeping claims that paint an entire group of people with one giant brush—like an ad claiming 'All fifth graders hate reading chapter books' or a story character insisting 'Kids who wear glasses only like chess, never sports.' Those broad claims are unfair generalizations (often spotted by clue words like all, everyone, always, never, or none). Spotting an unfair generalization—and naming real people or examples it leaves out—keeps your thinking sharp, fair, and open-minded. Listen or read along; use a key word, tap, or card when ready.",
-    "Watch out for sweeping claims that paint an entire group of people with one giant brush—like an ad claiming 'All fifth graders hate reading chapter books' or a story character insisting 'Kids who wear glasses only like chess, never sports.' Those broad claims are unfair generalizations (often spotted by clue words like all, everyone, always, never, or none). Spotting an unfair generalization—and naming real people or examples it leaves out—keeps your thinking sharp, fair, and open-minded. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful story and ad clipping cards, 'everyone/always' highlighter strips, and counterexample response mats mirroring the lesson board while reading aloud; no response is required yet. Say: Watch out for sweeping claims that paint an entire group of people with one giant brush—like an ad claiming 'All fifth graders hate reading chapter books' or a story character insisting 'Kids who wear glasses only like chess, never sports.' Those broad claims are unfair generalizations (often spotted by clue words like all, everyone, always, never, or none). Spotting an unfair generalization—and naming real people or examples it leaves out—keeps your thinking sharp, fair, and open-minded.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-spot-unfair-generalization-guided", title: "Spot an unfair 'everyone': guided practice",
     skillId: S_aivoSel5SpotUnfairGeneralization, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-spot-unfair-generalization","steps"],
@@ -1142,10 +981,8 @@ const activities: Activity[] = [
   }, [
     "A toy magazine advertisement declares: 'Every single kid who loves coding sits indoors alone all weekend—try our board game instead!' What makes this statement an unfair generalization, and who does it leave out? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A toy magazine advertisement declares: 'Every single kid who loves coding sits indoors alone all weekend—try our board game instead!' What makes this statement an unfair generalization, and who does it leave out? Answer with a single key word, number, tap, or card choice.",
-    "A toy magazine advertisement declares: 'Every single kid who loves coding sits indoors alone all weekend—try our board game instead!' What makes this statement an unfair generalization, and who does it leave out? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story and ad clipping cards, 'everyone/always' highlighter strips, and counterexample response mats on the desk, a toy magazine advertisement declares: 'Every single kid who loves coding sits indoors alone all weekend—try our board game instead!' What makes this statement an unfair generalization, and who does it leave out? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-spot-unfair-generalization-independent", title: "Spot an unfair 'everyone': independent check",
     skillId: S_aivoSel5SpotUnfairGeneralization, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-spot-unfair-generalization"],
@@ -1155,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "In a school story, a sixth grader says, 'Fifth graders never clean up the art sinks properly, so none of them should use paint.' Which counterexample best exposes the unfair generalization? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a school story, a sixth grader says, 'Fifth graders never clean up the art sinks properly, so none of them should use paint.' Which counterexample best exposes the unfair generalization? Answer with a single key word, number, tap, or card choice.",
-    "In a school story, a sixth grader says, 'Fifth graders never clean up the art sinks properly, so none of them should use paint.' Which counterexample best exposes the unfair generalization? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story and ad clipping cards, 'everyone/always' highlighter strips, and counterexample response mats on the desk, in a school story, a sixth grader says, 'Fifth graders never clean up the art sinks properly, so none of them should use paint.' Which counterexample best exposes the unfair generalization? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-spot-unfair-generalization-match", title: "Spot an unfair 'everyone': sort and match",
     skillId: S_aivoSel5SpotUnfairGeneralization, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-spot-unfair-generalization"],
@@ -1173,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Decide whether each statement from a story or ad is an Unfair Generalization or a Fair, Specific Observation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Decide whether each statement from a story or ad is an Unfair Generalization or a Fair, Specific Observation. Tap, slide, or name each matching pair.",
-    "Decide whether each statement from a story or ad is an Unfair Generalization or a Fair, Specific Observation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful story and ad clipping cards, 'everyone/always' highlighter strips, and counterexample response mats on the desk, decide whether each statement from a story or ad is an Unfair Generalization or a Fair, Specific Observation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-spot-unfair-generalization-check", title: "Spot an unfair 'everyone': formative check",
     skillId: S_aivoSel5SpotUnfairGeneralization, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-spot-unfair-generalization","rubric-cards"],
@@ -1186,10 +1019,8 @@ const activities: Activity[] = [
   }, [
     "Why does switching sweeping words like 'everyone' or 'always' to accurate words like 'some,' 'a few,' or 'in this case' make communication fairer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does switching sweeping words like 'everyone' or 'always' to accurate words like 'some,' 'a few,' or 'in this case' make communication fairer? Answer with a single key word, number, tap, or card choice.",
-    "Why does switching sweeping words like 'everyone' or 'always' to accurate words like 'some,' 'a few,' or 'in this case' make communication fairer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story and ad clipping cards, 'everyone/always' highlighter strips, and counterexample response mats on the desk, why does switching sweeping words like 'everyone' or 'always' to accurate words like 'some,' 'a few,' or 'in this case' make communication fairer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-spot-unfair-generalization-reteach", title: "Spot an unfair 'everyone': another way in",
     skillId: S_aivoSel5SpotUnfairGeneralization, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-spot-unfair-generalization","steps"],
@@ -1197,10 +1028,8 @@ const activities: Activity[] = [
   }, [
     "Put on your 'All-Word Detector' whenever reading stories, ads, or social posts. Step 1: Circle sweeping group words (all, every, always, never, none, typical). Step 2: Ask, 'Does this paint a whole group as identical?' Step 3: Name at least one real person or counterexample the claim leaves out or gets wrong. Real people are way more varied than any stereotype. Follow the worked example step by step; replay or pause any part before continuing.",
     "Put on your 'All-Word Detector' whenever reading stories, ads, or social posts. Step 1: Circle sweeping group words (all, every, always, never, none, typical). Step 2: Ask, 'Does this paint a whole group as identical?' Step 3: Name at least one real person or counterexample the claim leaves out or gets wrong. Real people are way more varied than any stereotype. Listen or read along; use a key word, tap, or card when ready.",
-    "Put on your 'All-Word Detector' whenever reading stories, ads, or social posts. Step 1: Circle sweeping group words (all, every, always, never, none, typical). Step 2: Ask, 'Does this paint a whole group as identical?' Step 3: Name at least one real person or counterexample the claim leaves out or gets wrong. Real people are way more varied than any stereotype. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful story and ad clipping cards, 'everyone/always' highlighter strips, and counterexample response mats mirroring the lesson board while reading aloud; no response is required yet. Say: Put on your 'All-Word Detector' whenever reading stories, ads, or social posts. Step 1: Circle sweeping group words (all, every, always, never, none, typical). Step 2: Ask, 'Does this paint a whole group as identical?' Step 3: Name at least one real person or counterexample the claim leaves out or gets wrong. Real people are way more varied than any stereotype.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-spot-unfair-generalization-transfer", title: "Spot an unfair 'everyone': watching commercials during Saturday cartoons",
     skillId: S_aivoSel5SpotUnfairGeneralization, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -1211,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "A cereal commercial jokes, 'Girls only want sparkly unicorns on their boxes, and boys only want monster trucks!' How can Owen spot the unfair generalization and who it leaves out? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cereal commercial jokes, 'Girls only want sparkly unicorns on their boxes, and boys only want monster trucks!' How can Owen spot the unfair generalization and who it leaves out? Answer with a single key word, number, tap, or card choice.",
-    "A cereal commercial jokes, 'Girls only want sparkly unicorns on their boxes, and boys only want monster trucks!' How can Owen spot the unfair generalization and who it leaves out? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story and ad clipping cards, 'everyone/always' highlighter strips, and counterexample response mats on the desk, a cereal commercial jokes, 'Girls only want sparkly unicorns on their boxes, and boys only want monster trucks!' How can Owen spot the unfair generalization and who it leaves out? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-spot-unfair-generalization-show", title: "Spot an unfair 'everyone': show what you know",
     skillId: S_aivoSel5SpotUnfairGeneralization, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-spot-unfair-generalization","rubric-cards","help-cards"],
@@ -1225,10 +1052,8 @@ const activities: Activity[] = [
   }, [
     "A neighborhood flyer reads: 'Kids today never care about helping their community—they only stare at screens.' Which analysis clearly identifies the unfair generalization and names who it leaves out? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A neighborhood flyer reads: 'Kids today never care about helping their community—they only stare at screens.' Which analysis clearly identifies the unfair generalization and names who it leaves out? Answer with a single key word, number, tap, or card choice.",
-    "A neighborhood flyer reads: 'Kids today never care about helping their community—they only stare at screens.' Which analysis clearly identifies the unfair generalization and names who it leaves out? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story and ad clipping cards, 'everyone/always' highlighter strips, and counterexample response mats on the desk, a neighborhood flyer reads: 'Kids today never care about helping their community—they only stare at screens.' Which analysis clearly identifies the unfair generalization and names who it leaves out? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-stand-up-safely-instruction", title: "Stand up for a classmate safely: worked example",
     skillId: S_aivoSel5StandUpSafely, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-stand-up-safely","steps"],
@@ -1236,10 +1061,8 @@ const activities: Activity[] = [
   }, [
     "Watching a classmate get teased or targeted feels uncomfortable—and you never have to stay a helpless bystander! Being a smart upstander starts with checking safety risk first. When teasing is low-risk and safe to interrupt (like a classmate mocking someone's sneakers in the hall), you can use a calm, safe script—spoken, written, or via AAC—like 'Hey, leave him alone, those shoes are cool' or invite the targeted classmate to walk with you. When there is physical danger, threats, repeated bullying, or older/stronger aggressors, bringing a trusted adult immediately is NOT snitching—it is the bravest, safest stand-up move. Follow the worked example step by step; replay or pause any part before continuing.",
     "Watching a classmate get teased or targeted feels uncomfortable—and you never have to stay a helpless bystander! Being a smart upstander starts with checking safety risk first. When teasing is low-risk and safe to interrupt (like a classmate mocking someone's sneakers in the hall), you can use a calm, safe script—spoken, written, or via AAC—like 'Hey, leave him alone, those shoes are cool' or invite the targeted classmate to walk with you. When there is physical danger, threats, repeated bullying, or older/stronger aggressors, bringing a trusted adult immediately is NOT snitching—it is the bravest, safest stand-up move. Listen or read along; use a key word, tap, or card when ready.",
-    "Watching a classmate get teased or targeted feels uncomfortable—and you never have to stay a helpless bystander! Being a smart upstander starts with checking safety risk first. When teasing is low-risk and safe to interrupt (like a classmate mocking someone's sneakers in the hall), you can use a calm, safe script—spoken, written, or via AAC—like 'Hey, leave him alone, those shoes are cool' or invite the targeted classmate to walk with you. When there is physical danger, threats, repeated bullying, or older/stronger aggressors, bringing a trusted adult immediately is NOT snitching—it is the bravest, safest stand-up move. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful risk-level decision mat (safe peer script vs. get an adult), upstander script strips, and AAC stand-up cards mirroring the lesson board while reading aloud; no response is required yet. Say: Watching a classmate get teased or targeted feels uncomfortable—and you never have to stay a helpless bystander! Being a smart upstander starts with checking safety risk first. When teasing is low-risk and safe to interrupt (like a classmate mocking someone's sneakers in the hall), you can use a calm, safe script—spoken, written, or via AAC—like 'Hey, leave him alone, those shoes are cool' or invite the targeted classmate to walk with you. When there is physical danger, threats, repeated bullying, or older/stronger aggressors, bringing a trusted adult immediately is NOT snitching—it is the bravest, safest stand-up move.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-stand-up-safely-guided", title: "Stand up for a classmate safely: guided practice",
     skillId: S_aivoSel5StandUpSafely, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-stand-up-safely","steps"],
@@ -1248,10 +1071,8 @@ const activities: Activity[] = [
   }, [
     "During lunch line, one classmate starts making rude faces at Tariq's homemade lunchbox. There is no physical threat, and a few friends are standing nearby. Which move uses a safe peer stand-up script? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During lunch line, one classmate starts making rude faces at Tariq's homemade lunchbox. There is no physical threat, and a few friends are standing nearby. Which move uses a safe peer stand-up script? Answer with a single key word, number, tap, or card choice.",
-    "During lunch line, one classmate starts making rude faces at Tariq's homemade lunchbox. There is no physical threat, and a few friends are standing nearby. Which move uses a safe peer stand-up script? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful risk-level decision mat (safe peer script vs. get an adult), upstander script strips, and AAC stand-up cards on the desk, during lunch line, one classmate starts making rude faces at Tariq's homemade lunchbox. There is no physical threat, and a few friends are standing nearby. Which move uses a safe peer stand-up script? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-stand-up-safely-independent", title: "Stand up for a classmate safely: independent check",
     skillId: S_aivoSel5StandUpSafely, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-stand-up-safely"],
@@ -1261,10 +1082,8 @@ const activities: Activity[] = [
   }, [
     "Behind the gym bleachers after dismissal, two older students corner a smaller fifth grader, grab his backpack, and threaten to push him if he tells anyone. Which stand-up choice matches this high-risk situation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Behind the gym bleachers after dismissal, two older students corner a smaller fifth grader, grab his backpack, and threaten to push him if he tells anyone. Which stand-up choice matches this high-risk situation? Answer with a single key word, number, tap, or card choice.",
-    "Behind the gym bleachers after dismissal, two older students corner a smaller fifth grader, grab his backpack, and threaten to push him if he tells anyone. Which stand-up choice matches this high-risk situation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful risk-level decision mat (safe peer script vs. get an adult), upstander script strips, and AAC stand-up cards on the desk, behind the gym bleachers after dismissal, two older students corner a smaller fifth grader, grab his backpack, and threaten to push him if he tells anyone. Which stand-up choice matches this high-risk situation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-stand-up-safely-match", title: "Stand up for a classmate safely: sort and match",
     skillId: S_aivoSel5StandUpSafely, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-stand-up-safely"],
@@ -1279,10 +1098,8 @@ const activities: Activity[] = [
   }, [
     "Match each teasing or bullying scenario to the stand-up move that fits its safety risk. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each teasing or bullying scenario to the stand-up move that fits its safety risk. Tap, slide, or name each matching pair.",
-    "Match each teasing or bullying scenario to the stand-up move that fits its safety risk. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful risk-level decision mat (safe peer script vs. get an adult), upstander script strips, and AAC stand-up cards on the desk, match each teasing or bullying scenario to the stand-up move that fits its safety risk. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-stand-up-safely-check", title: "Stand up for a classmate safely: formative check",
     skillId: S_aivoSel5StandUpSafely, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-stand-up-safely","rubric-cards"],
@@ -1292,10 +1109,8 @@ const activities: Activity[] = [
   }, [
     "Why is checking on the teased classmate afterward ('Are you okay? Want to walk with me?') often just as powerful as confronting the person who teased? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is checking on the teased classmate afterward ('Are you okay? Want to walk with me?') often just as powerful as confronting the person who teased? Answer with a single key word, number, tap, or card choice.",
-    "Why is checking on the teased classmate afterward ('Are you okay? Want to walk with me?') often just as powerful as confronting the person who teased? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful risk-level decision mat (safe peer script vs. get an adult), upstander script strips, and AAC stand-up cards on the desk, why is checking on the teased classmate afterward ('Are you okay? Want to walk with me?') often just as powerful as confronting the person who teased? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-stand-up-safely-reteach", title: "Stand up for a classmate safely: another way in",
     skillId: S_aivoSel5StandUpSafely, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-stand-up-safely","steps"],
@@ -1303,10 +1118,8 @@ const activities: Activity[] = [
   }, [
     "Run the two-second Safety Check before stepping in: Is anyone physically cornered, threatened, outnumbered, or facing repeated bullying? If YES -> Adult Backup right now (getting help keeps bodies safe!). If NO (everyday low-risk teasing) -> pick one safe script by voice, note, or AAC: Set a calm boundary ('Not cool, drop it'), Change the subject, or Walk alongside the targeted peer ('Come sit with me'). Follow the worked example step by step; replay or pause any part before continuing.",
     "Run the two-second Safety Check before stepping in: Is anyone physically cornered, threatened, outnumbered, or facing repeated bullying? If YES -> Adult Backup right now (getting help keeps bodies safe!). If NO (everyday low-risk teasing) -> pick one safe script by voice, note, or AAC: Set a calm boundary ('Not cool, drop it'), Change the subject, or Walk alongside the targeted peer ('Come sit with me'). Listen or read along; use a key word, tap, or card when ready.",
-    "Run the two-second Safety Check before stepping in: Is anyone physically cornered, threatened, outnumbered, or facing repeated bullying? If YES -> Adult Backup right now (getting help keeps bodies safe!). If NO (everyday low-risk teasing) -> pick one safe script by voice, note, or AAC: Set a calm boundary ('Not cool, drop it'), Change the subject, or Walk alongside the targeted peer ('Come sit with me'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful risk-level decision mat (safe peer script vs. get an adult), upstander script strips, and AAC stand-up cards mirroring the lesson board while reading aloud; no response is required yet. Say: Run the two-second Safety Check before stepping in: Is anyone physically cornered, threatened, outnumbered, or facing repeated bullying? If YES -> Adult Backup right now (getting help keeps bodies safe!). If NO (everyday low-risk teasing) -> pick one safe script by voice, note, or AAC: Set a calm boundary ('Not cool, drop it'), Change the subject, or Walk alongside the targeted peer ('Come sit with me').",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-stand-up-safely-transfer", title: "Stand up for a classmate safely: waiting at the neighborhood park basketball court",
     skillId: S_aivoSel5StandUpSafely, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -1317,10 +1130,8 @@ const activities: Activity[] = [
   }, [
     "At the community court, a kid begins mocking a younger player who keeps missing layups, making the younger kid start to leave in tears. There is no physical danger. How can Maya stand up safely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the community court, a kid begins mocking a younger player who keeps missing layups, making the younger kid start to leave in tears. There is no physical danger. How can Maya stand up safely? Answer with a single key word, number, tap, or card choice.",
-    "At the community court, a kid begins mocking a younger player who keeps missing layups, making the younger kid start to leave in tears. There is no physical danger. How can Maya stand up safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful risk-level decision mat (safe peer script vs. get an adult), upstander script strips, and AAC stand-up cards on the desk, at the community court, a kid begins mocking a younger player who keeps missing layups, making the younger kid start to leave in tears. There is no physical danger. How can Maya stand up safely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-stand-up-safely-show", title: "Stand up for a classmate safely: show what you know",
     skillId: S_aivoSel5StandUpSafely, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-stand-up-safely","rubric-cards","help-cards"],
@@ -1331,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "A student sees two situations in one week: Situation A is a classmate snickering at Leo's accent during group share; Situation B is an older student cornering Leo by the bike rack demanding his scooter. Which pairing matches each risk level accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student sees two situations in one week: Situation A is a classmate snickering at Leo's accent during group share; Situation B is an older student cornering Leo by the bike rack demanding his scooter. Which pairing matches each risk level accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student sees two situations in one week: Situation A is a classmate snickering at Leo's accent during group share; Situation B is an older student cornering Leo by the bike rack demanding his scooter. Which pairing matches each risk level accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful risk-level decision mat (safe peer script vs. get an adult), upstander script strips, and AAC stand-up cards on the desk, a student sees two situations in one week: Situation A is a classmate snickering at Leo's accent during group share; Situation B is an older student cornering Leo by the bike rack demanding his scooter. Which pairing matches each risk level accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-strengths-profile-page-instruction", title: "Make my strengths page: worked example",
     skillId: S_aivoSel5StrengthsProfilePage, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-strengths-profile-page","steps"],
@@ -1342,10 +1151,8 @@ const activities: Activity[] = [
   }, [
     "Starting a new school year, club, or middle-school transition goes much smoother when adults know who you are right from Week 1! A One-Page Strengths Profile puts your best self on a single clean sheet: at least two strengths (things you do well, like building models or spotting patterns), two interests (things you love, like marine biology or sketching comics), and one learning or regulation support that helps you shine (like written checklists or sitting near the front). Sharing your page with a new teacher—and answering one follow-up question—is true upper-elementary self-advocacy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Starting a new school year, club, or middle-school transition goes much smoother when adults know who you are right from Week 1! A One-Page Strengths Profile puts your best self on a single clean sheet: at least two strengths (things you do well, like building models or spotting patterns), two interests (things you love, like marine biology or sketching comics), and one learning or regulation support that helps you shine (like written checklists or sitting near the front). Sharing your page with a new teacher—and answering one follow-up question—is true upper-elementary self-advocacy. Listen or read along; use a key word, tap, or card when ready.",
-    "Starting a new school year, club, or middle-school transition goes much smoother when adults know who you are right from Week 1! A One-Page Strengths Profile puts your best self on a single clean sheet: at least two strengths (things you do well, like building models or spotting patterns), two interests (things you love, like marine biology or sketching comics), and one learning or regulation support that helps you shine (like written checklists or sitting near the front). Sharing your page with a new teacher—and answering one follow-up question—is true upper-elementary self-advocacy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one-page strengths profile template (strengths, interests, supports) and teacher-greeting cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Starting a new school year, club, or middle-school transition goes much smoother when adults know who you are right from Week 1! A One-Page Strengths Profile puts your best self on a single clean sheet: at least two strengths (things you do well, like building models or spotting patterns), two interests (things you love, like marine biology or sketching comics), and one learning or regulation support that helps you shine (like written checklists or sitting near the front). Sharing your page with a new teacher—and answering one follow-up question—is true upper-elementary self-advocacy.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-strengths-profile-page-guided", title: "Make my strengths page: guided practice",
     skillId: S_aivoSel5StrengthsProfilePage, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-strengths-profile-page","steps"],
@@ -1354,10 +1161,8 @@ const activities: Activity[] = [
   }, [
     "Before transitioning to a new fifth-grade homeroom, Chloe starts drafting her One-Page Strengths Profile. Which draft contains every required section cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before transitioning to a new fifth-grade homeroom, Chloe starts drafting her One-Page Strengths Profile. Which draft contains every required section cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Before transitioning to a new fifth-grade homeroom, Chloe starts drafting her One-Page Strengths Profile. Which draft contains every required section cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-page strengths profile template (strengths, interests, supports) and teacher-greeting cue cards on the desk, before transitioning to a new fifth-grade homeroom, Chloe starts drafting her One-Page Strengths Profile. Which draft contains every required section cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-strengths-profile-page-independent", title: "Make my strengths page: independent check",
     skillId: S_aivoSel5StrengthsProfilePage, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-strengths-profile-page"],
@@ -1367,10 +1172,8 @@ const activities: Activity[] = [
   }, [
     "Sam hands his finished Strengths Profile page to his new music teacher. The teacher smiles and asks a follow-up question: 'I see headphones during noisy transitions help you—where would you like to keep them in the band room?' How can Sam answer clearly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sam hands his finished Strengths Profile page to his new music teacher. The teacher smiles and asks a follow-up question: 'I see headphones during noisy transitions help you—where would you like to keep them in the band room?' How can Sam answer clearly? Answer with a single key word, number, tap, or card choice.",
-    "Sam hands his finished Strengths Profile page to his new music teacher. The teacher smiles and asks a follow-up question: 'I see headphones during noisy transitions help you—where would you like to keep them in the band room?' How can Sam answer clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-page strengths profile template (strengths, interests, supports) and teacher-greeting cue cards on the desk, sam hands his finished Strengths Profile page to his new music teacher. The teacher smiles and asks a follow-up question: 'I see headphones during noisy transitions help you—where would you like to keep them in the band room?' How can Sam answer clearly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-strengths-profile-page-match", title: "Make my strengths page: sort and match",
     skillId: S_aivoSel5StrengthsProfilePage, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-strengths-profile-page"],
@@ -1385,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Place each student note into the right section of a One-Page Strengths Profile. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Place each student note into the right section of a One-Page Strengths Profile. Tap, slide, or name each matching pair.",
-    "Place each student note into the right section of a One-Page Strengths Profile. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful one-page strengths profile template (strengths, interests, supports) and teacher-greeting cue cards on the desk, place each student note into the right section of a One-Page Strengths Profile. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-strengths-profile-page-check", title: "Make my strengths page: formative check",
     skillId: S_aivoSel5StrengthsProfilePage, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-strengths-profile-page","rubric-cards"],
@@ -1398,10 +1199,8 @@ const activities: Activity[] = [
   }, [
     "Why does putting your strengths and interests right at the top of the profile—before listing your learning supports—send an important message to a new teacher? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does putting your strengths and interests right at the top of the profile—before listing your learning supports—send an important message to a new teacher? Answer with a single key word, number, tap, or card choice.",
-    "Why does putting your strengths and interests right at the top of the profile—before listing your learning supports—send an important message to a new teacher? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-page strengths profile template (strengths, interests, supports) and teacher-greeting cue cards on the desk, why does putting your strengths and interests right at the top of the profile—before listing your learning supports—send an important message to a new teacher? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-strengths-profile-page-reteach", title: "Make my strengths page: another way in",
     skillId: S_aivoSel5StrengthsProfilePage, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-strengths-profile-page","steps"],
@@ -1409,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "Design your Strengths Page like a crisp three-box trading card about YOU! Top box: 2+ real Strengths (academic, creative, or social—like steady listener, neat illustrator, problem solver). Middle box: 2+ genuine Interests (sports, topics, hobbies). Bottom box: 1+ Support that helps your brain stay sharp or regulated. Practice handing or emailing your page to an adult and answering one friendly question about any box. Follow the worked example step by step; replay or pause any part before continuing.",
     "Design your Strengths Page like a crisp three-box trading card about YOU! Top box: 2+ real Strengths (academic, creative, or social—like steady listener, neat illustrator, problem solver). Middle box: 2+ genuine Interests (sports, topics, hobbies). Bottom box: 1+ Support that helps your brain stay sharp or regulated. Practice handing or emailing your page to an adult and answering one friendly question about any box. Listen or read along; use a key word, tap, or card when ready.",
-    "Design your Strengths Page like a crisp three-box trading card about YOU! Top box: 2+ real Strengths (academic, creative, or social—like steady listener, neat illustrator, problem solver). Middle box: 2+ genuine Interests (sports, topics, hobbies). Bottom box: 1+ Support that helps your brain stay sharp or regulated. Practice handing or emailing your page to an adult and answering one friendly question about any box. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one-page strengths profile template (strengths, interests, supports) and teacher-greeting cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Design your Strengths Page like a crisp three-box trading card about YOU! Top box: 2+ real Strengths (academic, creative, or social—like steady listener, neat illustrator, problem solver). Middle box: 2+ genuine Interests (sports, topics, hobbies). Bottom box: 1+ Support that helps your brain stay sharp or regulated. Practice handing or emailing your page to an adult and answering one friendly question about any box.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-strengths-profile-page-transfer", title: "Make my strengths page: joining a summer science camp",
     skillId: S_aivoSel5StrengthsProfilePage, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -1423,10 +1220,8 @@ const activities: Activity[] = [
   }, [
     "On Day 1 of summer nature camp, Priya wants her cabin counselor to know she thrives in hands-on trail hikes, loves sketching insects, is great at spotting bird calls, and benefits from a five-minute heads-up before sudden schedule swaps. How can Priya use a strengths profile here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Day 1 of summer nature camp, Priya wants her cabin counselor to know she thrives in hands-on trail hikes, loves sketching insects, is great at spotting bird calls, and benefits from a five-minute heads-up before sudden schedule swaps. How can Priya use a strengths profile here? Answer with a single key word, number, tap, or card choice.",
-    "On Day 1 of summer nature camp, Priya wants her cabin counselor to know she thrives in hands-on trail hikes, loves sketching insects, is great at spotting bird calls, and benefits from a five-minute heads-up before sudden schedule swaps. How can Priya use a strengths profile here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-page strengths profile template (strengths, interests, supports) and teacher-greeting cue cards on the desk, on Day 1 of summer nature camp, Priya wants her cabin counselor to know she thrives in hands-on trail hikes, loves sketching insects, is great at spotting bird calls, and benefits from a five-minute heads-up before sudden schedule swaps. How can Priya use a strengths profile here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-strengths-profile-page-show", title: "Make my strengths page: show what you know",
     skillId: S_aivoSel5StrengthsProfilePage, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-strengths-profile-page","rubric-cards","help-cards"],
@@ -1437,10 +1232,8 @@ const activities: Activity[] = [
   }, [
     "A fifth grader is getting ready for middle-school orientation and prepares a one-page learner profile to introduce themselves to their new advisor. Which profile and presentation step shows full mastery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fifth grader is getting ready for middle-school orientation and prepares a one-page learner profile to introduce themselves to their new advisor. Which profile and presentation step shows full mastery? Answer with a single key word, number, tap, or card choice.",
-    "A fifth grader is getting ready for middle-school orientation and prepares a one-page learner profile to introduce themselves to their new advisor. Which profile and presentation step shows full mastery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-page strengths profile template (strengths, interests, supports) and teacher-greeting cue cards on the desk, a fifth grader is getting ready for middle-school orientation and prepares a one-page learner profile to introduce themselves to their new advisor. Which profile and presentation step shows full mastery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-week-feelings-log-instruction", title: "Find a pattern in my feelings: worked example",
     skillId: S_aivoSel5WeekFeelingsLog, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-week-feelings-log","steps"],
@@ -1448,10 +1241,8 @@ const activities: Activity[] = [
   }, [
     "Have you ever noticed a tough mood sneaking up on the exact same afternoon every week? Keeping a brief five-day Feelings Log—using words, emoji, or symbols at two or three regular check-ins a day—turns scattered feelings into a clear map! Remember, NO logged feeling is ever right or wrong; every honest entry is valuable clue data. At Friday's end, scanning your whole week lets you spot a real pattern linked to a recurring time, place, or activity so you can understand yourself better and plan helpful supports. Follow the worked example step by step; replay or pause any part before continuing.",
     "Have you ever noticed a tough mood sneaking up on the exact same afternoon every week? Keeping a brief five-day Feelings Log—using words, emoji, or symbols at two or three regular check-ins a day—turns scattered feelings into a clear map! Remember, NO logged feeling is ever right or wrong; every honest entry is valuable clue data. At Friday's end, scanning your whole week lets you spot a real pattern linked to a recurring time, place, or activity so you can understand yourself better and plan helpful supports. Listen or read along; use a key word, tap, or card when ready.",
-    "Have you ever noticed a tough mood sneaking up on the exact same afternoon every week? Keeping a brief five-day Feelings Log—using words, emoji, or symbols at two or three regular check-ins a day—turns scattered feelings into a clear map! Remember, NO logged feeling is ever right or wrong; every honest entry is valuable clue data. At Friday's end, scanning your whole week lets you spot a real pattern linked to a recurring time, place, or activity so you can understand yourself better and plan helpful supports. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-day feelings log grid (words, emoji, or symbols), pattern highlighter markers, and reflection card mirroring the lesson board while reading aloud; no response is required yet. Say: Have you ever noticed a tough mood sneaking up on the exact same afternoon every week? Keeping a brief five-day Feelings Log—using words, emoji, or symbols at two or three regular check-ins a day—turns scattered feelings into a clear map! Remember, NO logged feeling is ever right or wrong; every honest entry is valuable clue data. At Friday's end, scanning your whole week lets you spot a real pattern linked to a recurring time, place, or activity so you can understand yourself better and plan helpful supports.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-week-feelings-log-guided", title: "Find a pattern in my feelings: guided practice",
     skillId: S_aivoSel5WeekFeelingsLog, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-week-feelings-log","steps"],
@@ -1460,10 +1251,8 @@ const activities: Activity[] = [
   }, [
     "Nadia logs her feelings three times daily for a week (Morning, After Lunch, Before Dismissal). Looking at Friday's completed grid, she sees 'Calm/Focused' every Morning, 'Overwhelmed/Tired' on Monday, Wednesday, and Thursday right After Lunch, and 'Relieved' Before Dismissal. What pattern does her evidence show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nadia logs her feelings three times daily for a week (Morning, After Lunch, Before Dismissal). Looking at Friday's completed grid, she sees 'Calm/Focused' every Morning, 'Overwhelmed/Tired' on Monday, Wednesday, and Thursday right After Lunch, and 'Relieved' Before Dismissal. What pattern does her evidence show? Answer with a single key word, number, tap, or card choice.",
-    "Nadia logs her feelings three times daily for a week (Morning, After Lunch, Before Dismissal). Looking at Friday's completed grid, she sees 'Calm/Focused' every Morning, 'Overwhelmed/Tired' on Monday, Wednesday, and Thursday right After Lunch, and 'Relieved' Before Dismissal. What pattern does her evidence show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-day feelings log grid (words, emoji, or symbols), pattern highlighter markers, and reflection card on the desk, nadia logs her feelings three times daily for a week (Morning, After Lunch, Before Dismissal). Looking at Friday's completed grid, she sees 'Calm/Focused' every Morning, 'Overwhelmed/Tired' on Monday, Wednesday, and Thursday right After Lunch, and 'Relieved' Before Dismissal. What pattern does her evidence show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-week-feelings-log-independent", title: "Find a pattern in my feelings: independent check",
     skillId: S_aivoSel5WeekFeelingsLog, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-week-feelings-log"],
@@ -1473,10 +1262,8 @@ const activities: Activity[] = [
   }, [
     "Reviewing his five-day log, Owen notices 'Energized and Proud' appears on Tuesday afternoon (Art Studio), Thursday afternoon (Science Lab), and Friday morning (Maker Challenge). What useful pattern can Owen pull from those three entries? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Reviewing his five-day log, Owen notices 'Energized and Proud' appears on Tuesday afternoon (Art Studio), Thursday afternoon (Science Lab), and Friday morning (Maker Challenge). What useful pattern can Owen pull from those three entries? Answer with a single key word, number, tap, or card choice.",
-    "Reviewing his five-day log, Owen notices 'Energized and Proud' appears on Tuesday afternoon (Art Studio), Thursday afternoon (Science Lab), and Friday morning (Maker Challenge). What useful pattern can Owen pull from those three entries? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-day feelings log grid (words, emoji, or symbols), pattern highlighter markers, and reflection card on the desk, reviewing his five-day log, Owen notices 'Energized and Proud' appears on Tuesday afternoon (Art Studio), Thursday afternoon (Science Lab), and Friday morning (Maker Challenge). What useful pattern can Owen pull from those three entries? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-week-feelings-log-match", title: "Find a pattern in my feelings: sort and match",
     skillId: S_aivoSel5WeekFeelingsLog, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-week-feelings-log"],
@@ -1491,10 +1278,8 @@ const activities: Activity[] = [
   }, [
     "Match each completed five-day feelings log trend to the pattern clue it reveals. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each completed five-day feelings log trend to the pattern clue it reveals. Tap, slide, or name each matching pair.",
-    "Match each completed five-day feelings log trend to the pattern clue it reveals. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful five-day feelings log grid (words, emoji, or symbols), pattern highlighter markers, and reflection card on the desk, match each completed five-day feelings log trend to the pattern clue it reveals. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-week-feelings-log-check", title: "Find a pattern in my feelings: formative check",
     skillId: S_aivoSel5WeekFeelingsLog, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-week-feelings-log","rubric-cards"],
@@ -1504,10 +1289,8 @@ const activities: Activity[] = [
   }, [
     "Why does checking in at the same set times each day for a full week help you spot patterns much better than only writing down a feeling once a month? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does checking in at the same set times each day for a full week help you spot patterns much better than only writing down a feeling once a month? Answer with a single key word, number, tap, or card choice.",
-    "Why does checking in at the same set times each day for a full week help you spot patterns much better than only writing down a feeling once a month? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-day feelings log grid (words, emoji, or symbols), pattern highlighter markers, and reflection card on the desk, why does checking in at the same set times each day for a full week help you spot patterns much better than only writing down a feeling once a month? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-week-feelings-log-reteach", title: "Find a pattern in my feelings: another way in",
     skillId: S_aivoSel5WeekFeelingsLog, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-5-week-feelings-log","steps"],
@@ -1515,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Treat your Week Feelings Log like a weather journal—you simply observe sunny, breezy, or stormy moments without judging the sky! Pick two steady daily checkpoints (like Morning Arrival and After Lunch) and mark a word, emoji, or symbol each day Monday through Friday. On Friday, grab a highlighter and circle any feeling that shows up two or more times—then check what time, place, or activity sits right beside those circles. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat your Week Feelings Log like a weather journal—you simply observe sunny, breezy, or stormy moments without judging the sky! Pick two steady daily checkpoints (like Morning Arrival and After Lunch) and mark a word, emoji, or symbol each day Monday through Friday. On Friday, grab a highlighter and circle any feeling that shows up two or more times—then check what time, place, or activity sits right beside those circles. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat your Week Feelings Log like a weather journal—you simply observe sunny, breezy, or stormy moments without judging the sky! Pick two steady daily checkpoints (like Morning Arrival and After Lunch) and mark a word, emoji, or symbol each day Monday through Friday. On Friday, grab a highlighter and circle any feeling that shows up two or more times—then check what time, place, or activity sits right beside those circles. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-day feelings log grid (words, emoji, or symbols), pattern highlighter markers, and reflection card mirroring the lesson board while reading aloud; no response is required yet. Say: Treat your Week Feelings Log like a weather journal—you simply observe sunny, breezy, or stormy moments without judging the sky! Pick two steady daily checkpoints (like Morning Arrival and After Lunch) and mark a word, emoji, or symbol each day Monday through Friday. On Friday, grab a highlighter and circle any feeling that shows up two or more times—then check what time, place, or activity sits right beside those circles.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-week-feelings-log-transfer", title: "Find a pattern in my feelings: tracking evening moods at home during a busy week",
     skillId: S_aivoSel5WeekFeelingsLog, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g5-transfer","band:3-5"],
@@ -1529,10 +1310,8 @@ const activities: Activity[] = [
   }, [
     "At home, Tessa logs her evening feelings Monday–Friday using color symbols. She spots 'Irritable/Foggy' on Monday, Tuesday, and Thursday nights when she stayed up past 9:30 p.m. on screens, and 'Rested' on Wednesday and Friday after reading before bed at 8:45 p.m. What pattern do her entries show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, Tessa logs her evening feelings Monday–Friday using color symbols. She spots 'Irritable/Foggy' on Monday, Tuesday, and Thursday nights when she stayed up past 9:30 p.m. on screens, and 'Rested' on Wednesday and Friday after reading before bed at 8:45 p.m. What pattern do her entries show? Answer with a single key word, number, tap, or card choice.",
-    "At home, Tessa logs her evening feelings Monday–Friday using color symbols. She spots 'Irritable/Foggy' on Monday, Tuesday, and Thursday nights when she stayed up past 9:30 p.m. on screens, and 'Rested' on Wednesday and Friday after reading before bed at 8:45 p.m. What pattern do her entries show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-day feelings log grid (words, emoji, or symbols), pattern highlighter markers, and reflection card on the desk, at home, Tessa logs her evening feelings Monday–Friday using color symbols. She spots 'Irritable/Foggy' on Monday, Tuesday, and Thursday nights when she stayed up past 9:30 p.m. on screens, and 'Rested' on Wednesday and Friday after reading before bed at 8:45 p.m. What pattern do her entries show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
-  remActivity({
+  ], "3-5", "sel-g5", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g5-aivo-sel-5-week-feelings-log-show", title: "Find a pattern in my feelings: show what you know",
     skillId: S_aivoSel5WeekFeelingsLog, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-5-week-feelings-log","rubric-cards","help-cards"],
@@ -1543,9 +1322,7 @@ const activities: Activity[] = [
   }, [
     "A student's 5-day feelings log shows: Mon 2pm math = Frustrated; Tue 2pm reading = Calm; Wed 2pm math = Frustrated; Thu 2pm science = Curious; Fri 2pm math = Frustrated. Which summary accurately spots the pattern and cites the entries behind it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student's 5-day feelings log shows: Mon 2pm math = Frustrated; Tue 2pm reading = Calm; Wed 2pm math = Frustrated; Thu 2pm science = Curious; Fri 2pm math = Frustrated. Which summary accurately spots the pattern and cites the entries behind it? Answer with a single key word, number, tap, or card choice.",
-    "A student's 5-day feelings log shows: Mon 2pm math = Frustrated; Tue 2pm reading = Calm; Wed 2pm math = Frustrated; Thu 2pm science = Curious; Fri 2pm math = Frustrated. Which summary accurately spots the pattern and cites the entries behind it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-day feelings log grid (words, emoji, or symbols), pattern highlighter markers, and reflection card on the desk, a student's 5-day feelings log shows: Mon 2pm math = Frustrated; Tue 2pm reading = Calm; Wed 2pm math = Frustrated; Thu 2pm science = Curious; Fri 2pm math = Frustrated. Which summary accurately spots the pattern and cites the entries behind it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g5"),
+  ], "3-5", "sel-g5", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1565,7 +1342,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social-Emotional Learning · Grade 5 · Skill Lessons · Fall 2026", "3-5", "everyday tradition scenario cards, two-column compare chart, and respectful-language editing strips; two-column Benefits-and-Costs audit card, group decision scenarios, and fair-revision sticky notes; if-then planning strip, personal trigger inventory, and rehearsal check-off box"),
+  levelAdaptations: remWaveLevelAdaptations("Social-Emotional Learning · Grade 5 · Skill Lessons · Fall 2026", "3-5", "everyday tradition scenario cards, two-column compare chart, and respectful-language editing strips; two-column Benefits-and-Costs audit card, group decision scenarios, and fair-revision sticky notes; if-then planning strip, personal trigger inventory, and rehearsal check-off box", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

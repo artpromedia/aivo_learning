@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 14 skill(s) in `k12w2-sel-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -61,8 +60,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-social-12-semester-long-goal", "Sustain a chosen goal through changing conditions", "Social-Emotional Learning · Grade 12 · Skill Lessons · Fall 2026 · Grade 12", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Sustain a chosen goal through changing conditions: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess recognition of feelings or strategies in scenarios. They have no separately authored concrete activity that observes participation without scoring a learner’s feelings."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-community-need-instruction", title: "Propose a response grounded in what people report: worked example",
     skillId: S_aivoSocial12AssessCommunityNeed, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-assess-community-need","steps"],
@@ -71,10 +72,8 @@ const activities: Activity[] = [
   }, [
     "Well-intentioned service projects often miss the mark because planners start with a cool solution—like designing an app—before listening to the people who live with the issue daily. Assessing a community need starts with direct evidence gathered through respectful interviews, accessible written or multilingual surveys, and structured on-site observation. Notice how the Oakridge transit data overturned the initial guess: building another app would have served barely three riders while leaving 84 percent waiting in unlit rain without clear route signs. Grounding your proposal directly in what residents report respects community expertise and directs scarce time and funding toward real relief. Follow the worked example step by step; replay or pause any part before continuing.",
     "Well-intentioned service projects often miss the mark because planners start with a cool solution—like designing an app—before listening to the people who live with the issue daily. Assessing a community need starts with direct evidence gathered through respectful interviews, accessible written or multilingual surveys, and structured on-site observation. Notice how the Oakridge transit data overturned the initial guess: building another app would have served barely three riders while leaving 84 percent waiting in unlit rain without clear route signs. Grounding your proposal directly in what residents report respects community expertise and directs scarce time and funding toward real relief. Listen or read along; use a key word, tap, or card when ready.",
-    "Well-intentioned service projects often miss the mark because planners start with a cool solution—like designing an app—before listening to the people who live with the issue daily. Assessing a community need starts with direct evidence gathered through respectful interviews, accessible written or multilingual surveys, and structured on-site observation. Notice how the Oakridge transit data overturned the initial guess: building another app would have served barely three riders while leaving 84 percent waiting in unlit rain without clear route signs. Grounding your proposal directly in what residents report respects community expertise and directs scarce time and funding toward real relief. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful community listening interview guide, field-observation log, evidence-to-action chart, and multilingual or AAC survey cards mirroring the lesson board while reading aloud; no response is required yet. Say: Well-intentioned service projects often miss the mark because planners start with a cool solution—like designing an app—before listening to the people who live with the issue daily. Assessing a community need starts with direct evidence gathered through respectful interviews, accessible written or multilingual surveys, and structured on-site observation. Notice how the Oakridge transit data overturned the initial guess: building another app would have served barely three riders while leaving 84 percent waiting in unlit rain without clear route signs. Grounding your proposal directly in what residents report respects community expertise and directs scarce time and funding toward real relief.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-community-need-guided", title: "Propose a response grounded in what people report: guided practice",
     skillId: S_aivoSocial12AssessCommunityNeed, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-assess-community-need","steps"],
@@ -84,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "Review the Oakridge Transit Corridor Listening Summary. Which youth-led civic proposal fits the actual evidence gathered from riders and evening observations? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Oakridge Transit Corridor Listening Summary. Which youth-led civic proposal fits the actual evidence gathered from riders and evening observations? Answer with a single key word, number, tap, or card choice.",
-    "Review the Oakridge Transit Corridor Listening Summary. Which youth-led civic proposal fits the actual evidence gathered from riders and evening observations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community listening interview guide, field-observation log, evidence-to-action chart, and multilingual or AAC survey cards on the desk, review the Oakridge Transit Corridor Listening Summary. Which youth-led civic proposal fits the actual evidence gathered from riders and evening observations? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-community-need-independent", title: "Propose a response grounded in what people report: independent check",
     skillId: S_aivoSocial12AssessCommunityNeed, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-assess-community-need"],
@@ -98,10 +95,8 @@ const activities: Activity[] = [
   }, [
     "Before proposing a senior capstone project for an affordable senior-housing complex, Maya wants to understand residents' actual priorities. Which inquiry plan gathers credible, inclusive evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before proposing a senior capstone project for an affordable senior-housing complex, Maya wants to understand residents' actual priorities. Which inquiry plan gathers credible, inclusive evidence? Answer with a single key word, number, tap, or card choice.",
-    "Before proposing a senior capstone project for an affordable senior-housing complex, Maya wants to understand residents' actual priorities. Which inquiry plan gathers credible, inclusive evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community listening interview guide, field-observation log, evidence-to-action chart, and multilingual or AAC survey cards on the desk, before proposing a senior capstone project for an affordable senior-housing complex, Maya wants to understand residents' actual priorities. Which inquiry plan gathers credible, inclusive evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-community-need-match", title: "Propose a response grounded in what people report: sort and match",
     skillId: S_aivoSocial12AssessCommunityNeed, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-assess-community-need"],
@@ -117,10 +112,8 @@ const activities: Activity[] = [
   }, [
     "Match each community-assessment action to the evidence-quality principle it upholds. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each community-assessment action to the evidence-quality principle it upholds. Tap, slide, or name each matching pair.",
-    "Match each community-assessment action to the evidence-quality principle it upholds. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful community listening interview guide, field-observation log, evidence-to-action chart, and multilingual or AAC survey cards on the desk, match each community-assessment action to the evidence-quality principle it upholds. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-community-need-check", title: "Propose a response grounded in what people report: formative check",
     skillId: S_aivoSocial12AssessCommunityNeed, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-assess-community-need","rubric-cards"],
@@ -131,10 +124,8 @@ const activities: Activity[] = [
   }, [
     "Why is combining structured observation with resident interviews stronger than relying on either method alone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is combining structured observation with resident interviews stronger than relying on either method alone? Answer with a single key word, number, tap, or card choice.",
-    "Why is combining structured observation with resident interviews stronger than relying on either method alone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community listening interview guide, field-observation log, evidence-to-action chart, and multilingual or AAC survey cards on the desk, why is combining structured observation with resident interviews stronger than relying on either method alone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-community-need-reteach", title: "Propose a response grounded in what people report: another way in",
     skillId: S_aivoSocial12AssessCommunityNeed, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-assess-community-need","steps"],
@@ -143,10 +134,8 @@ const activities: Activity[] = [
   }, [
     "Use the three-step sequence 'Listen, Look, Match' for any community project. First, Listen: ask open-ended questions across multiple times of day and communication formats—speech, large print, translation, or AAC—so you hear people directly affected. Second, Look: observe the space firsthand and record factual counts rather than impressions. Third, Match: point to specific interview themes and observation notes that justify every piece of your proposed response, and stay willing to drop your original guess when local evidence points elsewhere. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the three-step sequence 'Listen, Look, Match' for any community project. First, Listen: ask open-ended questions across multiple times of day and communication formats—speech, large print, translation, or AAC—so you hear people directly affected. Second, Look: observe the space firsthand and record factual counts rather than impressions. Third, Match: point to specific interview themes and observation notes that justify every piece of your proposed response, and stay willing to drop your original guess when local evidence points elsewhere. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the three-step sequence 'Listen, Look, Match' for any community project. First, Listen: ask open-ended questions across multiple times of day and communication formats—speech, large print, translation, or AAC—so you hear people directly affected. Second, Look: observe the space firsthand and record factual counts rather than impressions. Third, Match: point to specific interview themes and observation notes that justify every piece of your proposed response, and stay willing to drop your original guess when local evidence points elsewhere. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful community listening interview guide, field-observation log, evidence-to-action chart, and multilingual or AAC survey cards mirroring the lesson board while reading aloud; no response is required yet. Say: Use the three-step sequence 'Listen, Look, Match' for any community project. First, Listen: ask open-ended questions across multiple times of day and communication formats—speech, large print, translation, or AAC—so you hear people directly affected. Second, Look: observe the space firsthand and record factual counts rather than impressions. Third, Match: point to specific interview themes and observation notes that justify every piece of your proposed response, and stay willing to drop your original guess when local evidence points elsewhere.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-community-need-transfer", title: "Propose a response grounded in what people report: tenant association workshop",
     skillId: S_aivoSocial12AssessCommunityNeed, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -158,10 +147,8 @@ const activities: Activity[] = [
   }, [
     "A youth civic team visits an apartment complex assuming teens want a late-night gaming lounge. Interviews with 24 families and observations in the courtyard reveal that elementary kids lack quiet after-school homework tables and reliable printers, while teens want a mentored bike-repair rack. Which proposal follows the evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A youth civic team visits an apartment complex assuming teens want a late-night gaming lounge. Interviews with 24 families and observations in the courtyard reveal that elementary kids lack quiet after-school homework tables and reliable printers, while teens want a mentored bike-repair rack. Which proposal follows the evidence? Answer with a single key word, number, tap, or card choice.",
-    "A youth civic team visits an apartment complex assuming teens want a late-night gaming lounge. Interviews with 24 families and observations in the courtyard reveal that elementary kids lack quiet after-school homework tables and reliable printers, while teens want a mentored bike-repair rack. Which proposal follows the evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community listening interview guide, field-observation log, evidence-to-action chart, and multilingual or AAC survey cards on the desk, a youth civic team visits an apartment complex assuming teens want a late-night gaming lounge. Interviews with 24 families and observations in the courtyard reveal that elementary kids lack quiet after-school homework tables and reliable printers, while teens want a mentored bike-repair rack. Which proposal follows the evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-community-need-show", title: "Propose a response grounded in what people report: show what you know",
     skillId: S_aivoSocial12AssessCommunityNeed, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-assess-community-need","rubric-cards","help-cards"],
@@ -173,10 +160,8 @@ const activities: Activity[] = [
   }, [
     "After interviewing 19 pantry shoppers and observing two Saturday food distributions, Diego logs three findings: 15 shoppers carry groceries on foot without rolling carts, 12 request clearer allergen and ingredient labels in Spanish and Arabic, and zero shoppers asked for gourmet recipe booklets. Which capstone proposal best fits his findings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After interviewing 19 pantry shoppers and observing two Saturday food distributions, Diego logs three findings: 15 shoppers carry groceries on foot without rolling carts, 12 request clearer allergen and ingredient labels in Spanish and Arabic, and zero shoppers asked for gourmet recipe booklets. Which capstone proposal best fits his findings? Answer with a single key word, number, tap, or card choice.",
-    "After interviewing 19 pantry shoppers and observing two Saturday food distributions, Diego logs three findings: 15 shoppers carry groceries on foot without rolling carts, 12 request clearer allergen and ingredient labels in Spanish and Arabic, and zero shoppers asked for gourmet recipe booklets. Which capstone proposal best fits his findings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community listening interview guide, field-observation log, evidence-to-action chart, and multilingual or AAC survey cards on the desk, after interviewing 19 pantry shoppers and observing two Saturday food distributions, Diego logs three findings: 15 shoppers carry groceries on foot without rolling carts, 12 request clearer allergen and ingredient labels in Spanish and Arabic, and zero shoppers asked for gourmet recipe booklets. Which capstone proposal best fits his findings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-own-growth-instruction", title: "Use earlier work to recognize development: worked example",
     skillId: S_aivoSocial12AssessOwnGrowth, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-assess-own-growth","steps"],
@@ -185,10 +170,8 @@ const activities: Activity[] = [
   }, [
     "Judging your own growth from memory alone is notoriously unreliable: on tough weeks it is easy to feel like nothing improved, while on easy days you might gloss over real skills you still want to sharpen. Comparing saved artifacts from Grade 9 alongside Grade 12 work gives you objective proof of how your capabilities evolved. Instead of vague claims like 'I got more mature,' concrete self-assessment names two specific skills—such as structured team conflict resolution and multi-stage revision—and points directly to observable changes between earlier and recent work. That evidence-backed awareness also prepares you to explain your track record credibly in interviews and advising meetings. Follow the worked example step by step; replay or pause any part before continuing.",
     "Judging your own growth from memory alone is notoriously unreliable: on tough weeks it is easy to feel like nothing improved, while on easy days you might gloss over real skills you still want to sharpen. Comparing saved artifacts from Grade 9 alongside Grade 12 work gives you objective proof of how your capabilities evolved. Instead of vague claims like 'I got more mature,' concrete self-assessment names two specific skills—such as structured team conflict resolution and multi-stage revision—and points directly to observable changes between earlier and recent work. That evidence-backed awareness also prepares you to explain your track record credibly in interviews and advising meetings. Listen or read along; use a key word, tap, or card when ready.",
-    "Judging your own growth from memory alone is notoriously unreliable: on tough weeks it is easy to feel like nothing improved, while on easy days you might gloss over real skills you still want to sharpen. Comparing saved artifacts from Grade 9 alongside Grade 12 work gives you objective proof of how your capabilities evolved. Instead of vague claims like 'I got more mature,' concrete self-assessment names two specific skills—such as structured team conflict resolution and multi-stage revision—and points directly to observable changes between earlier and recent work. That evidence-backed awareness also prepares you to explain your track record credibly in interviews and advising meetings. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Grade 9–12 work archive folder, side-by-side growth comparison chart, rubric evidence tags, and reflection log or AAC deck mirroring the lesson board while reading aloud; no response is required yet. Say: Judging your own growth from memory alone is notoriously unreliable: on tough weeks it is easy to feel like nothing improved, while on easy days you might gloss over real skills you still want to sharpen. Comparing saved artifacts from Grade 9 alongside Grade 12 work gives you objective proof of how your capabilities evolved. Instead of vague claims like 'I got more mature,' concrete self-assessment names two specific skills—such as structured team conflict resolution and multi-stage revision—and points directly to observable changes between earlier and recent work. That evidence-backed awareness also prepares you to explain your track record credibly in interviews and advising meetings.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-own-growth-guided", title: "Use earlier work to recognize development: guided practice",
     skillId: S_aivoSocial12AssessOwnGrowth, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-assess-own-growth","steps"],
@@ -198,10 +181,8 @@ const activities: Activity[] = [
   }, [
     "Examining Priya's Longitudinal Growth Archive, which statement makes an evidence-backed claim naming two specific skills that changed between Grade 9 and Grade 12? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examining Priya's Longitudinal Growth Archive, which statement makes an evidence-backed claim naming two specific skills that changed between Grade 9 and Grade 12? Answer with a single key word, number, tap, or card choice.",
-    "Examining Priya's Longitudinal Growth Archive, which statement makes an evidence-backed claim naming two specific skills that changed between Grade 9 and Grade 12? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 9–12 work archive folder, side-by-side growth comparison chart, rubric evidence tags, and reflection log or AAC deck on the desk, examining Priya's Longitudinal Growth Archive, which statement makes an evidence-backed claim naming two specific skills that changed between Grade 9 and Grade 12? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-own-growth-independent", title: "Use earlier work to recognize development: independent check",
     skillId: S_aivoSocial12AssessOwnGrowth, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-assess-own-growth"],
@@ -212,10 +193,8 @@ const activities: Activity[] = [
   }, [
     "While reviewing his saved folders from ninth through twelfth grade, Marcus finds a Grade 9 email sent the morning an assignment was overdue asking for an indefinite extension, next to a Grade 12 email sent four days early attaching completed lab tables and proposing a concrete Friday turn-in. What specific skill growth does this pair document? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While reviewing his saved folders from ninth through twelfth grade, Marcus finds a Grade 9 email sent the morning an assignment was overdue asking for an indefinite extension, next to a Grade 12 email sent four days early attaching completed lab tables and proposing a concrete Friday turn-in. What specific skill growth does this pair document? Answer with a single key word, number, tap, or card choice.",
-    "While reviewing his saved folders from ninth through twelfth grade, Marcus finds a Grade 9 email sent the morning an assignment was overdue asking for an indefinite extension, next to a Grade 12 email sent four days early attaching completed lab tables and proposing a concrete Friday turn-in. What specific skill growth does this pair document? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 9–12 work archive folder, side-by-side growth comparison chart, rubric evidence tags, and reflection log or AAC deck on the desk, while reviewing his saved folders from ninth through twelfth grade, Marcus finds a Grade 9 email sent the morning an assignment was overdue asking for an indefinite extension, next to a Grade 12 email sent four days early attaching completed lab tables and proposing a concrete Friday turn-in. What specific skill growth does this pair document? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-own-growth-match", title: "Use earlier work to recognize development: sort and match",
     skillId: S_aivoSocial12AssessOwnGrowth, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-assess-own-growth"],
@@ -231,10 +210,8 @@ const activities: Activity[] = [
   }, [
     "Match each reflective statement to whether it provides concrete longitudinal evidence or remains an unsupported generality. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each reflective statement to whether it provides concrete longitudinal evidence or remains an unsupported generality. Tap, slide, or name each matching pair.",
-    "Match each reflective statement to whether it provides concrete longitudinal evidence or remains an unsupported generality. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Grade 9–12 work archive folder, side-by-side growth comparison chart, rubric evidence tags, and reflection log or AAC deck on the desk, match each reflective statement to whether it provides concrete longitudinal evidence or remains an unsupported generality. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-own-growth-check", title: "Use earlier work to recognize development: formative check",
     skillId: S_aivoSocial12AssessOwnGrowth, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-assess-own-growth","rubric-cards"],
@@ -245,10 +222,8 @@ const activities: Activity[] = [
   }, [
     "Why is noticing an early struggle inside a Grade 9 artifact valuable rather than embarrassing during a Grade 12 growth assessment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is noticing an early struggle inside a Grade 9 artifact valuable rather than embarrassing during a Grade 12 growth assessment? Answer with a single key word, number, tap, or card choice.",
-    "Why is noticing an early struggle inside a Grade 9 artifact valuable rather than embarrassing during a Grade 12 growth assessment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 9–12 work archive folder, side-by-side growth comparison chart, rubric evidence tags, and reflection log or AAC deck on the desk, why is noticing an early struggle inside a Grade 9 artifact valuable rather than embarrassing during a Grade 12 growth assessment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-own-growth-reteach", title: "Use earlier work to recognize development: another way in",
     skillId: S_aivoSocial12AssessOwnGrowth, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-assess-own-growth","steps"],
@@ -257,10 +232,8 @@ const activities: Activity[] = [
   }, [
     "Treat your high-school work folder like time-lapse photography. Pull out two artifacts from Grade 9 or 10 and pair each with a Grade 12 piece in a similar skill area—communication, self-advocacy, revision, planning, or collaboration. Ask three plain questions: 'What did I do back then?', 'What concrete action do I take now?', and 'Which exact detail on the page proves the shift?' Naming two specific, proven changes builds honest confidence rooted in real evidence rather than empty self-praise. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat your high-school work folder like time-lapse photography. Pull out two artifacts from Grade 9 or 10 and pair each with a Grade 12 piece in a similar skill area—communication, self-advocacy, revision, planning, or collaboration. Ask three plain questions: 'What did I do back then?', 'What concrete action do I take now?', and 'Which exact detail on the page proves the shift?' Naming two specific, proven changes builds honest confidence rooted in real evidence rather than empty self-praise. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat your high-school work folder like time-lapse photography. Pull out two artifacts from Grade 9 or 10 and pair each with a Grade 12 piece in a similar skill area—communication, self-advocacy, revision, planning, or collaboration. Ask three plain questions: 'What did I do back then?', 'What concrete action do I take now?', and 'Which exact detail on the page proves the shift?' Naming two specific, proven changes builds honest confidence rooted in real evidence rather than empty self-praise. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Grade 9–12 work archive folder, side-by-side growth comparison chart, rubric evidence tags, and reflection log or AAC deck mirroring the lesson board while reading aloud; no response is required yet. Say: Treat your high-school work folder like time-lapse photography. Pull out two artifacts from Grade 9 or 10 and pair each with a Grade 12 piece in a similar skill area—communication, self-advocacy, revision, planning, or collaboration. Ask three plain questions: 'What did I do back then?', 'What concrete action do I take now?', and 'Which exact detail on the page proves the shift?' Naming two specific, proven changes builds honest confidence rooted in real evidence rather than empty self-praise.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-own-growth-transfer", title: "Use earlier work to recognize development: senior portfolio defense panel",
     skillId: S_aivoSocial12AssessOwnGrowth, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -272,10 +245,8 @@ const activities: Activity[] = [
   }, [
     "During a senior portfolio conference, Devon presents using slides and an AAC board. A panelist asks how his communication and planning changed over high school. Which response best uses saved work to verify two specific skills? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a senior portfolio conference, Devon presents using slides and an AAC board. A panelist asks how his communication and planning changed over high school. Which response best uses saved work to verify two specific skills? Answer with a single key word, number, tap, or card choice.",
-    "During a senior portfolio conference, Devon presents using slides and an AAC board. A panelist asks how his communication and planning changed over high school. Which response best uses saved work to verify two specific skills? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 9–12 work archive folder, side-by-side growth comparison chart, rubric evidence tags, and reflection log or AAC deck on the desk, during a senior portfolio conference, Devon presents using slides and an AAC board. A panelist asks how his communication and planning changed over high school. Which response best uses saved work to verify two specific skills? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-assess-own-growth-show", title: "Use earlier work to recognize development: show what you know",
     skillId: S_aivoSocial12AssessOwnGrowth, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-assess-own-growth","rubric-cards","help-cards"],
@@ -287,10 +258,8 @@ const activities: Activity[] = [
   }, [
     "Elena selects four saved items from high school: (1) a Grade 9 budget worksheet that miscalculated weekly food totals, (2) a Grade 12 club-treasurer ledger balanced to the cent, (3) a Grade 9 presentation rubric noting she read slides softly without pacing, and (4) a Grade 12 capstone rubric noting clear structured cues and audience Q&A. Which self-assessment summary fulfills the full skill? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena selects four saved items from high school: (1) a Grade 9 budget worksheet that miscalculated weekly food totals, (2) a Grade 12 club-treasurer ledger balanced to the cent, (3) a Grade 9 presentation rubric noting she read slides softly without pacing, and (4) a Grade 12 capstone rubric noting clear structured cues and audience Q&A. Which self-assessment summary fulfills the full skill? Answer with a single key word, number, tap, or card choice.",
-    "Elena selects four saved items from high school: (1) a Grade 9 budget worksheet that miscalculated weekly food totals, (2) a Grade 12 club-treasurer ledger balanced to the cent, (3) a Grade 9 presentation rubric noting she read slides softly without pacing, and (4) a Grade 12 capstone rubric noting clear structured cues and audience Q&A. Which self-assessment summary fulfills the full skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 9–12 work archive folder, side-by-side growth comparison chart, rubric evidence tags, and reflection log or AAC deck on the desk, elena selects four saved items from high school: (1) a Grade 9 budget worksheet that miscalculated weekly food totals, (2) a Grade 12 club-treasurer ledger balanced to the cent, (3) a Grade 9 presentation rubric noting she read slides softly without pacing, and (4) a Grade 12 capstone rubric noting clear structured cues and audience Q&A. Which self-assessment summary fulfills the full skill? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-defend-transition-decision-instruction", title: "Explain a transition choice and its fallback: worked example",
     skillId: S_aivoSocial12DefendTransitionDecision, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-defend-transition-decision","steps"],
@@ -299,10 +268,8 @@ const activities: Activity[] = [
   }, [
     "Defending a major post-graduation transition decision in writing turns a high-pressure choice into a clear, testable plan. Strong decision memos cover three essential elements: transparent reasoning backed by cost, fit, and outcome evidence for your primary choice; an honest assessment of your strongest runner-up showing why it came second despite real strengths; and a concrete fallback plan tied to a specific trigger date or event. Planning a fallback is never pessimism—it is adult resilience, ensuring that an unexpected waitlist, lease snag, or financial-aid change launches you directly into a ready Plan B instead of leaving you stranded in August. Follow the worked example step by step; replay or pause any part before continuing.",
     "Defending a major post-graduation transition decision in writing turns a high-pressure choice into a clear, testable plan. Strong decision memos cover three essential elements: transparent reasoning backed by cost, fit, and outcome evidence for your primary choice; an honest assessment of your strongest runner-up showing why it came second despite real strengths; and a concrete fallback plan tied to a specific trigger date or event. Planning a fallback is never pessimism—it is adult resilience, ensuring that an unexpected waitlist, lease snag, or financial-aid change launches you directly into a ready Plan B instead of leaving you stranded in August. Listen or read along; use a key word, tap, or card when ready.",
-    "Defending a major post-graduation transition decision in writing turns a high-pressure choice into a clear, testable plan. Strong decision memos cover three essential elements: transparent reasoning backed by cost, fit, and outcome evidence for your primary choice; an honest assessment of your strongest runner-up showing why it came second despite real strengths; and a concrete fallback plan tied to a specific trigger date or event. Planning a fallback is never pessimism—it is adult resilience, ensuring that an unexpected waitlist, lease snag, or financial-aid change launches you directly into a ready Plan B instead of leaving you stranded in August. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transition decision memo template, runner-up comparison block, fallback trigger checklist, and financial-aid summary mirroring the lesson board while reading aloud; no response is required yet. Say: Defending a major post-graduation transition decision in writing turns a high-pressure choice into a clear, testable plan. Strong decision memos cover three essential elements: transparent reasoning backed by cost, fit, and outcome evidence for your primary choice; an honest assessment of your strongest runner-up showing why it came second despite real strengths; and a concrete fallback plan tied to a specific trigger date or event. Planning a fallback is never pessimism—it is adult resilience, ensuring that an unexpected waitlist, lease snag, or financial-aid change launches you directly into a ready Plan B instead of leaving you stranded in August.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-defend-transition-decision-guided", title: "Explain a transition choice and its fallback: guided practice",
     skillId: S_aivoSocial12DefendTransitionDecision, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-defend-transition-decision","steps"],
@@ -312,10 +279,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Tariq's Transition Decision Memo. What makes his fallback plan genuinely actionable if the hospital sponsorship waitlists him? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Tariq's Transition Decision Memo. What makes his fallback plan genuinely actionable if the hospital sponsorship waitlists him? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Tariq's Transition Decision Memo. What makes his fallback plan genuinely actionable if the hospital sponsorship waitlists him? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transition decision memo template, runner-up comparison block, fallback trigger checklist, and financial-aid summary on the desk, inspect Tariq's Transition Decision Memo. What makes his fallback plan genuinely actionable if the hospital sponsorship waitlists him? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-defend-transition-decision-independent", title: "Explain a transition choice and its fallback: independent check",
     skillId: S_aivoSocial12DefendTransitionDecision, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-defend-transition-decision"],
@@ -326,10 +291,8 @@ const activities: Activity[] = [
   }, [
     "Sonia writes a transition memo defending her decision to accept a paid municipal IT apprenticeship right after graduation. She explains the pay and certifications clearly, yet leaves out any mention of her runner-up (Community College Cybersecurity Associate Degree) or what happens if budget cuts freeze the apprenticeship start date. How can she strengthen her written defense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sonia writes a transition memo defending her decision to accept a paid municipal IT apprenticeship right after graduation. She explains the pay and certifications clearly, yet leaves out any mention of her runner-up (Community College Cybersecurity Associate Degree) or what happens if budget cuts freeze the apprenticeship start date. How can she strengthen her written defense? Answer with a single key word, number, tap, or card choice.",
-    "Sonia writes a transition memo defending her decision to accept a paid municipal IT apprenticeship right after graduation. She explains the pay and certifications clearly, yet leaves out any mention of her runner-up (Community College Cybersecurity Associate Degree) or what happens if budget cuts freeze the apprenticeship start date. How can she strengthen her written defense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transition decision memo template, runner-up comparison block, fallback trigger checklist, and financial-aid summary on the desk, sonia writes a transition memo defending her decision to accept a paid municipal IT apprenticeship right after graduation. She explains the pay and certifications clearly, yet leaves out any mention of her runner-up (Community College Cybersecurity Associate Degree) or what happens if budget cuts freeze the apprenticeship start date. How can she strengthen her written defense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-defend-transition-decision-match", title: "Explain a transition choice and its fallback: sort and match",
     skillId: S_aivoSocial12DefendTransitionDecision, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-defend-transition-decision"],
@@ -345,10 +308,8 @@ const activities: Activity[] = [
   }, [
     "Match each section of a written transition decision memo to the strategic purpose it serves. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each section of a written transition decision memo to the strategic purpose it serves. Tap, slide, or name each matching pair.",
-    "Match each section of a written transition decision memo to the strategic purpose it serves. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful transition decision memo template, runner-up comparison block, fallback trigger checklist, and financial-aid summary on the desk, match each section of a written transition decision memo to the strategic purpose it serves. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-defend-transition-decision-check", title: "Explain a transition choice and its fallback: formative check",
     skillId: S_aivoSocial12DefendTransitionDecision, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-defend-transition-decision","rubric-cards"],
@@ -359,10 +320,8 @@ const activities: Activity[] = [
   }, [
     "Why does fairly explaining the merits of your runner-up option actually make your defense of your primary choice MORE persuasive to advisors, parents, or scholarship panels? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does fairly explaining the merits of your runner-up option actually make your defense of your primary choice MORE persuasive to advisors, parents, or scholarship panels? Answer with a single key word, number, tap, or card choice.",
-    "Why does fairly explaining the merits of your runner-up option actually make your defense of your primary choice MORE persuasive to advisors, parents, or scholarship panels? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transition decision memo template, runner-up comparison block, fallback trigger checklist, and financial-aid summary on the desk, why does fairly explaining the merits of your runner-up option actually make your defense of your primary choice MORE persuasive to advisors, parents, or scholarship panels? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-defend-transition-decision-reteach", title: "Explain a transition choice and its fallback: another way in",
     skillId: S_aivoSocial12DefendTransitionDecision, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-defend-transition-decision","steps"],
@@ -371,10 +330,8 @@ const activities: Activity[] = [
   }, [
     "Build any written transition defense around three crisp blocks: Why Option A, Why Not Option B (Yet), and If Plan A Shifts. In Block 1, show concrete evidence—money, schedule, supports, and career outcome—behind your top choice. In Block 2, give your runner-up a fair shake so readers see the exact trade-off that tipped your balance. In Block 3, write one 'If [specific trigger happens by date X], then I will [specific backup steps]' paragraph so you keep steady momentum under changing conditions. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build any written transition defense around three crisp blocks: Why Option A, Why Not Option B (Yet), and If Plan A Shifts. In Block 1, show concrete evidence—money, schedule, supports, and career outcome—behind your top choice. In Block 2, give your runner-up a fair shake so readers see the exact trade-off that tipped your balance. In Block 3, write one 'If [specific trigger happens by date X], then I will [specific backup steps]' paragraph so you keep steady momentum under changing conditions. Listen or read along; use a key word, tap, or card when ready.",
-    "Build any written transition defense around three crisp blocks: Why Option A, Why Not Option B (Yet), and If Plan A Shifts. In Block 1, show concrete evidence—money, schedule, supports, and career outcome—behind your top choice. In Block 2, give your runner-up a fair shake so readers see the exact trade-off that tipped your balance. In Block 3, write one 'If [specific trigger happens by date X], then I will [specific backup steps]' paragraph so you keep steady momentum under changing conditions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transition decision memo template, runner-up comparison block, fallback trigger checklist, and financial-aid summary mirroring the lesson board while reading aloud; no response is required yet. Say: Build any written transition defense around three crisp blocks: Why Option A, Why Not Option B (Yet), and If Plan A Shifts. In Block 1, show concrete evidence—money, schedule, supports, and career outcome—behind your top choice. In Block 2, give your runner-up a fair shake so readers see the exact trade-off that tipped your balance. In Block 3, write one 'If [specific trigger happens by date X], then I will [specific backup steps]' paragraph so you keep steady momentum under changing conditions.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-defend-transition-decision-transfer", title: "Explain a transition choice and its fallback: scholarship renewal committee",
     skillId: S_aivoSocial12DefendTransitionDecision, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -386,10 +343,8 @@ const activities: Activity[] = [
   }, [
     "Applying for a local transition stipend, Malik must submit a written rationale for choosing an 18-month diesel-mechanics technical diploma over either direct warehouse work or a four-year mechanical-engineering degree. Which memo structure meets the full standard? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Applying for a local transition stipend, Malik must submit a written rationale for choosing an 18-month diesel-mechanics technical diploma over either direct warehouse work or a four-year mechanical-engineering degree. Which memo structure meets the full standard? Answer with a single key word, number, tap, or card choice.",
-    "Applying for a local transition stipend, Malik must submit a written rationale for choosing an 18-month diesel-mechanics technical diploma over either direct warehouse work or a four-year mechanical-engineering degree. Which memo structure meets the full standard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transition decision memo template, runner-up comparison block, fallback trigger checklist, and financial-aid summary on the desk, applying for a local transition stipend, Malik must submit a written rationale for choosing an 18-month diesel-mechanics technical diploma over either direct warehouse work or a four-year mechanical-engineering degree. Which memo structure meets the full standard? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-defend-transition-decision-show", title: "Explain a transition choice and its fallback: show what you know",
     skillId: S_aivoSocial12DefendTransitionDecision, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-defend-transition-decision","rubric-cards","help-cards"],
@@ -401,10 +356,8 @@ const activities: Activity[] = [
   }, [
     "Keiko is deciding between moving into a shared apartment near a culinary college (Primary) and living at home while attending a local hospitality certificate program (Runner-Up), contingent on receiving a $6,000 regional grant by June 10. Which written summary demonstrates a complete transition decision defense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Keiko is deciding between moving into a shared apartment near a culinary college (Primary) and living at home while attending a local hospitality certificate program (Runner-Up), contingent on receiving a $6,000 regional grant by June 10. Which written summary demonstrates a complete transition decision defense? Answer with a single key word, number, tap, or card choice.",
-    "Keiko is deciding between moving into a shared apartment near a culinary college (Primary) and living at home while attending a local hospitality certificate program (Runner-Up), contingent on receiving a $6,000 regional grant by June 10. Which written summary demonstrates a complete transition decision defense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transition decision memo template, runner-up comparison block, fallback trigger checklist, and financial-aid summary on the desk, keiko is deciding between moving into a shared apartment near a culinary college (Primary) and living at home while attending a local hospitality certificate program (Runner-Up), contingent on receiving a $6,000 regional grant by June 10. Which written summary demonstrates a complete transition decision defense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-evaluate-contract-offer-instruction", title: "Identify questions before accepting an offer: worked example",
     skillId: S_aivoSocial12EvaluateContractOffer, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-evaluate-contract-offer","steps"],
@@ -413,10 +366,8 @@ const activities: Activity[] = [
   }, [
     "Signing your first apartment lease, job offer, or freelance contract carries binding legal and financial obligations that do not disappear just because a recruiter or landlord sounds friendly. Inspecting an agreement calmly means separating normal terms from red flags: mandatory unpaid work before clocking in, suspicious 1099 contractor labels for set-schedule shifts, automatic 12-month lease rollovers with strict 60-day written notice rules, non-refundable junk fees, or 'sign tonight or lose everything' pressure. You never have to decode dense legal prose solo—smart adults pause, list specific questions in writing, and consult a trusted advisor such as a tenant legal-aid clinic, state labor department resource, union representative, career counselor, or experienced family mentor before signing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Signing your first apartment lease, job offer, or freelance contract carries binding legal and financial obligations that do not disappear just because a recruiter or landlord sounds friendly. Inspecting an agreement calmly means separating normal terms from red flags: mandatory unpaid work before clocking in, suspicious 1099 contractor labels for set-schedule shifts, automatic 12-month lease rollovers with strict 60-day written notice rules, non-refundable junk fees, or 'sign tonight or lose everything' pressure. You never have to decode dense legal prose solo—smart adults pause, list specific questions in writing, and consult a trusted advisor such as a tenant legal-aid clinic, state labor department resource, union representative, career counselor, or experienced family mentor before signing. Listen or read along; use a key word, tap, or card when ready.",
-    "Signing your first apartment lease, job offer, or freelance contract carries binding legal and financial obligations that do not disappear just because a recruiter or landlord sounds friendly. Inspecting an agreement calmly means separating normal terms from red flags: mandatory unpaid work before clocking in, suspicious 1099 contractor labels for set-schedule shifts, automatic 12-month lease rollovers with strict 60-day written notice rules, non-refundable junk fees, or 'sign tonight or lose everything' pressure. You never have to decode dense legal prose solo—smart adults pause, list specific questions in writing, and consult a trusted advisor such as a tenant legal-aid clinic, state labor department resource, union representative, career counselor, or experienced family mentor before signing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated job-offer and lease excerpts, red-flag inspection checklist, qualified-advisor directory, and highlighter or digital annotation tool mirroring the lesson board while reading aloud; no response is required yet. Say: Signing your first apartment lease, job offer, or freelance contract carries binding legal and financial obligations that do not disappear just because a recruiter or landlord sounds friendly. Inspecting an agreement calmly means separating normal terms from red flags: mandatory unpaid work before clocking in, suspicious 1099 contractor labels for set-schedule shifts, automatic 12-month lease rollovers with strict 60-day written notice rules, non-refundable junk fees, or 'sign tonight or lose everything' pressure. You never have to decode dense legal prose solo—smart adults pause, list specific questions in writing, and consult a trusted advisor such as a tenant legal-aid clinic, state labor department resource, union representative, career counselor, or experienced family mentor before signing.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-evaluate-contract-offer-guided", title: "Identify questions before accepting an offer: guided practice",
     skillId: S_aivoSocial12EvaluateContractOffer, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-evaluate-contract-offer","steps"],
@@ -426,10 +377,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Excerpt A (Warehouse & Delivery Offer). Which pair of details represents serious wage and classification red flags requiring verification before signing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Excerpt A (Warehouse & Delivery Offer). Which pair of details represents serious wage and classification red flags requiring verification before signing? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Excerpt A (Warehouse & Delivery Offer). Which pair of details represents serious wage and classification red flags requiring verification before signing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated job-offer and lease excerpts, red-flag inspection checklist, qualified-advisor directory, and highlighter or digital annotation tool on the desk, inspect Excerpt A (Warehouse & Delivery Offer). Which pair of details represents serious wage and classification red flags requiring verification before signing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-evaluate-contract-offer-independent", title: "Identify questions before accepting an offer: independent check",
     skillId: S_aivoSocial12EvaluateContractOffer, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-evaluate-contract-offer"],
@@ -440,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "A leasing agent hands Jordan a 14-page apartment lease containing Clause 3 (60-day certified written non-renewal notice or automatic 12-month rollover) and pushes Jordan to sign on the spot within ten minutes. What is Jordan's wisest response? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A leasing agent hands Jordan a 14-page apartment lease containing Clause 3 (60-day certified written non-renewal notice or automatic 12-month rollover) and pushes Jordan to sign on the spot within ten minutes. What is Jordan's wisest response? Answer with a single key word, number, tap, or card choice.",
-    "A leasing agent hands Jordan a 14-page apartment lease containing Clause 3 (60-day certified written non-renewal notice or automatic 12-month rollover) and pushes Jordan to sign on the spot within ten minutes. What is Jordan's wisest response? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated job-offer and lease excerpts, red-flag inspection checklist, qualified-advisor directory, and highlighter or digital annotation tool on the desk, a leasing agent hands Jordan a 14-page apartment lease containing Clause 3 (60-day certified written non-renewal notice or automatic 12-month rollover) and pushes Jordan to sign on the spot within ten minutes. What is Jordan's wisest response? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-evaluate-contract-offer-match", title: "Identify questions before accepting an offer: sort and match",
     skillId: S_aivoSocial12EvaluateContractOffer, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-evaluate-contract-offer"],
@@ -459,10 +406,8 @@ const activities: Activity[] = [
   }, [
     "Match each agreement clause or situation to the most appropriate qualified person or resource to consult before signing. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each agreement clause or situation to the most appropriate qualified person or resource to consult before signing. Tap, slide, or name each matching pair.",
-    "Match each agreement clause or situation to the most appropriate qualified person or resource to consult before signing. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful annotated job-offer and lease excerpts, red-flag inspection checklist, qualified-advisor directory, and highlighter or digital annotation tool on the desk, match each agreement clause or situation to the most appropriate qualified person or resource to consult before signing. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-evaluate-contract-offer-check", title: "Identify questions before accepting an offer: formative check",
     skillId: S_aivoSocial12EvaluateContractOffer, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-evaluate-contract-offer","rubric-cards"],
@@ -473,10 +418,8 @@ const activities: Activity[] = [
   }, [
     "Why is an artificial 'sign within 24 hours or the deal vanishes forever' demand treated as a warning sign when evaluating contracts or offers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is an artificial 'sign within 24 hours or the deal vanishes forever' demand treated as a warning sign when evaluating contracts or offers? Answer with a single key word, number, tap, or card choice.",
-    "Why is an artificial 'sign within 24 hours or the deal vanishes forever' demand treated as a warning sign when evaluating contracts or offers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated job-offer and lease excerpts, red-flag inspection checklist, qualified-advisor directory, and highlighter or digital annotation tool on the desk, why is an artificial 'sign within 24 hours or the deal vanishes forever' demand treated as a warning sign when evaluating contracts or offers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-evaluate-contract-offer-reteach", title: "Identify questions before accepting an offer: another way in",
     skillId: S_aivoSocial12EvaluateContractOffer, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-evaluate-contract-offer","steps"],
@@ -485,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "Never treat a contract signature like clicking 'Accept' on a video game update. Run a four-point check on every lease, job offer, or training agreement before your pen touches paper: (1) Money & Fees—total upfront cost, pay rate, deductions, and whether required prep time is paid; (2) Exit & Renewal—exact notice deadlines, break fees, or auto-rollover clauses; (3) Ambiguous or Unlawful Terms—blank spaces, verbal promises missing from the page, or unpaid labor; and (4) Second Pair of Eyes—name one qualified advisor (legal aid, career counselor, labor board, trusted mentor) to review your flagged questions. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never treat a contract signature like clicking 'Accept' on a video game update. Run a four-point check on every lease, job offer, or training agreement before your pen touches paper: (1) Money & Fees—total upfront cost, pay rate, deductions, and whether required prep time is paid; (2) Exit & Renewal—exact notice deadlines, break fees, or auto-rollover clauses; (3) Ambiguous or Unlawful Terms—blank spaces, verbal promises missing from the page, or unpaid labor; and (4) Second Pair of Eyes—name one qualified advisor (legal aid, career counselor, labor board, trusted mentor) to review your flagged questions. Listen or read along; use a key word, tap, or card when ready.",
-    "Never treat a contract signature like clicking 'Accept' on a video game update. Run a four-point check on every lease, job offer, or training agreement before your pen touches paper: (1) Money & Fees—total upfront cost, pay rate, deductions, and whether required prep time is paid; (2) Exit & Renewal—exact notice deadlines, break fees, or auto-rollover clauses; (3) Ambiguous or Unlawful Terms—blank spaces, verbal promises missing from the page, or unpaid labor; and (4) Second Pair of Eyes—name one qualified advisor (legal aid, career counselor, labor board, trusted mentor) to review your flagged questions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated job-offer and lease excerpts, red-flag inspection checklist, qualified-advisor directory, and highlighter or digital annotation tool mirroring the lesson board while reading aloud; no response is required yet. Say: Never treat a contract signature like clicking 'Accept' on a video game update. Run a four-point check on every lease, job offer, or training agreement before your pen touches paper: (1) Money & Fees—total upfront cost, pay rate, deductions, and whether required prep time is paid; (2) Exit & Renewal—exact notice deadlines, break fees, or auto-rollover clauses; (3) Ambiguous or Unlawful Terms—blank spaces, verbal promises missing from the page, or unpaid labor; and (4) Second Pair of Eyes—name one qualified advisor (legal aid, career counselor, labor board, trusted mentor) to review your flagged questions.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-evaluate-contract-offer-transfer", title: "Identify questions before accepting an offer: off-campus apartment signing",
     skillId: S_aivoSocial12EvaluateContractOffer, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -500,10 +441,8 @@ const activities: Activity[] = [
   }, [
     "Before signing a shared off-campus lease, Priya notices the landlord verbally promised 'free parking and utilities included,' yet the written lease lists parking at $75/month and states 'tenant pays all water and electric.' What should Priya do before signing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before signing a shared off-campus lease, Priya notices the landlord verbally promised 'free parking and utilities included,' yet the written lease lists parking at $75/month and states 'tenant pays all water and electric.' What should Priya do before signing? Answer with a single key word, number, tap, or card choice.",
-    "Before signing a shared off-campus lease, Priya notices the landlord verbally promised 'free parking and utilities included,' yet the written lease lists parking at $75/month and states 'tenant pays all water and electric.' What should Priya do before signing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated job-offer and lease excerpts, red-flag inspection checklist, qualified-advisor directory, and highlighter or digital annotation tool on the desk, before signing a shared off-campus lease, Priya notices the landlord verbally promised 'free parking and utilities included,' yet the written lease lists parking at $75/month and states 'tenant pays all water and electric.' What should Priya do before signing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-evaluate-contract-offer-show", title: "Identify questions before accepting an offer: show what you know",
     skillId: S_aivoSocial12EvaluateContractOffer, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-evaluate-contract-offer","rubric-cards","help-cards"],
@@ -515,10 +454,8 @@ const activities: Activity[] = [
   }, [
     "Andre receives an entry-level tutoring contract stating: '$22 per teaching hour; 45 minutes of unpaid lesson-prep required per session; $400 training-repayment fee if contractor leaves within 12 months; must return signed copy by 5:00 PM today.' Which response demonstrates skilled contract evaluation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Andre receives an entry-level tutoring contract stating: '$22 per teaching hour; 45 minutes of unpaid lesson-prep required per session; $400 training-repayment fee if contractor leaves within 12 months; must return signed copy by 5:00 PM today.' Which response demonstrates skilled contract evaluation? Answer with a single key word, number, tap, or card choice.",
-    "Andre receives an entry-level tutoring contract stating: '$22 per teaching hour; 45 minutes of unpaid lesson-prep required per session; $400 training-repayment fee if contractor leaves within 12 months; must return signed copy by 5:00 PM today.' Which response demonstrates skilled contract evaluation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated job-offer and lease excerpts, red-flag inspection checklist, qualified-advisor directory, and highlighter or digital annotation tool on the desk, andre receives an entry-level tutoring contract stating: '$22 per teaching hour; 45 minutes of unpaid lesson-prep required per session; $400 training-repayment fee if contractor leaves within 12 months; must return signed copy by 5:00 PM today.' Which response demonstrates skilled contract evaluation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-map-support-network-instruction", title: "Make a support map usable: worked example",
     skillId: S_aivoSocial12MapSupportNetwork, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-map-support-network","steps"],
@@ -527,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "Graduating from high school removes an entire invisible scaffolding—counselors down the hall, familiar teachers, school nurses, and daily classmates—all in a single weekend. Building a post-graduation support map across four domains (academic/career services, health and benefits, personal allies, and community belonging) keeps you from relying on one overwhelmed friend or scrambling during an emergency. The step that makes a map genuinely usable is converting passive names on paper into verified live contacts before you need rescue. Sending two real outreach emails, making a phone or relay call, or visiting an intake desk in spring ensures you know actual office hours, required paperwork, and a real human name on the other side. Follow the worked example step by step; replay or pause any part before continuing.",
     "Graduating from high school removes an entire invisible scaffolding—counselors down the hall, familiar teachers, school nurses, and daily classmates—all in a single weekend. Building a post-graduation support map across four domains (academic/career services, health and benefits, personal allies, and community belonging) keeps you from relying on one overwhelmed friend or scrambling during an emergency. The step that makes a map genuinely usable is converting passive names on paper into verified live contacts before you need rescue. Sending two real outreach emails, making a phone or relay call, or visiting an intake desk in spring ensures you know actual office hours, required paperwork, and a real human name on the other side. Listen or read along; use a key word, tap, or card when ready.",
-    "Graduating from high school removes an entire invisible scaffolding—counselors down the hall, familiar teachers, school nurses, and daily classmates—all in a single weekend. Building a post-graduation support map across four domains (academic/career services, health and benefits, personal allies, and community belonging) keeps you from relying on one overwhelmed friend or scrambling during an emergency. The step that makes a map genuinely usable is converting passive names on paper into verified live contacts before you need rescue. Sending two real outreach emails, making a phone or relay call, or visiting an intake desk in spring ensures you know actual office hours, required paperwork, and a real human name on the other side. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quadrant post-grad support map, live-contact verification tracker, outreach message scripts, and emergency/community directory mirroring the lesson board while reading aloud; no response is required yet. Say: Graduating from high school removes an entire invisible scaffolding—counselors down the hall, familiar teachers, school nurses, and daily classmates—all in a single weekend. Building a post-graduation support map across four domains (academic/career services, health and benefits, personal allies, and community belonging) keeps you from relying on one overwhelmed friend or scrambling during an emergency. The step that makes a map genuinely usable is converting passive names on paper into verified live contacts before you need rescue. Sending two real outreach emails, making a phone or relay call, or visiting an intake desk in spring ensures you know actual office hours, required paperwork, and a real human name on the other side.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-map-support-network-guided", title: "Make a support map usable: guided practice",
     skillId: S_aivoSocial12MapSupportNetwork, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-map-support-network","steps"],
@@ -540,10 +475,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Naomi's Support Map & Outreach Tracker. What turns Quadrants 1 and 2 from a generic list of possibilities into genuinely usable supports? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Naomi's Support Map & Outreach Tracker. What turns Quadrants 1 and 2 from a generic list of possibilities into genuinely usable supports? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Naomi's Support Map & Outreach Tracker. What turns Quadrants 1 and 2 from a generic list of possibilities into genuinely usable supports? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant post-grad support map, live-contact verification tracker, outreach message scripts, and emergency/community directory on the desk, inspect Naomi's Support Map & Outreach Tracker. What turns Quadrants 1 and 2 from a generic list of possibilities into genuinely usable supports? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-map-support-network-independent", title: "Make a support map usable: independent check",
     skillId: S_aivoSocial12MapSupportNetwork, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-map-support-network"],
@@ -554,10 +487,8 @@ const activities: Activity[] = [
   }, [
     "Three weeks before graduation, Owen has written ten impressive-sounding offices on his support map—including Vocational Rehabilitation, a credit-union financial coach, and a local welding guild—yet he has never contacted any of them. Which next step best operationalizes his map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three weeks before graduation, Owen has written ten impressive-sounding offices on his support map—including Vocational Rehabilitation, a credit-union financial coach, and a local welding guild—yet he has never contacted any of them. Which next step best operationalizes his map? Answer with a single key word, number, tap, or card choice.",
-    "Three weeks before graduation, Owen has written ten impressive-sounding offices on his support map—including Vocational Rehabilitation, a credit-union financial coach, and a local welding guild—yet he has never contacted any of them. Which next step best operationalizes his map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant post-grad support map, live-contact verification tracker, outreach message scripts, and emergency/community directory on the desk, three weeks before graduation, Owen has written ten impressive-sounding offices on his support map—including Vocational Rehabilitation, a credit-union financial coach, and a local welding guild—yet he has never contacted any of them. Which next step best operationalizes his map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-map-support-network-match", title: "Make a support map usable: sort and match",
     skillId: S_aivoSocial12MapSupportNetwork, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-map-support-network"],
@@ -573,10 +504,8 @@ const activities: Activity[] = [
   }, [
     "Match each post-graduation support need to the quadrant of a balanced support map that covers it best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each post-graduation support need to the quadrant of a balanced support map that covers it best. Tap, slide, or name each matching pair.",
-    "Match each post-graduation support need to the quadrant of a balanced support map that covers it best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-quadrant post-grad support map, live-contact verification tracker, outreach message scripts, and emergency/community directory on the desk, match each post-graduation support need to the quadrant of a balanced support map that covers it best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-map-support-network-check", title: "Make a support map usable: formative check",
     skillId: S_aivoSocial12MapSupportNetwork, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-map-support-network","rubric-cards"],
@@ -587,10 +516,8 @@ const activities: Activity[] = [
   }, [
     "Why is making live contact with two post-graduation services BEFORE a stressful moment arises much more effective than waiting until you feel overwhelmed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is making live contact with two post-graduation services BEFORE a stressful moment arises much more effective than waiting until you feel overwhelmed? Answer with a single key word, number, tap, or card choice.",
-    "Why is making live contact with two post-graduation services BEFORE a stressful moment arises much more effective than waiting until you feel overwhelmed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant post-grad support map, live-contact verification tracker, outreach message scripts, and emergency/community directory on the desk, why is making live contact with two post-graduation services BEFORE a stressful moment arises much more effective than waiting until you feel overwhelmed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-map-support-network-reteach", title: "Make a support map usable: another way in",
     skillId: S_aivoSocial12MapSupportNetwork, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-map-support-network","steps"],
@@ -599,10 +526,8 @@ const activities: Activity[] = [
   }, [
     "Think of your post-graduation support map like testing flashlights before the power goes out. First, sketch four boxes—Academic/Career, Health/Services, Personal Allies, and Community Belonging—so no single friend carries every role. Second, fill in real contact details, transit routes, and preferred communication options (email, text portal, phone, ASL/relay, or drop-in desk). Third, test at least two boxes live right now by sending an introduction, booking an intake, or attending one community open house so those bridges are already built before graduation day. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your post-graduation support map like testing flashlights before the power goes out. First, sketch four boxes—Academic/Career, Health/Services, Personal Allies, and Community Belonging—so no single friend carries every role. Second, fill in real contact details, transit routes, and preferred communication options (email, text portal, phone, ASL/relay, or drop-in desk). Third, test at least two boxes live right now by sending an introduction, booking an intake, or attending one community open house so those bridges are already built before graduation day. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your post-graduation support map like testing flashlights before the power goes out. First, sketch four boxes—Academic/Career, Health/Services, Personal Allies, and Community Belonging—so no single friend carries every role. Second, fill in real contact details, transit routes, and preferred communication options (email, text portal, phone, ASL/relay, or drop-in desk). Third, test at least two boxes live right now by sending an introduction, booking an intake, or attending one community open house so those bridges are already built before graduation day. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quadrant post-grad support map, live-contact verification tracker, outreach message scripts, and emergency/community directory mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your post-graduation support map like testing flashlights before the power goes out. First, sketch four boxes—Academic/Career, Health/Services, Personal Allies, and Community Belonging—so no single friend carries every role. Second, fill in real contact details, transit routes, and preferred communication options (email, text portal, phone, ASL/relay, or drop-in desk). Third, test at least two boxes live right now by sending an introduction, booking an intake, or attending one community open house so those bridges are already built before graduation day.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-map-support-network-transfer", title: "Make a support map usable: first month in a new city",
     skillId: S_aivoSocial12MapSupportNetwork, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -614,10 +539,8 @@ const activities: Activity[] = [
   }, [
     "Relocating two hours from home for an electrical apprenticeship, Maya already has her cousin's phone number and her union training hall address. To avoid isolation and practical bottlenecks, which two live contacts should she initiate during her first two weeks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Relocating two hours from home for an electrical apprenticeship, Maya already has her cousin's phone number and her union training hall address. To avoid isolation and practical bottlenecks, which two live contacts should she initiate during her first two weeks? Answer with a single key word, number, tap, or card choice.",
-    "Relocating two hours from home for an electrical apprenticeship, Maya already has her cousin's phone number and her union training hall address. To avoid isolation and practical bottlenecks, which two live contacts should she initiate during her first two weeks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant post-grad support map, live-contact verification tracker, outreach message scripts, and emergency/community directory on the desk, relocating two hours from home for an electrical apprenticeship, Maya already has her cousin's phone number and her union training hall address. To avoid isolation and practical bottlenecks, which two live contacts should she initiate during her first two weeks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-map-support-network-show", title: "Make a support map usable: show what you know",
     skillId: S_aivoSocial12MapSupportNetwork, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-map-support-network","rubric-cards","help-cards"],
@@ -629,10 +552,8 @@ const activities: Activity[] = [
   }, [
     "Before finishing Grade 12, Sam maps four quadrants: Disability Services at his technical college, a local transit travel-trainer, his older sister, and a Saturday community radio volunteer group. Which final step completes the full skill of making his support map usable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before finishing Grade 12, Sam maps four quadrants: Disability Services at his technical college, a local transit travel-trainer, his older sister, and a Saturday community radio volunteer group. Which final step completes the full skill of making his support map usable? Answer with a single key word, number, tap, or card choice.",
-    "Before finishing Grade 12, Sam maps four quadrants: Disability Services at his technical college, a local transit travel-trainer, his older sister, and a Saturday community radio volunteer group. Which final step completes the full skill of making his support map usable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quadrant post-grad support map, live-contact verification tracker, outreach message scripts, and emergency/community directory on the desk, before finishing Grade 12, Sam maps four quadrants: Disability Services at his technical college, a local transit travel-trainer, his older sister, and a Saturday community radio volunteer group. Which final step completes the full skill of making his support map usable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-real-agreement-instruction", title: "Reach terms that each person can accept: worked example",
     skillId: S_aivoSocial12NegotiateRealAgreement, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-negotiate-real-agreement","steps"],
@@ -641,10 +562,8 @@ const activities: Activity[] = [
   }, [
     "Informal handshakes and unspoken assumptions ('We'll just be chill about it!') are the fastest route to roommate resentment, unfair shift coverage, and broken project teams. Negotiating a real win-win agreement starts by naming each person's underlying core interests—like Samira's 8:00 AM lab sleep need and Leo's midnight post-shift meal need—rather than fighting over rigid demands. Once both sets of interests sit openly on the table, you brainstorm reciprocal commitments that protect both people, write the exact terms down clearly so nobody relies on memory, and include a built-in review date to tweak the agreement calmly if schedules shift. Follow the worked example step by step; replay or pause any part before continuing.",
     "Informal handshakes and unspoken assumptions ('We'll just be chill about it!') are the fastest route to roommate resentment, unfair shift coverage, and broken project teams. Negotiating a real win-win agreement starts by naming each person's underlying core interests—like Samira's 8:00 AM lab sleep need and Leo's midnight post-shift meal need—rather than fighting over rigid demands. Once both sets of interests sit openly on the table, you brainstorm reciprocal commitments that protect both people, write the exact terms down clearly so nobody relies on memory, and include a built-in review date to tweak the agreement calmly if schedules shift. Listen or read along; use a key word, tap, or card when ready.",
-    "Informal handshakes and unspoken assumptions ('We'll just be chill about it!') are the fastest route to roommate resentment, unfair shift coverage, and broken project teams. Negotiating a real win-win agreement starts by naming each person's underlying core interests—like Samira's 8:00 AM lab sleep need and Leo's midnight post-shift meal need—rather than fighting over rigid demands. Once both sets of interests sit openly on the table, you brainstorm reciprocal commitments that protect both people, write the exact terms down clearly so nobody relies on memory, and include a built-in review date to tweak the agreement calmly if schedules shift. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful interest-based negotiation worksheet, written agreement template, mutual-terms checklist, and 30-day review card mirroring the lesson board while reading aloud; no response is required yet. Say: Informal handshakes and unspoken assumptions ('We'll just be chill about it!') are the fastest route to roommate resentment, unfair shift coverage, and broken project teams. Negotiating a real win-win agreement starts by naming each person's underlying core interests—like Samira's 8:00 AM lab sleep need and Leo's midnight post-shift meal need—rather than fighting over rigid demands. Once both sets of interests sit openly on the table, you brainstorm reciprocal commitments that protect both people, write the exact terms down clearly so nobody relies on memory, and include a built-in review date to tweak the agreement calmly if schedules shift.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-real-agreement-guided", title: "Reach terms that each person can accept: guided practice",
     skillId: S_aivoSocial12NegotiateRealAgreement, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-negotiate-real-agreement","steps"],
@@ -654,10 +573,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Written Agreement Draft between Leo and Samira. Why does Clause 1 qualify as a genuine win-win rather than a one-sided compromise? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Written Agreement Draft between Leo and Samira. Why does Clause 1 qualify as a genuine win-win rather than a one-sided compromise? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Written Agreement Draft between Leo and Samira. Why does Clause 1 qualify as a genuine win-win rather than a one-sided compromise? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful interest-based negotiation worksheet, written agreement template, mutual-terms checklist, and 30-day review card on the desk, inspect the Written Agreement Draft between Leo and Samira. Why does Clause 1 qualify as a genuine win-win rather than a one-sided compromise? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-real-agreement-independent", title: "Reach terms that each person can accept: independent check",
     skillId: S_aivoSocial12NegotiateRealAgreement, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-negotiate-real-agreement"],
@@ -668,10 +585,8 @@ const activities: Activity[] = [
   }, [
     "Two senior co-captains, Devon and Elena, are dividing responsibilities for a twenty-page robotics engineering notebook due in four weeks. Devon works Tuesday/Thursday evenings; Elena coaches youth swimming on Saturday mornings. Which written project agreement makes each party's commitments genuinely clear and enforceable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two senior co-captains, Devon and Elena, are dividing responsibilities for a twenty-page robotics engineering notebook due in four weeks. Devon works Tuesday/Thursday evenings; Elena coaches youth swimming on Saturday mornings. Which written project agreement makes each party's commitments genuinely clear and enforceable? Answer with a single key word, number, tap, or card choice.",
-    "Two senior co-captains, Devon and Elena, are dividing responsibilities for a twenty-page robotics engineering notebook due in four weeks. Devon works Tuesday/Thursday evenings; Elena coaches youth swimming on Saturday mornings. Which written project agreement makes each party's commitments genuinely clear and enforceable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful interest-based negotiation worksheet, written agreement template, mutual-terms checklist, and 30-day review card on the desk, two senior co-captains, Devon and Elena, are dividing responsibilities for a twenty-page robotics engineering notebook due in four weeks. Devon works Tuesday/Thursday evenings; Elena coaches youth swimming on Saturday mornings. Which written project agreement makes each party's commitments genuinely clear and enforceable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-real-agreement-match", title: "Reach terms that each person can accept: sort and match",
     skillId: S_aivoSocial12NegotiateRealAgreement, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-negotiate-real-agreement"],
@@ -687,10 +602,8 @@ const activities: Activity[] = [
   }, [
     "Match each clause inside a written roommate, shift, or project agreement to the negotiation element it establishes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each clause inside a written roommate, shift, or project agreement to the negotiation element it establishes. Tap, slide, or name each matching pair.",
-    "Match each clause inside a written roommate, shift, or project agreement to the negotiation element it establishes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful interest-based negotiation worksheet, written agreement template, mutual-terms checklist, and 30-day review card on the desk, match each clause inside a written roommate, shift, or project agreement to the negotiation element it establishes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-real-agreement-check", title: "Reach terms that each person can accept: formative check",
     skillId: S_aivoSocial12NegotiateRealAgreement, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-negotiate-real-agreement","rubric-cards"],
@@ -701,10 +614,8 @@ const activities: Activity[] = [
   }, [
     "Why is including a scheduled 30-day review check-in inside a written roommate or workplace shift agreement so valuable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is including a scheduled 30-day review check-in inside a written roommate or workplace shift agreement so valuable? Answer with a single key word, number, tap, or card choice.",
-    "Why is including a scheduled 30-day review check-in inside a written roommate or workplace shift agreement so valuable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful interest-based negotiation worksheet, written agreement template, mutual-terms checklist, and 30-day review card on the desk, why is including a scheduled 30-day review check-in inside a written roommate or workplace shift agreement so valuable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-real-agreement-reteach", title: "Reach terms that each person can accept: another way in",
     skillId: S_aivoSocial12NegotiateRealAgreement, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-negotiate-real-agreement","steps"],
@@ -713,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "Turn tense negotiations into durable written agreements using four plain steps. Step one: name what each person genuinely needs underneath their opening demand. Step two: trade across differences so both sides protect their top priority—like evening quiet swapped for morning quiet. Step three: put the exact commitments, boundaries, and numbers into writing where both people can review and sign or confirm by message/AAC. Step four: set a short review date on the calendar so revising the deal later feels like routine maintenance rather than conflict. Follow the worked example step by step; replay or pause any part before continuing.",
     "Turn tense negotiations into durable written agreements using four plain steps. Step one: name what each person genuinely needs underneath their opening demand. Step two: trade across differences so both sides protect their top priority—like evening quiet swapped for morning quiet. Step three: put the exact commitments, boundaries, and numbers into writing where both people can review and sign or confirm by message/AAC. Step four: set a short review date on the calendar so revising the deal later feels like routine maintenance rather than conflict. Listen or read along; use a key word, tap, or card when ready.",
-    "Turn tense negotiations into durable written agreements using four plain steps. Step one: name what each person genuinely needs underneath their opening demand. Step two: trade across differences so both sides protect their top priority—like evening quiet swapped for morning quiet. Step three: put the exact commitments, boundaries, and numbers into writing where both people can review and sign or confirm by message/AAC. Step four: set a short review date on the calendar so revising the deal later feels like routine maintenance rather than conflict. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful interest-based negotiation worksheet, written agreement template, mutual-terms checklist, and 30-day review card mirroring the lesson board while reading aloud; no response is required yet. Say: Turn tense negotiations into durable written agreements using four plain steps. Step one: name what each person genuinely needs underneath their opening demand. Step two: trade across differences so both sides protect their top priority—like evening quiet swapped for morning quiet. Step three: put the exact commitments, boundaries, and numbers into writing where both people can review and sign or confirm by message/AAC. Step four: set a short review date on the calendar so revising the deal later feels like routine maintenance rather than conflict.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-real-agreement-transfer", title: "Reach terms that each person can accept: co-op shift-coverage roster",
     skillId: S_aivoSocial12NegotiateRealAgreement, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -728,10 +637,8 @@ const activities: Activity[] = [
   }, [
     "At a campus coffee cart, student workers Kai and Tessa both want Friday evenings free, yet the cart must remain staffed Fridays from 4:00 to 8:00 PM. Kai prefers Sunday morning openings; Tessa prefers Saturday afternoons. Which written agreement resolves the conflict fairly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a campus coffee cart, student workers Kai and Tessa both want Friday evenings free, yet the cart must remain staffed Fridays from 4:00 to 8:00 PM. Kai prefers Sunday morning openings; Tessa prefers Saturday afternoons. Which written agreement resolves the conflict fairly? Answer with a single key word, number, tap, or card choice.",
-    "At a campus coffee cart, student workers Kai and Tessa both want Friday evenings free, yet the cart must remain staffed Fridays from 4:00 to 8:00 PM. Kai prefers Sunday morning openings; Tessa prefers Saturday afternoons. Which written agreement resolves the conflict fairly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful interest-based negotiation worksheet, written agreement template, mutual-terms checklist, and 30-day review card on the desk, at a campus coffee cart, student workers Kai and Tessa both want Friday evenings free, yet the cart must remain staffed Fridays from 4:00 to 8:00 PM. Kai prefers Sunday morning openings; Tessa prefers Saturday afternoons. Which written agreement resolves the conflict fairly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-real-agreement-show", title: "Reach terms that each person can accept: show what you know",
     skillId: S_aivoSocial12NegotiateRealAgreement, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-negotiate-real-agreement","rubric-cards","help-cards"],
@@ -743,10 +650,8 @@ const activities: Activity[] = [
   }, [
     "Preparing to share a two-bedroom apartment next fall, Mateo (who uses an AAC device and prefers predictable weekly chore schedules) and Noah (who works rotating retail shifts and likes hosting two friends on Saturdays) negotiate house norms. Which written agreement best reflects mutually acceptable terms? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Preparing to share a two-bedroom apartment next fall, Mateo (who uses an AAC device and prefers predictable weekly chore schedules) and Noah (who works rotating retail shifts and likes hosting two friends on Saturdays) negotiate house norms. Which written agreement best reflects mutually acceptable terms? Answer with a single key word, number, tap, or card choice.",
-    "Preparing to share a two-bedroom apartment next fall, Mateo (who uses an AAC device and prefers predictable weekly chore schedules) and Noah (who works rotating retail shifts and likes hosting two friends on Saturdays) negotiate house norms. Which written agreement best reflects mutually acceptable terms? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful interest-based negotiation worksheet, written agreement template, mutual-terms checklist, and 30-day review card on the desk, preparing to share a two-bedroom apartment next fall, Mateo (who uses an AAC device and prefers predictable weekly chore schedules) and Noah (who works rotating retail shifts and likes hosting two friends on Saturdays) negotiate house norms. Which written agreement best reflects mutually acceptable terms? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-with-restating-instruction", title: "Check the other side’s meaning before bargaining: worked example",
     skillId: S_aivoSocial12NegotiateWithRestating, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-negotiate-with-restating","steps"],
@@ -755,10 +660,8 @@ const activities: Activity[] = [
   }, [
     "In most workplace and civic disagreements, people stop listening halfway through the other side's sentence because they are already rehearsing their own counter-attack. Negotiating with restating breaks that logjam: before you make a single ask or counter-offer, you summarize the other party's core concerns, constraints, and stakes in calm, accurate language—and check whether THEY agree you got it right. That simple confirmation step lowers defensiveness immediately because the other person knows you are solving their real problem alongside yours. Notice in Caleb's dialogue how Response 2 names Rosa's exact staffing constraint and asks for confirmation before proposing a qualified Friday swap. Follow the worked example step by step; replay or pause any part before continuing.",
     "In most workplace and civic disagreements, people stop listening halfway through the other side's sentence because they are already rehearsing their own counter-attack. Negotiating with restating breaks that logjam: before you make a single ask or counter-offer, you summarize the other party's core concerns, constraints, and stakes in calm, accurate language—and check whether THEY agree you got it right. That simple confirmation step lowers defensiveness immediately because the other person knows you are solving their real problem alongside yours. Notice in Caleb's dialogue how Response 2 names Rosa's exact staffing constraint and asks for confirmation before proposing a qualified Friday swap. Listen or read along; use a key word, tap, or card when ready.",
-    "In most workplace and civic disagreements, people stop listening halfway through the other side's sentence because they are already rehearsing their own counter-attack. Negotiating with restating breaks that logjam: before you make a single ask or counter-offer, you summarize the other party's core concerns, constraints, and stakes in calm, accurate language—and check whether THEY agree you got it right. That simple confirmation step lowers defensiveness immediately because the other person knows you are solving their real problem alongside yours. Notice in Caleb's dialogue how Response 2 names Rosa's exact staffing constraint and asks for confirmation before proposing a qualified Friday swap. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful restatement dialogue cards, workplace and civic scenario prompts, looping-for-accuracy checklist, and AAC or text response board mirroring the lesson board while reading aloud; no response is required yet. Say: In most workplace and civic disagreements, people stop listening halfway through the other side's sentence because they are already rehearsing their own counter-attack. Negotiating with restating breaks that logjam: before you make a single ask or counter-offer, you summarize the other party's core concerns, constraints, and stakes in calm, accurate language—and check whether THEY agree you got it right. That simple confirmation step lowers defensiveness immediately because the other person knows you are solving their real problem alongside yours. Notice in Caleb's dialogue how Response 2 names Rosa's exact staffing constraint and asks for confirmation before proposing a qualified Friday swap.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-with-restating-guided", title: "Check the other side’s meaning before bargaining: guided practice",
     skillId: S_aivoSocial12NegotiateWithRestating, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-negotiate-with-restating","steps"],
@@ -768,10 +671,8 @@ const activities: Activity[] = [
   }, [
     "Compare the three candidate responses in the Café Scheduling Dialogue. Why does Response 2 open the door to a constructive negotiation while Responses 1 and 3 stall it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the three candidate responses in the Café Scheduling Dialogue. Why does Response 2 open the door to a constructive negotiation while Responses 1 and 3 stall it? Answer with a single key word, number, tap, or card choice.",
-    "Compare the three candidate responses in the Café Scheduling Dialogue. Why does Response 2 open the door to a constructive negotiation while Responses 1 and 3 stall it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restatement dialogue cards, workplace and civic scenario prompts, looping-for-accuracy checklist, and AAC or text response board on the desk, compare the three candidate responses in the Café Scheduling Dialogue. Why does Response 2 open the door to a constructive negotiation while Responses 1 and 3 stall it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-with-restating-independent", title: "Check the other side’s meaning before bargaining: independent check",
     skillId: S_aivoSocial12NegotiateWithRestating, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-negotiate-with-restating"],
@@ -782,10 +683,8 @@ const activities: Activity[] = [
   }, [
     "At a city planning hearing, a small-business owner tells student transit advocates: 'Removing six curb parking spaces for a protected bike lane worries me because my elderly bakery customers can't walk three blocks carrying heavy boxes.' Which opening reply best checks the owner's meaning to his satisfaction before offering a counter-proposal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a city planning hearing, a small-business owner tells student transit advocates: 'Removing six curb parking spaces for a protected bike lane worries me because my elderly bakery customers can't walk three blocks carrying heavy boxes.' Which opening reply best checks the owner's meaning to his satisfaction before offering a counter-proposal? Answer with a single key word, number, tap, or card choice.",
-    "At a city planning hearing, a small-business owner tells student transit advocates: 'Removing six curb parking spaces for a protected bike lane worries me because my elderly bakery customers can't walk three blocks carrying heavy boxes.' Which opening reply best checks the owner's meaning to his satisfaction before offering a counter-proposal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restatement dialogue cards, workplace and civic scenario prompts, looping-for-accuracy checklist, and AAC or text response board on the desk, at a city planning hearing, a small-business owner tells student transit advocates: 'Removing six curb parking spaces for a protected bike lane worries me because my elderly bakery customers can't walk three blocks carrying heavy boxes.' Which opening reply best checks the owner's meaning to his satisfaction before offering a counter-proposal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-with-restating-match", title: "Check the other side’s meaning before bargaining: sort and match",
     skillId: S_aivoSocial12NegotiateWithRestating, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-negotiate-with-restating"],
@@ -801,10 +700,8 @@ const activities: Activity[] = [
   }, [
     "Sort each negotiation reply into whether it performs accurate restating or commits a listening breakdown. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each negotiation reply into whether it performs accurate restating or commits a listening breakdown. Tap, slide, or name each matching pair.",
-    "Sort each negotiation reply into whether it performs accurate restating or commits a listening breakdown. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful restatement dialogue cards, workplace and civic scenario prompts, looping-for-accuracy checklist, and AAC or text response board on the desk, sort each negotiation reply into whether it performs accurate restating or commits a listening breakdown. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-with-restating-check", title: "Check the other side’s meaning before bargaining: formative check",
     skillId: S_aivoSocial12NegotiateWithRestating, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-negotiate-with-restating","rubric-cards"],
@@ -815,10 +712,8 @@ const activities: Activity[] = [
   }, [
     "What is the critical final step right after you restate the other side's position in your own words? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What is the critical final step right after you restate the other side's position in your own words? Answer with a single key word, number, tap, or card choice.",
-    "What is the critical final step right after you restate the other side's position in your own words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restatement dialogue cards, workplace and civic scenario prompts, looping-for-accuracy checklist, and AAC or text response board on the desk, what is the critical final step right after you restate the other side's position in your own words? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-with-restating-reteach", title: "Check the other side’s meaning before bargaining: another way in",
     skillId: S_aivoSocial12NegotiateWithRestating, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-negotiate-with-restating","steps"],
@@ -827,10 +722,8 @@ const activities: Activity[] = [
   }, [
     "Think of restating before bargaining as confirming the exact math problem before solving it. Listen without interrupting—taking brief written notes or composing on your AAC/text tool if helpful. Then feed back the heart of their concern in neutral, respectful words: 'It sounds like [their main need/constraint] matters most here because [their reason]—am I reading that right?' Only once they say 'Yes, exactly'—or clarify one piece you missed—should you introduce a proposal designed to satisfy both their stated constraint and your own need. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of restating before bargaining as confirming the exact math problem before solving it. Listen without interrupting—taking brief written notes or composing on your AAC/text tool if helpful. Then feed back the heart of their concern in neutral, respectful words: 'It sounds like [their main need/constraint] matters most here because [their reason]—am I reading that right?' Only once they say 'Yes, exactly'—or clarify one piece you missed—should you introduce a proposal designed to satisfy both their stated constraint and your own need. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of restating before bargaining as confirming the exact math problem before solving it. Listen without interrupting—taking brief written notes or composing on your AAC/text tool if helpful. Then feed back the heart of their concern in neutral, respectful words: 'It sounds like [their main need/constraint] matters most here because [their reason]—am I reading that right?' Only once they say 'Yes, exactly'—or clarify one piece you missed—should you introduce a proposal designed to satisfy both their stated constraint and your own need. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful restatement dialogue cards, workplace and civic scenario prompts, looping-for-accuracy checklist, and AAC or text response board mirroring the lesson board while reading aloud; no response is required yet. Say: Think of restating before bargaining as confirming the exact math problem before solving it. Listen without interrupting—taking brief written notes or composing on your AAC/text tool if helpful. Then feed back the heart of their concern in neutral, respectful words: 'It sounds like [their main need/constraint] matters most here because [their reason]—am I reading that right?' Only once they say 'Yes, exactly'—or clarify one piece you missed—should you introduce a proposal designed to satisfy both their stated constraint and your own need.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-with-restating-transfer", title: "Check the other side’s meaning before bargaining: neighborhood noise-ordinance roundtable",
     skillId: S_aivoSocial12NegotiateWithRestating, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -842,10 +735,8 @@ const activities: Activity[] = [
   }, [
     "During a community roundtable on outdoor teen concert permits, a retired neighbor says, 'I love seeing young musicians perform, yet last summer bass speakers shook my windows past 10:30 PM on work nights.' How should student organizer Priya respond first before proposing an 8:30 PM sound curfew? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a community roundtable on outdoor teen concert permits, a retired neighbor says, 'I love seeing young musicians perform, yet last summer bass speakers shook my windows past 10:30 PM on work nights.' How should student organizer Priya respond first before proposing an 8:30 PM sound curfew? Answer with a single key word, number, tap, or card choice.",
-    "During a community roundtable on outdoor teen concert permits, a retired neighbor says, 'I love seeing young musicians perform, yet last summer bass speakers shook my windows past 10:30 PM on work nights.' How should student organizer Priya respond first before proposing an 8:30 PM sound curfew? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restatement dialogue cards, workplace and civic scenario prompts, looping-for-accuracy checklist, and AAC or text response board on the desk, during a community roundtable on outdoor teen concert permits, a retired neighbor says, 'I love seeing young musicians perform, yet last summer bass speakers shook my windows past 10:30 PM on work nights.' How should student organizer Priya respond first before proposing an 8:30 PM sound curfew? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-negotiate-with-restating-show", title: "Check the other side’s meaning before bargaining: show what you know",
     skillId: S_aivoSocial12NegotiateWithRestating, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-negotiate-with-restating","rubric-cards","help-cards"],
@@ -857,10 +748,8 @@ const activities: Activity[] = [
   }, [
     "An auto-shop supervisor tells apprentice Owen, 'I hesitated to let you lead brake inspections because any missed caliper bolt creates a serious liability risk for the customer and our shop license.' Which complete two-step move demonstrates negotiating with restating? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An auto-shop supervisor tells apprentice Owen, 'I hesitated to let you lead brake inspections because any missed caliper bolt creates a serious liability risk for the customer and our shop license.' Which complete two-step move demonstrates negotiating with restating? Answer with a single key word, number, tap, or card choice.",
-    "An auto-shop supervisor tells apprentice Owen, 'I hesitated to let you lead brake inspections because any missed caliper bolt creates a serious liability risk for the customer and our shop license.' Which complete two-step move demonstrates negotiating with restating? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful restatement dialogue cards, workplace and civic scenario prompts, looping-for-accuracy checklist, and AAC or text response board on the desk, an auto-shop supervisor tells apprentice Owen, 'I hesitated to let you lead brake inspections because any missed caliper bolt creates a serious liability risk for the customer and our shop license.' Which complete two-step move demonstrates negotiating with restating? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-personal-decision-rules-instruction", title: "Make personal boundaries actionable: worked example",
     skillId: S_aivoSocial12PersonalDecisionRules, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-personal-decision-rules","steps"],
@@ -869,10 +758,8 @@ const activities: Activity[] = [
   }, [
     "Abstract values like 'integrity,' 'respect,' or 'financial wisdom' sound admirable on a wall poster, yet under social pressure or workplace rush they are surprisingly easy to bend in the moment. Personal decision rules convert those values into bright, pre-decided lines you will not cross—stated in clear behavioral terms ('When X occurs, I will / will not Y') with a concrete example for each. Because you wrote the rule calmly ahead of time, you do not have to renegotiate your ethics from scratch at 9:00 PM when a manager pressures you to cut a safety corner or a friend pushes you to forward someone's private photo. Reviewing your rules annually keeps them aligned with adult responsibilities. Follow the worked example step by step; replay or pause any part before continuing.",
     "Abstract values like 'integrity,' 'respect,' or 'financial wisdom' sound admirable on a wall poster, yet under social pressure or workplace rush they are surprisingly easy to bend in the moment. Personal decision rules convert those values into bright, pre-decided lines you will not cross—stated in clear behavioral terms ('When X occurs, I will / will not Y') with a concrete example for each. Because you wrote the rule calmly ahead of time, you do not have to renegotiate your ethics from scratch at 9:00 PM when a manager pressures you to cut a safety corner or a friend pushes you to forward someone's private photo. Reviewing your rules annually keeps them aligned with adult responsibilities. Listen or read along; use a key word, tap, or card when ready.",
-    "Abstract values like 'integrity,' 'respect,' or 'financial wisdom' sound admirable on a wall poster, yet under social pressure or workplace rush they are surprisingly easy to bend in the moment. Personal decision rules convert those values into bright, pre-decided lines you will not cross—stated in clear behavioral terms ('When X occurs, I will / will not Y') with a concrete example for each. Because you wrote the rule calmly ahead of time, you do not have to renegotiate your ethics from scratch at 9:00 PM when a manager pressures you to cut a safety corner or a friend pushes you to forward someone's private photo. Reviewing your rules annually keeps them aligned with adult responsibilities. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful values-to-rules translation worksheet, decision-boundary cards, ethical scenario strips, and personal review log mirroring the lesson board while reading aloud; no response is required yet. Say: Abstract values like 'integrity,' 'respect,' or 'financial wisdom' sound admirable on a wall poster, yet under social pressure or workplace rush they are surprisingly easy to bend in the moment. Personal decision rules convert those values into bright, pre-decided lines you will not cross—stated in clear behavioral terms ('When X occurs, I will / will not Y') with a concrete example for each. Because you wrote the rule calmly ahead of time, you do not have to renegotiate your ethics from scratch at 9:00 PM when a manager pressures you to cut a safety corner or a friend pushes you to forward someone's private photo. Reviewing your rules annually keeps them aligned with adult responsibilities.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-personal-decision-rules-guided", title: "Make personal boundaries actionable: guided practice",
     skillId: S_aivoSocial12PersonalDecisionRules, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-personal-decision-rules","steps"],
@@ -882,10 +769,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Maya's Transition Charter. What separates her three personal decision rules from vague value slogans like 'Be honest' or 'Be smart with money'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Maya's Transition Charter. What separates her three personal decision rules from vague value slogans like 'Be honest' or 'Be smart with money'? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Maya's Transition Charter. What separates her three personal decision rules from vague value slogans like 'Be honest' or 'Be smart with money'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful values-to-rules translation worksheet, decision-boundary cards, ethical scenario strips, and personal review log on the desk, inspect Maya's Transition Charter. What separates her three personal decision rules from vague value slogans like 'Be honest' or 'Be smart with money'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-personal-decision-rules-independent", title: "Make personal boundaries actionable: independent check",
     skillId: S_aivoSocial12PersonalDecisionRules, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-personal-decision-rules"],
@@ -896,10 +781,8 @@ const activities: Activity[] = [
   }, [
     "Devon values privacy, workplace safety, and steady financial habits. Which drafted statement functions as an actionable personal decision rule rather than a vague wish? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon values privacy, workplace safety, and steady financial habits. Which drafted statement functions as an actionable personal decision rule rather than a vague wish? Answer with a single key word, number, tap, or card choice.",
-    "Devon values privacy, workplace safety, and steady financial habits. Which drafted statement functions as an actionable personal decision rule rather than a vague wish? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful values-to-rules translation worksheet, decision-boundary cards, ethical scenario strips, and personal review log on the desk, devon values privacy, workplace safety, and steady financial habits. Which drafted statement functions as an actionable personal decision rule rather than a vague wish? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-personal-decision-rules-match", title: "Make personal boundaries actionable: sort and match",
     skillId: S_aivoSocial12PersonalDecisionRules, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-personal-decision-rules"],
@@ -915,10 +798,8 @@ const activities: Activity[] = [
   }, [
     "Match each core young-adult value to the concrete, actionable decision rule that puts it into practice. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each core young-adult value to the concrete, actionable decision rule that puts it into practice. Tap, slide, or name each matching pair.",
-    "Match each core young-adult value to the concrete, actionable decision rule that puts it into practice. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful values-to-rules translation worksheet, decision-boundary cards, ethical scenario strips, and personal review log on the desk, match each core young-adult value to the concrete, actionable decision rule that puts it into practice. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-personal-decision-rules-check", title: "Make personal boundaries actionable: formative check",
     skillId: S_aivoSocial12PersonalDecisionRules, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-personal-decision-rules","rubric-cards"],
@@ -929,10 +810,8 @@ const activities: Activity[] = [
   }, [
     "Why does pairing each personal decision rule with one concrete example strengthen its usefulness during real transition moments? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does pairing each personal decision rule with one concrete example strengthen its usefulness during real transition moments? Answer with a single key word, number, tap, or card choice.",
-    "Why does pairing each personal decision rule with one concrete example strengthen its usefulness during real transition moments? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful values-to-rules translation worksheet, decision-boundary cards, ethical scenario strips, and personal review log on the desk, why does pairing each personal decision rule with one concrete example strengthen its usefulness during real transition moments? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-personal-decision-rules-reteach", title: "Make personal boundaries actionable: another way in",
     skillId: S_aivoSocial12PersonalDecisionRules, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-personal-decision-rules","steps"],
@@ -941,10 +820,8 @@ const activities: Activity[] = [
   }, [
     "Build three personal decision rules you can actually carry into work, college, and friendships using a simple two-part formula. Part 1 (The Bright Line): 'Because I value [value], I will not [specific behavior] / I will always [specific safeguard].' Part 2 (The Stress Test): name one realistic situation—like a rushed shift, a pushy salesperson, or a tense group chat—where that rule will be tested. Pre-deciding your bright lines while calm protects your autonomy when real-world pressure rises. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build three personal decision rules you can actually carry into work, college, and friendships using a simple two-part formula. Part 1 (The Bright Line): 'Because I value [value], I will not [specific behavior] / I will always [specific safeguard].' Part 2 (The Stress Test): name one realistic situation—like a rushed shift, a pushy salesperson, or a tense group chat—where that rule will be tested. Pre-deciding your bright lines while calm protects your autonomy when real-world pressure rises. Listen or read along; use a key word, tap, or card when ready.",
-    "Build three personal decision rules you can actually carry into work, college, and friendships using a simple two-part formula. Part 1 (The Bright Line): 'Because I value [value], I will not [specific behavior] / I will always [specific safeguard].' Part 2 (The Stress Test): name one realistic situation—like a rushed shift, a pushy salesperson, or a tense group chat—where that rule will be tested. Pre-deciding your bright lines while calm protects your autonomy when real-world pressure rises. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful values-to-rules translation worksheet, decision-boundary cards, ethical scenario strips, and personal review log mirroring the lesson board while reading aloud; no response is required yet. Say: Build three personal decision rules you can actually carry into work, college, and friendships using a simple two-part formula. Part 1 (The Bright Line): 'Because I value [value], I will not [specific behavior] / I will always [specific safeguard].' Part 2 (The Stress Test): name one realistic situation—like a rushed shift, a pushy salesperson, or a tense group chat—where that rule will be tested. Pre-deciding your bright lines while calm protects your autonomy when real-world pressure rises.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-personal-decision-rules-transfer", title: "Make personal boundaries actionable: first freelance design contract",
     skillId: S_aivoSocial12PersonalDecisionRules, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -956,10 +833,8 @@ const activities: Activity[] = [
   }, [
     "A local event promoter asks senior graphic designer Amara to copy a rival band's copyrighted logo with minor color tweaks and promises cash 'off the books' if she sends the file tonight. Applying actionable personal decision rules, which response holds her boundary cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A local event promoter asks senior graphic designer Amara to copy a rival band's copyrighted logo with minor color tweaks and promises cash 'off the books' if she sends the file tonight. Applying actionable personal decision rules, which response holds her boundary cleanly? Answer with a single key word, number, tap, or card choice.",
-    "A local event promoter asks senior graphic designer Amara to copy a rival band's copyrighted logo with minor color tweaks and promises cash 'off the books' if she sends the file tonight. Applying actionable personal decision rules, which response holds her boundary cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful values-to-rules translation worksheet, decision-boundary cards, ethical scenario strips, and personal review log on the desk, a local event promoter asks senior graphic designer Amara to copy a rival band's copyrighted logo with minor color tweaks and promises cash 'off the books' if she sends the file tonight. Applying actionable personal decision rules, which response holds her boundary cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-personal-decision-rules-show", title: "Make personal boundaries actionable: show what you know",
     skillId: S_aivoSocial12PersonalDecisionRules, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-personal-decision-rules","rubric-cards","help-cards"],
@@ -971,10 +846,8 @@ const activities: Activity[] = [
   }, [
     "Nora wants to finalize three personal decision rules before graduating and starting a clinic reception job plus sharing an apartment. Which draft completes the full skill with three distinct values-based lines and matching examples? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nora wants to finalize three personal decision rules before graduating and starting a clinic reception job plus sharing an apartment. Which draft completes the full skill with three distinct values-based lines and matching examples? Answer with a single key word, number, tap, or card choice.",
-    "Nora wants to finalize three personal decision rules before graduating and starting a clinic reception job plus sharing an apartment. Which draft completes the full skill with three distinct values-based lines and matching examples? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful values-to-rules translation worksheet, decision-boundary cards, ethical scenario strips, and personal review log on the desk, nora wants to finalize three personal decision rules before graduating and starting a clinic reception job plus sharing an apartment. Which draft completes the full skill with three distinct values-based lines and matching examples? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-plan-culture-learning-instruction", title: "Learn a new setting through observation and questions: worked example",
     skillId: S_aivoSocial12PlanCultureLearning, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-plan-culture-learning","steps"],
@@ -983,10 +856,8 @@ const activities: Activity[] = [
   }, [
     "Every workplace has two handbooks: the printed orientation packet and the living daily culture—how teammates signal urgency, when people actually take breaks, whether questions work better by message or quick huddle, and what makes shift handoffs smooth. Walking into a new job assuming it runs just like high school—or guessing blindly without checking—creates avoidable friction. A structured culture-learning plan lays out three practical decisions ahead of time: WHO to watch across distinct roles, WHAT specific norms to observe and clarify, and WHEN to ask questions so you gather insight respectfully without interrupting peak workflow. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every workplace has two handbooks: the printed orientation packet and the living daily culture—how teammates signal urgency, when people actually take breaks, whether questions work better by message or quick huddle, and what makes shift handoffs smooth. Walking into a new job assuming it runs just like high school—or guessing blindly without checking—creates avoidable friction. A structured culture-learning plan lays out three practical decisions ahead of time: WHO to watch across distinct roles, WHAT specific norms to observe and clarify, and WHEN to ask questions so you gather insight respectfully without interrupting peak workflow. Listen or read along; use a key word, tap, or card when ready.",
-    "Every workplace has two handbooks: the printed orientation packet and the living daily culture—how teammates signal urgency, when people actually take breaks, whether questions work better by message or quick huddle, and what makes shift handoffs smooth. Walking into a new job assuming it runs just like high school—or guessing blindly without checking—creates avoidable friction. A structured culture-learning plan lays out three practical decisions ahead of time: WHO to watch across distinct roles, WHAT specific norms to observe and clarify, and WHEN to ask questions so you gather insight respectfully without interrupting peak workflow. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 30-day workplace observation log, question-timing matrix, role-guide directory, and onboarding notes or AAC prompt card mirroring the lesson board while reading aloud; no response is required yet. Say: Every workplace has two handbooks: the printed orientation packet and the living daily culture—how teammates signal urgency, when people actually take breaks, whether questions work better by message or quick huddle, and what makes shift handoffs smooth. Walking into a new job assuming it runs just like high school—or guessing blindly without checking—creates avoidable friction. A structured culture-learning plan lays out three practical decisions ahead of time: WHO to watch across distinct roles, WHAT specific norms to observe and clarify, and WHEN to ask questions so you gather insight respectfully without interrupting peak workflow.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-plan-culture-learning-guided", title: "Learn a new setting through observation and questions: guided practice",
     skillId: S_aivoSocial12PlanCultureLearning, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-plan-culture-learning","steps"],
@@ -996,10 +867,8 @@ const activities: Activity[] = [
   }, [
     "Using the 30-Day Workplace Culture Learning Plan, when is the strongest time for a new clerk to ask Tasha (onboarding buddy) about preferred team email formatting versus asking about a suspected patient-privacy error? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the 30-Day Workplace Culture Learning Plan, when is the strongest time for a new clerk to ask Tasha (onboarding buddy) about preferred team email formatting versus asking about a suspected patient-privacy error? Answer with a single key word, number, tap, or card choice.",
-    "Using the 30-Day Workplace Culture Learning Plan, when is the strongest time for a new clerk to ask Tasha (onboarding buddy) about preferred team email formatting versus asking about a suspected patient-privacy error? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-day workplace observation log, question-timing matrix, role-guide directory, and onboarding notes or AAC prompt card on the desk, using the 30-Day Workplace Culture Learning Plan, when is the strongest time for a new clerk to ask Tasha (onboarding buddy) about preferred team email formatting versus asking about a suspected patient-privacy error? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-plan-culture-learning-independent", title: "Learn a new setting through observation and questions: independent check",
     skillId: S_aivoSocial12PlanCultureLearning, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-plan-culture-learning"],
@@ -1010,10 +879,8 @@ const activities: Activity[] = [
   }, [
     "During his first week at a neighborhood print-and-shipping shop, Mateo notices coworkers stop personal chatter whenever the counter bell rings twice, yet use casual humor while sorting boxes in back. He wonders whether wearing one noise-dampening earbud in the back room is acceptable. Who and how should he ask? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During his first week at a neighborhood print-and-shipping shop, Mateo notices coworkers stop personal chatter whenever the counter bell rings twice, yet use casual humor while sorting boxes in back. He wonders whether wearing one noise-dampening earbud in the back room is acceptable. Who and how should he ask? Answer with a single key word, number, tap, or card choice.",
-    "During his first week at a neighborhood print-and-shipping shop, Mateo notices coworkers stop personal chatter whenever the counter bell rings twice, yet use casual humor while sorting boxes in back. He wonders whether wearing one noise-dampening earbud in the back room is acceptable. Who and how should he ask? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-day workplace observation log, question-timing matrix, role-guide directory, and onboarding notes or AAC prompt card on the desk, during his first week at a neighborhood print-and-shipping shop, Mateo notices coworkers stop personal chatter whenever the counter bell rings twice, yet use casual humor while sorting boxes in back. He wonders whether wearing one noise-dampening earbud in the back room is acceptable. Who and how should he ask? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-plan-culture-learning-match", title: "Learn a new setting through observation and questions: sort and match",
     skillId: S_aivoSocial12PlanCultureLearning, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-plan-culture-learning"],
@@ -1029,10 +896,8 @@ const activities: Activity[] = [
   }, [
     "Match each culture-learning question in a new workplace to the best person or observation source. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each culture-learning question in a new workplace to the best person or observation source. Tap, slide, or name each matching pair.",
-    "Match each culture-learning question in a new workplace to the best person or observation source. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 30-day workplace observation log, question-timing matrix, role-guide directory, and onboarding notes or AAC prompt card on the desk, match each culture-learning question in a new workplace to the best person or observation source. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-plan-culture-learning-check", title: "Learn a new setting through observation and questions: formative check",
     skillId: S_aivoSocial12PlanCultureLearning, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-plan-culture-learning","rubric-cards"],
@@ -1043,10 +908,8 @@ const activities: Activity[] = [
   }, [
     "Why does keeping a small pocket notepad or phone/AAC question list during your first two weeks improve how coworkers experience your onboarding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does keeping a small pocket notepad or phone/AAC question list during your first two weeks improve how coworkers experience your onboarding? Answer with a single key word, number, tap, or card choice.",
-    "Why does keeping a small pocket notepad or phone/AAC question list during your first two weeks improve how coworkers experience your onboarding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-day workplace observation log, question-timing matrix, role-guide directory, and onboarding notes or AAC prompt card on the desk, why does keeping a small pocket notepad or phone/AAC question list during your first two weeks improve how coworkers experience your onboarding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-plan-culture-learning-reteach", title: "Learn a new setting through observation and questions: another way in",
     skillId: S_aivoSocial12PlanCultureLearning, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-plan-culture-learning","steps"],
@@ -1055,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Treat your first thirty days in any new workplace like learning the rhythm of a new city—observe first, verify respectfully, and match your timing. Use three anchors: Who (supervisor for priorities, buddy for daily etiquette, respected veterans for craft), What (communication channels, break rhythm, urgency signals, handoff habits), and When (immediate for safety/compliance; batched into brief huddles or check-ins for routine norms). Asking curious, well-timed questions shows young-adult professionalism, never weakness. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat your first thirty days in any new workplace like learning the rhythm of a new city—observe first, verify respectfully, and match your timing. Use three anchors: Who (supervisor for priorities, buddy for daily etiquette, respected veterans for craft), What (communication channels, break rhythm, urgency signals, handoff habits), and When (immediate for safety/compliance; batched into brief huddles or check-ins for routine norms). Asking curious, well-timed questions shows young-adult professionalism, never weakness. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat your first thirty days in any new workplace like learning the rhythm of a new city—observe first, verify respectfully, and match your timing. Use three anchors: Who (supervisor for priorities, buddy for daily etiquette, respected veterans for craft), What (communication channels, break rhythm, urgency signals, handoff habits), and When (immediate for safety/compliance; batched into brief huddles or check-ins for routine norms). Asking curious, well-timed questions shows young-adult professionalism, never weakness. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 30-day workplace observation log, question-timing matrix, role-guide directory, and onboarding notes or AAC prompt card mirroring the lesson board while reading aloud; no response is required yet. Say: Treat your first thirty days in any new workplace like learning the rhythm of a new city—observe first, verify respectfully, and match your timing. Use three anchors: Who (supervisor for priorities, buddy for daily etiquette, respected veterans for craft), What (communication channels, break rhythm, urgency signals, handoff habits), and When (immediate for safety/compliance; batched into brief huddles or check-ins for routine norms). Asking curious, well-timed questions shows young-adult professionalism, never weakness.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-plan-culture-learning-transfer", title: "Learn a new setting through observation and questions: apprenticeship machine shop",
     skillId: S_aivoSocial12PlanCultureLearning, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -1070,10 +931,8 @@ const activities: Activity[] = [
   }, [
     "Starting a paid machine-shop apprenticeship, Elena wants to learn unwritten expectations around borrowing shared calipers, cleaning workbenches before shift change, and asking journeyworkers for feedback. Which plan applies structured culture learning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Starting a paid machine-shop apprenticeship, Elena wants to learn unwritten expectations around borrowing shared calipers, cleaning workbenches before shift change, and asking journeyworkers for feedback. Which plan applies structured culture learning? Answer with a single key word, number, tap, or card choice.",
-    "Starting a paid machine-shop apprenticeship, Elena wants to learn unwritten expectations around borrowing shared calipers, cleaning workbenches before shift change, and asking journeyworkers for feedback. Which plan applies structured culture learning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-day workplace observation log, question-timing matrix, role-guide directory, and onboarding notes or AAC prompt card on the desk, starting a paid machine-shop apprenticeship, Elena wants to learn unwritten expectations around borrowing shared calipers, cleaning workbenches before shift change, and asking journeyworkers for feedback. Which plan applies structured culture learning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-plan-culture-learning-show", title: "Learn a new setting through observation and questions: show what you know",
     skillId: S_aivoSocial12PlanCultureLearning, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-plan-culture-learning","rubric-cards","help-cards"],
@@ -1085,10 +944,8 @@ const activities: Activity[] = [
   }, [
     "Hired as a summer intake aide at a community recreation center, Carlos wants a concrete plan for learning the center's workplace culture during his first month. Which written plan covers all three components—who to observe, what to ask, and when to ask it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Hired as a summer intake aide at a community recreation center, Carlos wants a concrete plan for learning the center's workplace culture during his first month. Which written plan covers all three components—who to observe, what to ask, and when to ask it? Answer with a single key word, number, tap, or card choice.",
-    "Hired as a summer intake aide at a community recreation center, Carlos wants a concrete plan for learning the center's workplace culture during his first month. Which written plan covers all three components—who to observe, what to ask, and when to ask it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 30-day workplace observation log, question-timing matrix, role-guide directory, and onboarding notes or AAC prompt card on the desk, hired as a summer intake aide at a community recreation center, Carlos wants a concrete plan for learning the center's workplace culture during his first month. Which written plan covers all three components—who to observe, what to ask, and when to ask it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-portable-regulation-plan-instruction", title: "Take a support plan into new surroundings: worked example",
     skillId: S_aivoSocial12PortableRegulationPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-portable-regulation-plan","steps"],
@@ -1097,10 +954,8 @@ const activities: Activity[] = [
   }, [
     "Regulation strategies that work in a quiet high-school counselor's office do not automatically fit a busy café shift, a college lecture hall, or a delayed commuter train. A portable regulation plan translates what genuinely helps your nervous system into compact, setting-ready steps you can carry on a phone lock-screen note, wallet card, or AAC page. Three components make the plan hold up in adult life: spotting your own early cues while you still have steering control, matching discreet practical tools to each environment, and pre-deciding your exact disclosure tier so you never feel pressured into sharing private personal history just to take a brief reset. Follow the worked example step by step; replay or pause any part before continuing.",
     "Regulation strategies that work in a quiet high-school counselor's office do not automatically fit a busy café shift, a college lecture hall, or a delayed commuter train. A portable regulation plan translates what genuinely helps your nervous system into compact, setting-ready steps you can carry on a phone lock-screen note, wallet card, or AAC page. Three components make the plan hold up in adult life: spotting your own early cues while you still have steering control, matching discreet practical tools to each environment, and pre-deciding your exact disclosure tier so you never feel pressured into sharing private personal history just to take a brief reset. Listen or read along; use a key word, tap, or card when ready.",
-    "Regulation strategies that work in a quiet high-school counselor's office do not automatically fit a busy café shift, a college lecture hall, or a delayed commuter train. A portable regulation plan translates what genuinely helps your nervous system into compact, setting-ready steps you can carry on a phone lock-screen note, wallet card, or AAC page. Three components make the plan hold up in adult life: spotting your own early cues while you still have steering control, matching discreet practical tools to each environment, and pre-deciding your exact disclosure tier so you never feel pressured into sharing private personal history just to take a brief reset. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pocket or digital portable regulation card, early-cue checklist, setting-matched tool menu, and disclosure-tier selector mirroring the lesson board while reading aloud; no response is required yet. Say: Regulation strategies that work in a quiet high-school counselor's office do not automatically fit a busy café shift, a college lecture hall, or a delayed commuter train. A portable regulation plan translates what genuinely helps your nervous system into compact, setting-ready steps you can carry on a phone lock-screen note, wallet card, or AAC page. Three components make the plan hold up in adult life: spotting your own early cues while you still have steering control, matching discreet practical tools to each environment, and pre-deciding your exact disclosure tier so you never feel pressured into sharing private personal history just to take a brief reset.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-portable-regulation-plan-guided", title: "Take a support plan into new surroundings: guided practice",
     skillId: S_aivoSocial12PortableRegulationPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-portable-regulation-plan","steps"],
@@ -1110,10 +965,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Portable Regulation Plan card. Why does the plan pair early overload cues (like jaw tension and re-reading sentences) with brief setting-ready resets? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Portable Regulation Plan card. Why does the plan pair early overload cues (like jaw tension and re-reading sentences) with brief setting-ready resets? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Portable Regulation Plan card. Why does the plan pair early overload cues (like jaw tension and re-reading sentences) with brief setting-ready resets? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pocket or digital portable regulation card, early-cue checklist, setting-matched tool menu, and disclosure-tier selector on the desk, inspect the Portable Regulation Plan card. Why does the plan pair early overload cues (like jaw tension and re-reading sentences) with brief setting-ready resets? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-portable-regulation-plan-independent", title: "Take a support plan into new surroundings: independent check",
     skillId: S_aivoSocial12PortableRegulationPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-portable-regulation-plan"],
@@ -1124,10 +977,8 @@ const activities: Activity[] = [
   }, [
     "During a busy Saturday shift at a bookstore, Samira notices her shoulders locking up and checkout noises feeling sharp—her early overload cues. She wants to stay steady without disclosing private medical details to coworkers. Which action follows a well-designed portable regulation plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a busy Saturday shift at a bookstore, Samira notices her shoulders locking up and checkout noises feeling sharp—her early overload cues. She wants to stay steady without disclosing private medical details to coworkers. Which action follows a well-designed portable regulation plan? Answer with a single key word, number, tap, or card choice.",
-    "During a busy Saturday shift at a bookstore, Samira notices her shoulders locking up and checkout noises feeling sharp—her early overload cues. She wants to stay steady without disclosing private medical details to coworkers. Which action follows a well-designed portable regulation plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pocket or digital portable regulation card, early-cue checklist, setting-matched tool menu, and disclosure-tier selector on the desk, during a busy Saturday shift at a bookstore, Samira notices her shoulders locking up and checkout noises feeling sharp—her early overload cues. She wants to stay steady without disclosing private medical details to coworkers. Which action follows a well-designed portable regulation plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-portable-regulation-plan-match", title: "Take a support plan into new surroundings: sort and match",
     skillId: S_aivoSocial12PortableRegulationPlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-portable-regulation-plan"],
@@ -1143,10 +994,8 @@ const activities: Activity[] = [
   }, [
     "Match each component of a portable regulation plan to the real-world transition problem it solves. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each component of a portable regulation plan to the real-world transition problem it solves. Tap, slide, or name each matching pair.",
-    "Match each component of a portable regulation plan to the real-world transition problem it solves. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pocket or digital portable regulation card, early-cue checklist, setting-matched tool menu, and disclosure-tier selector on the desk, match each component of a portable regulation plan to the real-world transition problem it solves. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-portable-regulation-plan-check", title: "Take a support plan into new surroundings: formative check",
     skillId: S_aivoSocial12PortableRegulationPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-portable-regulation-plan","rubric-cards"],
@@ -1157,10 +1006,8 @@ const activities: Activity[] = [
   }, [
     "How does pre-selecting a 'chosen disclosure level' inside your portable regulation plan protect young-adult autonomy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does pre-selecting a 'chosen disclosure level' inside your portable regulation plan protect young-adult autonomy? Answer with a single key word, number, tap, or card choice.",
-    "How does pre-selecting a 'chosen disclosure level' inside your portable regulation plan protect young-adult autonomy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pocket or digital portable regulation card, early-cue checklist, setting-matched tool menu, and disclosure-tier selector on the desk, how does pre-selecting a 'chosen disclosure level' inside your portable regulation plan protect young-adult autonomy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-portable-regulation-plan-reteach", title: "Take a support plan into new surroundings: another way in",
     skillId: S_aivoSocial12PortableRegulationPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-portable-regulation-plan","steps"],
@@ -1169,10 +1016,8 @@ const activities: Activity[] = [
   }, [
     "Design your portable regulation card so it fits on one phone screen or folded index card and travels everywhere you go. Box 1 names two or three early cues your body gives when strain is climbing—remembering that feelings of overload are neutral signals, never flaws. Box 2 lists discreet, realistic tools matched to campus, work, and public transit (hydration, brief step-out, sensory filter, paced exhale, text/AAC phrase). Box 3 sets your boundary on what you share: a short matter-of-fact line for coworkers or peers, and formal channels only when and if you decide. Follow the worked example step by step; replay or pause any part before continuing.",
     "Design your portable regulation card so it fits on one phone screen or folded index card and travels everywhere you go. Box 1 names two or three early cues your body gives when strain is climbing—remembering that feelings of overload are neutral signals, never flaws. Box 2 lists discreet, realistic tools matched to campus, work, and public transit (hydration, brief step-out, sensory filter, paced exhale, text/AAC phrase). Box 3 sets your boundary on what you share: a short matter-of-fact line for coworkers or peers, and formal channels only when and if you decide. Listen or read along; use a key word, tap, or card when ready.",
-    "Design your portable regulation card so it fits on one phone screen or folded index card and travels everywhere you go. Box 1 names two or three early cues your body gives when strain is climbing—remembering that feelings of overload are neutral signals, never flaws. Box 2 lists discreet, realistic tools matched to campus, work, and public transit (hydration, brief step-out, sensory filter, paced exhale, text/AAC phrase). Box 3 sets your boundary on what you share: a short matter-of-fact line for coworkers or peers, and formal channels only when and if you decide. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pocket or digital portable regulation card, early-cue checklist, setting-matched tool menu, and disclosure-tier selector mirroring the lesson board while reading aloud; no response is required yet. Say: Design your portable regulation card so it fits on one phone screen or folded index card and travels everywhere you go. Box 1 names two or three early cues your body gives when strain is climbing—remembering that feelings of overload are neutral signals, never flaws. Box 2 lists discreet, realistic tools matched to campus, work, and public transit (hydration, brief step-out, sensory filter, paced exhale, text/AAC phrase). Box 3 sets your boundary on what you share: a short matter-of-fact line for coworkers or peers, and formal channels only when and if you decide.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-portable-regulation-plan-transfer", title: "Take a support plan into new surroundings: long-distance commuter rail delay",
     skillId: S_aivoSocial12PortableRegulationPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -1184,10 +1029,8 @@ const activities: Activity[] = [
   }, [
     "Stuck on a crowded, loud commuter train halted for forty minutes before a college orientation session, Devon notices rising auditory sensitivity and finds spoken conversation draining. Applying his portable regulation plan, what is his strongest sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Stuck on a crowded, loud commuter train halted for forty minutes before a college orientation session, Devon notices rising auditory sensitivity and finds spoken conversation draining. Applying his portable regulation plan, what is his strongest sequence? Answer with a single key word, number, tap, or card choice.",
-    "Stuck on a crowded, loud commuter train halted for forty minutes before a college orientation session, Devon notices rising auditory sensitivity and finds spoken conversation draining. Applying his portable regulation plan, what is his strongest sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pocket or digital portable regulation card, early-cue checklist, setting-matched tool menu, and disclosure-tier selector on the desk, stuck on a crowded, loud commuter train halted for forty minutes before a college orientation session, Devon notices rising auditory sensitivity and finds spoken conversation draining. Applying his portable regulation plan, what is his strongest sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-portable-regulation-plan-show", title: "Take a support plan into new surroundings: show what you know",
     skillId: S_aivoSocial12PortableRegulationPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-portable-regulation-plan","rubric-cards","help-cards"],
@@ -1199,10 +1042,8 @@ const activities: Activity[] = [
   }, [
     "Before starting a community-college dental-assisting program and evening library job, Kai drafts a portable regulation plan. Which draft covers all three required elements—early signs, best setting-ready strategies, and chosen disclosure level? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before starting a community-college dental-assisting program and evening library job, Kai drafts a portable regulation plan. Which draft covers all three required elements—early signs, best setting-ready strategies, and chosen disclosure level? Answer with a single key word, number, tap, or card choice.",
-    "Before starting a community-college dental-assisting program and evening library job, Kai drafts a portable regulation plan. Which draft covers all three required elements—early signs, best setting-ready strategies, and chosen disclosure level? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pocket or digital portable regulation card, early-cue checklist, setting-matched tool menu, and disclosure-tier selector on the desk, before starting a community-college dental-assisting program and evening library job, Kai drafts a portable regulation plan. Which draft covers all three required elements—early signs, best setting-ready strategies, and chosen disclosure level? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-checkin-instruction", title: "Carry a support check-in into a new setting: worked example",
     skillId: S_aivoSocial12PostGradCheckin, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-post-grad-checkin","steps"],
@@ -1211,10 +1052,8 @@ const activities: Activity[] = [
   }, [
     "After graduation, nobody calls home when you skip three morning classes, stop eating lunch, or isolate in your apartment for two weeks—the quiet freedom of adulthood also removes built-in safety nets. Designing a personal check-in routine replaces external monitoring with a compassionate, repeatable self-check you own. A workable check-in sets a light recurring cadence (like ten minutes every second Sunday), names three concrete behavioral drift signals that tell you life is getting heavy before a full crash arrives, and pre-assigns exactly who to message or call at each tier so reaching out requires zero guesswork when energy is low. Follow the worked example step by step; replay or pause any part before continuing.",
     "After graduation, nobody calls home when you skip three morning classes, stop eating lunch, or isolate in your apartment for two weeks—the quiet freedom of adulthood also removes built-in safety nets. Designing a personal check-in routine replaces external monitoring with a compassionate, repeatable self-check you own. A workable check-in sets a light recurring cadence (like ten minutes every second Sunday), names three concrete behavioral drift signals that tell you life is getting heavy before a full crash arrives, and pre-assigns exactly who to message or call at each tier so reaching out requires zero guesswork when energy is low. Listen or read along; use a key word, tap, or card when ready.",
-    "After graduation, nobody calls home when you skip three morning classes, stop eating lunch, or isolate in your apartment for two weeks—the quiet freedom of adulthood also removes built-in safety nets. Designing a personal check-in routine replaces external monitoring with a compassionate, repeatable self-check you own. A workable check-in sets a light recurring cadence (like ten minutes every second Sunday), names three concrete behavioral drift signals that tell you life is getting heavy before a full crash arrives, and pre-assigns exactly who to message or call at each tier so reaching out requires zero guesswork when energy is low. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful biweekly self-check-in template, personal drift-signal list, tiered contact roster, and recurring calendar reminder mirroring the lesson board while reading aloud; no response is required yet. Say: After graduation, nobody calls home when you skip three morning classes, stop eating lunch, or isolate in your apartment for two weeks—the quiet freedom of adulthood also removes built-in safety nets. Designing a personal check-in routine replaces external monitoring with a compassionate, repeatable self-check you own. A workable check-in sets a light recurring cadence (like ten minutes every second Sunday), names three concrete behavioral drift signals that tell you life is getting heavy before a full crash arrives, and pre-assigns exactly who to message or call at each tier so reaching out requires zero guesswork when energy is low.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-checkin-guided", title: "Carry a support check-in into a new setting: guided practice",
     skillId: S_aivoSocial12PostGradCheckin, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-post-grad-checkin","steps"],
@@ -1224,10 +1063,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Jordan's Post-Graduation Check-In Protocol. Why does Jordan specify concrete observable drift signals—like skipping meals two days straight or ignoring close friends for a week—instead of relying only on 'I'll ask for help if things get really bad'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Jordan's Post-Graduation Check-In Protocol. Why does Jordan specify concrete observable drift signals—like skipping meals two days straight or ignoring close friends for a week—instead of relying only on 'I'll ask for help if things get really bad'? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Jordan's Post-Graduation Check-In Protocol. Why does Jordan specify concrete observable drift signals—like skipping meals two days straight or ignoring close friends for a week—instead of relying only on 'I'll ask for help if things get really bad'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biweekly self-check-in template, personal drift-signal list, tiered contact roster, and recurring calendar reminder on the desk, inspect Jordan's Post-Graduation Check-In Protocol. Why does Jordan specify concrete observable drift signals—like skipping meals two days straight or ignoring close friends for a week—instead of relying only on 'I'll ask for help if things get really bad'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-checkin-independent", title: "Carry a support check-in into a new setting: independent check",
     skillId: S_aivoSocial12PostGradCheckin, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-post-grad-checkin"],
@@ -1238,10 +1075,8 @@ const activities: Activity[] = [
   }, [
     "During his second month working full time after high school, Eli completes his Sunday ten-minute check-in and notices two of his personal drift signals flashing: three nights under five hours of sleep and ten days without messaging any friend or mentor. Using a tiered contact ladder, what is his strongest next move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During his second month working full time after high school, Eli completes his Sunday ten-minute check-in and notices two of his personal drift signals flashing: three nights under five hours of sleep and ten days without messaging any friend or mentor. Using a tiered contact ladder, what is his strongest next move? Answer with a single key word, number, tap, or card choice.",
-    "During his second month working full time after high school, Eli completes his Sunday ten-minute check-in and notices two of his personal drift signals flashing: three nights under five hours of sleep and ten days without messaging any friend or mentor. Using a tiered contact ladder, what is his strongest next move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biweekly self-check-in template, personal drift-signal list, tiered contact roster, and recurring calendar reminder on the desk, during his second month working full time after high school, Eli completes his Sunday ten-minute check-in and notices two of his personal drift signals flashing: three nights under five hours of sleep and ten days without messaging any friend or mentor. Using a tiered contact ladder, what is his strongest next move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-checkin-match", title: "Carry a support check-in into a new setting: sort and match",
     skillId: S_aivoSocial12PostGradCheckin, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-post-grad-checkin"],
@@ -1257,10 +1092,8 @@ const activities: Activity[] = [
   }, [
     "Match each situation in life after graduation to the appropriate tier on a personal support check-in ladder. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each situation in life after graduation to the appropriate tier on a personal support check-in ladder. Tap, slide, or name each matching pair.",
-    "Match each situation in life after graduation to the appropriate tier on a personal support check-in ladder. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful biweekly self-check-in template, personal drift-signal list, tiered contact roster, and recurring calendar reminder on the desk, match each situation in life after graduation to the appropriate tier on a personal support check-in ladder. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-checkin-check", title: "Carry a support check-in into a new setting: formative check",
     skillId: S_aivoSocial12PostGradCheckin, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-post-grad-checkin","rubric-cards"],
@@ -1271,10 +1104,8 @@ const activities: Activity[] = [
   }, [
     "Why is writing out your exact Tier 1 and Tier 2 outreach messages or contacts BEFORE graduation much more effective than deciding whom to contact in the middle of a tough month? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is writing out your exact Tier 1 and Tier 2 outreach messages or contacts BEFORE graduation much more effective than deciding whom to contact in the middle of a tough month? Answer with a single key word, number, tap, or card choice.",
-    "Why is writing out your exact Tier 1 and Tier 2 outreach messages or contacts BEFORE graduation much more effective than deciding whom to contact in the middle of a tough month? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biweekly self-check-in template, personal drift-signal list, tiered contact roster, and recurring calendar reminder on the desk, why is writing out your exact Tier 1 and Tier 2 outreach messages or contacts BEFORE graduation much more effective than deciding whom to contact in the middle of a tough month? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-checkin-reteach", title: "Carry a support check-in into a new setting: another way in",
     skillId: S_aivoSocial12PostGradCheckin, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-post-grad-checkin","steps"],
@@ -1283,10 +1114,8 @@ const activities: Activity[] = [
   }, [
     "Think of a post-graduation check-in routine like a car's dashboard gauges—not a moral report card. First, pick a calm, recurring ten-minute slot every week or two using whichever medium feels easiest (written checklist, voice memo, AAC log, or simple 1–5 ratings). Second, choose three honest personal drift signals—patterns in sleep, meals, isolation, or missed routines that tell you load is climbing. Third, tie those signals to pre-chosen people and services (ally, mentor/clinic, 988) so noticing a yellow dashboard light smoothly triggers support instead of shame. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a post-graduation check-in routine like a car's dashboard gauges—not a moral report card. First, pick a calm, recurring ten-minute slot every week or two using whichever medium feels easiest (written checklist, voice memo, AAC log, or simple 1–5 ratings). Second, choose three honest personal drift signals—patterns in sleep, meals, isolation, or missed routines that tell you load is climbing. Third, tie those signals to pre-chosen people and services (ally, mentor/clinic, 988) so noticing a yellow dashboard light smoothly triggers support instead of shame. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a post-graduation check-in routine like a car's dashboard gauges—not a moral report card. First, pick a calm, recurring ten-minute slot every week or two using whichever medium feels easiest (written checklist, voice memo, AAC log, or simple 1–5 ratings). Second, choose three honest personal drift signals—patterns in sleep, meals, isolation, or missed routines that tell you load is climbing. Third, tie those signals to pre-chosen people and services (ally, mentor/clinic, 988) so noticing a yellow dashboard light smoothly triggers support instead of shame. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful biweekly self-check-in template, personal drift-signal list, tiered contact roster, and recurring calendar reminder mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a post-graduation check-in routine like a car's dashboard gauges—not a moral report card. First, pick a calm, recurring ten-minute slot every week or two using whichever medium feels easiest (written checklist, voice memo, AAC log, or simple 1–5 ratings). Second, choose three honest personal drift signals—patterns in sleep, meals, isolation, or missed routines that tell you load is climbing. Third, tie those signals to pre-chosen people and services (ally, mentor/clinic, 988) so noticing a yellow dashboard light smoothly triggers support instead of shame.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-checkin-transfer", title: "Carry a support check-in into a new setting: first term in residence hall",
     skillId: S_aivoSocial12PostGradCheckin, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -1298,10 +1127,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through fall semester living in a college dorm, Priya notices she has missed two morning lectures, left laundry piled for three weeks, and stopped attending her Tuesday study club—matching her written drift signals. What shows her check-in routine working as intended? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through fall semester living in a college dorm, Priya notices she has missed two morning lectures, left laundry piled for three weeks, and stopped attending her Tuesday study club—matching her written drift signals. What shows her check-in routine working as intended? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through fall semester living in a college dorm, Priya notices she has missed two morning lectures, left laundry piled for three weeks, and stopped attending her Tuesday study club—matching her written drift signals. What shows her check-in routine working as intended? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biweekly self-check-in template, personal drift-signal list, tiered contact roster, and recurring calendar reminder on the desk, halfway through fall semester living in a college dorm, Priya notices she has missed two morning lectures, left laundry piled for three weeks, and stopped attending her Tuesday study club—matching her written drift signals. What shows her check-in routine working as intended? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-checkin-show", title: "Carry a support check-in into a new setting: show what you know",
     skillId: S_aivoSocial12PostGradCheckin, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-post-grad-checkin","rubric-cards","help-cards"],
@@ -1313,10 +1140,8 @@ const activities: Activity[] = [
   }, [
     "Moving into a shared apartment for an electrical trade program, Malik designs his post-graduation check-in routine. Which design includes every essential part—recurring cadence, concrete personal signals to watch, and tiered contacts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Moving into a shared apartment for an electrical trade program, Malik designs his post-graduation check-in routine. Which design includes every essential part—recurring cadence, concrete personal signals to watch, and tiered contacts? Answer with a single key word, number, tap, or card choice.",
-    "Moving into a shared apartment for an electrical trade program, Malik designs his post-graduation check-in routine. Which design includes every essential part—recurring cadence, concrete personal signals to watch, and tiered contacts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biweekly self-check-in template, personal drift-signal list, tiered contact roster, and recurring calendar reminder on the desk, moving into a shared apartment for an electrical trade program, Malik designs his post-graduation check-in routine. Which design includes every essential part—recurring cadence, concrete personal signals to watch, and tiered contacts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-system-instruction", title: "Build a management system with fallbacks: worked example",
     skillId: S_aivoSocial12PostGradSystem, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-post-grad-system","steps"],
@@ -1325,10 +1150,8 @@ const activities: Activity[] = [
   }, [
     "Most self-management plans look great on a calm Sunday night and collapse the first Tuesday your phone dies, a bus gets canceled, or a migraine interrupts your normal evening reset. The difference between a fragile habit and an adult-ready system is a deliberate fallback layer. Designing your post-graduation stack means combining four everyday tools—a master calendar, layered reminders, repeatable routines, and bill/paperwork checks—while building a simple, low-friction backup for each one. When a backup bedside clock, printed Sunday sheet, or autopay minimum sits ready underneath your main tools, one broken link becomes a minor bump rather than a cascade of missed shifts and late fees. Follow the worked example step by step; replay or pause any part before continuing.",
     "Most self-management plans look great on a calm Sunday night and collapse the first Tuesday your phone dies, a bus gets canceled, or a migraine interrupts your normal evening reset. The difference between a fragile habit and an adult-ready system is a deliberate fallback layer. Designing your post-graduation stack means combining four everyday tools—a master calendar, layered reminders, repeatable routines, and bill/paperwork checks—while building a simple, low-friction backup for each one. When a backup bedside clock, printed Sunday sheet, or autopay minimum sits ready underneath your main tools, one broken link becomes a minor bump rather than a cascade of missed shifts and late fees. Listen or read along; use a key word, tap, or card when ready.",
-    "Most self-management plans look great on a calm Sunday night and collapse the first Tuesday your phone dies, a bus gets canceled, or a migraine interrupts your normal evening reset. The difference between a fragile habit and an adult-ready system is a deliberate fallback layer. Designing your post-graduation stack means combining four everyday tools—a master calendar, layered reminders, repeatable routines, and bill/paperwork checks—while building a simple, low-friction backup for each one. When a backup bedside clock, printed Sunday sheet, or autopay minimum sits ready underneath your main tools, one broken link becomes a minor bump rather than a cascade of missed shifts and late fees. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful primary-and-fallback system matrix, synced digital/paper calendar tools, bill-and-routine checklist, and backup alarm plan mirroring the lesson board while reading aloud; no response is required yet. Say: Most self-management plans look great on a calm Sunday night and collapse the first Tuesday your phone dies, a bus gets canceled, or a migraine interrupts your normal evening reset. The difference between a fragile habit and an adult-ready system is a deliberate fallback layer. Designing your post-graduation stack means combining four everyday tools—a master calendar, layered reminders, repeatable routines, and bill/paperwork checks—while building a simple, low-friction backup for each one. When a backup bedside clock, printed Sunday sheet, or autopay minimum sits ready underneath your main tools, one broken link becomes a minor bump rather than a cascade of missed shifts and late fees.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-system-guided", title: "Build a management system with fallbacks: guided practice",
     skillId: S_aivoSocial12PostGradSystem, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-post-grad-system","steps"],
@@ -1338,10 +1161,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Resilient Post-Grad Self-Management Stack. Why is pairing a synced digital calendar with a printed weekly Sunday door sheet stronger than relying on a smartphone calendar alone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Resilient Post-Grad Self-Management Stack. Why is pairing a synced digital calendar with a printed weekly Sunday door sheet stronger than relying on a smartphone calendar alone? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Resilient Post-Grad Self-Management Stack. Why is pairing a synced digital calendar with a printed weekly Sunday door sheet stronger than relying on a smartphone calendar alone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful primary-and-fallback system matrix, synced digital/paper calendar tools, bill-and-routine checklist, and backup alarm plan on the desk, inspect the Resilient Post-Grad Self-Management Stack. Why is pairing a synced digital calendar with a printed weekly Sunday door sheet stronger than relying on a smartphone calendar alone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-system-independent", title: "Build a management system with fallbacks: independent check",
     skillId: S_aivoSocial12PostGradSystem, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-post-grad-system"],
@@ -1352,10 +1173,8 @@ const activities: Activity[] = [
   }, [
     "Last month, Carlos relied exclusively on a single phone alarm to wake for his 6:30 AM warehouse shift and paid every bill manually whenever he remembered. One night a software update silenced his phone, making him an hour late, and he missed his $45 phone bill by four days. Which system upgrade adds genuine fallbacks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Last month, Carlos relied exclusively on a single phone alarm to wake for his 6:30 AM warehouse shift and paid every bill manually whenever he remembered. One night a software update silenced his phone, making him an hour late, and he missed his $45 phone bill by four days. Which system upgrade adds genuine fallbacks? Answer with a single key word, number, tap, or card choice.",
-    "Last month, Carlos relied exclusively on a single phone alarm to wake for his 6:30 AM warehouse shift and paid every bill manually whenever he remembered. One night a software update silenced his phone, making him an hour late, and he missed his $45 phone bill by four days. Which system upgrade adds genuine fallbacks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful primary-and-fallback system matrix, synced digital/paper calendar tools, bill-and-routine checklist, and backup alarm plan on the desk, last month, Carlos relied exclusively on a single phone alarm to wake for his 6:30 AM warehouse shift and paid every bill manually whenever he remembered. One night a software update silenced his phone, making him an hour late, and he missed his $45 phone bill by four days. Which system upgrade adds genuine fallbacks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-system-match", title: "Build a management system with fallbacks: sort and match",
     skillId: S_aivoSocial12PostGradSystem, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-post-grad-system"],
@@ -1371,10 +1190,8 @@ const activities: Activity[] = [
   }, [
     "Match each common single-point breakdown in adult routines to the practical fallback layer that prevents a domino effect. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each common single-point breakdown in adult routines to the practical fallback layer that prevents a domino effect. Tap, slide, or name each matching pair.",
-    "Match each common single-point breakdown in adult routines to the practical fallback layer that prevents a domino effect. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful primary-and-fallback system matrix, synced digital/paper calendar tools, bill-and-routine checklist, and backup alarm plan on the desk, match each common single-point breakdown in adult routines to the practical fallback layer that prevents a domino effect. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-system-check", title: "Build a management system with fallbacks: formative check",
     skillId: S_aivoSocial12PostGradSystem, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-post-grad-system","rubric-cards"],
@@ -1385,10 +1202,8 @@ const activities: Activity[] = [
   }, [
     "What makes a fallback routine realistic enough that you will actually maintain it after graduation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What makes a fallback routine realistic enough that you will actually maintain it after graduation? Answer with a single key word, number, tap, or card choice.",
-    "What makes a fallback routine realistic enough that you will actually maintain it after graduation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful primary-and-fallback system matrix, synced digital/paper calendar tools, bill-and-routine checklist, and backup alarm plan on the desk, what makes a fallback routine realistic enough that you will actually maintain it after graduation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-system-reteach", title: "Build a management system with fallbacks: another way in",
     skillId: S_aivoSocial12PostGradSystem, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-post-grad-system","steps"],
@@ -1397,10 +1212,8 @@ const activities: Activity[] = [
   }, [
     "Stress-test your post-graduation management system with one simple question for every tool you use: 'What happens if THIS single piece breaks on my worst week?' If your calendar lives only on one phone, add a quick Sunday whiteboard or printed sheet. If reminders fire only ten minutes beforehand, add a 72-hour advance ping plus a weekly review slot. If morning launches rely on memory, pack bags and AAC/work tools the night before and back up your phone with a standalone alarm clock. Resilient systems expect messy days and catch you cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Stress-test your post-graduation management system with one simple question for every tool you use: 'What happens if THIS single piece breaks on my worst week?' If your calendar lives only on one phone, add a quick Sunday whiteboard or printed sheet. If reminders fire only ten minutes beforehand, add a 72-hour advance ping plus a weekly review slot. If morning launches rely on memory, pack bags and AAC/work tools the night before and back up your phone with a standalone alarm clock. Resilient systems expect messy days and catch you cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Stress-test your post-graduation management system with one simple question for every tool you use: 'What happens if THIS single piece breaks on my worst week?' If your calendar lives only on one phone, add a quick Sunday whiteboard or printed sheet. If reminders fire only ten minutes beforehand, add a 72-hour advance ping plus a weekly review slot. If morning launches rely on memory, pack bags and AAC/work tools the night before and back up your phone with a standalone alarm clock. Resilient systems expect messy days and catch you cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful primary-and-fallback system matrix, synced digital/paper calendar tools, bill-and-routine checklist, and backup alarm plan mirroring the lesson board while reading aloud; no response is required yet. Say: Stress-test your post-graduation management system with one simple question for every tool you use: 'What happens if THIS single piece breaks on my worst week?' If your calendar lives only on one phone, add a quick Sunday whiteboard or printed sheet. If reminders fire only ten minutes beforehand, add a 72-hour advance ping plus a weekly review slot. If morning launches rely on memory, pack bags and AAC/work tools the night before and back up your phone with a standalone alarm clock. Resilient systems expect messy days and catch you cleanly.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-system-transfer", title: "Build a management system with fallbacks: independent studio apartment move-in",
     skillId: S_aivoSocial12PostGradSystem, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -1412,10 +1225,8 @@ const activities: Activity[] = [
   }, [
     "Moving into her first studio apartment while taking evening HVAC classes and working mornings, Tessa wants to ensure rent, tool kits, and class labs stay steady even during exhausting weeks. Which combination builds a complete system with fallbacks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Moving into her first studio apartment while taking evening HVAC classes and working mornings, Tessa wants to ensure rent, tool kits, and class labs stay steady even during exhausting weeks. Which combination builds a complete system with fallbacks? Answer with a single key word, number, tap, or card choice.",
-    "Moving into her first studio apartment while taking evening HVAC classes and working mornings, Tessa wants to ensure rent, tool kits, and class labs stay steady even during exhausting weeks. Which combination builds a complete system with fallbacks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful primary-and-fallback system matrix, synced digital/paper calendar tools, bill-and-routine checklist, and backup alarm plan on the desk, moving into her first studio apartment while taking evening HVAC classes and working mornings, Tessa wants to ensure rent, tool kits, and class labs stay steady even during exhausting weeks. Which combination builds a complete system with fallbacks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-post-grad-system-show", title: "Build a management system with fallbacks: show what you know",
     skillId: S_aivoSocial12PostGradSystem, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-post-grad-system","rubric-cards","help-cards"],
@@ -1427,10 +1238,8 @@ const activities: Activity[] = [
   }, [
     "Preparing for graduation into a full-time clinic clerk role plus one evening community-college course, Devon audits his self-management plan. Which plan integrates calendar, reminders, routines, and explicit fallbacks cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Preparing for graduation into a full-time clinic clerk role plus one evening community-college course, Devon audits his self-management plan. Which plan integrates calendar, reminders, routines, and explicit fallbacks cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Preparing for graduation into a full-time clinic clerk role plus one evening community-college course, Devon audits his self-management plan. Which plan integrates calendar, reminders, routines, and explicit fallbacks cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful primary-and-fallback system matrix, synced digital/paper calendar tools, bill-and-routine checklist, and backup alarm plan on the desk, preparing for graduation into a full-time clinic clerk role plus one evening community-college course, Devon audits his self-management plan. Which plan integrates calendar, reminders, routines, and explicit fallbacks cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-present-self-profile-instruction", title: "Bring a useful self-profile to a transition conversation: worked example",
     skillId: S_aivoSocial12PresentSelfProfile, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-present-self-profile","steps"],
@@ -1439,10 +1248,8 @@ const activities: Activity[] = [
   }, [
     "Walking into a senior transition conference, vocational rehabilitation intake, college advising meeting, or job interview goes smoothly when you bring a concise, rehearsed self-profile you control. Instead of rambling through scattered facts or waiting for adults to talk about you in the third person, a strong two-minute profile links three focused parts: concrete strengths backed by real examples, your core commitments and direction, and the practical working conditions that help you contribute at your best. Whether you present aloud, use an AAC device, sign with an interpreter, or hand over a crisp one-page handout and point to each block, clear preparation keeps your voice at the center of your own transition. Follow the worked example step by step; replay or pause any part before continuing.",
     "Walking into a senior transition conference, vocational rehabilitation intake, college advising meeting, or job interview goes smoothly when you bring a concise, rehearsed self-profile you control. Instead of rambling through scattered facts or waiting for adults to talk about you in the third person, a strong two-minute profile links three focused parts: concrete strengths backed by real examples, your core commitments and direction, and the practical working conditions that help you contribute at your best. Whether you present aloud, use an AAC device, sign with an interpreter, or hand over a crisp one-page handout and point to each block, clear preparation keeps your voice at the center of your own transition. Listen or read along; use a key word, tap, or card when ready.",
-    "Walking into a senior transition conference, vocational rehabilitation intake, college advising meeting, or job interview goes smoothly when you bring a concise, rehearsed self-profile you control. Instead of rambling through scattered facts or waiting for adults to talk about you in the third person, a strong two-minute profile links three focused parts: concrete strengths backed by real examples, your core commitments and direction, and the practical working conditions that help you contribute at your best. Whether you present aloud, use an AAC device, sign with an interpreter, or hand over a crisp one-page handout and point to each block, clear preparation keeps your voice at the center of your own transition. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one-page transition self-profile template, two-minute talking-point cards, mock-interview prompt sheet, and AAC or slide deck mirroring the lesson board while reading aloud; no response is required yet. Say: Walking into a senior transition conference, vocational rehabilitation intake, college advising meeting, or job interview goes smoothly when you bring a concise, rehearsed self-profile you control. Instead of rambling through scattered facts or waiting for adults to talk about you in the third person, a strong two-minute profile links three focused parts: concrete strengths backed by real examples, your core commitments and direction, and the practical working conditions that help you contribute at your best. Whether you present aloud, use an AAC device, sign with an interpreter, or hand over a crisp one-page handout and point to each block, clear preparation keeps your voice at the center of your own transition.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-present-self-profile-guided", title: "Bring a useful self-profile to a transition conversation: guided practice",
     skillId: S_aivoSocial12PresentSelfProfile, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-present-self-profile","steps"],
@@ -1452,10 +1259,8 @@ const activities: Activity[] = [
   }, [
     "Review Amara's Two-Minute Transition Self-Profile Outline. Why is her Strengths section stronger than simply saying, 'I am a hard worker and a good people person'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review Amara's Two-Minute Transition Self-Profile Outline. Why is her Strengths section stronger than simply saying, 'I am a hard worker and a good people person'? Answer with a single key word, number, tap, or card choice.",
-    "Review Amara's Two-Minute Transition Self-Profile Outline. Why is her Strengths section stronger than simply saying, 'I am a hard worker and a good people person'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-page transition self-profile template, two-minute talking-point cards, mock-interview prompt sheet, and AAC or slide deck on the desk, review Amara's Two-Minute Transition Self-Profile Outline. Why is her Strengths section stronger than simply saying, 'I am a hard worker and a good people person'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-present-self-profile-independent", title: "Bring a useful self-profile to a transition conversation: independent check",
     skillId: S_aivoSocial12PresentSelfProfile, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-present-self-profile"],
@@ -1466,10 +1271,8 @@ const activities: Activity[] = [
   }, [
     "Preparing for a mock job interview at a municipal parks office, Noah wants to communicate his support needs accurately without over-sharing clinical labels or sounding apologetic. Using Amara's outline as a model, which phrasing works best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Preparing for a mock job interview at a municipal parks office, Noah wants to communicate his support needs accurately without over-sharing clinical labels or sounding apologetic. Using Amara's outline as a model, which phrasing works best? Answer with a single key word, number, tap, or card choice.",
-    "Preparing for a mock job interview at a municipal parks office, Noah wants to communicate his support needs accurately without over-sharing clinical labels or sounding apologetic. Using Amara's outline as a model, which phrasing works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-page transition self-profile template, two-minute talking-point cards, mock-interview prompt sheet, and AAC or slide deck on the desk, preparing for a mock job interview at a municipal parks office, Noah wants to communicate his support needs accurately without over-sharing clinical labels or sounding apologetic. Using Amara's outline as a model, which phrasing works best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-present-self-profile-match", title: "Bring a useful self-profile to a transition conversation: sort and match",
     skillId: S_aivoSocial12PresentSelfProfile, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-present-self-profile"],
@@ -1485,10 +1288,8 @@ const activities: Activity[] = [
   }, [
     "Match each prepared statement in a transition self-profile to the core pillar it communicates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each prepared statement in a transition self-profile to the core pillar it communicates. Tap, slide, or name each matching pair.",
-    "Match each prepared statement in a transition self-profile to the core pillar it communicates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful one-page transition self-profile template, two-minute talking-point cards, mock-interview prompt sheet, and AAC or slide deck on the desk, match each prepared statement in a transition self-profile to the core pillar it communicates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-present-self-profile-check", title: "Bring a useful self-profile to a transition conversation: formative check",
     skillId: S_aivoSocial12PresentSelfProfile, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-present-self-profile","rubric-cards"],
@@ -1499,10 +1300,8 @@ const activities: Activity[] = [
   }, [
     "During an IEP transition meeting or vocational intake, why is bringing a prepared one-page visual or digital self-profile helpful even if you speak comfortably? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During an IEP transition meeting or vocational intake, why is bringing a prepared one-page visual or digital self-profile helpful even if you speak comfortably? Answer with a single key word, number, tap, or card choice.",
-    "During an IEP transition meeting or vocational intake, why is bringing a prepared one-page visual or digital self-profile helpful even if you speak comfortably? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-page transition self-profile template, two-minute talking-point cards, mock-interview prompt sheet, and AAC or slide deck on the desk, during an IEP transition meeting or vocational intake, why is bringing a prepared one-page visual or digital self-profile helpful even if you speak comfortably? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-present-self-profile-reteach", title: "Bring a useful self-profile to a transition conversation: another way in",
     skillId: S_aivoSocial12PresentSelfProfile, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-present-self-profile","steps"],
@@ -1511,10 +1310,8 @@ const activities: Activity[] = [
   }, [
     "Structure your transition self-profile around three short index cards—or three sections on a single page or AAC deck—that take roughly two minutes total. Card 1 (Strengths + Proof): two things you do reliably well plus one real example for each. Card 2 (Values + Next Step): what you stand for and what program or role you are aiming toward. Card 3 (Support Conditions): the practical tools or communication setup that lets you shine, calibrated to the audience in the room. Practicing this brief triad aloud, via AAC, or with a mock interviewer makes self-advocacy steady and natural. Follow the worked example step by step; replay or pause any part before continuing.",
     "Structure your transition self-profile around three short index cards—or three sections on a single page or AAC deck—that take roughly two minutes total. Card 1 (Strengths + Proof): two things you do reliably well plus one real example for each. Card 2 (Values + Next Step): what you stand for and what program or role you are aiming toward. Card 3 (Support Conditions): the practical tools or communication setup that lets you shine, calibrated to the audience in the room. Practicing this brief triad aloud, via AAC, or with a mock interviewer makes self-advocacy steady and natural. Listen or read along; use a key word, tap, or card when ready.",
-    "Structure your transition self-profile around three short index cards—or three sections on a single page or AAC deck—that take roughly two minutes total. Card 1 (Strengths + Proof): two things you do reliably well plus one real example for each. Card 2 (Values + Next Step): what you stand for and what program or role you are aiming toward. Card 3 (Support Conditions): the practical tools or communication setup that lets you shine, calibrated to the audience in the room. Practicing this brief triad aloud, via AAC, or with a mock interviewer makes self-advocacy steady and natural. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one-page transition self-profile template, two-minute talking-point cards, mock-interview prompt sheet, and AAC or slide deck mirroring the lesson board while reading aloud; no response is required yet. Say: Structure your transition self-profile around three short index cards—or three sections on a single page or AAC deck—that take roughly two minutes total. Card 1 (Strengths + Proof): two things you do reliably well plus one real example for each. Card 2 (Values + Next Step): what you stand for and what program or role you are aiming toward. Card 3 (Support Conditions): the practical tools or communication setup that lets you shine, calibrated to the audience in the room. Practicing this brief triad aloud, via AAC, or with a mock interviewer makes self-advocacy steady and natural.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-present-self-profile-transfer", title: "Bring a useful self-profile to a transition conversation: vocational rehabilitation intake meeting",
     skillId: S_aivoSocial12PresentSelfProfile, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -1526,10 +1323,8 @@ const activities: Activity[] = [
   }, [
     "At his vocational rehabilitation intake meeting, Leo uses an AAC device paired with a one-page portfolio brief to advocate for a library-assistant placement. Which presentation covers all three elements of a useful self-profile? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At his vocational rehabilitation intake meeting, Leo uses an AAC device paired with a one-page portfolio brief to advocate for a library-assistant placement. Which presentation covers all three elements of a useful self-profile? Answer with a single key word, number, tap, or card choice.",
-    "At his vocational rehabilitation intake meeting, Leo uses an AAC device paired with a one-page portfolio brief to advocate for a library-assistant placement. Which presentation covers all three elements of a useful self-profile? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-page transition self-profile template, two-minute talking-point cards, mock-interview prompt sheet, and AAC or slide deck on the desk, at his vocational rehabilitation intake meeting, Leo uses an AAC device paired with a one-page portfolio brief to advocate for a library-assistant placement. Which presentation covers all three elements of a useful self-profile? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-present-self-profile-show", title: "Bring a useful self-profile to a transition conversation: show what you know",
     skillId: S_aivoSocial12PresentSelfProfile, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-present-self-profile","rubric-cards","help-cards"],
@@ -1541,10 +1336,8 @@ const activities: Activity[] = [
   }, [
     "Preparing for a senior transition conference with her career counselor and prospective internship mentor, Zara wants to present a complete self-profile. Which brief hits every criterion—documented strengths, values/commitments, and practical support needs—in a clear, young-adult voice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Preparing for a senior transition conference with her career counselor and prospective internship mentor, Zara wants to present a complete self-profile. Which brief hits every criterion—documented strengths, values/commitments, and practical support needs—in a clear, young-adult voice? Answer with a single key word, number, tap, or card choice.",
-    "Preparing for a senior transition conference with her career counselor and prospective internship mentor, Zara wants to present a complete self-profile. Which brief hits every criterion—documented strengths, values/commitments, and practical support needs—in a clear, young-adult voice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-page transition self-profile template, two-minute talking-point cards, mock-interview prompt sheet, and AAC or slide deck on the desk, preparing for a senior transition conference with her career counselor and prospective internship mentor, Zara wants to present a complete self-profile. Which brief hits every criterion—documented strengths, values/commitments, and practical support needs—in a clear, young-adult voice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-semester-long-goal-instruction", title: "Sustain a chosen goal through changing conditions: worked example",
     skillId: S_aivoSocial12SemesterLongGoal, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-semester-long-goal","steps"],
@@ -1553,10 +1346,8 @@ const activities: Activity[] = [
   }, [
     "Sustaining a meaningful personal goal across an entire sixteen-week semester is completely different from sprinting through a weekend assignment. Real life inevitably interrupts long goals: an unexpected bike repair, a week of flu, or a sudden shift change will knock a rigid plan off track. What separates students who finish from students who quietly quit after Week 9 is twofold: keeping concrete, dated evidence of progress (receipts, dated drafts, logged training sessions, measured builds) so momentum stays visible, and making calm, arithmetic-checked course corrections when setbacks happen instead of declaring the whole goal ruined. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sustaining a meaningful personal goal across an entire sixteen-week semester is completely different from sprinting through a weekend assignment. Real life inevitably interrupts long goals: an unexpected bike repair, a week of flu, or a sudden shift change will knock a rigid plan off track. What separates students who finish from students who quietly quit after Week 9 is twofold: keeping concrete, dated evidence of progress (receipts, dated drafts, logged training sessions, measured builds) so momentum stays visible, and making calm, arithmetic-checked course corrections when setbacks happen instead of declaring the whole goal ruined. Listen or read along; use a key word, tap, or card when ready.",
-    "Sustaining a meaningful personal goal across an entire sixteen-week semester is completely different from sprinting through a weekend assignment. Real life inevitably interrupts long goals: an unexpected bike repair, a week of flu, or a sudden shift change will knock a rigid plan off track. What separates students who finish from students who quietly quit after Week 9 is twofold: keeping concrete, dated evidence of progress (receipts, dated drafts, logged training sessions, measured builds) so momentum stays visible, and making calm, arithmetic-checked course corrections when setbacks happen instead of declaring the whole goal ruined. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 16-week milestone tracker, dated evidence portfolio folder, disruption-recalibration card, and budget or progress log mirroring the lesson board while reading aloud; no response is required yet. Say: Sustaining a meaningful personal goal across an entire sixteen-week semester is completely different from sprinting through a weekend assignment. Real life inevitably interrupts long goals: an unexpected bike repair, a week of flu, or a sudden shift change will knock a rigid plan off track. What separates students who finish from students who quietly quit after Week 9 is twofold: keeping concrete, dated evidence of progress (receipts, dated drafts, logged training sessions, measured builds) so momentum stays visible, and making calm, arithmetic-checked course corrections when setbacks happen instead of declaring the whole goal ruined.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-semester-long-goal-guided", title: "Sustain a chosen goal through changing conditions: guided practice",
     skillId: S_aivoSocial12SemesterLongGoal, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-semester-long-goal","steps"],
@@ -1566,10 +1357,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Keiko's 16-Week Goal Evidence Log after her $120 emergency bike repair in Week 9 dropped savings to $200. Does her revised Weeks 10–16 recovery plan actually reach her $640 goal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Keiko's 16-Week Goal Evidence Log after her $120 emergency bike repair in Week 9 dropped savings to $200. Does her revised Weeks 10–16 recovery plan actually reach her $640 goal? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Keiko's 16-Week Goal Evidence Log after her $120 emergency bike repair in Week 9 dropped savings to $200. Does her revised Weeks 10–16 recovery plan actually reach her $640 goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 16-week milestone tracker, dated evidence portfolio folder, disruption-recalibration card, and budget or progress log on the desk, inspect Keiko's 16-Week Goal Evidence Log after her $120 emergency bike repair in Week 9 dropped savings to $200. Does her revised Weeks 10–16 recovery plan actually reach her $640 goal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-semester-long-goal-independent", title: "Sustain a chosen goal through changing conditions: independent check",
     skillId: S_aivoSocial12SemesterLongGoal, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-semester-long-goal"],
@@ -1580,10 +1369,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through a 16-week goal to build a six-piece digital illustration portfolio for technical-college admission, Owen catches a bad flu and falls two weeks behind on Piece 3. Which response best sustains his semester-long goal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through a 16-week goal to build a six-piece digital illustration portfolio for technical-college admission, Owen catches a bad flu and falls two weeks behind on Piece 3. Which response best sustains his semester-long goal? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through a 16-week goal to build a six-piece digital illustration portfolio for technical-college admission, Owen catches a bad flu and falls two weeks behind on Piece 3. Which response best sustains his semester-long goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 16-week milestone tracker, dated evidence portfolio folder, disruption-recalibration card, and budget or progress log on the desk, halfway through a 16-week goal to build a six-piece digital illustration portfolio for technical-college admission, Owen catches a bad flu and falls two weeks behind on Piece 3. Which response best sustains his semester-long goal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-semester-long-goal-match", title: "Sustain a chosen goal through changing conditions: sort and match",
     skillId: S_aivoSocial12SemesterLongGoal, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-12-semester-long-goal"],
@@ -1599,10 +1386,8 @@ const activities: Activity[] = [
   }, [
     "Match each practice inside a 16-week self-chosen goal to the long-term sustainability function it serves. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each practice inside a 16-week self-chosen goal to the long-term sustainability function it serves. Tap, slide, or name each matching pair.",
-    "Match each practice inside a 16-week self-chosen goal to the long-term sustainability function it serves. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 16-week milestone tracker, dated evidence portfolio folder, disruption-recalibration card, and budget or progress log on the desk, match each practice inside a 16-week self-chosen goal to the long-term sustainability function it serves. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-semester-long-goal-check", title: "Sustain a chosen goal through changing conditions: formative check",
     skillId: S_aivoSocial12SemesterLongGoal, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-12-semester-long-goal","rubric-cards"],
@@ -1613,10 +1398,8 @@ const activities: Activity[] = [
   }, [
     "Why is keeping tangible, dated evidence—such as transfer screenshots, practice logs, or portfolio drafts—far stronger than relying on a mental estimate of how a semester goal is going? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is keeping tangible, dated evidence—such as transfer screenshots, practice logs, or portfolio drafts—far stronger than relying on a mental estimate of how a semester goal is going? Answer with a single key word, number, tap, or card choice.",
-    "Why is keeping tangible, dated evidence—such as transfer screenshots, practice logs, or portfolio drafts—far stronger than relying on a mental estimate of how a semester goal is going? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 16-week milestone tracker, dated evidence portfolio folder, disruption-recalibration card, and budget or progress log on the desk, why is keeping tangible, dated evidence—such as transfer screenshots, practice logs, or portfolio drafts—far stronger than relying on a mental estimate of how a semester goal is going? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-semester-long-goal-reteach", title: "Sustain a chosen goal through changing conditions: another way in",
     skillId: S_aivoSocial12SemesterLongGoal, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-12-semester-long-goal","steps"],
@@ -1625,10 +1408,8 @@ const activities: Activity[] = [
   }, [
     "Treat a semester-long goal like steering a ship across four months rather than walking a tightrope where one wobble means game over. First, define a concrete finish line and divide it into clear weekly or biweekly milestones. Second, log simple dated proof every time you move forward—a bank screenshot, a photo, a completed practice exam, or a brief checklist entry. Third, expect at least one disruption between Week 1 and Week 16; when it arrives, review what you have already banked, adjust the remaining timeline calmly with real numbers, and keep moving toward your purpose. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a semester-long goal like steering a ship across four months rather than walking a tightrope where one wobble means game over. First, define a concrete finish line and divide it into clear weekly or biweekly milestones. Second, log simple dated proof every time you move forward—a bank screenshot, a photo, a completed practice exam, or a brief checklist entry. Third, expect at least one disruption between Week 1 and Week 16; when it arrives, review what you have already banked, adjust the remaining timeline calmly with real numbers, and keep moving toward your purpose. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a semester-long goal like steering a ship across four months rather than walking a tightrope where one wobble means game over. First, define a concrete finish line and divide it into clear weekly or biweekly milestones. Second, log simple dated proof every time you move forward—a bank screenshot, a photo, a completed practice exam, or a brief checklist entry. Third, expect at least one disruption between Week 1 and Week 16; when it arrives, review what you have already banked, adjust the remaining timeline calmly with real numbers, and keep moving toward your purpose. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 16-week milestone tracker, dated evidence portfolio folder, disruption-recalibration card, and budget or progress log mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a semester-long goal like steering a ship across four months rather than walking a tightrope where one wobble means game over. First, define a concrete finish line and divide it into clear weekly or biweekly milestones. Second, log simple dated proof every time you move forward—a bank screenshot, a photo, a completed practice exam, or a brief checklist entry. Third, expect at least one disruption between Week 1 and Week 16; when it arrives, review what you have already banked, adjust the remaining timeline calmly with real numbers, and keep moving toward your purpose.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-semester-long-goal-transfer", title: "Sustain a chosen goal through changing conditions: entry-level certification prep cohort",
     skillId: S_aivoSocial12SemesterLongGoal, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g12-transfer","band:9-12"],
@@ -1640,10 +1421,8 @@ const activities: Activity[] = [
   }, [
     "Preparing independently over 16 weeks for an IT support certification exam (12 study modules + 3 full practice tests), Samira completes 6 modules cleanly by Week 8, then picks up extra family shifts during Weeks 9–10 that cut study time in half. Which move demonstrates resilient semester-long goal management? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Preparing independently over 16 weeks for an IT support certification exam (12 study modules + 3 full practice tests), Samira completes 6 modules cleanly by Week 8, then picks up extra family shifts during Weeks 9–10 that cut study time in half. Which move demonstrates resilient semester-long goal management? Answer with a single key word, number, tap, or card choice.",
-    "Preparing independently over 16 weeks for an IT support certification exam (12 study modules + 3 full practice tests), Samira completes 6 modules cleanly by Week 8, then picks up extra family shifts during Weeks 9–10 that cut study time in half. Which move demonstrates resilient semester-long goal management? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 16-week milestone tracker, dated evidence portfolio folder, disruption-recalibration card, and budget or progress log on the desk, preparing independently over 16 weeks for an IT support certification exam (12 study modules + 3 full practice tests), Samira completes 6 modules cleanly by Week 8, then picks up extra family shifts during Weeks 9–10 that cut study time in half. Which move demonstrates resilient semester-long goal management? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
-  remActivity({
+  ], "9-12", "sel-g12", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g12-aivo-social-12-semester-long-goal-show", title: "Sustain a chosen goal through changing conditions: show what you know",
     skillId: S_aivoSocial12SemesterLongGoal, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-12-semester-long-goal","rubric-cards","help-cards"],
@@ -1655,9 +1434,7 @@ const activities: Activity[] = [
   }, [
     "Choosing a 16-week senior goal to log 32 accessible strength-and-mobility conditioning sessions (2 sessions/week) and track measurable endurance gains, Mateo completes 16 logged sessions in Weeks 1–8 before a mild wrist sprain forces two weeks of modified seated lower-body work in Weeks 9–10. Which plan fulfills sustaining a semester-long goal with logged evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Choosing a 16-week senior goal to log 32 accessible strength-and-mobility conditioning sessions (2 sessions/week) and track measurable endurance gains, Mateo completes 16 logged sessions in Weeks 1–8 before a mild wrist sprain forces two weeks of modified seated lower-body work in Weeks 9–10. Which plan fulfills sustaining a semester-long goal with logged evidence? Answer with a single key word, number, tap, or card choice.",
-    "Choosing a 16-week senior goal to log 32 accessible strength-and-mobility conditioning sessions (2 sessions/week) and track measurable endurance gains, Mateo completes 16 logged sessions in Weeks 1–8 before a mild wrist sprain forces two weeks of modified seated lower-body work in Weeks 9–10. Which plan fulfills sustaining a semester-long goal with logged evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 16-week milestone tracker, dated evidence portfolio folder, disruption-recalibration card, and budget or progress log on the desk, choosing a 16-week senior goal to log 32 accessible strength-and-mobility conditioning sessions (2 sessions/week) and track measurable endurance gains, Mateo completes 16 logged sessions in Weeks 1–8 before a mild wrist sprain forces two weeks of modified seated lower-body work in Weeks 9–10. Which plan fulfills sustaining a semester-long goal with logged evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "sel-g12"),
+  ], "9-12", "sel-g12", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1677,7 +1454,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social-Emotional Learning · Grade 12 · Skill Lessons · Fall 2026", "9-12", "community listening interview guide, field-observation log, evidence-to-action chart, and multilingual or AAC survey cards; Grade 9–12 work archive folder, side-by-side growth comparison chart, rubric evidence tags, and reflection log or AAC deck; transition decision memo template, runner-up comparison block, fallback trigger checklist, and financial-aid summary"),
+  levelAdaptations: remWaveLevelAdaptations("Social-Emotional Learning · Grade 12 · Skill Lessons · Fall 2026", "9-12", "community listening interview guide, field-observation log, evidence-to-action chart, and multilingual or AAC survey cards; Grade 9–12 work archive folder, side-by-side growth comparison chart, rubric evidence tags, and reflection log or AAC deck; transition decision memo template, runner-up comparison block, fallback trigger checklist, and financial-aid summary", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

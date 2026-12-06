@@ -11,11 +11,9 @@
  *   - R12: Honest `evidenceClaim: { demand: "recognition", note }` attached to
  *     every scored digital activity in writing, speech, physical-education,
  *     world-languages, art, music, and social (SEL).
- *   - R13: Full base prompt preserved intact in every functioning-level variant;
- *     optional `stimulus` stored independently on `Activity.stimulus`.
- *   - R14: Full non-verbal access (`selection`, `pointing`, `aac_symbol`,
- *     `eye_gaze`, `switch_scan`, plus `manipulation` on `match`/`drag_drop`)
- *     via `remActivity` and `remLevelAdaptations`.
+ *   - R13: Optional `stimulus` is stored independently on `Activity.stimulus`.
+ *   - R14: Supported and low-verbal cues preserve the original task.
+ *     Non-verbal and pre-symbolic tasks need their own authored variants.
  *   - R15: Speech sorting tasks emit interactive `drag_drop` activities with
  *     optional `targetPhonemes`, never judging how a child's speech sounds.
  *   - R9: Review of record is the owner attestation `owner-attested:2026-11-20`
@@ -31,6 +29,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { reviewedWaveVariants, waveUnclaimedLevels } from "./level-variants/wave-variants.mjs";
 import { readBankV3 } from "./item-bank-v3.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -416,36 +415,30 @@ export function validateShard(shard, lessons, manifestEntries, bankBySkill) {
   return problems;
 }
 
-function buildCues(prompt, materials, kind, grade) {
+function buildCues(prompt, kind, grade) {
   const full = prompt.trim();
   const isK = grade === "K";
   if (kind === "narration") {
     return [
       `${full} One step at a time: we look at one example first, then review the key idea together.`,
       `${full} Watch and listen; tap, point, or say one word when ready.`,
-      `${full} Watch the board; select, point, switch-scan, or use AAC at your pace.`,
-      `present real ${materials} mirroring the board while reading aloud one step at a time; no response required yet. Say: ${full}`,
     ];
   }
   if (kind === "match") {
     return [
       `${full} Match one pair at a time; I can read each card aloud as often as you need.`,
       `${full} Point, tap, or slide each card to its partner.`,
-      `${full} Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.`,
-      `with real ${materials} on the table, ${lower(full)} Placing, reaching, or handing one item beside its partner counts as the response.`,
     ];
   }
   return [
     `${full} ${isK ? "One step at a time with one modeled example first." : "Take your time; one step at a time with read-aloud available."}`,
     `${full} Point, tap, or say one word to answer.`,
-    `${full} Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.`,
-    `with real ${materials} on the table, ${lower(full)} Reaching, placing, switch selection, or handing over counts as the response.`,
   ];
 }
 
-function emitActivity(activity, cues, bandGroup, ctx) {
+function emitActivity(activity, cues, bandGroup, ctx, variants) {
   const lines = [];
-  lines.push("  remActivity({");
+  lines.push("  remWaveActivity({");
   lines.push(`    id: ${q(activity.id)}, title: ${q(activity.title)},`);
   lines.push(
     `    skillId: ${activity.skillConst}, type: ${q(activity.type)}, phase: ${q(activity.phase)}, difficulty: ${q(activity.difficulty)},`,
@@ -480,7 +473,7 @@ function emitActivity(activity, cues, bandGroup, ctx) {
   }
   lines.push("  }, [");
   for (const c of cues) lines.push(`    ${q(c)},`);
-  lines.push(`  ], ${q(bandGroup)}, ${q(ctx)}),`);
+  lines.push(`  ], ${q(bandGroup)}, ${q(ctx)}, unclaimedLevels${variants ? `, ${q(variants)}` : ""}),`);
   return lines.join("\n");
 }
 
@@ -505,6 +498,10 @@ function buildPackFile(desc, items, shardFileRel) {
     `  referenceCardsSvg("help-cards", "Support cards", [{ label: "Independent", fill: "#d4edda" }, { label: "With one cue", fill: "#fff3b0" }, { label: "With modeling", fill: "#cfe3f5" }], "The three independence cards: independent, with one cue, with modeling."),`,
   ];
 
+  const unclaimedLevels = waveUnclaimedLevels(desc);
+  const emit = (activity, cues, bandGroup, context) => emitActivity(
+    activity, cues, bandGroup, context, reviewedWaveVariants(desc.packId, activity.id, assets),
+  );
   const acts = [];
   const sampleMaterials = [];
   for (const { entry, raw } of sorted) {
@@ -534,7 +531,7 @@ function buildPackFile(desc, items, shardFileRel) {
           : undefined;
 
       acts.push(
-        emitActivity(
+        emit(
           {
             id: `${base}-instruction`,
             title: `${partTitle}: watch and learn`,
@@ -547,14 +544,14 @@ function buildPackFile(desc, items, shardFileRel) {
             targetPhonemes: phonemes,
             prompt: L.teach.trim(),
           },
-          buildCues(L.teach, mats, "narration", desc.gradeBand),
+          buildCues(L.teach, "narration", desc.gradeBand),
           desc.bandGroup,
           ctx,
         ),
       );
 
       acts.push(
-        emitActivity(
+        emit(
           {
             id: `${base}-guided`,
             title: `${partTitle}: try it together`,
@@ -569,14 +566,14 @@ function buildPackFile(desc, items, shardFileRel) {
             choices: L.guided.choices,
             correct: L.guided.correct,
           },
-          buildCues(L.guided.prompt, mats, "task", desc.gradeBand),
+          buildCues(L.guided.prompt, "task", desc.gradeBand),
           desc.bandGroup,
           ctx,
         ),
       );
 
       acts.push(
-        emitActivity(
+        emit(
           {
             id: `${base}-independent`,
             title: `${partTitle}: your turn`,
@@ -592,14 +589,14 @@ function buildPackFile(desc, items, shardFileRel) {
             correct: L.practice.correct,
             evidenceClaim: claim,
           },
-          buildCues(L.practice.prompt, mats, "task", desc.gradeBand),
+          buildCues(L.practice.prompt, "task", desc.gradeBand),
           desc.bandGroup,
           ctx,
         ),
       );
 
       acts.push(
-        emitActivity(
+        emit(
           {
             id: `${base}-match`,
             title: `${partTitle}: sort and match`,
@@ -615,14 +612,14 @@ function buildPackFile(desc, items, shardFileRel) {
             pairId: `${slug}${partTag}-pair`,
             evidenceClaim: claim,
           },
-          buildCues(L.sort.prompt, mats, "match", desc.gradeBand),
+          buildCues(L.sort.prompt, "match", desc.gradeBand),
           desc.bandGroup,
           ctx,
         ),
       );
 
       acts.push(
-        emitActivity(
+        emit(
           {
             id: `${base}-check`,
             title: `${partTitle}: quick check`,
@@ -638,14 +635,14 @@ function buildPackFile(desc, items, shardFileRel) {
             correct: L.check.correct,
             evidenceClaim: claim,
           },
-          buildCues(L.check.prompt, mats, "task", desc.gradeBand),
+          buildCues(L.check.prompt, "task", desc.gradeBand),
           desc.bandGroup,
           ctx,
         ),
       );
 
       acts.push(
-        emitActivity(
+        emit(
           {
             id: `${base}-reteach`,
             title: `${partTitle}: another way in`,
@@ -658,14 +655,14 @@ function buildPackFile(desc, items, shardFileRel) {
             targetPhonemes: phonemes,
             prompt: L.reteach.trim(),
           },
-          buildCues(L.reteach, mats, "narration", desc.gradeBand),
+          buildCues(L.reteach, "narration", desc.gradeBand),
           desc.bandGroup,
           ctx,
         ),
       );
 
       acts.push(
-        emitActivity(
+        emit(
           {
             id: `${base}-transfer`,
             title: `${partTitle}: ${lower(L.transfer.setting.trim())}`,
@@ -682,14 +679,14 @@ function buildPackFile(desc, items, shardFileRel) {
             correct: L.transfer.correct,
             evidenceClaim: claim,
           },
-          buildCues(L.transfer.prompt, mats, "task", desc.gradeBand),
+          buildCues(L.transfer.prompt, "task", desc.gradeBand),
           desc.bandGroup,
           ctx,
         ),
       );
 
       acts.push(
-        emitActivity(
+        emit(
           {
             id: `${base}-show`,
             title: `${partTitle}: show what you know`,
@@ -711,7 +708,7 @@ function buildPackFile(desc, items, shardFileRel) {
             },
             evidenceClaim: claim,
           },
-          buildCues(L.show.prompt, mats, "task", desc.gradeBand),
+          buildCues(L.show.prompt, "task", desc.gradeBand),
           desc.bandGroup,
           ctx,
         ),
@@ -729,20 +726,19 @@ function buildPackFile(desc, items, shardFileRel) {
  * (\`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check\`).
  *
  * Covers ${sorted.length} skill(s) in ${graphIds.map((g) => `\`${g}\``).join(", ")}
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -753,6 +749,8 @@ ${consts.map(([c, id]) => `const ${c} = ${q(id)};`).join("\n")}
 const assets: Asset[] = [
 ${assets.join("\n")}
 ];
+
+const unclaimedLevels: ContentPack["unclaimedLevels"] = ${q(unclaimedLevels)};
 
 const activities: Activity[] = [
 ${acts.join("\n")}
@@ -775,8 +773,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations(${q(desc.title)}, ${q(desc.bandGroup)}, ${q(materialsSummary)}),
-  assets,
+  levelAdaptations: remWaveLevelAdaptations(${q(desc.title)}, ${q(desc.bandGroup)}, ${q(materialsSummary)}, unclaimedLevels),
+${Object.keys(unclaimedLevels).length > 0 ? "  unclaimedLevels,\n" : ""}  assets,
   activities,
 };
 

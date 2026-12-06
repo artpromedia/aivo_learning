@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 20 skill(s) in `k12w2-life-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -73,8 +72,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-life-7-workplace-communication", "Use a message suited to a workplace need", "Life Skills · Grade 7 · Skill Lessons · Fall 2026 · Grade 7", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Use a message suited to a workplace need: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"This pack assesses choices and decisions within specific daily routines. It has no separately authored activity that observes how the learner participates in a concrete part of those routines."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-audit-digital-footprint-instruction", title: "Trace what a public profile gives away: worked example",
     skillId: S_aivoLife7AuditDigitalFootprint, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-audit-digital-footprint","steps"],
@@ -83,10 +84,8 @@ const activities: Activity[] = [
   }, [
     "Auditing a digital footprint is like looking at a jigsaw puzzle from a stranger's seat: one casual photo rarely looks risky alone, yet four ordinary posts linked together can hand someone your exact school, weekly hangout schedule, street address, and when your house sits empty. Reviewing a profile means connecting clues across bios, background objects, timestamps, and captions—not just checking for obvious full names. Once you spot details a stranger could piece together, decide cleanly what to delete immediately, what to crop or untag, and which privacy locks keep future posts restricted to people you actually know. Follow the worked example step by step; replay or pause any part before continuing.",
     "Auditing a digital footprint is like looking at a jigsaw puzzle from a stranger's seat: one casual photo rarely looks risky alone, yet four ordinary posts linked together can hand someone your exact school, weekly hangout schedule, street address, and when your house sits empty. Reviewing a profile means connecting clues across bios, background objects, timestamps, and captions—not just checking for obvious full names. Once you spot details a stranger could piece together, decide cleanly what to delete immediately, what to crop or untag, and which privacy locks keep future posts restricted to people you actually know. Listen or read along; use a key word, tap, or card when ready.",
-    "Auditing a digital footprint is like looking at a jigsaw puzzle from a stranger's seat: one casual photo rarely looks risky alone, yet four ordinary posts linked together can hand someone your exact school, weekly hangout schedule, street address, and when your house sits empty. Reviewing a profile means connecting clues across bios, background objects, timestamps, and captions—not just checking for obvious full names. Once you spot details a stranger could piece together, decide cleanly what to delete immediately, what to crop or untag, and which privacy locks keep future posts restricted to people you actually know. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mock public profile sheet (4 connected posts), inference-mapping grid, and takedown/privacy action checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Auditing a digital footprint is like looking at a jigsaw puzzle from a stranger's seat: one casual photo rarely looks risky alone, yet four ordinary posts linked together can hand someone your exact school, weekly hangout schedule, street address, and when your house sits empty. Reviewing a profile means connecting clues across bios, background objects, timestamps, and captions—not just checking for obvious full names. Once you spot details a stranger could piece together, decide cleanly what to delete immediately, what to crop or untag, and which privacy locks keep future posts restricted to people you actually know.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-audit-digital-footprint-guided", title: "Trace what a public profile gives away: guided practice",
     skillId: S_aivoLife7AuditDigitalFootprint, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-audit-digital-footprint","steps"],
@@ -96,10 +95,8 @@ const activities: Activity[] = [
   }, [
     "Examine the four public posts on @RiverSkate09 above. Taken together, what high-risk picture could a stranger infer, and what should come down first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the four public posts on @RiverSkate09 above. Taken together, what high-risk picture could a stranger infer, and what should come down first? Answer with a single key word, number, tap, or card choice.",
-    "Examine the four public posts on @RiverSkate09 above. Taken together, what high-risk picture could a stranger infer, and what should come down first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock public profile sheet (4 connected posts), inference-mapping grid, and takedown/privacy action checklist on the desk, examine the four public posts on @RiverSkate09 above. Taken together, what high-risk picture could a stranger infer, and what should come down first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-audit-digital-footprint-independent", title: "Trace what a public profile gives away: independent check",
     skillId: S_aivoLife7AuditDigitalFootprint, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-audit-digital-footprint"],
@@ -109,10 +106,8 @@ const activities: Activity[] = [
   }, [
     "During a footprint audit, Maya finds an old public comment she left on a neighborhood vlog that says 'I walk past Cedar Bakery on 5th Ave every morning at 7:40 before Oak Middle.' Why should that comment be deleted or edited even if her main photo feed is private? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a footprint audit, Maya finds an old public comment she left on a neighborhood vlog that says 'I walk past Cedar Bakery on 5th Ave every morning at 7:40 before Oak Middle.' Why should that comment be deleted or edited even if her main photo feed is private? Answer with a single key word, number, tap, or card choice.",
-    "During a footprint audit, Maya finds an old public comment she left on a neighborhood vlog that says 'I walk past Cedar Bakery on 5th Ave every morning at 7:40 before Oak Middle.' Why should that comment be deleted or edited even if her main photo feed is private? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock public profile sheet (4 connected posts), inference-mapping grid, and takedown/privacy action checklist on the desk, during a footprint audit, Maya finds an old public comment she left on a neighborhood vlog that says 'I walk past Cedar Bakery on 5th Ave every morning at 7:40 before Oak Middle.' Why should that comment be deleted or edited even if her main photo feed is private? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-audit-digital-footprint-match", title: "Trace what a public profile gives away: sort and match",
     skillId: S_aivoLife7AuditDigitalFootprint, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-audit-digital-footprint"],
@@ -127,10 +122,8 @@ const activities: Activity[] = [
   }, [
     "Match each profile clue found during a digital-footprint audit to the personal detail someone could infer from it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each profile clue found during a digital-footprint audit to the personal detail someone could infer from it. Tap, slide, or name each matching pair.",
-    "Match each profile clue found during a digital-footprint audit to the personal detail someone could infer from it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful mock public profile sheet (4 connected posts), inference-mapping grid, and takedown/privacy action checklist on the desk, match each profile clue found during a digital-footprint audit to the personal detail someone could infer from it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-audit-digital-footprint-check", title: "Trace what a public profile gives away: formative check",
     skillId: S_aivoLife7AuditDigitalFootprint, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-audit-digital-footprint","rubric-cards"],
@@ -140,10 +133,8 @@ const activities: Activity[] = [
   }, [
     "Why is auditing several posts together more effective than inspecting only one photo at a time? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is auditing several posts together more effective than inspecting only one photo at a time? Answer with a single key word, number, tap, or card choice.",
-    "Why is auditing several posts together more effective than inspecting only one photo at a time? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock public profile sheet (4 connected posts), inference-mapping grid, and takedown/privacy action checklist on the desk, why is auditing several posts together more effective than inspecting only one photo at a time? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-audit-digital-footprint-reteach", title: "Trace what a public profile gives away: another way in",
     skillId: S_aivoLife7AuditDigitalFootprint, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-audit-digital-footprint","steps"],
@@ -152,10 +143,8 @@ const activities: Activity[] = [
   }, [
     "Run a 'Stranger Test' on any profile every few months: pretend you know zero facts about the person, read the last ten posts and bio, and list everything you can deduce—school, neighborhood, daily routine, family schedule, or embarrassing posts a future coach or employer might see. Remove or hide any clue that shrinks your personal safety or misrepresents who you are today, and ask a trusted adult to double-check tough calls. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run a 'Stranger Test' on any profile every few months: pretend you know zero facts about the person, read the last ten posts and bio, and list everything you can deduce—school, neighborhood, daily routine, family schedule, or embarrassing posts a future coach or employer might see. Remove or hide any clue that shrinks your personal safety or misrepresents who you are today, and ask a trusted adult to double-check tough calls. Listen or read along; use a key word, tap, or card when ready.",
-    "Run a 'Stranger Test' on any profile every few months: pretend you know zero facts about the person, read the last ten posts and bio, and list everything you can deduce—school, neighborhood, daily routine, family schedule, or embarrassing posts a future coach or employer might see. Remove or hide any clue that shrinks your personal safety or misrepresents who you are today, and ask a trusted adult to double-check tough calls. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mock public profile sheet (4 connected posts), inference-mapping grid, and takedown/privacy action checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Run a 'Stranger Test' on any profile every few months: pretend you know zero facts about the person, read the last ten posts and bio, and list everything you can deduce—school, neighborhood, daily routine, family schedule, or embarrassing posts a future coach or employer might see. Remove or hide any clue that shrinks your personal safety or misrepresents who you are today, and ask a trusted adult to double-check tough calls.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-audit-digital-footprint-transfer", title: "Trace what a public profile gives away: preparing for a summer youth internship",
     skillId: S_aivoLife7AuditDigitalFootprint, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -166,10 +155,8 @@ const activities: Activity[] = [
   }, [
     "Before applying to a city library summer volunteer program, Devon audits his public video account and discovers two sarcastic rant clips from sixth grade plus his middle-school badge visible on a desk shot. What is his sharpest cleanup plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before applying to a city library summer volunteer program, Devon audits his public video account and discovers two sarcastic rant clips from sixth grade plus his middle-school badge visible on a desk shot. What is his sharpest cleanup plan? Answer with a single key word, number, tap, or card choice.",
-    "Before applying to a city library summer volunteer program, Devon audits his public video account and discovers two sarcastic rant clips from sixth grade plus his middle-school badge visible on a desk shot. What is his sharpest cleanup plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock public profile sheet (4 connected posts), inference-mapping grid, and takedown/privacy action checklist on the desk, before applying to a city library summer volunteer program, Devon audits his public video account and discovers two sarcastic rant clips from sixth grade plus his middle-school badge visible on a desk shot. What is his sharpest cleanup plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-audit-digital-footprint-show", title: "Trace what a public profile gives away: show what you know",
     skillId: S_aivoLife7AuditDigitalFootprint, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-audit-digital-footprint","rubric-cards","help-cards"],
@@ -180,10 +167,8 @@ const activities: Activity[] = [
   }, [
     "Reviewing a practice public profile, Tessa spots three separate items: a birthday cake photo revealing her exact birth date, a tagged map pin at her apartment complex, and a bio listing her school club's Tuesday meeting room. Which audit summary identifies the combined risk and best fix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Reviewing a practice public profile, Tessa spots three separate items: a birthday cake photo revealing her exact birth date, a tagged map pin at her apartment complex, and a bio listing her school club's Tuesday meeting room. Which audit summary identifies the combined risk and best fix? Answer with a single key word, number, tap, or card choice.",
-    "Reviewing a practice public profile, Tessa spots three separate items: a birthday cake photo revealing her exact birth date, a tagged map pin at her apartment complex, and a bio listing her school club's Tuesday meeting room. Which audit summary identifies the combined risk and best fix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mock public profile sheet (4 connected posts), inference-mapping grid, and takedown/privacy action checklist on the desk, reviewing a practice public profile, Tessa spots three separate items: a birthday cake photo revealing her exact birth date, a tagged map pin at her apartment complex, and a bio listing her school club's Tuesday meeting room. Which audit summary identifies the combined risk and best fix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-aware-in-public-instruction", title: "Adjust a public route when something feels wrong: worked example",
     skillId: S_aivoLife7AwareInPublic, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-aware-in-public","steps"],
@@ -192,10 +177,8 @@ const activities: Activity[] = [
   }, [
     "Staying aware in public is not about walking around afraid—it is about reading your surroundings like a calm navigator and adjusting your route before a sketchy situation develops. Keep valuables zipped close to your body instead of dangling out of a back pocket, leave at least one ear open to traffic and footsteps around you, and choose well-lit, populated paths over empty shortcuts even when the brighter route adds four minutes. If something feels off—a broken streetlight, an empty alley, or someone trailing too closely—trust that signal early, steer toward an open business or busy stop, and check in with your trusted adult. Follow the worked example step by step; replay or pause any part before continuing.",
     "Staying aware in public is not about walking around afraid—it is about reading your surroundings like a calm navigator and adjusting your route before a sketchy situation develops. Keep valuables zipped close to your body instead of dangling out of a back pocket, leave at least one ear open to traffic and footsteps around you, and choose well-lit, populated paths over empty shortcuts even when the brighter route adds four minutes. If something feels off—a broken streetlight, an empty alley, or someone trailing too closely—trust that signal early, steer toward an open business or busy stop, and check in with your trusted adult. Listen or read along; use a key word, tap, or card when ready.",
-    "Staying aware in public is not about walking around afraid—it is about reading your surroundings like a calm navigator and adjusting your route before a sketchy situation develops. Keep valuables zipped close to your body instead of dangling out of a back pocket, leave at least one ear open to traffic and footsteps around you, and choose well-lit, populated paths over empty shortcuts even when the brighter route adds four minutes. If something feels off—a broken streetlight, an empty alley, or someone trailing too closely—trust that signal early, steer toward an open business or busy stop, and check in with your trusted adult. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful neighborhood route card (lit main street vs. unlit shortcut), belongings-security checklist, and check-in phone/AAC card mirroring the lesson board while reading aloud; no response is required yet. Say: Staying aware in public is not about walking around afraid—it is about reading your surroundings like a calm navigator and adjusting your route before a sketchy situation develops. Keep valuables zipped close to your body instead of dangling out of a back pocket, leave at least one ear open to traffic and footsteps around you, and choose well-lit, populated paths over empty shortcuts even when the brighter route adds four minutes. If something feels off—a broken streetlight, an empty alley, or someone trailing too closely—trust that signal early, steer toward an open business or busy stop, and check in with your trusted adult.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-aware-in-public-guided", title: "Adjust a public route when something feels wrong: guided practice",
     skillId: S_aivoLife7AwareInPublic, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-aware-in-public","steps"],
@@ -205,10 +188,8 @@ const activities: Activity[] = [
   }, [
     "At 6:30 PM as dusk falls, Caleb leaves robotics club and notices two paths home on the Route Card: the dim 6-minute loading-dock alley or brightly lit Main Avenue (10 minutes) with an open grocery and library. Which adjustment fits smart public awareness? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At 6:30 PM as dusk falls, Caleb leaves robotics club and notices two paths home on the Route Card: the dim 6-minute loading-dock alley or brightly lit Main Avenue (10 minutes) with an open grocery and library. Which adjustment fits smart public awareness? Answer with a single key word, number, tap, or card choice.",
-    "At 6:30 PM as dusk falls, Caleb leaves robotics club and notices two paths home on the Route Card: the dim 6-minute loading-dock alley or brightly lit Main Avenue (10 minutes) with an open grocery and library. Which adjustment fits smart public awareness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful neighborhood route card (lit main street vs. unlit shortcut), belongings-security checklist, and check-in phone/AAC card on the desk, at 6:30 PM as dusk falls, Caleb leaves robotics club and notices two paths home on the Route Card: the dim 6-minute loading-dock alley or brightly lit Main Avenue (10 minutes) with an open grocery and library. Which adjustment fits smart public awareness? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-aware-in-public-independent", title: "Adjust a public route when something feels wrong: independent check",
     skillId: S_aivoLife7AwareInPublic, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-aware-in-public"],
@@ -218,10 +199,8 @@ const activities: Activity[] = [
   }, [
     "While rolling along a busy downtown sidewalk near twilight, Priya notices someone she does not know matching her pace for two straight blocks and crossing whenever she crosses. What is her strongest next step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While rolling along a busy downtown sidewalk near twilight, Priya notices someone she does not know matching her pace for two straight blocks and crossing whenever she crosses. What is her strongest next step? Answer with a single key word, number, tap, or card choice.",
-    "While rolling along a busy downtown sidewalk near twilight, Priya notices someone she does not know matching her pace for two straight blocks and crossing whenever she crosses. What is her strongest next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful neighborhood route card (lit main street vs. unlit shortcut), belongings-security checklist, and check-in phone/AAC card on the desk, while rolling along a busy downtown sidewalk near twilight, Priya notices someone she does not know matching her pace for two straight blocks and crossing whenever she crosses. What is her strongest next step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-aware-in-public-match", title: "Adjust a public route when something feels wrong: sort and match",
     skillId: S_aivoLife7AwareInPublic, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-aware-in-public"],
@@ -236,10 +215,8 @@ const activities: Activity[] = [
   }, [
     "Sort each public-travel habit into Strengthens Public Awareness or Creates an Unneeded Risk. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each public-travel habit into Strengthens Public Awareness or Creates an Unneeded Risk. Tap, slide, or name each matching pair.",
-    "Sort each public-travel habit into Strengthens Public Awareness or Creates an Unneeded Risk. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful neighborhood route card (lit main street vs. unlit shortcut), belongings-security checklist, and check-in phone/AAC card on the desk, sort each public-travel habit into Strengthens Public Awareness or Creates an Unneeded Risk. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-aware-in-public-check", title: "Adjust a public route when something feels wrong: formative check",
     skillId: S_aivoLife7AwareInPublic, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-aware-in-public","rubric-cards"],
@@ -249,10 +226,8 @@ const activities: Activity[] = [
   }, [
     "Why is stepping into a brightly lit, open shop or library better than heading straight to an empty home doorway if someone appears to be following you? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is stepping into a brightly lit, open shop or library better than heading straight to an empty home doorway if someone appears to be following you? Answer with a single key word, number, tap, or card choice.",
-    "Why is stepping into a brightly lit, open shop or library better than heading straight to an empty home doorway if someone appears to be following you? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful neighborhood route card (lit main street vs. unlit shortcut), belongings-security checklist, and check-in phone/AAC card on the desk, why is stepping into a brightly lit, open shop or library better than heading straight to an empty home doorway if someone appears to be following you? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-aware-in-public-reteach", title: "Adjust a public route when something feels wrong: another way in",
     skillId: S_aivoLife7AwareInPublic, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-aware-in-public","steps"],
@@ -261,10 +236,8 @@ const activities: Activity[] = [
   }, [
     "Build three quiet automatic habits every time you travel in public: Scan (lights, people, open safe stops), Secure (zippers closed, bag in front, phone away while crossing), and Shift (switch routes or step into a busy doorway the moment something feels off). Trusting your observation early gives you calm choices while you still have plenty of room. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build three quiet automatic habits every time you travel in public: Scan (lights, people, open safe stops), Secure (zippers closed, bag in front, phone away while crossing), and Shift (switch routes or step into a busy doorway the moment something feels off). Trusting your observation early gives you calm choices while you still have plenty of room. Listen or read along; use a key word, tap, or card when ready.",
-    "Build three quiet automatic habits every time you travel in public: Scan (lights, people, open safe stops), Secure (zippers closed, bag in front, phone away while crossing), and Shift (switch routes or step into a busy doorway the moment something feels off). Trusting your observation early gives you calm choices while you still have plenty of room. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful neighborhood route card (lit main street vs. unlit shortcut), belongings-security checklist, and check-in phone/AAC card mirroring the lesson board while reading aloud; no response is required yet. Say: Build three quiet automatic habits every time you travel in public: Scan (lights, people, open safe stops), Secure (zippers closed, bag in front, phone away while crossing), and Shift (switch routes or step into a busy doorway the moment something feels off). Trusting your observation early gives you calm choices while you still have plenty of room.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-aware-in-public-transfer", title: "Adjust a public route when something feels wrong: busy weekend transit plaza",
     skillId: S_aivoLife7AwareInPublic, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -275,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "At a crowded Saturday bus plaza, Jordan pulls out cash to check bus fare while an open backpack zipper hangs behind his back, and he realizes the bus shelter he planned to wait at has a shattered light and zero other riders. What two adjustments should he make right away? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a crowded Saturday bus plaza, Jordan pulls out cash to check bus fare while an open backpack zipper hangs behind his back, and he realizes the bus shelter he planned to wait at has a shattered light and zero other riders. What two adjustments should he make right away? Answer with a single key word, number, tap, or card choice.",
-    "At a crowded Saturday bus plaza, Jordan pulls out cash to check bus fare while an open backpack zipper hangs behind his back, and he realizes the bus shelter he planned to wait at has a shattered light and zero other riders. What two adjustments should he make right away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful neighborhood route card (lit main street vs. unlit shortcut), belongings-security checklist, and check-in phone/AAC card on the desk, at a crowded Saturday bus plaza, Jordan pulls out cash to check bus fare while an open backpack zipper hangs behind his back, and he realizes the bus shelter he planned to wait at has a shattered light and zero other riders. What two adjustments should he make right away? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-aware-in-public-show", title: "Adjust a public route when something feels wrong: show what you know",
     skillId: S_aivoLife7AwareInPublic, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-aware-in-public","rubric-cards","help-cards"],
@@ -289,10 +260,8 @@ const activities: Activity[] = [
   }, [
     "Leaving an evening community center event at 7:15 PM, Sam discovers the usual park footpath lights are out due to construction. Which route adjustment best combines situational awareness, belongings security, and his safety plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Leaving an evening community center event at 7:15 PM, Sam discovers the usual park footpath lights are out due to construction. Which route adjustment best combines situational awareness, belongings security, and his safety plan? Answer with a single key word, number, tap, or card choice.",
-    "Leaving an evening community center event at 7:15 PM, Sam discovers the usual park footpath lights are out due to construction. Which route adjustment best combines situational awareness, belongings security, and his safety plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful neighborhood route card (lit main street vs. unlit shortcut), belongings-security checklist, and check-in phone/AAC card on the desk, leaving an evening community center event at 7:15 PM, Sam discovers the usual park footpath lights are out due to construction. Which route adjustment best combines situational awareness, belongings security, and his safety plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-basic-clothing-repair-instruction", title: "Choose a workable repair for a garment problem: worked example",
     skillId: S_aivoLife7BasicClothingRepair, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-basic-clothing-repair","steps"],
@@ -301,10 +270,8 @@ const activities: Activity[] = [
   }, [
     "A popped button or sagging pant hem does not mean a perfectly good piece of clothing belongs in the trash—matching the type of damage to the right repair method saves money and extends your wardrobe. Small, clean fixes like securing a loose button with a simple needle-and-thread cross-stitch—or using a wide-grip needle threader if threading feels tricky—take minutes at home. A dropped straight hem with intact fabric fixes smoothly with no-sew iron-on hem tape, whereas heavy-duty repairs like replacing a broken metal parka zipper are smartest to bring to a neighborhood tailor so the garment lasts for years. Follow the worked example step by step; replay or pause any part before continuing.",
     "A popped button or sagging pant hem does not mean a perfectly good piece of clothing belongs in the trash—matching the type of damage to the right repair method saves money and extends your wardrobe. Small, clean fixes like securing a loose button with a simple needle-and-thread cross-stitch—or using a wide-grip needle threader if threading feels tricky—take minutes at home. A dropped straight hem with intact fabric fixes smoothly with no-sew iron-on hem tape, whereas heavy-duty repairs like replacing a broken metal parka zipper are smartest to bring to a neighborhood tailor so the garment lasts for years. Listen or read along; use a key word, tap, or card when ready.",
-    "A popped button or sagging pant hem does not mean a perfectly good piece of clothing belongs in the trash—matching the type of damage to the right repair method saves money and extends your wardrobe. Small, clean fixes like securing a loose button with a simple needle-and-thread cross-stitch—or using a wide-grip needle threader if threading feels tricky—take minutes at home. A dropped straight hem with intact fabric fixes smoothly with no-sew iron-on hem tape, whereas heavy-duty repairs like replacing a broken metal parka zipper are smartest to bring to a neighborhood tailor so the garment lasts for years. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful garment repair guide card, sample button with thread and needle, iron-on hem tape strip, and local tailor cost card mirroring the lesson board while reading aloud; no response is required yet. Say: A popped button or sagging pant hem does not mean a perfectly good piece of clothing belongs in the trash—matching the type of damage to the right repair method saves money and extends your wardrobe. Small, clean fixes like securing a loose button with a simple needle-and-thread cross-stitch—or using a wide-grip needle threader if threading feels tricky—take minutes at home. A dropped straight hem with intact fabric fixes smoothly with no-sew iron-on hem tape, whereas heavy-duty repairs like replacing a broken metal parka zipper are smartest to bring to a neighborhood tailor so the garment lasts for years.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-basic-clothing-repair-guided", title: "Choose a workable repair for a garment problem: guided practice",
     skillId: S_aivoLife7BasicClothingRepair, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-basic-clothing-repair","steps"],
@@ -314,10 +281,8 @@ const activities: Activity[] = [
   }, [
     "Tessa notices the straight hem on one leg of her clean school slacks came unstitched for four inches, leaving no tears in the cloth, and she prefers a quick no-needle option before tomorrow morning. Using the Clothing Repair Decision Chart, which fix suits this problem best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tessa notices the straight hem on one leg of her clean school slacks came unstitched for four inches, leaving no tears in the cloth, and she prefers a quick no-needle option before tomorrow morning. Using the Clothing Repair Decision Chart, which fix suits this problem best? Answer with a single key word, number, tap, or card choice.",
-    "Tessa notices the straight hem on one leg of her clean school slacks came unstitched for four inches, leaving no tears in the cloth, and she prefers a quick no-needle option before tomorrow morning. Using the Clothing Repair Decision Chart, which fix suits this problem best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful garment repair guide card, sample button with thread and needle, iron-on hem tape strip, and local tailor cost card on the desk, tessa notices the straight hem on one leg of her clean school slacks came unstitched for four inches, leaving no tears in the cloth, and she prefers a quick no-needle option before tomorrow morning. Using the Clothing Repair Decision Chart, which fix suits this problem best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-basic-clothing-repair-independent", title: "Choose a workable repair for a garment problem: independent check",
     skillId: S_aivoLife7BasicClothingRepair, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-basic-clothing-repair"],
@@ -327,10 +292,8 @@ const activities: Activity[] = [
   }, [
     "The metal zipper teeth on Omar's $75 winter parka split completely off the fabric track halfway up the coat. Which repair decision fits the damage and tools best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The metal zipper teeth on Omar's $75 winter parka split completely off the fabric track halfway up the coat. Which repair decision fits the damage and tools best? Answer with a single key word, number, tap, or card choice.",
-    "The metal zipper teeth on Omar's $75 winter parka split completely off the fabric track halfway up the coat. Which repair decision fits the damage and tools best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful garment repair guide card, sample button with thread and needle, iron-on hem tape strip, and local tailor cost card on the desk, the metal zipper teeth on Omar's $75 winter parka split completely off the fabric track halfway up the coat. Which repair decision fits the damage and tools best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-basic-clothing-repair-match", title: "Choose a workable repair for a garment problem: sort and match",
     skillId: S_aivoLife7BasicClothingRepair, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-basic-clothing-repair"],
@@ -345,10 +308,8 @@ const activities: Activity[] = [
   }, [
     "Match each common clothing problem to the most practical repair choice. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each common clothing problem to the most practical repair choice. Tap, slide, or name each matching pair.",
-    "Match each common clothing problem to the most practical repair choice. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful garment repair guide card, sample button with thread and needle, iron-on hem tape strip, and local tailor cost card on the desk, match each common clothing problem to the most practical repair choice. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-basic-clothing-repair-check", title: "Choose a workable repair for a garment problem: formative check",
     skillId: S_aivoLife7BasicClothingRepair, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-basic-clothing-repair","rubric-cards"],
@@ -358,10 +319,8 @@ const activities: Activity[] = [
   }, [
     "Why is checking the fabric care tag before applying iron-on hem tape an essential step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is checking the fabric care tag before applying iron-on hem tape an essential step? Answer with a single key word, number, tap, or card choice.",
-    "Why is checking the fabric care tag before applying iron-on hem tape an essential step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful garment repair guide card, sample button with thread and needle, iron-on hem tape strip, and local tailor cost card on the desk, why is checking the fabric care tag before applying iron-on hem tape an essential step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-basic-clothing-repair-reteach", title: "Choose a workable repair for a garment problem: another way in",
     skillId: S_aivoLife7BasicClothingRepair, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-basic-clothing-repair","steps"],
@@ -370,10 +329,8 @@ const activities: Activity[] = [
   }, [
     "Sort every clothing snag into three quick buckets: Quick Stitch (missing button, tiny seam gap), No-Sew Press (dropped straight hem with hem tape), or Pro Shop (broken coat zipper, complex tear, or leather work). Remember that choosing a repair service or using an adaptive needle threader or hem tape is smart resourcefulness—the goal is matching the right tool and support to the damage. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sort every clothing snag into three quick buckets: Quick Stitch (missing button, tiny seam gap), No-Sew Press (dropped straight hem with hem tape), or Pro Shop (broken coat zipper, complex tear, or leather work). Remember that choosing a repair service or using an adaptive needle threader or hem tape is smart resourcefulness—the goal is matching the right tool and support to the damage. Listen or read along; use a key word, tap, or card when ready.",
-    "Sort every clothing snag into three quick buckets: Quick Stitch (missing button, tiny seam gap), No-Sew Press (dropped straight hem with hem tape), or Pro Shop (broken coat zipper, complex tear, or leather work). Remember that choosing a repair service or using an adaptive needle threader or hem tape is smart resourcefulness—the goal is matching the right tool and support to the damage. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful garment repair guide card, sample button with thread and needle, iron-on hem tape strip, and local tailor cost card mirroring the lesson board while reading aloud; no response is required yet. Say: Sort every clothing snag into three quick buckets: Quick Stitch (missing button, tiny seam gap), No-Sew Press (dropped straight hem with hem tape), or Pro Shop (broken coat zipper, complex tear, or leather work). Remember that choosing a repair service or using an adaptive needle threader or hem tape is smart resourcefulness—the goal is matching the right tool and support to the damage.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-basic-clothing-repair-transfer", title: "Choose a workable repair for a garment problem: preparing a concert shirt before band night",
     skillId: S_aivoLife7BasicClothingRepair, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -384,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "Thirty minutes before packing for band concert, Mateo discovers the middle button popped off his collared shirt, and he still has the loose button in his hand plus a small travel sewing kit. What is the best fix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Thirty minutes before packing for band concert, Mateo discovers the middle button popped off his collared shirt, and he still has the loose button in his hand plus a small travel sewing kit. What is the best fix? Answer with a single key word, number, tap, or card choice.",
-    "Thirty minutes before packing for band concert, Mateo discovers the middle button popped off his collared shirt, and he still has the loose button in his hand plus a small travel sewing kit. What is the best fix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful garment repair guide card, sample button with thread and needle, iron-on hem tape strip, and local tailor cost card on the desk, thirty minutes before packing for band concert, Mateo discovers the middle button popped off his collared shirt, and he still has the loose button in his hand plus a small travel sewing kit. What is the best fix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-basic-clothing-repair-show", title: "Choose a workable repair for a garment problem: show what you know",
     skillId: S_aivoLife7BasicClothingRepair, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-basic-clothing-repair","rubric-cards","help-cards"],
@@ -398,10 +353,8 @@ const activities: Activity[] = [
   }, [
     "Elena inspects three items in her closet: a cardigan missing one front button, cotton trousers with a dropped 3-inch hem, and a backpack strap whose thick nylon webbing tore clean off the reinforced seam. Which complete repair plan matches every item accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena inspects three items in her closet: a cardigan missing one front button, cotton trousers with a dropped 3-inch hem, and a backpack strap whose thick nylon webbing tore clean off the reinforced seam. Which complete repair plan matches every item accurately? Answer with a single key word, number, tap, or card choice.",
-    "Elena inspects three items in her closet: a cardigan missing one front button, cotton trousers with a dropped 3-inch hem, and a backpack strap whose thick nylon webbing tore clean off the reinforced seam. Which complete repair plan matches every item accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful garment repair guide card, sample button with thread and needle, iron-on hem tape strip, and local tailor cost card on the desk, elena inspects three items in her closet: a cardigan missing one front button, cotton trousers with a dropped 3-inch hem, and a backpack strap whose thick nylon webbing tore clean off the reinforced seam. Which complete repair plan matches every item accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-compare-sale-offers-instruction", title: "Calculate what each discount actually costs: worked example",
     skillId: S_aivoLife7CompareSaleOffers, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-compare-sale-offers","steps"],
@@ -410,10 +363,8 @@ const activities: Activity[] = [
   }, [
     "Stores love posting flashy signs like '20% Off!' right beside '$15 Off!' because shoppers often guess which headline sounds bigger instead of calculating the final price. To compare any two deals honestly, apply each discount to the exact same regular price using a calculator: for dollars-off, subtract the dollar amount directly; for percent-off, multiply the regular price by the percent as a decimal (like 0.25 for 25%) and subtract that savings from the original price. Notice that percents save more on high-priced items while flat dollars-off often wins on lower-priced items—so doing the two-line math every time protects your wallet. Follow the worked example step by step; replay or pause any part before continuing.",
     "Stores love posting flashy signs like '20% Off!' right beside '$15 Off!' because shoppers often guess which headline sounds bigger instead of calculating the final price. To compare any two deals honestly, apply each discount to the exact same regular price using a calculator: for dollars-off, subtract the dollar amount directly; for percent-off, multiply the regular price by the percent as a decimal (like 0.25 for 25%) and subtract that savings from the original price. Notice that percents save more on high-priced items while flat dollars-off often wins on lower-priced items—so doing the two-line math every time protects your wallet. Listen or read along; use a key word, tap, or card when ready.",
-    "Stores love posting flashy signs like '20% Off!' right beside '$15 Off!' because shoppers often guess which headline sounds bigger instead of calculating the final price. To compare any two deals honestly, apply each discount to the exact same regular price using a calculator: for dollars-off, subtract the dollar amount directly; for percent-off, multiply the regular price by the percent as a decimal (like 0.25 for 25%) and subtract that savings from the original price. Notice that percents save more on high-priced items while flat dollars-off often wins on lower-priced items—so doing the two-line math every time protects your wallet. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful store sale comparison chart, basic calculator, percent-to-decimal reference strip, and budget note sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Stores love posting flashy signs like '20% Off!' right beside '$15 Off!' because shoppers often guess which headline sounds bigger instead of calculating the final price. To compare any two deals honestly, apply each discount to the exact same regular price using a calculator: for dollars-off, subtract the dollar amount directly; for percent-off, multiply the regular price by the percent as a decimal (like 0.25 for 25%) and subtract that savings from the original price. Notice that percents save more on high-priced items while flat dollars-off often wins on lower-priced items—so doing the two-line math every time protects your wallet.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-compare-sale-offers-guided", title: "Calculate what each discount actually costs: guided practice",
     skillId: S_aivoLife7CompareSaleOffers, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-compare-sale-offers","steps"],
@@ -423,10 +374,8 @@ const activities: Activity[] = [
   }, [
     "A pair of study headphones has a regular price of $60.00. Store 1 offers 20% off, and Store 2 offers a $15.00-off coupon. Which store gives the lower final price, and by how much? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A pair of study headphones has a regular price of $60.00. Store 1 offers 20% off, and Store 2 offers a $15.00-off coupon. Which store gives the lower final price, and by how much? Answer with a single key word, number, tap, or card choice.",
-    "A pair of study headphones has a regular price of $60.00. Store 1 offers 20% off, and Store 2 offers a $15.00-off coupon. Which store gives the lower final price, and by how much? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful store sale comparison chart, basic calculator, percent-to-decimal reference strip, and budget note sheet on the desk, a pair of study headphones has a regular price of $60.00. Store 1 offers 20% off, and Store 2 offers a $15.00-off coupon. Which store gives the lower final price, and by how much? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-compare-sale-offers-independent", title: "Calculate what each discount actually costs: independent check",
     skillId: S_aivoLife7CompareSaleOffers, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-compare-sale-offers"],
@@ -436,10 +385,8 @@ const activities: Activity[] = [
   }, [
     "Sneakers regularly cost $50.00. Promo X advertises 10% off, while Promo Y offers $7.00 off. Which final-price comparison is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sneakers regularly cost $50.00. Promo X advertises 10% off, while Promo Y offers $7.00 off. Which final-price comparison is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Sneakers regularly cost $50.00. Promo X advertises 10% off, while Promo Y offers $7.00 off. Which final-price comparison is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful store sale comparison chart, basic calculator, percent-to-decimal reference strip, and budget note sheet on the desk, sneakers regularly cost $50.00. Promo X advertises 10% off, while Promo Y offers $7.00 off. Which final-price comparison is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-compare-sale-offers-match", title: "Calculate what each discount actually costs: sort and match",
     skillId: S_aivoLife7CompareSaleOffers, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-compare-sale-offers"],
@@ -454,10 +401,8 @@ const activities: Activity[] = [
   }, [
     "Match each regular price and sale offer to its verified final price before tax. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each regular price and sale offer to its verified final price before tax. Tap, slide, or name each matching pair.",
-    "Match each regular price and sale offer to its verified final price before tax. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful store sale comparison chart, basic calculator, percent-to-decimal reference strip, and budget note sheet on the desk, match each regular price and sale offer to its verified final price before tax. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-compare-sale-offers-check", title: "Calculate what each discount actually costs: formative check",
     skillId: S_aivoLife7CompareSaleOffers, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-compare-sale-offers","rubric-cards"],
@@ -467,10 +412,8 @@ const activities: Activity[] = [
   }, [
     "Why is 'percent-off' NOT automatically better than 'dollars-off'—even when the percent number looks bigger than the dollar number? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is 'percent-off' NOT automatically better than 'dollars-off'—even when the percent number looks bigger than the dollar number? Answer with a single key word, number, tap, or card choice.",
-    "Why is 'percent-off' NOT automatically better than 'dollars-off'—even when the percent number looks bigger than the dollar number? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful store sale comparison chart, basic calculator, percent-to-decimal reference strip, and budget note sheet on the desk, why is 'percent-off' NOT automatically better than 'dollars-off'—even when the percent number looks bigger than the dollar number? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-compare-sale-offers-reteach", title: "Calculate what each discount actually costs: another way in",
     skillId: S_aivoLife7CompareSaleOffers, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-compare-sale-offers","steps"],
@@ -479,10 +422,8 @@ const activities: Activity[] = [
   }, [
     "When two offers compete, keep your math side by side on two neat lines. Line 1 (Percent-off): multiply Price × Percent decimal to find Dollars Saved, then subtract from Price. Line 2 (Dollars-off): subtract Coupon directly from Price. Circle whichever final price is smaller—and double-check whether any 'higher regular price' store marked the item up first! Follow the worked example step by step; replay or pause any part before continuing.",
     "When two offers compete, keep your math side by side on two neat lines. Line 1 (Percent-off): multiply Price × Percent decimal to find Dollars Saved, then subtract from Price. Line 2 (Dollars-off): subtract Coupon directly from Price. Circle whichever final price is smaller—and double-check whether any 'higher regular price' store marked the item up first! Listen or read along; use a key word, tap, or card when ready.",
-    "When two offers compete, keep your math side by side on two neat lines. Line 1 (Percent-off): multiply Price × Percent decimal to find Dollars Saved, then subtract from Price. Line 2 (Dollars-off): subtract Coupon directly from Price. Circle whichever final price is smaller—and double-check whether any 'higher regular price' store marked the item up first! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful store sale comparison chart, basic calculator, percent-to-decimal reference strip, and budget note sheet mirroring the lesson board while reading aloud; no response is required yet. Say: When two offers compete, keep your math side by side on two neat lines. Line 1 (Percent-off): multiply Price × Percent decimal to find Dollars Saved, then subtract from Price. Line 2 (Dollars-off): subtract Coupon directly from Price. Circle whichever final price is smaller—and double-check whether any 'higher regular price' store marked the item up first!",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-compare-sale-offers-transfer", title: "Calculate what each discount actually costs: school supplies sale for a calculator case",
     skillId: S_aivoLife7CompareSaleOffers, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -493,10 +434,8 @@ const activities: Activity[] = [
   }, [
     "Amir needs a protective calculator case priced regularly at $25.00. Deal 1 offers 20% off, and Deal 2 offers $4.00 off. Which deal leaves more money in Amir's budget? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Amir needs a protective calculator case priced regularly at $25.00. Deal 1 offers 20% off, and Deal 2 offers $4.00 off. Which deal leaves more money in Amir's budget? Answer with a single key word, number, tap, or card choice.",
-    "Amir needs a protective calculator case priced regularly at $25.00. Deal 1 offers 20% off, and Deal 2 offers $4.00 off. Which deal leaves more money in Amir's budget? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful store sale comparison chart, basic calculator, percent-to-decimal reference strip, and budget note sheet on the desk, amir needs a protective calculator case priced regularly at $25.00. Deal 1 offers 20% off, and Deal 2 offers $4.00 off. Which deal leaves more money in Amir's budget? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-compare-sale-offers-show", title: "Calculate what each discount actually costs: show what you know",
     skillId: S_aivoLife7CompareSaleOffers, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-compare-sale-offers","rubric-cards","help-cards"],
@@ -507,10 +446,8 @@ const activities: Activity[] = [
   }, [
     "A winter coat has a regular price of $80.00. Coupon A takes 15% off, and Coupon B takes $10.00 off (limit one coupon per item). Which calculation picks the lower final price accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A winter coat has a regular price of $80.00. Coupon A takes 15% off, and Coupon B takes $10.00 off (limit one coupon per item). Which calculation picks the lower final price accurately? Answer with a single key word, number, tap, or card choice.",
-    "A winter coat has a regular price of $80.00. Coupon A takes 15% off, and Coupon B takes $10.00 off (limit one coupon per item). Which calculation picks the lower final price accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful store sale comparison chart, basic calculator, percent-to-decimal reference strip, and budget note sheet on the desk, a winter coat has a regular price of $80.00. Coupon A takes 15% off, and Coupon B takes $10.00 off (limit one coupon per item). Which calculation picks the lower final price accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-disagree-respectfully-instruction", title: "Propose another option after an adult decides: worked example",
     skillId: S_aivoLife7DisagreeRespectfully, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-disagree-respectfully","steps"],
@@ -519,10 +456,8 @@ const activities: Activity[] = [
   }, [
     "Growing into a strong seventh-grade self-advocate does not mean agreeing silently with every adult decision—it means knowing how to disagree without escalating into an argument and pairing your concern with a realistic alternative. Adults listen much more openly when you start by acknowledging their underlying goal (like safety, fairness, or finishing on time), state the exact part you disagree with using calm 'I' language, and offer a concrete Plan B that still solves the problem. Even if the adult keeps the original call for today, proposing a thoughtful alternative builds trust and keeps the door open for next time. Follow the worked example step by step; replay or pause any part before continuing.",
     "Growing into a strong seventh-grade self-advocate does not mean agreeing silently with every adult decision—it means knowing how to disagree without escalating into an argument and pairing your concern with a realistic alternative. Adults listen much more openly when you start by acknowledging their underlying goal (like safety, fairness, or finishing on time), state the exact part you disagree with using calm 'I' language, and offer a concrete Plan B that still solves the problem. Even if the adult keeps the original call for today, proposing a thoughtful alternative builds trust and keeps the door open for next time. Listen or read along; use a key word, tap, or card when ready.",
-    "Growing into a strong seventh-grade self-advocate does not mean agreeing silently with every adult decision—it means knowing how to disagree without escalating into an argument and pairing your concern with a realistic alternative. Adults listen much more openly when you start by acknowledging their underlying goal (like safety, fairness, or finishing on time), state the exact part you disagree with using calm 'I' language, and offer a concrete Plan B that still solves the problem. Even if the adult keeps the original call for today, proposing a thoughtful alternative builds trust and keeps the door open for next time. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-part respectful disagreement frame, calm-timing cue card, and speech/AAC/email draft strip mirroring the lesson board while reading aloud; no response is required yet. Say: Growing into a strong seventh-grade self-advocate does not mean agreeing silently with every adult decision—it means knowing how to disagree without escalating into an argument and pairing your concern with a realistic alternative. Adults listen much more openly when you start by acknowledging their underlying goal (like safety, fairness, or finishing on time), state the exact part you disagree with using calm 'I' language, and offer a concrete Plan B that still solves the problem. Even if the adult keeps the original call for today, proposing a thoughtful alternative builds trust and keeps the door open for next time.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-disagree-respectfully-guided", title: "Propose another option after an adult decides: guided practice",
     skillId: S_aivoLife7DisagreeRespectfully, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-disagree-respectfully","steps"],
@@ -532,10 +467,8 @@ const activities: Activity[] = [
   }, [
     "During homeroom, Mr. Torres moves Jordan's weekly reading-response time to the noisy hallway bench so the classroom stays clear for group filming. Jordan disagrees because hallway traffic ruins his focus. Using the three-part frame, which response works best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During homeroom, Mr. Torres moves Jordan's weekly reading-response time to the noisy hallway bench so the classroom stays clear for group filming. Jordan disagrees because hallway traffic ruins his focus. Using the three-part frame, which response works best? Answer with a single key word, number, tap, or card choice.",
-    "During homeroom, Mr. Torres moves Jordan's weekly reading-response time to the noisy hallway bench so the classroom stays clear for group filming. Jordan disagrees because hallway traffic ruins his focus. Using the three-part frame, which response works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-part respectful disagreement frame, calm-timing cue card, and speech/AAC/email draft strip on the desk, during homeroom, Mr. Torres moves Jordan's weekly reading-response time to the noisy hallway bench so the classroom stays clear for group filming. Jordan disagrees because hallway traffic ruins his focus. Using the three-part frame, which response works best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-disagree-respectfully-independent", title: "Propose another option after an adult decides: independent check",
     skillId: S_aivoLife7DisagreeRespectfully, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-disagree-respectfully"],
@@ -545,10 +478,8 @@ const activities: Activity[] = [
   }, [
     "At home, Sophia's aunt sets a new rule that all electronics must stay downstairs starting at 8:00 PM on school nights, which interferes with Sophia's habit of listening to calm audiobooks before sleep at 8:45 PM. How can Sophia disagree respectfully and propose an alternative? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, Sophia's aunt sets a new rule that all electronics must stay downstairs starting at 8:00 PM on school nights, which interferes with Sophia's habit of listening to calm audiobooks before sleep at 8:45 PM. How can Sophia disagree respectfully and propose an alternative? Answer with a single key word, number, tap, or card choice.",
-    "At home, Sophia's aunt sets a new rule that all electronics must stay downstairs starting at 8:00 PM on school nights, which interferes with Sophia's habit of listening to calm audiobooks before sleep at 8:45 PM. How can Sophia disagree respectfully and propose an alternative? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-part respectful disagreement frame, calm-timing cue card, and speech/AAC/email draft strip on the desk, at home, Sophia's aunt sets a new rule that all electronics must stay downstairs starting at 8:00 PM on school nights, which interferes with Sophia's habit of listening to calm audiobooks before sleep at 8:45 PM. How can Sophia disagree respectfully and propose an alternative? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-disagree-respectfully-match", title: "Propose another option after an adult decides: sort and match",
     skillId: S_aivoLife7DisagreeRespectfully, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-disagree-respectfully"],
@@ -563,10 +494,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of a respectful disagreement message to what makes it effective with an adult. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each part of a respectful disagreement message to what makes it effective with an adult. Tap, slide, or name each matching pair.",
-    "Match each part of a respectful disagreement message to what makes it effective with an adult. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-part respectful disagreement frame, calm-timing cue card, and speech/AAC/email draft strip on the desk, match each part of a respectful disagreement message to what makes it effective with an adult. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-disagree-respectfully-check", title: "Propose another option after an adult decides: formative check",
     skillId: S_aivoLife7DisagreeRespectfully, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-disagree-respectfully","rubric-cards"],
@@ -576,10 +505,8 @@ const activities: Activity[] = [
   }, [
     "Why does proposing a concrete alternative make an adult much more likely to reconsider a decision than simply saying 'That's unfair'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does proposing a concrete alternative make an adult much more likely to reconsider a decision than simply saying 'That's unfair'? Answer with a single key word, number, tap, or card choice.",
-    "Why does proposing a concrete alternative make an adult much more likely to reconsider a decision than simply saying 'That's unfair'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-part respectful disagreement frame, calm-timing cue card, and speech/AAC/email draft strip on the desk, why does proposing a concrete alternative make an adult much more likely to reconsider a decision than simply saying 'That's unfair'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-disagree-respectfully-reteach", title: "Propose another option after an adult decides: another way in",
     skillId: S_aivoLife7DisagreeRespectfully, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-disagree-respectfully","steps"],
@@ -588,10 +515,8 @@ const activities: Activity[] = [
   }, [
     "Use the shorthand 'Goal, Gap, Swap' whenever an adult makes a call that genuinely does not work for you. Name their Goal in one line, explain the Gap it creates for you calmly, and offer a practical Swap—spoken, written, emailed, or via AAC. Choosing a private two-minute window right after class or after dinner keeps everyone's shoulders down and turns a clash into problem-solving. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the shorthand 'Goal, Gap, Swap' whenever an adult makes a call that genuinely does not work for you. Name their Goal in one line, explain the Gap it creates for you calmly, and offer a practical Swap—spoken, written, emailed, or via AAC. Choosing a private two-minute window right after class or after dinner keeps everyone's shoulders down and turns a clash into problem-solving. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the shorthand 'Goal, Gap, Swap' whenever an adult makes a call that genuinely does not work for you. Name their Goal in one line, explain the Gap it creates for you calmly, and offer a practical Swap—spoken, written, emailed, or via AAC. Choosing a private two-minute window right after class or after dinner keeps everyone's shoulders down and turns a clash into problem-solving. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-part respectful disagreement frame, calm-timing cue card, and speech/AAC/email draft strip mirroring the lesson board while reading aloud; no response is required yet. Say: Use the shorthand 'Goal, Gap, Swap' whenever an adult makes a call that genuinely does not work for you. Name their Goal in one line, explain the Gap it creates for you calmly, and offer a practical Swap—spoken, written, emailed, or via AAC. Choosing a private two-minute window right after class or after dinner keeps everyone's shoulders down and turns a clash into problem-solving.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-disagree-respectfully-transfer", title: "Propose another option after an adult decides: coach assigning an adapted PE station",
     skillId: S_aivoLife7DisagreeRespectfully, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -602,10 +527,8 @@ const activities: Activity[] = [
   }, [
     "During gym, a substitute coach tells Marcus—who uses forearm crutches—to sit on the bleachers keeping score instead of joining the archery accuracy unit. Marcus wants to participate safely. How should he disagree respectfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During gym, a substitute coach tells Marcus—who uses forearm crutches—to sit on the bleachers keeping score instead of joining the archery accuracy unit. Marcus wants to participate safely. How should he disagree respectfully? Answer with a single key word, number, tap, or card choice.",
-    "During gym, a substitute coach tells Marcus—who uses forearm crutches—to sit on the bleachers keeping score instead of joining the archery accuracy unit. Marcus wants to participate safely. How should he disagree respectfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-part respectful disagreement frame, calm-timing cue card, and speech/AAC/email draft strip on the desk, during gym, a substitute coach tells Marcus—who uses forearm crutches—to sit on the bleachers keeping score instead of joining the archery accuracy unit. Marcus wants to participate safely. How should he disagree respectfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-disagree-respectfully-show", title: "Propose another option after an adult decides: show what you know",
     skillId: S_aivoLife7DisagreeRespectfully, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-disagree-respectfully","rubric-cards","help-cards"],
@@ -616,10 +539,8 @@ const activities: Activity[] = [
   }, [
     "Ms. Morales assigns Caleb a five-minute solo standing speech in front of the class on Thursday, even though Caleb has severe voice fatigue and uses a speech-generating tablet during long presentations. Which message demonstrates disagreeing respectfully and offering a strong alternative? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ms. Morales assigns Caleb a five-minute solo standing speech in front of the class on Thursday, even though Caleb has severe voice fatigue and uses a speech-generating tablet during long presentations. Which message demonstrates disagreeing respectfully and offering a strong alternative? Answer with a single key word, number, tap, or card choice.",
-    "Ms. Morales assigns Caleb a five-minute solo standing speech in front of the class on Thursday, even though Caleb has severe voice fatigue and uses a speech-generating tablet during long presentations. Which message demonstrates disagreeing respectfully and offering a strong alternative? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-part respectful disagreement frame, calm-timing cue card, and speech/AAC/email draft strip on the desk, ms. Morales assigns Caleb a five-minute solo standing speech in front of the class on Thursday, even though Caleb has severe voice fatigue and uses a speech-generating tablet during long presentations. Which message demonstrates disagreeing respectfully and offering a strong alternative? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-keep-work-routine-instruction", title: "Keep setup and cleanup part of my work record: worked example",
     skillId: S_aivoLife7KeepWorkRoutine, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-keep-work-routine","steps"],
@@ -628,10 +549,8 @@ const activities: Activity[] = [
   }, [
     "A solid work routine is more than just the middle task—employers and supervisors judge all four bookends equally: arriving ready, gathering your tools, doing the job accurately, and leaving the workspace reset for the next shift. Tracking all four steps across two full weeks exposes the exact spot where your routine breaks down. Look at the School Store log above: Steps 2 and 3 stayed rock-solid, while Step 4 (Clean Up) slipped three separate times—especially when arriving late squeezed the end of the shift. Fixing the weak link with a five-minute cleanup alarm makes the whole two-week routine dependable. Follow the worked example step by step; replay or pause any part before continuing.",
     "A solid work routine is more than just the middle task—employers and supervisors judge all four bookends equally: arriving ready, gathering your tools, doing the job accurately, and leaving the workspace reset for the next shift. Tracking all four steps across two full weeks exposes the exact spot where your routine breaks down. Look at the School Store log above: Steps 2 and 3 stayed rock-solid, while Step 4 (Clean Up) slipped three separate times—especially when arriving late squeezed the end of the shift. Fixing the weak link with a five-minute cleanup alarm makes the whole two-week routine dependable. Listen or read along; use a key word, tap, or card when ready.",
-    "A solid work routine is more than just the middle task—employers and supervisors judge all four bookends equally: arriving ready, gathering your tools, doing the job accurately, and leaving the workspace reset for the next shift. Tracking all four steps across two full weeks exposes the exact spot where your routine breaks down. Look at the School Store log above: Steps 2 and 3 stayed rock-solid, while Step 4 (Clean Up) slipped three separate times—especially when arriving late squeezed the end of the shift. Fixing the weak link with a five-minute cleanup alarm makes the whole two-week routine dependable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-week 4-step work-routine tracker (Arrive, Gather, Do Task, Clean Up), posted station checklist, and breakdown-fix log mirroring the lesson board while reading aloud; no response is required yet. Say: A solid work routine is more than just the middle task—employers and supervisors judge all four bookends equally: arriving ready, gathering your tools, doing the job accurately, and leaving the workspace reset for the next shift. Tracking all four steps across two full weeks exposes the exact spot where your routine breaks down. Look at the School Store log above: Steps 2 and 3 stayed rock-solid, while Step 4 (Clean Up) slipped three separate times—especially when arriving late squeezed the end of the shift. Fixing the weak link with a five-minute cleanup alarm makes the whole two-week routine dependable.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-keep-work-routine-guided", title: "Keep setup and cleanup part of my work record: guided practice",
     skillId: S_aivoLife7KeepWorkRoutine, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-keep-work-routine","steps"],
@@ -641,10 +560,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Two-Week School Store Work Routine Log through Week 2 Tuesday. Where is the routine breaking down most often, and what adjustment fixes the root cause? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Two-Week School Store Work Routine Log through Week 2 Tuesday. Where is the routine breaking down most often, and what adjustment fixes the root cause? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Two-Week School Store Work Routine Log through Week 2 Tuesday. Where is the routine breaking down most often, and what adjustment fixes the root cause? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week 4-step work-routine tracker (Arrive, Gather, Do Task, Clean Up), posted station checklist, and breakdown-fix log on the desk, inspect the Two-Week School Store Work Routine Log through Week 2 Tuesday. Where is the routine breaking down most often, and what adjustment fixes the root cause? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-keep-work-routine-independent", title: "Keep setup and cleanup part of my work record: independent check",
     skillId: S_aivoLife7KeepWorkRoutine, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-keep-work-routine"],
@@ -654,10 +571,8 @@ const activities: Activity[] = [
   }, [
     "During a two-week library-shelving shift, Maya arrives on time and shelves books accurately, but keeps walking to the stacks without her cart step-stool or shelf markers, forcing three trips back to the supply closet. Which routine step needs tightening? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a two-week library-shelving shift, Maya arrives on time and shelves books accurately, but keeps walking to the stacks without her cart step-stool or shelf markers, forcing three trips back to the supply closet. Which routine step needs tightening? Answer with a single key word, number, tap, or card choice.",
-    "During a two-week library-shelving shift, Maya arrives on time and shelves books accurately, but keeps walking to the stacks without her cart step-stool or shelf markers, forcing three trips back to the supply closet. Which routine step needs tightening? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week 4-step work-routine tracker (Arrive, Gather, Do Task, Clean Up), posted station checklist, and breakdown-fix log on the desk, during a two-week library-shelving shift, Maya arrives on time and shelves books accurately, but keeps walking to the stacks without her cart step-stool or shelf markers, forcing three trips back to the supply closet. Which routine step needs tightening? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-keep-work-routine-match", title: "Keep setup and cleanup part of my work record: sort and match",
     skillId: S_aivoLife7KeepWorkRoutine, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-keep-work-routine"],
@@ -672,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "Match each workplace habit to the phase of the 4-step work routine it belongs to. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each workplace habit to the phase of the 4-step work routine it belongs to. Tap, slide, or name each matching pair.",
-    "Match each workplace habit to the phase of the 4-step work routine it belongs to. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-week 4-step work-routine tracker (Arrive, Gather, Do Task, Clean Up), posted station checklist, and breakdown-fix log on the desk, match each workplace habit to the phase of the 4-step work routine it belongs to. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-keep-work-routine-check", title: "Keep setup and cleanup part of my work record: formative check",
     skillId: S_aivoLife7KeepWorkRoutine, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-keep-work-routine","rubric-cards"],
@@ -685,10 +598,8 @@ const activities: Activity[] = [
   }, [
     "Why do supervisors consider setup and cleanup just as much a part of your work record as the main task itself? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do supervisors consider setup and cleanup just as much a part of your work record as the main task itself? Answer with a single key word, number, tap, or card choice.",
-    "Why do supervisors consider setup and cleanup just as much a part of your work record as the main task itself? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week 4-step work-routine tracker (Arrive, Gather, Do Task, Clean Up), posted station checklist, and breakdown-fix log on the desk, why do supervisors consider setup and cleanup just as much a part of your work record as the main task itself? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-keep-work-routine-reteach", title: "Keep setup and cleanup part of my work record: another way in",
     skillId: S_aivoLife7KeepWorkRoutine, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-keep-work-routine","steps"],
@@ -697,10 +608,8 @@ const activities: Activity[] = [
   }, [
     "Picture your work shift like a sturdy four-legged stool: Arrive, Gather, Do, Clean Up. If even one leg wobbles—usually Step 2 (forgetting a tool) or Step 4 (running out of time before resetting)—the whole shift feels messy. Put a simple 4-box visual strip right on your clipboard or phone and set a gentle chime five minutes before shift end so Cleanup never gets squeezed out. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture your work shift like a sturdy four-legged stool: Arrive, Gather, Do, Clean Up. If even one leg wobbles—usually Step 2 (forgetting a tool) or Step 4 (running out of time before resetting)—the whole shift feels messy. Put a simple 4-box visual strip right on your clipboard or phone and set a gentle chime five minutes before shift end so Cleanup never gets squeezed out. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture your work shift like a sturdy four-legged stool: Arrive, Gather, Do, Clean Up. If even one leg wobbles—usually Step 2 (forgetting a tool) or Step 4 (running out of time before resetting)—the whole shift feels messy. Put a simple 4-box visual strip right on your clipboard or phone and set a gentle chime five minutes before shift end so Cleanup never gets squeezed out. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-week 4-step work-routine tracker (Arrive, Gather, Do Task, Clean Up), posted station checklist, and breakdown-fix log mirroring the lesson board while reading aloud; no response is required yet. Say: Picture your work shift like a sturdy four-legged stool: Arrive, Gather, Do, Clean Up. If even one leg wobbles—usually Step 2 (forgetting a tool) or Step 4 (running out of time before resetting)—the whole shift feels messy. Put a simple 4-box visual strip right on your clipboard or phone and set a gentle chime five minutes before shift end so Cleanup never gets squeezed out.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-keep-work-routine-transfer", title: "Keep setup and cleanup part of my work record: two-week cafeteria recycling crew",
     skillId: S_aivoLife7KeepWorkRoutine, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -711,10 +620,8 @@ const activities: Activity[] = [
   }, [
     "On a two-week cafeteria recycling crew, Leo's log shows he completes Steps 1, 2, and 3 cleanly every day, but twice left damp sorting gloves on top of the clean lunch tables during Step 4 when the bell rang. What change keeps his routine complete? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a two-week cafeteria recycling crew, Leo's log shows he completes Steps 1, 2, and 3 cleanly every day, but twice left damp sorting gloves on top of the clean lunch tables during Step 4 when the bell rang. What change keeps his routine complete? Answer with a single key word, number, tap, or card choice.",
-    "On a two-week cafeteria recycling crew, Leo's log shows he completes Steps 1, 2, and 3 cleanly every day, but twice left damp sorting gloves on top of the clean lunch tables during Step 4 when the bell rang. What change keeps his routine complete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week 4-step work-routine tracker (Arrive, Gather, Do Task, Clean Up), posted station checklist, and breakdown-fix log on the desk, on a two-week cafeteria recycling crew, Leo's log shows he completes Steps 1, 2, and 3 cleanly every day, but twice left damp sorting gloves on top of the clean lunch tables during Step 4 when the bell rang. What change keeps his routine complete? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-keep-work-routine-show", title: "Keep setup and cleanup part of my work record: show what you know",
     skillId: S_aivoLife7KeepWorkRoutine, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-keep-work-routine","rubric-cards","help-cards"],
@@ -725,10 +632,8 @@ const activities: Activity[] = [
   }, [
     "After ten days in the school media-equipment room, Ava reviews her work-routine log: Arrive 10/10, Gather 9/10, Do Task 10/10, Clean Up 6/10 (four days with uncoiled mic cables). Which plan best uses her record to strengthen her work routine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After ten days in the school media-equipment room, Ava reviews her work-routine log: Arrive 10/10, Gather 9/10, Do Task 10/10, Clean Up 6/10 (four days with uncoiled mic cables). Which plan best uses her record to strengthen her work routine? Answer with a single key word, number, tap, or card choice.",
-    "After ten days in the school media-equipment room, Ava reviews her work-routine log: Arrive 10/10, Gather 9/10, Do Task 10/10, Clean Up 6/10 (four days with uncoiled mic cables). Which plan best uses her record to strengthen her work routine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week 4-step work-routine tracker (Arrive, Gather, Do Task, Clean Up), posted station checklist, and breakdown-fix log on the desk, after ten days in the school media-equipment room, Ava reviews her work-routine log: Arrive 10/10, Gather 9/10, Do Task 10/10, Clean Up 6/10 (four days with uncoiled mic cables). Which plan best uses her record to strengthen her work routine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-lost-in-community-plan-instruction", title: "Use my backup steps after becoming separated: worked example",
     skillId: S_aivoLife7LostInCommunityPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-lost-in-community-plan","steps"],
@@ -737,10 +642,8 @@ const activities: Activity[] = [
   }, [
     "Getting separated from your family or group in a crowded mall, transit station, or street festival happens to teens and adults alike—what keeps it calm and safe is following a pre-planned lost routine instead of wandering farther away. The moment you realize you are separated, STOP moving deeper into the crowd, step to a visible well-lit spot, and try calling or texting your planned contact with the exact sign or store name right beside you. If your phone battery dies or nobody answers, move straight to your pre-agreed meeting spot—or ask a clearly identifiable safe helper such as a cashier behind a counter, transit attendant, or uniformed security officer—never leaving the venue with a stranger offering a ride. Follow the worked example step by step; replay or pause any part before continuing.",
     "Getting separated from your family or group in a crowded mall, transit station, or street festival happens to teens and adults alike—what keeps it calm and safe is following a pre-planned lost routine instead of wandering farther away. The moment you realize you are separated, STOP moving deeper into the crowd, step to a visible well-lit spot, and try calling or texting your planned contact with the exact sign or store name right beside you. If your phone battery dies or nobody answers, move straight to your pre-agreed meeting spot—or ask a clearly identifiable safe helper such as a cashier behind a counter, transit attendant, or uniformed security officer—never leaving the venue with a stranger offering a ride. Listen or read along; use a key word, tap, or card when ready.",
-    "Getting separated from your family or group in a crowded mall, transit station, or street festival happens to teens and adults alike—what keeps it calm and safe is following a pre-planned lost routine instead of wandering farther away. The moment you realize you are separated, STOP moving deeper into the crowd, step to a visible well-lit spot, and try calling or texting your planned contact with the exact sign or store name right beside you. If your phone battery dies or nobody answers, move straight to your pre-agreed meeting spot—or ask a clearly identifiable safe helper such as a cashier behind a counter, transit attendant, or uniformed security officer—never leaving the venue with a stranger offering a ride. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pocket lost-plan card (meeting spot, emergency contacts, safe helpers), phone/AAC backup message, and landmark-check guide mirroring the lesson board while reading aloud; no response is required yet. Say: Getting separated from your family or group in a crowded mall, transit station, or street festival happens to teens and adults alike—what keeps it calm and safe is following a pre-planned lost routine instead of wandering farther away. The moment you realize you are separated, STOP moving deeper into the crowd, step to a visible well-lit spot, and try calling or texting your planned contact with the exact sign or store name right beside you. If your phone battery dies or nobody answers, move straight to your pre-agreed meeting spot—or ask a clearly identifiable safe helper such as a cashier behind a counter, transit attendant, or uniformed security officer—never leaving the venue with a stranger offering a ride.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-lost-in-community-plan-guided", title: "Use my backup steps after becoming separated: guided practice",
     skillId: S_aivoLife7LostInCommunityPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-lost-in-community-plan","steps"],
@@ -750,10 +653,8 @@ const activities: Activity[] = [
   }, [
     "During a crowded Saturday street fair, Noah turns around after buying lemonade and cannot see his parent anywhere. His phone battery just died. Using the Community Lost Plan Card, what should Noah do next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a crowded Saturday street fair, Noah turns around after buying lemonade and cannot see his parent anywhere. His phone battery just died. Using the Community Lost Plan Card, what should Noah do next? Answer with a single key word, number, tap, or card choice.",
-    "During a crowded Saturday street fair, Noah turns around after buying lemonade and cannot see his parent anywhere. His phone battery just died. Using the Community Lost Plan Card, what should Noah do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pocket lost-plan card (meeting spot, emergency contacts, safe helpers), phone/AAC backup message, and landmark-check guide on the desk, during a crowded Saturday street fair, Noah turns around after buying lemonade and cannot see his parent anywhere. His phone battery just died. Using the Community Lost Plan Card, what should Noah do next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-lost-in-community-plan-independent", title: "Use my backup steps after becoming separated: independent check",
     skillId: S_aivoLife7LostInCommunityPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-lost-in-community-plan"],
@@ -763,10 +664,8 @@ const activities: Activity[] = [
   }, [
     "At a large museum, Maya realizes she got separated from her school tour group in the Dinosaur Hall, and her phone still has battery. Why should she stay visible right by the Dinosaur Hall desk while messaging her chaperone instead of running through three other wings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a large museum, Maya realizes she got separated from her school tour group in the Dinosaur Hall, and her phone still has battery. Why should she stay visible right by the Dinosaur Hall desk while messaging her chaperone instead of running through three other wings? Answer with a single key word, number, tap, or card choice.",
-    "At a large museum, Maya realizes she got separated from her school tour group in the Dinosaur Hall, and her phone still has battery. Why should she stay visible right by the Dinosaur Hall desk while messaging her chaperone instead of running through three other wings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pocket lost-plan card (meeting spot, emergency contacts, safe helpers), phone/AAC backup message, and landmark-check guide on the desk, at a large museum, Maya realizes she got separated from her school tour group in the Dinosaur Hall, and her phone still has battery. Why should she stay visible right by the Dinosaur Hall desk while messaging her chaperone instead of running through three other wings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-lost-in-community-plan-match", title: "Use my backup steps after becoming separated: sort and match",
     skillId: S_aivoLife7LostInCommunityPlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-lost-in-community-plan"],
@@ -781,10 +680,8 @@ const activities: Activity[] = [
   }, [
     "Sort each person or place in a community outing into Reliable Safe Helper or Unsafe Choice When Separated. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each person or place in a community outing into Reliable Safe Helper or Unsafe Choice When Separated. Tap, slide, or name each matching pair.",
-    "Sort each person or place in a community outing into Reliable Safe Helper or Unsafe Choice When Separated. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pocket lost-plan card (meeting spot, emergency contacts, safe helpers), phone/AAC backup message, and landmark-check guide on the desk, sort each person or place in a community outing into Reliable Safe Helper or Unsafe Choice When Separated. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-lost-in-community-plan-check", title: "Use my backup steps after becoming separated: formative check",
     skillId: S_aivoLife7LostInCommunityPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-lost-in-community-plan","rubric-cards"],
@@ -794,10 +691,8 @@ const activities: Activity[] = [
   }, [
     "Why is carrying a laminated paper contact card (or memorized backup phone number) still smart even when you normally carry a smartphone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is carrying a laminated paper contact card (or memorized backup phone number) still smart even when you normally carry a smartphone? Answer with a single key word, number, tap, or card choice.",
-    "Why is carrying a laminated paper contact card (or memorized backup phone number) still smart even when you normally carry a smartphone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pocket lost-plan card (meeting spot, emergency contacts, safe helpers), phone/AAC backup message, and landmark-check guide on the desk, why is carrying a laminated paper contact card (or memorized backup phone number) still smart even when you normally carry a smartphone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-lost-in-community-plan-reteach", title: "Use my backup steps after becoming separated: another way in",
     skillId: S_aivoLife7LostInCommunityPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-lost-in-community-plan","steps"],
@@ -806,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "Lock in four steady words before any community trip: Stop, Spot, Contact, Helper. Stop wandering the instant you separate; Spot a bright visible landmark or your pre-agreed meeting point; Contact your planned person with that exact landmark; and if you cannot reach them, show your card or AAC message to a staffed Helper behind a desk or in uniform. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lock in four steady words before any community trip: Stop, Spot, Contact, Helper. Stop wandering the instant you separate; Spot a bright visible landmark or your pre-agreed meeting point; Contact your planned person with that exact landmark; and if you cannot reach them, show your card or AAC message to a staffed Helper behind a desk or in uniform. Listen or read along; use a key word, tap, or card when ready.",
-    "Lock in four steady words before any community trip: Stop, Spot, Contact, Helper. Stop wandering the instant you separate; Spot a bright visible landmark or your pre-agreed meeting point; Contact your planned person with that exact landmark; and if you cannot reach them, show your card or AAC message to a staffed Helper behind a desk or in uniform. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pocket lost-plan card (meeting spot, emergency contacts, safe helpers), phone/AAC backup message, and landmark-check guide mirroring the lesson board while reading aloud; no response is required yet. Say: Lock in four steady words before any community trip: Stop, Spot, Contact, Helper. Stop wandering the instant you separate; Spot a bright visible landmark or your pre-agreed meeting point; Contact your planned person with that exact landmark; and if you cannot reach them, show your card or AAC message to a staffed Helper behind a desk or in uniform.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-lost-in-community-plan-transfer", title: "Use my backup steps after becoming separated: busy regional train terminal",
     skillId: S_aivoLife7LostInCommunityPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -820,10 +713,8 @@ const activities: Activity[] = [
   }, [
     "While changing trains with his uncle at Central Station, Eli steps out of the elevator into a rush of commuters and loses sight of his uncle. Eli uses an AAC tablet and sees a staffed Transit Information Booth twenty feet away. What is his best move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While changing trains with his uncle at Central Station, Eli steps out of the elevator into a rush of commuters and loses sight of his uncle. Eli uses an AAC tablet and sees a staffed Transit Information Booth twenty feet away. What is his best move? Answer with a single key word, number, tap, or card choice.",
-    "While changing trains with his uncle at Central Station, Eli steps out of the elevator into a rush of commuters and loses sight of his uncle. Eli uses an AAC tablet and sees a staffed Transit Information Booth twenty feet away. What is his best move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pocket lost-plan card (meeting spot, emergency contacts, safe helpers), phone/AAC backup message, and landmark-check guide on the desk, while changing trains with his uncle at Central Station, Eli steps out of the elevator into a rush of commuters and loses sight of his uncle. Eli uses an AAC tablet and sees a staffed Transit Information Booth twenty feet away. What is his best move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-lost-in-community-plan-show", title: "Use my backup steps after becoming separated: show what you know",
     skillId: S_aivoLife7LostInCommunityPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-lost-in-community-plan","rubric-cards","help-cards"],
@@ -834,10 +725,8 @@ const activities: Activity[] = [
   }, [
     "Before entering a huge weekend book festival with her sister, Priya wants to be sure her lost plan works even if crowds jam cell service. Which full set of backup steps follows the community lost plan accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before entering a huge weekend book festival with her sister, Priya wants to be sure her lost plan works even if crowds jam cell service. Which full set of backup steps follows the community lost plan accurately? Answer with a single key word, number, tap, or card choice.",
-    "Before entering a huge weekend book festival with her sister, Priya wants to be sure her lost plan works even if crowds jam cell service. Which full set of backup steps follows the community lost plan accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pocket lost-plan card (meeting spot, emergency contacts, safe helpers), phone/AAC backup message, and landmark-check guide on the desk, before entering a huge weekend book festival with her sister, Priya wants to be sure her lost plan works even if crowds jam cell service. Which full set of backup steps follows the community lost plan accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-mail-at-post-office-instruction", title: "Complete a counter mailing and keep its record: worked example",
     skillId: S_aivoLife7MailAtPostOffice, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-mail-at-post-office","steps"],
@@ -846,10 +735,8 @@ const activities: Activity[] = [
   }, [
     "Mailing a package or important letter at the post office counter is a straightforward five-step errand that gives you proof your item actually entered the mail system. Before stepping in line, double-check that the parcel is taped shut firmly and shows BOTH the recipient's full address (with ZIP code) in the center and your return address in the top-left corner. At the counter, place the item on the clerk's scale, tell or show via card/AAC whether you want standard ground or faster delivery, pay the exact postage, and ALWAYS keep the printed receipt—because that slip holds both your payment record and the tracking number if the package is ever delayed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Mailing a package or important letter at the post office counter is a straightforward five-step errand that gives you proof your item actually entered the mail system. Before stepping in line, double-check that the parcel is taped shut firmly and shows BOTH the recipient's full address (with ZIP code) in the center and your return address in the top-left corner. At the counter, place the item on the clerk's scale, tell or show via card/AAC whether you want standard ground or faster delivery, pay the exact postage, and ALWAYS keep the printed receipt—because that slip holds both your payment record and the tracking number if the package is ever delayed. Listen or read along; use a key word, tap, or card when ready.",
-    "Mailing a package or important letter at the post office counter is a straightforward five-step errand that gives you proof your item actually entered the mail system. Before stepping in line, double-check that the parcel is taped shut firmly and shows BOTH the recipient's full address (with ZIP code) in the center and your return address in the top-left corner. At the counter, place the item on the clerk's scale, tell or show via card/AAC whether you want standard ground or faster delivery, pay the exact postage, and ALWAYS keep the printed receipt—because that slip holds both your payment record and the tracking number if the package is ever delayed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful addressed practice parcel, post-office counter checklist, payment card/cash, and printed mailing receipt with tracking number mirroring the lesson board while reading aloud; no response is required yet. Say: Mailing a package or important letter at the post office counter is a straightforward five-step errand that gives you proof your item actually entered the mail system. Before stepping in line, double-check that the parcel is taped shut firmly and shows BOTH the recipient's full address (with ZIP code) in the center and your return address in the top-left corner. At the counter, place the item on the clerk's scale, tell or show via card/AAC whether you want standard ground or faster delivery, pay the exact postage, and ALWAYS keep the printed receipt—because that slip holds both your payment record and the tracking number if the package is ever delayed.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-mail-at-post-office-guided", title: "Complete a counter mailing and keep its record: guided practice",
     skillId: S_aivoLife7MailAtPostOffice, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-mail-at-post-office","steps"],
@@ -859,10 +746,8 @@ const activities: Activity[] = [
   }, [
     "At the counter, Gabe hands the clerk a sealed package headed to ZIP 97205, chooses Ground Advantage for $6.45, pays with a $10.00 bill, and gets $3.55 change. The clerk asks, 'Do you want your receipt?' Using the Counter Receipt details, what should Gabe do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the counter, Gabe hands the clerk a sealed package headed to ZIP 97205, chooses Ground Advantage for $6.45, pays with a $10.00 bill, and gets $3.55 change. The clerk asks, 'Do you want your receipt?' Using the Counter Receipt details, what should Gabe do? Answer with a single key word, number, tap, or card choice.",
-    "At the counter, Gabe hands the clerk a sealed package headed to ZIP 97205, chooses Ground Advantage for $6.45, pays with a $10.00 bill, and gets $3.55 change. The clerk asks, 'Do you want your receipt?' Using the Counter Receipt details, what should Gabe do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful addressed practice parcel, post-office counter checklist, payment card/cash, and printed mailing receipt with tracking number on the desk, at the counter, Gabe hands the clerk a sealed package headed to ZIP 97205, chooses Ground Advantage for $6.45, pays with a $10.00 bill, and gets $3.55 change. The clerk asks, 'Do you want your receipt?' Using the Counter Receipt details, what should Gabe do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-mail-at-post-office-independent", title: "Complete a counter mailing and keep its record: independent check",
     skillId: S_aivoLife7MailAtPostOffice, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-mail-at-post-office"],
@@ -872,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "Before getting in the post-office line to mail a birthday book to her cousin, Chloe inspects the padded envelope: the flap is sealed tight and her cousin's street address, city, state, and ZIP code are written neatly in the center, but the top-left corner is completely blank. What should she add before stepping up to the counter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before getting in the post-office line to mail a birthday book to her cousin, Chloe inspects the padded envelope: the flap is sealed tight and her cousin's street address, city, state, and ZIP code are written neatly in the center, but the top-left corner is completely blank. What should she add before stepping up to the counter? Answer with a single key word, number, tap, or card choice.",
-    "Before getting in the post-office line to mail a birthday book to her cousin, Chloe inspects the padded envelope: the flap is sealed tight and her cousin's street address, city, state, and ZIP code are written neatly in the center, but the top-left corner is completely blank. What should she add before stepping up to the counter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful addressed practice parcel, post-office counter checklist, payment card/cash, and printed mailing receipt with tracking number on the desk, before getting in the post-office line to mail a birthday book to her cousin, Chloe inspects the padded envelope: the flap is sealed tight and her cousin's street address, city, state, and ZIP code are written neatly in the center, but the top-left corner is completely blank. What should she add before stepping up to the counter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-mail-at-post-office-match", title: "Complete a counter mailing and keep its record: sort and match",
     skillId: S_aivoLife7MailAtPostOffice, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-mail-at-post-office"],
@@ -890,10 +773,8 @@ const activities: Activity[] = [
   }, [
     "Match each detail on a Post Office Counter Receipt to the question it helps you verify after mailing. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each detail on a Post Office Counter Receipt to the question it helps you verify after mailing. Tap, slide, or name each matching pair.",
-    "Match each detail on a Post Office Counter Receipt to the question it helps you verify after mailing. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful addressed practice parcel, post-office counter checklist, payment card/cash, and printed mailing receipt with tracking number on the desk, match each detail on a Post Office Counter Receipt to the question it helps you verify after mailing. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-mail-at-post-office-check", title: "Complete a counter mailing and keep its record: formative check",
     skillId: S_aivoLife7MailAtPostOffice, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-mail-at-post-office","rubric-cards"],
@@ -903,10 +784,8 @@ const activities: Activity[] = [
   }, [
     "Why is mailing an important package at the staffed counter better than dropping an unweighed box in a street collection bin? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is mailing an important package at the staffed counter better than dropping an unweighed box in a street collection bin? Answer with a single key word, number, tap, or card choice.",
-    "Why is mailing an important package at the staffed counter better than dropping an unweighed box in a street collection bin? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful addressed practice parcel, post-office counter checklist, payment card/cash, and printed mailing receipt with tracking number on the desk, why is mailing an important package at the staffed counter better than dropping an unweighed box in a street collection bin? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-mail-at-post-office-reteach", title: "Complete a counter mailing and keep its record: another way in",
     skillId: S_aivoLife7MailAtPostOffice, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-mail-at-post-office","steps"],
@@ -915,10 +794,8 @@ const activities: Activity[] = [
   }, [
     "Remember the counter sequence in five beats: Pack & Address (both To and From), Weigh, Choose Service, Pay, Keep Proof. If talking across a busy counter feels tough, hand the clerk a brief note or show your AAC screen—'Standard ground shipping with a printed tracking receipt, please.' Tuck that receipt straight into your wallet or snap a quick photo of it on your phone before walking out the door. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the counter sequence in five beats: Pack & Address (both To and From), Weigh, Choose Service, Pay, Keep Proof. If talking across a busy counter feels tough, hand the clerk a brief note or show your AAC screen—'Standard ground shipping with a printed tracking receipt, please.' Tuck that receipt straight into your wallet or snap a quick photo of it on your phone before walking out the door. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the counter sequence in five beats: Pack & Address (both To and From), Weigh, Choose Service, Pay, Keep Proof. If talking across a busy counter feels tough, hand the clerk a brief note or show your AAC screen—'Standard ground shipping with a printed tracking receipt, please.' Tuck that receipt straight into your wallet or snap a quick photo of it on your phone before walking out the door. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful addressed practice parcel, post-office counter checklist, payment card/cash, and printed mailing receipt with tracking number mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the counter sequence in five beats: Pack & Address (both To and From), Weigh, Choose Service, Pay, Keep Proof. If talking across a busy counter feels tough, hand the clerk a brief note or show your AAC screen—'Standard ground shipping with a printed tracking receipt, please.' Tuck that receipt straight into your wallet or snap a quick photo of it on your phone before walking out the door.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-mail-at-post-office-transfer", title: "Complete a counter mailing and keep its record: returning a borrowed robotics sensor by mail",
     skillId: S_aivoLife7MailAtPostOffice, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -929,10 +806,8 @@ const activities: Activity[] = [
   }, [
     "Omar's robotics team must mail a borrowed sensor back to the competition office by Friday and email proof that it shipped. At the post office, the clerk quotes $8.20 for Ground Advantage (arrives in 3 days with tracking) or $28.50 for Overnight. Omar pays with a $20.00 bill for Ground Advantage. How much change should he check for, and what proof does he keep? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Omar's robotics team must mail a borrowed sensor back to the competition office by Friday and email proof that it shipped. At the post office, the clerk quotes $8.20 for Ground Advantage (arrives in 3 days with tracking) or $28.50 for Overnight. Omar pays with a $20.00 bill for Ground Advantage. How much change should he check for, and what proof does he keep? Answer with a single key word, number, tap, or card choice.",
-    "Omar's robotics team must mail a borrowed sensor back to the competition office by Friday and email proof that it shipped. At the post office, the clerk quotes $8.20 for Ground Advantage (arrives in 3 days with tracking) or $28.50 for Overnight. Omar pays with a $20.00 bill for Ground Advantage. How much change should he check for, and what proof does he keep? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful addressed practice parcel, post-office counter checklist, payment card/cash, and printed mailing receipt with tracking number on the desk, omar's robotics team must mail a borrowed sensor back to the competition office by Friday and email proof that it shipped. At the post office, the clerk quotes $8.20 for Ground Advantage (arrives in 3 days with tracking) or $28.50 for Overnight. Omar pays with a $20.00 bill for Ground Advantage. How much change should he check for, and what proof does he keep? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-mail-at-post-office-show", title: "Complete a counter mailing and keep its record: show what you know",
     skillId: S_aivoLife7MailAtPostOffice, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-mail-at-post-office","rubric-cards","help-cards"],
@@ -943,10 +818,8 @@ const activities: Activity[] = [
   }, [
     "Tessa mails a $5.75 practice parcel at the post office counter using a $10.00 bill. Which complete sequence shows handling the counter mailing, change check, and proof of sending accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tessa mails a $5.75 practice parcel at the post office counter using a $10.00 bill. Which complete sequence shows handling the counter mailing, change check, and proof of sending accurately? Answer with a single key word, number, tap, or card choice.",
-    "Tessa mails a $5.75 practice parcel at the post office counter using a $10.00 bill. Which complete sequence shows handling the counter mailing, change check, and proof of sending accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful addressed practice parcel, post-office counter checklist, payment card/cash, and printed mailing receipt with tracking number on the desk, tessa mails a $5.75 practice parcel at the post office counter using a $10.00 bill. Which complete sequence shows handling the counter mailing, change check, and proof of sending accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-manage-group-chats-instruction", title: "Choose the chat control that fits the situation: worked example",
     skillId: S_aivoLife7ManageGroupChats, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-manage-group-chats","steps"],
@@ -955,10 +828,8 @@ const activities: Activity[] = [
   }, [
     "Group chats make planning school projects and weekend hangouts easy, yet they can also spiral fast into hundred-message notification storms or mean pile-ons targeting one classmate. Managing your digital space means picking the exact control that matches what is happening: use Mute when friends are just chatting loudly while you need homework focus or sleep; use Leave when a chat has turned toxic or irrelevant; and switch to Screenshot, Report, and Tell a Trusted Adult the moment a chat crosses into a pile-on—where several voices gang up to humiliate, threaten, or expose private details about someone. Knowing the difference between ordinary noise and real harm protects both your focus and your peers. Follow the worked example step by step; replay or pause any part before continuing.",
     "Group chats make planning school projects and weekend hangouts easy, yet they can also spiral fast into hundred-message notification storms or mean pile-ons targeting one classmate. Managing your digital space means picking the exact control that matches what is happening: use Mute when friends are just chatting loudly while you need homework focus or sleep; use Leave when a chat has turned toxic or irrelevant; and switch to Screenshot, Report, and Tell a Trusted Adult the moment a chat crosses into a pile-on—where several voices gang up to humiliate, threaten, or expose private details about someone. Knowing the difference between ordinary noise and real harm protects both your focus and your peers. Listen or read along; use a key word, tap, or card when ready.",
-    "Group chats make planning school projects and weekend hangouts easy, yet they can also spiral fast into hundred-message notification storms or mean pile-ons targeting one classmate. Managing your digital space means picking the exact control that matches what is happening: use Mute when friends are just chatting loudly while you need homework focus or sleep; use Leave when a chat has turned toxic or irrelevant; and switch to Screenshot, Report, and Tell a Trusted Adult the moment a chat crosses into a pile-on—where several voices gang up to humiliate, threaten, or expose private details about someone. Knowing the difference between ordinary noise and real harm protects both your focus and your peers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful group-chat control menu (Mute, Leave, Block, Report), pile-on warning checklist, and trusted-adult escalation card mirroring the lesson board while reading aloud; no response is required yet. Say: Group chats make planning school projects and weekend hangouts easy, yet they can also spiral fast into hundred-message notification storms or mean pile-ons targeting one classmate. Managing your digital space means picking the exact control that matches what is happening: use Mute when friends are just chatting loudly while you need homework focus or sleep; use Leave when a chat has turned toxic or irrelevant; and switch to Screenshot, Report, and Tell a Trusted Adult the moment a chat crosses into a pile-on—where several voices gang up to humiliate, threaten, or expose private details about someone. Knowing the difference between ordinary noise and real harm protects both your focus and your peers.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-manage-group-chats-guided", title: "Choose the chat control that fits the situation: guided practice",
     skillId: S_aivoLife7ManageGroupChats, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-manage-group-chats","steps"],
@@ -968,10 +839,8 @@ const activities: Activity[] = [
   }, [
     "At 9:30 PM on a Tuesday, Maya's seventh-grade soccer team chat buzzes 40 times in ten minutes with teammates debating which jersey color looks coolest for Saturday. Maya needs to finish reading and sleep. Which chat control fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At 9:30 PM on a Tuesday, Maya's seventh-grade soccer team chat buzzes 40 times in ten minutes with teammates debating which jersey color looks coolest for Saturday. Maya needs to finish reading and sleep. Which chat control fits best? Answer with a single key word, number, tap, or card choice.",
-    "At 9:30 PM on a Tuesday, Maya's seventh-grade soccer team chat buzzes 40 times in ten minutes with teammates debating which jersey color looks coolest for Saturday. Maya needs to finish reading and sleep. Which chat control fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful group-chat control menu (Mute, Leave, Block, Report), pile-on warning checklist, and trusted-adult escalation card on the desk, at 9:30 PM on a Tuesday, Maya's seventh-grade soccer team chat buzzes 40 times in ten minutes with teammates debating which jersey color looks coolest for Saturday. Maya needs to finish reading and sleep. Which chat control fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-manage-group-chats-independent", title: "Choose the chat control that fits the situation: independent check",
     skillId: S_aivoLife7ManageGroupChats, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-manage-group-chats"],
@@ -981,10 +850,8 @@ const activities: Activity[] = [
   }, [
     "In a 15-person class chat, four students start posting edited embarrassing photos of one quiet classmate and daring others to add mean captions. How should Devon recognize what is happening and respond? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a 15-person class chat, four students start posting edited embarrassing photos of one quiet classmate and daring others to add mean captions. How should Devon recognize what is happening and respond? Answer with a single key word, number, tap, or card choice.",
-    "In a 15-person class chat, four students start posting edited embarrassing photos of one quiet classmate and daring others to add mean captions. How should Devon recognize what is happening and respond? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful group-chat control menu (Mute, Leave, Block, Report), pile-on warning checklist, and trusted-adult escalation card on the desk, in a 15-person class chat, four students start posting edited embarrassing photos of one quiet classmate and daring others to add mean captions. How should Devon recognize what is happening and respond? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-manage-group-chats-match", title: "Choose the chat control that fits the situation: sort and match",
     skillId: S_aivoLife7ManageGroupChats, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-manage-group-chats"],
@@ -999,10 +866,8 @@ const activities: Activity[] = [
   }, [
     "Match each group-chat scenario to the control and response that fits the situation best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each group-chat scenario to the control and response that fits the situation best. Tap, slide, or name each matching pair.",
-    "Match each group-chat scenario to the control and response that fits the situation best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful group-chat control menu (Mute, Leave, Block, Report), pile-on warning checklist, and trusted-adult escalation card on the desk, match each group-chat scenario to the control and response that fits the situation best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-manage-group-chats-check", title: "Choose the chat control that fits the situation: formative check",
     skillId: S_aivoLife7ManageGroupChats, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-manage-group-chats","rubric-cards"],
@@ -1012,10 +877,8 @@ const activities: Activity[] = [
   }, [
     "What clearly separates ordinary group-chat noise from a 'pile-on' that requires reporting to an adult? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What clearly separates ordinary group-chat noise from a 'pile-on' that requires reporting to an adult? Answer with a single key word, number, tap, or card choice.",
-    "What clearly separates ordinary group-chat noise from a 'pile-on' that requires reporting to an adult? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful group-chat control menu (Mute, Leave, Block, Report), pile-on warning checklist, and trusted-adult escalation card on the desk, what clearly separates ordinary group-chat noise from a 'pile-on' that requires reporting to an adult? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-manage-group-chats-reteach", title: "Choose the chat control that fits the situation: another way in",
     skillId: S_aivoLife7ManageGroupChats, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-manage-group-chats","steps"],
@@ -1024,10 +887,8 @@ const activities: Activity[] = [
   }, [
     "Ask yourself two fast questions whenever a group chat feels stressful: 'Is this just distracting me, or is somebody actually being targeted and hurt?' Distraction calls for Mute or Leave—you control your own notifications. Targeting or ganging up calls for Evidence, Report, and an Adult—silent muting does not protect a classmate who is being piled on. Follow the worked example step by step; replay or pause any part before continuing.",
     "Ask yourself two fast questions whenever a group chat feels stressful: 'Is this just distracting me, or is somebody actually being targeted and hurt?' Distraction calls for Mute or Leave—you control your own notifications. Targeting or ganging up calls for Evidence, Report, and an Adult—silent muting does not protect a classmate who is being piled on. Listen or read along; use a key word, tap, or card when ready.",
-    "Ask yourself two fast questions whenever a group chat feels stressful: 'Is this just distracting me, or is somebody actually being targeted and hurt?' Distraction calls for Mute or Leave—you control your own notifications. Targeting or ganging up calls for Evidence, Report, and an Adult—silent muting does not protect a classmate who is being piled on. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful group-chat control menu (Mute, Leave, Block, Report), pile-on warning checklist, and trusted-adult escalation card mirroring the lesson board while reading aloud; no response is required yet. Say: Ask yourself two fast questions whenever a group chat feels stressful: 'Is this just distracting me, or is somebody actually being targeted and hurt?' Distraction calls for Mute or Leave—you control your own notifications. Targeting or ganging up calls for Evidence, Report, and an Adult—silent muting does not protect a classmate who is being piled on.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-manage-group-chats-transfer", title: "Choose the chat control that fits the situation: after-school gaming server chat",
     skillId: S_aivoLife7ManageGroupChats, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -1038,10 +899,8 @@ const activities: Activity[] = [
   }, [
     "On a middle-school gaming server chat, one player accidentally loses a match, and six teammates flood the channel with insults, post the player's real school name, and tell them to quit forever. What is the strongest action for a bystander like Sam? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a middle-school gaming server chat, one player accidentally loses a match, and six teammates flood the channel with insults, post the player's real school name, and tell them to quit forever. What is the strongest action for a bystander like Sam? Answer with a single key word, number, tap, or card choice.",
-    "On a middle-school gaming server chat, one player accidentally loses a match, and six teammates flood the channel with insults, post the player's real school name, and tell them to quit forever. What is the strongest action for a bystander like Sam? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful group-chat control menu (Mute, Leave, Block, Report), pile-on warning checklist, and trusted-adult escalation card on the desk, on a middle-school gaming server chat, one player accidentally loses a match, and six teammates flood the channel with insults, post the player's real school name, and tell them to quit forever. What is the strongest action for a bystander like Sam? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-manage-group-chats-show", title: "Choose the chat control that fits the situation: show what you know",
     skillId: S_aivoLife7ManageGroupChats, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-manage-group-chats","rubric-cards","help-cards"],
@@ -1052,10 +911,8 @@ const activities: Activity[] = [
   }, [
     "During the same week, Ava faces two chat situations: (A) her science-project group sends 25 cheerful messages brainstorming poster colors while she is at dinner, and (B) a weekend hangout chat turns into four kids mocking a classmate's mobility aid and spreading rumors. Which pair of choices matches both situations accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During the same week, Ava faces two chat situations: (A) her science-project group sends 25 cheerful messages brainstorming poster colors while she is at dinner, and (B) a weekend hangout chat turns into four kids mocking a classmate's mobility aid and spreading rumors. Which pair of choices matches both situations accurately? Answer with a single key word, number, tap, or card choice.",
-    "During the same week, Ava faces two chat situations: (A) her science-project group sends 25 cheerful messages brainstorming poster colors while she is at dinner, and (B) a weekend hangout chat turns into four kids mocking a classmate's mobility aid and spreading rumors. Which pair of choices matches both situations accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful group-chat control menu (Mute, Leave, Block, Report), pile-on warning checklist, and trusted-adult escalation card on the desk, during the same week, Ava faces two chat situations: (A) her science-project group sends 25 cheerful messages brainstorming poster colors while she is at dinner, and (B) a weekend hangout chat turns into four kids mocking a classmate's mobility aid and spreading rumors. Which pair of choices matches both situations accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-map-trusted-people-instruction", title: "Build a help map for different problems: worked example",
     skillId: S_aivoLife7MapTrustedPeople, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-map-trusted-people","steps"],
@@ -1064,10 +921,8 @@ const activities: Activity[] = [
   }, [
     "Asking for help works much faster when you send the right problem to the right trusted person instead of guessing—or staying stuck because your first contact is busy. Building a personal help map organizes your support network into four real-life domains: Health, School, Feelings/Safety, and Money. Each domain gets a primary person AND a backup person, plus the easiest way to reach them—whether stopping by an office, texting, emailing, or using an AAC message card. Having your map written down before a crisis hits means you never have to scramble to remember who handles what. Follow the worked example step by step; replay or pause any part before continuing.",
     "Asking for help works much faster when you send the right problem to the right trusted person instead of guessing—or staying stuck because your first contact is busy. Building a personal help map organizes your support network into four real-life domains: Health, School, Feelings/Safety, and Money. Each domain gets a primary person AND a backup person, plus the easiest way to reach them—whether stopping by an office, texting, emailing, or using an AAC message card. Having your map written down before a crisis hits means you never have to scramble to remember who handles what. Listen or read along; use a key word, tap, or card when ready.",
-    "Asking for help works much faster when you send the right problem to the right trusted person instead of guessing—or staying stuck because your first contact is busy. Building a personal help map organizes your support network into four real-life domains: Health, School, Feelings/Safety, and Money. Each domain gets a primary person AND a backup person, plus the easiest way to reach them—whether stopping by an office, texting, emailing, or using an AAC message card. Having your map written down before a crisis hits means you never have to scramble to remember who handles what. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful personal help-map diagram (4 zones: Health, School, Feelings, Money), role-match cards, and contact-mode icons mirroring the lesson board while reading aloud; no response is required yet. Say: Asking for help works much faster when you send the right problem to the right trusted person instead of guessing—or staying stuck because your first contact is busy. Building a personal help map organizes your support network into four real-life domains: Health, School, Feelings/Safety, and Money. Each domain gets a primary person AND a backup person, plus the easiest way to reach them—whether stopping by an office, texting, emailing, or using an AAC message card. Having your map written down before a crisis hits means you never have to scramble to remember who handles what.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-map-trusted-people-guided", title: "Build a help map for different problems: guided practice",
     skillId: S_aivoLife7MapTrustedPeople, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-map-trusted-people","steps"],
@@ -1077,10 +932,8 @@ const activities: Activity[] = [
   }, [
     "During third period, Leo notices his school laptop screen-reader accommodation stopped working right before a social studies quiz, and his subject teacher is briefly helping another student. Using the Personal Help Map, who is the best matched person to contact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During third period, Leo notices his school laptop screen-reader accommodation stopped working right before a social studies quiz, and his subject teacher is briefly helping another student. Using the Personal Help Map, who is the best matched person to contact? Answer with a single key word, number, tap, or card choice.",
-    "During third period, Leo notices his school laptop screen-reader accommodation stopped working right before a social studies quiz, and his subject teacher is briefly helping another student. Using the Personal Help Map, who is the best matched person to contact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal help-map diagram (4 zones: Health, School, Feelings, Money), role-match cards, and contact-mode icons on the desk, during third period, Leo notices his school laptop screen-reader accommodation stopped working right before a social studies quiz, and his subject teacher is briefly helping another student. Using the Personal Help Map, who is the best matched person to contact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-map-trusted-people-independent", title: "Build a help map for different problems: independent check",
     skillId: S_aivoLife7MapTrustedPeople, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-map-trusted-people"],
@@ -1090,10 +943,8 @@ const activities: Activity[] = [
   }, [
     "At home on Saturday, Keisha realizes her youth debit card is missing from her zippered wallet after returning from the corner store. According to a well-built help map, whom should she contact right away? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home on Saturday, Keisha realizes her youth debit card is missing from her zippered wallet after returning from the corner store. According to a well-built help map, whom should she contact right away? Answer with a single key word, number, tap, or card choice.",
-    "At home on Saturday, Keisha realizes her youth debit card is missing from her zippered wallet after returning from the corner store. According to a well-built help map, whom should she contact right away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal help-map diagram (4 zones: Health, School, Feelings, Money), role-match cards, and contact-mode icons on the desk, at home on Saturday, Keisha realizes her youth debit card is missing from her zippered wallet after returning from the corner store. According to a well-built help map, whom should she contact right away? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-map-trusted-people-match", title: "Build a help map for different problems: sort and match",
     skillId: S_aivoLife7MapTrustedPeople, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-map-trusted-people"],
@@ -1108,10 +959,8 @@ const activities: Activity[] = [
   }, [
     "Match each real-life seventh-grade problem to the trusted person best suited to help with that domain. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real-life seventh-grade problem to the trusted person best suited to help with that domain. Tap, slide, or name each matching pair.",
-    "Match each real-life seventh-grade problem to the trusted person best suited to help with that domain. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful personal help-map diagram (4 zones: Health, School, Feelings, Money), role-match cards, and contact-mode icons on the desk, match each real-life seventh-grade problem to the trusted person best suited to help with that domain. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-map-trusted-people-check", title: "Build a help map for different problems: formative check",
     skillId: S_aivoLife7MapTrustedPeople, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-map-trusted-people","rubric-cards"],
@@ -1121,10 +970,8 @@ const activities: Activity[] = [
   }, [
     "Why should every zone on your personal help map list at least TWO trusted people—a primary contact and a backup? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why should every zone on your personal help map list at least TWO trusted people—a primary contact and a backup? Answer with a single key word, number, tap, or card choice.",
-    "Why should every zone on your personal help map list at least TWO trusted people—a primary contact and a backup? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal help-map diagram (4 zones: Health, School, Feelings, Money), role-match cards, and contact-mode icons on the desk, why should every zone on your personal help map list at least TWO trusted people—a primary contact and a backup? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-map-trusted-people-reteach", title: "Build a help map for different problems: another way in",
     skillId: S_aivoLife7MapTrustedPeople, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-map-trusted-people","steps"],
@@ -1133,10 +980,8 @@ const activities: Activity[] = [
   }, [
     "Think of a help map like four labeled drawers—Health, School, Feelings, Money. You would not hunt in the kitchen silverware drawer for a winter coat; matching your problem to the adult whose role fits that drawer gets you sharper, faster help. Keep your map tucked in your planner or saved in your phone/AAC notes with names, room numbers, and how to reach each person. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a help map like four labeled drawers—Health, School, Feelings, Money. You would not hunt in the kitchen silverware drawer for a winter coat; matching your problem to the adult whose role fits that drawer gets you sharper, faster help. Keep your map tucked in your planner or saved in your phone/AAC notes with names, room numbers, and how to reach each person. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a help map like four labeled drawers—Health, School, Feelings, Money. You would not hunt in the kitchen silverware drawer for a winter coat; matching your problem to the adult whose role fits that drawer gets you sharper, faster help. Keep your map tucked in your planner or saved in your phone/AAC notes with names, room numbers, and how to reach each person. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful personal help-map diagram (4 zones: Health, School, Feelings, Money), role-match cards, and contact-mode icons mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a help map like four labeled drawers—Health, School, Feelings, Money. You would not hunt in the kitchen silverware drawer for a winter coat; matching your problem to the adult whose role fits that drawer gets you sharper, faster help. Keep your map tucked in your planner or saved in your phone/AAC notes with names, room numbers, and how to reach each person.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-map-trusted-people-transfer", title: "Build a help map for different problems: starting at a new summer youth program",
     skillId: S_aivoLife7MapTrustedPeople, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -1147,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "On Day 1 of a summer science camp, Nadia wants to update her help map for the new setting. She spots four staff roles on the welcome board: Camp Nurse, Robotics Instructor, Camp Counselor, and Program Billing Coordinator (contacted through parents). If Nadia scrapes her knee on the trail and also feels nervous about her lab group, whom should she match to each? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Day 1 of a summer science camp, Nadia wants to update her help map for the new setting. She spots four staff roles on the welcome board: Camp Nurse, Robotics Instructor, Camp Counselor, and Program Billing Coordinator (contacted through parents). If Nadia scrapes her knee on the trail and also feels nervous about her lab group, whom should she match to each? Answer with a single key word, number, tap, or card choice.",
-    "On Day 1 of a summer science camp, Nadia wants to update her help map for the new setting. She spots four staff roles on the welcome board: Camp Nurse, Robotics Instructor, Camp Counselor, and Program Billing Coordinator (contacted through parents). If Nadia scrapes her knee on the trail and also feels nervous about her lab group, whom should she match to each? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal help-map diagram (4 zones: Health, School, Feelings, Money), role-match cards, and contact-mode icons on the desk, on Day 1 of a summer science camp, Nadia wants to update her help map for the new setting. She spots four staff roles on the welcome board: Camp Nurse, Robotics Instructor, Camp Counselor, and Program Billing Coordinator (contacted through parents). If Nadia scrapes her knee on the trail and also feels nervous about her lab group, whom should she match to each? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-map-trusted-people-show", title: "Build a help map for different problems: show what you know",
     skillId: S_aivoLife7MapTrustedPeople, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-map-trusted-people","rubric-cards","help-cards"],
@@ -1161,10 +1004,8 @@ const activities: Activity[] = [
   }, [
     "During one busy week, Jordan faces four different snags: a persistent earache, an unclear history rubric, feeling overwhelmed after an argument with a close friend, and a math question about dividing his monthly allowance. Which help-map plan matches every need to the right trusted support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During one busy week, Jordan faces four different snags: a persistent earache, an unclear history rubric, feeling overwhelmed after an argument with a close friend, and a math question about dividing his monthly allowance. Which help-map plan matches every need to the right trusted support? Answer with a single key word, number, tap, or card choice.",
-    "During one busy week, Jordan faces four different snags: a persistent earache, an unclear history rubric, feeling overwhelmed after an argument with a close friend, and a math question about dividing his monthly allowance. Which help-map plan matches every need to the right trusted support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal help-map diagram (4 zones: Health, School, Feelings, Money), role-match cards, and contact-mode icons on the desk, during one busy week, Jordan faces four different snags: a persistent earache, an unclear history rubric, feeling overwhelmed after an argument with a close friend, and a math question about dividing his monthly allowance. Which help-map plan matches every need to the right trusted support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-monthly-budget-allowance-instruction", title: "Allocate monthly income across different costs: worked example",
     skillId: S_aivoLife7MonthlyBudgetAllowance, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-monthly-budget-allowance","steps"],
@@ -1173,10 +1014,8 @@ const activities: Activity[] = [
   }, [
     "Building a one-month budget from allowance or neighborhood earnings starts with one essential split: separate FIXED expenses (bills and savings commitments you expect every single month) from CHANGING expenses (flexible spending like snacks, movies, or hobby supplies that shifts week to week). Always fund your fixed costs first out of your total monthly income so you never accidentally spend transit or phone money on weekend treats. Whatever dollar amount remains becomes your real cap for changing expenses—and checking that Fixed + Changing never exceeds Total Income keeps the whole month stress-free. Follow the worked example step by step; replay or pause any part before continuing.",
     "Building a one-month budget from allowance or neighborhood earnings starts with one essential split: separate FIXED expenses (bills and savings commitments you expect every single month) from CHANGING expenses (flexible spending like snacks, movies, or hobby supplies that shifts week to week). Always fund your fixed costs first out of your total monthly income so you never accidentally spend transit or phone money on weekend treats. Whatever dollar amount remains becomes your real cap for changing expenses—and checking that Fixed + Changing never exceeds Total Income keeps the whole month stress-free. Listen or read along; use a key word, tap, or card when ready.",
-    "Building a one-month budget from allowance or neighborhood earnings starts with one essential split: separate FIXED expenses (bills and savings commitments you expect every single month) from CHANGING expenses (flexible spending like snacks, movies, or hobby supplies that shifts week to week). Always fund your fixed costs first out of your total monthly income so you never accidentally spend transit or phone money on weekend treats. Whatever dollar amount remains becomes your real cap for changing expenses—and checking that Fixed + Changing never exceeds Total Income keeps the whole month stress-free. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one-month budget worksheet, fixed-vs-changing expense cards, calculator, and allowance/earnings log mirroring the lesson board while reading aloud; no response is required yet. Say: Building a one-month budget from allowance or neighborhood earnings starts with one essential split: separate FIXED expenses (bills and savings commitments you expect every single month) from CHANGING expenses (flexible spending like snacks, movies, or hobby supplies that shifts week to week). Always fund your fixed costs first out of your total monthly income so you never accidentally spend transit or phone money on weekend treats. Whatever dollar amount remains becomes your real cap for changing expenses—and checking that Fixed + Changing never exceeds Total Income keeps the whole month stress-free.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-monthly-budget-allowance-guided", title: "Allocate monthly income across different costs: guided practice",
     skillId: S_aivoLife7MonthlyBudgetAllowance, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-monthly-budget-allowance","steps"],
@@ -1186,10 +1025,8 @@ const activities: Activity[] = [
   }, [
     "Maya earns $60.00 per month from allowance and tutoring a younger neighbor. Her fixed monthly expenses are a $18.00 bus card, $12.00 robotics club dues, and a $10.00 planned savings deposit. How much remains for her changing (flexible) expenses this month? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya earns $60.00 per month from allowance and tutoring a younger neighbor. Her fixed monthly expenses are a $18.00 bus card, $12.00 robotics club dues, and a $10.00 planned savings deposit. How much remains for her changing (flexible) expenses this month? Answer with a single key word, number, tap, or card choice.",
-    "Maya earns $60.00 per month from allowance and tutoring a younger neighbor. Her fixed monthly expenses are a $18.00 bus card, $12.00 robotics club dues, and a $10.00 planned savings deposit. How much remains for her changing (flexible) expenses this month? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-month budget worksheet, fixed-vs-changing expense cards, calculator, and allowance/earnings log on the desk, maya earns $60.00 per month from allowance and tutoring a younger neighbor. Her fixed monthly expenses are a $18.00 bus card, $12.00 robotics club dues, and a $10.00 planned savings deposit. How much remains for her changing (flexible) expenses this month? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-monthly-budget-allowance-independent", title: "Allocate monthly income across different costs: independent check",
     skillId: S_aivoLife7MonthlyBudgetAllowance, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-monthly-budget-allowance"],
@@ -1199,10 +1036,8 @@ const activities: Activity[] = [
   }, [
     "Midway through the month on the $80.00 budget above, the student has already paid all $50.00 in fixed costs and spent $24.00 of the $30.00 changing-expense bucket on snacks and art markers. Friends invite the student to a $12.00 movie. What does the budget show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Midway through the month on the $80.00 budget above, the student has already paid all $50.00 in fixed costs and spent $24.00 of the $30.00 changing-expense bucket on snacks and art markers. Friends invite the student to a $12.00 movie. What does the budget show? Answer with a single key word, number, tap, or card choice.",
-    "Midway through the month on the $80.00 budget above, the student has already paid all $50.00 in fixed costs and spent $24.00 of the $30.00 changing-expense bucket on snacks and art markers. Friends invite the student to a $12.00 movie. What does the budget show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-month budget worksheet, fixed-vs-changing expense cards, calculator, and allowance/earnings log on the desk, midway through the month on the $80.00 budget above, the student has already paid all $50.00 in fixed costs and spent $24.00 of the $30.00 changing-expense bucket on snacks and art markers. Friends invite the student to a $12.00 movie. What does the budget show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-monthly-budget-allowance-match", title: "Allocate monthly income across different costs: sort and match",
     skillId: S_aivoLife7MonthlyBudgetAllowance, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-monthly-budget-allowance"],
@@ -1217,10 +1052,8 @@ const activities: Activity[] = [
   }, [
     "Sort each monthly student expense into Fixed (Expected Every Month) or Changing (Flexible Spending). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each monthly student expense into Fixed (Expected Every Month) or Changing (Flexible Spending). Tap, slide, or name each matching pair.",
-    "Sort each monthly student expense into Fixed (Expected Every Month) or Changing (Flexible Spending). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful one-month budget worksheet, fixed-vs-changing expense cards, calculator, and allowance/earnings log on the desk, sort each monthly student expense into Fixed (Expected Every Month) or Changing (Flexible Spending). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-monthly-budget-allowance-check", title: "Allocate monthly income across different costs: formative check",
     skillId: S_aivoLife7MonthlyBudgetAllowance, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-monthly-budget-allowance","rubric-cards"],
@@ -1230,10 +1063,8 @@ const activities: Activity[] = [
   }, [
     "Why do financial planners allocate fixed expenses and planned savings BEFORE deciding how much to spend on changing wants? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do financial planners allocate fixed expenses and planned savings BEFORE deciding how much to spend on changing wants? Answer with a single key word, number, tap, or card choice.",
-    "Why do financial planners allocate fixed expenses and planned savings BEFORE deciding how much to spend on changing wants? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-month budget worksheet, fixed-vs-changing expense cards, calculator, and allowance/earnings log on the desk, why do financial planners allocate fixed expenses and planned savings BEFORE deciding how much to spend on changing wants? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-monthly-budget-allowance-reteach", title: "Allocate monthly income across different costs: another way in",
     skillId: S_aivoLife7MonthlyBudgetAllowance, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-monthly-budget-allowance","steps"],
@@ -1242,10 +1073,8 @@ const activities: Activity[] = [
   }, [
     "Picture your monthly income as water pouring into two buckets in strict order. Bucket 1 (Fixed & Savings) fills first to the exact dollar line—transit, recurring fees, planned savings. Only what overflows into Bucket 2 (Changing) is free for snacks, outings, and gear. Whenever Bucket 2 runs low, you adjust flexible wants rather than raiding Bucket 1. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture your monthly income as water pouring into two buckets in strict order. Bucket 1 (Fixed & Savings) fills first to the exact dollar line—transit, recurring fees, planned savings. Only what overflows into Bucket 2 (Changing) is free for snacks, outings, and gear. Whenever Bucket 2 runs low, you adjust flexible wants rather than raiding Bucket 1. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture your monthly income as water pouring into two buckets in strict order. Bucket 1 (Fixed & Savings) fills first to the exact dollar line—transit, recurring fees, planned savings. Only what overflows into Bucket 2 (Changing) is free for snacks, outings, and gear. Whenever Bucket 2 runs low, you adjust flexible wants rather than raiding Bucket 1. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one-month budget worksheet, fixed-vs-changing expense cards, calculator, and allowance/earnings log mirroring the lesson board while reading aloud; no response is required yet. Say: Picture your monthly income as water pouring into two buckets in strict order. Bucket 1 (Fixed & Savings) fills first to the exact dollar line—transit, recurring fees, planned savings. Only what overflows into Bucket 2 (Changing) is free for snacks, outings, and gear. Whenever Bucket 2 runs low, you adjust flexible wants rather than raiding Bucket 1.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-monthly-budget-allowance-transfer", title: "Allocate monthly income across different costs: summer yard-work monthly earnings plan",
     skillId: S_aivoLife7MonthlyBudgetAllowance, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -1256,10 +1085,8 @@ const activities: Activity[] = [
   }, [
     "In July, Caleb earns $100.00 mowing two neighbors' lawns. His fixed costs are a $25.00 youth rec-center pass, $20.00 bus pass, and $20.00 savings transfer ($65.00 total), leaving $35.00 for flexible spending. After spending $22.00 on snacks and comics, he wants an $18.00 concert tee. What is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In July, Caleb earns $100.00 mowing two neighbors' lawns. His fixed costs are a $25.00 youth rec-center pass, $20.00 bus pass, and $20.00 savings transfer ($65.00 total), leaving $35.00 for flexible spending. After spending $22.00 on snacks and comics, he wants an $18.00 concert tee. What is accurate? Answer with a single key word, number, tap, or card choice.",
-    "In July, Caleb earns $100.00 mowing two neighbors' lawns. His fixed costs are a $25.00 youth rec-center pass, $20.00 bus pass, and $20.00 savings transfer ($65.00 total), leaving $35.00 for flexible spending. After spending $22.00 on snacks and comics, he wants an $18.00 concert tee. What is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-month budget worksheet, fixed-vs-changing expense cards, calculator, and allowance/earnings log on the desk, in July, Caleb earns $100.00 mowing two neighbors' lawns. His fixed costs are a $25.00 youth rec-center pass, $20.00 bus pass, and $20.00 savings transfer ($65.00 total), leaving $35.00 for flexible spending. After spending $22.00 on snacks and comics, he wants an $18.00 concert tee. What is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-monthly-budget-allowance-show", title: "Allocate monthly income across different costs: show what you know",
     skillId: S_aivoLife7MonthlyBudgetAllowance, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-monthly-budget-allowance","rubric-cards","help-cards"],
@@ -1270,10 +1097,8 @@ const activities: Activity[] = [
   }, [
     "Elena receives $75.00 per month ($45.00 allowance + $30.00 pet-sitting). Her fixed monthly commitments are $20.00 transit card, $10.00 music sheet fee, and $15.00 savings transfer. Which complete one-month budget separates fixed and changing costs accurately without overspending? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena receives $75.00 per month ($45.00 allowance + $30.00 pet-sitting). Her fixed monthly commitments are $20.00 transit card, $10.00 music sheet fee, and $15.00 savings transfer. Which complete one-month budget separates fixed and changing costs accurately without overspending? Answer with a single key word, number, tap, or card choice.",
-    "Elena receives $75.00 per month ($45.00 allowance + $30.00 pet-sitting). Her fixed monthly commitments are $20.00 transit card, $10.00 music sheet fee, and $15.00 savings transfer. Which complete one-month budget separates fixed and changing costs accurately without overspending? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one-month budget worksheet, fixed-vs-changing expense cards, calculator, and allowance/earnings log on the desk, elena receives $75.00 per month ($45.00 allowance + $30.00 pet-sitting). Her fixed monthly commitments are $20.00 transit card, $10.00 music sheet fee, and $15.00 savings transfer. Which complete one-month budget separates fixed and changing costs accurately without overspending? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-multi-errand-order-instruction", title: "Decide which errand needs to happen first: worked example",
     skillId: S_aivoLife7MultiErrandOrder, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-multi-errand-order","steps"],
@@ -1282,10 +1107,8 @@ const activities: Activity[] = [
   }, [
     "Running two or three errands in one outing saves huge time and energy when you sequence the stops on purpose instead of walking in the order you scribbled them down. Check three constraints before leaving home: closing hours (any place shutting soon goes first), street layout (group stops along one smooth path so you do not crisscross back and forth), and load or perishables (buy frozen foods, ice cream, or heavy bags LAST on your way home so nothing melts or wears you out). Writing your 1-2-3 order on a pocket card or phone note keeps every stop smooth from start to finish. Follow the worked example step by step; replay or pause any part before continuing.",
     "Running two or three errands in one outing saves huge time and energy when you sequence the stops on purpose instead of walking in the order you scribbled them down. Check three constraints before leaving home: closing hours (any place shutting soon goes first), street layout (group stops along one smooth path so you do not crisscross back and forth), and load or perishables (buy frozen foods, ice cream, or heavy bags LAST on your way home so nothing melts or wears you out). Writing your 1-2-3 order on a pocket card or phone note keeps every stop smooth from start to finish. Listen or read along; use a key word, tap, or card when ready.",
-    "Running two or three errands in one outing saves huge time and energy when you sequence the stops on purpose instead of walking in the order you scribbled them down. Check three constraints before leaving home: closing hours (any place shutting soon goes first), street layout (group stops along one smooth path so you do not crisscross back and forth), and load or perishables (buy frozen foods, ice cream, or heavy bags LAST on your way home so nothing melts or wears you out). Writing your 1-2-3 order on a pocket card or phone note keeps every stop smooth from start to finish. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Saturday errand checklist with store hours & block map, perishable-item tag, and sequence-planning strip mirroring the lesson board while reading aloud; no response is required yet. Say: Running two or three errands in one outing saves huge time and energy when you sequence the stops on purpose instead of walking in the order you scribbled them down. Check three constraints before leaving home: closing hours (any place shutting soon goes first), street layout (group stops along one smooth path so you do not crisscross back and forth), and load or perishables (buy frozen foods, ice cream, or heavy bags LAST on your way home so nothing melts or wears you out). Writing your 1-2-3 order on a pocket card or phone note keeps every stop smooth from start to finish.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-multi-errand-order-guided", title: "Decide which errand needs to happen first: guided practice",
     skillId: S_aivoLife7MultiErrandOrder, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-multi-errand-order","steps"],
@@ -1295,10 +1118,8 @@ const activities: Activity[] = [
   }, [
     "Starting at 11:00 AM using the Saturday Multi-Errand Plan above, which stop order fits the Post Office's 12:00 PM closing time, minimizes backtracking, and keeps the frozen berries and yogurt cold? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Starting at 11:00 AM using the Saturday Multi-Errand Plan above, which stop order fits the Post Office's 12:00 PM closing time, minimizes backtracking, and keeps the frozen berries and yogurt cold? Answer with a single key word, number, tap, or card choice.",
-    "Starting at 11:00 AM using the Saturday Multi-Errand Plan above, which stop order fits the Post Office's 12:00 PM closing time, minimizes backtracking, and keeps the frozen berries and yogurt cold? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Saturday errand checklist with store hours & block map, perishable-item tag, and sequence-planning strip on the desk, starting at 11:00 AM using the Saturday Multi-Errand Plan above, which stop order fits the Post Office's 12:00 PM closing time, minimizes backtracking, and keeps the frozen berries and yogurt cold? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-multi-errand-order-independent", title: "Decide which errand needs to happen first: independent check",
     skillId: S_aivoLife7MultiErrandOrder, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-multi-errand-order"],
@@ -1308,10 +1129,8 @@ const activities: Activity[] = [
   }, [
     "At 3:15 PM after school, Marcus needs to complete three stops along Oak Avenue: Pharmacy prescription pickup (closes 4:00 PM), Hardware Store for picture hooks (closes 6:00 PM), and Ice Cream Shop pint pickup (closes 9:00 PM). Which sequence works cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At 3:15 PM after school, Marcus needs to complete three stops along Oak Avenue: Pharmacy prescription pickup (closes 4:00 PM), Hardware Store for picture hooks (closes 6:00 PM), and Ice Cream Shop pint pickup (closes 9:00 PM). Which sequence works cleanly? Answer with a single key word, number, tap, or card choice.",
-    "At 3:15 PM after school, Marcus needs to complete three stops along Oak Avenue: Pharmacy prescription pickup (closes 4:00 PM), Hardware Store for picture hooks (closes 6:00 PM), and Ice Cream Shop pint pickup (closes 9:00 PM). Which sequence works cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Saturday errand checklist with store hours & block map, perishable-item tag, and sequence-planning strip on the desk, at 3:15 PM after school, Marcus needs to complete three stops along Oak Avenue: Pharmacy prescription pickup (closes 4:00 PM), Hardware Store for picture hooks (closes 6:00 PM), and Ice Cream Shop pint pickup (closes 9:00 PM). Which sequence works cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-multi-errand-order-match", title: "Decide which errand needs to happen first: sort and match",
     skillId: S_aivoLife7MultiErrandOrder, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-multi-errand-order"],
@@ -1326,10 +1145,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-errand planning constraint to the sequencing decision it guides. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-errand planning constraint to the sequencing decision it guides. Tap, slide, or name each matching pair.",
-    "Match each multi-errand planning constraint to the sequencing decision it guides. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Saturday errand checklist with store hours & block map, perishable-item tag, and sequence-planning strip on the desk, match each multi-errand planning constraint to the sequencing decision it guides. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-multi-errand-order-check", title: "Decide which errand needs to happen first: formative check",
     skillId: S_aivoLife7MultiErrandOrder, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-multi-errand-order","rubric-cards"],
@@ -1339,10 +1156,8 @@ const activities: Activity[] = [
   }, [
     "Why is checking store hours BEFORE setting off on a multi-errand trip just as important as checking distances on a map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is checking store hours BEFORE setting off on a multi-errand trip just as important as checking distances on a map? Answer with a single key word, number, tap, or card choice.",
-    "Why is checking store hours BEFORE setting off on a multi-errand trip just as important as checking distances on a map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Saturday errand checklist with store hours & block map, perishable-item tag, and sequence-planning strip on the desk, why is checking store hours BEFORE setting off on a multi-errand trip just as important as checking distances on a map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-multi-errand-order-reteach", title: "Decide which errand needs to happen first: another way in",
     skillId: S_aivoLife7MultiErrandOrder, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-multi-errand-order","steps"],
@@ -1351,10 +1166,8 @@ const activities: Activity[] = [
   }, [
     "Use the quick acronym H-R-C before leaving on multi-stop errands: Hours (who closes soonest?), Route (can I move in one clean loop without crossing back?), and Cold/Heavy (drop heavy returns early, pick up cold or heavy groceries last!). Checking those three items in one minute turns three scattered chores into one calm trip. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the quick acronym H-R-C before leaving on multi-stop errands: Hours (who closes soonest?), Route (can I move in one clean loop without crossing back?), and Cold/Heavy (drop heavy returns early, pick up cold or heavy groceries last!). Checking those three items in one minute turns three scattered chores into one calm trip. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the quick acronym H-R-C before leaving on multi-stop errands: Hours (who closes soonest?), Route (can I move in one clean loop without crossing back?), and Cold/Heavy (drop heavy returns early, pick up cold or heavy groceries last!). Checking those three items in one minute turns three scattered chores into one calm trip. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Saturday errand checklist with store hours & block map, perishable-item tag, and sequence-planning strip mirroring the lesson board while reading aloud; no response is required yet. Say: Use the quick acronym H-R-C before leaving on multi-stop errands: Hours (who closes soonest?), Route (can I move in one clean loop without crossing back?), and Cold/Heavy (drop heavy returns early, pick up cold or heavy groceries last!). Checking those three items in one minute turns three scattered chores into one calm trip.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-multi-errand-order-transfer", title: "Decide which errand needs to happen first: saturday downtown errand loop with parent",
     skillId: S_aivoLife7MultiErrandOrder, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -1365,10 +1178,8 @@ const activities: Activity[] = [
   }, [
     "At 1:00 PM, Priya and her dad plan three stops on one paved avenue: (1) Shoe Repair Shop to pick up boots (closes 2:00 PM, 4 blocks north), (2) Dry Cleaner to drop off a heavy winter coat (closes 5:00 PM, 2 blocks north), and (3) Bakery for a frosted cake (closes 6:00 PM, 1 block north). Which order keeps the coat off their arms, beats the 2:00 PM cutoff, and protects the frosted cake? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At 1:00 PM, Priya and her dad plan three stops on one paved avenue: (1) Shoe Repair Shop to pick up boots (closes 2:00 PM, 4 blocks north), (2) Dry Cleaner to drop off a heavy winter coat (closes 5:00 PM, 2 blocks north), and (3) Bakery for a frosted cake (closes 6:00 PM, 1 block north). Which order keeps the coat off their arms, beats the 2:00 PM cutoff, and protects the frosted cake? Answer with a single key word, number, tap, or card choice.",
-    "At 1:00 PM, Priya and her dad plan three stops on one paved avenue: (1) Shoe Repair Shop to pick up boots (closes 2:00 PM, 4 blocks north), (2) Dry Cleaner to drop off a heavy winter coat (closes 5:00 PM, 2 blocks north), and (3) Bakery for a frosted cake (closes 6:00 PM, 1 block north). Which order keeps the coat off their arms, beats the 2:00 PM cutoff, and protects the frosted cake? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Saturday errand checklist with store hours & block map, perishable-item tag, and sequence-planning strip on the desk, at 1:00 PM, Priya and her dad plan three stops on one paved avenue: (1) Shoe Repair Shop to pick up boots (closes 2:00 PM, 4 blocks north), (2) Dry Cleaner to drop off a heavy winter coat (closes 5:00 PM, 2 blocks north), and (3) Bakery for a frosted cake (closes 6:00 PM, 1 block north). Which order keeps the coat off their arms, beats the 2:00 PM cutoff, and protects the frosted cake? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-multi-errand-order-show", title: "Decide which errand needs to happen first: show what you know",
     skillId: S_aivoLife7MultiErrandOrder, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-multi-errand-order","rubric-cards","help-cards"],
@@ -1379,10 +1190,8 @@ const activities: Activity[] = [
   }, [
     "Starting at 10:30 AM, Sam has three errands: drop off a package at Mail Center (closes 11:30 AM, 3 blocks west), pick up notebook dividers at Office Mart (closes 7:00 PM, 2 blocks west), and buy cold sandwich meat at Deli (closes 6:00 PM, 1 block west). Which written errand order fits hours, route, and cold-food safety? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Starting at 10:30 AM, Sam has three errands: drop off a package at Mail Center (closes 11:30 AM, 3 blocks west), pick up notebook dividers at Office Mart (closes 7:00 PM, 2 blocks west), and buy cold sandwich meat at Deli (closes 6:00 PM, 1 block west). Which written errand order fits hours, route, and cold-food safety? Answer with a single key word, number, tap, or card choice.",
-    "Starting at 10:30 AM, Sam has three errands: drop off a package at Mail Center (closes 11:30 AM, 3 blocks west), pick up notebook dividers at Office Mart (closes 7:00 PM, 2 blocks west), and buy cold sandwich meat at Deli (closes 6:00 PM, 1 block west). Which written errand order fits hours, route, and cold-food safety? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Saturday errand checklist with store hours & block map, perishable-item tag, and sequence-planning strip on the desk, starting at 10:30 AM, Sam has three errands: drop off a package at Mail Center (closes 11:30 AM, 3 blocks west), pick up notebook dividers at Office Mart (closes 7:00 PM, 2 blocks west), and buy cold sandwich meat at Deli (closes 6:00 PM, 1 block west). Which written errand order fits hours, route, and cold-food safety? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-meals-groceries-instruction", title: "Turn two days of meals into one shopping list: worked example",
     skillId: S_aivoLife7PlanMealsGroceries, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-plan-meals-groceries","steps"],
@@ -1391,10 +1200,8 @@ const activities: Activity[] = [
   }, [
     "Turning a two-day meal plan into one smart grocery list saves both money and wasted food through two simple moves: check what you ALREADY have at home before writing a single item down, and combine repeated ingredients across days into one clean quantity. Notice in the plan above that oats, pasta, rice, tortillas, cheese, and beans are already in the kitchen—so leaving them off the list prevents buying duplicates. Meanwhile, bananas appear on both mornings and broccoli appears at both dinners, so combining them into '2 bananas' and '2 crowns broccoli' grouped by store section makes shopping quick, accurate, and budget-friendly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Turning a two-day meal plan into one smart grocery list saves both money and wasted food through two simple moves: check what you ALREADY have at home before writing a single item down, and combine repeated ingredients across days into one clean quantity. Notice in the plan above that oats, pasta, rice, tortillas, cheese, and beans are already in the kitchen—so leaving them off the list prevents buying duplicates. Meanwhile, bananas appear on both mornings and broccoli appears at both dinners, so combining them into '2 bananas' and '2 crowns broccoli' grouped by store section makes shopping quick, accurate, and budget-friendly. Listen or read along; use a key word, tap, or card when ready.",
-    "Turning a two-day meal plan into one smart grocery list saves both money and wasted food through two simple moves: check what you ALREADY have at home before writing a single item down, and combine repeated ingredients across days into one clean quantity. Notice in the plan above that oats, pasta, rice, tortillas, cheese, and beans are already in the kitchen—so leaving them off the list prevents buying duplicates. Meanwhile, bananas appear on both mornings and broccoli appears at both dinners, so combining them into '2 bananas' and '2 crowns broccoli' grouped by store section makes shopping quick, accurate, and budget-friendly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-day meal grid, kitchen pantry/fridge inventory sheet, consolidated grocery list by store section, and highlighter mirroring the lesson board while reading aloud; no response is required yet. Say: Turning a two-day meal plan into one smart grocery list saves both money and wasted food through two simple moves: check what you ALREADY have at home before writing a single item down, and combine repeated ingredients across days into one clean quantity. Notice in the plan above that oats, pasta, rice, tortillas, cheese, and beans are already in the kitchen—so leaving them off the list prevents buying duplicates. Meanwhile, bananas appear on both mornings and broccoli appears at both dinners, so combining them into '2 bananas' and '2 crowns broccoli' grouped by store section makes shopping quick, accurate, and budget-friendly.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-meals-groceries-guided", title: "Turn two days of meals into one shopping list: guided practice",
     skillId: S_aivoLife7PlanMealsGroceries, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-plan-meals-groceries","steps"],
@@ -1404,10 +1211,8 @@ const activities: Activity[] = [
   }, [
     "Using the Two-Day Meal Plan & Kitchen Check above, why are tortillas, dry pasta, and canned black beans left OFF the final grocery list, while bananas are listed once as '2 bananas'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Two-Day Meal Plan & Kitchen Check above, why are tortillas, dry pasta, and canned black beans left OFF the final grocery list, while bananas are listed once as '2 bananas'? Answer with a single key word, number, tap, or card choice.",
-    "Using the Two-Day Meal Plan & Kitchen Check above, why are tortillas, dry pasta, and canned black beans left OFF the final grocery list, while bananas are listed once as '2 bananas'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-day meal grid, kitchen pantry/fridge inventory sheet, consolidated grocery list by store section, and highlighter on the desk, using the Two-Day Meal Plan & Kitchen Check above, why are tortillas, dry pasta, and canned black beans left OFF the final grocery list, while bananas are listed once as '2 bananas'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-meals-groceries-independent", title: "Turn two days of meals into one shopping list: independent check",
     skillId: S_aivoLife7PlanMealsGroceries, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-plan-meals-groceries"],
@@ -1417,10 +1222,8 @@ const activities: Activity[] = [
   }, [
     "Devon plans two days of simple lunches: Day 1 peanut-butter sandwich with apple slices; Day 2 tuna salad on whole-wheat bread with apple slices. Checking his kitchen, he sees a full jar of peanut butter and 2 cans of tuna, zero bread, zero mayo, and 1 apple left. What exact items belong on his grocery list? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon plans two days of simple lunches: Day 1 peanut-butter sandwich with apple slices; Day 2 tuna salad on whole-wheat bread with apple slices. Checking his kitchen, he sees a full jar of peanut butter and 2 cans of tuna, zero bread, zero mayo, and 1 apple left. What exact items belong on his grocery list? Answer with a single key word, number, tap, or card choice.",
-    "Devon plans two days of simple lunches: Day 1 peanut-butter sandwich with apple slices; Day 2 tuna salad on whole-wheat bread with apple slices. Checking his kitchen, he sees a full jar of peanut butter and 2 cans of tuna, zero bread, zero mayo, and 1 apple left. What exact items belong on his grocery list? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-day meal grid, kitchen pantry/fridge inventory sheet, consolidated grocery list by store section, and highlighter on the desk, devon plans two days of simple lunches: Day 1 peanut-butter sandwich with apple slices; Day 2 tuna salad on whole-wheat bread with apple slices. Checking his kitchen, he sees a full jar of peanut butter and 2 cans of tuna, zero bread, zero mayo, and 1 apple left. What exact items belong on his grocery list? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-meals-groceries-match", title: "Turn two days of meals into one shopping list: sort and match",
     skillId: S_aivoLife7PlanMealsGroceries, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-plan-meals-groceries"],
@@ -1435,10 +1238,8 @@ const activities: Activity[] = [
   }, [
     "Match each meal-planning and list-building step to the practical kitchen problem it prevents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each meal-planning and list-building step to the practical kitchen problem it prevents. Tap, slide, or name each matching pair.",
-    "Match each meal-planning and list-building step to the practical kitchen problem it prevents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-day meal grid, kitchen pantry/fridge inventory sheet, consolidated grocery list by store section, and highlighter on the desk, match each meal-planning and list-building step to the practical kitchen problem it prevents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-meals-groceries-check", title: "Turn two days of meals into one shopping list: formative check",
     skillId: S_aivoLife7PlanMealsGroceries, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-plan-meals-groceries","rubric-cards"],
@@ -1448,10 +1249,8 @@ const activities: Activity[] = [
   }, [
     "Why does planning meals that share overlapping fresh ingredients—like carrots or broccoli used on both Day 1 and Day 2—help a household food budget? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does planning meals that share overlapping fresh ingredients—like carrots or broccoli used on both Day 1 and Day 2—help a household food budget? Answer with a single key word, number, tap, or card choice.",
-    "Why does planning meals that share overlapping fresh ingredients—like carrots or broccoli used on both Day 1 and Day 2—help a household food budget? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-day meal grid, kitchen pantry/fridge inventory sheet, consolidated grocery list by store section, and highlighter on the desk, why does planning meals that share overlapping fresh ingredients—like carrots or broccoli used on both Day 1 and Day 2—help a household food budget? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-meals-groceries-reteach", title: "Turn two days of meals into one shopping list: another way in",
     skillId: S_aivoLife7PlanMealsGroceries, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-plan-meals-groceries","steps"],
@@ -1460,10 +1259,8 @@ const activities: Activity[] = [
   }, [
     "Follow the three-step list builder every time you plan meals: (1) Write your 2-day menu, (2) Cross out every ingredient you verify is already stocked in your pantry or fridge, and (3) Merge repeat items into single totals grouped by store section (Produce, Cold/Protein, Pantry). That one page connects your kitchen straight to the grocery aisles with zero guesswork. Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow the three-step list builder every time you plan meals: (1) Write your 2-day menu, (2) Cross out every ingredient you verify is already stocked in your pantry or fridge, and (3) Merge repeat items into single totals grouped by store section (Produce, Cold/Protein, Pantry). That one page connects your kitchen straight to the grocery aisles with zero guesswork. Listen or read along; use a key word, tap, or card when ready.",
-    "Follow the three-step list builder every time you plan meals: (1) Write your 2-day menu, (2) Cross out every ingredient you verify is already stocked in your pantry or fridge, and (3) Merge repeat items into single totals grouped by store section (Produce, Cold/Protein, Pantry). That one page connects your kitchen straight to the grocery aisles with zero guesswork. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-day meal grid, kitchen pantry/fridge inventory sheet, consolidated grocery list by store section, and highlighter mirroring the lesson board while reading aloud; no response is required yet. Say: Follow the three-step list builder every time you plan meals: (1) Write your 2-day menu, (2) Cross out every ingredient you verify is already stocked in your pantry or fridge, and (3) Merge repeat items into single totals grouped by store section (Produce, Cold/Protein, Pantry). That one page connects your kitchen straight to the grocery aisles with zero guesswork.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-meals-groceries-transfer", title: "Turn two days of meals into one shopping list: two-day weekend cabin trip with family",
     skillId: S_aivoLife7PlanMealsGroceries, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -1474,10 +1271,8 @@ const activities: Activity[] = [
   }, [
     "For a two-day cabin trip, Sofia plans Day 1 scrambled eggs + toast (breakfast) and veggie chili (dinner), plus Day 2 egg-and-cheese burritos (breakfast) and leftover chili with corn chips (dinner). Her family already packed 1 loaf of bread, spices, and canned tomatoes, leaving eggs (needs 4 for Day 1 + 4 for Day 2 = 8 eggs), tortillas, shredded cheese, canned beans, and corn chips missing. Which grocery list entry accurately covers the eggs and missing items? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For a two-day cabin trip, Sofia plans Day 1 scrambled eggs + toast (breakfast) and veggie chili (dinner), plus Day 2 egg-and-cheese burritos (breakfast) and leftover chili with corn chips (dinner). Her family already packed 1 loaf of bread, spices, and canned tomatoes, leaving eggs (needs 4 for Day 1 + 4 for Day 2 = 8 eggs), tortillas, shredded cheese, canned beans, and corn chips missing. Which grocery list entry accurately covers the eggs and missing items? Answer with a single key word, number, tap, or card choice.",
-    "For a two-day cabin trip, Sofia plans Day 1 scrambled eggs + toast (breakfast) and veggie chili (dinner), plus Day 2 egg-and-cheese burritos (breakfast) and leftover chili with corn chips (dinner). Her family already packed 1 loaf of bread, spices, and canned tomatoes, leaving eggs (needs 4 for Day 1 + 4 for Day 2 = 8 eggs), tortillas, shredded cheese, canned beans, and corn chips missing. Which grocery list entry accurately covers the eggs and missing items? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-day meal grid, kitchen pantry/fridge inventory sheet, consolidated grocery list by store section, and highlighter on the desk, for a two-day cabin trip, Sofia plans Day 1 scrambled eggs + toast (breakfast) and veggie chili (dinner), plus Day 2 egg-and-cheese burritos (breakfast) and leftover chili with corn chips (dinner). Her family already packed 1 loaf of bread, spices, and canned tomatoes, leaving eggs (needs 4 for Day 1 + 4 for Day 2 = 8 eggs), tortillas, shredded cheese, canned beans, and corn chips missing. Which grocery list entry accurately covers the eggs and missing items? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-meals-groceries-show", title: "Turn two days of meals into one shopping list: show what you know",
     skillId: S_aivoLife7PlanMealsGroceries, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-plan-meals-groceries","rubric-cards","help-cards"],
@@ -1488,10 +1283,8 @@ const activities: Activity[] = [
   }, [
     "Liam plans two simple breakfasts and dinners: Day 1 cereal + berries and grilled cheese + tomato soup; Day 2 yogurt + berries and baked potatoes + shredded cheese. His kitchen already has cereal, milk, bread, and 2 cans of tomato soup. Which consolidated grocery list matches his two-day plan accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Liam plans two simple breakfasts and dinners: Day 1 cereal + berries and grilled cheese + tomato soup; Day 2 yogurt + berries and baked potatoes + shredded cheese. His kitchen already has cereal, milk, bread, and 2 cans of tomato soup. Which consolidated grocery list matches his two-day plan accurately? Answer with a single key word, number, tap, or card choice.",
-    "Liam plans two simple breakfasts and dinners: Day 1 cereal + berries and grilled cheese + tomato soup; Day 2 yogurt + berries and baked potatoes + shredded cheese. His kitchen already has cereal, milk, bread, and 2 cans of tomato soup. Which consolidated grocery list matches his two-day plan accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-day meal grid, kitchen pantry/fridge inventory sheet, consolidated grocery list by store section, and highlighter on the desk, liam plans two simple breakfasts and dinners: Day 1 cereal + berries and grilled cheese + tomato soup; Day 2 yogurt + berries and baked potatoes + shredded cheese. His kitchen already has cereal, milk, bread, and 2 cans of tomato soup. Which consolidated grocery list matches his two-day plan accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-transit-app-instruction", title: "Check the transfer on a trip plan: worked example",
     skillId: S_aivoLife7PlanTransitApp, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-plan-transit-app","steps"],
@@ -1500,10 +1293,8 @@ const activities: Activity[] = [
   }, [
     "Planning a trip in a transit app takes more than tapping the very first option at the top of the screen—you need to inspect three numbers together: departure time, transfer buffer, and arrival time relative to your event. A tight 2-minute transfer between a bus and light rail looks slick on paper, yet a single red light or ramp deployment makes you miss the connection completely. Picking an option that leaves 10 minutes earlier builds a calm 12-minute transfer cushion at the hub AND lands you at the museum with time to spare, while also letting you toggle step-free or elevator-accessible filters when needed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Planning a trip in a transit app takes more than tapping the very first option at the top of the screen—you need to inspect three numbers together: departure time, transfer buffer, and arrival time relative to your event. A tight 2-minute transfer between a bus and light rail looks slick on paper, yet a single red light or ramp deployment makes you miss the connection completely. Picking an option that leaves 10 minutes earlier builds a calm 12-minute transfer cushion at the hub AND lands you at the museum with time to spare, while also letting you toggle step-free or elevator-accessible filters when needed. Listen or read along; use a key word, tap, or card when ready.",
-    "Planning a trip in a transit app takes more than tapping the very first option at the top of the screen—you need to inspect three numbers together: departure time, transfer buffer, and arrival time relative to your event. A tight 2-minute transfer between a bus and light rail looks slick on paper, yet a single red light or ramp deployment makes you miss the connection completely. Picking an option that leaves 10 minutes earlier builds a calm 12-minute transfer cushion at the hub AND lands you at the museum with time to spare, while also letting you toggle step-free or elevator-accessible filters when needed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transit app trip-planner card (3 route options with transfer windows), clock/buffer checklist, and accessible-boarding toggle icon mirroring the lesson board while reading aloud; no response is required yet. Say: Planning a trip in a transit app takes more than tapping the very first option at the top of the screen—you need to inspect three numbers together: departure time, transfer buffer, and arrival time relative to your event. A tight 2-minute transfer between a bus and light rail looks slick on paper, yet a single red light or ramp deployment makes you miss the connection completely. Picking an option that leaves 10 minutes earlier builds a calm 12-minute transfer cushion at the hub AND lands you at the museum with time to spare, while also letting you toggle step-free or elevator-accessible filters when needed.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-transit-app-guided", title: "Check the transfer on a trip plan: guided practice",
     skillId: S_aivoLife7PlanTransitApp, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-plan-transit-app","steps"],
@@ -1513,10 +1304,8 @@ const activities: Activity[] = [
   }, [
     "Review the three Transit App Trip Options above for a 1:30 PM Science Museum workshop. Which option gives the most dependable trip and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the three Transit App Trip Options above for a 1:30 PM Science Museum workshop. Which option gives the most dependable trip and why? Answer with a single key word, number, tap, or card choice.",
-    "Review the three Transit App Trip Options above for a 1:30 PM Science Museum workshop. Which option gives the most dependable trip and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transit app trip-planner card (3 route options with transfer windows), clock/buffer checklist, and accessible-boarding toggle icon on the desk, review the three Transit App Trip Options above for a 1:30 PM Science Museum workshop. Which option gives the most dependable trip and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-transit-app-independent", title: "Check the transfer on a trip plan: independent check",
     skillId: S_aivoLife7PlanTransitApp, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-plan-transit-app"],
@@ -1526,10 +1315,8 @@ const activities: Activity[] = [
   }, [
     "Using the transit app to reach a 9:30 AM clinic appointment, Ava compares three trips: Trip 1 leaves 8:35 AM with a 10-minute transfer and arrives 9:15 AM; Trip 2 leaves 8:50 AM with a 2-minute transfer and arrives 9:28 AM; Trip 3 leaves 9:00 AM direct and arrives 9:40 AM. Which choice builds a reliable plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the transit app to reach a 9:30 AM clinic appointment, Ava compares three trips: Trip 1 leaves 8:35 AM with a 10-minute transfer and arrives 9:15 AM; Trip 2 leaves 8:50 AM with a 2-minute transfer and arrives 9:28 AM; Trip 3 leaves 9:00 AM direct and arrives 9:40 AM. Which choice builds a reliable plan? Answer with a single key word, number, tap, or card choice.",
-    "Using the transit app to reach a 9:30 AM clinic appointment, Ava compares three trips: Trip 1 leaves 8:35 AM with a 10-minute transfer and arrives 9:15 AM; Trip 2 leaves 8:50 AM with a 2-minute transfer and arrives 9:28 AM; Trip 3 leaves 9:00 AM direct and arrives 9:40 AM. Which choice builds a reliable plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transit app trip-planner card (3 route options with transfer windows), clock/buffer checklist, and accessible-boarding toggle icon on the desk, using the transit app to reach a 9:30 AM clinic appointment, Ava compares three trips: Trip 1 leaves 8:35 AM with a 10-minute transfer and arrives 9:15 AM; Trip 2 leaves 8:50 AM with a 2-minute transfer and arrives 9:28 AM; Trip 3 leaves 9:00 AM direct and arrives 9:40 AM. Which choice builds a reliable plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-transit-app-match", title: "Check the transfer on a trip plan: sort and match",
     skillId: S_aivoLife7PlanTransitApp, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-plan-transit-app"],
@@ -1544,10 +1331,8 @@ const activities: Activity[] = [
   }, [
     "Match each feature inside a transit trip-planning app to the travel detail it helps you check before leaving. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each feature inside a transit trip-planning app to the travel detail it helps you check before leaving. Tap, slide, or name each matching pair.",
-    "Match each feature inside a transit trip-planning app to the travel detail it helps you check before leaving. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful transit app trip-planner card (3 route options with transfer windows), clock/buffer checklist, and accessible-boarding toggle icon on the desk, match each feature inside a transit trip-planning app to the travel detail it helps you check before leaving. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-transit-app-check", title: "Check the transfer on a trip plan: formative check",
     skillId: S_aivoLife7PlanTransitApp, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-plan-transit-app","rubric-cards"],
@@ -1557,10 +1342,8 @@ const activities: Activity[] = [
   }, [
     "Why is a 2-minute bus-to-train transfer risky even when the transit app lists it as an available itinerary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is a 2-minute bus-to-train transfer risky even when the transit app lists it as an available itinerary? Answer with a single key word, number, tap, or card choice.",
-    "Why is a 2-minute bus-to-train transfer risky even when the transit app lists it as an available itinerary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transit app trip-planner card (3 route options with transfer windows), clock/buffer checklist, and accessible-boarding toggle icon on the desk, why is a 2-minute bus-to-train transfer risky even when the transit app lists it as an available itinerary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-transit-app-reteach", title: "Check the transfer on a trip plan: another way in",
     skillId: S_aivoLife7PlanTransitApp, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-plan-transit-app","steps"],
@@ -1569,10 +1352,8 @@ const activities: Activity[] = [
   }, [
     "Treat every transit-app trip check like a three-point inspection: (1) Arrival check—am I at least 10–15 minutes early? (2) Transfer check—do I have at least 8–12 minutes to change vehicles calmly, including elevator or ramp time? (3) Alert check—are there any detours or outages posted right now? Saving a screenshot of your chosen route and transfer stop keeps your plan visible even if cell service drops underground. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat every transit-app trip check like a three-point inspection: (1) Arrival check—am I at least 10–15 minutes early? (2) Transfer check—do I have at least 8–12 minutes to change vehicles calmly, including elevator or ramp time? (3) Alert check—are there any detours or outages posted right now? Saving a screenshot of your chosen route and transfer stop keeps your plan visible even if cell service drops underground. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat every transit-app trip check like a three-point inspection: (1) Arrival check—am I at least 10–15 minutes early? (2) Transfer check—do I have at least 8–12 minutes to change vehicles calmly, including elevator or ramp time? (3) Alert check—are there any detours or outages posted right now? Saving a screenshot of your chosen route and transfer stop keeps your plan visible even if cell service drops underground. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transit app trip-planner card (3 route options with transfer windows), clock/buffer checklist, and accessible-boarding toggle icon mirroring the lesson board while reading aloud; no response is required yet. Say: Treat every transit-app trip check like a three-point inspection: (1) Arrival check—am I at least 10–15 minutes early? (2) Transfer check—do I have at least 8–12 minutes to change vehicles calmly, including elevator or ramp time? (3) Alert check—are there any detours or outages posted right now? Saving a screenshot of your chosen route and transfer stop keeps your plan visible even if cell service drops underground.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-transit-app-transfer", title: "Check the transfer on a trip plan: accessible transfer using a station elevator",
     skillId: S_aivoLife7PlanTransitApp, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -1583,10 +1364,8 @@ const activities: Activity[] = [
   }, [
     "Jordan uses a power wheelchair and plans a transit-app trip to a Saturday comic expo opening at 11:00 AM. Route X has a 3-minute transfer requiring two elevators across platforms (arrives 10:52 AM), while Route Y leaves 15 minutes earlier with a 14-minute step-free transfer and arrives at 10:45 AM. Which trip plan fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Jordan uses a power wheelchair and plans a transit-app trip to a Saturday comic expo opening at 11:00 AM. Route X has a 3-minute transfer requiring two elevators across platforms (arrives 10:52 AM), while Route Y leaves 15 minutes earlier with a 14-minute step-free transfer and arrives at 10:45 AM. Which trip plan fits best? Answer with a single key word, number, tap, or card choice.",
-    "Jordan uses a power wheelchair and plans a transit-app trip to a Saturday comic expo opening at 11:00 AM. Route X has a 3-minute transfer requiring two elevators across platforms (arrives 10:52 AM), while Route Y leaves 15 minutes earlier with a 14-minute step-free transfer and arrives at 10:45 AM. Which trip plan fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transit app trip-planner card (3 route options with transfer windows), clock/buffer checklist, and accessible-boarding toggle icon on the desk, jordan uses a power wheelchair and plans a transit-app trip to a Saturday comic expo opening at 11:00 AM. Route X has a 3-minute transfer requiring two elevators across platforms (arrives 10:52 AM), while Route Y leaves 15 minutes earlier with a 14-minute step-free transfer and arrives at 10:45 AM. Which trip plan fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-plan-transit-app-show", title: "Check the transfer on a trip plan: show what you know",
     skillId: S_aivoLife7PlanTransitApp, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-plan-transit-app","rubric-cards","help-cards"],
@@ -1597,10 +1376,8 @@ const activities: Activity[] = [
   }, [
     "Mateo needs to reach his 4:00 PM guitar lesson across town using a transit app. Plan 1 leaves 3:05 PM (11-min transfer at Oak Hub, arrives 3:46 PM). Plan 2 leaves 3:20 PM (2-min transfer at Oak Hub, arrives 3:58 PM). Plan 3 leaves 3:30 PM (direct, arrives 4:10 PM). Which plan demonstrates checking departure, transfer, and arrival accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Mateo needs to reach his 4:00 PM guitar lesson across town using a transit app. Plan 1 leaves 3:05 PM (11-min transfer at Oak Hub, arrives 3:46 PM). Plan 2 leaves 3:20 PM (2-min transfer at Oak Hub, arrives 3:58 PM). Plan 3 leaves 3:30 PM (direct, arrives 4:10 PM). Which plan demonstrates checking departure, transfer, and arrival accurately? Answer with a single key word, number, tap, or card choice.",
-    "Mateo needs to reach his 4:00 PM guitar lesson across town using a transit app. Plan 1 leaves 3:05 PM (11-min transfer at Oak Hub, arrives 3:46 PM). Plan 2 leaves 3:20 PM (2-min transfer at Oak Hub, arrives 3:58 PM). Plan 3 leaves 3:30 PM (direct, arrives 4:10 PM). Which plan demonstrates checking departure, transfer, and arrival accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transit app trip-planner card (3 route options with transfer windows), clock/buffer checklist, and accessible-boarding toggle icon on the desk, mateo needs to reach his 4:00 PM guitar lesson across town using a transit app. Plan 1 leaves 3:05 PM (11-min transfer at Oak Hub, arrives 3:46 PM). Plan 2 leaves 3:20 PM (2-min transfer at Oak Hub, arrives 3:58 PM). Plan 3 leaves 3:30 PM (direct, arrives 4:10 PM). Which plan demonstrates checking departure, transfer, and arrival accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-recognize-unsafe-relationships-instruction", title: "Recognize a pattern that limits my choices: worked example",
     skillId: S_aivoLife7RecognizeUnsafeRelationships, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-recognize-unsafe-relationships","steps"],
@@ -1609,10 +1386,8 @@ const activities: Activity[] = [
   }, [
     "Whether in a close friendship, online connection, or middle-school crush, a healthy relationship always leaves you free to keep your other friends, protect your privacy, and say no without fear. Unsafe or controlling relationships rarely start loudly—they show up as a repeated pattern that gradually shrinks your choices, like demanding your phone passwords, checking your location nonstop, making you feel guilty for hanging out with family or teammates, or threatening to spread secrets if you disagree. Learning to name that controlling pattern early—and bringing it straight to a trusted adult like a parent or school counselor—protects your voice and safety. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whether in a close friendship, online connection, or middle-school crush, a healthy relationship always leaves you free to keep your other friends, protect your privacy, and say no without fear. Unsafe or controlling relationships rarely start loudly—they show up as a repeated pattern that gradually shrinks your choices, like demanding your phone passwords, checking your location nonstop, making you feel guilty for hanging out with family or teammates, or threatening to spread secrets if you disagree. Learning to name that controlling pattern early—and bringing it straight to a trusted adult like a parent or school counselor—protects your voice and safety. Listen or read along; use a key word, tap, or card when ready.",
-    "Whether in a close friendship, online connection, or middle-school crush, a healthy relationship always leaves you free to keep your other friends, protect your privacy, and say no without fear. Unsafe or controlling relationships rarely start loudly—they show up as a repeated pattern that gradually shrinks your choices, like demanding your phone passwords, checking your location nonstop, making you feel guilty for hanging out with family or teammates, or threatening to spread secrets if you disagree. Learning to name that controlling pattern early—and bringing it straight to a trusted adult like a parent or school counselor—protects your voice and safety. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful healthy-vs-controlling relationship signs chart, pattern-spotter scenario cards, and trusted-adult outreach card mirroring the lesson board while reading aloud; no response is required yet. Say: Whether in a close friendship, online connection, or middle-school crush, a healthy relationship always leaves you free to keep your other friends, protect your privacy, and say no without fear. Unsafe or controlling relationships rarely start loudly—they show up as a repeated pattern that gradually shrinks your choices, like demanding your phone passwords, checking your location nonstop, making you feel guilty for hanging out with family or teammates, or threatening to spread secrets if you disagree. Learning to name that controlling pattern early—and bringing it straight to a trusted adult like a parent or school counselor—protects your voice and safety.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-recognize-unsafe-relationships-guided", title: "Recognize a pattern that limits my choices: guided practice",
     skillId: S_aivoLife7RecognizeUnsafeRelationships, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-recognize-unsafe-relationships","steps"],
@@ -1622,10 +1397,8 @@ const activities: Activity[] = [
   }, [
     "Over three weeks, a new friend starts demanding Maya's social-media password to 'prove she has nothing to hide,' gets furious whenever Maya sits with her basketball teammates at lunch, and texts 'If you were really loyal, you'd quit basketball.' Using the Relationship Check chart, what is happening and what should Maya do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over three weeks, a new friend starts demanding Maya's social-media password to 'prove she has nothing to hide,' gets furious whenever Maya sits with her basketball teammates at lunch, and texts 'If you were really loyal, you'd quit basketball.' Using the Relationship Check chart, what is happening and what should Maya do? Answer with a single key word, number, tap, or card choice.",
-    "Over three weeks, a new friend starts demanding Maya's social-media password to 'prove she has nothing to hide,' gets furious whenever Maya sits with her basketball teammates at lunch, and texts 'If you were really loyal, you'd quit basketball.' Using the Relationship Check chart, what is happening and what should Maya do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful healthy-vs-controlling relationship signs chart, pattern-spotter scenario cards, and trusted-adult outreach card on the desk, over three weeks, a new friend starts demanding Maya's social-media password to 'prove she has nothing to hide,' gets furious whenever Maya sits with her basketball teammates at lunch, and texts 'If you were really loyal, you'd quit basketball.' Using the Relationship Check chart, what is happening and what should Maya do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-recognize-unsafe-relationships-independent", title: "Recognize a pattern that limits my choices: independent check",
     skillId: S_aivoLife7RecognizeUnsafeRelationships, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-recognize-unsafe-relationships"],
@@ -1635,10 +1408,8 @@ const activities: Activity[] = [
   }, [
     "An older teen Omar met in an online hobby group sends generous compliments at first, then insists Omar keep their chats hidden from his parents and asks for private photos, texting 'Adults never understand us.' Which warning sign stands out and what is the right move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An older teen Omar met in an online hobby group sends generous compliments at first, then insists Omar keep their chats hidden from his parents and asks for private photos, texting 'Adults never understand us.' Which warning sign stands out and what is the right move? Answer with a single key word, number, tap, or card choice.",
-    "An older teen Omar met in an online hobby group sends generous compliments at first, then insists Omar keep their chats hidden from his parents and asks for private photos, texting 'Adults never understand us.' Which warning sign stands out and what is the right move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful healthy-vs-controlling relationship signs chart, pattern-spotter scenario cards, and trusted-adult outreach card on the desk, an older teen Omar met in an online hobby group sends generous compliments at first, then insists Omar keep their chats hidden from his parents and asks for private photos, texting 'Adults never understand us.' Which warning sign stands out and what is the right move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-recognize-unsafe-relationships-match", title: "Recognize a pattern that limits my choices: sort and match",
     skillId: S_aivoLife7RecognizeUnsafeRelationships, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-recognize-unsafe-relationships"],
@@ -1653,10 +1424,8 @@ const activities: Activity[] = [
   }, [
     "Sort each relationship behavior into Healthy Boundary or Controlling / Unsafe Warning Sign. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each relationship behavior into Healthy Boundary or Controlling / Unsafe Warning Sign. Tap, slide, or name each matching pair.",
-    "Sort each relationship behavior into Healthy Boundary or Controlling / Unsafe Warning Sign. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful healthy-vs-controlling relationship signs chart, pattern-spotter scenario cards, and trusted-adult outreach card on the desk, sort each relationship behavior into Healthy Boundary or Controlling / Unsafe Warning Sign. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-recognize-unsafe-relationships-check", title: "Recognize a pattern that limits my choices: formative check",
     skillId: S_aivoLife7RecognizeUnsafeRelationships, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-recognize-unsafe-relationships","rubric-cards"],
@@ -1666,10 +1435,8 @@ const activities: Activity[] = [
   }, [
     "Why is looking for a REPEATED PATTERN of limiting your choices important when spotting an unsafe or controlling relationship? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is looking for a REPEATED PATTERN of limiting your choices important when spotting an unsafe or controlling relationship? Answer with a single key word, number, tap, or card choice.",
-    "Why is looking for a REPEATED PATTERN of limiting your choices important when spotting an unsafe or controlling relationship? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful healthy-vs-controlling relationship signs chart, pattern-spotter scenario cards, and trusted-adult outreach card on the desk, why is looking for a REPEATED PATTERN of limiting your choices important when spotting an unsafe or controlling relationship? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-recognize-unsafe-relationships-reteach", title: "Recognize a pattern that limits my choices: another way in",
     skillId: S_aivoLife7RecognizeUnsafeRelationships, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-recognize-unsafe-relationships","steps"],
@@ -1678,10 +1445,8 @@ const activities: Activity[] = [
   }, [
     "Test any close friendship or relationship against three simple green lights: Can I still see my other friends and family? Can I keep my passwords and private boundaries? Can I say 'no' without threats, guilt trips, or anger? If those green lights keep turning red, you do not have to fix that person alone—bring the pattern to a trusted adult right away via speech, note, text, or AAC. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test any close friendship or relationship against three simple green lights: Can I still see my other friends and family? Can I keep my passwords and private boundaries? Can I say 'no' without threats, guilt trips, or anger? If those green lights keep turning red, you do not have to fix that person alone—bring the pattern to a trusted adult right away via speech, note, text, or AAC. Listen or read along; use a key word, tap, or card when ready.",
-    "Test any close friendship or relationship against three simple green lights: Can I still see my other friends and family? Can I keep my passwords and private boundaries? Can I say 'no' without threats, guilt trips, or anger? If those green lights keep turning red, you do not have to fix that person alone—bring the pattern to a trusted adult right away via speech, note, text, or AAC. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful healthy-vs-controlling relationship signs chart, pattern-spotter scenario cards, and trusted-adult outreach card mirroring the lesson board while reading aloud; no response is required yet. Say: Test any close friendship or relationship against three simple green lights: Can I still see my other friends and family? Can I keep my passwords and private boundaries? Can I say 'no' without threats, guilt trips, or anger? If those green lights keep turning red, you do not have to fix that person alone—bring the pattern to a trusted adult right away via speech, note, text, or AAC.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-recognize-unsafe-relationships-transfer", title: "Recognize a pattern that limits my choices: recognizing a friend's controlling situation",
     skillId: S_aivoLife7RecognizeUnsafeRelationships, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -1692,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "Tessa notices her close friend Sam has stopped coming to art club, looks tense whenever his phone buzzes, and admits his new best friend checks his text list every day and gets angry if Sam replies to anyone else. How can Tessa support Sam safely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tessa notices her close friend Sam has stopped coming to art club, looks tense whenever his phone buzzes, and admits his new best friend checks his text list every day and gets angry if Sam replies to anyone else. How can Tessa support Sam safely? Answer with a single key word, number, tap, or card choice.",
-    "Tessa notices her close friend Sam has stopped coming to art club, looks tense whenever his phone buzzes, and admits his new best friend checks his text list every day and gets angry if Sam replies to anyone else. How can Tessa support Sam safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful healthy-vs-controlling relationship signs chart, pattern-spotter scenario cards, and trusted-adult outreach card on the desk, tessa notices her close friend Sam has stopped coming to art club, looks tense whenever his phone buzzes, and admits his new best friend checks his text list every day and gets angry if Sam replies to anyone else. How can Tessa support Sam safely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-recognize-unsafe-relationships-show", title: "Recognize a pattern that limits my choices: show what you know",
     skillId: S_aivoLife7RecognizeUnsafeRelationships, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-recognize-unsafe-relationships","rubric-cards","help-cards"],
@@ -1706,10 +1469,8 @@ const activities: Activity[] = [
   }, [
     "Over the past month, a classmate who sits near Caleb insists Caleb share his live phone location all weekend, gets angry if Caleb texts his cousin, and threatens 'I'll tell everyone you cheated on science if you sit anywhere else.' Which response accurately names the pattern and chooses a safe next step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over the past month, a classmate who sits near Caleb insists Caleb share his live phone location all weekend, gets angry if Caleb texts his cousin, and threatens 'I'll tell everyone you cheated on science if you sit anywhere else.' Which response accurately names the pattern and chooses a safe next step? Answer with a single key word, number, tap, or card choice.",
-    "Over the past month, a classmate who sits near Caleb insists Caleb share his live phone location all weekend, gets angry if Caleb texts his cousin, and threatens 'I'll tell everyone you cheated on science if you sit anywhere else.' Which response accurately names the pattern and chooses a safe next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful healthy-vs-controlling relationship signs chart, pattern-spotter scenario cards, and trusted-adult outreach card on the desk, over the past month, a classmate who sits near Caleb insists Caleb share his live phone location all weekend, gets angry if Caleb texts his cousin, and threatens 'I'll tell everyone you cheated on science if you sit anywhere else.' Which response accurately names the pattern and chooses a safe next step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-review-own-supports-instruction", title: "Use my experience to judge an accommodation: worked example",
     skillId: S_aivoLife7ReviewOwnSupports, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-review-own-supports","steps"],
@@ -1718,10 +1479,8 @@ const activities: Activity[] = [
   }, [
     "Accommodations are not frozen in stone from fourth grade—they are practical tools that should grow with you every single term. Tracking which supports you actually used and recording concrete evidence of what helped (and what got in the way) makes you the strongest expert on your own learning. Look at the Term 1 log above: digital board notes and quiet testing space produced clear results, whereas loose paper flashcards kept getting lost and might work better swapped for a digital audio glossary. Bringing real term evidence to your teacher or support team lets you keep what works, refine what feels clunky, and drop tools you have outgrown. Follow the worked example step by step; replay or pause any part before continuing.",
     "Accommodations are not frozen in stone from fourth grade—they are practical tools that should grow with you every single term. Tracking which supports you actually used and recording concrete evidence of what helped (and what got in the way) makes you the strongest expert on your own learning. Look at the Term 1 log above: digital board notes and quiet testing space produced clear results, whereas loose paper flashcards kept getting lost and might work better swapped for a digital audio glossary. Bringing real term evidence to your teacher or support team lets you keep what works, refine what feels clunky, and drop tools you have outgrown. Listen or read along; use a key word, tap, or card when ready.",
-    "Accommodations are not frozen in stone from fourth grade—they are practical tools that should grow with you every single term. Tracking which supports you actually used and recording concrete evidence of what helped (and what got in the way) makes you the strongest expert on your own learning. Look at the Term 1 log above: digital board notes and quiet testing space produced clear results, whereas loose paper flashcards kept getting lost and might work better swapped for a digital audio glossary. Bringing real term evidence to your teacher or support team lets you keep what works, refine what feels clunky, and drop tools you have outgrown. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful term accommodation tracker log (Support, Used When, Worked / Needs Change, Evidence), highlighter, and IEP/advisor prep note mirroring the lesson board while reading aloud; no response is required yet. Say: Accommodations are not frozen in stone from fourth grade—they are practical tools that should grow with you every single term. Tracking which supports you actually used and recording concrete evidence of what helped (and what got in the way) makes you the strongest expert on your own learning. Look at the Term 1 log above: digital board notes and quiet testing space produced clear results, whereas loose paper flashcards kept getting lost and might work better swapped for a digital audio glossary. Bringing real term evidence to your teacher or support team lets you keep what works, refine what feels clunky, and drop tools you have outgrown.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-review-own-supports-guided", title: "Use my experience to judge an accommodation: guided practice",
     skillId: S_aivoLife7ReviewOwnSupports, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-review-own-supports","steps"],
@@ -1731,10 +1490,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Term 1 Accommodation Review Log above. Based on real evidence from the term, which recommendation should the student bring to their next check-in? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Term 1 Accommodation Review Log above. Based on real evidence from the term, which recommendation should the student bring to their next check-in? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Term 1 Accommodation Review Log above. Based on real evidence from the term, which recommendation should the student bring to their next check-in? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful term accommodation tracker log (Support, Used When, Worked / Needs Change, Evidence), highlighter, and IEP/advisor prep note on the desk, inspect the Term 1 Accommodation Review Log above. Based on real evidence from the term, which recommendation should the student bring to their next check-in? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-review-own-supports-independent", title: "Use my experience to judge an accommodation: independent check",
     skillId: S_aivoLife7ReviewOwnSupports, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-review-own-supports"],
@@ -1744,10 +1501,8 @@ const activities: Activity[] = [
   }, [
     "During Term 1, Sofia used speech-to-text dictation on three major essays and finished every draft smoothly with clear organization, while her peer note-taker buddy made her feel distracted because she could not read the buddy's messy handwriting. What evidence-based update makes sense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During Term 1, Sofia used speech-to-text dictation on three major essays and finished every draft smoothly with clear organization, while her peer note-taker buddy made her feel distracted because she could not read the buddy's messy handwriting. What evidence-based update makes sense? Answer with a single key word, number, tap, or card choice.",
-    "During Term 1, Sofia used speech-to-text dictation on three major essays and finished every draft smoothly with clear organization, while her peer note-taker buddy made her feel distracted because she could not read the buddy's messy handwriting. What evidence-based update makes sense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful term accommodation tracker log (Support, Used When, Worked / Needs Change, Evidence), highlighter, and IEP/advisor prep note on the desk, during Term 1, Sofia used speech-to-text dictation on three major essays and finished every draft smoothly with clear organization, while her peer note-taker buddy made her feel distracted because she could not read the buddy's messy handwriting. What evidence-based update makes sense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-review-own-supports-match", title: "Use my experience to judge an accommodation: sort and match",
     skillId: S_aivoLife7ReviewOwnSupports, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-review-own-supports"],
@@ -1762,10 +1517,8 @@ const activities: Activity[] = [
   }, [
     "Match each piece of Term 1 accommodation evidence to the smartest review decision for Term 2. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each piece of Term 1 accommodation evidence to the smartest review decision for Term 2. Tap, slide, or name each matching pair.",
-    "Match each piece of Term 1 accommodation evidence to the smartest review decision for Term 2. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful term accommodation tracker log (Support, Used When, Worked / Needs Change, Evidence), highlighter, and IEP/advisor prep note on the desk, match each piece of Term 1 accommodation evidence to the smartest review decision for Term 2. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-review-own-supports-check", title: "Use my experience to judge an accommodation: formative check",
     skillId: S_aivoLife7ReviewOwnSupports, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-review-own-supports","rubric-cards"],
@@ -1775,10 +1528,8 @@ const activities: Activity[] = [
   }, [
     "Why does bringing specific term evidence—like usage counts and work examples—make support-plan reviews much stronger than simply saying 'I hate that tool'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does bringing specific term evidence—like usage counts and work examples—make support-plan reviews much stronger than simply saying 'I hate that tool'? Answer with a single key word, number, tap, or card choice.",
-    "Why does bringing specific term evidence—like usage counts and work examples—make support-plan reviews much stronger than simply saying 'I hate that tool'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful term accommodation tracker log (Support, Used When, Worked / Needs Change, Evidence), highlighter, and IEP/advisor prep note on the desk, why does bringing specific term evidence—like usage counts and work examples—make support-plan reviews much stronger than simply saying 'I hate that tool'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-review-own-supports-reteach", title: "Use my experience to judge an accommodation: another way in",
     skillId: S_aivoLife7ReviewOwnSupports, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-review-own-supports","steps"],
@@ -1787,10 +1538,8 @@ const activities: Activity[] = [
   }, [
     "At the end of every month, run a five-minute 'Keep, Tweak, Swap' audit on your supports. Keep tools with solid evidence that they lowered stress or boosted independence; Tweak tools that only fit certain tasks (like tests vs. quick warm-ups); Swap clunky tools for versions that actually fit your middle-school routine. Share your table via speech, slide, printout, or AAC at your check-in. Follow the worked example step by step; replay or pause any part before continuing.",
     "At the end of every month, run a five-minute 'Keep, Tweak, Swap' audit on your supports. Keep tools with solid evidence that they lowered stress or boosted independence; Tweak tools that only fit certain tasks (like tests vs. quick warm-ups); Swap clunky tools for versions that actually fit your middle-school routine. Share your table via speech, slide, printout, or AAC at your check-in. Listen or read along; use a key word, tap, or card when ready.",
-    "At the end of every month, run a five-minute 'Keep, Tweak, Swap' audit on your supports. Keep tools with solid evidence that they lowered stress or boosted independence; Tweak tools that only fit certain tasks (like tests vs. quick warm-ups); Swap clunky tools for versions that actually fit your middle-school routine. Share your table via speech, slide, printout, or AAC at your check-in. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful term accommodation tracker log (Support, Used When, Worked / Needs Change, Evidence), highlighter, and IEP/advisor prep note mirroring the lesson board while reading aloud; no response is required yet. Say: At the end of every month, run a five-minute 'Keep, Tweak, Swap' audit on your supports. Keep tools with solid evidence that they lowered stress or boosted independence; Tweak tools that only fit certain tasks (like tests vs. quick warm-ups); Swap clunky tools for versions that actually fit your middle-school routine. Share your table via speech, slide, printout, or AAC at your check-in.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-review-own-supports-transfer", title: "Use my experience to judge an accommodation: mid-year transition to a new science lab unit",
     skillId: S_aivoLife7ReviewOwnSupports, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -1801,10 +1550,8 @@ const activities: Activity[] = [
   }, [
     "Before starting a new chemistry-measurement unit, Malik checks his Fall support log and sees that a printed step checklist worked great on desk assignments, but got wet and smeared during sink labs, whereas a laminated checklist clipped to his tablet stand stayed clean and readable. How should he use that evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before starting a new chemistry-measurement unit, Malik checks his Fall support log and sees that a printed step checklist worked great on desk assignments, but got wet and smeared during sink labs, whereas a laminated checklist clipped to his tablet stand stayed clean and readable. How should he use that evidence? Answer with a single key word, number, tap, or card choice.",
-    "Before starting a new chemistry-measurement unit, Malik checks his Fall support log and sees that a printed step checklist worked great on desk assignments, but got wet and smeared during sink labs, whereas a laminated checklist clipped to his tablet stand stayed clean and readable. How should he use that evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful term accommodation tracker log (Support, Used When, Worked / Needs Change, Evidence), highlighter, and IEP/advisor prep note on the desk, before starting a new chemistry-measurement unit, Malik checks his Fall support log and sees that a printed step checklist worked great on desk assignments, but got wet and smeared during sink labs, whereas a laminated checklist clipped to his tablet stand stayed clean and readable. How should he use that evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-review-own-supports-show", title: "Use my experience to judge an accommodation: show what you know",
     skillId: S_aivoLife7ReviewOwnSupports, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-review-own-supports","rubric-cards","help-cards"],
@@ -1815,10 +1562,8 @@ const activities: Activity[] = [
   }, [
     "Reviewing her semester tracker, Priya sees: (1) Accessible lab bench height used daily -> worked great; (2) Audio textbook used on 8 chapters -> improved reading stamina; (3) Assigned hallway locker on the top row -> hard to reach from her chair and caused 4 late arrivals. Which review summary demonstrates evidence-based self-advocacy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Reviewing her semester tracker, Priya sees: (1) Accessible lab bench height used daily -> worked great; (2) Audio textbook used on 8 chapters -> improved reading stamina; (3) Assigned hallway locker on the top row -> hard to reach from her chair and caused 4 late arrivals. Which review summary demonstrates evidence-based self-advocacy? Answer with a single key word, number, tap, or card choice.",
-    "Reviewing her semester tracker, Priya sees: (1) Accessible lab bench height used daily -> worked great; (2) Audio textbook used on 8 chapters -> improved reading stamina; (3) Assigned hallway locker on the top row -> hard to reach from her chair and caused 4 late arrivals. Which review summary demonstrates evidence-based self-advocacy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful term accommodation tracker log (Support, Used When, Worked / Needs Change, Evidence), highlighter, and IEP/advisor prep note on the desk, reviewing her semester tracker, Priya sees: (1) Accessible lab bench height used daily -> worked great; (2) Audio textbook used on 8 chapters -> improved reading stamina; (3) Assigned hallway locker on the top row -> hard to reach from her chair and caused 4 late arrivals. Which review summary demonstrates evidence-based self-advocacy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-save-toward-date-instruction", title: "Find the deposit that will close the gap: worked example",
     skillId: S_aivoLife7SaveTowardDate, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-save-toward-date","steps"],
@@ -1827,10 +1572,8 @@ const activities: Activity[] = [
   }, [
     "Saving toward a real date turns a vague wish ('I hope I have enough someday') into a clear weekly number you can track and adjust. Divide your target price by the exact number of weeks until your target date—for instance, $96.00 divided across 8 weeks means depositing $12.00 every week. Checking your tracker halfway through is where real money skill shines: if you sit at $42.00 instead of $48.00 after Week 4, you do not give up—you subtract what you already saved ($96.00 − $42.00 = $54.00 remaining) and divide by the 4 weeks left ($13.50/week) to close the gap right on time. Follow the worked example step by step; replay or pause any part before continuing.",
     "Saving toward a real date turns a vague wish ('I hope I have enough someday') into a clear weekly number you can track and adjust. Divide your target price by the exact number of weeks until your target date—for instance, $96.00 divided across 8 weeks means depositing $12.00 every week. Checking your tracker halfway through is where real money skill shines: if you sit at $42.00 instead of $48.00 after Week 4, you do not give up—you subtract what you already saved ($96.00 − $42.00 = $54.00 remaining) and divide by the 4 weeks left ($13.50/week) to close the gap right on time. Listen or read along; use a key word, tap, or card when ready.",
-    "Saving toward a real date turns a vague wish ('I hope I have enough someday') into a clear weekly number you can track and adjust. Divide your target price by the exact number of weeks until your target date—for instance, $96.00 divided across 8 weeks means depositing $12.00 every week. Checking your tracker halfway through is where real money skill shines: if you sit at $42.00 instead of $48.00 after Week 4, you do not give up—you subtract what you already saved ($96.00 − $42.00 = $54.00 remaining) and divide by the 4 weeks left ($13.50/week) to close the gap right on time. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful savings target-date worksheet, weekly progress bar tracker, calculator, and deposit calendar mirroring the lesson board while reading aloud; no response is required yet. Say: Saving toward a real date turns a vague wish ('I hope I have enough someday') into a clear weekly number you can track and adjust. Divide your target price by the exact number of weeks until your target date—for instance, $96.00 divided across 8 weeks means depositing $12.00 every week. Checking your tracker halfway through is where real money skill shines: if you sit at $42.00 instead of $48.00 after Week 4, you do not give up—you subtract what you already saved ($96.00 − $42.00 = $54.00 remaining) and divide by the 4 weeks left ($13.50/week) to close the gap right on time.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-save-toward-date-guided", title: "Find the deposit that will close the gap: guided practice",
     skillId: S_aivoLife7SaveTowardDate, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-save-toward-date","steps"],
@@ -1840,10 +1583,8 @@ const activities: Activity[] = [
   }, [
     "Noah sets a savings target of $72.00 for new studio headphones in 6 weeks ($12.00 per week). After 2 weeks, he has saved $20.00 instead of $24.00. How much must he deposit each week over the remaining 4 weeks to hit $72.00 on schedule? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Noah sets a savings target of $72.00 for new studio headphones in 6 weeks ($12.00 per week). After 2 weeks, he has saved $20.00 instead of $24.00. How much must he deposit each week over the remaining 4 weeks to hit $72.00 on schedule? Answer with a single key word, number, tap, or card choice.",
-    "Noah sets a savings target of $72.00 for new studio headphones in 6 weeks ($12.00 per week). After 2 weeks, he has saved $20.00 instead of $24.00. How much must he deposit each week over the remaining 4 weeks to hit $72.00 on schedule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful savings target-date worksheet, weekly progress bar tracker, calculator, and deposit calendar on the desk, noah sets a savings target of $72.00 for new studio headphones in 6 weeks ($12.00 per week). After 2 weeks, he has saved $20.00 instead of $24.00. How much must he deposit each week over the remaining 4 weeks to hit $72.00 on schedule? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-save-toward-date-independent", title: "Find the deposit that will close the gap: independent check",
     skillId: S_aivoLife7SaveTowardDate, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-save-toward-date"],
@@ -1853,10 +1594,8 @@ const activities: Activity[] = [
   }, [
     "Looking back at the Art Drawing Tablet tracker ($96.00 goal in 8 weeks), suppose instead the student had saved $56.00 by the end of Week 4. What does a midpoint progress check show now? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking back at the Art Drawing Tablet tracker ($96.00 goal in 8 weeks), suppose instead the student had saved $56.00 by the end of Week 4. What does a midpoint progress check show now? Answer with a single key word, number, tap, or card choice.",
-    "Looking back at the Art Drawing Tablet tracker ($96.00 goal in 8 weeks), suppose instead the student had saved $56.00 by the end of Week 4. What does a midpoint progress check show now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful savings target-date worksheet, weekly progress bar tracker, calculator, and deposit calendar on the desk, looking back at the Art Drawing Tablet tracker ($96.00 goal in 8 weeks), suppose instead the student had saved $56.00 by the end of Week 4. What does a midpoint progress check show now? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-save-toward-date-match", title: "Find the deposit that will close the gap: sort and match",
     skillId: S_aivoLife7SaveTowardDate, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-save-toward-date"],
@@ -1871,10 +1610,8 @@ const activities: Activity[] = [
   }, [
     "Match each savings goal and timeline to the verified weekly deposit needed to reach the target on time. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each savings goal and timeline to the verified weekly deposit needed to reach the target on time. Tap, slide, or name each matching pair.",
-    "Match each savings goal and timeline to the verified weekly deposit needed to reach the target on time. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful savings target-date worksheet, weekly progress bar tracker, calculator, and deposit calendar on the desk, match each savings goal and timeline to the verified weekly deposit needed to reach the target on time. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-save-toward-date-check", title: "Find the deposit that will close the gap: formative check",
     skillId: S_aivoLife7SaveTowardDate, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-save-toward-date","rubric-cards"],
@@ -1884,10 +1621,8 @@ const activities: Activity[] = [
   }, [
     "Why is recalculating your weekly deposit halfway through a savings timeline much smarter than waiting until the final week to count your money? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is recalculating your weekly deposit halfway through a savings timeline much smarter than waiting until the final week to count your money? Answer with a single key word, number, tap, or card choice.",
-    "Why is recalculating your weekly deposit halfway through a savings timeline much smarter than waiting until the final week to count your money? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful savings target-date worksheet, weekly progress bar tracker, calculator, and deposit calendar on the desk, why is recalculating your weekly deposit halfway through a savings timeline much smarter than waiting until the final week to count your money? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-save-toward-date-reteach", title: "Find the deposit that will close the gap: another way in",
     skillId: S_aivoLife7SaveTowardDate, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-save-toward-date","steps"],
@@ -1896,10 +1631,8 @@ const activities: Activity[] = [
   }, [
     "Every savings check uses the exact same three-button calculator recipe: Gap = Target − Saved So Far; New Weekly Deposit = Gap ÷ Weeks Left; Proof = (New Weekly × Weeks Left) + Saved So Far = Target! If the new weekly number feels larger than your allowance allows, you immediately know your two realistic levers: earn extra funds (like pet-sitting or yard work) OR move the target date out by one or two weeks. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every savings check uses the exact same three-button calculator recipe: Gap = Target − Saved So Far; New Weekly Deposit = Gap ÷ Weeks Left; Proof = (New Weekly × Weeks Left) + Saved So Far = Target! If the new weekly number feels larger than your allowance allows, you immediately know your two realistic levers: earn extra funds (like pet-sitting or yard work) OR move the target date out by one or two weeks. Listen or read along; use a key word, tap, or card when ready.",
-    "Every savings check uses the exact same three-button calculator recipe: Gap = Target − Saved So Far; New Weekly Deposit = Gap ÷ Weeks Left; Proof = (New Weekly × Weeks Left) + Saved So Far = Target! If the new weekly number feels larger than your allowance allows, you immediately know your two realistic levers: earn extra funds (like pet-sitting or yard work) OR move the target date out by one or two weeks. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful savings target-date worksheet, weekly progress bar tracker, calculator, and deposit calendar mirroring the lesson board while reading aloud; no response is required yet. Say: Every savings check uses the exact same three-button calculator recipe: Gap = Target − Saved So Far; New Weekly Deposit = Gap ÷ Weeks Left; Proof = (New Weekly × Weeks Left) + Saved So Far = Target! If the new weekly number feels larger than your allowance allows, you immediately know your two realistic levers: earn extra funds (like pet-sitting or yard work) OR move the target date out by one or two weeks.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-save-toward-date-transfer", title: "Find the deposit that will close the gap: saving for skateboard safety gear before spring",
     skillId: S_aivoLife7SaveTowardDate, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -1910,10 +1643,8 @@ const activities: Activity[] = [
   }, [
     "Keisha wants an $84.00 skateboard helmet and pad set in 6 weeks ($14.00/week). At the end of Week 3, her tracker shows $36.00 saved (planned was $42.00). What weekly deposit closes the gap over the final 3 weeks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Keisha wants an $84.00 skateboard helmet and pad set in 6 weeks ($14.00/week). At the end of Week 3, her tracker shows $36.00 saved (planned was $42.00). What weekly deposit closes the gap over the final 3 weeks? Answer with a single key word, number, tap, or card choice.",
-    "Keisha wants an $84.00 skateboard helmet and pad set in 6 weeks ($14.00/week). At the end of Week 3, her tracker shows $36.00 saved (planned was $42.00). What weekly deposit closes the gap over the final 3 weeks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful savings target-date worksheet, weekly progress bar tracker, calculator, and deposit calendar on the desk, keisha wants an $84.00 skateboard helmet and pad set in 6 weeks ($14.00/week). At the end of Week 3, her tracker shows $36.00 saved (planned was $42.00). What weekly deposit closes the gap over the final 3 weeks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-save-toward-date-show", title: "Find the deposit that will close the gap: show what you know",
     skillId: S_aivoLife7SaveTowardDate, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-save-toward-date","rubric-cards","help-cards"],
@@ -1924,10 +1655,8 @@ const activities: Activity[] = [
   }, [
     "Devon is saving $100.00 for summer camp gear in 5 weeks ($20.00/week). After 3 weeks, he checks his progress log and has $52.00 saved. Which calculation accurately checks his status and finds the deposit needed for each of the final 2 weeks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon is saving $100.00 for summer camp gear in 5 weeks ($20.00/week). After 3 weeks, he checks his progress log and has $52.00 saved. Which calculation accurately checks his status and finds the deposit needed for each of the final 2 weeks? Answer with a single key word, number, tap, or card choice.",
-    "Devon is saving $100.00 for summer camp gear in 5 weeks ($20.00/week). After 3 weeks, he checks his progress log and has $52.00 saved. Which calculation accurately checks his status and finds the deposit needed for each of the final 2 weeks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful savings target-date worksheet, weekly progress bar tracker, calculator, and deposit calendar on the desk, devon is saving $100.00 for summer camp gear in 5 weeks ($20.00/week). After 3 weeks, he checks his progress log and has $52.00 saved. Which calculation accurately checks his status and finds the deposit needed for each of the final 2 weeks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-use-cleaners-safely-instruction", title: "Prepare a cleaning job from its product label: worked example",
     skillId: S_aivoLife7UseCleanersSafely, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-use-cleaners-safely","steps"],
@@ -1936,10 +1665,8 @@ const activities: Activity[] = [
   }, [
     "Cleaning a kitchen or bathroom safely starts before you pull a single spray trigger: match the product to the exact surface, check its label for gloves and fresh air, and NEVER mix two chemical cleaners together. Mild dish soap and warm water handle most kitchen counters cleanly without harsh fumes, while stronger bathroom disinfectants require rubber gloves, an open window or running exhaust fan, and strict separation from ammonia glass cleaners or vinegar. Even rinsing a tub thoroughly with plain water between two different products matters, because leftover puddles of bleach and ammonia can react right on the surface and release dangerous gas. Follow the worked example step by step; replay or pause any part before continuing.",
     "Cleaning a kitchen or bathroom safely starts before you pull a single spray trigger: match the product to the exact surface, check its label for gloves and fresh air, and NEVER mix two chemical cleaners together. Mild dish soap and warm water handle most kitchen counters cleanly without harsh fumes, while stronger bathroom disinfectants require rubber gloves, an open window or running exhaust fan, and strict separation from ammonia glass cleaners or vinegar. Even rinsing a tub thoroughly with plain water between two different products matters, because leftover puddles of bleach and ammonia can react right on the surface and release dangerous gas. Listen or read along; use a key word, tap, or card when ready.",
-    "Cleaning a kitchen or bathroom safely starts before you pull a single spray trigger: match the product to the exact surface, check its label for gloves and fresh air, and NEVER mix two chemical cleaners together. Mild dish soap and warm water handle most kitchen counters cleanly without harsh fumes, while stronger bathroom disinfectants require rubber gloves, an open window or running exhaust fan, and strict separation from ammonia glass cleaners or vinegar. Even rinsing a tub thoroughly with plain water between two different products matters, because leftover puddles of bleach and ammonia can react right on the surface and release dangerous gas. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three household cleaner labels (glass spray, disinfectant tub cleaner, dish soap), reusable rubber gloves, vent/window checklist, and microfiber cloths mirroring the lesson board while reading aloud; no response is required yet. Say: Cleaning a kitchen or bathroom safely starts before you pull a single spray trigger: match the product to the exact surface, check its label for gloves and fresh air, and NEVER mix two chemical cleaners together. Mild dish soap and warm water handle most kitchen counters cleanly without harsh fumes, while stronger bathroom disinfectants require rubber gloves, an open window or running exhaust fan, and strict separation from ammonia glass cleaners or vinegar. Even rinsing a tub thoroughly with plain water between two different products matters, because leftover puddles of bleach and ammonia can react right on the surface and release dangerous gas.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-use-cleaners-safely-guided", title: "Prepare a cleaning job from its product label: guided practice",
     skillId: S_aivoLife7UseCleanersSafely, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-use-cleaners-safely","steps"],
@@ -1949,10 +1676,8 @@ const activities: Activity[] = [
   }, [
     "Omar is preparing to scrub a soap-scummed ceramic bathtub using the Bleach-Based Tub Disinfectant from the Label Guide above. What setup steps must he complete BEFORE spraying the tub? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Omar is preparing to scrub a soap-scummed ceramic bathtub using the Bleach-Based Tub Disinfectant from the Label Guide above. What setup steps must he complete BEFORE spraying the tub? Answer with a single key word, number, tap, or card choice.",
-    "Omar is preparing to scrub a soap-scummed ceramic bathtub using the Bleach-Based Tub Disinfectant from the Label Guide above. What setup steps must he complete BEFORE spraying the tub? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three household cleaner labels (glass spray, disinfectant tub cleaner, dish soap), reusable rubber gloves, vent/window checklist, and microfiber cloths on the desk, omar is preparing to scrub a soap-scummed ceramic bathtub using the Bleach-Based Tub Disinfectant from the Label Guide above. What setup steps must he complete BEFORE spraying the tub? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-use-cleaners-safely-independent", title: "Prepare a cleaning job from its product label: independent check",
     skillId: S_aivoLife7UseCleanersSafely, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-use-cleaners-safely"],
@@ -1962,10 +1687,8 @@ const activities: Activity[] = [
   }, [
     "Maya wants to wipe down the kitchen food-prep counter after slicing vegetables and making sandwiches. Comparing the three bottles on the Label Guide, which product and setup fit a food-prep counter best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya wants to wipe down the kitchen food-prep counter after slicing vegetables and making sandwiches. Comparing the three bottles on the Label Guide, which product and setup fit a food-prep counter best? Answer with a single key word, number, tap, or card choice.",
-    "Maya wants to wipe down the kitchen food-prep counter after slicing vegetables and making sandwiches. Comparing the three bottles on the Label Guide, which product and setup fit a food-prep counter best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three household cleaner labels (glass spray, disinfectant tub cleaner, dish soap), reusable rubber gloves, vent/window checklist, and microfiber cloths on the desk, maya wants to wipe down the kitchen food-prep counter after slicing vegetables and making sandwiches. Comparing the three bottles on the Label Guide, which product and setup fit a food-prep counter best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-use-cleaners-safely-match", title: "Prepare a cleaning job from its product label: sort and match",
     skillId: S_aivoLife7UseCleanersSafely, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-use-cleaners-safely"],
@@ -1980,10 +1703,8 @@ const activities: Activity[] = [
   }, [
     "Match each cleaning job and surface to the fitting cleaner and safety preparation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each cleaning job and surface to the fitting cleaner and safety preparation. Tap, slide, or name each matching pair.",
-    "Match each cleaning job and surface to the fitting cleaner and safety preparation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three household cleaner labels (glass spray, disinfectant tub cleaner, dish soap), reusable rubber gloves, vent/window checklist, and microfiber cloths on the desk, match each cleaning job and surface to the fitting cleaner and safety preparation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-use-cleaners-safely-check", title: "Prepare a cleaning job from its product label: formative check",
     skillId: S_aivoLife7UseCleanersSafely, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-use-cleaners-safely","rubric-cards"],
@@ -1993,10 +1714,8 @@ const activities: Activity[] = [
   }, [
     "Why do bathroom cleaning labels insist on turning on the exhaust fan or opening a window even when you are already wearing rubber gloves? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do bathroom cleaning labels insist on turning on the exhaust fan or opening a window even when you are already wearing rubber gloves? Answer with a single key word, number, tap, or card choice.",
-    "Why do bathroom cleaning labels insist on turning on the exhaust fan or opening a window even when you are already wearing rubber gloves? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three household cleaner labels (glass spray, disinfectant tub cleaner, dish soap), reusable rubber gloves, vent/window checklist, and microfiber cloths on the desk, why do bathroom cleaning labels insist on turning on the exhaust fan or opening a window even when you are already wearing rubber gloves? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-use-cleaners-safely-reteach", title: "Prepare a cleaning job from its product label: another way in",
     skillId: S_aivoLife7UseCleanersSafely, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-use-cleaners-safely","steps"],
@@ -2005,10 +1724,8 @@ const activities: Activity[] = [
   }, [
     "Lock in a three-step pre-clean routine: Surface, Suit Up, Single Product. First, pick the mildest cleaner made for that surface (dish soap for food zones, glass spray for mirrors, tub cleaner for ceramic). Second, suit up with gloves and airflow (fan ON or window open) whenever a label warns about skin or fumes. Third, stick to ONE product at a time—never mix bottles, and rinse surfaces thoroughly with clean water. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lock in a three-step pre-clean routine: Surface, Suit Up, Single Product. First, pick the mildest cleaner made for that surface (dish soap for food zones, glass spray for mirrors, tub cleaner for ceramic). Second, suit up with gloves and airflow (fan ON or window open) whenever a label warns about skin or fumes. Third, stick to ONE product at a time—never mix bottles, and rinse surfaces thoroughly with clean water. Listen or read along; use a key word, tap, or card when ready.",
-    "Lock in a three-step pre-clean routine: Surface, Suit Up, Single Product. First, pick the mildest cleaner made for that surface (dish soap for food zones, glass spray for mirrors, tub cleaner for ceramic). Second, suit up with gloves and airflow (fan ON or window open) whenever a label warns about skin or fumes. Third, stick to ONE product at a time—never mix bottles, and rinse surfaces thoroughly with clean water. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three household cleaner labels (glass spray, disinfectant tub cleaner, dish soap), reusable rubber gloves, vent/window checklist, and microfiber cloths mirroring the lesson board while reading aloud; no response is required yet. Say: Lock in a three-step pre-clean routine: Surface, Suit Up, Single Product. First, pick the mildest cleaner made for that surface (dish soap for food zones, glass spray for mirrors, tub cleaner for ceramic). Second, suit up with gloves and airflow (fan ON or window open) whenever a label warns about skin or fumes. Third, stick to ONE product at a time—never mix bottles, and rinse surfaces thoroughly with clean water.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-use-cleaners-safely-transfer", title: "Prepare a cleaning job from its product label: helping clean a shared community-center kitchen",
     skillId: S_aivoLife7UseCleanersSafely, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -2019,10 +1736,8 @@ const activities: Activity[] = [
   }, [
     "While volunteering to tidy a small windowless utility sink room at the community center, Eli reads a bottle of strong tile cleaner: 'DANGER — Use only in well-ventilated areas. Wear eye and hand protection.' No gloves are in the caddy and the room has no fan or window. What is Eli's safest move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While volunteering to tidy a small windowless utility sink room at the community center, Eli reads a bottle of strong tile cleaner: 'DANGER — Use only in well-ventilated areas. Wear eye and hand protection.' No gloves are in the caddy and the room has no fan or window. What is Eli's safest move? Answer with a single key word, number, tap, or card choice.",
-    "While volunteering to tidy a small windowless utility sink room at the community center, Eli reads a bottle of strong tile cleaner: 'DANGER — Use only in well-ventilated areas. Wear eye and hand protection.' No gloves are in the caddy and the room has no fan or window. What is Eli's safest move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three household cleaner labels (glass spray, disinfectant tub cleaner, dish soap), reusable rubber gloves, vent/window checklist, and microfiber cloths on the desk, while volunteering to tidy a small windowless utility sink room at the community center, Eli reads a bottle of strong tile cleaner: 'DANGER — Use only in well-ventilated areas. Wear eye and hand protection.' No gloves are in the caddy and the room has no fan or window. What is Eli's safest move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-use-cleaners-safely-show", title: "Prepare a cleaning job from its product label: show what you know",
     skillId: S_aivoLife7UseCleanersSafely, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-use-cleaners-safely","rubric-cards","help-cards"],
@@ -2033,10 +1748,8 @@ const activities: Activity[] = [
   }, [
     "Tessa needs to clean both the bathroom mirror and the ceramic tub on Saturday morning. Which complete preparation plan applies every product-label safety rule accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tessa needs to clean both the bathroom mirror and the ceramic tub on Saturday morning. Which complete preparation plan applies every product-label safety rule accurately? Answer with a single key word, number, tap, or card choice.",
-    "Tessa needs to clean both the bathroom mirror and the ceramic tub on Saturday morning. Which complete preparation plan applies every product-label safety rule accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three household cleaner labels (glass spray, disinfectant tub cleaner, dish soap), reusable rubber gloves, vent/window checklist, and microfiber cloths on the desk, tessa needs to clean both the bathroom mirror and the ceramic tub on Saturday morning. Which complete preparation plan applies every product-label safety rule accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-verify-surprising-content-instruction", title: "Check a post outside the feed before sharing: worked example",
     skillId: S_aivoLife7VerifySurprisingContent, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-verify-surprising-content","steps"],
@@ -2045,10 +1758,8 @@ const activities: Activity[] = [
   }, [
     "Surprising posts that trigger instant shock, outrage, or panic ('Schools closed all week!! Share now!!') are engineered to make you tap Repost before your brain checks the facts. Real verification happens OUTSIDE the social feed—a habit called lateral reading. Open a fresh browser tab to check an official primary source (like the actual school district or transit agency site), run a reverse image search on dramatic photos to see whether the picture was recycled from an older event elsewhere, and inspect who actually runs the account. Pausing for sixty seconds before sharing stops false rumors cold and protects your own credibility. Follow the worked example step by step; replay or pause any part before continuing.",
     "Surprising posts that trigger instant shock, outrage, or panic ('Schools closed all week!! Share now!!') are engineered to make you tap Repost before your brain checks the facts. Real verification happens OUTSIDE the social feed—a habit called lateral reading. Open a fresh browser tab to check an official primary source (like the actual school district or transit agency site), run a reverse image search on dramatic photos to see whether the picture was recycled from an older event elsewhere, and inspect who actually runs the account. Pausing for sixty seconds before sharing stops false rumors cold and protects your own credibility. Listen or read along; use a key word, tap, or card when ready.",
-    "Surprising posts that trigger instant shock, outrage, or panic ('Schools closed all week!! Share now!!') are engineered to make you tap Repost before your brain checks the facts. Real verification happens OUTSIDE the social feed—a habit called lateral reading. Open a fresh browser tab to check an official primary source (like the actual school district or transit agency site), run a reverse image search on dramatic photos to see whether the picture was recycled from an older event elsewhere, and inspect who actually runs the account. Pausing for sixty seconds before sharing stops false rumors cold and protects your own credibility. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful viral-post verification checklist (Lateral Reading & Reverse Image Search), trusted-source list, and pause-before-sharing card mirroring the lesson board while reading aloud; no response is required yet. Say: Surprising posts that trigger instant shock, outrage, or panic ('Schools closed all week!! Share now!!') are engineered to make you tap Repost before your brain checks the facts. Real verification happens OUTSIDE the social feed—a habit called lateral reading. Open a fresh browser tab to check an official primary source (like the actual school district or transit agency site), run a reverse image search on dramatic photos to see whether the picture was recycled from an older event elsewhere, and inspect who actually runs the account. Pausing for sixty seconds before sharing stops false rumors cold and protects your own credibility.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-verify-surprising-content-guided", title: "Check a post outside the feed before sharing: guided practice",
     skillId: S_aivoLife7VerifySurprisingContent, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-verify-surprising-content","steps"],
@@ -2058,10 +1769,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Viral Feed Post from @BreakingCityAlerts99 claiming Oakridge Station is underwater and schools are closed all week. Which verification trail best tests this claim BEFORE sharing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Viral Feed Post from @BreakingCityAlerts99 claiming Oakridge Station is underwater and schools are closed all week. Which verification trail best tests this claim BEFORE sharing? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Viral Feed Post from @BreakingCityAlerts99 claiming Oakridge Station is underwater and schools are closed all week. Which verification trail best tests this claim BEFORE sharing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful viral-post verification checklist (Lateral Reading & Reverse Image Search), trusted-source list, and pause-before-sharing card on the desk, look at the Viral Feed Post from @BreakingCityAlerts99 claiming Oakridge Station is underwater and schools are closed all week. Which verification trail best tests this claim BEFORE sharing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-verify-surprising-content-independent", title: "Check a post outside the feed before sharing: independent check",
     skillId: S_aivoLife7VerifySurprisingContent, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-verify-surprising-content"],
@@ -2071,10 +1780,8 @@ const activities: Activity[] = [
   }, [
     "A viral video claims eating a spoonful of raw baking soda cures seasonal allergies overnight, and shows thousands of likes and fire emojis. How should Priya verify this surprising health claim outside the feed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A viral video claims eating a spoonful of raw baking soda cures seasonal allergies overnight, and shows thousands of likes and fire emojis. How should Priya verify this surprising health claim outside the feed? Answer with a single key word, number, tap, or card choice.",
-    "A viral video claims eating a spoonful of raw baking soda cures seasonal allergies overnight, and shows thousands of likes and fire emojis. How should Priya verify this surprising health claim outside the feed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful viral-post verification checklist (Lateral Reading & Reverse Image Search), trusted-source list, and pause-before-sharing card on the desk, a viral video claims eating a spoonful of raw baking soda cures seasonal allergies overnight, and shows thousands of likes and fire emojis. How should Priya verify this surprising health claim outside the feed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-verify-surprising-content-match", title: "Check a post outside the feed before sharing: sort and match",
     skillId: S_aivoLife7VerifySurprisingContent, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-verify-surprising-content"],
@@ -2089,10 +1796,8 @@ const activities: Activity[] = [
   }, [
     "Match each verification move outside the social feed to the specific trick or falsehood it catches. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each verification move outside the social feed to the specific trick or falsehood it catches. Tap, slide, or name each matching pair.",
-    "Match each verification move outside the social feed to the specific trick or falsehood it catches. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful viral-post verification checklist (Lateral Reading & Reverse Image Search), trusted-source list, and pause-before-sharing card on the desk, match each verification move outside the social feed to the specific trick or falsehood it catches. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-verify-surprising-content-check", title: "Check a post outside the feed before sharing: formative check",
     skillId: S_aivoLife7VerifySurprisingContent, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-verify-surprising-content","rubric-cards"],
@@ -2102,10 +1807,8 @@ const activities: Activity[] = [
   }, [
     "Why is checking the comment section underneath a viral post NOT a reliable way to verify whether the post is true? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is checking the comment section underneath a viral post NOT a reliable way to verify whether the post is true? Answer with a single key word, number, tap, or card choice.",
-    "Why is checking the comment section underneath a viral post NOT a reliable way to verify whether the post is true? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful viral-post verification checklist (Lateral Reading & Reverse Image Search), trusted-source list, and pause-before-sharing card on the desk, why is checking the comment section underneath a viral post NOT a reliable way to verify whether the post is true? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-verify-surprising-content-reteach", title: "Check a post outside the feed before sharing: another way in",
     skillId: S_aivoLife7VerifySurprisingContent, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-verify-surprising-content","steps"],
@@ -2114,10 +1817,8 @@ const activities: Activity[] = [
   }, [
     "Remember the three-step pause whenever a post makes your jaw drop: Freeze the Share Button, Open a New Tab, Follow the Trail. Ask: Who is the official source for this topic? Does a reverse image search show this photo is old or edited? Do two independent, trusted sources confirm it? If the trail comes up empty—or exposes a recycled photo—do not share it, even 'just in case.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the three-step pause whenever a post makes your jaw drop: Freeze the Share Button, Open a New Tab, Follow the Trail. Ask: Who is the official source for this topic? Does a reverse image search show this photo is old or edited? Do two independent, trusted sources confirm it? If the trail comes up empty—or exposes a recycled photo—do not share it, even 'just in case.' Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the three-step pause whenever a post makes your jaw drop: Freeze the Share Button, Open a New Tab, Follow the Trail. Ask: Who is the official source for this topic? Does a reverse image search show this photo is old or edited? Do two independent, trusted sources confirm it? If the trail comes up empty—or exposes a recycled photo—do not share it, even 'just in case.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful viral-post verification checklist (Lateral Reading & Reverse Image Search), trusted-source list, and pause-before-sharing card mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the three-step pause whenever a post makes your jaw drop: Freeze the Share Button, Open a New Tab, Follow the Trail. Ask: Who is the official source for this topic? Does a reverse image search show this photo is old or edited? Do two independent, trusted sources confirm it? If the trail comes up empty—or exposes a recycled photo—do not share it, even 'just in case.'",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-verify-surprising-content-transfer", title: "Check a post outside the feed before sharing: shocking wildlife photo in a neighborhood group",
     skillId: S_aivoLife7VerifySurprisingContent, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -2128,10 +1829,8 @@ const activities: Activity[] = [
   }, [
     "Someone shares a photo in a local park forum showing a giant shark supposedly swimming down a flooded neighborhood bike path after last night's rain. Before forwarding it to his science class, how can Caleb follow the trail outside the forum? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Someone shares a photo in a local park forum showing a giant shark supposedly swimming down a flooded neighborhood bike path after last night's rain. Before forwarding it to his science class, how can Caleb follow the trail outside the forum? Answer with a single key word, number, tap, or card choice.",
-    "Someone shares a photo in a local park forum showing a giant shark supposedly swimming down a flooded neighborhood bike path after last night's rain. Before forwarding it to his science class, how can Caleb follow the trail outside the forum? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful viral-post verification checklist (Lateral Reading & Reverse Image Search), trusted-source list, and pause-before-sharing card on the desk, someone shares a photo in a local park forum showing a giant shark supposedly swimming down a flooded neighborhood bike path after last night's rain. Before forwarding it to his science class, how can Caleb follow the trail outside the forum? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-verify-surprising-content-show", title: "Check a post outside the feed before sharing: show what you know",
     skillId: S_aivoLife7VerifySurprisingContent, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-verify-surprising-content","rubric-cards","help-cards"],
@@ -2142,10 +1841,8 @@ const activities: Activity[] = [
   }, [
     "Sam sees a dramatic screenshot claiming the city library is permanently closing all teen rooms tomorrow unless 50,000 people repost the image tonight. Which action demonstrates checking a surprising claim outside the feed accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sam sees a dramatic screenshot claiming the city library is permanently closing all teen rooms tomorrow unless 50,000 people repost the image tonight. Which action demonstrates checking a surprising claim outside the feed accurately? Answer with a single key word, number, tap, or card choice.",
-    "Sam sees a dramatic screenshot claiming the city library is permanently closing all teen rooms tomorrow unless 50,000 people repost the image tonight. Which action demonstrates checking a surprising claim outside the feed accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful viral-post verification checklist (Lateral Reading & Reverse Image Search), trusted-source list, and pause-before-sharing card on the desk, sam sees a dramatic screenshot claiming the city library is permanently closing all teen rooms tomorrow unless 50,000 people repost the image tonight. Which action demonstrates checking a surprising claim outside the feed accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-workplace-communication-instruction", title: "Use a message suited to a workplace need: worked example",
     skillId: S_aivoLife7WorkplaceCommunication, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-workplace-communication","steps"],
@@ -2154,10 +1851,8 @@ const activities: Activity[] = [
   }, [
     "Clear workplace communication is one of the fastest ways to earn trust on any school job, volunteer shift, or future part-time role—whether you speak aloud, use an AAC device, hand over a printed workplace card, or send a quick supervisor message. Three short scripts cover almost every moment on shift: a crisp greeting when you arrive so your supervisor knows you are checked in, a specific help request naming the exact snag instead of guessing or freezing, and a planned break request that tells your supervisor where your current task stands and exactly when you will return. Communicating clearly before walking away keeps the whole team running smoothly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Clear workplace communication is one of the fastest ways to earn trust on any school job, volunteer shift, or future part-time role—whether you speak aloud, use an AAC device, hand over a printed workplace card, or send a quick supervisor message. Three short scripts cover almost every moment on shift: a crisp greeting when you arrive so your supervisor knows you are checked in, a specific help request naming the exact snag instead of guessing or freezing, and a planned break request that tells your supervisor where your current task stands and exactly when you will return. Communicating clearly before walking away keeps the whole team running smoothly. Listen or read along; use a key word, tap, or card when ready.",
-    "Clear workplace communication is one of the fastest ways to earn trust on any school job, volunteer shift, or future part-time role—whether you speak aloud, use an AAC device, hand over a printed workplace card, or send a quick supervisor message. Three short scripts cover almost every moment on shift: a crisp greeting when you arrive so your supervisor knows you are checked in, a specific help request naming the exact snag instead of guessing or freezing, and a planned break request that tells your supervisor where your current task stands and exactly when you will return. Communicating clearly before walking away keeps the whole team running smoothly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful workplace communication phrase strip (Greet, Ask for Help, Request a Break), supervisor check-in cue card, and speech/AAC/text templates mirroring the lesson board while reading aloud; no response is required yet. Say: Clear workplace communication is one of the fastest ways to earn trust on any school job, volunteer shift, or future part-time role—whether you speak aloud, use an AAC device, hand over a printed workplace card, or send a quick supervisor message. Three short scripts cover almost every moment on shift: a crisp greeting when you arrive so your supervisor knows you are checked in, a specific help request naming the exact snag instead of guessing or freezing, and a planned break request that tells your supervisor where your current task stands and exactly when you will return. Communicating clearly before walking away keeps the whole team running smoothly.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-workplace-communication-guided", title: "Use a message suited to a workplace need: guided practice",
     skillId: S_aivoLife7WorkplaceCommunication, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-workplace-communication","steps"],
@@ -2167,10 +1862,8 @@ const activities: Activity[] = [
   }, [
     "Midway through his media-center shift, Jordan's barcode scanner freezes on Book #12 and stops beeping. He has already checked the power switch once and still cannot clear the error. Using the Workplace Communication Card, which message fits this workplace need best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Midway through his media-center shift, Jordan's barcode scanner freezes on Book #12 and stops beeping. He has already checked the power switch once and still cannot clear the error. Using the Workplace Communication Card, which message fits this workplace need best? Answer with a single key word, number, tap, or card choice.",
-    "Midway through his media-center shift, Jordan's barcode scanner freezes on Book #12 and stops beeping. He has already checked the power switch once and still cannot clear the error. Using the Workplace Communication Card, which message fits this workplace need best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful workplace communication phrase strip (Greet, Ask for Help, Request a Break), supervisor check-in cue card, and speech/AAC/text templates on the desk, midway through his media-center shift, Jordan's barcode scanner freezes on Book #12 and stops beeping. He has already checked the power switch once and still cannot clear the error. Using the Workplace Communication Card, which message fits this workplace need best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-workplace-communication-independent", title: "Use a message suited to a workplace need: independent check",
     skillId: S_aivoLife7WorkplaceCommunication, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-workplace-communication"],
@@ -2180,10 +1873,8 @@ const activities: Activity[] = [
   }, [
     "During a loud cafeteria-prep volunteer shift, Nadia notices sensory overload building after finishing Tray Rack 1 and needs her approved 5-minute quiet break. Which break request communicates professionally? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a loud cafeteria-prep volunteer shift, Nadia notices sensory overload building after finishing Tray Rack 1 and needs her approved 5-minute quiet break. Which break request communicates professionally? Answer with a single key word, number, tap, or card choice.",
-    "During a loud cafeteria-prep volunteer shift, Nadia notices sensory overload building after finishing Tray Rack 1 and needs her approved 5-minute quiet break. Which break request communicates professionally? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful workplace communication phrase strip (Greet, Ask for Help, Request a Break), supervisor check-in cue card, and speech/AAC/text templates on the desk, during a loud cafeteria-prep volunteer shift, Nadia notices sensory overload building after finishing Tray Rack 1 and needs her approved 5-minute quiet break. Which break request communicates professionally? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-workplace-communication-match", title: "Use a message suited to a workplace need: sort and match",
     skillId: S_aivoLife7WorkplaceCommunication, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-7-workplace-communication"],
@@ -2198,10 +1889,8 @@ const activities: Activity[] = [
   }, [
     "Match each workplace communication message to the shift need it addresses clearly. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each workplace communication message to the shift need it addresses clearly. Tap, slide, or name each matching pair.",
-    "Match each workplace communication message to the shift need it addresses clearly. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful workplace communication phrase strip (Greet, Ask for Help, Request a Break), supervisor check-in cue card, and speech/AAC/text templates on the desk, match each workplace communication message to the shift need it addresses clearly. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-workplace-communication-check", title: "Use a message suited to a workplace need: formative check",
     skillId: S_aivoLife7WorkplaceCommunication, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-7-workplace-communication","rubric-cards"],
@@ -2211,10 +1900,8 @@ const activities: Activity[] = [
   }, [
     "Why is naming BOTH your current task status and your exact return time helpful when asking a supervisor for a break? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is naming BOTH your current task status and your exact return time helpful when asking a supervisor for a break? Answer with a single key word, number, tap, or card choice.",
-    "Why is naming BOTH your current task status and your exact return time helpful when asking a supervisor for a break? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful workplace communication phrase strip (Greet, Ask for Help, Request a Break), supervisor check-in cue card, and speech/AAC/text templates on the desk, why is naming BOTH your current task status and your exact return time helpful when asking a supervisor for a break? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-workplace-communication-reteach", title: "Use a message suited to a workplace need: another way in",
     skillId: S_aivoLife7WorkplaceCommunication, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-7-workplace-communication","steps"],
@@ -2223,10 +1910,8 @@ const activities: Activity[] = [
   }, [
     "Pre-load three crisp phrases onto your workplace flip-card, pocket notes, or AAC favorite bar before Day 1 of any job: Arrive ('I'm here and ready'), Help ('I'm stuck on ___; could you show me?'), and Break ('___ is paused safely; I'll take 5 minutes and be back at ___'). Every mode—voice, AAC, card, or text—counts as clear, professional communication when the details are concise and respectful. Follow the worked example step by step; replay or pause any part before continuing.",
     "Pre-load three crisp phrases onto your workplace flip-card, pocket notes, or AAC favorite bar before Day 1 of any job: Arrive ('I'm here and ready'), Help ('I'm stuck on ___; could you show me?'), and Break ('___ is paused safely; I'll take 5 minutes and be back at ___'). Every mode—voice, AAC, card, or text—counts as clear, professional communication when the details are concise and respectful. Listen or read along; use a key word, tap, or card when ready.",
-    "Pre-load three crisp phrases onto your workplace flip-card, pocket notes, or AAC favorite bar before Day 1 of any job: Arrive ('I'm here and ready'), Help ('I'm stuck on ___; could you show me?'), and Break ('___ is paused safely; I'll take 5 minutes and be back at ___'). Every mode—voice, AAC, card, or text—counts as clear, professional communication when the details are concise and respectful. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful workplace communication phrase strip (Greet, Ask for Help, Request a Break), supervisor check-in cue card, and speech/AAC/text templates mirroring the lesson board while reading aloud; no response is required yet. Say: Pre-load three crisp phrases onto your workplace flip-card, pocket notes, or AAC favorite bar before Day 1 of any job: Arrive ('I'm here and ready'), Help ('I'm stuck on ___; could you show me?'), and Break ('___ is paused safely; I'll take 5 minutes and be back at ___'). Every mode—voice, AAC, card, or text—counts as clear, professional communication when the details are concise and respectful.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-workplace-communication-transfer", title: "Use a message suited to a workplace need: neighborhood animal shelter weekend shift",
     skillId: S_aivoLife7WorkplaceCommunication, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g7-transfer","band:6-8"],
@@ -2237,10 +1922,8 @@ const activities: Activity[] = [
   }, [
     "At a Saturday animal-shelter shift, Mateo arrives at 10:00 AM using his speech-generating tablet. Later, he finishes folding two baskets of towels and sees a latch on the supply closet is stuck tight. Which pair of AAC messages handles both arriving and getting help smoothly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a Saturday animal-shelter shift, Mateo arrives at 10:00 AM using his speech-generating tablet. Later, he finishes folding two baskets of towels and sees a latch on the supply closet is stuck tight. Which pair of AAC messages handles both arriving and getting help smoothly? Answer with a single key word, number, tap, or card choice.",
-    "At a Saturday animal-shelter shift, Mateo arrives at 10:00 AM using his speech-generating tablet. Later, he finishes folding two baskets of towels and sees a latch on the supply closet is stuck tight. Which pair of AAC messages handles both arriving and getting help smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful workplace communication phrase strip (Greet, Ask for Help, Request a Break), supervisor check-in cue card, and speech/AAC/text templates on the desk, at a Saturday animal-shelter shift, Mateo arrives at 10:00 AM using his speech-generating tablet. Later, he finishes folding two baskets of towels and sees a latch on the supply closet is stuck tight. Which pair of AAC messages handles both arriving and getting help smoothly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
-  remActivity({
+  ], "6-8", "life-skills-g7", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g7-aivo-life-7-workplace-communication-show", title: "Use a message suited to a workplace need: show what you know",
     skillId: S_aivoLife7WorkplaceCommunication, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-7-workplace-communication","rubric-cards","help-cards"],
@@ -2251,9 +1934,7 @@ const activities: Activity[] = [
   }, [
     "During a school bookstore shift, Priya arrives on time, runs into a price-tag discrepancy on a graphing notebook, and later needs a brief 5-minute stretch break after restocking the lower shelf. Which complete communication plan handles all three workplace needs effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a school bookstore shift, Priya arrives on time, runs into a price-tag discrepancy on a graphing notebook, and later needs a brief 5-minute stretch break after restocking the lower shelf. Which complete communication plan handles all three workplace needs effectively? Answer with a single key word, number, tap, or card choice.",
-    "During a school bookstore shift, Priya arrives on time, runs into a price-tag discrepancy on a graphing notebook, and later needs a brief 5-minute stretch break after restocking the lower shelf. Which complete communication plan handles all three workplace needs effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful workplace communication phrase strip (Greet, Ask for Help, Request a Break), supervisor check-in cue card, and speech/AAC/text templates on the desk, during a school bookstore shift, Priya arrives on time, runs into a price-tag discrepancy on a graphing notebook, and later needs a brief 5-minute stretch break after restocking the lower shelf. Which complete communication plan handles all three workplace needs effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "life-skills-g7"),
+  ], "6-8", "life-skills-g7", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -2273,7 +1954,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Life Skills · Grade 7 · Skill Lessons · Fall 2026", "6-8", "mock public profile sheet (4 connected posts), inference-mapping grid, and takedown/privacy action checklist; neighborhood route card (lit main street vs. unlit shortcut), belongings-security checklist, and check-in phone/AAC card; garment repair guide card, sample button with thread and needle, iron-on hem tape strip, and local tailor cost card"),
+  levelAdaptations: remWaveLevelAdaptations("Life Skills · Grade 7 · Skill Lessons · Fall 2026", "6-8", "mock public profile sheet (4 connected posts), inference-mapping grid, and takedown/privacy action checklist; neighborhood route card (lit main street vs. unlit shortcut), belongings-security checklist, and check-in phone/AAC card; garment repair guide card, sample button with thread and needle, iron-on hem tape strip, and local tailor cost card", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

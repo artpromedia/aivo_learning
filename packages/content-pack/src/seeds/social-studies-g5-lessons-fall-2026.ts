@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 16 skill(s) in `c3-social-studies-3-8`, `k12w1-social-studies-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -65,8 +64,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-c3-5-d3-src-1", "Evaluate sources for relevance and accuracy", "Social Studies · Grade 5 · Skill Lessons · Fall 2026 · Grade 5", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Evaluate sources for relevance and accuracy: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess specific ideas about people, places, rules or sources. They have no separately authored concrete activity whose observed response can be connected to those ideas."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-bill-of-rights-match-instruction", title: "Freedoms you use every day: worked example",
     skillId: S_aivoSocialStudies5BillOfRightsMatch, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-bill-of-rights-match","steps"],
@@ -75,10 +76,8 @@ const activities: Activity[] = [
   }, [
     "In 1791, Americans added the first ten amendments—the Bill of Rights—to the US Constitution to shield individual liberties from government overreach. Right in the First Amendment live three protections people exercise every week: freedom of speech, freedom of the press, and freedom of religion. When a resident speaks at a city council hearing to oppose closing a neighborhood pool, they use freedom of speech. When a local reporter investigates delayed bridge repairs and publishes a front-page story without asking the mayor's permission, that relies on freedom of the press. When families gather at a synagogue, mosque, church, temple, or choose not to attend any religious service without government penalties, that relies on freedom of religion. Checking WHO is acting—an individual speaking out, journalists publishing news, or people practicing faith—locks in the right match. Follow the worked example step by step; replay or pause any part before continuing.",
     "In 1791, Americans added the first ten amendments—the Bill of Rights—to the US Constitution to shield individual liberties from government overreach. Right in the First Amendment live three protections people exercise every week: freedom of speech, freedom of the press, and freedom of religion. When a resident speaks at a city council hearing to oppose closing a neighborhood pool, they use freedom of speech. When a local reporter investigates delayed bridge repairs and publishes a front-page story without asking the mayor's permission, that relies on freedom of the press. When families gather at a synagogue, mosque, church, temple, or choose not to attend any religious service without government penalties, that relies on freedom of religion. Checking WHO is acting—an individual speaking out, journalists publishing news, or people practicing faith—locks in the right match. Listen or read along; use a key word, tap, or card when ready.",
-    "In 1791, Americans added the first ten amendments—the Bill of Rights—to the US Constitution to shield individual liberties from government overreach. Right in the First Amendment live three protections people exercise every week: freedom of speech, freedom of the press, and freedom of religion. When a resident speaks at a city council hearing to oppose closing a neighborhood pool, they use freedom of speech. When a local reporter investigates delayed bridge repairs and publishes a front-page story without asking the mayor's permission, that relies on freedom of the press. When families gather at a synagogue, mosque, church, temple, or choose not to attend any religious service without government penalties, that relies on freedom of religion. Checking WHO is acting—an individual speaking out, journalists publishing news, or people practicing faith—locks in the right match. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful First Amendment excerpt cards, everyday civic scenario strips, and three-column freedom mat (Speech, Press, Religion) mirroring the lesson board while reading aloud; no response is required yet. Say: In 1791, Americans added the first ten amendments—the Bill of Rights—to the US Constitution to shield individual liberties from government overreach. Right in the First Amendment live three protections people exercise every week: freedom of speech, freedom of the press, and freedom of religion. When a resident speaks at a city council hearing to oppose closing a neighborhood pool, they use freedom of speech. When a local reporter investigates delayed bridge repairs and publishes a front-page story without asking the mayor's permission, that relies on freedom of the press. When families gather at a synagogue, mosque, church, temple, or choose not to attend any religious service without government penalties, that relies on freedom of religion. Checking WHO is acting—an individual speaking out, journalists publishing news, or people practicing faith—locks in the right match.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-bill-of-rights-match-guided", title: "Freedoms you use every day: guided practice",
     skillId: S_aivoSocialStudies5BillOfRightsMatch, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-bill-of-rights-match","steps"],
@@ -88,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "A fifth-grade student writes an editorial for an independent town youth newsletter questioning why the city cut Saturday library hours, and the city cannot order the editors to erase the article. Which First Amendment freedom protects this publication? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fifth-grade student writes an editorial for an independent town youth newsletter questioning why the city cut Saturday library hours, and the city cannot order the editors to erase the article. Which First Amendment freedom protects this publication? Answer with a single key word, number, tap, or card choice.",
-    "A fifth-grade student writes an editorial for an independent town youth newsletter questioning why the city cut Saturday library hours, and the city cannot order the editors to erase the article. Which First Amendment freedom protects this publication? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful First Amendment excerpt cards, everyday civic scenario strips, and three-column freedom mat (Speech, Press, Religion) on the desk, a fifth-grade student writes an editorial for an independent town youth newsletter questioning why the city cut Saturday library hours, and the city cannot order the editors to erase the article. Which First Amendment freedom protects this publication? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-bill-of-rights-match-independent", title: "Freedoms you use every day: independent check",
     skillId: S_aivoSocialStudies5BillOfRightsMatch, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-bill-of-rights-match"],
@@ -101,10 +98,8 @@ const activities: Activity[] = [
   }, [
     "Every Friday afternoon, Omar's family attends prayer services at their community mosque, while his neighbor Chloe attends Sunday choir practice at her church and his friend Ben's family observes no religion at all—and the town government treats all three families equally. Which Bill of Rights protection is at work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Every Friday afternoon, Omar's family attends prayer services at their community mosque, while his neighbor Chloe attends Sunday choir practice at her church and his friend Ben's family observes no religion at all—and the town government treats all three families equally. Which Bill of Rights protection is at work? Answer with a single key word, number, tap, or card choice.",
-    "Every Friday afternoon, Omar's family attends prayer services at their community mosque, while his neighbor Chloe attends Sunday choir practice at her church and his friend Ben's family observes no religion at all—and the town government treats all three families equally. Which Bill of Rights protection is at work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful First Amendment excerpt cards, everyday civic scenario strips, and three-column freedom mat (Speech, Press, Religion) on the desk, every Friday afternoon, Omar's family attends prayer services at their community mosque, while his neighbor Chloe attends Sunday choir practice at her church and his friend Ben's family observes no religion at all—and the town government treats all three families equally. Which Bill of Rights protection is at work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-bill-of-rights-match-match", title: "Freedoms you use every day: sort and match",
     skillId: S_aivoSocialStudies5BillOfRightsMatch, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-bill-of-rights-match"],
@@ -119,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday scenario to the specific First Amendment freedom it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each everyday scenario to the specific First Amendment freedom it demonstrates. Tap, slide, or name each matching pair.",
-    "Match each everyday scenario to the specific First Amendment freedom it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful First Amendment excerpt cards, everyday civic scenario strips, and three-column freedom mat (Speech, Press, Religion) on the desk, match each everyday scenario to the specific First Amendment freedom it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-bill-of-rights-match-check", title: "Freedoms you use every day: formative check",
     skillId: S_aivoSocialStudies5BillOfRightsMatch, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-bill-of-rights-match","rubric-cards"],
@@ -132,10 +125,8 @@ const activities: Activity[] = [
   }, [
     "A student matches 'A radio journalist broadcasts a report about rising bus fares' to Freedom of Speech instead of Freedom of the Press. Which explanation clarifies the best match? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student matches 'A radio journalist broadcasts a report about rising bus fares' to Freedom of Speech instead of Freedom of the Press. Which explanation clarifies the best match? Answer with a single key word, number, tap, or card choice.",
-    "A student matches 'A radio journalist broadcasts a report about rising bus fares' to Freedom of Speech instead of Freedom of the Press. Which explanation clarifies the best match? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful First Amendment excerpt cards, everyday civic scenario strips, and three-column freedom mat (Speech, Press, Religion) on the desk, a student matches 'A radio journalist broadcasts a report about rising bus fares' to Freedom of Speech instead of Freedom of the Press. Which explanation clarifies the best match? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-bill-of-rights-match-reteach", title: "Freedoms you use every day: another way in",
     skillId: S_aivoSocialStudies5BillOfRightsMatch, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-bill-of-rights-match","steps"],
@@ -144,10 +135,8 @@ const activities: Activity[] = [
   }, [
     "Tie each First Amendment freedom to a quick everyday icon: a Microphone for Speech (people voicing opinions peacefully in public), a Newspaper/Broadcast Tower for Press (reporters and editors publishing facts and commentary independently), and a House of Worship / Conscience Compass for Religion (choosing how—or whether—to worship freely). Read any scenario and ask: 'Is someone voicing an opinion, publishing news for the public, or practicing personal faith?' Match the icon, then explain in one crisp sentence how the government stays out of the way. Follow the worked example step by step; replay or pause any part before continuing.",
     "Tie each First Amendment freedom to a quick everyday icon: a Microphone for Speech (people voicing opinions peacefully in public), a Newspaper/Broadcast Tower for Press (reporters and editors publishing facts and commentary independently), and a House of Worship / Conscience Compass for Religion (choosing how—or whether—to worship freely). Read any scenario and ask: 'Is someone voicing an opinion, publishing news for the public, or practicing personal faith?' Match the icon, then explain in one crisp sentence how the government stays out of the way. Listen or read along; use a key word, tap, or card when ready.",
-    "Tie each First Amendment freedom to a quick everyday icon: a Microphone for Speech (people voicing opinions peacefully in public), a Newspaper/Broadcast Tower for Press (reporters and editors publishing facts and commentary independently), and a House of Worship / Conscience Compass for Religion (choosing how—or whether—to worship freely). Read any scenario and ask: 'Is someone voicing an opinion, publishing news for the public, or practicing personal faith?' Match the icon, then explain in one crisp sentence how the government stays out of the way. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful First Amendment excerpt cards, everyday civic scenario strips, and three-column freedom mat (Speech, Press, Religion) mirroring the lesson board while reading aloud; no response is required yet. Say: Tie each First Amendment freedom to a quick everyday icon: a Microphone for Speech (people voicing opinions peacefully in public), a Newspaper/Broadcast Tower for Press (reporters and editors publishing facts and commentary independently), and a House of Worship / Conscience Compass for Religion (choosing how—or whether—to worship freely). Read any scenario and ask: 'Is someone voicing an opinion, publishing news for the public, or practicing personal faith?' Match the icon, then explain in one crisp sentence how the government stays out of the way.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-bill-of-rights-match-transfer", title: "Freedoms you use every day: public town-hall livestream",
     skillId: S_aivoSocialStudies5BillOfRightsMatch, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -158,10 +147,8 @@ const activities: Activity[] = [
   }, [
     "During a city-budget livestream, Maya's aunt holds up a cardboard sign reading 'Fund Youth Rec Centers' outside City Hall while an independent news crew films and posts an article about the turnout. Which pair accurately names both Bill of Rights freedoms shown? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a city-budget livestream, Maya's aunt holds up a cardboard sign reading 'Fund Youth Rec Centers' outside City Hall while an independent news crew films and posts an article about the turnout. Which pair accurately names both Bill of Rights freedoms shown? Answer with a single key word, number, tap, or card choice.",
-    "During a city-budget livestream, Maya's aunt holds up a cardboard sign reading 'Fund Youth Rec Centers' outside City Hall while an independent news crew films and posts an article about the turnout. Which pair accurately names both Bill of Rights freedoms shown? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful First Amendment excerpt cards, everyday civic scenario strips, and three-column freedom mat (Speech, Press, Religion) on the desk, during a city-budget livestream, Maya's aunt holds up a cardboard sign reading 'Fund Youth Rec Centers' outside City Hall while an independent news crew films and posts an article about the turnout. Which pair accurately names both Bill of Rights freedoms shown? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-bill-of-rights-match-show", title: "Freedoms you use every day: show what you know",
     skillId: S_aivoSocialStudies5BillOfRightsMatch, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-bill-of-rights-match","rubric-cards","help-cards"],
@@ -172,10 +159,8 @@ const activities: Activity[] = [
   }, [
     "Examine three everyday scenes: (A) A state government refuses to declare an official state faith so residents may worship freely; (B) A citizen peacefully criticizes a proposed highway toll at an open hearing; (C) A local podcast journalist publishes public-record findings about school bus delays. Which option matches all three freedoms accurately and explains one match? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine three everyday scenes: (A) A state government refuses to declare an official state faith so residents may worship freely; (B) A citizen peacefully criticizes a proposed highway toll at an open hearing; (C) A local podcast journalist publishes public-record findings about school bus delays. Which option matches all three freedoms accurately and explains one match? Answer with a single key word, number, tap, or card choice.",
-    "Examine three everyday scenes: (A) A state government refuses to declare an official state faith so residents may worship freely; (B) A citizen peacefully criticizes a proposed highway toll at an open hearing; (C) A local podcast journalist publishes public-record findings about school bus delays. Which option matches all three freedoms accurately and explains one match? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful First Amendment excerpt cards, everyday civic scenario strips, and three-column freedom mat (Speech, Press, Religion) on the desk, examine three everyday scenes: (A) A state government refuses to declare an official state faith so residents may worship freely; (B) A citizen peacefully criticizes a proposed highway toll at an open hearing; (C) A local podcast journalist publishes public-record findings about school bus delays. Which option matches all three freedoms accurately and explains one match? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-class-economy-ledger-instruction", title: "Keep the ledger balanced: worked example",
     skillId: S_aivoSocialStudies5ClassEconomyLedger, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-class-economy-ledger","steps"],
@@ -184,10 +169,8 @@ const activities: Activity[] = [
   }, [
     "In a month-long class economy, a ledger is a written record that tracks every dollar coming in (income) and every dollar going out (expense) to keep an accurate running balance. Look at the October ledger: starting at $20, adding $15 of librarian pay raises the balance to $35 ($20 + $15 = $35); subtracting $12 for desk rent lowers it to $23 ($35 − $12 = $23); adding the next $15 paycheck brings it to $38 ($23 + $15 = $38). Two habits keep a ledger healthy all month: first, plan ahead for fixed expenses like desk rent so your balance never goes negative; second, audit each row to catch recording mistakes, such as accidentally adding an expense instead of subtracting it. Follow the worked example step by step; replay or pause any part before continuing.",
     "In a month-long class economy, a ledger is a written record that tracks every dollar coming in (income) and every dollar going out (expense) to keep an accurate running balance. Look at the October ledger: starting at $20, adding $15 of librarian pay raises the balance to $35 ($20 + $15 = $35); subtracting $12 for desk rent lowers it to $23 ($35 − $12 = $23); adding the next $15 paycheck brings it to $38 ($23 + $15 = $38). Two habits keep a ledger healthy all month: first, plan ahead for fixed expenses like desk rent so your balance never goes negative; second, audit each row to catch recording mistakes, such as accidentally adding an expense instead of subtracting it. Listen or read along; use a key word, tap, or card when ready.",
-    "In a month-long class economy, a ledger is a written record that tracks every dollar coming in (income) and every dollar going out (expense) to keep an accurate running balance. Look at the October ledger: starting at $20, adding $15 of librarian pay raises the balance to $35 ($20 + $15 = $35); subtracting $12 for desk rent lowers it to $23 ($35 − $12 = $23); adding the next $15 paycheck brings it to $38 ($23 + $15 = $38). Two habits keep a ledger healthy all month: first, plan ahead for fixed expenses like desk rent so your balance never goes negative; second, audit each row to catch recording mistakes, such as accidentally adding an expense instead of subtracting it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful monthly class-economy running-balance ledger sheet, income/expense transaction slips, and error-check highlighter mirroring the lesson board while reading aloud; no response is required yet. Say: In a month-long class economy, a ledger is a written record that tracks every dollar coming in (income) and every dollar going out (expense) to keep an accurate running balance. Look at the October ledger: starting at $20, adding $15 of librarian pay raises the balance to $35 ($20 + $15 = $35); subtracting $12 for desk rent lowers it to $23 ($35 − $12 = $23); adding the next $15 paycheck brings it to $38 ($23 + $15 = $38). Two habits keep a ledger healthy all month: first, plan ahead for fixed expenses like desk rent so your balance never goes negative; second, audit each row to catch recording mistakes, such as accidentally adding an expense instead of subtracting it.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-class-economy-ledger-guided", title: "Keep the ledger balanced: guided practice",
     skillId: S_aivoSocialStudies5ClassEconomyLedger, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-class-economy-ledger","steps"],
@@ -197,10 +180,8 @@ const activities: Activity[] = [
   }, [
     "Continue the October Class-Economy Ledger from the Oct 15 running balance of $38. On Oct 20, you record an expense of $10 for an art-pass purchase, and on Oct 26 you pay an $8 supply fee. What are your updated running balances? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Continue the October Class-Economy Ledger from the Oct 15 running balance of $38. On Oct 20, you record an expense of $10 for an art-pass purchase, and on Oct 26 you pay an $8 supply fee. What are your updated running balances? Answer with a single key word, number, tap, or card choice.",
-    "Continue the October Class-Economy Ledger from the Oct 15 running balance of $38. On Oct 20, you record an expense of $10 for an art-pass purchase, and on Oct 26 you pay an $8 supply fee. What are your updated running balances? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly class-economy running-balance ledger sheet, income/expense transaction slips, and error-check highlighter on the desk, continue the October Class-Economy Ledger from the Oct 15 running balance of $38. On Oct 20, you record an expense of $10 for an art-pass purchase, and on Oct 26 you pay an $8 supply fee. What are your updated running balances? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-class-economy-ledger-independent", title: "Keep the ledger balanced: independent check",
     skillId: S_aivoSocialStudies5ClassEconomyLedger, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-class-economy-ledger"],
@@ -210,10 +191,8 @@ const activities: Activity[] = [
   }, [
     "On Oct 24, your class-economy balance stands at $14. Required desk rent of $12 is due Friday, and today the class store offers a $5 sticker raffle ticket. Which spending decision keeps your ledger from going negative? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Oct 24, your class-economy balance stands at $14. Required desk rent of $12 is due Friday, and today the class store offers a $5 sticker raffle ticket. Which spending decision keeps your ledger from going negative? Answer with a single key word, number, tap, or card choice.",
-    "On Oct 24, your class-economy balance stands at $14. Required desk rent of $12 is due Friday, and today the class store offers a $5 sticker raffle ticket. Which spending decision keeps your ledger from going negative? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly class-economy running-balance ledger sheet, income/expense transaction slips, and error-check highlighter on the desk, on Oct 24, your class-economy balance stands at $14. Required desk rent of $12 is due Friday, and today the class store offers a $5 sticker raffle ticket. Which spending decision keeps your ledger from going negative? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-class-economy-ledger-match", title: "Keep the ledger balanced: sort and match",
     skillId: S_aivoSocialStudies5ClassEconomyLedger, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-class-economy-ledger"],
@@ -228,10 +207,8 @@ const activities: Activity[] = [
   }, [
     "Classify each class-economy transaction by how it changes a student's running ledger balance. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each class-economy transaction by how it changes a student's running ledger balance. Tap, slide, or name each matching pair.",
-    "Classify each class-economy transaction by how it changes a student's running ledger balance. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful monthly class-economy running-balance ledger sheet, income/expense transaction slips, and error-check highlighter on the desk, classify each class-economy transaction by how it changes a student's running ledger balance. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-class-economy-ledger-check", title: "Keep the ledger balanced: formative check",
     skillId: S_aivoSocialStudies5ClassEconomyLedger, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-class-economy-ledger","rubric-cards"],
@@ -241,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Audit this student ledger for one recording error: Start = $18 -> Row 1: +$12 job pay = $30 -> Row 2: −$9 desk rent = $39 -> Row 3: −$5 pencil box = $34. Which correction fixes the ledger completely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Audit this student ledger for one recording error: Start = $18 -> Row 1: +$12 job pay = $30 -> Row 2: −$9 desk rent = $39 -> Row 3: −$5 pencil box = $34. Which correction fixes the ledger completely? Answer with a single key word, number, tap, or card choice.",
-    "Audit this student ledger for one recording error: Start = $18 -> Row 1: +$12 job pay = $30 -> Row 2: −$9 desk rent = $39 -> Row 3: −$5 pencil box = $34. Which correction fixes the ledger completely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly class-economy running-balance ledger sheet, income/expense transaction slips, and error-check highlighter on the desk, audit this student ledger for one recording error: Start = $18 -> Row 1: +$12 job pay = $30 -> Row 2: −$9 desk rent = $39 -> Row 3: −$5 pencil box = $34. Which correction fixes the ledger completely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-class-economy-ledger-reteach", title: "Keep the ledger balanced: another way in",
     skillId: S_aivoSocialStudies5ClassEconomyLedger, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-class-economy-ledger","steps"],
@@ -253,10 +228,8 @@ const activities: Activity[] = [
   }, [
     "Treat every line of a running ledger like a three-step safety check: Sign, Math, Future Rent. Step 1 (Sign): Circle whether the entry is Income (+) or Expense (−) before touching any numbers—most ledger bugs happen when an expense gets added by mistake! Step 2 (Math): Compute Previous Balance + Income or Previous Balance − Expense, and double-check with the opposite operation. Step 3 (Future Rent): Before buying an optional treat, subtract upcoming fixed expenses (like desk rent) mentally to verify your balance stays at or above $0. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat every line of a running ledger like a three-step safety check: Sign, Math, Future Rent. Step 1 (Sign): Circle whether the entry is Income (+) or Expense (−) before touching any numbers—most ledger bugs happen when an expense gets added by mistake! Step 2 (Math): Compute Previous Balance + Income or Previous Balance − Expense, and double-check with the opposite operation. Step 3 (Future Rent): Before buying an optional treat, subtract upcoming fixed expenses (like desk rent) mentally to verify your balance stays at or above $0. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat every line of a running ledger like a three-step safety check: Sign, Math, Future Rent. Step 1 (Sign): Circle whether the entry is Income (+) or Expense (−) before touching any numbers—most ledger bugs happen when an expense gets added by mistake! Step 2 (Math): Compute Previous Balance + Income or Previous Balance − Expense, and double-check with the opposite operation. Step 3 (Future Rent): Before buying an optional treat, subtract upcoming fixed expenses (like desk rent) mentally to verify your balance stays at or above $0. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful monthly class-economy running-balance ledger sheet, income/expense transaction slips, and error-check highlighter mirroring the lesson board while reading aloud; no response is required yet. Say: Treat every line of a running ledger like a three-step safety check: Sign, Math, Future Rent. Step 1 (Sign): Circle whether the entry is Income (+) or Expense (−) before touching any numbers—most ledger bugs happen when an expense gets added by mistake! Step 2 (Math): Compute Previous Balance + Income or Previous Balance − Expense, and double-check with the opposite operation. Step 3 (Future Rent): Before buying an optional treat, subtract upcoming fixed expenses (like desk rent) mentally to verify your balance stays at or above $0.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-class-economy-ledger-transfer", title: "Keep the ledger balanced: school garden market cash box",
     skillId: S_aivoSocialStudies5ClassEconomyLedger, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -267,10 +240,8 @@ const activities: Activity[] = [
   }, [
     "The fifth-grade garden club tracks its cash box in a ledger: Start $25 -> earns $18 selling seed packets -> spends $14 on potting soil -> spends $11 on plant labels. What is the accurate ending balance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The fifth-grade garden club tracks its cash box in a ledger: Start $25 -> earns $18 selling seed packets -> spends $14 on potting soil -> spends $11 on plant labels. What is the accurate ending balance? Answer with a single key word, number, tap, or card choice.",
-    "The fifth-grade garden club tracks its cash box in a ledger: Start $25 -> earns $18 selling seed packets -> spends $14 on potting soil -> spends $11 on plant labels. What is the accurate ending balance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly class-economy running-balance ledger sheet, income/expense transaction slips, and error-check highlighter on the desk, the fifth-grade garden club tracks its cash box in a ledger: Start $25 -> earns $18 selling seed packets -> spends $14 on potting soil -> spends $11 on plant labels. What is the accurate ending balance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-class-economy-ledger-show", title: "Keep the ledger balanced: show what you know",
     skillId: S_aivoSocialStudies5ClassEconomyLedger, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-class-economy-ledger","rubric-cards","help-cards"],
@@ -281,10 +252,8 @@ const activities: Activity[] = [
   }, [
     "Inspect this ledger before deciding on a $20 field-trip badge: Start = $22 -> Row 1: +$10 job pay = $32 -> Row 2: −$14 desk rent = $46. Spot the recording error, compute the true balance, and decide whether the student can buy the $20 badge without going negative. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect this ledger before deciding on a $20 field-trip badge: Start = $22 -> Row 1: +$10 job pay = $32 -> Row 2: −$14 desk rent = $46. Spot the recording error, compute the true balance, and decide whether the student can buy the $20 badge without going negative. Answer with a single key word, number, tap, or card choice.",
-    "Inspect this ledger before deciding on a $20 field-trip badge: Start = $22 -> Row 1: +$10 job pay = $32 -> Row 2: −$14 desk rent = $46. Spot the recording error, compute the true balance, and decide whether the student can buy the $20 badge without going negative. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful monthly class-economy running-balance ledger sheet, income/expense transaction slips, and error-check highlighter on the desk, inspect this ledger before deciding on a $20 field-trip badge: Start = $22 -> Row 1: +$10 job pay = $32 -> Row 2: −$14 desk rent = $46. Spot the recording error, compute the true balance, and decide whether the student can buy the $20 badge without going negative. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-colonies-geography-economy-instruction", title: "Three colonial regions, three economies: worked example",
     skillId: S_aivoSocialStudies5ColoniesGeographyEconomy, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-colonies-geography-economy","steps"],
@@ -293,10 +262,8 @@ const activities: Activity[] = [
   }, [
     "Along North America's Atlantic coast in the 1600s and 1700s, the thirteen British colonies grouped into three distinct regions—New England in the north, the Middle Colonies in the center, and the Southern Colonies in the south—each shaped powerfully by its land and climate. New England's rocky soil and harsh winters limited giant farms, so colonists turned to dense timber and deep harbors for shipbuilding, cod fishing, and Atlantic trade, staffed mainly by family workers, skilled craftspeople, and port laborers. The Middle Colonies combined milder weather with fertile river valleys to earn the nickname 'the breadbasket,' exporting wheat, flour, and iron through bustling ports like Philadelphia and New York. In the Southern Colonies, long warm summers and flat coastal plains supported massive cash-crop plantations growing tobacco, rice, and indigo—an economy built directly on the forced labor of enslaved African people. Follow the worked example step by step; replay or pause any part before continuing.",
     "Along North America's Atlantic coast in the 1600s and 1700s, the thirteen British colonies grouped into three distinct regions—New England in the north, the Middle Colonies in the center, and the Southern Colonies in the south—each shaped powerfully by its land and climate. New England's rocky soil and harsh winters limited giant farms, so colonists turned to dense timber and deep harbors for shipbuilding, cod fishing, and Atlantic trade, staffed mainly by family workers, skilled craftspeople, and port laborers. The Middle Colonies combined milder weather with fertile river valleys to earn the nickname 'the breadbasket,' exporting wheat, flour, and iron through bustling ports like Philadelphia and New York. In the Southern Colonies, long warm summers and flat coastal plains supported massive cash-crop plantations growing tobacco, rice, and indigo—an economy built directly on the forced labor of enslaved African people. Listen or read along; use a key word, tap, or card when ready.",
-    "Along North America's Atlantic coast in the 1600s and 1700s, the thirteen British colonies grouped into three distinct regions—New England in the north, the Middle Colonies in the center, and the Southern Colonies in the south—each shaped powerfully by its land and climate. New England's rocky soil and harsh winters limited giant farms, so colonists turned to dense timber and deep harbors for shipbuilding, cod fishing, and Atlantic trade, staffed mainly by family workers, skilled craftspeople, and port laborers. The Middle Colonies combined milder weather with fertile river valleys to earn the nickname 'the breadbasket,' exporting wheat, flour, and iron through bustling ports like Philadelphia and New York. In the Southern Colonies, long warm summers and flat coastal plains supported massive cash-crop plantations growing tobacco, rice, and indigo—an economy built directly on the forced labor of enslaved African people. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful thirteen-colonies regional outline map, three-column Geography-Economy-Labor chart, and colonial trade cards mirroring the lesson board while reading aloud; no response is required yet. Say: Along North America's Atlantic coast in the 1600s and 1700s, the thirteen British colonies grouped into three distinct regions—New England in the north, the Middle Colonies in the center, and the Southern Colonies in the south—each shaped powerfully by its land and climate. New England's rocky soil and harsh winters limited giant farms, so colonists turned to dense timber and deep harbors for shipbuilding, cod fishing, and Atlantic trade, staffed mainly by family workers, skilled craftspeople, and port laborers. The Middle Colonies combined milder weather with fertile river valleys to earn the nickname 'the breadbasket,' exporting wheat, flour, and iron through bustling ports like Philadelphia and New York. In the Southern Colonies, long warm summers and flat coastal plains supported massive cash-crop plantations growing tobacco, rice, and indigo—an economy built directly on the forced labor of enslaved African people.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-colonies-geography-economy-guided", title: "Three colonial regions, three economies: guided practice",
     skillId: S_aivoSocialStudies5ColoniesGeographyEconomy, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-colonies-geography-economy","steps"],
@@ -306,10 +273,8 @@ const activities: Activity[] = [
   }, [
     "Study the Three Colonial Regions chart. Why did large cash-crop plantations growing tobacco, rice, and indigo develop in the Southern Colonies rather than in New England, and who performed most of that plantation labor? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Study the Three Colonial Regions chart. Why did large cash-crop plantations growing tobacco, rice, and indigo develop in the Southern Colonies rather than in New England, and who performed most of that plantation labor? Answer with a single key word, number, tap, or card choice.",
-    "Study the Three Colonial Regions chart. Why did large cash-crop plantations growing tobacco, rice, and indigo develop in the Southern Colonies rather than in New England, and who performed most of that plantation labor? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thirteen-colonies regional outline map, three-column Geography-Economy-Labor chart, and colonial trade cards on the desk, study the Three Colonial Regions chart. Why did large cash-crop plantations growing tobacco, rice, and indigo develop in the Southern Colonies rather than in New England, and who performed most of that plantation labor? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-colonies-geography-economy-independent", title: "Three colonial regions, three economies: independent check",
     skillId: S_aivoSocialStudies5ColoniesGeographyEconomy, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-colonies-geography-economy"],
@@ -319,10 +284,8 @@ const activities: Activity[] = [
   }, [
     "A merchant ship loads barrels of milled wheat flour and forged iron bars in Philadelphia (Pennsylvania) to trade across the Atlantic. Which colonial region does this cargo represent, and what geographic feature supported it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A merchant ship loads barrels of milled wheat flour and forged iron bars in Philadelphia (Pennsylvania) to trade across the Atlantic. Which colonial region does this cargo represent, and what geographic feature supported it? Answer with a single key word, number, tap, or card choice.",
-    "A merchant ship loads barrels of milled wheat flour and forged iron bars in Philadelphia (Pennsylvania) to trade across the Atlantic. Which colonial region does this cargo represent, and what geographic feature supported it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thirteen-colonies regional outline map, three-column Geography-Economy-Labor chart, and colonial trade cards on the desk, a merchant ship loads barrels of milled wheat flour and forged iron bars in Philadelphia (Pennsylvania) to trade across the Atlantic. Which colonial region does this cargo represent, and what geographic feature supported it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-colonies-geography-economy-match", title: "Three colonial regions, three economies: sort and match",
     skillId: S_aivoSocialStudies5ColoniesGeographyEconomy, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-colonies-geography-economy"],
@@ -337,10 +300,8 @@ const activities: Activity[] = [
   }, [
     "Match each colonial colony group or geographic-economic profile to its correct colonial region. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each colonial colony group or geographic-economic profile to its correct colonial region. Tap, slide, or name each matching pair.",
-    "Match each colonial colony group or geographic-economic profile to its correct colonial region. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful thirteen-colonies regional outline map, three-column Geography-Economy-Labor chart, and colonial trade cards on the desk, match each colonial colony group or geographic-economic profile to its correct colonial region. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-colonies-geography-economy-check", title: "Three colonial regions, three economies: formative check",
     skillId: S_aivoSocialStudies5ColoniesGeographyEconomy, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-colonies-geography-economy","rubric-cards"],
@@ -350,10 +311,8 @@ const activities: Activity[] = [
   }, [
     "A student's map report describes the Southern colonial economy by listing tobacco, rice, and indigo exports along Tidewater rivers, but forgets to mention who worked the plantation fields. Why is that omission historically incomplete? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student's map report describes the Southern colonial economy by listing tobacco, rice, and indigo exports along Tidewater rivers, but forgets to mention who worked the plantation fields. Why is that omission historically incomplete? Answer with a single key word, number, tap, or card choice.",
-    "A student's map report describes the Southern colonial economy by listing tobacco, rice, and indigo exports along Tidewater rivers, but forgets to mention who worked the plantation fields. Why is that omission historically incomplete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thirteen-colonies regional outline map, three-column Geography-Economy-Labor chart, and colonial trade cards on the desk, a student's map report describes the Southern colonial economy by listing tobacco, rice, and indigo exports along Tidewater rivers, but forgets to mention who worked the plantation fields. Why is that omission historically incomplete? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-colonies-geography-economy-reteach", title: "Three colonial regions, three economies: another way in",
     skillId: S_aivoSocialStudies5ColoniesGeographyEconomy, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-colonies-geography-economy","steps"],
@@ -362,10 +321,8 @@ const activities: Activity[] = [
   }, [
     "Picture traveling down the Atlantic coast from north to south across three giant geography stripes. Top stripe (New England): Rocky + Cold + Tall Pine Forests + Harbors -> Ships, Fish, Timber, small family farms, and port artisans. Middle stripe (Middle Colonies): Mild + Rich River Soil -> Wheat 'Breadbasket,' flour mills, ironworks, family and hired/indentured/enslaved workers. Bottom stripe (Southern Colonies): Warm + Long Summers + Wide Flat Plains -> Tobacco, Rice, Indigo plantations built on the forced labor of enslaved African people. Linking 'Where on the map -> What land/climate -> What goods -> Who did the labor' locks all three regions together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture traveling down the Atlantic coast from north to south across three giant geography stripes. Top stripe (New England): Rocky + Cold + Tall Pine Forests + Harbors -> Ships, Fish, Timber, small family farms, and port artisans. Middle stripe (Middle Colonies): Mild + Rich River Soil -> Wheat 'Breadbasket,' flour mills, ironworks, family and hired/indentured/enslaved workers. Bottom stripe (Southern Colonies): Warm + Long Summers + Wide Flat Plains -> Tobacco, Rice, Indigo plantations built on the forced labor of enslaved African people. Linking 'Where on the map -> What land/climate -> What goods -> Who did the labor' locks all three regions together. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture traveling down the Atlantic coast from north to south across three giant geography stripes. Top stripe (New England): Rocky + Cold + Tall Pine Forests + Harbors -> Ships, Fish, Timber, small family farms, and port artisans. Middle stripe (Middle Colonies): Mild + Rich River Soil -> Wheat 'Breadbasket,' flour mills, ironworks, family and hired/indentured/enslaved workers. Bottom stripe (Southern Colonies): Warm + Long Summers + Wide Flat Plains -> Tobacco, Rice, Indigo plantations built on the forced labor of enslaved African people. Linking 'Where on the map -> What land/climate -> What goods -> Who did the labor' locks all three regions together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful thirteen-colonies regional outline map, three-column Geography-Economy-Labor chart, and colonial trade cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture traveling down the Atlantic coast from north to south across three giant geography stripes. Top stripe (New England): Rocky + Cold + Tall Pine Forests + Harbors -> Ships, Fish, Timber, small family farms, and port artisans. Middle stripe (Middle Colonies): Mild + Rich River Soil -> Wheat 'Breadbasket,' flour mills, ironworks, family and hired/indentured/enslaved workers. Bottom stripe (Southern Colonies): Warm + Long Summers + Wide Flat Plains -> Tobacco, Rice, Indigo plantations built on the forced labor of enslaved African people. Linking 'Where on the map -> What land/climate -> What goods -> Who did the labor' locks all three regions together.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-colonies-geography-economy-transfer", title: "Three colonial regions, three economies: colonial maritime museum map",
     skillId: S_aivoSocialStudies5ColoniesGeographyEconomy, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -376,10 +333,8 @@ const activities: Activity[] = [
   }, [
     "At a museum exhibit, an unlabeled 1750 port ledger lists exports of salted codfish, pine ship masts, and barrel staves from a harbor surrounded by rocky hills and thick evergreens. Which colonial region belongs on the plaque? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a museum exhibit, an unlabeled 1750 port ledger lists exports of salted codfish, pine ship masts, and barrel staves from a harbor surrounded by rocky hills and thick evergreens. Which colonial region belongs on the plaque? Answer with a single key word, number, tap, or card choice.",
-    "At a museum exhibit, an unlabeled 1750 port ledger lists exports of salted codfish, pine ship masts, and barrel staves from a harbor surrounded by rocky hills and thick evergreens. Which colonial region belongs on the plaque? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thirteen-colonies regional outline map, three-column Geography-Economy-Labor chart, and colonial trade cards on the desk, at a museum exhibit, an unlabeled 1750 port ledger lists exports of salted codfish, pine ship masts, and barrel staves from a harbor surrounded by rocky hills and thick evergreens. Which colonial region belongs on the plaque? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-colonies-geography-economy-show", title: "Three colonial regions, three economies: show what you know",
     skillId: S_aivoSocialStudies5ColoniesGeographyEconomy, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-colonies-geography-economy","rubric-cards","help-cards"],
@@ -390,10 +345,8 @@ const activities: Activity[] = [
   }, [
     "Compare all three colonial regions for a Grade 5 map key. Which summary accurately maps each region's location, links geography to economy, and names colonial labor honestly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare all three colonial regions for a Grade 5 map key. Which summary accurately maps each region's location, links geography to economy, and names colonial labor honestly? Answer with a single key word, number, tap, or card choice.",
-    "Compare all three colonial regions for a Grade 5 map key. Which summary accurately maps each region's location, links geography to economy, and names colonial labor honestly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful thirteen-colonies regional outline map, three-column Geography-Economy-Labor chart, and colonial trade cards on the desk, compare all three colonial regions for a Grade 5 map key. Which summary accurately maps each region's location, links geography to economy, and names colonial labor honestly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-columbian-exchange-effects-instruction", title: "What crossed the Atlantic: worked example",
     skillId: S_aivoSocialStudies5ColumbianExchangeEffects, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-columbian-exchange-effects","steps"],
@@ -402,10 +355,8 @@ const activities: Activity[] = [
   }, [
     "Historians call the sweeping transfer of crops, animals, tools, people, and germs between the Americas and Europe, Africa, and Asia after 1492 the Columbian Exchange. To understand it accurately, always trace crossings in BOTH directions and cite concrete effects. Traveling west-to-east from the Americas, crops like potatoes and maize (corn) transformed diets worldwide—for example, potatoes grew reliably in cool European soil and fed growing populations. Traveling east-to-west into the Americas, Old World diseases like smallpox caused catastrophic loss of life among Indigenous nations who lacked immunity, weakening communities and leadership, while European-introduced horses reshaped travel and hunting across the Great Plains. Every crossing brought profound biological and human consequences. Follow the worked example step by step; replay or pause any part before continuing.",
     "Historians call the sweeping transfer of crops, animals, tools, people, and germs between the Americas and Europe, Africa, and Asia after 1492 the Columbian Exchange. To understand it accurately, always trace crossings in BOTH directions and cite concrete effects. Traveling west-to-east from the Americas, crops like potatoes and maize (corn) transformed diets worldwide—for example, potatoes grew reliably in cool European soil and fed growing populations. Traveling east-to-west into the Americas, Old World diseases like smallpox caused catastrophic loss of life among Indigenous nations who lacked immunity, weakening communities and leadership, while European-introduced horses reshaped travel and hunting across the Great Plains. Every crossing brought profound biological and human consequences. Listen or read along; use a key word, tap, or card when ready.",
-    "Historians call the sweeping transfer of crops, animals, tools, people, and germs between the Americas and Europe, Africa, and Asia after 1492 the Columbian Exchange. To understand it accurately, always trace crossings in BOTH directions and cite concrete effects. Traveling west-to-east from the Americas, crops like potatoes and maize (corn) transformed diets worldwide—for example, potatoes grew reliably in cool European soil and fed growing populations. Traveling east-to-west into the Americas, Old World diseases like smallpox caused catastrophic loss of life among Indigenous nations who lacked immunity, weakening communities and leadership, while European-introduced horses reshaped travel and hunting across the Great Plains. Every crossing brought profound biological and human consequences. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-way Atlantic crossing map (Americas <-> Europe/Africa/Asia), primary-source summary cards, and cause-effect arrow strips mirroring the lesson board while reading aloud; no response is required yet. Say: Historians call the sweeping transfer of crops, animals, tools, people, and germs between the Americas and Europe, Africa, and Asia after 1492 the Columbian Exchange. To understand it accurately, always trace crossings in BOTH directions and cite concrete effects. Traveling west-to-east from the Americas, crops like potatoes and maize (corn) transformed diets worldwide—for example, potatoes grew reliably in cool European soil and fed growing populations. Traveling east-to-west into the Americas, Old World diseases like smallpox caused catastrophic loss of life among Indigenous nations who lacked immunity, weakening communities and leadership, while European-introduced horses reshaped travel and hunting across the Great Plains. Every crossing brought profound biological and human consequences.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-columbian-exchange-effects-guided", title: "What crossed the Atlantic: guided practice",
     skillId: S_aivoSocialStudies5ColumbianExchangeEffects, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-columbian-exchange-effects","steps"],
@@ -415,10 +366,8 @@ const activities: Activity[] = [
   }, [
     "Cite the Historical Source Summary to identify one crossing from the Americas to Europe/Africa/Asia and one crossing in the opposite direction, paired with an accurate effect of each. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Cite the Historical Source Summary to identify one crossing from the Americas to Europe/Africa/Asia and one crossing in the opposite direction, paired with an accurate effect of each. Answer with a single key word, number, tap, or card choice.",
-    "Cite the Historical Source Summary to identify one crossing from the Americas to Europe/Africa/Asia and one crossing in the opposite direction, paired with an accurate effect of each. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way Atlantic crossing map (Americas <-> Europe/Africa/Asia), primary-source summary cards, and cause-effect arrow strips on the desk, cite the Historical Source Summary to identify one crossing from the Americas to Europe/Africa/Asia and one crossing in the opposite direction, paired with an accurate effect of each. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-columbian-exchange-effects-independent", title: "What crossed the Atlantic: independent check",
     skillId: S_aivoSocialStudies5ColumbianExchangeEffects, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-columbian-exchange-effects"],
@@ -428,10 +377,8 @@ const activities: Activity[] = [
   }, [
     "According to the Historical Source Summary, how did two different east-to-west crossings (Europe/Africa/Asia -> Americas) produce contrasting effects on Indigenous peoples? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the Historical Source Summary, how did two different east-to-west crossings (Europe/Africa/Asia -> Americas) produce contrasting effects on Indigenous peoples? Answer with a single key word, number, tap, or card choice.",
-    "According to the Historical Source Summary, how did two different east-to-west crossings (Europe/Africa/Asia -> Americas) produce contrasting effects on Indigenous peoples? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way Atlantic crossing map (Americas <-> Europe/Africa/Asia), primary-source summary cards, and cause-effect arrow strips on the desk, according to the Historical Source Summary, how did two different east-to-west crossings (Europe/Africa/Asia -> Americas) produce contrasting effects on Indigenous peoples? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-columbian-exchange-effects-match", title: "What crossed the Atlantic: sort and match",
     skillId: S_aivoSocialStudies5ColumbianExchangeEffects, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-columbian-exchange-effects"],
@@ -446,10 +393,8 @@ const activities: Activity[] = [
   }, [
     "Sort each item from the Columbian Exchange by the direction it originally crossed the Atlantic after 1492. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each item from the Columbian Exchange by the direction it originally crossed the Atlantic after 1492. Tap, slide, or name each matching pair.",
-    "Sort each item from the Columbian Exchange by the direction it originally crossed the Atlantic after 1492. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-way Atlantic crossing map (Americas <-> Europe/Africa/Asia), primary-source summary cards, and cause-effect arrow strips on the desk, sort each item from the Columbian Exchange by the direction it originally crossed the Atlantic after 1492. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-columbian-exchange-effects-check", title: "What crossed the Atlantic: formative check",
     skillId: S_aivoSocialStudies5ColumbianExchangeEffects, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-columbian-exchange-effects","rubric-cards"],
@@ -459,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "A classmate says, 'The Columbian Exchange was simply a friendly food swap where both sides traded vegetables and everybody benefited equally.' Using the Historical Source Summary, why is that statement inaccurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate says, 'The Columbian Exchange was simply a friendly food swap where both sides traded vegetables and everybody benefited equally.' Using the Historical Source Summary, why is that statement inaccurate? Answer with a single key word, number, tap, or card choice.",
-    "A classmate says, 'The Columbian Exchange was simply a friendly food swap where both sides traded vegetables and everybody benefited equally.' Using the Historical Source Summary, why is that statement inaccurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way Atlantic crossing map (Americas <-> Europe/Africa/Asia), primary-source summary cards, and cause-effect arrow strips on the desk, a classmate says, 'The Columbian Exchange was simply a friendly food swap where both sides traded vegetables and everybody benefited equally.' Using the Historical Source Summary, why is that statement inaccurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-columbian-exchange-effects-reteach", title: "What crossed the Atlantic: another way in",
     skillId: S_aivoSocialStudies5ColumbianExchangeEffects, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-columbian-exchange-effects","steps"],
@@ -471,10 +414,8 @@ const activities: Activity[] = [
   }, [
     "Draw the Atlantic Ocean down the center of your page with two big curved arrows: Arrow 1 curving RIGHT (Americas -> Europe/Africa/Asia) and Arrow 2 curving LEFT (Europe/Africa/Asia -> Americas). On Arrow 1, write 'Potatoes & Maize -> more food and population growth across Europe, Africa, and Asia.' On Arrow 2, write 'Smallpox -> catastrophic population loss for Indigenous nations with no prior immunity' AND 'Horses -> transformed travel and bison hunting for Plains Indigenous nations.' Naming one item on each arrow plus one source-backed effect keeps both directions crystal clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw the Atlantic Ocean down the center of your page with two big curved arrows: Arrow 1 curving RIGHT (Americas -> Europe/Africa/Asia) and Arrow 2 curving LEFT (Europe/Africa/Asia -> Americas). On Arrow 1, write 'Potatoes & Maize -> more food and population growth across Europe, Africa, and Asia.' On Arrow 2, write 'Smallpox -> catastrophic population loss for Indigenous nations with no prior immunity' AND 'Horses -> transformed travel and bison hunting for Plains Indigenous nations.' Naming one item on each arrow plus one source-backed effect keeps both directions crystal clear. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw the Atlantic Ocean down the center of your page with two big curved arrows: Arrow 1 curving RIGHT (Americas -> Europe/Africa/Asia) and Arrow 2 curving LEFT (Europe/Africa/Asia -> Americas). On Arrow 1, write 'Potatoes & Maize -> more food and population growth across Europe, Africa, and Asia.' On Arrow 2, write 'Smallpox -> catastrophic population loss for Indigenous nations with no prior immunity' AND 'Horses -> transformed travel and bison hunting for Plains Indigenous nations.' Naming one item on each arrow plus one source-backed effect keeps both directions crystal clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-way Atlantic crossing map (Americas <-> Europe/Africa/Asia), primary-source summary cards, and cause-effect arrow strips mirroring the lesson board while reading aloud; no response is required yet. Say: Draw the Atlantic Ocean down the center of your page with two big curved arrows: Arrow 1 curving RIGHT (Americas -> Europe/Africa/Asia) and Arrow 2 curving LEFT (Europe/Africa/Asia -> Americas). On Arrow 1, write 'Potatoes & Maize -> more food and population growth across Europe, Africa, and Asia.' On Arrow 2, write 'Smallpox -> catastrophic population loss for Indigenous nations with no prior immunity' AND 'Horses -> transformed travel and bison hunting for Plains Indigenous nations.' Naming one item on each arrow plus one source-backed effect keeps both directions crystal clear.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-columbian-exchange-effects-transfer", title: "What crossed the Atlantic: world food-history museum panel",
     skillId: S_aivoSocialStudies5ColumbianExchangeEffects, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -485,10 +426,8 @@ const activities: Activity[] = [
   }, [
     "A museum wall asks visitors why Italian tomato sauce and Irish potato stew could NOT have existed in Europe in the year 1450. Which explanation uses the Columbian Exchange accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum wall asks visitors why Italian tomato sauce and Irish potato stew could NOT have existed in Europe in the year 1450. Which explanation uses the Columbian Exchange accurately? Answer with a single key word, number, tap, or card choice.",
-    "A museum wall asks visitors why Italian tomato sauce and Irish potato stew could NOT have existed in Europe in the year 1450. Which explanation uses the Columbian Exchange accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way Atlantic crossing map (Americas <-> Europe/Africa/Asia), primary-source summary cards, and cause-effect arrow strips on the desk, a museum wall asks visitors why Italian tomato sauce and Irish potato stew could NOT have existed in Europe in the year 1450. Which explanation uses the Columbian Exchange accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-columbian-exchange-effects-show", title: "What crossed the Atlantic: show what you know",
     skillId: S_aivoSocialStudies5ColumbianExchangeEffects, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-columbian-exchange-effects","rubric-cards","help-cards"],
@@ -499,10 +438,8 @@ const activities: Activity[] = [
   }, [
     "Using the Historical Source Summary, which response best fulfills a Grade 5 brief asking for two Columbian Exchange items (one crossing each way) and one effect of each—explicitly including effects on Indigenous peoples? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Historical Source Summary, which response best fulfills a Grade 5 brief asking for two Columbian Exchange items (one crossing each way) and one effect of each—explicitly including effects on Indigenous peoples? Answer with a single key word, number, tap, or card choice.",
-    "Using the Historical Source Summary, which response best fulfills a Grade 5 brief asking for two Columbian Exchange items (one crossing each way) and one effect of each—explicitly including effects on Indigenous peoples? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way Atlantic crossing map (Americas <-> Europe/Africa/Asia), primary-source summary cards, and cause-effect arrow strips on the desk, using the Historical Source Summary, which response best fulfills a Grade 5 brief asking for two Columbian Exchange items (one crossing each way) and one effect of each—explicitly including effects on Indigenous peoples? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-compare-government-forms-instruction", title: "Monarchy vs. representative democracy: worked example",
     skillId: S_aivoSocialStudies5CompareGovernmentForms, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-compare-government-forms","steps"],
@@ -511,10 +448,8 @@ const activities: Activity[] = [
   }, [
     "Not every country chooses leaders or passes laws the same way. Comparing a traditional hereditary monarchy with a representative democracy comes down to two civic questions: 'Who picks the leaders?' and 'Who makes the laws?' In a hereditary monarchy like 1700s France under King Louis XVI, the crown passed down through one royal family by birthright rather than elections, and the king could issue royal edicts without answering to voters. In a representative democracy like the United States, citizens hold regular elections to choose lawmakers for fixed terms; those representatives debate and vote on laws for the public, and voters can elect different representatives if they disagree with their choices. Using those two questions lets you classify any real or fictional government instantly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Not every country chooses leaders or passes laws the same way. Comparing a traditional hereditary monarchy with a representative democracy comes down to two civic questions: 'Who picks the leaders?' and 'Who makes the laws?' In a hereditary monarchy like 1700s France under King Louis XVI, the crown passed down through one royal family by birthright rather than elections, and the king could issue royal edicts without answering to voters. In a representative democracy like the United States, citizens hold regular elections to choose lawmakers for fixed terms; those representatives debate and vote on laws for the public, and voters can elect different representatives if they disagree with their choices. Using those two questions lets you classify any real or fictional government instantly. Listen or read along; use a key word, tap, or card when ready.",
-    "Not every country chooses leaders or passes laws the same way. Comparing a traditional hereditary monarchy with a representative democracy comes down to two civic questions: 'Who picks the leaders?' and 'Who makes the laws?' In a hereditary monarchy like 1700s France under King Louis XVI, the crown passed down through one royal family by birthright rather than elections, and the king could issue royal edicts without answering to voters. In a representative democracy like the United States, citizens hold regular elections to choose lawmakers for fixed terms; those representatives debate and vote on laws for the public, and voters can elect different representatives if they disagree with their choices. Using those two questions lets you classify any real or fictional government instantly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Government Systems matrix (Hereditary Monarchy vs. Representative Democracy) and fictional-nation profile cards mirroring the lesson board while reading aloud; no response is required yet. Say: Not every country chooses leaders or passes laws the same way. Comparing a traditional hereditary monarchy with a representative democracy comes down to two civic questions: 'Who picks the leaders?' and 'Who makes the laws?' In a hereditary monarchy like 1700s France under King Louis XVI, the crown passed down through one royal family by birthright rather than elections, and the king could issue royal edicts without answering to voters. In a representative democracy like the United States, citizens hold regular elections to choose lawmakers for fixed terms; those representatives debate and vote on laws for the public, and voters can elect different representatives if they disagree with their choices. Using those two questions lets you classify any real or fictional government instantly.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-compare-government-forms-guided", title: "Monarchy vs. representative democracy: guided practice",
     skillId: S_aivoSocialStudies5CompareGovernmentForms, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-compare-government-forms","steps"],
@@ -524,10 +459,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Government Systems comparison. How do a traditional hereditary monarchy and a representative democracy differ on choosing leaders? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Government Systems comparison. How do a traditional hereditary monarchy and a representative democracy differ on choosing leaders? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Government Systems comparison. How do a traditional hereditary monarchy and a representative democracy differ on choosing leaders? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Government Systems matrix (Hereditary Monarchy vs. Representative Democracy) and fictional-nation profile cards on the desk, look at the Government Systems comparison. How do a traditional hereditary monarchy and a representative democracy differ on choosing leaders? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-compare-government-forms-independent", title: "Monarchy vs. representative democracy: independent check",
     skillId: S_aivoSocialStudies5CompareGovernmentForms, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-compare-government-forms"],
@@ -537,10 +470,8 @@ const activities: Activity[] = [
   }, [
     "Read this fictional nation profile — Republic of Veridia: 'Every four years, adult citizens across twelve provinces cast ballots to choose 60 assembly members and a national president. Bills become law only after the elected assembly debates and passes them by majority vote.' How should Veridia be classified, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this fictional nation profile — Republic of Veridia: 'Every four years, adult citizens across twelve provinces cast ballots to choose 60 assembly members and a national president. Bills become law only after the elected assembly debates and passes them by majority vote.' How should Veridia be classified, and why? Answer with a single key word, number, tap, or card choice.",
-    "Read this fictional nation profile — Republic of Veridia: 'Every four years, adult citizens across twelve provinces cast ballots to choose 60 assembly members and a national president. Bills become law only after the elected assembly debates and passes them by majority vote.' How should Veridia be classified, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Government Systems matrix (Hereditary Monarchy vs. Representative Democracy) and fictional-nation profile cards on the desk, read this fictional nation profile — Republic of Veridia: 'Every four years, adult citizens across twelve provinces cast ballots to choose 60 assembly members and a national president. Bills become law only after the elected assembly debates and passes them by majority vote.' How should Veridia be classified, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-compare-government-forms-match", title: "Monarchy vs. representative democracy: sort and match",
     skillId: S_aivoSocialStudies5CompareGovernmentForms, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-compare-government-forms"],
@@ -555,10 +486,8 @@ const activities: Activity[] = [
   }, [
     "Classify each real or fictional government feature as belonging to a Hereditary Monarchy or a Representative Democracy. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each real or fictional government feature as belonging to a Hereditary Monarchy or a Representative Democracy. Tap, slide, or name each matching pair.",
-    "Classify each real or fictional government feature as belonging to a Hereditary Monarchy or a Representative Democracy. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column Government Systems matrix (Hereditary Monarchy vs. Representative Democracy) and fictional-nation profile cards on the desk, classify each real or fictional government feature as belonging to a Hereditary Monarchy or a Representative Democracy. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-compare-government-forms-check", title: "Monarchy vs. representative democracy: formative check",
     skillId: S_aivoSocialStudies5CompareGovernmentForms, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-compare-government-forms","rubric-cards"],
@@ -568,10 +497,8 @@ const activities: Activity[] = [
   }, [
     "Read this fictional profile — Crownland of Solis: 'When King Orin retires or passes away, his daughter Princess Lyra takes the throne automatically. She appoints royal advisors and declares national trade laws by royal seal without holding public elections.' Which classification and reason fit Solis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this fictional profile — Crownland of Solis: 'When King Orin retires or passes away, his daughter Princess Lyra takes the throne automatically. She appoints royal advisors and declares national trade laws by royal seal without holding public elections.' Which classification and reason fit Solis? Answer with a single key word, number, tap, or card choice.",
-    "Read this fictional profile — Crownland of Solis: 'When King Orin retires or passes away, his daughter Princess Lyra takes the throne automatically. She appoints royal advisors and declares national trade laws by royal seal without holding public elections.' Which classification and reason fit Solis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Government Systems matrix (Hereditary Monarchy vs. Representative Democracy) and fictional-nation profile cards on the desk, read this fictional profile — Crownland of Solis: 'When King Orin retires or passes away, his daughter Princess Lyra takes the throne automatically. She appoints royal advisors and declares national trade laws by royal seal without holding public elections.' Which classification and reason fit Solis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-compare-government-forms-reteach", title: "Monarchy vs. representative democracy: another way in",
     skillId: S_aivoSocialStudies5CompareGovernmentForms, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-compare-government-forms","steps"],
@@ -580,10 +507,8 @@ const activities: Activity[] = [
   }, [
     "Apply the 'Crown vs. Ballot' two-question test to any nation card. Question 1 (Leaders): Did the ruler inherit the seat through a royal family tree (Crown = Monarchy), or did everyday citizens vote them into office for a set term (Ballot = Representative Democracy)? Question 2 (Laws): Does one royal ruler proclaim laws alone (Monarchy), or do elected representatives debate and vote on bills while answering to voters (Representative Democracy)? Real examples anchor both columns: 1700s France under King Louis XVI for absolute monarchy, and the United States for representative democracy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Apply the 'Crown vs. Ballot' two-question test to any nation card. Question 1 (Leaders): Did the ruler inherit the seat through a royal family tree (Crown = Monarchy), or did everyday citizens vote them into office for a set term (Ballot = Representative Democracy)? Question 2 (Laws): Does one royal ruler proclaim laws alone (Monarchy), or do elected representatives debate and vote on bills while answering to voters (Representative Democracy)? Real examples anchor both columns: 1700s France under King Louis XVI for absolute monarchy, and the United States for representative democracy. Listen or read along; use a key word, tap, or card when ready.",
-    "Apply the 'Crown vs. Ballot' two-question test to any nation card. Question 1 (Leaders): Did the ruler inherit the seat through a royal family tree (Crown = Monarchy), or did everyday citizens vote them into office for a set term (Ballot = Representative Democracy)? Question 2 (Laws): Does one royal ruler proclaim laws alone (Monarchy), or do elected representatives debate and vote on bills while answering to voters (Representative Democracy)? Real examples anchor both columns: 1700s France under King Louis XVI for absolute monarchy, and the United States for representative democracy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Government Systems matrix (Hereditary Monarchy vs. Representative Democracy) and fictional-nation profile cards mirroring the lesson board while reading aloud; no response is required yet. Say: Apply the 'Crown vs. Ballot' two-question test to any nation card. Question 1 (Leaders): Did the ruler inherit the seat through a royal family tree (Crown = Monarchy), or did everyday citizens vote them into office for a set term (Ballot = Representative Democracy)? Question 2 (Laws): Does one royal ruler proclaim laws alone (Monarchy), or do elected representatives debate and vote on bills while answering to voters (Representative Democracy)? Real examples anchor both columns: 1700s France under King Louis XVI for absolute monarchy, and the United States for representative democracy.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-compare-government-forms-transfer", title: "Monarchy vs. representative democracy: world-building civics workshop",
     skillId: S_aivoSocialStudies5CompareGovernmentForms, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -594,10 +519,8 @@ const activities: Activity[] = [
   }, [
     "Two students design fictional countries for a map project. In Crestfall, citizens from eight island towns elect delegates every three years to pass fishing and school laws. In Highspire, Lord Galen inherited rule from his grandfather and decrees grain taxes himself. Which pairing classifies both nations accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two students design fictional countries for a map project. In Crestfall, citizens from eight island towns elect delegates every three years to pass fishing and school laws. In Highspire, Lord Galen inherited rule from his grandfather and decrees grain taxes himself. Which pairing classifies both nations accurately? Answer with a single key word, number, tap, or card choice.",
-    "Two students design fictional countries for a map project. In Crestfall, citizens from eight island towns elect delegates every three years to pass fishing and school laws. In Highspire, Lord Galen inherited rule from his grandfather and decrees grain taxes himself. Which pairing classifies both nations accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Government Systems matrix (Hereditary Monarchy vs. Representative Democracy) and fictional-nation profile cards on the desk, two students design fictional countries for a map project. In Crestfall, citizens from eight island towns elect delegates every three years to pass fishing and school laws. In Highspire, Lord Galen inherited rule from his grandfather and decrees grain taxes himself. Which pairing classifies both nations accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-compare-government-forms-show", title: "Monarchy vs. representative democracy: show what you know",
     skillId: S_aivoSocialStudies5CompareGovernmentForms, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-compare-government-forms","rubric-cards","help-cards"],
@@ -608,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "Which statement accurately compares a hereditary monarchy and a representative democracy using one real example of each AND correctly classifies the fictional Commonwealth of Brookhaven (where voters choose 40 councilors every two years to write laws)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which statement accurately compares a hereditary monarchy and a representative democracy using one real example of each AND correctly classifies the fictional Commonwealth of Brookhaven (where voters choose 40 councilors every two years to write laws)? Answer with a single key word, number, tap, or card choice.",
-    "Which statement accurately compares a hereditary monarchy and a representative democracy using one real example of each AND correctly classifies the fictional Commonwealth of Brookhaven (where voters choose 40 councilors every two years to write laws)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Government Systems matrix (Hereditary Monarchy vs. Representative Democracy) and fictional-nation profile cards on the desk, which statement accurately compares a hereditary monarchy and a representative democracy using one real example of each AND correctly classifies the fictional Commonwealth of Brookhaven (where voters choose 40 councilors every two years to write laws)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-constitution-purpose-instruction", title: "The Constitution as a plan: worked example",
     skillId: S_aivoSocialStudies5ConstitutionPurpose, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-constitution-purpose","steps"],
@@ -620,10 +541,8 @@ const activities: Activity[] = [
   }, [
     "Think of the US Constitution not as an ordinary rulebook for one day, but as the permanent blueprint for the entire American government. A blueprint accomplishes two essential purposes at the same time: it SETS UP the structure of government, and it LIMITS what government is allowed to do. On the 'sets up' side, the Constitution builds three federal branches—Congress to write laws, the Presidency to enforce them, and the Supreme Court to interpret them—along with fair procedures for national elections. On the 'limits' side, it builds guardrails: checks and balances keep any single branch from seizing total power, regular elections limit how long officials serve without voter approval, and constitutional rights forbid government from silencing peaceful speech or jailing people without fair trials. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of the US Constitution not as an ordinary rulebook for one day, but as the permanent blueprint for the entire American government. A blueprint accomplishes two essential purposes at the same time: it SETS UP the structure of government, and it LIMITS what government is allowed to do. On the 'sets up' side, the Constitution builds three federal branches—Congress to write laws, the Presidency to enforce them, and the Supreme Court to interpret them—along with fair procedures for national elections. On the 'limits' side, it builds guardrails: checks and balances keep any single branch from seizing total power, regular elections limit how long officials serve without voter approval, and constitutional rights forbid government from silencing peaceful speech or jailing people without fair trials. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of the US Constitution not as an ordinary rulebook for one day, but as the permanent blueprint for the entire American government. A blueprint accomplishes two essential purposes at the same time: it SETS UP the structure of government, and it LIMITS what government is allowed to do. On the 'sets up' side, the Constitution builds three federal branches—Congress to write laws, the Presidency to enforce them, and the Supreme Court to interpret them—along with fair procedures for national elections. On the 'limits' side, it builds guardrails: checks and balances keep any single branch from seizing total power, regular elections limit how long officials serve without voter approval, and constitutional rights forbid government from silencing peaceful speech or jailing people without fair trials. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful US Constitution Blueprint poster, two-column Sets-Up and Limits sorting mat, and constitutional clause cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of the US Constitution not as an ordinary rulebook for one day, but as the permanent blueprint for the entire American government. A blueprint accomplishes two essential purposes at the same time: it SETS UP the structure of government, and it LIMITS what government is allowed to do. On the 'sets up' side, the Constitution builds three federal branches—Congress to write laws, the Presidency to enforce them, and the Supreme Court to interpret them—along with fair procedures for national elections. On the 'limits' side, it builds guardrails: checks and balances keep any single branch from seizing total power, regular elections limit how long officials serve without voter approval, and constitutional rights forbid government from silencing peaceful speech or jailing people without fair trials.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-constitution-purpose-guided", title: "The Constitution as a plan: guided practice",
     skillId: S_aivoSocialStudies5ConstitutionPurpose, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-constitution-purpose","steps"],
@@ -633,10 +552,8 @@ const activities: Activity[] = [
   }, [
     "Use the US Constitution Blueprint summary to select the option that accurately names TWO things the Constitution sets up and ONE thing it limits. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the US Constitution Blueprint summary to select the option that accurately names TWO things the Constitution sets up and ONE thing it limits. Answer with a single key word, number, tap, or card choice.",
-    "Use the US Constitution Blueprint summary to select the option that accurately names TWO things the Constitution sets up and ONE thing it limits. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful US Constitution Blueprint poster, two-column Sets-Up and Limits sorting mat, and constitutional clause cards on the desk, use the US Constitution Blueprint summary to select the option that accurately names TWO things the Constitution sets up and ONE thing it limits. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-constitution-purpose-independent", title: "The Constitution as a plan: independent check",
     skillId: S_aivoSocialStudies5ConstitutionPurpose, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-constitution-purpose"],
@@ -646,10 +563,8 @@ const activities: Activity[] = [
   }, [
     "Read this constitutional rule: 'Even if the President rejects a bill passed by Congress, a two-thirds vote in both houses of Congress can override the veto—and the President cannot simply make federal laws alone.' Into which column of a Constitution blueprint chart does this rule belong? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this constitutional rule: 'Even if the President rejects a bill passed by Congress, a two-thirds vote in both houses of Congress can override the veto—and the President cannot simply make federal laws alone.' Into which column of a Constitution blueprint chart does this rule belong? Answer with a single key word, number, tap, or card choice.",
-    "Read this constitutional rule: 'Even if the President rejects a bill passed by Congress, a two-thirds vote in both houses of Congress can override the veto—and the President cannot simply make federal laws alone.' Into which column of a Constitution blueprint chart does this rule belong? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful US Constitution Blueprint poster, two-column Sets-Up and Limits sorting mat, and constitutional clause cards on the desk, read this constitutional rule: 'Even if the President rejects a bill passed by Congress, a two-thirds vote in both houses of Congress can override the veto—and the President cannot simply make federal laws alone.' Into which column of a Constitution blueprint chart does this rule belong? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-constitution-purpose-match", title: "The Constitution as a plan: sort and match",
     skillId: S_aivoSocialStudies5ConstitutionPurpose, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-constitution-purpose"],
@@ -664,10 +579,8 @@ const activities: Activity[] = [
   }, [
     "Sort each US constitutional provision into whether it Sets Up part of government or Limits government power. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each US constitutional provision into whether it Sets Up part of government or Limits government power. Tap, slide, or name each matching pair.",
-    "Sort each US constitutional provision into whether it Sets Up part of government or Limits government power. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful US Constitution Blueprint poster, two-column Sets-Up and Limits sorting mat, and constitutional clause cards on the desk, sort each US constitutional provision into whether it Sets Up part of government or Limits government power. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-constitution-purpose-check", title: "The Constitution as a plan: formative check",
     skillId: S_aivoSocialStudies5ConstitutionPurpose, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-constitution-purpose","rubric-cards"],
@@ -677,10 +590,8 @@ const activities: Activity[] = [
   }, [
     "Why did the framers of the US Constitution include BOTH 'sets up' clauses AND 'limits' clauses in the same blueprint? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did the framers of the US Constitution include BOTH 'sets up' clauses AND 'limits' clauses in the same blueprint? Answer with a single key word, number, tap, or card choice.",
-    "Why did the framers of the US Constitution include BOTH 'sets up' clauses AND 'limits' clauses in the same blueprint? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful US Constitution Blueprint poster, two-column Sets-Up and Limits sorting mat, and constitutional clause cards on the desk, why did the framers of the US Constitution include BOTH 'sets up' clauses AND 'limits' clauses in the same blueprint? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-constitution-purpose-reteach", title: "The Constitution as a plan: another way in",
     skillId: S_aivoSocialStudies5ConstitutionPurpose, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-constitution-purpose","steps"],
@@ -689,10 +600,8 @@ const activities: Activity[] = [
   }, [
     "Picture building a community playground with a two-part plan: 'Build' and 'Fence.' The 'Build' list tells crews what structures to put up—swings, slides, walkways. In the US Constitution, the 'Sets Up' list builds Congress, the Presidency, federal courts, and election rules. The 'Fence' list marks strict boundaries so nothing unsafe spills past the edge. In the Constitution, the 'Limits' list fences in government with checks and balances, fixed terms, and Bill of Rights protections. Whenever you inspect a constitutional job, ask: 'Is this building a government structure (Sets Up), or fencing in what officials may do (Limits)?' Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture building a community playground with a two-part plan: 'Build' and 'Fence.' The 'Build' list tells crews what structures to put up—swings, slides, walkways. In the US Constitution, the 'Sets Up' list builds Congress, the Presidency, federal courts, and election rules. The 'Fence' list marks strict boundaries so nothing unsafe spills past the edge. In the Constitution, the 'Limits' list fences in government with checks and balances, fixed terms, and Bill of Rights protections. Whenever you inspect a constitutional job, ask: 'Is this building a government structure (Sets Up), or fencing in what officials may do (Limits)?' Listen or read along; use a key word, tap, or card when ready.",
-    "Picture building a community playground with a two-part plan: 'Build' and 'Fence.' The 'Build' list tells crews what structures to put up—swings, slides, walkways. In the US Constitution, the 'Sets Up' list builds Congress, the Presidency, federal courts, and election rules. The 'Fence' list marks strict boundaries so nothing unsafe spills past the edge. In the Constitution, the 'Limits' list fences in government with checks and balances, fixed terms, and Bill of Rights protections. Whenever you inspect a constitutional job, ask: 'Is this building a government structure (Sets Up), or fencing in what officials may do (Limits)?' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful US Constitution Blueprint poster, two-column Sets-Up and Limits sorting mat, and constitutional clause cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture building a community playground with a two-part plan: 'Build' and 'Fence.' The 'Build' list tells crews what structures to put up—swings, slides, walkways. In the US Constitution, the 'Sets Up' list builds Congress, the Presidency, federal courts, and election rules. The 'Fence' list marks strict boundaries so nothing unsafe spills past the edge. In the Constitution, the 'Limits' list fences in government with checks and balances, fixed terms, and Bill of Rights protections. Whenever you inspect a constitutional job, ask: 'Is this building a government structure (Sets Up), or fencing in what officials may do (Limits)?'",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-constitution-purpose-transfer", title: "The Constitution as a plan: student-council charter drafting",
     skillId: S_aivoSocialStudies5ConstitutionPurpose, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -703,10 +612,8 @@ const activities: Activity[] = [
   }, [
     "Your school writes a student-council constitution modeled on the US Constitution. It creates an elected council and a student treasurer, AND adds a clause saying no officer may spend club funds without a recorded majority vote. Which part mirrors the Constitution's 'limits' function? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your school writes a student-council constitution modeled on the US Constitution. It creates an elected council and a student treasurer, AND adds a clause saying no officer may spend club funds without a recorded majority vote. Which part mirrors the Constitution's 'limits' function? Answer with a single key word, number, tap, or card choice.",
-    "Your school writes a student-council constitution modeled on the US Constitution. It creates an elected council and a student treasurer, AND adds a clause saying no officer may spend club funds without a recorded majority vote. Which part mirrors the Constitution's 'limits' function? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful US Constitution Blueprint poster, two-column Sets-Up and Limits sorting mat, and constitutional clause cards on the desk, your school writes a student-council constitution modeled on the US Constitution. It creates an elected council and a student treasurer, AND adds a clause saying no officer may spend club funds without a recorded majority vote. Which part mirrors the Constitution's 'limits' function? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-constitution-purpose-show", title: "The Constitution as a plan: show what you know",
     skillId: S_aivoSocialStudies5ConstitutionPurpose, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-constitution-purpose","rubric-cards","help-cards"],
@@ -717,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "A classmate asks, 'In one clear explanation, what is the US Constitution for?' Which answer explains it as a plan for government, names two things it sets up, and names one thing it limits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate asks, 'In one clear explanation, what is the US Constitution for?' Which answer explains it as a plan for government, names two things it sets up, and names one thing it limits? Answer with a single key word, number, tap, or card choice.",
-    "A classmate asks, 'In one clear explanation, what is the US Constitution for?' Which answer explains it as a plan for government, names two things it sets up, and names one thing it limits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful US Constitution Blueprint poster, two-column Sets-Up and Limits sorting mat, and constitutional clause cards on the desk, a classmate asks, 'In one clear explanation, what is the US Constitution for?' Which answer explains it as a plan for government, names two things it sets up, and names one thing it limits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-incentives-change-behavior-instruction", title: "Predict what the incentive does: worked example",
     skillId: S_aivoSocialStudies5IncentivesChangeBehavior, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-incentives-change-behavior","steps"],
@@ -729,10 +634,8 @@ const activities: Activity[] = [
   }, [
     "Economists pay close attention to incentives—rewards or penalties that nudge people's choices in predictable directions. Positive incentives offer a gain (like a 30% winter coat sale or loyalty reward points) to encourage buyers or citizens to do more of something. Negative incentives impose a cost (like a littering fine or an overdue rental fee) to discourage unwanted behavior. A sharp fifth-grade economist does two steps: first, spot the exact incentive and predict how most people will respond; second, test that prediction against the actual outcome, because sometimes people respond in surprising ways when an incentive is too small or triggers a clever workaround! Follow the worked example step by step; replay or pause any part before continuing.",
     "Economists pay close attention to incentives—rewards or penalties that nudge people's choices in predictable directions. Positive incentives offer a gain (like a 30% winter coat sale or loyalty reward points) to encourage buyers or citizens to do more of something. Negative incentives impose a cost (like a littering fine or an overdue rental fee) to discourage unwanted behavior. A sharp fifth-grade economist does two steps: first, spot the exact incentive and predict how most people will respond; second, test that prediction against the actual outcome, because sometimes people respond in surprising ways when an incentive is too small or triggers a clever workaround! Listen or read along; use a key word, tap, or card when ready.",
-    "Economists pay close attention to incentives—rewards or penalties that nudge people's choices in predictable directions. Positive incentives offer a gain (like a 30% winter coat sale or loyalty reward points) to encourage buyers or citizens to do more of something. Negative incentives impose a cost (like a littering fine or an overdue rental fee) to discourage unwanted behavior. A sharp fifth-grade economist does two steps: first, spot the exact incentive and predict how most people will respond; second, test that prediction against the actual outcome, because sometimes people respond in surprising ways when an incentive is too small or triggers a clever workaround! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful incentive-prediction cards (Positive vs. Negative Incentives), real-world outcome slips, and check-your-prediction chart mirroring the lesson board while reading aloud; no response is required yet. Say: Economists pay close attention to incentives—rewards or penalties that nudge people's choices in predictable directions. Positive incentives offer a gain (like a 30% winter coat sale or loyalty reward points) to encourage buyers or citizens to do more of something. Negative incentives impose a cost (like a littering fine or an overdue rental fee) to discourage unwanted behavior. A sharp fifth-grade economist does two steps: first, spot the exact incentive and predict how most people will respond; second, test that prediction against the actual outcome, because sometimes people respond in surprising ways when an incentive is too small or triggers a clever workaround!",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-incentives-change-behavior-guided", title: "Predict what the incentive does: guided practice",
     skillId: S_aivoSocialStudies5IncentivesChangeBehavior, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-incentives-change-behavior","steps"],
@@ -742,10 +645,8 @@ const activities: Activity[] = [
   }, [
     "A neighborhood grocery store starts giving 50 reward points every time a shopper brings a reusable cloth bag, and 500 points earn a $5 grocery voucher. What type of incentive is this, and how will shoppers most likely change their behavior? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A neighborhood grocery store starts giving 50 reward points every time a shopper brings a reusable cloth bag, and 500 points earn a $5 grocery voucher. What type of incentive is this, and how will shoppers most likely change their behavior? Answer with a single key word, number, tap, or card choice.",
-    "A neighborhood grocery store starts giving 50 reward points every time a shopper brings a reusable cloth bag, and 500 points earn a $5 grocery voucher. What type of incentive is this, and how will shoppers most likely change their behavior? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful incentive-prediction cards (Positive vs. Negative Incentives), real-world outcome slips, and check-your-prediction chart on the desk, a neighborhood grocery store starts giving 50 reward points every time a shopper brings a reusable cloth bag, and 500 points earn a $5 grocery voucher. What type of incentive is this, and how will shoppers most likely change their behavior? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-incentives-change-behavior-independent", title: "Predict what the incentive does: independent check",
     skillId: S_aivoSocialStudies5IncentivesChangeBehavior, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-incentives-change-behavior"],
@@ -755,10 +656,8 @@ const activities: Activity[] = [
   }, [
     "Oakwood Public Library introduces a $1.00 daily fine on overdue video games to encourage timely returns. Predict the likely behavior change, then check this outcome: 'Late returns dropped by 70% in the first month.' What does the outcome show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Oakwood Public Library introduces a $1.00 daily fine on overdue video games to encourage timely returns. Predict the likely behavior change, then check this outcome: 'Late returns dropped by 70% in the first month.' What does the outcome show? Answer with a single key word, number, tap, or card choice.",
-    "Oakwood Public Library introduces a $1.00 daily fine on overdue video games to encourage timely returns. Predict the likely behavior change, then check this outcome: 'Late returns dropped by 70% in the first month.' What does the outcome show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful incentive-prediction cards (Positive vs. Negative Incentives), real-world outcome slips, and check-your-prediction chart on the desk, oakwood Public Library introduces a $1.00 daily fine on overdue video games to encourage timely returns. Predict the likely behavior change, then check this outcome: 'Late returns dropped by 70% in the first month.' What does the outcome show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-incentives-change-behavior-match", title: "Predict what the incentive does: sort and match",
     skillId: S_aivoSocialStudies5IncentivesChangeBehavior, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-incentives-change-behavior"],
@@ -773,10 +672,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday situation to whether it uses a Positive Incentive or a Negative Incentive. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each everyday situation to whether it uses a Positive Incentive or a Negative Incentive. Tap, slide, or name each matching pair.",
-    "Match each everyday situation to whether it uses a Positive Incentive or a Negative Incentive. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful incentive-prediction cards (Positive vs. Negative Incentives), real-world outcome slips, and check-your-prediction chart on the desk, match each everyday situation to whether it uses a Positive Incentive or a Negative Incentive. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-incentives-change-behavior-check", title: "Predict what the incentive does: formative check",
     skillId: S_aivoSocialStudies5IncentivesChangeBehavior, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-incentives-change-behavior","rubric-cards"],
@@ -786,10 +683,8 @@ const activities: Activity[] = [
   }, [
     "A city raises bus fares by $2 on weekday mornings while cutting bicycle-locker rental fees to $0. Suppose ridership logs show morning bus riders fell slightly while bike-locker use tripled. Which statement accurately checks the prediction against the outcome? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city raises bus fares by $2 on weekday mornings while cutting bicycle-locker rental fees to $0. Suppose ridership logs show morning bus riders fell slightly while bike-locker use tripled. Which statement accurately checks the prediction against the outcome? Answer with a single key word, number, tap, or card choice.",
-    "A city raises bus fares by $2 on weekday mornings while cutting bicycle-locker rental fees to $0. Suppose ridership logs show morning bus riders fell slightly while bike-locker use tripled. Which statement accurately checks the prediction against the outcome? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful incentive-prediction cards (Positive vs. Negative Incentives), real-world outcome slips, and check-your-prediction chart on the desk, a city raises bus fares by $2 on weekday mornings while cutting bicycle-locker rental fees to $0. Suppose ridership logs show morning bus riders fell slightly while bike-locker use tripled. Which statement accurately checks the prediction against the outcome? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-incentives-change-behavior-reteach", title: "Predict what the incentive does: another way in",
     skillId: S_aivoSocialStudies5IncentivesChangeBehavior, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-incentives-change-behavior","steps"],
@@ -798,10 +693,8 @@ const activities: Activity[] = [
   }, [
     "Run a quick three-box 'Spot -> Predict -> Check' strip for any incentive story. Box 1 (Spot): Name the carrot (positive incentive like a sale, bonus, or points) or the stick (negative incentive like a fine, tax, or penalty). Box 2 (Predict): Ask 'What action becomes cheaper or more rewarding? What action becomes costlier?' People generally do MORE of what gets rewarded and LESS of what gets penalized. Box 3 (Check): Compare your prediction to the recorded data—did people respond as expected, or did the outcome reveal an unexpected twist? Follow the worked example step by step; replay or pause any part before continuing.",
     "Run a quick three-box 'Spot -> Predict -> Check' strip for any incentive story. Box 1 (Spot): Name the carrot (positive incentive like a sale, bonus, or points) or the stick (negative incentive like a fine, tax, or penalty). Box 2 (Predict): Ask 'What action becomes cheaper or more rewarding? What action becomes costlier?' People generally do MORE of what gets rewarded and LESS of what gets penalized. Box 3 (Check): Compare your prediction to the recorded data—did people respond as expected, or did the outcome reveal an unexpected twist? Listen or read along; use a key word, tap, or card when ready.",
-    "Run a quick three-box 'Spot -> Predict -> Check' strip for any incentive story. Box 1 (Spot): Name the carrot (positive incentive like a sale, bonus, or points) or the stick (negative incentive like a fine, tax, or penalty). Box 2 (Predict): Ask 'What action becomes cheaper or more rewarding? What action becomes costlier?' People generally do MORE of what gets rewarded and LESS of what gets penalized. Box 3 (Check): Compare your prediction to the recorded data—did people respond as expected, or did the outcome reveal an unexpected twist? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful incentive-prediction cards (Positive vs. Negative Incentives), real-world outcome slips, and check-your-prediction chart mirroring the lesson board while reading aloud; no response is required yet. Say: Run a quick three-box 'Spot -> Predict -> Check' strip for any incentive story. Box 1 (Spot): Name the carrot (positive incentive like a sale, bonus, or points) or the stick (negative incentive like a fine, tax, or penalty). Box 2 (Predict): Ask 'What action becomes cheaper or more rewarding? What action becomes costlier?' People generally do MORE of what gets rewarded and LESS of what gets penalized. Box 3 (Check): Compare your prediction to the recorded data—did people respond as expected, or did the outcome reveal an unexpected twist?",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-incentives-change-behavior-transfer", title: "Predict what the incentive does: school cafeteria composting trial",
     skillId: S_aivoSocialStudies5IncentivesChangeBehavior, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -812,10 +705,8 @@ const activities: Activity[] = [
   }, [
     "A school tests an incentive to cut lunchtime trash: every homeroom that sorts compost cleanly all week gets first pick of Friday field-day games. After three weeks, unsorted lunch waste drops by 65%. Which analysis fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school tests an incentive to cut lunchtime trash: every homeroom that sorts compost cleanly all week gets first pick of Friday field-day games. After three weeks, unsorted lunch waste drops by 65%. Which analysis fits best? Answer with a single key word, number, tap, or card choice.",
-    "A school tests an incentive to cut lunchtime trash: every homeroom that sorts compost cleanly all week gets first pick of Friday field-day games. After three weeks, unsorted lunch waste drops by 65%. Which analysis fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful incentive-prediction cards (Positive vs. Negative Incentives), real-world outcome slips, and check-your-prediction chart on the desk, a school tests an incentive to cut lunchtime trash: every homeroom that sorts compost cleanly all week gets first pick of Friday field-day games. After three weeks, unsorted lunch waste drops by 65%. Which analysis fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-incentives-change-behavior-show", title: "Predict what the incentive does: show what you know",
     skillId: S_aivoSocialStudies5IncentivesChangeBehavior, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-incentives-change-behavior","rubric-cards","help-cards"],
@@ -826,10 +717,8 @@ const activities: Activity[] = [
   }, [
     "A neighborhood car wash posts two signs: (1) '$4 off every Tuesday before noon' and (2) '$15 cleanup fee if mud is dumped in the vacuum bay.' Tuesday morning washes double while mud dumping drops nearly to zero. Which evaluation identifies both incentives and checks the outcomes accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A neighborhood car wash posts two signs: (1) '$4 off every Tuesday before noon' and (2) '$15 cleanup fee if mud is dumped in the vacuum bay.' Tuesday morning washes double while mud dumping drops nearly to zero. Which evaluation identifies both incentives and checks the outcomes accurately? Answer with a single key word, number, tap, or card choice.",
-    "A neighborhood car wash posts two signs: (1) '$4 off every Tuesday before noon' and (2) '$15 cleanup fee if mud is dumped in the vacuum bay.' Tuesday morning washes double while mud dumping drops nearly to zero. Which evaluation identifies both incentives and checks the outcomes accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful incentive-prediction cards (Positive vs. Negative Incentives), real-world outcome slips, and check-your-prediction chart on the desk, a neighborhood car wash posts two signs: (1) '$4 off every Tuesday before noon' and (2) '$15 cleanup fee if mud is dumped in the vacuum bay.' Tuesday morning washes double while mud dumping drops nearly to zero. Which evaluation identifies both incentives and checks the outcomes accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-market-day-prices-instruction", title: "Why our stall's price moved: worked example",
     skillId: S_aivoSocialStudies5MarketDayPrices, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-market-day-prices","steps"],
@@ -838,10 +727,8 @@ const activities: Activity[] = [
   }, [
     "When fifth graders run a class market day, stall prices rarely stay frozen from start to finish—they move in response to shifts in supply (how much sellers offer) and demand (how many buyers want it and can pay). Look at our Room 5B Market Day Log: at the Beaded Keychain stall, high demand (22 eager buyers) met limited supply (only 10 keychains), pushing the price UP from $3 to $5. At the Plain Paper Bookmark stall, heavy supply across five stalls met low demand, pushing the price DOWN from $4 to $2 so inventory would sell. Even a sudden drop in market supply—like a rival Origami Crane stall closing early—can lift prices when buyer demand stays strong. Follow the worked example step by step; replay or pause any part before continuing.",
     "When fifth graders run a class market day, stall prices rarely stay frozen from start to finish—they move in response to shifts in supply (how much sellers offer) and demand (how many buyers want it and can pay). Look at our Room 5B Market Day Log: at the Beaded Keychain stall, high demand (22 eager buyers) met limited supply (only 10 keychains), pushing the price UP from $3 to $5. At the Plain Paper Bookmark stall, heavy supply across five stalls met low demand, pushing the price DOWN from $4 to $2 so inventory would sell. Even a sudden drop in market supply—like a rival Origami Crane stall closing early—can lift prices when buyer demand stays strong. Listen or read along; use a key word, tap, or card when ready.",
-    "When fifth graders run a class market day, stall prices rarely stay frozen from start to finish—they move in response to shifts in supply (how much sellers offer) and demand (how many buyers want it and can pay). Look at our Room 5B Market Day Log: at the Beaded Keychain stall, high demand (22 eager buyers) met limited supply (only 10 keychains), pushing the price UP from $3 to $5. At the Plain Paper Bookmark stall, heavy supply across five stalls met low demand, pushing the price DOWN from $4 to $2 so inventory would sell. Even a sudden drop in market supply—like a rival Origami Crane stall closing early—can lift prices when buyer demand stays strong. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful class market-day stall ledger, price-change tracking cards, and supply-and-demand shift arrows mirroring the lesson board while reading aloud; no response is required yet. Say: When fifth graders run a class market day, stall prices rarely stay frozen from start to finish—they move in response to shifts in supply (how much sellers offer) and demand (how many buyers want it and can pay). Look at our Room 5B Market Day Log: at the Beaded Keychain stall, high demand (22 eager buyers) met limited supply (only 10 keychains), pushing the price UP from $3 to $5. At the Plain Paper Bookmark stall, heavy supply across five stalls met low demand, pushing the price DOWN from $4 to $2 so inventory would sell. Even a sudden drop in market supply—like a rival Origami Crane stall closing early—can lift prices when buyer demand stays strong.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-market-day-prices-guided", title: "Why our stall's price moved: guided practice",
     skillId: S_aivoSocialStudies5MarketDayPrices, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-market-day-prices","steps"],
@@ -851,10 +738,8 @@ const activities: Activity[] = [
   }, [
     "Check Stall 2 (Plain Paper Bookmarks) in the Room 5B Market Day Log. What supply-and-demand shift explains why the owners cut their price from $4 to $2 in Round 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check Stall 2 (Plain Paper Bookmarks) in the Room 5B Market Day Log. What supply-and-demand shift explains why the owners cut their price from $4 to $2 in Round 2? Answer with a single key word, number, tap, or card choice.",
-    "Check Stall 2 (Plain Paper Bookmarks) in the Room 5B Market Day Log. What supply-and-demand shift explains why the owners cut their price from $4 to $2 in Round 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class market-day stall ledger, price-change tracking cards, and supply-and-demand shift arrows on the desk, check Stall 2 (Plain Paper Bookmarks) in the Room 5B Market Day Log. What supply-and-demand shift explains why the owners cut their price from $4 to $2 in Round 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-market-day-prices-independent", title: "Why our stall's price moved: independent check",
     skillId: S_aivoSocialStudies5MarketDayPrices, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-market-day-prices"],
@@ -864,10 +749,8 @@ const activities: Activity[] = [
   }, [
     "At a class market day, Maya's Painted Rock stall opens at $2 per rock with 12 rocks. After recess, a popular classmate shows off a glowing rock from Maya's table, and suddenly 25 shoppers crowd her booth asking to buy one. Which price adjustment and economic reason fit best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a class market day, Maya's Painted Rock stall opens at $2 per rock with 12 rocks. After recess, a popular classmate shows off a glowing rock from Maya's table, and suddenly 25 shoppers crowd her booth asking to buy one. Which price adjustment and economic reason fit best? Answer with a single key word, number, tap, or card choice.",
-    "At a class market day, Maya's Painted Rock stall opens at $2 per rock with 12 rocks. After recess, a popular classmate shows off a glowing rock from Maya's table, and suddenly 25 shoppers crowd her booth asking to buy one. Which price adjustment and economic reason fit best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class market-day stall ledger, price-change tracking cards, and supply-and-demand shift arrows on the desk, at a class market day, Maya's Painted Rock stall opens at $2 per rock with 12 rocks. After recess, a popular classmate shows off a glowing rock from Maya's table, and suddenly 25 shoppers crowd her booth asking to buy one. Which price adjustment and economic reason fit best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-market-day-prices-match", title: "Why our stall's price moved: sort and match",
     skillId: S_aivoSocialStudies5MarketDayPrices, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-market-day-prices"],
@@ -882,10 +765,8 @@ const activities: Activity[] = [
   }, [
     "Match each class market-day shift to the price movement it typically causes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each class market-day shift to the price movement it typically causes. Tap, slide, or name each matching pair.",
-    "Match each class market-day shift to the price movement it typically causes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful class market-day stall ledger, price-change tracking cards, and supply-and-demand shift arrows on the desk, match each class market-day shift to the price movement it typically causes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-market-day-prices-check", title: "Why our stall's price moved: formative check",
     skillId: S_aivoSocialStudies5MarketDayPrices, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-market-day-prices","rubric-cards"],
@@ -895,10 +776,8 @@ const activities: Activity[] = [
   }, [
     "Look at Stall 3 (Origami Cranes) in the Room 5B Market Day Log. Why did Stall 3 raise its price from $3 to $4 in Round 2 even though the number of shoppers did not suddenly double? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Stall 3 (Origami Cranes) in the Room 5B Market Day Log. Why did Stall 3 raise its price from $3 to $4 in Round 2 even though the number of shoppers did not suddenly double? Answer with a single key word, number, tap, or card choice.",
-    "Look at Stall 3 (Origami Cranes) in the Room 5B Market Day Log. Why did Stall 3 raise its price from $3 to $4 in Round 2 even though the number of shoppers did not suddenly double? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class market-day stall ledger, price-change tracking cards, and supply-and-demand shift arrows on the desk, look at Stall 3 (Origami Cranes) in the Room 5B Market Day Log. Why did Stall 3 raise its price from $3 to $4 in Round 2 even though the number of shoppers did not suddenly double? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-market-day-prices-reteach", title: "Why our stall's price moved: another way in",
     skillId: S_aivoSocialStudies5MarketDayPrices, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-market-day-prices","steps"],
@@ -907,10 +786,8 @@ const activities: Activity[] = [
   }, [
     "Picture a tug-of-war rope between Buyers (Demand) and Goods on the Table (Supply). Whenever Buyers pull harder than Goods (high demand, small supply—long lines and empty trays), prices get pulled UP. Whenever Goods outweigh Buyers (large supply, weak demand—piles of unsold items and quiet tables), prices get pulled DOWN so sellers can clear their shelves. On market day, simply record your starting price, your changed price, and point to which side of the tug-of-war shifted! Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a tug-of-war rope between Buyers (Demand) and Goods on the Table (Supply). Whenever Buyers pull harder than Goods (high demand, small supply—long lines and empty trays), prices get pulled UP. Whenever Goods outweigh Buyers (large supply, weak demand—piles of unsold items and quiet tables), prices get pulled DOWN so sellers can clear their shelves. On market day, simply record your starting price, your changed price, and point to which side of the tug-of-war shifted! Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a tug-of-war rope between Buyers (Demand) and Goods on the Table (Supply). Whenever Buyers pull harder than Goods (high demand, small supply—long lines and empty trays), prices get pulled UP. Whenever Goods outweigh Buyers (large supply, weak demand—piles of unsold items and quiet tables), prices get pulled DOWN so sellers can clear their shelves. On market day, simply record your starting price, your changed price, and point to which side of the tug-of-war shifted! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful class market-day stall ledger, price-change tracking cards, and supply-and-demand shift arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a tug-of-war rope between Buyers (Demand) and Goods on the Table (Supply). Whenever Buyers pull harder than Goods (high demand, small supply—long lines and empty trays), prices get pulled UP. Whenever Goods outweigh Buyers (large supply, weak demand—piles of unsold items and quiet tables), prices get pulled DOWN so sellers can clear their shelves. On market day, simply record your starting price, your changed price, and point to which side of the tug-of-war shifted!",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-market-day-prices-transfer", title: "Why our stall's price moved: neighborhood youth craft fair",
     skillId: S_aivoSocialStudies5MarketDayPrices, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -921,10 +798,8 @@ const activities: Activity[] = [
   }, [
     "At a chilly autumn outdoor craft fair, two booths sell hand-knitted mittens for $8. Suddenly an icy wind blows in and dozens of cold visitors rush over to buy mittens while only 9 pairs remain. What price shift makes economic sense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a chilly autumn outdoor craft fair, two booths sell hand-knitted mittens for $8. Suddenly an icy wind blows in and dozens of cold visitors rush over to buy mittens while only 9 pairs remain. What price shift makes economic sense? Answer with a single key word, number, tap, or card choice.",
-    "At a chilly autumn outdoor craft fair, two booths sell hand-knitted mittens for $8. Suddenly an icy wind blows in and dozens of cold visitors rush over to buy mittens while only 9 pairs remain. What price shift makes economic sense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class market-day stall ledger, price-change tracking cards, and supply-and-demand shift arrows on the desk, at a chilly autumn outdoor craft fair, two booths sell hand-knitted mittens for $8. Suddenly an icy wind blows in and dozens of cold visitors rush over to buy mittens while only 9 pairs remain. What price shift makes economic sense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-market-day-prices-show", title: "Why our stall's price moved: show what you know",
     skillId: S_aivoSocialStudies5MarketDayPrices, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-market-day-prices","rubric-cards","help-cards"],
@@ -935,10 +810,8 @@ const activities: Activity[] = [
   }, [
     "During class market day, Liam's Comic Zine stall records two changes: (A) Issue #1 starts at $3, sells 14 copies in ten minutes with 10 students still waiting for the final 4 copies, so he raises the price to $4; (B) His plain blank notebooks start at $4, sell zero copies while three rivals sell notebooks, so he cuts the price to $2. Which explanation correctly identifies both shifts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During class market day, Liam's Comic Zine stall records two changes: (A) Issue #1 starts at $3, sells 14 copies in ten minutes with 10 students still waiting for the final 4 copies, so he raises the price to $4; (B) His plain blank notebooks start at $4, sell zero copies while three rivals sell notebooks, so he cuts the price to $2. Which explanation correctly identifies both shifts? Answer with a single key word, number, tap, or card choice.",
-    "During class market day, Liam's Comic Zine stall records two changes: (A) Issue #1 starts at $3, sells 14 copies in ten minutes with 10 students still waiting for the final 4 copies, so he raises the price to $4; (B) His plain blank notebooks start at $4, sell zero copies while three rivals sell notebooks, so he cuts the price to $2. Which explanation correctly identifies both shifts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful class market-day stall ledger, price-change tracking cards, and supply-and-demand shift arrows on the desk, during class market day, Liam's Comic Zine stall records two changes: (A) Issue #1 starts at $3, sells 14 copies in ten minutes with 10 students still waiting for the final 4 copies, so he raises the price to $4; (B) His plain blank notebooks start at $4, sell zero copies while three rivals sell notebooks, so he cuts the price to $2. Which explanation correctly identifies both shifts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-migration-route-factors-instruction", title: "Follow the route, find the reason: worked example",
     skillId: S_aivoSocialStudies5MigrationRouteFactors, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-migration-route-factors","steps"],
@@ -947,10 +820,8 @@ const activities: Activity[] = [
   }, [
     "When geographers trace a major historical migration route on a physical map, they notice two connected things: WHERE the path bends around landforms, and WHY geography pushed people away from one region or pulled them toward another. Look at the Oregon Trail in our route brief: wagons did not travel in a straight compass line across jagged peaks! Instead, travelers started in Independence, Missouri, hugged the Platte River for water and grass, threaded through wide, gentle South Pass to cross the Rocky Mountains, and followed the Snake and Columbia rivers into Oregon's fertile, rain-watered Willamette Valley. River corridors shaped HOW migrants traveled, while fertile valleys, mild rain, or escaping severe drought explained WHY geography pulled or pushed them along the route. Follow the worked example step by step; replay or pause any part before continuing.",
     "When geographers trace a major historical migration route on a physical map, they notice two connected things: WHERE the path bends around landforms, and WHY geography pushed people away from one region or pulled them toward another. Look at the Oregon Trail in our route brief: wagons did not travel in a straight compass line across jagged peaks! Instead, travelers started in Independence, Missouri, hugged the Platte River for water and grass, threaded through wide, gentle South Pass to cross the Rocky Mountains, and followed the Snake and Columbia rivers into Oregon's fertile, rain-watered Willamette Valley. River corridors shaped HOW migrants traveled, while fertile valleys, mild rain, or escaping severe drought explained WHY geography pulled or pushed them along the route. Listen or read along; use a key word, tap, or card when ready.",
-    "When geographers trace a major historical migration route on a physical map, they notice two connected things: WHERE the path bends around landforms, and WHY geography pushed people away from one region or pulled them toward another. Look at the Oregon Trail in our route brief: wagons did not travel in a straight compass line across jagged peaks! Instead, travelers started in Independence, Missouri, hugged the Platte River for water and grass, threaded through wide, gentle South Pass to cross the Rocky Mountains, and followed the Snake and Columbia rivers into Oregon's fertile, rain-watered Willamette Valley. River corridors shaped HOW migrants traveled, while fertile valleys, mild rain, or escaping severe drought explained WHY geography pulled or pushed them along the route. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful US historical migration-route physical map, transparent trail-tracing overlays, and geographic push/pull factor cards mirroring the lesson board while reading aloud; no response is required yet. Say: When geographers trace a major historical migration route on a physical map, they notice two connected things: WHERE the path bends around landforms, and WHY geography pushed people away from one region or pulled them toward another. Look at the Oregon Trail in our route brief: wagons did not travel in a straight compass line across jagged peaks! Instead, travelers started in Independence, Missouri, hugged the Platte River for water and grass, threaded through wide, gentle South Pass to cross the Rocky Mountains, and followed the Snake and Columbia rivers into Oregon's fertile, rain-watered Willamette Valley. River corridors shaped HOW migrants traveled, while fertile valleys, mild rain, or escaping severe drought explained WHY geography pulled or pushed them along the route.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-migration-route-factors-guided", title: "Follow the route, find the reason: guided practice",
     skillId: S_aivoSocialStudies5MigrationRouteFactors, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-migration-route-factors","steps"],
@@ -960,10 +831,8 @@ const activities: Activity[] = [
   }, [
     "Trace the Oregon Trail in the Migration Route Brief. Which statement accurately connects a physical landform along the trail to why wagons followed it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace the Oregon Trail in the Migration Route Brief. Which statement accurately connects a physical landform along the trail to why wagons followed it? Answer with a single key word, number, tap, or card choice.",
-    "Trace the Oregon Trail in the Migration Route Brief. Which statement accurately connects a physical landform along the trail to why wagons followed it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful US historical migration-route physical map, transparent trail-tracing overlays, and geographic push/pull factor cards on the desk, trace the Oregon Trail in the Migration Route Brief. Which statement accurately connects a physical landform along the trail to why wagons followed it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-migration-route-factors-independent", title: "Follow the route, find the reason: independent check",
     skillId: S_aivoSocialStudies5MigrationRouteFactors, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-migration-route-factors"],
@@ -973,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "In the 1930s, hundreds of thousands of Great Plains families traced U.S. Highway 66 southwest from Oklahoma and the Texas Panhandle across New Mexico and Arizona into California's irrigated Central Valley. Which pair accurately names one geographic push factor and one geographic pull factor along this route? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the 1930s, hundreds of thousands of Great Plains families traced U.S. Highway 66 southwest from Oklahoma and the Texas Panhandle across New Mexico and Arizona into California's irrigated Central Valley. Which pair accurately names one geographic push factor and one geographic pull factor along this route? Answer with a single key word, number, tap, or card choice.",
-    "In the 1930s, hundreds of thousands of Great Plains families traced U.S. Highway 66 southwest from Oklahoma and the Texas Panhandle across New Mexico and Arizona into California's irrigated Central Valley. Which pair accurately names one geographic push factor and one geographic pull factor along this route? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful US historical migration-route physical map, transparent trail-tracing overlays, and geographic push/pull factor cards on the desk, in the 1930s, hundreds of thousands of Great Plains families traced U.S. Highway 66 southwest from Oklahoma and the Texas Panhandle across New Mexico and Arizona into California's irrigated Central Valley. Which pair accurately names one geographic push factor and one geographic pull factor along this route? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-migration-route-factors-match", title: "Follow the route, find the reason: sort and match",
     skillId: S_aivoSocialStudies5MigrationRouteFactors, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-migration-route-factors"],
@@ -991,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "Match each geographic landmark or condition on a major US migration route to its role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each geographic landmark or condition on a major US migration route to its role. Tap, slide, or name each matching pair.",
-    "Match each geographic landmark or condition on a major US migration route to its role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful US historical migration-route physical map, transparent trail-tracing overlays, and geographic push/pull factor cards on the desk, match each geographic landmark or condition on a major US migration route to its role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-migration-route-factors-check", title: "Follow the route, find the reason: formative check",
     skillId: S_aivoSocialStudies5MigrationRouteFactors, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-migration-route-factors","rubric-cards"],
@@ -1004,10 +869,8 @@ const activities: Activity[] = [
   }, [
     "During the Great Migration (1910s–1970s), millions of African American families traveled north and west along major railroad corridors from the rural South to cities like Chicago, Detroit, and New York. Alongside fleeing racial injustice and seeking factory work, which geographic push factor drove many southern rural families off farms in the 1910s–1920s? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During the Great Migration (1910s–1970s), millions of African American families traveled north and west along major railroad corridors from the rural South to cities like Chicago, Detroit, and New York. Alongside fleeing racial injustice and seeking factory work, which geographic push factor drove many southern rural families off farms in the 1910s–1920s? Answer with a single key word, number, tap, or card choice.",
-    "During the Great Migration (1910s–1970s), millions of African American families traveled north and west along major railroad corridors from the rural South to cities like Chicago, Detroit, and New York. Alongside fleeing racial injustice and seeking factory work, which geographic push factor drove many southern rural families off farms in the 1910s–1920s? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful US historical migration-route physical map, transparent trail-tracing overlays, and geographic push/pull factor cards on the desk, during the Great Migration (1910s–1970s), millions of African American families traveled north and west along major railroad corridors from the rural South to cities like Chicago, Detroit, and New York. Alongside fleeing racial injustice and seeking factory work, which geographic push factor drove many southern rural families off farms in the 1910s–1920s? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-migration-route-factors-reteach", title: "Follow the route, find the reason: another way in",
     skillId: S_aivoSocialStudies5MigrationRouteFactors, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-migration-route-factors","steps"],
@@ -1016,10 +879,8 @@ const activities: Activity[] = [
   }, [
     "Lay a physical map underneath a migration map so landforms and travel arrows overlap. First, trace the route with your finger from Origin -> Key Landform Corridor (like a river valley, canal, or low mountain pass) -> Destination. Second, point to the Origin and ask: 'Did a physical hardship like drought, flooding, or depleted soil push families away?' Third, point to the Destination and ask: 'Did a physical blessing like fertile soil, reliable rain, navigable lake ports, or mineral riches pull families there?' Naming the route path AND a concrete geographic push or pull completes the map analysis. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay a physical map underneath a migration map so landforms and travel arrows overlap. First, trace the route with your finger from Origin -> Key Landform Corridor (like a river valley, canal, or low mountain pass) -> Destination. Second, point to the Origin and ask: 'Did a physical hardship like drought, flooding, or depleted soil push families away?' Third, point to the Destination and ask: 'Did a physical blessing like fertile soil, reliable rain, navigable lake ports, or mineral riches pull families there?' Naming the route path AND a concrete geographic push or pull completes the map analysis. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay a physical map underneath a migration map so landforms and travel arrows overlap. First, trace the route with your finger from Origin -> Key Landform Corridor (like a river valley, canal, or low mountain pass) -> Destination. Second, point to the Origin and ask: 'Did a physical hardship like drought, flooding, or depleted soil push families away?' Third, point to the Destination and ask: 'Did a physical blessing like fertile soil, reliable rain, navigable lake ports, or mineral riches pull families there?' Naming the route path AND a concrete geographic push or pull completes the map analysis. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful US historical migration-route physical map, transparent trail-tracing overlays, and geographic push/pull factor cards mirroring the lesson board while reading aloud; no response is required yet. Say: Lay a physical map underneath a migration map so landforms and travel arrows overlap. First, trace the route with your finger from Origin -> Key Landform Corridor (like a river valley, canal, or low mountain pass) -> Destination. Second, point to the Origin and ask: 'Did a physical hardship like drought, flooding, or depleted soil push families away?' Third, point to the Destination and ask: 'Did a physical blessing like fertile soil, reliable rain, navigable lake ports, or mineral riches pull families there?' Naming the route path AND a concrete geographic push or pull completes the map analysis.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-migration-route-factors-transfer", title: "Follow the route, find the reason: national historic trails map kiosk",
     skillId: S_aivoSocialStudies5MigrationRouteFactors, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -1030,10 +891,8 @@ const activities: Activity[] = [
   }, [
     "In 1775, settlers traveling west from Virginia into Kentucky followed the Wilderness Road through the Cumberland Gap—a narrow V-shaped break in the steep Appalachian Mountains—toward bluegrass river pastures. Why did the route funnel through the Cumberland Gap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 1775, settlers traveling west from Virginia into Kentucky followed the Wilderness Road through the Cumberland Gap—a narrow V-shaped break in the steep Appalachian Mountains—toward bluegrass river pastures. Why did the route funnel through the Cumberland Gap? Answer with a single key word, number, tap, or card choice.",
-    "In 1775, settlers traveling west from Virginia into Kentucky followed the Wilderness Road through the Cumberland Gap—a narrow V-shaped break in the steep Appalachian Mountains—toward bluegrass river pastures. Why did the route funnel through the Cumberland Gap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful US historical migration-route physical map, transparent trail-tracing overlays, and geographic push/pull factor cards on the desk, in 1775, settlers traveling west from Virginia into Kentucky followed the Wilderness Road through the Cumberland Gap—a narrow V-shaped break in the steep Appalachian Mountains—toward bluegrass river pastures. Why did the route funnel through the Cumberland Gap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-migration-route-factors-show", title: "Follow the route, find the reason: show what you know",
     skillId: S_aivoSocialStudies5MigrationRouteFactors, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-migration-route-factors","rubric-cards","help-cards"],
@@ -1044,10 +903,8 @@ const activities: Activity[] = [
   }, [
     "A student traces the Oregon Trail from Independence, Missouri along the Platte River and South Pass to the Willamette Valley, and explains why migrants took that path. Which summary accurately traces the route AND explains a geographic factor? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student traces the Oregon Trail from Independence, Missouri along the Platte River and South Pass to the Willamette Valley, and explains why migrants took that path. Which summary accurately traces the route AND explains a geographic factor? Answer with a single key word, number, tap, or card choice.",
-    "A student traces the Oregon Trail from Independence, Missouri along the Platte River and South Pass to the Willamette Valley, and explains why migrants took that path. Which summary accurately traces the route AND explains a geographic factor? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful US historical migration-route physical map, transparent trail-tracing overlays, and geographic push/pull factor cards on the desk, a student traces the Oregon Trail from Independence, Missouri along the Platte River and South Pass to the Willamette Valley, and explains why migrants took that path. Which summary accurately traces the route AND explains a geographic factor? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-public-goods-payers-instruction", title: "Who pays for the park: worked example",
     skillId: S_aivoSocialStudies5PublicGoodsPayers, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-public-goods-payers","steps"],
@@ -1056,10 +913,8 @@ const activities: Activity[] = [
   }, [
     "Every day you use two very different kinds of goods: store goods (like a backpack, bicycle helmet, or apple) and public goods (like streetlights, neighborhood parks, public roads, and fire-hydrant protection). Private stores happily sell apples because if you do not pay at the register, you do not take the apple home. Public goods work differently: once a streetlight turns on along Maple Avenue, every walker and driver shares its glow, and no private store can put up a velvet rope to block non-payers from seeing the light! Because private shops could never recover their costs selling streetlights one customer at a time, communities pool money together through taxes so local, state, or federal governments can build and maintain public goods for everyone's benefit. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every day you use two very different kinds of goods: store goods (like a backpack, bicycle helmet, or apple) and public goods (like streetlights, neighborhood parks, public roads, and fire-hydrant protection). Private stores happily sell apples because if you do not pay at the register, you do not take the apple home. Public goods work differently: once a streetlight turns on along Maple Avenue, every walker and driver shares its glow, and no private store can put up a velvet rope to block non-payers from seeing the light! Because private shops could never recover their costs selling streetlights one customer at a time, communities pool money together through taxes so local, state, or federal governments can build and maintain public goods for everyone's benefit. Listen or read along; use a key word, tap, or card when ready.",
-    "Every day you use two very different kinds of goods: store goods (like a backpack, bicycle helmet, or apple) and public goods (like streetlights, neighborhood parks, public roads, and fire-hydrant protection). Private stores happily sell apples because if you do not pay at the register, you do not take the apple home. Public goods work differently: once a streetlight turns on along Maple Avenue, every walker and driver shares its glow, and no private store can put up a velvet rope to block non-payers from seeing the light! Because private shops could never recover their costs selling streetlights one customer at a time, communities pool money together through taxes so local, state, or federal governments can build and maintain public goods for everyone's benefit. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Public Goods vs. Store Goods sorting mat, local tax-budget pie cards, and neighborhood photo strips mirroring the lesson board while reading aloud; no response is required yet. Say: Every day you use two very different kinds of goods: store goods (like a backpack, bicycle helmet, or apple) and public goods (like streetlights, neighborhood parks, public roads, and fire-hydrant protection). Private stores happily sell apples because if you do not pay at the register, you do not take the apple home. Public goods work differently: once a streetlight turns on along Maple Avenue, every walker and driver shares its glow, and no private store can put up a velvet rope to block non-payers from seeing the light! Because private shops could never recover their costs selling streetlights one customer at a time, communities pool money together through taxes so local, state, or federal governments can build and maintain public goods for everyone's benefit.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-public-goods-payers-guided", title: "Who pays for the park: guided practice",
     skillId: S_aivoSocialStudies5PublicGoodsPayers, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-public-goods-payers","steps"],
@@ -1069,10 +924,8 @@ const activities: Activity[] = [
   }, [
     "Use the Oak Street analysis to identify who pays for neighborhood streetlights, who benefits from them, and why private stores do not sell streetlighting one walker at a time. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Oak Street analysis to identify who pays for neighborhood streetlights, who benefits from them, and why private stores do not sell streetlighting one walker at a time. Answer with a single key word, number, tap, or card choice.",
-    "Use the Oak Street analysis to identify who pays for neighborhood streetlights, who benefits from them, and why private stores do not sell streetlighting one walker at a time. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Public Goods vs. Store Goods sorting mat, local tax-budget pie cards, and neighborhood photo strips on the desk, use the Oak Street analysis to identify who pays for neighborhood streetlights, who benefits from them, and why private stores do not sell streetlighting one walker at a time. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-public-goods-payers-independent", title: "Who pays for the park: independent check",
     skillId: S_aivoSocialStudies5PublicGoodsPayers, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-public-goods-payers"],
@@ -1082,10 +935,8 @@ const activities: Activity[] = [
   }, [
     "A fifth grader compares two items: a city public playground and a boxed soccer ball sold at a sporting-goods shop. Which classification and reason are economically accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fifth grader compares two items: a city public playground and a boxed soccer ball sold at a sporting-goods shop. Which classification and reason are economically accurate? Answer with a single key word, number, tap, or card choice.",
-    "A fifth grader compares two items: a city public playground and a boxed soccer ball sold at a sporting-goods shop. Which classification and reason are economically accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Public Goods vs. Store Goods sorting mat, local tax-budget pie cards, and neighborhood photo strips on the desk, a fifth grader compares two items: a city public playground and a boxed soccer ball sold at a sporting-goods shop. Which classification and reason are economically accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-public-goods-payers-match", title: "Who pays for the park: sort and match",
     skillId: S_aivoSocialStudies5PublicGoodsPayers, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-public-goods-payers"],
@@ -1100,10 +951,8 @@ const activities: Activity[] = [
   }, [
     "Classify each item as either a Public Good (funded by taxes for shared community benefit) or a Store Good (sold privately to individual paying buyers). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each item as either a Public Good (funded by taxes for shared community benefit) or a Store Good (sold privately to individual paying buyers). Tap, slide, or name each matching pair.",
-    "Classify each item as either a Public Good (funded by taxes for shared community benefit) or a Store Good (sold privately to individual paying buyers). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column Public Goods vs. Store Goods sorting mat, local tax-budget pie cards, and neighborhood photo strips on the desk, classify each item as either a Public Good (funded by taxes for shared community benefit) or a Store Good (sold privately to individual paying buyers). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-public-goods-payers-check", title: "Who pays for the park: formative check",
     skillId: S_aivoSocialStudies5PublicGoodsPayers, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-public-goods-payers","rubric-cards"],
@@ -1113,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "Why do private businesses rarely build open coastal lighthouses or free neighborhood storm-warning sirens on their own? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do private businesses rarely build open coastal lighthouses or free neighborhood storm-warning sirens on their own? Answer with a single key word, number, tap, or card choice.",
-    "Why do private businesses rarely build open coastal lighthouses or free neighborhood storm-warning sirens on their own? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Public Goods vs. Store Goods sorting mat, local tax-budget pie cards, and neighborhood photo strips on the desk, why do private businesses rarely build open coastal lighthouses or free neighborhood storm-warning sirens on their own? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-public-goods-payers-reteach", title: "Who pays for the park: another way in",
     skillId: S_aivoSocialStudies5PublicGoodsPayers, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-public-goods-payers","steps"],
@@ -1125,10 +972,8 @@ const activities: Activity[] = [
   }, [
     "Test any item with the 'Cash-Register Fence' rule. Ask: 'Can a shopkeeper easily keep people from using this unless they pay at a register?' For a sandwich, skateboard, or notebook—YES! Put it in Store Goods. Now try a neighborhood streetlight, city park, or public road—NO! Everyone shares the light, trails, and safe roadways, and stopping non-payers at every sidewalk block would fail. That is why communities fund Public Goods together with taxes so everyone benefits fairly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test any item with the 'Cash-Register Fence' rule. Ask: 'Can a shopkeeper easily keep people from using this unless they pay at a register?' For a sandwich, skateboard, or notebook—YES! Put it in Store Goods. Now try a neighborhood streetlight, city park, or public road—NO! Everyone shares the light, trails, and safe roadways, and stopping non-payers at every sidewalk block would fail. That is why communities fund Public Goods together with taxes so everyone benefits fairly. Listen or read along; use a key word, tap, or card when ready.",
-    "Test any item with the 'Cash-Register Fence' rule. Ask: 'Can a shopkeeper easily keep people from using this unless they pay at a register?' For a sandwich, skateboard, or notebook—YES! Put it in Store Goods. Now try a neighborhood streetlight, city park, or public road—NO! Everyone shares the light, trails, and safe roadways, and stopping non-payers at every sidewalk block would fail. That is why communities fund Public Goods together with taxes so everyone benefits fairly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Public Goods vs. Store Goods sorting mat, local tax-budget pie cards, and neighborhood photo strips mirroring the lesson board while reading aloud; no response is required yet. Say: Test any item with the 'Cash-Register Fence' rule. Ask: 'Can a shopkeeper easily keep people from using this unless they pay at a register?' For a sandwich, skateboard, or notebook—YES! Put it in Store Goods. Now try a neighborhood streetlight, city park, or public road—NO! Everyone shares the light, trails, and safe roadways, and stopping non-payers at every sidewalk block would fail. That is why communities fund Public Goods together with taxes so everyone benefits fairly.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-public-goods-payers-transfer", title: "Who pays for the park: city budget town meeting",
     skillId: S_aivoSocialStudies5PublicGoodsPayers, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -1139,10 +984,8 @@ const activities: Activity[] = [
   }, [
     "At a town-hall meeting, a resident asks why city taxes pay for a neighborhood bridge and paved crosswalks instead of letting a grocery chain sell crosswalks on aisle four. Which answer gives the clearest economic explanation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a town-hall meeting, a resident asks why city taxes pay for a neighborhood bridge and paved crosswalks instead of letting a grocery chain sell crosswalks on aisle four. Which answer gives the clearest economic explanation? Answer with a single key word, number, tap, or card choice.",
-    "At a town-hall meeting, a resident asks why city taxes pay for a neighborhood bridge and paved crosswalks instead of letting a grocery chain sell crosswalks on aisle four. Which answer gives the clearest economic explanation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Public Goods vs. Store Goods sorting mat, local tax-budget pie cards, and neighborhood photo strips on the desk, at a town-hall meeting, a resident asks why city taxes pay for a neighborhood bridge and paved crosswalks instead of letting a grocery chain sell crosswalks on aisle four. Which answer gives the clearest economic explanation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-public-goods-payers-show", title: "Who pays for the park: show what you know",
     skillId: S_aivoSocialStudies5PublicGoodsPayers, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-public-goods-payers","rubric-cards","help-cards"],
@@ -1153,10 +996,8 @@ const activities: Activity[] = [
   }, [
     "Analyze a community public park: tell who pays for it, who benefits from it, why stores do not sell neighborhood parks, and classify a park bench versus a folding camp chair. Which response covers all four parts accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Analyze a community public park: tell who pays for it, who benefits from it, why stores do not sell neighborhood parks, and classify a park bench versus a folding camp chair. Which response covers all four parts accurately? Answer with a single key word, number, tap, or card choice.",
-    "Analyze a community public park: tell who pays for it, who benefits from it, why stores do not sell neighborhood parks, and classify a park bench versus a folding camp chair. Which response covers all four parts accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Public Goods vs. Store Goods sorting mat, local tax-budget pie cards, and neighborhood photo strips on the desk, analyze a community public park: tell who pays for it, who benefits from it, why stores do not sell neighborhood parks, and classify a park bench versus a folding camp chair. Which response covers all four parts accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-revolution-causes-instruction", title: "Policies that sparked a revolution: worked example",
     skillId: S_aivoSocialStudies5RevolutionCauses, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-revolution-causes","steps"],
@@ -1165,10 +1006,8 @@ const activities: Activity[] = [
   }, [
     "The American Revolution did not erupt overnight—it escalated over a decade through a chain of British policies and colonial responses between 1765 and 1775. After the costly French and Indian War, Britain's Parliament passed policies like the 1765 Stamp Act (taxing colonial paper goods) and the Quartering Act (requiring colonies to house and supply British troops). Because colonists had no elected lawmakers in Parliament, they answered with boycotts, petitions, and assembly protests—insisting on 'no taxation without representation.' When the 1773 Tea Act sparked the Boston Tea Party, Parliament struck back with the 1774 Coercive (Intolerable) Acts closing Boston Harbor, which pushed twelve colonies to unite at the First Continental Congress just months before fighting broke out in April 1775. Follow the worked example step by step; replay or pause any part before continuing.",
     "The American Revolution did not erupt overnight—it escalated over a decade through a chain of British policies and colonial responses between 1765 and 1775. After the costly French and Indian War, Britain's Parliament passed policies like the 1765 Stamp Act (taxing colonial paper goods) and the Quartering Act (requiring colonies to house and supply British troops). Because colonists had no elected lawmakers in Parliament, they answered with boycotts, petitions, and assembly protests—insisting on 'no taxation without representation.' When the 1773 Tea Act sparked the Boston Tea Party, Parliament struck back with the 1774 Coercive (Intolerable) Acts closing Boston Harbor, which pushed twelve colonies to unite at the First Continental Congress just months before fighting broke out in April 1775. Listen or read along; use a key word, tap, or card when ready.",
-    "The American Revolution did not erupt overnight—it escalated over a decade through a chain of British policies and colonial responses between 1765 and 1775. After the costly French and Indian War, Britain's Parliament passed policies like the 1765 Stamp Act (taxing colonial paper goods) and the Quartering Act (requiring colonies to house and supply British troops). Because colonists had no elected lawmakers in Parliament, they answered with boycotts, petitions, and assembly protests—insisting on 'no taxation without representation.' When the 1773 Tea Act sparked the Boston Tea Party, Parliament struck back with the 1774 Coercive (Intolerable) Acts closing Boston Harbor, which pushed twelve colonies to unite at the First Continental Congress just months before fighting broke out in April 1775. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1765–1775 Policy-to-Response timeline cards, cause-effect connectors, and colonial primary-source snippets mirroring the lesson board while reading aloud; no response is required yet. Say: The American Revolution did not erupt overnight—it escalated over a decade through a chain of British policies and colonial responses between 1765 and 1775. After the costly French and Indian War, Britain's Parliament passed policies like the 1765 Stamp Act (taxing colonial paper goods) and the Quartering Act (requiring colonies to house and supply British troops). Because colonists had no elected lawmakers in Parliament, they answered with boycotts, petitions, and assembly protests—insisting on 'no taxation without representation.' When the 1773 Tea Act sparked the Boston Tea Party, Parliament struck back with the 1774 Coercive (Intolerable) Acts closing Boston Harbor, which pushed twelve colonies to unite at the First Continental Congress just months before fighting broke out in April 1775.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-revolution-causes-guided", title: "Policies that sparked a revolution: guided practice",
     skillId: S_aivoSocialStudies5RevolutionCauses, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-revolution-causes","steps"],
@@ -1178,10 +1017,8 @@ const activities: Activity[] = [
   }, [
     "Check the 1765–1775 chronology table. Which colonial response directly answered Parliament's 1765 Stamp Act? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the 1765–1775 chronology table. Which colonial response directly answered Parliament's 1765 Stamp Act? Answer with a single key word, number, tap, or card choice.",
-    "Check the 1765–1775 chronology table. Which colonial response directly answered Parliament's 1765 Stamp Act? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1765–1775 Policy-to-Response timeline cards, cause-effect connectors, and colonial primary-source snippets on the desk, check the 1765–1775 chronology table. Which colonial response directly answered Parliament's 1765 Stamp Act? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-revolution-causes-independent", title: "Policies that sparked a revolution: independent check",
     skillId: S_aivoSocialStudies5RevolutionCauses, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-revolution-causes"],
@@ -1191,10 +1028,8 @@ const activities: Activity[] = [
   }, [
     "How did Parliament's Quartering Act (1765, expanded 1774) provoke resistance across American colonies? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How did Parliament's Quartering Act (1765, expanded 1774) provoke resistance across American colonies? Answer with a single key word, number, tap, or card choice.",
-    "How did Parliament's Quartering Act (1765, expanded 1774) provoke resistance across American colonies? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1765–1775 Policy-to-Response timeline cards, cause-effect connectors, and colonial primary-source snippets on the desk, how did Parliament's Quartering Act (1765, expanded 1774) provoke resistance across American colonies? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-revolution-causes-match", title: "Policies that sparked a revolution: sort and match",
     skillId: S_aivoSocialStudies5RevolutionCauses, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-revolution-causes"],
@@ -1209,10 +1044,8 @@ const activities: Activity[] = [
   }, [
     "Match each British imperial policy from 1765–1774 to the colonial response it directly triggered. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each British imperial policy from 1765–1774 to the colonial response it directly triggered. Tap, slide, or name each matching pair.",
-    "Match each British imperial policy from 1765–1774 to the colonial response it directly triggered. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1765–1775 Policy-to-Response timeline cards, cause-effect connectors, and colonial primary-source snippets on the desk, match each British imperial policy from 1765–1774 to the colonial response it directly triggered. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-revolution-causes-check", title: "Policies that sparked a revolution: formative check",
     skillId: S_aivoSocialStudies5RevolutionCauses, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-revolution-causes","rubric-cards"],
@@ -1222,10 +1055,8 @@ const activities: Activity[] = [
   }, [
     "Place these four policy-and-response milestones in exact chronological order leading toward April 1775: (A) Coercive Acts -> First Continental Congress; (B) Stamp Act -> Stamp Act Congress & boycotts; (C) Tea Act -> Boston Tea Party; (D) Fighting at Lexington and Concord. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Place these four policy-and-response milestones in exact chronological order leading toward April 1775: (A) Coercive Acts -> First Continental Congress; (B) Stamp Act -> Stamp Act Congress & boycotts; (C) Tea Act -> Boston Tea Party; (D) Fighting at Lexington and Concord. Answer with a single key word, number, tap, or card choice.",
-    "Place these four policy-and-response milestones in exact chronological order leading toward April 1775: (A) Coercive Acts -> First Continental Congress; (B) Stamp Act -> Stamp Act Congress & boycotts; (C) Tea Act -> Boston Tea Party; (D) Fighting at Lexington and Concord. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1765–1775 Policy-to-Response timeline cards, cause-effect connectors, and colonial primary-source snippets on the desk, place these four policy-and-response milestones in exact chronological order leading toward April 1775: (A) Coercive Acts -> First Continental Congress; (B) Stamp Act -> Stamp Act Congress & boycotts; (C) Tea Act -> Boston Tea Party; (D) Fighting at Lexington and Concord. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-revolution-causes-reteach", title: "Policies that sparked a revolution: another way in",
     skillId: S_aivoSocialStudies5RevolutionCauses, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-revolution-causes","steps"],
@@ -1234,10 +1065,8 @@ const activities: Activity[] = [
   }, [
     "Think of the years 1765 to 1775 as a chain of falling dominoes—each British Policy domino knocks over a Colonial Response domino, which triggers an even tougher Policy domino! Domino 1 (1765): Stamp Act & Quartering Act -> Boycotts, petitions, and assembly protests. Domino 2 (1773): Tea Act -> Boston Tea Party. Domino 3 (1774): Coercive/Intolerable Acts closing Boston Harbor -> First Continental Congress uniting the colonies. Domino 4 (April 1775): Lexington and Concord. Reading both halves of each domino—Policy -> Response—shows WHY tensions climbed step by step. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of the years 1765 to 1775 as a chain of falling dominoes—each British Policy domino knocks over a Colonial Response domino, which triggers an even tougher Policy domino! Domino 1 (1765): Stamp Act & Quartering Act -> Boycotts, petitions, and assembly protests. Domino 2 (1773): Tea Act -> Boston Tea Party. Domino 3 (1774): Coercive/Intolerable Acts closing Boston Harbor -> First Continental Congress uniting the colonies. Domino 4 (April 1775): Lexington and Concord. Reading both halves of each domino—Policy -> Response—shows WHY tensions climbed step by step. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of the years 1765 to 1775 as a chain of falling dominoes—each British Policy domino knocks over a Colonial Response domino, which triggers an even tougher Policy domino! Domino 1 (1765): Stamp Act & Quartering Act -> Boycotts, petitions, and assembly protests. Domino 2 (1773): Tea Act -> Boston Tea Party. Domino 3 (1774): Coercive/Intolerable Acts closing Boston Harbor -> First Continental Congress uniting the colonies. Domino 4 (April 1775): Lexington and Concord. Reading both halves of each domino—Policy -> Response—shows WHY tensions climbed step by step. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1765–1775 Policy-to-Response timeline cards, cause-effect connectors, and colonial primary-source snippets mirroring the lesson board while reading aloud; no response is required yet. Say: Think of the years 1765 to 1775 as a chain of falling dominoes—each British Policy domino knocks over a Colonial Response domino, which triggers an even tougher Policy domino! Domino 1 (1765): Stamp Act & Quartering Act -> Boycotts, petitions, and assembly protests. Domino 2 (1773): Tea Act -> Boston Tea Party. Domino 3 (1774): Coercive/Intolerable Acts closing Boston Harbor -> First Continental Congress uniting the colonies. Domino 4 (April 1775): Lexington and Concord. Reading both halves of each domino—Policy -> Response—shows WHY tensions climbed step by step.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-revolution-causes-transfer", title: "Policies that sparked a revolution: revolutionary history museum timeline",
     skillId: S_aivoSocialStudies5RevolutionCauses, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -1248,10 +1077,8 @@ const activities: Activity[] = [
   }, [
     "A museum curator needs to mount two missing caption cards in chronological order between 1765 and 1775. Which pair correctly orders the earlier policy-response pair before the later one? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum curator needs to mount two missing caption cards in chronological order between 1765 and 1775. Which pair correctly orders the earlier policy-response pair before the later one? Answer with a single key word, number, tap, or card choice.",
-    "A museum curator needs to mount two missing caption cards in chronological order between 1765 and 1775. Which pair correctly orders the earlier policy-response pair before the later one? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1765–1775 Policy-to-Response timeline cards, cause-effect connectors, and colonial primary-source snippets on the desk, a museum curator needs to mount two missing caption cards in chronological order between 1765 and 1775. Which pair correctly orders the earlier policy-response pair before the later one? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-revolution-causes-show", title: "Policies that sparked a revolution: show what you know",
     skillId: S_aivoSocialStudies5RevolutionCauses, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-revolution-causes","rubric-cards","help-cards"],
@@ -1262,10 +1089,8 @@ const activities: Activity[] = [
   }, [
     "Which historical summary links two British policies accurately to the colonial responses they provoked AND places those policy-response pairs in accurate chronological order toward 1775? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which historical summary links two British policies accurately to the colonial responses they provoked AND places those policy-response pairs in accurate chronological order toward 1775? Answer with a single key word, number, tap, or card choice.",
-    "Which historical summary links two British policies accurately to the colonial responses they provoked AND places those policy-response pairs in accurate chronological order toward 1775? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1765–1775 Policy-to-Response timeline cards, cause-effect connectors, and colonial primary-source snippets on the desk, which historical summary links two British policies accurately to the colonial responses they provoked AND places those policy-response pairs in accurate chronological order toward 1775? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-simple-interest-compute-instruction", title: "Compute the interest: worked example",
     skillId: S_aivoSocialStudies5SimpleInterestCompute, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-simple-interest-compute","steps"],
@@ -1274,10 +1099,8 @@ const activities: Activity[] = [
   }, [
     "When you deposit savings in a bank or credit union, the institution pays you interest as a reward for letting it hold your money. With simple interest, you earn the exact same dollar amount every year based strictly on your starting deposit (principal) and annual rate: Simple Interest = Principal × Annual Rate × Years. Follow our worked model for $200 at 5% simple interest: 5% means 5 cents per dollar (or $5 per $100), so $200 earns $10 in Year 1. Over 3 years, you earn $10 every single year—$10 × 3 = $30 total interest! Notice the proportional rule: tripling the time from 1 year to 3 years automatically triples your simple interest from $10 to $30. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you deposit savings in a bank or credit union, the institution pays you interest as a reward for letting it hold your money. With simple interest, you earn the exact same dollar amount every year based strictly on your starting deposit (principal) and annual rate: Simple Interest = Principal × Annual Rate × Years. Follow our worked model for $200 at 5% simple interest: 5% means 5 cents per dollar (or $5 per $100), so $200 earns $10 in Year 1. Over 3 years, you earn $10 every single year—$10 × 3 = $30 total interest! Notice the proportional rule: tripling the time from 1 year to 3 years automatically triples your simple interest from $10 to $30. Listen or read along; use a key word, tap, or card when ready.",
-    "When you deposit savings in a bank or credit union, the institution pays you interest as a reward for letting it hold your money. With simple interest, you earn the exact same dollar amount every year based strictly on your starting deposit (principal) and annual rate: Simple Interest = Principal × Annual Rate × Years. Follow our worked model for $200 at 5% simple interest: 5% means 5 cents per dollar (or $5 per $100), so $200 earns $10 in Year 1. Over 3 years, you earn $10 every single year—$10 × 3 = $30 total interest! Notice the proportional rule: tripling the time from 1 year to 3 years automatically triples your simple interest from $10 to $30. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful simple-interest calculation strip (Interest = Principal × Rate × Years), 100-square percent grids, and savings-growth tables mirroring the lesson board while reading aloud; no response is required yet. Say: When you deposit savings in a bank or credit union, the institution pays you interest as a reward for letting it hold your money. With simple interest, you earn the exact same dollar amount every year based strictly on your starting deposit (principal) and annual rate: Simple Interest = Principal × Annual Rate × Years. Follow our worked model for $200 at 5% simple interest: 5% means 5 cents per dollar (or $5 per $100), so $200 earns $10 in Year 1. Over 3 years, you earn $10 every single year—$10 × 3 = $30 total interest! Notice the proportional rule: tripling the time from 1 year to 3 years automatically triples your simple interest from $10 to $30.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-simple-interest-compute-guided", title: "Compute the interest: guided practice",
     skillId: S_aivoSocialStudies5SimpleInterestCompute, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-simple-interest-compute","steps"],
@@ -1287,10 +1110,8 @@ const activities: Activity[] = [
   }, [
     "Maya deposits $100 in a youth savings account earning 4% simple interest per year. How much simple interest does she earn after 1 year, and how much simple interest after 3 years? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya deposits $100 in a youth savings account earning 4% simple interest per year. How much simple interest does she earn after 1 year, and how much simple interest after 3 years? Answer with a single key word, number, tap, or card choice.",
-    "Maya deposits $100 in a youth savings account earning 4% simple interest per year. How much simple interest does she earn after 1 year, and how much simple interest after 3 years? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simple-interest calculation strip (Interest = Principal × Rate × Years), 100-square percent grids, and savings-growth tables on the desk, maya deposits $100 in a youth savings account earning 4% simple interest per year. How much simple interest does she earn after 1 year, and how much simple interest after 3 years? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-simple-interest-compute-independent", title: "Compute the interest: independent check",
     skillId: S_aivoSocialStudies5SimpleInterestCompute, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-simple-interest-compute"],
@@ -1300,10 +1121,8 @@ const activities: Activity[] = [
   }, [
     "Carlos puts $300 into a savings account paying 5% simple interest per year. Which pair correctly shows the simple interest earned after 1 year and after 3 years? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Carlos puts $300 into a savings account paying 5% simple interest per year. Which pair correctly shows the simple interest earned after 1 year and after 3 years? Answer with a single key word, number, tap, or card choice.",
-    "Carlos puts $300 into a savings account paying 5% simple interest per year. Which pair correctly shows the simple interest earned after 1 year and after 3 years? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simple-interest calculation strip (Interest = Principal × Rate × Years), 100-square percent grids, and savings-growth tables on the desk, carlos puts $300 into a savings account paying 5% simple interest per year. Which pair correctly shows the simple interest earned after 1 year and after 3 years? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-simple-interest-compute-match", title: "Compute the interest: sort and match",
     skillId: S_aivoSocialStudies5SimpleInterestCompute, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-simple-interest-compute"],
@@ -1318,10 +1137,8 @@ const activities: Activity[] = [
   }, [
     "Match each savings deposit, simple interest rate, and time period to the exact dollar amount of simple interest earned. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each savings deposit, simple interest rate, and time period to the exact dollar amount of simple interest earned. Tap, slide, or name each matching pair.",
-    "Match each savings deposit, simple interest rate, and time period to the exact dollar amount of simple interest earned. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful simple-interest calculation strip (Interest = Principal × Rate × Years), 100-square percent grids, and savings-growth tables on the desk, match each savings deposit, simple interest rate, and time period to the exact dollar amount of simple interest earned. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-simple-interest-compute-check", title: "Compute the interest: formative check",
     skillId: S_aivoSocialStudies5SimpleInterestCompute, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-simple-interest-compute","rubric-cards"],
@@ -1331,10 +1148,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a $250 deposit earns $10 of simple interest in 1 year at a 4% annual rate. Using your 1-year result, how much simple interest will that same $250 earn in 3 years, and what pattern proves it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a $250 deposit earns $10 of simple interest in 1 year at a 4% annual rate. Using your 1-year result, how much simple interest will that same $250 earn in 3 years, and what pattern proves it? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a $250 deposit earns $10 of simple interest in 1 year at a 4% annual rate. Using your 1-year result, how much simple interest will that same $250 earn in 3 years, and what pattern proves it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simple-interest calculation strip (Interest = Principal × Rate × Years), 100-square percent grids, and savings-growth tables on the desk, suppose a $250 deposit earns $10 of simple interest in 1 year at a 4% annual rate. Using your 1-year result, how much simple interest will that same $250 earn in 3 years, and what pattern proves it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-simple-interest-compute-reteach", title: "Compute the interest: another way in",
     skillId: S_aivoSocialStudies5SimpleInterestCompute, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-simple-interest-compute","steps"],
@@ -1343,10 +1158,8 @@ const activities: Activity[] = [
   }, [
     "Turn percent rates into a quick 'Per-$100 Rule'! A 3% rate means you earn $3 every year for each $100 deposited; a 5% rate means $5 every year for each $100 deposited. Suppose you save $400 at 3%: since $400 is four hundreds, 1 year earns 4 × $3 = $12. Now stack three identical year-bars side by side: Year 1 ($12) + Year 2 ($12) + Year 3 ($12) = $36! Seeing three equal year-bars proves visually why tripling the years always triples your simple interest. Follow the worked example step by step; replay or pause any part before continuing.",
     "Turn percent rates into a quick 'Per-$100 Rule'! A 3% rate means you earn $3 every year for each $100 deposited; a 5% rate means $5 every year for each $100 deposited. Suppose you save $400 at 3%: since $400 is four hundreds, 1 year earns 4 × $3 = $12. Now stack three identical year-bars side by side: Year 1 ($12) + Year 2 ($12) + Year 3 ($12) = $36! Seeing three equal year-bars proves visually why tripling the years always triples your simple interest. Listen or read along; use a key word, tap, or card when ready.",
-    "Turn percent rates into a quick 'Per-$100 Rule'! A 3% rate means you earn $3 every year for each $100 deposited; a 5% rate means $5 every year for each $100 deposited. Suppose you save $400 at 3%: since $400 is four hundreds, 1 year earns 4 × $3 = $12. Now stack three identical year-bars side by side: Year 1 ($12) + Year 2 ($12) + Year 3 ($12) = $36! Seeing three equal year-bars proves visually why tripling the years always triples your simple interest. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful simple-interest calculation strip (Interest = Principal × Rate × Years), 100-square percent grids, and savings-growth tables mirroring the lesson board while reading aloud; no response is required yet. Say: Turn percent rates into a quick 'Per-$100 Rule'! A 3% rate means you earn $3 every year for each $100 deposited; a 5% rate means $5 every year for each $100 deposited. Suppose you save $400 at 3%: since $400 is four hundreds, 1 year earns 4 × $3 = $12. Now stack three identical year-bars side by side: Year 1 ($12) + Year 2 ($12) + Year 3 ($12) = $36! Seeing three equal year-bars proves visually why tripling the years always triples your simple interest.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-simple-interest-compute-transfer", title: "Compute the interest: youth credit-union savings booth",
     skillId: S_aivoSocialStudies5SimpleInterestCompute, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -1357,10 +1170,8 @@ const activities: Activity[] = [
   }, [
     "A youth credit union offers 4% annual simple interest on a $500 scholarship deposit. How much simple interest does the account earn in 1 year, how much in 3 years, and what is the total balance after 3 years? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A youth credit union offers 4% annual simple interest on a $500 scholarship deposit. How much simple interest does the account earn in 1 year, how much in 3 years, and what is the total balance after 3 years? Answer with a single key word, number, tap, or card choice.",
-    "A youth credit union offers 4% annual simple interest on a $500 scholarship deposit. How much simple interest does the account earn in 1 year, how much in 3 years, and what is the total balance after 3 years? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simple-interest calculation strip (Interest = Principal × Rate × Years), 100-square percent grids, and savings-growth tables on the desk, a youth credit union offers 4% annual simple interest on a $500 scholarship deposit. How much simple interest does the account earn in 1 year, how much in 3 years, and what is the total balance after 3 years? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-simple-interest-compute-show", title: "Compute the interest: show what you know",
     skillId: S_aivoSocialStudies5SimpleInterestCompute, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-simple-interest-compute","rubric-cards","help-cards"],
@@ -1371,10 +1182,8 @@ const activities: Activity[] = [
   }, [
     "Priya deposits $400 at 3% annual simple interest. Compute her simple interest after 1 year and after 3 years, and show how her numbers demonstrate the tripling-time rule. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Priya deposits $400 at 3% annual simple interest. Compute her simple interest after 1 year and after 3 years, and show how her numbers demonstrate the tripling-time rule. Answer with a single key word, number, tap, or card choice.",
-    "Priya deposits $400 at 3% annual simple interest. Compute her simple interest after 1 year and after 3 years, and show how her numbers demonstrate the tripling-time rule. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simple-interest calculation strip (Interest = Principal × Rate × Years), 100-square percent grids, and savings-growth tables on the desk, priya deposits $400 at 3% annual simple interest. Compute her simple interest after 1 year and after 3 years, and show how her numbers demonstrate the tripling-time rule. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-three-perspectives-1770s-instruction", title: "One event, three sets of eyes: worked example",
     skillId: S_aivoSocialStudies5ThreePerspectives1770s, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-three-perspectives-1770s","steps"],
@@ -1383,10 +1192,8 @@ const activities: Activity[] = [
   }, [
     "Understanding the 1770s requires looking through more than one pair of eyes. The exact same events—imperial taxes, British troops, and disputes over the Appalachian frontier boundary—meant completely different things to three major groups living side by side. Keep the underlying 1774–1775 facts constant while listening to each figure's core concern: a Patriot colonist focused on self-government, unfair taxes, and opening western farmland; a British royal official focused on enforcing Parliament's laws, paying war debts, and avoiding expensive frontier battles; and a Haudenosaunee or Shawnee leader focused on defending sovereign homelands and deciding how diplomacy could keep settlers from seizing Native territory. Retelling the event through all three voices keeps history honest and human. Follow the worked example step by step; replay or pause any part before continuing.",
     "Understanding the 1770s requires looking through more than one pair of eyes. The exact same events—imperial taxes, British troops, and disputes over the Appalachian frontier boundary—meant completely different things to three major groups living side by side. Keep the underlying 1774–1775 facts constant while listening to each figure's core concern: a Patriot colonist focused on self-government, unfair taxes, and opening western farmland; a British royal official focused on enforcing Parliament's laws, paying war debts, and avoiding expensive frontier battles; and a Haudenosaunee or Shawnee leader focused on defending sovereign homelands and deciding how diplomacy could keep settlers from seizing Native territory. Retelling the event through all three voices keeps history honest and human. Listen or read along; use a key word, tap, or card when ready.",
-    "Understanding the 1770s requires looking through more than one pair of eyes. The exact same events—imperial taxes, British troops, and disputes over the Appalachian frontier boundary—meant completely different things to three major groups living side by side. Keep the underlying 1774–1775 facts constant while listening to each figure's core concern: a Patriot colonist focused on self-government, unfair taxes, and opening western farmland; a British royal official focused on enforcing Parliament's laws, paying war debts, and avoiding expensive frontier battles; and a Haudenosaunee or Shawnee leader focused on defending sovereign homelands and deciding how diplomacy could keep settlers from seizing Native territory. Retelling the event through all three voices keeps history honest and human. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-column 1770s Perspectives Chart (Colonist, British Official, Native Leader), shared-facts anchor card, and historical role profiles mirroring the lesson board while reading aloud; no response is required yet. Say: Understanding the 1770s requires looking through more than one pair of eyes. The exact same events—imperial taxes, British troops, and disputes over the Appalachian frontier boundary—meant completely different things to three major groups living side by side. Keep the underlying 1774–1775 facts constant while listening to each figure's core concern: a Patriot colonist focused on self-government, unfair taxes, and opening western farmland; a British royal official focused on enforcing Parliament's laws, paying war debts, and avoiding expensive frontier battles; and a Haudenosaunee or Shawnee leader focused on defending sovereign homelands and deciding how diplomacy could keep settlers from seizing Native territory. Retelling the event through all three voices keeps history honest and human.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-three-perspectives-1770s-guided", title: "One event, three sets of eyes: guided practice",
     skillId: S_aivoSocialStudies5ThreePerspectives1770s, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-three-perspectives-1770s","steps"],
@@ -1396,10 +1203,8 @@ const activities: Activity[] = [
   }, [
     "Using the 1774–1775 stimulus, which set accurately names one specific concern for EACH of the three historical figures while keeping the shared facts consistent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the 1774–1775 stimulus, which set accurately names one specific concern for EACH of the three historical figures while keeping the shared facts consistent? Answer with a single key word, number, tap, or card choice.",
-    "Using the 1774–1775 stimulus, which set accurately names one specific concern for EACH of the three historical figures while keeping the shared facts consistent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column 1770s Perspectives Chart (Colonist, British Official, Native Leader), shared-facts anchor card, and historical role profiles on the desk, using the 1774–1775 stimulus, which set accurately names one specific concern for EACH of the three historical figures while keeping the shared facts consistent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-three-perspectives-1770s-independent", title: "One event, three sets of eyes: independent check",
     skillId: S_aivoSocialStudies5ThreePerspectives1770s, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-three-perspectives-1770s"],
@@ -1409,10 +1214,8 @@ const activities: Activity[] = [
   }, [
     "In 1775, word spreads through the Ohio River valley that fighting has started in Massachusetts. Why did many Native nations carefully debate whether to stay neutral or ally with Britain rather than automatically joining Patriot colonists? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 1775, word spreads through the Ohio River valley that fighting has started in Massachusetts. Why did many Native nations carefully debate whether to stay neutral or ally with Britain rather than automatically joining Patriot colonists? Answer with a single key word, number, tap, or card choice.",
-    "In 1775, word spreads through the Ohio River valley that fighting has started in Massachusetts. Why did many Native nations carefully debate whether to stay neutral or ally with Britain rather than automatically joining Patriot colonists? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column 1770s Perspectives Chart (Colonist, British Official, Native Leader), shared-facts anchor card, and historical role profiles on the desk, in 1775, word spreads through the Ohio River valley that fighting has started in Massachusetts. Why did many Native nations carefully debate whether to stay neutral or ally with Britain rather than automatically joining Patriot colonists? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-three-perspectives-1770s-match", title: "One event, three sets of eyes: sort and match",
     skillId: S_aivoSocialStudies5ThreePerspectives1770s, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-three-perspectives-1770s"],
@@ -1427,10 +1230,8 @@ const activities: Activity[] = [
   }, [
     "Match each 1774–1775 statement about frontier boundaries and imperial tensions to the historical figure whose viewpoint it reflects. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each 1774–1775 statement about frontier boundaries and imperial tensions to the historical figure whose viewpoint it reflects. Tap, slide, or name each matching pair.",
-    "Match each 1774–1775 statement about frontier boundaries and imperial tensions to the historical figure whose viewpoint it reflects. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-column 1770s Perspectives Chart (Colonist, British Official, Native Leader), shared-facts anchor card, and historical role profiles on the desk, match each 1774–1775 statement about frontier boundaries and imperial tensions to the historical figure whose viewpoint it reflects. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-three-perspectives-1770s-check", title: "One event, three sets of eyes: formative check",
     skillId: S_aivoSocialStudies5ThreePerspectives1770s, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-three-perspectives-1770s","rubric-cards"],
@@ -1440,10 +1241,8 @@ const activities: Activity[] = [
   }, [
     "A classmate writes three retellings of the 1774 frontier crisis: for the colonist they say 'Britain restricted settlement west of the Appalachians,' for the British official they say 'Britain gave away all western land for free in 1774,' and for the Native leader they leave out any specific Native concern. What two errors need fixing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate writes three retellings of the 1774 frontier crisis: for the colonist they say 'Britain restricted settlement west of the Appalachians,' for the British official they say 'Britain gave away all western land for free in 1774,' and for the Native leader they leave out any specific Native concern. What two errors need fixing? Answer with a single key word, number, tap, or card choice.",
-    "A classmate writes three retellings of the 1774 frontier crisis: for the colonist they say 'Britain restricted settlement west of the Appalachians,' for the British official they say 'Britain gave away all western land for free in 1774,' and for the Native leader they leave out any specific Native concern. What two errors need fixing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column 1770s Perspectives Chart (Colonist, British Official, Native Leader), shared-facts anchor card, and historical role profiles on the desk, a classmate writes three retellings of the 1774 frontier crisis: for the colonist they say 'Britain restricted settlement west of the Appalachians,' for the British official they say 'Britain gave away all western land for free in 1774,' and for the Native leader they leave out any specific Native concern. What two errors need fixing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-three-perspectives-1770s-reteach", title: "One event, three sets of eyes: another way in",
     skillId: S_aivoSocialStudies5ThreePerspectives1770s, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-three-perspectives-1770s","steps"],
@@ -1452,10 +1251,8 @@ const activities: Activity[] = [
   }, [
     "Draw a triangle around a central box titled 'Shared 1770s Event Facts' (so all three retellings stick to the same true dates and policies). Put 'Colonist' at Corner 1 with their key concern (self-government, taxes, western farms). Put 'British Official' at Corner 2 with their key concern (imperial authority, war-debt revenue, keeping frontier peace). Put 'Native Leader' at Corner 3 with their key concern (protecting ancestral homelands, sovereignty, and safe diplomacy). Check that each voice reacts to the SAME center box from its own genuine 1770s stakes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a triangle around a central box titled 'Shared 1770s Event Facts' (so all three retellings stick to the same true dates and policies). Put 'Colonist' at Corner 1 with their key concern (self-government, taxes, western farms). Put 'British Official' at Corner 2 with their key concern (imperial authority, war-debt revenue, keeping frontier peace). Put 'Native Leader' at Corner 3 with their key concern (protecting ancestral homelands, sovereignty, and safe diplomacy). Check that each voice reacts to the SAME center box from its own genuine 1770s stakes. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a triangle around a central box titled 'Shared 1770s Event Facts' (so all three retellings stick to the same true dates and policies). Put 'Colonist' at Corner 1 with their key concern (self-government, taxes, western farms). Put 'British Official' at Corner 2 with their key concern (imperial authority, war-debt revenue, keeping frontier peace). Put 'Native Leader' at Corner 3 with their key concern (protecting ancestral homelands, sovereignty, and safe diplomacy). Check that each voice reacts to the SAME center box from its own genuine 1770s stakes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-column 1770s Perspectives Chart (Colonist, British Official, Native Leader), shared-facts anchor card, and historical role profiles mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a triangle around a central box titled 'Shared 1770s Event Facts' (so all three retellings stick to the same true dates and policies). Put 'Colonist' at Corner 1 with their key concern (self-government, taxes, western farms). Put 'British Official' at Corner 2 with their key concern (imperial authority, war-debt revenue, keeping frontier peace). Put 'Native Leader' at Corner 3 with their key concern (protecting ancestral homelands, sovereignty, and safe diplomacy). Check that each voice reacts to the SAME center box from its own genuine 1770s stakes.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-three-perspectives-1770s-transfer", title: "One event, three sets of eyes: living-history debate hall",
     skillId: S_aivoSocialStudies5ThreePerspectives1770s, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -1466,10 +1263,8 @@ const activities: Activity[] = [
   }, [
     "At a living-history forum on the 1774 Quebec Act and frontier tensions, three actors speak in character. Actor 1 worries Parliament is curbing colonial assemblies and limiting western claims; Actor 2 worries rebellion will shatter imperial trade and law; Actor 3 warns that broken land treaties endanger Indigenous villages. Who is each actor portraying? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a living-history forum on the 1774 Quebec Act and frontier tensions, three actors speak in character. Actor 1 worries Parliament is curbing colonial assemblies and limiting western claims; Actor 2 worries rebellion will shatter imperial trade and law; Actor 3 warns that broken land treaties endanger Indigenous villages. Who is each actor portraying? Answer with a single key word, number, tap, or card choice.",
-    "At a living-history forum on the 1774 Quebec Act and frontier tensions, three actors speak in character. Actor 1 worries Parliament is curbing colonial assemblies and limiting western claims; Actor 2 worries rebellion will shatter imperial trade and law; Actor 3 warns that broken land treaties endanger Indigenous villages. Who is each actor portraying? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column 1770s Perspectives Chart (Colonist, British Official, Native Leader), shared-facts anchor card, and historical role profiles on the desk, at a living-history forum on the 1774 Quebec Act and frontier tensions, three actors speak in character. Actor 1 worries Parliament is curbing colonial assemblies and limiting western claims; Actor 2 worries rebellion will shatter imperial trade and law; Actor 3 warns that broken land treaties endanger Indigenous villages. Who is each actor portraying? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-three-perspectives-1770s-show", title: "One event, three sets of eyes: show what you know",
     skillId: S_aivoSocialStudies5ThreePerspectives1770s, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-three-perspectives-1770s","rubric-cards","help-cards"],
@@ -1480,10 +1275,8 @@ const activities: Activity[] = [
   }, [
     "You must summarize the 1775 outbreak of conflict across the colonies and frontier from three consistent perspectives. Which summary keeps the facts aligned and captures one distinct concern for the colonist, British official, and Native leader? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You must summarize the 1775 outbreak of conflict across the colonies and frontier from three consistent perspectives. Which summary keeps the facts aligned and captures one distinct concern for the colonist, British official, and Native leader? Answer with a single key word, number, tap, or card choice.",
-    "You must summarize the 1775 outbreak of conflict across the colonies and frontier from three consistent perspectives. Which summary keeps the facts aligned and captures one distinct concern for the colonist, British official, and Native leader? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column 1770s Perspectives Chart (Colonist, British Official, Native Leader), shared-facts anchor card, and historical role profiles on the desk, you must summarize the 1775 outbreak of conflict across the colonies and frontier from three consistent perspectives. Which summary keeps the facts aligned and captures one distinct concern for the colonist, British official, and Native leader? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-windfall-split-instruction", title: "Split the surprise money: worked example",
     skillId: S_aivoSocialStudies5WindfallSplit, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-windfall-split","steps"],
@@ -1492,10 +1285,8 @@ const activities: Activity[] = [
   }, [
     "A windfall is unexpected extra money—like birthday cash, contest prize money, or a surprise bonus for helping with a big family project. Instead of spending a windfall all in one afternoon without thinking, smart money planners divide it intentionally across three buckets: Spending (for an enjoyable purchase now), Saving (for a larger future goal), and Giving (to support a community cause or help someone else). Every valid windfall plan passes two checks: first, the three bucket amounts MUST add up to the exact windfall total (for example, $15 + $25 + $10 = $50); second, you back up your split with a clear two-sentence justification linking each dollar amount to your real goals and values. Follow the worked example step by step; replay or pause any part before continuing.",
     "A windfall is unexpected extra money—like birthday cash, contest prize money, or a surprise bonus for helping with a big family project. Instead of spending a windfall all in one afternoon without thinking, smart money planners divide it intentionally across three buckets: Spending (for an enjoyable purchase now), Saving (for a larger future goal), and Giving (to support a community cause or help someone else). Every valid windfall plan passes two checks: first, the three bucket amounts MUST add up to the exact windfall total (for example, $15 + $25 + $10 = $50); second, you back up your split with a clear two-sentence justification linking each dollar amount to your real goals and values. Listen or read along; use a key word, tap, or card when ready.",
-    "A windfall is unexpected extra money—like birthday cash, contest prize money, or a surprise bonus for helping with a big family project. Instead of spending a windfall all in one afternoon without thinking, smart money planners divide it intentionally across three buckets: Spending (for an enjoyable purchase now), Saving (for a larger future goal), and Giving (to support a community cause or help someone else). Every valid windfall plan passes two checks: first, the three bucket amounts MUST add up to the exact windfall total (for example, $15 + $25 + $10 = $50); second, you back up your split with a clear two-sentence justification linking each dollar amount to your real goals and values. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-bucket Windfall Planner (Spending, Saving, Giving), play dollar bills, and two-sentence justification frame mirroring the lesson board while reading aloud; no response is required yet. Say: A windfall is unexpected extra money—like birthday cash, contest prize money, or a surprise bonus for helping with a big family project. Instead of spending a windfall all in one afternoon without thinking, smart money planners divide it intentionally across three buckets: Spending (for an enjoyable purchase now), Saving (for a larger future goal), and Giving (to support a community cause or help someone else). Every valid windfall plan passes two checks: first, the three bucket amounts MUST add up to the exact windfall total (for example, $15 + $25 + $10 = $50); second, you back up your split with a clear two-sentence justification linking each dollar amount to your real goals and values.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-windfall-split-guided", title: "Split the surprise money: guided practice",
     skillId: S_aivoSocialStudies5WindfallSplit, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-windfall-split","steps"],
@@ -1505,10 +1296,8 @@ const activities: Activity[] = [
   }, [
     "Tessa receives a $40 windfall from winning a school science poster contest. She wants to save half ($20) for summer art camp, give $8 to a neighborhood food pantry, and put the rest in spending. How much goes into her Spending bucket so her plan balances exactly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tessa receives a $40 windfall from winning a school science poster contest. She wants to save half ($20) for summer art camp, give $8 to a neighborhood food pantry, and put the rest in spending. How much goes into her Spending bucket so her plan balances exactly? Answer with a single key word, number, tap, or card choice.",
-    "Tessa receives a $40 windfall from winning a school science poster contest. She wants to save half ($20) for summer art camp, give $8 to a neighborhood food pantry, and put the rest in spending. How much goes into her Spending bucket so her plan balances exactly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bucket Windfall Planner (Spending, Saving, Giving), play dollar bills, and two-sentence justification frame on the desk, tessa receives a $40 windfall from winning a school science poster contest. She wants to save half ($20) for summer art camp, give $8 to a neighborhood food pantry, and put the rest in spending. How much goes into her Spending bucket so her plan balances exactly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-windfall-split-independent", title: "Split the surprise money: independent check",
     skillId: S_aivoSocialStudies5WindfallSplit, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-windfall-split"],
@@ -1518,10 +1307,8 @@ const activities: Activity[] = [
   }, [
     "Devon gets a $60 windfall and sets two priorities: include all three buckets (spending, saving, giving) and put at least half ($30 or more) toward his future acoustic guitar. Which split balances to $60 and fits his priorities? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon gets a $60 windfall and sets two priorities: include all three buckets (spending, saving, giving) and put at least half ($30 or more) toward his future acoustic guitar. Which split balances to $60 and fits his priorities? Answer with a single key word, number, tap, or card choice.",
-    "Devon gets a $60 windfall and sets two priorities: include all three buckets (spending, saving, giving) and put at least half ($30 or more) toward his future acoustic guitar. Which split balances to $60 and fits his priorities? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bucket Windfall Planner (Spending, Saving, Giving), play dollar bills, and two-sentence justification frame on the desk, devon gets a $60 windfall and sets two priorities: include all three buckets (spending, saving, giving) and put at least half ($30 or more) toward his future acoustic guitar. Which split balances to $60 and fits his priorities? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-windfall-split-match", title: "Split the surprise money: sort and match",
     skillId: S_aivoSocialStudies5WindfallSplit, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-windfall-split"],
@@ -1536,10 +1323,8 @@ const activities: Activity[] = [
   }, [
     "Match each action in a windfall plan to the bucket or verification step it belongs to. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each action in a windfall plan to the bucket or verification step it belongs to. Tap, slide, or name each matching pair.",
-    "Match each action in a windfall plan to the bucket or verification step it belongs to. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-bucket Windfall Planner (Spending, Saving, Giving), play dollar bills, and two-sentence justification frame on the desk, match each action in a windfall plan to the bucket or verification step it belongs to. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-windfall-split-check", title: "Split the surprise money: formative check",
     skillId: S_aivoSocialStudies5WindfallSplit, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-windfall-split","rubric-cards"],
@@ -1549,10 +1334,8 @@ const activities: Activity[] = [
   }, [
     "Two students split a $30 windfall into $10 spending, $15 saving, and $5 giving. Student A writes: 'I picked these numbers because they looked neat and fun.' Student B writes: 'I put the largest share ($15) in saving to reach my $45 skateboard goal sooner, while keeping $10 for a craft kit today. Setting aside $5 for giving lets me support our class food drive.' Why is Student B's justification stronger? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two students split a $30 windfall into $10 spending, $15 saving, and $5 giving. Student A writes: 'I picked these numbers because they looked neat and fun.' Student B writes: 'I put the largest share ($15) in saving to reach my $45 skateboard goal sooner, while keeping $10 for a craft kit today. Setting aside $5 for giving lets me support our class food drive.' Why is Student B's justification stronger? Answer with a single key word, number, tap, or card choice.",
-    "Two students split a $30 windfall into $10 spending, $15 saving, and $5 giving. Student A writes: 'I picked these numbers because they looked neat and fun.' Student B writes: 'I put the largest share ($15) in saving to reach my $45 skateboard goal sooner, while keeping $10 for a craft kit today. Setting aside $5 for giving lets me support our class food drive.' Why is Student B's justification stronger? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bucket Windfall Planner (Spending, Saving, Giving), play dollar bills, and two-sentence justification frame on the desk, two students split a $30 windfall into $10 spending, $15 saving, and $5 giving. Student A writes: 'I picked these numbers because they looked neat and fun.' Student B writes: 'I put the largest share ($15) in saving to reach my $45 skateboard goal sooner, while keeping $10 for a craft kit today. Setting aside $5 for giving lets me support our class food drive.' Why is Student B's justification stronger? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-windfall-split-reteach", title: "Split the surprise money: another way in",
     skillId: S_aivoSocialStudies5WindfallSplit, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-5-windfall-split","steps"],
@@ -1561,10 +1344,8 @@ const activities: Activity[] = [
   }, [
     "Use a three-jar drawing whenever surprise money arrives: Jar 1 = Spend, Jar 2 = Save, Jar 3 = Give. Step 1: Write the exact windfall amount across the top (for example, $80). Step 2: Decide which jar matches your biggest priority right now (such as saving for camp) and drop dollars into all three jars. Step 3: Add Jar 1 + Jar 2 + Jar 3—if the total is over or under $80, adjust before stopping! Step 4: Write two crisp sentences: Sentence 1 explains your Saving and Spending choices; Sentence 2 explains your Giving choice. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a three-jar drawing whenever surprise money arrives: Jar 1 = Spend, Jar 2 = Save, Jar 3 = Give. Step 1: Write the exact windfall amount across the top (for example, $80). Step 2: Decide which jar matches your biggest priority right now (such as saving for camp) and drop dollars into all three jars. Step 3: Add Jar 1 + Jar 2 + Jar 3—if the total is over or under $80, adjust before stopping! Step 4: Write two crisp sentences: Sentence 1 explains your Saving and Spending choices; Sentence 2 explains your Giving choice. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a three-jar drawing whenever surprise money arrives: Jar 1 = Spend, Jar 2 = Save, Jar 3 = Give. Step 1: Write the exact windfall amount across the top (for example, $80). Step 2: Decide which jar matches your biggest priority right now (such as saving for camp) and drop dollars into all three jars. Step 3: Add Jar 1 + Jar 2 + Jar 3—if the total is over or under $80, adjust before stopping! Step 4: Write two crisp sentences: Sentence 1 explains your Saving and Spending choices; Sentence 2 explains your Giving choice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-bucket Windfall Planner (Spending, Saving, Giving), play dollar bills, and two-sentence justification frame mirroring the lesson board while reading aloud; no response is required yet. Say: Use a three-jar drawing whenever surprise money arrives: Jar 1 = Spend, Jar 2 = Save, Jar 3 = Give. Step 1: Write the exact windfall amount across the top (for example, $80). Step 2: Decide which jar matches your biggest priority right now (such as saving for camp) and drop dollars into all three jars. Step 3: Add Jar 1 + Jar 2 + Jar 3—if the total is over or under $80, adjust before stopping! Step 4: Write two crisp sentences: Sentence 1 explains your Saving and Spending choices; Sentence 2 explains your Giving choice.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-windfall-split-transfer", title: "Split the surprise money: family garage-sale bonus",
     skillId: S_aivoSocialStudies5WindfallSplit, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -1575,10 +1356,8 @@ const activities: Activity[] = [
   }, [
     "After helping run a family garage sale, you earn an $80 bonus. You want to put at least $40 toward a robotics-camp deposit, donate something to a trail cleanup group, and still enjoy a weekend treat. Which split balances to $80 and honors every goal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After helping run a family garage sale, you earn an $80 bonus. You want to put at least $40 toward a robotics-camp deposit, donate something to a trail cleanup group, and still enjoy a weekend treat. Which split balances to $80 and honors every goal? Answer with a single key word, number, tap, or card choice.",
-    "After helping run a family garage sale, you earn an $80 bonus. You want to put at least $40 toward a robotics-camp deposit, donate something to a trail cleanup group, and still enjoy a weekend treat. Which split balances to $80 and honors every goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bucket Windfall Planner (Spending, Saving, Giving), play dollar bills, and two-sentence justification frame on the desk, after helping run a family garage sale, you earn an $80 bonus. You want to put at least $40 toward a robotics-camp deposit, donate something to a trail cleanup group, and still enjoy a weekend treat. Which split balances to $80 and honors every goal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-aivo-social-studies-5-windfall-split-show", title: "Split the surprise money: show what you know",
     skillId: S_aivoSocialStudies5WindfallSplit, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-5-windfall-split","rubric-cards","help-cards"],
@@ -1589,10 +1368,8 @@ const activities: Activity[] = [
   }, [
     "You win a $50 essay-contest windfall and want to save at least $25 toward a digital camera, donate part to the local library book drive, and keep a small spending treat. Which response shows an accurate three-bucket split AND a strong two-sentence justification? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You win a $50 essay-contest windfall and want to save at least $25 toward a digital camera, donate part to the local library book drive, and keep a small spending treat. Which response shows an accurate three-bucket split AND a strong two-sentence justification? Answer with a single key word, number, tap, or card choice.",
-    "You win a $50 essay-contest windfall and want to save at least $25 toward a digital camera, donate part to the local library book drive, and keep a small spending treat. Which response shows an accurate three-bucket split AND a strong two-sentence justification? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bucket Windfall Planner (Spending, Saving, Giving), play dollar bills, and two-sentence justification frame on the desk, you win a $50 essay-contest windfall and want to save at least $25 toward a digital camera, donate part to the local library book drive, and keep a small spending treat. Which response shows an accurate three-bucket split AND a strong two-sentence justification? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d2-civ-2-instruction", title: "Explain rights and responsibilities of citizens: worked example",
     skillId: S_c35D2Civ2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-c3-5-d2-civ-2","steps"],
@@ -1601,10 +1378,8 @@ const activities: Activity[] = [
   }, [
     "A democracy is not a machine that runs itself—it depends every single day on responsible citizen participation. Citizens hold vital rights like voting in elections, petitioning lawmakers, speaking openly about public issues, and receiving fair jury trials. Yet each right survives only because citizens accept matching responsibilities: a right to a fair jury trial works only when adults answer jury summonses honestly; free elections produce wise leaders only when voters research candidates and show up at the polls; and public debates stay constructive only when participants listen respectfully and follow shared laws. Even before age 18, fifth graders practice democratic citizenship by staying informed, speaking up constructively on school or neighborhood issues, and honoring community rules. Follow the worked example step by step; replay or pause any part before continuing.",
     "A democracy is not a machine that runs itself—it depends every single day on responsible citizen participation. Citizens hold vital rights like voting in elections, petitioning lawmakers, speaking openly about public issues, and receiving fair jury trials. Yet each right survives only because citizens accept matching responsibilities: a right to a fair jury trial works only when adults answer jury summonses honestly; free elections produce wise leaders only when voters research candidates and show up at the polls; and public debates stay constructive only when participants listen respectfully and follow shared laws. Even before age 18, fifth graders practice democratic citizenship by staying informed, speaking up constructively on school or neighborhood issues, and honoring community rules. Listen or read along; use a key word, tap, or card when ready.",
-    "A democracy is not a machine that runs itself—it depends every single day on responsible citizen participation. Citizens hold vital rights like voting in elections, petitioning lawmakers, speaking openly about public issues, and receiving fair jury trials. Yet each right survives only because citizens accept matching responsibilities: a right to a fair jury trial works only when adults answer jury summonses honestly; free elections produce wise leaders only when voters research candidates and show up at the polls; and public debates stay constructive only when participants listen respectfully and follow shared laws. Even before age 18, fifth graders practice democratic citizenship by staying informed, speaking up constructively on school or neighborhood issues, and honoring community rules. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Democratic Participation Case Cards, Rights-and-Duties T-chart, and civic scenario sorting board mirroring the lesson board while reading aloud; no response is required yet. Say: A democracy is not a machine that runs itself—it depends every single day on responsible citizen participation. Citizens hold vital rights like voting in elections, petitioning lawmakers, speaking openly about public issues, and receiving fair jury trials. Yet each right survives only because citizens accept matching responsibilities: a right to a fair jury trial works only when adults answer jury summonses honestly; free elections produce wise leaders only when voters research candidates and show up at the polls; and public debates stay constructive only when participants listen respectfully and follow shared laws. Even before age 18, fifth graders practice democratic citizenship by staying informed, speaking up constructively on school or neighborhood issues, and honoring community rules.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d2-civ-2-guided", title: "Explain rights and responsibilities of citizens: guided practice",
     skillId: S_c35D2Civ2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-5-d2-civ-2","steps"],
@@ -1614,10 +1389,8 @@ const activities: Activity[] = [
   }, [
     "Read the Oakridge Civic Brief. Why does the democratic right to a fair trial by jury depend directly on a matching citizen responsibility? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the Oakridge Civic Brief. Why does the democratic right to a fair trial by jury depend directly on a matching citizen responsibility? Answer with a single key word, number, tap, or card choice.",
-    "Read the Oakridge Civic Brief. Why does the democratic right to a fair trial by jury depend directly on a matching citizen responsibility? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Democratic Participation Case Cards, Rights-and-Duties T-chart, and civic scenario sorting board on the desk, read the Oakridge Civic Brief. Why does the democratic right to a fair trial by jury depend directly on a matching citizen responsibility? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d2-civ-2-independent", title: "Explain rights and responsibilities of citizens: independent check",
     skillId: S_c35D2Civ2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-c3-5-d2-civ-2"],
@@ -1627,10 +1400,8 @@ const activities: Activity[] = [
   }, [
     "Before a city election on whether to fund a new public library branch, Mr. Alvarez reads both sides of the ballot summary, attends a neighborhood Q&A forum, and casts his vote on Election Day. What democratic principle is Mr. Alvarez demonstrating? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a city election on whether to fund a new public library branch, Mr. Alvarez reads both sides of the ballot summary, attends a neighborhood Q&A forum, and casts his vote on Election Day. What democratic principle is Mr. Alvarez demonstrating? Answer with a single key word, number, tap, or card choice.",
-    "Before a city election on whether to fund a new public library branch, Mr. Alvarez reads both sides of the ballot summary, attends a neighborhood Q&A forum, and casts his vote on Election Day. What democratic principle is Mr. Alvarez demonstrating? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Democratic Participation Case Cards, Rights-and-Duties T-chart, and civic scenario sorting board on the desk, before a city election on whether to fund a new public library branch, Mr. Alvarez reads both sides of the ballot summary, attends a neighborhood Q&A forum, and casts his vote on Election Day. What democratic principle is Mr. Alvarez demonstrating? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d2-civ-2-match", title: "Explain rights and responsibilities of citizens: sort and match",
     skillId: S_c35D2Civ2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-c3-5-d2-civ-2"],
@@ -1645,10 +1416,8 @@ const activities: Activity[] = [
   }, [
     "Match each civic scenario to whether it illustrates a Citizen Right or a Citizen Responsibility that keeps democracy working. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each civic scenario to whether it illustrates a Citizen Right or a Citizen Responsibility that keeps democracy working. Tap, slide, or name each matching pair.",
-    "Match each civic scenario to whether it illustrates a Citizen Right or a Citizen Responsibility that keeps democracy working. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Democratic Participation Case Cards, Rights-and-Duties T-chart, and civic scenario sorting board on the desk, match each civic scenario to whether it illustrates a Citizen Right or a Citizen Responsibility that keeps democracy working. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d2-civ-2-check", title: "Explain rights and responsibilities of citizens: formative check",
     skillId: S_c35D2Civ2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-c3-5-d2-civ-2","rubric-cards"],
@@ -1658,10 +1427,8 @@ const activities: Activity[] = [
   }, [
     "Suppose only 10% of voters in a town bother to vote, few residents attend public hearings, and people regularly ignore jury notices. What is the most likely consequence for their local democracy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose only 10% of voters in a town bother to vote, few residents attend public hearings, and people regularly ignore jury notices. What is the most likely consequence for their local democracy? Answer with a single key word, number, tap, or card choice.",
-    "Suppose only 10% of voters in a town bother to vote, few residents attend public hearings, and people regularly ignore jury notices. What is the most likely consequence for their local democracy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Democratic Participation Case Cards, Rights-and-Duties T-chart, and civic scenario sorting board on the desk, suppose only 10% of voters in a town bother to vote, few residents attend public hearings, and people regularly ignore jury notices. What is the most likely consequence for their local democracy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d2-civ-2-reteach", title: "Explain rights and responsibilities of citizens: another way in",
     skillId: S_c35D2Civ2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-c3-5-d2-civ-2","steps"],
@@ -1670,10 +1437,8 @@ const activities: Activity[] = [
   }, [
     "Imagine democracy as a community rowboat: everyone holds the RIGHT to ride safely in the boat and help steer where it goes, and everyone shares the RESPONSIBILITY to pick up an oar—staying informed, voting when eligible, obeying laws, serving on juries, and speaking up constructively for neighbors. If people enjoy the ride while dropping every oar, the boat drifts off course! Whenever you analyze a civic scenario, ask two questions: (1) Does this show a protected Right or a shared Responsibility? (2) How does doing this duty keep the whole democracy strong? Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine democracy as a community rowboat: everyone holds the RIGHT to ride safely in the boat and help steer where it goes, and everyone shares the RESPONSIBILITY to pick up an oar—staying informed, voting when eligible, obeying laws, serving on juries, and speaking up constructively for neighbors. If people enjoy the ride while dropping every oar, the boat drifts off course! Whenever you analyze a civic scenario, ask two questions: (1) Does this show a protected Right or a shared Responsibility? (2) How does doing this duty keep the whole democracy strong? Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine democracy as a community rowboat: everyone holds the RIGHT to ride safely in the boat and help steer where it goes, and everyone shares the RESPONSIBILITY to pick up an oar—staying informed, voting when eligible, obeying laws, serving on juries, and speaking up constructively for neighbors. If people enjoy the ride while dropping every oar, the boat drifts off course! Whenever you analyze a civic scenario, ask two questions: (1) Does this show a protected Right or a shared Responsibility? (2) How does doing this duty keep the whole democracy strong? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Democratic Participation Case Cards, Rights-and-Duties T-chart, and civic scenario sorting board mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine democracy as a community rowboat: everyone holds the RIGHT to ride safely in the boat and help steer where it goes, and everyone shares the RESPONSIBILITY to pick up an oar—staying informed, voting when eligible, obeying laws, serving on juries, and speaking up constructively for neighbors. If people enjoy the ride while dropping every oar, the boat drifts off course! Whenever you analyze a civic scenario, ask two questions: (1) Does this show a protected Right or a shared Responsibility? (2) How does doing this duty keep the whole democracy strong?",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d2-civ-2-transfer", title: "Explain rights and responsibilities of citizens: school-board public comment night",
     skillId: S_c35D2Civ2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -1684,10 +1449,8 @@ const activities: Activity[] = [
   }, [
     "A group of fifth graders researches sidewalk safety near their elementary school, gathers neighbor signatures on a respectful petition, and presents their data during public comment at a school-board meeting. Which civic combination does this show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A group of fifth graders researches sidewalk safety near their elementary school, gathers neighbor signatures on a respectful petition, and presents their data during public comment at a school-board meeting. Which civic combination does this show? Answer with a single key word, number, tap, or card choice.",
-    "A group of fifth graders researches sidewalk safety near their elementary school, gathers neighbor signatures on a respectful petition, and presents their data during public comment at a school-board meeting. Which civic combination does this show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Democratic Participation Case Cards, Rights-and-Duties T-chart, and civic scenario sorting board on the desk, a group of fifth graders researches sidewalk safety near their elementary school, gathers neighbor signatures on a respectful petition, and presents their data during public comment at a school-board meeting. Which civic combination does this show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d2-civ-2-show", title: "Explain rights and responsibilities of citizens: show what you know",
     skillId: S_c35D2Civ2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-c3-5-d2-civ-2","rubric-cards","help-cards"],
@@ -1698,10 +1461,8 @@ const activities: Activity[] = [
   }, [
     "Which response accurately names two rights citizens hold, pairs them with two responsibilities that keep democracy working, and gives an everyday example of how individual participation matters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which response accurately names two rights citizens hold, pairs them with two responsibilities that keep democracy working, and gives an everyday example of how individual participation matters? Answer with a single key word, number, tap, or card choice.",
-    "Which response accurately names two rights citizens hold, pairs them with two responsibilities that keep democracy working, and gives an everyday example of how individual participation matters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Democratic Participation Case Cards, Rights-and-Duties T-chart, and civic scenario sorting board on the desk, which response accurately names two rights citizens hold, pairs them with two responsibilities that keep democracy working, and gives an everyday example of how individual participation matters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d3-src-1-instruction", title: "Evaluate sources for relevance and accuracy: worked example",
     skillId: S_c35D3Src1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-c3-5-d3-src-1","steps"],
@@ -1710,10 +1471,8 @@ const activities: Activity[] = [
   }, [
     "Good historians do not grab the very first source they see—they evaluate every source for RELEVANCE (does it actually help answer my specific inquiry question?) and ORIGIN, CONTEXT, & BIAS (who made it, when, and why?). Look at our four Erie Canal sources for the 1825 trade question: Source 1 (an 1826 mill ledger) is a firsthand primary source directly measuring 1825–1826 shipments, and Source 2 (a 2023 museum article citing state records) is a trustworthy secondary source synthesizing evidence across towns. Source 4 is accurate for renting bikes in 2024, yet it goes into the 'does not help' pile because it says nothing about 1825 trade! And Source 3—written in 1825 by a rival turnpike road company—is relevant to understanding opposition, yet its financial stake signals clear bias that must be checked against neutral shipping data. Follow the worked example step by step; replay or pause any part before continuing.",
     "Good historians do not grab the very first source they see—they evaluate every source for RELEVANCE (does it actually help answer my specific inquiry question?) and ORIGIN, CONTEXT, & BIAS (who made it, when, and why?). Look at our four Erie Canal sources for the 1825 trade question: Source 1 (an 1826 mill ledger) is a firsthand primary source directly measuring 1825–1826 shipments, and Source 2 (a 2023 museum article citing state records) is a trustworthy secondary source synthesizing evidence across towns. Source 4 is accurate for renting bikes in 2024, yet it goes into the 'does not help' pile because it says nothing about 1825 trade! And Source 3—written in 1825 by a rival turnpike road company—is relevant to understanding opposition, yet its financial stake signals clear bias that must be checked against neutral shipping data. Listen or read along; use a key word, tap, or card when ready.",
-    "Good historians do not grab the very first source they see—they evaluate every source for RELEVANCE (does it actually help answer my specific inquiry question?) and ORIGIN, CONTEXT, & BIAS (who made it, when, and why?). Look at our four Erie Canal sources for the 1825 trade question: Source 1 (an 1826 mill ledger) is a firsthand primary source directly measuring 1825–1826 shipments, and Source 2 (a 2023 museum article citing state records) is a trustworthy secondary source synthesizing evidence across towns. Source 4 is accurate for renting bikes in 2024, yet it goes into the 'does not help' pile because it says nothing about 1825 trade! And Source 3—written in 1825 by a rival turnpike road company—is relevant to understanding opposition, yet its financial stake signals clear bias that must be checked against neutral shipping data. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Erie Canal inquiry-question card, four numbered Source Evaluation Cards (Origin, Date, Type, Relevance), and two-pile sorting mat mirroring the lesson board while reading aloud; no response is required yet. Say: Good historians do not grab the very first source they see—they evaluate every source for RELEVANCE (does it actually help answer my specific inquiry question?) and ORIGIN, CONTEXT, & BIAS (who made it, when, and why?). Look at our four Erie Canal sources for the 1825 trade question: Source 1 (an 1826 mill ledger) is a firsthand primary source directly measuring 1825–1826 shipments, and Source 2 (a 2023 museum article citing state records) is a trustworthy secondary source synthesizing evidence across towns. Source 4 is accurate for renting bikes in 2024, yet it goes into the 'does not help' pile because it says nothing about 1825 trade! And Source 3—written in 1825 by a rival turnpike road company—is relevant to understanding opposition, yet its financial stake signals clear bias that must be checked against neutral shipping data.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d3-src-1-guided", title: "Evaluate sources for relevance and accuracy: guided practice",
     skillId: S_c35D3Src1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-5-d3-src-1","steps"],
@@ -1723,10 +1482,8 @@ const activities: Activity[] = [
   }, [
     "Check the four sources against our inquiry question ('How did the opening of the Erie Canal in 1825 change trade for New York towns?'). Which source belongs in the 'Does Not Help My Question' pile, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the four sources against our inquiry question ('How did the opening of the Erie Canal in 1825 change trade for New York towns?'). Which source belongs in the 'Does Not Help My Question' pile, and why? Answer with a single key word, number, tap, or card choice.",
-    "Check the four sources against our inquiry question ('How did the opening of the Erie Canal in 1825 change trade for New York towns?'). Which source belongs in the 'Does Not Help My Question' pile, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Erie Canal inquiry-question card, four numbered Source Evaluation Cards (Origin, Date, Type, Relevance), and two-pile sorting mat on the desk, check the four sources against our inquiry question ('How did the opening of the Erie Canal in 1825 change trade for New York towns?'). Which source belongs in the 'Does Not Help My Question' pile, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d3-src-1-independent", title: "Evaluate sources for relevance and accuracy: independent check",
     skillId: S_c35D3Src1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-c3-5-d3-src-1"],
@@ -1736,10 +1493,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at Source 3 (the 1825 pamphlet paid for by the Mohawk Turnpike Road Company). How do its origin (who made it) and context affect how much a researcher should trust its claim that canal barges were unsafe? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look closely at Source 3 (the 1825 pamphlet paid for by the Mohawk Turnpike Road Company). How do its origin (who made it) and context affect how much a researcher should trust its claim that canal barges were unsafe? Answer with a single key word, number, tap, or card choice.",
-    "Look closely at Source 3 (the 1825 pamphlet paid for by the Mohawk Turnpike Road Company). How do its origin (who made it) and context affect how much a researcher should trust its claim that canal barges were unsafe? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Erie Canal inquiry-question card, four numbered Source Evaluation Cards (Origin, Date, Type, Relevance), and two-pile sorting mat on the desk, look closely at Source 3 (the 1825 pamphlet paid for by the Mohawk Turnpike Road Company). How do its origin (who made it) and context affect how much a researcher should trust its claim that canal barges were unsafe? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d3-src-1-match", title: "Evaluate sources for relevance and accuracy: sort and match",
     skillId: S_c35D3Src1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-c3-5-d3-src-1"],
@@ -1754,10 +1509,8 @@ const activities: Activity[] = [
   }, [
     "Sort each Erie Canal source card into the evaluation category that best describes its usefulness for the 1825 trade question. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each Erie Canal source card into the evaluation category that best describes its usefulness for the 1825 trade question. Tap, slide, or name each matching pair.",
-    "Sort each Erie Canal source card into the evaluation category that best describes its usefulness for the 1825 trade question. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Erie Canal inquiry-question card, four numbered Source Evaluation Cards (Origin, Date, Type, Relevance), and two-pile sorting mat on the desk, sort each Erie Canal source card into the evaluation category that best describes its usefulness for the 1825 trade question. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d3-src-1-check", title: "Evaluate sources for relevance and accuracy: formative check",
     skillId: S_c35D3Src1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-c3-5-d3-src-1","rubric-cards"],
@@ -1767,10 +1520,8 @@ const activities: Activity[] = [
   }, [
     "Why is combining Source 1 (1826 mill ledger) AND Source 2 (2023 museum article citing 1820–1835 toll records) stronger than relying on Source 3 alone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is combining Source 1 (1826 mill ledger) AND Source 2 (2023 museum article citing 1820–1835 toll records) stronger than relying on Source 3 alone? Answer with a single key word, number, tap, or card choice.",
-    "Why is combining Source 1 (1826 mill ledger) AND Source 2 (2023 museum article citing 1820–1835 toll records) stronger than relying on Source 3 alone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Erie Canal inquiry-question card, four numbered Source Evaluation Cards (Origin, Date, Type, Relevance), and two-pile sorting mat on the desk, why is combining Source 1 (1826 mill ledger) AND Source 2 (2023 museum article citing 1820–1835 toll records) stronger than relying on Source 3 alone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d3-src-1-reteach", title: "Evaluate sources for relevance and accuracy: another way in",
     skillId: S_c35D3Src1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-c3-5-d3-src-1","steps"],
@@ -1779,10 +1530,8 @@ const activities: Activity[] = [
   }, [
     "Run every research source through a three-step 'Q-W-W' Filter before taking notes. Step 1 (Question match): Does this source give facts that actually answer MY question? If not—even if it is fun to read—park it in 'Does Not Help.' Step 2 (Who made it & why?): Check the author or sponsor—do they have a money or opinion stake that could slant the story (like a rival turnpike company attacking a canal)? Step 3 (When was it made?): Note whether it is a firsthand primary record from the time or a well-researched secondary source citing evidence, then cross-check multiple reliable sources together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run every research source through a three-step 'Q-W-W' Filter before taking notes. Step 1 (Question match): Does this source give facts that actually answer MY question? If not—even if it is fun to read—park it in 'Does Not Help.' Step 2 (Who made it & why?): Check the author or sponsor—do they have a money or opinion stake that could slant the story (like a rival turnpike company attacking a canal)? Step 3 (When was it made?): Note whether it is a firsthand primary record from the time or a well-researched secondary source citing evidence, then cross-check multiple reliable sources together. Listen or read along; use a key word, tap, or card when ready.",
-    "Run every research source through a three-step 'Q-W-W' Filter before taking notes. Step 1 (Question match): Does this source give facts that actually answer MY question? If not—even if it is fun to read—park it in 'Does Not Help.' Step 2 (Who made it & why?): Check the author or sponsor—do they have a money or opinion stake that could slant the story (like a rival turnpike company attacking a canal)? Step 3 (When was it made?): Note whether it is a firsthand primary record from the time or a well-researched secondary source citing evidence, then cross-check multiple reliable sources together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Erie Canal inquiry-question card, four numbered Source Evaluation Cards (Origin, Date, Type, Relevance), and two-pile sorting mat mirroring the lesson board while reading aloud; no response is required yet. Say: Run every research source through a three-step 'Q-W-W' Filter before taking notes. Step 1 (Question match): Does this source give facts that actually answer MY question? If not—even if it is fun to read—park it in 'Does Not Help.' Step 2 (Who made it & why?): Check the author or sponsor—do they have a money or opinion stake that could slant the story (like a rival turnpike company attacking a canal)? Step 3 (When was it made?): Note whether it is a firsthand primary record from the time or a well-researched secondary source citing evidence, then cross-check multiple reliable sources together.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d3-src-1-transfer", title: "Evaluate sources for relevance and accuracy: fifth-grade history-fair research table",
     skillId: S_c35D3Src1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g5-transfer","band:3-5"],
@@ -1793,10 +1542,8 @@ const activities: Activity[] = [
   }, [
     "Your research question is: 'How did the 1903 Wright brothers flight at Kitty Hawk work?' You find (A) Orville Wright's 1903 diary entry describing wind speed and wingspan, (B) a 2022 airline ad selling beach vacations to North Carolina, and (C) a Smithsonian aerospace historian's diagram based on original flight logs. Which decision sorts these sources best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your research question is: 'How did the 1903 Wright brothers flight at Kitty Hawk work?' You find (A) Orville Wright's 1903 diary entry describing wind speed and wingspan, (B) a 2022 airline ad selling beach vacations to North Carolina, and (C) a Smithsonian aerospace historian's diagram based on original flight logs. Which decision sorts these sources best? Answer with a single key word, number, tap, or card choice.",
-    "Your research question is: 'How did the 1903 Wright brothers flight at Kitty Hawk work?' You find (A) Orville Wright's 1903 diary entry describing wind speed and wingspan, (B) a 2022 airline ad selling beach vacations to North Carolina, and (C) a Smithsonian aerospace historian's diagram based on original flight logs. Which decision sorts these sources best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Erie Canal inquiry-question card, four numbered Source Evaluation Cards (Origin, Date, Type, Relevance), and two-pile sorting mat on the desk, your research question is: 'How did the 1903 Wright brothers flight at Kitty Hawk work?' You find (A) Orville Wright's 1903 diary entry describing wind speed and wingspan, (B) a 2022 airline ad selling beach vacations to North Carolina, and (C) a Smithsonian aerospace historian's diagram based on original flight logs. Which decision sorts these sources best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
-  remActivity({
+  ], "3-5", "social-studies-g5", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g5-c3-5-d3-src-1-show", title: "Evaluate sources for relevance and accuracy: show what you know",
     skillId: S_c35D3Src1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-c3-5-d3-src-1","rubric-cards","help-cards"],
@@ -1807,9 +1554,7 @@ const activities: Activity[] = [
   }, [
     "A researcher asks: 'Why did salmon harvests decline on Cedar River after 1960?' They examine (1) 1955–1975 state wildlife fish-count tables, (2) a 1962 flyer from a dam-building contractor promising zero impact on fish, and (3) a 2025 recipe blog for grilled salmon. Which evaluation best sorts relevance AND weighs origin and bias? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A researcher asks: 'Why did salmon harvests decline on Cedar River after 1960?' They examine (1) 1955–1975 state wildlife fish-count tables, (2) a 1962 flyer from a dam-building contractor promising zero impact on fish, and (3) a 2025 recipe blog for grilled salmon. Which evaluation best sorts relevance AND weighs origin and bias? Answer with a single key word, number, tap, or card choice.",
-    "A researcher asks: 'Why did salmon harvests decline on Cedar River after 1960?' They examine (1) 1955–1975 state wildlife fish-count tables, (2) a 1962 flyer from a dam-building contractor promising zero impact on fish, and (3) a 2025 recipe blog for grilled salmon. Which evaluation best sorts relevance AND weighs origin and bias? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Erie Canal inquiry-question card, four numbered Source Evaluation Cards (Origin, Date, Type, Relevance), and two-pile sorting mat on the desk, a researcher asks: 'Why did salmon harvests decline on Cedar River after 1960?' They examine (1) 1955–1975 state wildlife fish-count tables, (2) a 1962 flyer from a dam-building contractor promising zero impact on fish, and (3) a 2025 recipe blog for grilled salmon. Which evaluation best sorts relevance AND weighs origin and bias? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g5"),
+  ], "3-5", "social-studies-g5", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1829,7 +1574,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social Studies · Grade 5 · Skill Lessons · Fall 2026", "3-5", "First Amendment excerpt cards, everyday civic scenario strips, and three-column freedom mat (Speech, Press, Religion); monthly class-economy running-balance ledger sheet, income/expense transaction slips, and error-check highlighter; thirteen-colonies regional outline map, three-column Geography-Economy-Labor chart, and colonial trade cards"),
+  levelAdaptations: remWaveLevelAdaptations("Social Studies · Grade 5 · Skill Lessons · Fall 2026", "3-5", "First Amendment excerpt cards, everyday civic scenario strips, and three-column freedom mat (Speech, Press, Religion); monthly class-economy running-balance ledger sheet, income/expense transaction slips, and error-check highlighter; thirteen-colonies regional outline map, three-column Geography-Economy-Labor chart, and colonial trade cards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

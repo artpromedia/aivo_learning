@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 20 skill(s) in `k12w2-life-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -73,8 +72,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-life-1-walk-school-route", "Navigate a short indoor route", "Life Skills · Grade 1 · Skill Lessons · Fall 2026 · Grade 1", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Navigate a short indoor route: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"This pack assesses choices and decisions within specific daily routines. It has no separately authored activity that observes how the learner participates in a concrete part of those routines."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-before-tapping-instruction", title: "Pause for a check before a risky screen action: watch and learn",
     skillId: S_aivoLife1AskBeforeTapping, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-ask-before-tapping","steps"],
@@ -82,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "Tablets and computers are wonderful for learning games and stories, and you are always welcome to tap the normal buttons inside your approved apps! Sometimes, though, a surprising box pops onto the screen—like a bright banner claiming 'You Won a Free Toy!', a button that says 'Download Now', or a blank box asking you to type your name or address. Those are pause-and-check moments. Instead of tapping the pop-up or typing personal details, we take our hands off the screen and use our voice, sign, or AAC help card to call a trusted adult over to look first. One step at a time: we look at one example first, then review the key idea together.",
     "Tablets and computers are wonderful for learning games and stories, and you are always welcome to tap the normal buttons inside your approved apps! Sometimes, though, a surprising box pops onto the screen—like a bright banner claiming 'You Won a Free Toy!', a button that says 'Download Now', or a blank box asking you to type your name or address. Those are pause-and-check moments. Instead of tapping the pop-up or typing personal details, we take our hands off the screen and use our voice, sign, or AAC help card to call a trusted adult over to look first. Watch and listen; tap, point, or say one word when ready.",
-    "Tablets and computers are wonderful for learning games and stories, and you are always welcome to tap the normal buttons inside your approved apps! Sometimes, though, a surprising box pops onto the screen—like a bright banner claiming 'You Won a Free Toy!', a button that says 'Download Now', or a blank box asking you to type your name or address. Those are pause-and-check moments. Instead of tapping the pop-up or typing personal details, we take our hands off the screen and use our voice, sign, or AAC help card to call a trusted adult over to look first. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real mock tablet screen cards showing an approved reading app, a flashing prize pop-up, a download button, an information form box, and a 'Check with Adult' help card mirroring the board while reading aloud one step at a time; no response required yet. Say: Tablets and computers are wonderful for learning games and stories, and you are always welcome to tap the normal buttons inside your approved apps! Sometimes, though, a surprising box pops onto the screen—like a bright banner claiming 'You Won a Free Toy!', a button that says 'Download Now', or a blank box asking you to type your name or address. Those are pause-and-check moments. Instead of tapping the pop-up or typing personal details, we take our hands off the screen and use our voice, sign, or AAC help card to call a trusted adult over to look first.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-before-tapping-guided", title: "Pause for a check before a risky screen action: try it together",
     skillId: S_aivoLife1AskBeforeTapping, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-ask-before-tapping","steps"],
@@ -94,10 +93,8 @@ const activities: Activity[] = [
   }, [
     "While playing your approved letter-matching game on a mock screen, a big sparkly box suddenly pops up saying 'Tap Here to Claim a Free Puppy!' What is the safest thing to do? Take your time; one step at a time with read-aloud available.",
     "While playing your approved letter-matching game on a mock screen, a big sparkly box suddenly pops up saying 'Tap Here to Claim a Free Puppy!' What is the safest thing to do? Point, tap, or say one word to answer.",
-    "While playing your approved letter-matching game on a mock screen, a big sparkly box suddenly pops up saying 'Tap Here to Claim a Free Puppy!' What is the safest thing to do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real mock tablet screen cards showing an approved reading app, a flashing prize pop-up, a download button, an information form box, and a 'Check with Adult' help card on the table, while playing your approved letter-matching game on a mock screen, a big sparkly box suddenly pops up saying 'Tap Here to Claim a Free Puppy!' What is the safest thing to do? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-before-tapping-independent", title: "Pause for a check before a risky screen action: your turn",
     skillId: S_aivoLife1AskBeforeTapping, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-ask-before-tapping"],
@@ -106,10 +103,8 @@ const activities: Activity[] = [
   }, [
     "On a practice screen, a box appears with the words 'Type your full name and school to unlock levels!' What should you do instead of typing? Take your time; one step at a time with read-aloud available.",
     "On a practice screen, a box appears with the words 'Type your full name and school to unlock levels!' What should you do instead of typing? Point, tap, or say one word to answer.",
-    "On a practice screen, a box appears with the words 'Type your full name and school to unlock levels!' What should you do instead of typing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real mock tablet screen cards showing an approved reading app, a flashing prize pop-up, a download button, an information form box, and a 'Check with Adult' help card on the table, on a practice screen, a box appears with the words 'Type your full name and school to unlock levels!' What should you do instead of typing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-before-tapping-match", title: "Pause for a check before a risky screen action: sort and match",
     skillId: S_aivoLife1AskBeforeTapping, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-ask-before-tapping"],
@@ -123,10 +118,8 @@ const activities: Activity[] = [
   }, [
     "Sort each mock screen item into whether it is an ordinary approved app choice or a pause-and-ask-an-adult screen moment. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each mock screen item into whether it is an ordinary approved app choice or a pause-and-ask-an-adult screen moment. Point, tap, or slide each card to its partner.",
-    "Sort each mock screen item into whether it is an ordinary approved app choice or a pause-and-ask-an-adult screen moment. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real mock tablet screen cards showing an approved reading app, a flashing prize pop-up, a download button, an information form box, and a 'Check with Adult' help card on the table, sort each mock screen item into whether it is an ordinary approved app choice or a pause-and-ask-an-adult screen moment. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-before-tapping-check", title: "Pause for a check before a risky screen action: quick check",
     skillId: S_aivoLife1AskBeforeTapping, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-ask-before-tapping","rubric-cards"],
@@ -135,10 +128,8 @@ const activities: Activity[] = [
   }, [
     "Marcus is using his approved math app and sees the normal blue 'Next Question' button at the bottom of the screen. Does Marcus need to avoid every single button on the tablet? Take your time; one step at a time with read-aloud available.",
     "Marcus is using his approved math app and sees the normal blue 'Next Question' button at the bottom of the screen. Does Marcus need to avoid every single button on the tablet? Point, tap, or say one word to answer.",
-    "Marcus is using his approved math app and sees the normal blue 'Next Question' button at the bottom of the screen. Does Marcus need to avoid every single button on the tablet? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real mock tablet screen cards showing an approved reading app, a flashing prize pop-up, a download button, an information form box, and a 'Check with Adult' help card on the table, marcus is using his approved math app and sees the normal blue 'Next Question' button at the bottom of the screen. Does Marcus need to avoid every single button on the tablet? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-before-tapping-reteach", title: "Pause for a check before a risky screen action: another way in",
     skillId: S_aivoLife1AskBeforeTapping, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-ask-before-tapping","steps"],
@@ -146,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "Let's practice our three Red-Light Screen Clues on these laminated tablet cards! Clue one: a surprise prize pop-up—freeze hands, tap 'Help Adult'. Clue two: a download button you did not expect—freeze hands, tap 'Help Adult'. Clue three: a box asking to type your personal info—freeze hands, tap 'Help Adult'. Meanwhile, our Green-Light buttons inside your approved class app—like Play Story or Next—stay ready for you to use! One step at a time: we look at one example first, then review the key idea together.",
     "Let's practice our three Red-Light Screen Clues on these laminated tablet cards! Clue one: a surprise prize pop-up—freeze hands, tap 'Help Adult'. Clue two: a download button you did not expect—freeze hands, tap 'Help Adult'. Clue three: a box asking to type your personal info—freeze hands, tap 'Help Adult'. Meanwhile, our Green-Light buttons inside your approved class app—like Play Story or Next—stay ready for you to use! Watch and listen; tap, point, or say one word when ready.",
-    "Let's practice our three Red-Light Screen Clues on these laminated tablet cards! Clue one: a surprise prize pop-up—freeze hands, tap 'Help Adult'. Clue two: a download button you did not expect—freeze hands, tap 'Help Adult'. Clue three: a box asking to type your personal info—freeze hands, tap 'Help Adult'. Meanwhile, our Green-Light buttons inside your approved class app—like Play Story or Next—stay ready for you to use! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real mock tablet screen cards showing an approved reading app, a flashing prize pop-up, a download button, an information form box, and a 'Check with Adult' help card mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's practice our three Red-Light Screen Clues on these laminated tablet cards! Clue one: a surprise prize pop-up—freeze hands, tap 'Help Adult'. Clue two: a download button you did not expect—freeze hands, tap 'Help Adult'. Clue three: a box asking to type your personal info—freeze hands, tap 'Help Adult'. Meanwhile, our Green-Light buttons inside your approved class app—like Play Story or Next—stay ready for you to use!",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-before-tapping-transfer", title: "Pause for a check before a risky screen action: watching a nature video at home",
     skillId: S_aivoLife1AskBeforeTapping, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -159,10 +148,8 @@ const activities: Activity[] = [
   }, [
     "You are watching an approved animal video on the family tablet when a strange banner slides across the bottom saying 'Install New Game Free!' What is your smart next move? Take your time; one step at a time with read-aloud available.",
     "You are watching an approved animal video on the family tablet when a strange banner slides across the bottom saying 'Install New Game Free!' What is your smart next move? Point, tap, or say one word to answer.",
-    "You are watching an approved animal video on the family tablet when a strange banner slides across the bottom saying 'Install New Game Free!' What is your smart next move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real mock tablet screen cards showing an approved reading app, a flashing prize pop-up, a download button, an information form box, and a 'Check with Adult' help card on the table, you are watching an approved animal video on the family tablet when a strange banner slides across the bottom saying 'Install New Game Free!' What is your smart next move? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-before-tapping-show", title: "Pause for a check before a risky screen action: show what you know",
     skillId: S_aivoLife1AskBeforeTapping, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-ask-before-tapping","rubric-cards","help-cards"],
@@ -172,10 +159,8 @@ const activities: Activity[] = [
   }, [
     "Look at the mock screen showing three choices: an approved app speaker button, a flashing 'Free Prize!' pop-up, and a 'Download Now' box. Which action shows safe screen checking? Take your time; one step at a time with read-aloud available.",
     "Look at the mock screen showing three choices: an approved app speaker button, a flashing 'Free Prize!' pop-up, and a 'Download Now' box. Which action shows safe screen checking? Point, tap, or say one word to answer.",
-    "Look at the mock screen showing three choices: an approved app speaker button, a flashing 'Free Prize!' pop-up, and a 'Download Now' box. Which action shows safe screen checking? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real mock tablet screen cards showing an approved reading app, a flashing prize pop-up, a download button, an information form box, and a 'Check with Adult' help card on the table, look at the mock screen showing three choices: an approved app speaker button, a flashing 'Free Prize!' pop-up, and a 'Download Now' box. Which action shows safe screen checking? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-peer-for-turn-instruction", title: "Request participation with a peer: watch and learn",
     skillId: S_aivoLife1AskPeerForTurn, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-ask-peer-for-turn","steps"],
@@ -183,10 +168,8 @@ const activities: Activity[] = [
   }, [
     "Working and playing beside classmates is fun when everyone has a respectful way to share materials! If a classmate is using the big blue paint roller or the train track you want, grabbing it can cause upset feelings or broken toys. Instead, we can walk over, wait for a pause, and make a clear request using words, sign, pointing, or our AAC card: 'May I have a turn next?' Sometimes a friend says 'Yes, here you go!'—and sometimes a friend says 'Not yet, I am still building.' Hearing 'not yet' does NOT mean you asked wrong! It simply means we respect their boundary and plan our next step, like waiting for the next turn or picking a second activity meanwhile. One step at a time: we look at one example first, then review the key idea together.",
     "Working and playing beside classmates is fun when everyone has a respectful way to share materials! If a classmate is using the big blue paint roller or the train track you want, grabbing it can cause upset feelings or broken toys. Instead, we can walk over, wait for a pause, and make a clear request using words, sign, pointing, or our AAC card: 'May I have a turn next?' Sometimes a friend says 'Yes, here you go!'—and sometimes a friend says 'Not yet, I am still building.' Hearing 'not yet' does NOT mean you asked wrong! It simply means we respect their boundary and plan our next step, like waiting for the next turn or picking a second activity meanwhile. Watch and listen; tap, point, or say one word when ready.",
-    "Working and playing beside classmates is fun when everyone has a respectful way to share materials! If a classmate is using the big blue paint roller or the train track you want, grabbing it can cause upset feelings or broken toys. Instead, we can walk over, wait for a pause, and make a clear request using words, sign, pointing, or our AAC card: 'May I have a turn next?' Sometimes a friend says 'Yes, here you go!'—and sometimes a friend says 'Not yet, I am still building.' Hearing 'not yet' does NOT mean you asked wrong! It simply means we respect their boundary and plan our next step, like waiting for the next turn or picking a second activity meanwhile. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real shared tabletop building bricks, a 'My turn next?' AAC picture card, a 'Two more minutes' peer card, and a turn marker mirroring the board while reading aloud one step at a time; no response required yet. Say: Working and playing beside classmates is fun when everyone has a respectful way to share materials! If a classmate is using the big blue paint roller or the train track you want, grabbing it can cause upset feelings or broken toys. Instead, we can walk over, wait for a pause, and make a clear request using words, sign, pointing, or our AAC card: 'May I have a turn next?' Sometimes a friend says 'Yes, here you go!'—and sometimes a friend says 'Not yet, I am still building.' Hearing 'not yet' does NOT mean you asked wrong! It simply means we respect their boundary and plan our next step, like waiting for the next turn or picking a second activity meanwhile.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-peer-for-turn-guided", title: "Request participation with a peer: try it together",
     skillId: S_aivoLife1AskPeerForTurn, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-ask-peer-for-turn","steps"],
@@ -195,10 +178,8 @@ const activities: Activity[] = [
   }, [
     "Your classmate Zoe is using the sparkly green gel pen you would like for your card. How can you request a turn clearly without grabbing? Take your time; one step at a time with read-aloud available.",
     "Your classmate Zoe is using the sparkly green gel pen you would like for your card. How can you request a turn clearly without grabbing? Point, tap, or say one word to answer.",
-    "Your classmate Zoe is using the sparkly green gel pen you would like for your card. How can you request a turn clearly without grabbing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real shared tabletop building bricks, a 'My turn next?' AAC picture card, a 'Two more minutes' peer card, and a turn marker on the table, your classmate Zoe is using the sparkly green gel pen you would like for your card. How can you request a turn clearly without grabbing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-peer-for-turn-independent", title: "Request participation with a peer: your turn",
     skillId: S_aivoLife1AskPeerForTurn, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-ask-peer-for-turn"],
@@ -207,10 +188,8 @@ const activities: Activity[] = [
   }, [
     "You use your AAC device to politely ask Ben for a turn with the toy dump truck. Ben replies, 'I need three more minutes to finish my bridge.' What is a respectful next option? Take your time; one step at a time with read-aloud available.",
     "You use your AAC device to politely ask Ben for a turn with the toy dump truck. Ben replies, 'I need three more minutes to finish my bridge.' What is a respectful next option? Point, tap, or say one word to answer.",
-    "You use your AAC device to politely ask Ben for a turn with the toy dump truck. Ben replies, 'I need three more minutes to finish my bridge.' What is a respectful next option? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real shared tabletop building bricks, a 'My turn next?' AAC picture card, a 'Two more minutes' peer card, and a turn marker on the table, you use your AAC device to politely ask Ben for a turn with the toy dump truck. Ben replies, 'I need three more minutes to finish my bridge.' What is a respectful next option? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-peer-for-turn-match", title: "Request participation with a peer: sort and match",
     skillId: S_aivoLife1AskPeerForTurn, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-ask-peer-for-turn"],
@@ -224,10 +203,8 @@ const activities: Activity[] = [
   }, [
     "Match each turn-taking situation to the respectful communication move that fits it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each turn-taking situation to the respectful communication move that fits it. Point, tap, or slide each card to its partner.",
-    "Match each turn-taking situation to the respectful communication move that fits it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real shared tabletop building bricks, a 'My turn next?' AAC picture card, a 'Two more minutes' peer card, and a turn marker on the table, match each turn-taking situation to the respectful communication move that fits it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-peer-for-turn-check", title: "Request participation with a peer: quick check",
     skillId: S_aivoLife1AskPeerForTurn, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-ask-peer-for-turn","rubric-cards"],
@@ -236,10 +213,8 @@ const activities: Activity[] = [
   }, [
     "Devon asks Mia with his sign and picture card if he can use the puzzle board next, and Mia says she wants to finish the last four pieces first. Did Devon make a mistake when he asked? Take your time; one step at a time with read-aloud available.",
     "Devon asks Mia with his sign and picture card if he can use the puzzle board next, and Mia says she wants to finish the last four pieces first. Did Devon make a mistake when he asked? Point, tap, or say one word to answer.",
-    "Devon asks Mia with his sign and picture card if he can use the puzzle board next, and Mia says she wants to finish the last four pieces first. Did Devon make a mistake when he asked? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real shared tabletop building bricks, a 'My turn next?' AAC picture card, a 'Two more minutes' peer card, and a turn marker on the table, devon asks Mia with his sign and picture card if he can use the puzzle board next, and Mia says she wants to finish the last four pieces first. Did Devon make a mistake when he asked? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-peer-for-turn-reteach", title: "Request participation with a peer: another way in",
     skillId: S_aivoLife1AskPeerForTurn, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-ask-peer-for-turn","steps"],
@@ -247,10 +222,8 @@ const activities: Activity[] = [
   }, [
     "Let's rehearse our Ask-and-Listen loop with two cards! Card 1 is YOUR voice: tap 'My turn next?' or sign 'please turn'. Card 2 is your FRIEND'S answer—it might be 'Sure!' OR it might be 'Wait a bit'. Both answers are okay! If they say 'Sure', awesome! If they say 'Wait a bit', we give a calm nod, set our turn marker nearby, and pick a cozy backup job until they finish. You asked like a pro either way! One step at a time: we look at one example first, then review the key idea together.",
     "Let's rehearse our Ask-and-Listen loop with two cards! Card 1 is YOUR voice: tap 'My turn next?' or sign 'please turn'. Card 2 is your FRIEND'S answer—it might be 'Sure!' OR it might be 'Wait a bit'. Both answers are okay! If they say 'Sure', awesome! If they say 'Wait a bit', we give a calm nod, set our turn marker nearby, and pick a cozy backup job until they finish. You asked like a pro either way! Watch and listen; tap, point, or say one word when ready.",
-    "Let's rehearse our Ask-and-Listen loop with two cards! Card 1 is YOUR voice: tap 'My turn next?' or sign 'please turn'. Card 2 is your FRIEND'S answer—it might be 'Sure!' OR it might be 'Wait a bit'. Both answers are okay! If they say 'Sure', awesome! If they say 'Wait a bit', we give a calm nod, set our turn marker nearby, and pick a cozy backup job until they finish. You asked like a pro either way! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real shared tabletop building bricks, a 'My turn next?' AAC picture card, a 'Two more minutes' peer card, and a turn marker mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's rehearse our Ask-and-Listen loop with two cards! Card 1 is YOUR voice: tap 'My turn next?' or sign 'please turn'. Card 2 is your FRIEND'S answer—it might be 'Sure!' OR it might be 'Wait a bit'. Both answers are okay! If they say 'Sure', awesome! If they say 'Wait a bit', we give a calm nod, set our turn marker nearby, and pick a cozy backup job until they finish. You asked like a pro either way!",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-peer-for-turn-transfer", title: "Request participation with a peer: at the classroom sensory sand table",
     skillId: S_aivoLife1AskPeerForTurn, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -260,10 +233,8 @@ const activities: Activity[] = [
   }, [
     "At the sand table, your partner is scooping with the only blue sifter. You tap your AAC phrase 'Share sifter next?' and your partner holds up one finger for 'one more scoop'. What keeps play going smoothly? Take your time; one step at a time with read-aloud available.",
     "At the sand table, your partner is scooping with the only blue sifter. You tap your AAC phrase 'Share sifter next?' and your partner holds up one finger for 'one more scoop'. What keeps play going smoothly? Point, tap, or say one word to answer.",
-    "At the sand table, your partner is scooping with the only blue sifter. You tap your AAC phrase 'Share sifter next?' and your partner holds up one finger for 'one more scoop'. What keeps play going smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real shared tabletop building bricks, a 'My turn next?' AAC picture card, a 'Two more minutes' peer card, and a turn marker on the table, at the sand table, your partner is scooping with the only blue sifter. You tap your AAC phrase 'Share sifter next?' and your partner holds up one finger for 'one more scoop'. What keeps play going smoothly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-ask-peer-for-turn-show", title: "Request participation with a peer: show what you know",
     skillId: S_aivoLife1AskPeerForTurn, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-ask-peer-for-turn","rubric-cards","help-cards"],
@@ -273,10 +244,8 @@ const activities: Activity[] = [
   }, [
     "In an art-table role-play, a classmate is using the shared star hole-puncher. You want to punch two stars on your bookmark. Which full interaction shows great peer turn-taking? Take your time; one step at a time with read-aloud available.",
     "In an art-table role-play, a classmate is using the shared star hole-puncher. You want to punch two stars on your bookmark. Which full interaction shows great peer turn-taking? Point, tap, or say one word to answer.",
-    "In an art-table role-play, a classmate is using the shared star hole-puncher. You want to punch two stars on your bookmark. Which full interaction shows great peer turn-taking? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real shared tabletop building bricks, a 'My turn next?' AAC picture card, a 'Two more minutes' peer card, and a turn marker on the table, in an art-table role-play, a classmate is using the shared star hole-puncher. You want to punch two stars on your bookmark. Which full interaction shows great peer turn-taking? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-brush-teeth-timer-instruction", title: "Use a guide for a complete brushing routine: watch and learn",
     skillId: S_aivoLife1BrushTeethTimer, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-brush-teeth-timer","steps"],
@@ -284,10 +253,8 @@ const activities: Activity[] = [
   }, [
     "Brushing our teeth keeps every side clean and healthy, not just the front teeth people see when we smile! Every tooth has three surfaces to brush gently: the smooth outside facing our cheeks, the inside facing our tongue, and the bumpy chewing tops where food gets mashed. A two-minute visual sand timer or favorite two-minute brushing song helps us move steadily across all three areas—top and bottom—without rushing or skipping the back teeth. You can hold the brush yourself, use an easy-grip handle, or point and use AAC to direct a helper through each zone. One step at a time: we look at one example first, then review the key idea together.",
     "Brushing our teeth keeps every side clean and healthy, not just the front teeth people see when we smile! Every tooth has three surfaces to brush gently: the smooth outside facing our cheeks, the inside facing our tongue, and the bumpy chewing tops where food gets mashed. A two-minute visual sand timer or favorite two-minute brushing song helps us move steadily across all three areas—top and bottom—without rushing or skipping the back teeth. You can hold the brush yourself, use an easy-grip handle, or point and use AAC to direct a helper through each zone. Watch and listen; tap, point, or say one word when ready.",
-    "Brushing our teeth keeps every side clean and healthy, not just the front teeth people see when we smile! Every tooth has three surfaces to brush gently: the smooth outside facing our cheeks, the inside facing our tongue, and the bumpy chewing tops where food gets mashed. A two-minute visual sand timer or favorite two-minute brushing song helps us move steadily across all three areas—top and bottom—without rushing or skipping the back teeth. You can hold the brush yourself, use an easy-grip handle, or point and use AAC to direct a helper through each zone. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real an oversized dental model, clean practice toothbrush, three surface picture cards (outside, inside, chewing tops), and a two-minute visual sand timer or song card mirroring the board while reading aloud one step at a time; no response required yet. Say: Brushing our teeth keeps every side clean and healthy, not just the front teeth people see when we smile! Every tooth has three surfaces to brush gently: the smooth outside facing our cheeks, the inside facing our tongue, and the bumpy chewing tops where food gets mashed. A two-minute visual sand timer or favorite two-minute brushing song helps us move steadily across all three areas—top and bottom—without rushing or skipping the back teeth. You can hold the brush yourself, use an easy-grip handle, or point and use AAC to direct a helper through each zone.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-brush-teeth-timer-guided", title: "Use a guide for a complete brushing routine: try it together",
     skillId: S_aivoLife1BrushTeethTimer, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-brush-teeth-timer","steps"],
@@ -296,10 +263,8 @@ const activities: Activity[] = [
   }, [
     "You just finished gently brushing the smooth outside surfaces of the front and back teeth on our dental model, and half the sand is still in the two-minute timer. Which surfaces still need gentle brushing? Take your time; one step at a time with read-aloud available.",
     "You just finished gently brushing the smooth outside surfaces of the front and back teeth on our dental model, and half the sand is still in the two-minute timer. Which surfaces still need gentle brushing? Point, tap, or say one word to answer.",
-    "You just finished gently brushing the smooth outside surfaces of the front and back teeth on our dental model, and half the sand is still in the two-minute timer. Which surfaces still need gentle brushing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an oversized dental model, clean practice toothbrush, three surface picture cards (outside, inside, chewing tops), and a two-minute visual sand timer or song card on the table, you just finished gently brushing the smooth outside surfaces of the front and back teeth on our dental model, and half the sand is still in the two-minute timer. Which surfaces still need gentle brushing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-brush-teeth-timer-independent", title: "Use a guide for a complete brushing routine: your turn",
     skillId: S_aivoLife1BrushTeethTimer, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-brush-teeth-timer"],
@@ -308,10 +273,8 @@ const activities: Activity[] = [
   }, [
     "Why is a two-minute visual timer or brushing song helpful during toothbrushing? Take your time; one step at a time with read-aloud available.",
     "Why is a two-minute visual timer or brushing song helpful during toothbrushing? Point, tap, or say one word to answer.",
-    "Why is a two-minute visual timer or brushing song helpful during toothbrushing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an oversized dental model, clean practice toothbrush, three surface picture cards (outside, inside, chewing tops), and a two-minute visual sand timer or song card on the table, why is a two-minute visual timer or brushing song helpful during toothbrushing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-brush-teeth-timer-match", title: "Use a guide for a complete brushing routine: sort and match",
     skillId: S_aivoLife1BrushTeethTimer, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-brush-teeth-timer"],
@@ -325,10 +288,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of our toothbrushing guide to the job it does during the routine. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each part of our toothbrushing guide to the job it does during the routine. Point, tap, or slide each card to its partner.",
-    "Match each part of our toothbrushing guide to the job it does during the routine. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real an oversized dental model, clean practice toothbrush, three surface picture cards (outside, inside, chewing tops), and a two-minute visual sand timer or song card on the table, match each part of our toothbrushing guide to the job it does during the routine. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-brush-teeth-timer-check", title: "Use a guide for a complete brushing routine: quick check",
     skillId: S_aivoLife1BrushTeethTimer, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-brush-teeth-timer","rubric-cards"],
@@ -337,10 +298,8 @@ const activities: Activity[] = [
   }, [
     "Sam brushes only the four front teeth for ten seconds and turns off the faucet because they look shiny in the mirror. What is missing from Sam's brushing routine? Take your time; one step at a time with read-aloud available.",
     "Sam brushes only the four front teeth for ten seconds and turns off the faucet because they look shiny in the mirror. What is missing from Sam's brushing routine? Point, tap, or say one word to answer.",
-    "Sam brushes only the four front teeth for ten seconds and turns off the faucet because they look shiny in the mirror. What is missing from Sam's brushing routine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an oversized dental model, clean practice toothbrush, three surface picture cards (outside, inside, chewing tops), and a two-minute visual sand timer or song card on the table, sam brushes only the four front teeth for ten seconds and turns off the faucet because they look shiny in the mirror. What is missing from Sam's brushing routine? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-brush-teeth-timer-reteach", title: "Use a guide for a complete brushing routine: another way in",
     skillId: S_aivoLife1BrushTeethTimer, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-brush-teeth-timer","steps"],
@@ -348,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "Let's touch the three tooth zones on our big model like three stops on a train. Stop one: outside cheek side—tiny gentle circles all the way across the top and bottom. Stop two: open wide for the bumpy chewing tops—gentle back-and-forth sweeps. Stop three: inside tongue side—gentle little sweeps behind the teeth. Our visual timer or calm song plays while our train visits all three stops so we stay relaxed and thorough. One step at a time: we look at one example first, then review the key idea together.",
     "Let's touch the three tooth zones on our big model like three stops on a train. Stop one: outside cheek side—tiny gentle circles all the way across the top and bottom. Stop two: open wide for the bumpy chewing tops—gentle back-and-forth sweeps. Stop three: inside tongue side—gentle little sweeps behind the teeth. Our visual timer or calm song plays while our train visits all three stops so we stay relaxed and thorough. Watch and listen; tap, point, or say one word when ready.",
-    "Let's touch the three tooth zones on our big model like three stops on a train. Stop one: outside cheek side—tiny gentle circles all the way across the top and bottom. Stop two: open wide for the bumpy chewing tops—gentle back-and-forth sweeps. Stop three: inside tongue side—gentle little sweeps behind the teeth. Our visual timer or calm song plays while our train visits all three stops so we stay relaxed and thorough. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real an oversized dental model, clean practice toothbrush, three surface picture cards (outside, inside, chewing tops), and a two-minute visual sand timer or song card mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's touch the three tooth zones on our big model like three stops on a train. Stop one: outside cheek side—tiny gentle circles all the way across the top and bottom. Stop two: open wide for the bumpy chewing tops—gentle back-and-forth sweeps. Stop three: inside tongue side—gentle little sweeps behind the teeth. Our visual timer or calm song plays while our train visits all three stops so we stay relaxed and thorough.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-brush-teeth-timer-transfer", title: "Use a guide for a complete brushing routine: getting ready for bed at grandma's house",
     skillId: S_aivoLife1BrushTeethTimer, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -361,10 +318,8 @@ const activities: Activity[] = [
   }, [
     "You are sleeping over at a relative's house and forgot your usual sand timer, but your caregiver has a phone that can play a two-minute song. How can you still follow your complete brushing plan? Take your time; one step at a time with read-aloud available.",
     "You are sleeping over at a relative's house and forgot your usual sand timer, but your caregiver has a phone that can play a two-minute song. How can you still follow your complete brushing plan? Point, tap, or say one word to answer.",
-    "You are sleeping over at a relative's house and forgot your usual sand timer, but your caregiver has a phone that can play a two-minute song. How can you still follow your complete brushing plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an oversized dental model, clean practice toothbrush, three surface picture cards (outside, inside, chewing tops), and a two-minute visual sand timer or song card on the table, you are sleeping over at a relative's house and forgot your usual sand timer, but your caregiver has a phone that can play a two-minute song. How can you still follow your complete brushing plan? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-brush-teeth-timer-show", title: "Use a guide for a complete brushing routine: show what you know",
     skillId: S_aivoLife1BrushTeethTimer, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-brush-teeth-timer","rubric-cards","help-cards"],
@@ -374,10 +329,8 @@ const activities: Activity[] = [
   }, [
     "Use the dental model or your AAC surface cards to plan a complete brushing sequence with the two-minute visual cue. Which plan covers every surface gently? Take your time; one step at a time with read-aloud available.",
     "Use the dental model or your AAC surface cards to plan a complete brushing sequence with the two-minute visual cue. Which plan covers every surface gently? Point, tap, or say one word to answer.",
-    "Use the dental model or your AAC surface cards to plan a complete brushing sequence with the two-minute visual cue. Which plan covers every surface gently? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real an oversized dental model, clean practice toothbrush, three surface picture cards (outside, inside, chewing tops), and a two-minute visual sand timer or song card on the table, use the dental model or your AAC surface cards to plan a complete brushing sequence with the two-minute visual cue. Which plan covers every surface gently? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-count-pennies-twenty-instruction", title: "Match a small price with pennies: watch and learn",
     skillId: S_aivoLife1CountPenniesTwenty, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-count-pennies-twenty","steps"],
@@ -385,10 +338,8 @@ const activities: Activity[] = [
   }, [
     "A copper penny is worth one cent, which means counting pennies works just like counting objects one by one! When an item in our classroom store has a price tag—like a sparkly sticker for 12 cents—we place one penny into each square of our ten-frame mat, touching and counting steadily at our own pace: one, two, three, up to ten, and then two more makes twelve. Using a ten-frame mat keeps every penny neat so we never double-count or lose track. Once our count matches the number on the price tag, we slide the pennies across to pay! One step at a time: we look at one example first, then review the key idea together.",
     "A copper penny is worth one cent, which means counting pennies works just like counting objects one by one! When an item in our classroom store has a price tag—like a sparkly sticker for 12 cents—we place one penny into each square of our ten-frame mat, touching and counting steadily at our own pace: one, two, three, up to ten, and then two more makes twelve. Using a ten-frame mat keeps every penny neat so we never double-count or lose track. Once our count matches the number on the price tag, we slide the pennies across to pay! Watch and listen; tap, point, or say one word when ready.",
-    "A copper penny is worth one cent, which means counting pennies works just like counting objects one by one! When an item in our classroom store has a price tag—like a sparkly sticker for 12 cents—we place one penny into each square of our ten-frame mat, touching and counting steadily at our own pace: one, two, three, up to ten, and then two more makes twelve. Using a ten-frame mat keeps every penny neat so we never double-count or lose track. Once our count matches the number on the price tag, we slide the pennies across to pay! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real twenty large penny replicas, a ten-frame counting mat, and classroom-store price tags from 6 cents to 20 cents mirroring the board while reading aloud one step at a time; no response required yet. Say: A copper penny is worth one cent, which means counting pennies works just like counting objects one by one! When an item in our classroom store has a price tag—like a sparkly sticker for 12 cents—we place one penny into each square of our ten-frame mat, touching and counting steadily at our own pace: one, two, three, up to ten, and then two more makes twelve. Using a ten-frame mat keeps every penny neat so we never double-count or lose track. Once our count matches the number on the price tag, we slide the pennies across to pay!",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-count-pennies-twenty-guided", title: "Match a small price with pennies: try it together",
     skillId: S_aivoLife1CountPenniesTwenty, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-count-pennies-twenty","steps"],
@@ -397,10 +348,8 @@ const activities: Activity[] = [
   }, [
     "A pretend classroom store pencil costs 14 cents. You fill one whole ten-frame with 10 pennies on your mat. How many more pennies do you count onto the second frame to match 14 cents? Take your time; one step at a time with read-aloud available.",
     "A pretend classroom store pencil costs 14 cents. You fill one whole ten-frame with 10 pennies on your mat. How many more pennies do you count onto the second frame to match 14 cents? Point, tap, or say one word to answer.",
-    "A pretend classroom store pencil costs 14 cents. You fill one whole ten-frame with 10 pennies on your mat. How many more pennies do you count onto the second frame to match 14 cents? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real twenty large penny replicas, a ten-frame counting mat, and classroom-store price tags from 6 cents to 20 cents on the table, a pretend classroom store pencil costs 14 cents. You fill one whole ten-frame with 10 pennies on your mat. How many more pennies do you count onto the second frame to match 14 cents? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-count-pennies-twenty-independent", title: "Match a small price with pennies: your turn",
     skillId: S_aivoLife1CountPenniesTwenty, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-count-pennies-twenty"],
@@ -409,10 +358,8 @@ const activities: Activity[] = [
   }, [
     "A rainbow eraser in the classroom store has a price tag of 17 cents. You count out 15 pennies onto the counter. What should you do next to make the exact amount? Take your time; one step at a time with read-aloud available.",
     "A rainbow eraser in the classroom store has a price tag of 17 cents. You count out 15 pennies onto the counter. What should you do next to make the exact amount? Point, tap, or say one word to answer.",
-    "A rainbow eraser in the classroom store has a price tag of 17 cents. You count out 15 pennies onto the counter. What should you do next to make the exact amount? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real twenty large penny replicas, a ten-frame counting mat, and classroom-store price tags from 6 cents to 20 cents on the table, a rainbow eraser in the classroom store has a price tag of 17 cents. You count out 15 pennies onto the counter. What should you do next to make the exact amount? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-count-pennies-twenty-match", title: "Match a small price with pennies: sort and match",
     skillId: S_aivoLife1CountPenniesTwenty, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-count-pennies-twenty"],
@@ -426,10 +373,8 @@ const activities: Activity[] = [
   }, [
     "Match each classroom-store price tag to the exact set of pennies that pays for it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each classroom-store price tag to the exact set of pennies that pays for it. Point, tap, or slide each card to its partner.",
-    "Match each classroom-store price tag to the exact set of pennies that pays for it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real twenty large penny replicas, a ten-frame counting mat, and classroom-store price tags from 6 cents to 20 cents on the table, match each classroom-store price tag to the exact set of pennies that pays for it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-count-pennies-twenty-check", title: "Match a small price with pennies: quick check",
     skillId: S_aivoLife1CountPenniesTwenty, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-count-pennies-twenty","rubric-cards"],
@@ -438,10 +383,8 @@ const activities: Activity[] = [
   }, [
     "Toby pours a big handful of pennies onto the counter for a 13-cent bookmark without counting them one by one. Why is sliding one penny at a time onto a mat a better habit? Take your time; one step at a time with read-aloud available.",
     "Toby pours a big handful of pennies onto the counter for a 13-cent bookmark without counting them one by one. Why is sliding one penny at a time onto a mat a better habit? Point, tap, or say one word to answer.",
-    "Toby pours a big handful of pennies onto the counter for a 13-cent bookmark without counting them one by one. Why is sliding one penny at a time onto a mat a better habit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real twenty large penny replicas, a ten-frame counting mat, and classroom-store price tags from 6 cents to 20 cents on the table, toby pours a big handful of pennies onto the counter for a 13-cent bookmark without counting them one by one. Why is sliding one penny at a time onto a mat a better habit? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-count-pennies-twenty-reteach", title: "Match a small price with pennies: another way in",
     skillId: S_aivoLife1CountPenniesTwenty, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-count-pennies-twenty","steps"],
@@ -449,10 +392,8 @@ const activities: Activity[] = [
   }, [
     "Let's count pennies together slowly—there is zero rush! Put one empty cup on the left and our ten-frame mat in front of you. For a 9-cent sticker, pick up one penny, drop it in box 1, say or tap 1. Keep going one box, one penny, until you hear 9. Stop! Now check our tag: 9 cents! One penny for each cent makes counting clear and calm. One step at a time: we look at one example first, then review the key idea together.",
     "Let's count pennies together slowly—there is zero rush! Put one empty cup on the left and our ten-frame mat in front of you. For a 9-cent sticker, pick up one penny, drop it in box 1, say or tap 1. Keep going one box, one penny, until you hear 9. Stop! Now check our tag: 9 cents! One penny for each cent makes counting clear and calm. Watch and listen; tap, point, or say one word when ready.",
-    "Let's count pennies together slowly—there is zero rush! Put one empty cup on the left and our ten-frame mat in front of you. For a 9-cent sticker, pick up one penny, drop it in box 1, say or tap 1. Keep going one box, one penny, until you hear 9. Stop! Now check our tag: 9 cents! One penny for each cent makes counting clear and calm. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real twenty large penny replicas, a ten-frame counting mat, and classroom-store price tags from 6 cents to 20 cents mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's count pennies together slowly—there is zero rush! Put one empty cup on the left and our ten-frame mat in front of you. For a 9-cent sticker, pick up one penny, drop it in box 1, say or tap 1. Keep going one box, one penny, until you hear 9. Stop! Now check our tag: 9 cents! One penny for each cent makes counting clear and calm.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-count-pennies-twenty-transfer", title: "Match a small price with pennies: buying a snack ticket at the school carnival",
     skillId: S_aivoLife1CountPenniesTwenty, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -462,10 +403,8 @@ const activities: Activity[] = [
   }, [
     "At a pretend school fair booth, a pretzel ticket costs 19 cents. You have filled one ten-frame with 10 pennies and placed 8 pennies on the second frame, making 18 cents. How many pennies are still needed? Take your time; one step at a time with read-aloud available.",
     "At a pretend school fair booth, a pretzel ticket costs 19 cents. You have filled one ten-frame with 10 pennies and placed 8 pennies on the second frame, making 18 cents. How many pennies are still needed? Point, tap, or say one word to answer.",
-    "At a pretend school fair booth, a pretzel ticket costs 19 cents. You have filled one ten-frame with 10 pennies and placed 8 pennies on the second frame, making 18 cents. How many pennies are still needed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real twenty large penny replicas, a ten-frame counting mat, and classroom-store price tags from 6 cents to 20 cents on the table, at a pretend school fair booth, a pretzel ticket costs 19 cents. You have filled one ten-frame with 10 pennies and placed 8 pennies on the second frame, making 18 cents. How many pennies are still needed? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-count-pennies-twenty-show", title: "Match a small price with pennies: show what you know",
     skillId: S_aivoLife1CountPenniesTwenty, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-count-pennies-twenty","rubric-cards","help-cards"],
@@ -475,10 +414,8 @@ const activities: Activity[] = [
   }, [
     "A classroom-store notebook has a price tag reading 16 cents. Count pennies one-to-one on your mat and choose the set that matches the price tag exactly. Take your time; one step at a time with read-aloud available.",
     "A classroom-store notebook has a price tag reading 16 cents. Count pennies one-to-one on your mat and choose the set that matches the price tag exactly. Point, tap, or say one word to answer.",
-    "A classroom-store notebook has a price tag reading 16 cents. Count pennies one-to-one on your mat and choose the set that matches the price tag exactly. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real twenty large penny replicas, a ten-frame counting mat, and classroom-store price tags from 6 cents to 20 cents on the table, a classroom-store notebook has a price tag reading 16 cents. Count pennies one-to-one on your mat and choose the set that matches the price tag exactly. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-cross-street-steps-instruction", title: "Rehearse a supported crossing check: watch and learn",
     skillId: S_aivoLife1CrossStreetSteps, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-cross-street-steps","steps"],
@@ -486,10 +423,8 @@ const activities: Activity[] = [
   }, [
     "Crossing a street safely is always a team job with a trusted adult! First, we walk or roll right up to the corner curb or curb ramp and come to a full stop. Second, with our adult right beside us, we check for traffic in all directions—looking left, right, and left again, AND peeking behind us for turning cars—while listening carefully for engines or bike bells. Third, we stay paused on the curb until our adult confirms the street is completely clear, and then we walk or roll steadily straight across together. One step at a time: we look at one example first, then review the key idea together.",
     "Crossing a street safely is always a team job with a trusted adult! First, we walk or roll right up to the corner curb or curb ramp and come to a full stop. Second, with our adult right beside us, we check for traffic in all directions—looking left, right, and left again, AND peeking behind us for turning cars—while listening carefully for engines or bike bells. Third, we stay paused on the curb until our adult confirms the street is completely clear, and then we walk or roll steadily straight across together. Watch and listen; tap, point, or say one word when ready.",
-    "Crossing a street safely is always a team job with a trusted adult! First, we walk or roll right up to the corner curb or curb ramp and come to a full stop. Second, with our adult right beside us, we check for traffic in all directions—looking left, right, and left again, AND peeking behind us for turning cars—while listening carefully for engines or bike bells. Third, we stay paused on the curb until our adult confirms the street is completely clear, and then we walk or roll steadily straight across together. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a taped floor-mat crosswalk, toy cars, a curb stop card, and 'Wait' / 'Cross with Adult' AAC cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Crossing a street safely is always a team job with a trusted adult! First, we walk or roll right up to the corner curb or curb ramp and come to a full stop. Second, with our adult right beside us, we check for traffic in all directions—looking left, right, and left again, AND peeking behind us for turning cars—while listening carefully for engines or bike bells. Third, we stay paused on the curb until our adult confirms the street is completely clear, and then we walk or roll steadily straight across together.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-cross-street-steps-guided", title: "Rehearse a supported crossing check: try it together",
     skillId: S_aivoLife1CrossStreetSteps, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-cross-street-steps","steps"],
@@ -498,10 +433,8 @@ const activities: Activity[] = [
   }, [
     "You and your adult helper arrive at the painted corner crosswalk on our floor mat. Before stepping or rolling into the street, what is the very first step? Take your time; one step at a time with read-aloud available.",
     "You and your adult helper arrive at the painted corner crosswalk on our floor mat. Before stepping or rolling into the street, what is the very first step? Point, tap, or say one word to answer.",
-    "You and your adult helper arrive at the painted corner crosswalk on our floor mat. Before stepping or rolling into the street, what is the very first step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a taped floor-mat crosswalk, toy cars, a curb stop card, and 'Wait' / 'Cross with Adult' AAC cards on the table, you and your adult helper arrive at the painted corner crosswalk on our floor mat. Before stepping or rolling into the street, what is the very first step? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-cross-street-steps-independent", title: "Rehearse a supported crossing check: your turn",
     skillId: S_aivoLife1CrossStreetSteps, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-cross-street-steps"],
@@ -510,10 +443,8 @@ const activities: Activity[] = [
   }, [
     "You stop at the curb with your caregiver and look left and right. The straight lane looks empty, yet a blue delivery van is blinking its turn signal to turn right across your crosswalk. Which AAC card should you choose? Take your time; one step at a time with read-aloud available.",
     "You stop at the curb with your caregiver and look left and right. The straight lane looks empty, yet a blue delivery van is blinking its turn signal to turn right across your crosswalk. Which AAC card should you choose? Point, tap, or say one word to answer.",
-    "You stop at the curb with your caregiver and look left and right. The straight lane looks empty, yet a blue delivery van is blinking its turn signal to turn right across your crosswalk. Which AAC card should you choose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a taped floor-mat crosswalk, toy cars, a curb stop card, and 'Wait' / 'Cross with Adult' AAC cards on the table, you stop at the curb with your caregiver and look left and right. The straight lane looks empty, yet a blue delivery van is blinking its turn signal to turn right across your crosswalk. Which AAC card should you choose? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-cross-street-steps-match", title: "Rehearse a supported crossing check: sort and match",
     skillId: S_aivoLife1CrossStreetSteps, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-cross-street-steps"],
@@ -527,10 +458,8 @@ const activities: Activity[] = [
   }, [
     "Match each street-crossing habit to why it keeps you and your helper safe at the corner. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each street-crossing habit to why it keeps you and your helper safe at the corner. Point, tap, or slide each card to its partner.",
-    "Match each street-crossing habit to why it keeps you and your helper safe at the corner. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a taped floor-mat crosswalk, toy cars, a curb stop card, and 'Wait' / 'Cross with Adult' AAC cards on the table, match each street-crossing habit to why it keeps you and your helper safe at the corner. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-cross-street-steps-check", title: "Rehearse a supported crossing check: quick check",
     skillId: S_aivoLife1CrossStreetSteps, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-cross-street-steps","rubric-cards"],
@@ -539,10 +468,8 @@ const activities: Activity[] = [
   }, [
     "Caleb stops at the curb, looks left once, sees no cars on the left, and starts stepping off the sidewalk without looking right or checking with his uncle. What important parts did Caleb leave out? Take your time; one step at a time with read-aloud available.",
     "Caleb stops at the curb, looks left once, sees no cars on the left, and starts stepping off the sidewalk without looking right or checking with his uncle. What important parts did Caleb leave out? Point, tap, or say one word to answer.",
-    "Caleb stops at the curb, looks left once, sees no cars on the left, and starts stepping off the sidewalk without looking right or checking with his uncle. What important parts did Caleb leave out? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a taped floor-mat crosswalk, toy cars, a curb stop card, and 'Wait' / 'Cross with Adult' AAC cards on the table, caleb stops at the curb, looks left once, sees no cars on the left, and starts stepping off the sidewalk without looking right or checking with his uncle. What important parts did Caleb leave out? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-cross-street-steps-reteach", title: "Rehearse a supported crossing check: another way in",
     skillId: S_aivoLife1CrossStreetSteps, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-cross-street-steps","steps"],
@@ -550,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "Let's rehearse our Crossing Team chant on the floor mat: Stop, Check, Confirm, Go! Put your feet or wheels behind the yellow curb line—STOP! Turn your head or gaze with your adult: left, right, left, and peek for turning cars—CHECK! Look at your adult helper for the thumbs-up or 'Cross' card—CONFIRM! Then walk or roll smoothly straight across together—GO! Practice makes our team plan rock solid. One step at a time: we look at one example first, then review the key idea together.",
     "Let's rehearse our Crossing Team chant on the floor mat: Stop, Check, Confirm, Go! Put your feet or wheels behind the yellow curb line—STOP! Turn your head or gaze with your adult: left, right, left, and peek for turning cars—CHECK! Look at your adult helper for the thumbs-up or 'Cross' card—CONFIRM! Then walk or roll smoothly straight across together—GO! Practice makes our team plan rock solid. Watch and listen; tap, point, or say one word when ready.",
-    "Let's rehearse our Crossing Team chant on the floor mat: Stop, Check, Confirm, Go! Put your feet or wheels behind the yellow curb line—STOP! Turn your head or gaze with your adult: left, right, left, and peek for turning cars—CHECK! Look at your adult helper for the thumbs-up or 'Cross' card—CONFIRM! Then walk or roll smoothly straight across together—GO! Practice makes our team plan rock solid. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a taped floor-mat crosswalk, toy cars, a curb stop card, and 'Wait' / 'Cross with Adult' AAC cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's rehearse our Crossing Team chant on the floor mat: Stop, Check, Confirm, Go! Put your feet or wheels behind the yellow curb line—STOP! Turn your head or gaze with your adult: left, right, left, and peek for turning cars—CHECK! Look at your adult helper for the thumbs-up or 'Cross' card—CONFIRM! Then walk or roll smoothly straight across together—GO! Practice makes our team plan rock solid.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-cross-street-steps-transfer", title: "Rehearse a supported crossing check: walking through a busy library parking lot",
     skillId: S_aivoLife1CrossStreetSteps, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -563,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "You and your caregiver are leaving the library and reach a painted walkway crossing the parking lane. A car's white backup lights suddenly glow nearby. What should your crossing team do? Take your time; one step at a time with read-aloud available.",
     "You and your caregiver are leaving the library and reach a painted walkway crossing the parking lane. A car's white backup lights suddenly glow nearby. What should your crossing team do? Point, tap, or say one word to answer.",
-    "You and your caregiver are leaving the library and reach a painted walkway crossing the parking lane. A car's white backup lights suddenly glow nearby. What should your crossing team do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a taped floor-mat crosswalk, toy cars, a curb stop card, and 'Wait' / 'Cross with Adult' AAC cards on the table, you and your caregiver are leaving the library and reach a painted walkway crossing the parking lane. A car's white backup lights suddenly glow nearby. What should your crossing team do? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-cross-street-steps-show", title: "Rehearse a supported crossing check: show what you know",
     skillId: S_aivoLife1CrossStreetSteps, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-cross-street-steps","rubric-cards","help-cards"],
@@ -576,10 +499,8 @@ const activities: Activity[] = [
   }, [
     "You are stopped at the corner curb with your adult helper on the training mat. No straight cars are coming, no turning cars are near, and your helper signals that the route is clear. Which sequence describes what you did before and during crossing? Take your time; one step at a time with read-aloud available.",
     "You are stopped at the corner curb with your adult helper on the training mat. No straight cars are coming, no turning cars are near, and your helper signals that the route is clear. Which sequence describes what you did before and during crossing? Point, tap, or say one word to answer.",
-    "You are stopped at the corner curb with your adult helper on the training mat. No straight cars are coming, no turning cars are near, and your helper signals that the route is clear. Which sequence describes what you did before and during crossing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a taped floor-mat crosswalk, toy cars, a curb stop card, and 'Wait' / 'Cross with Adult' AAC cards on the table, you are stopped at the corner curb with your adult helper on the training mat. No straight cars are coming, no turning cars are near, and your helper signals that the route is clear. Which sequence describes what you did before and during crossing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-device-time-schedule-instruction", title: "Plan a device transition with a visible cue: watch and learn",
     skillId: S_aivoLife1DeviceTimeSchedule, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-device-time-schedule","steps"],
@@ -587,10 +508,8 @@ const activities: Activity[] = [
   }, [
     "A visual schedule helps us enjoy our learning or game tablet calmly because we can see right when device time starts and right when it pauses for the next activity. Before device time ends, a visible cue—like a two-minute card or a gentle chime—gives us time to save our work or mark our stopping spot. Then we set the game tablet in its resting tray and move to the next tile on our board, such as snack or art. Remember an important promise: your communication device (AAC) or required assistive tool is your voice and always stays right with you—it is never taken away when game time ends! One step at a time: we look at one example first, then review the key idea together.",
     "A visual schedule helps us enjoy our learning or game tablet calmly because we can see right when device time starts and right when it pauses for the next activity. Before device time ends, a visible cue—like a two-minute card or a gentle chime—gives us time to save our work or mark our stopping spot. Then we set the game tablet in its resting tray and move to the next tile on our board, such as snack or art. Remember an important promise: your communication device (AAC) or required assistive tool is your voice and always stays right with you—it is never taken away when game time ends! Watch and listen; tap, point, or say one word when ready.",
-    "A visual schedule helps us enjoy our learning or game tablet calmly because we can see right when device time starts and right when it pauses for the next activity. Before device time ends, a visible cue—like a two-minute card or a gentle chime—gives us time to save our work or mark our stopping spot. Then we set the game tablet in its resting tray and move to the next tile on our board, such as snack or art. Remember an important promise: your communication device (AAC) or required assistive tool is your voice and always stays right with you—it is never taken away when game time ends! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a visual first-then device schedule board, a bookmark/save sticker, a gentle visual cue card, and activity picture tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: A visual schedule helps us enjoy our learning or game tablet calmly because we can see right when device time starts and right when it pauses for the next activity. Before device time ends, a visible cue—like a two-minute card or a gentle chime—gives us time to save our work or mark our stopping spot. Then we set the game tablet in its resting tray and move to the next tile on our board, such as snack or art. Remember an important promise: your communication device (AAC) or required assistive tool is your voice and always stays right with you—it is never taken away when game time ends!",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-device-time-schedule-guided", title: "Plan a device transition with a visible cue: try it together",
     skillId: S_aivoLife1DeviceTimeSchedule, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-device-time-schedule","steps"],
@@ -599,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "Your visual schedule shows: First — Puzzle Tablet, Next — Outdoor Play. The gentle transition cue card appears showing it is time to finish the puzzle game. What should you do before putting the game tablet in the resting tray? Take your time; one step at a time with read-aloud available.",
     "Your visual schedule shows: First — Puzzle Tablet, Next — Outdoor Play. The gentle transition cue card appears showing it is time to finish the puzzle game. What should you do before putting the game tablet in the resting tray? Point, tap, or say one word to answer.",
-    "Your visual schedule shows: First — Puzzle Tablet, Next — Outdoor Play. The gentle transition cue card appears showing it is time to finish the puzzle game. What should you do before putting the game tablet in the resting tray? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a visual first-then device schedule board, a bookmark/save sticker, a gentle visual cue card, and activity picture tiles on the table, your visual schedule shows: First — Puzzle Tablet, Next — Outdoor Play. The gentle transition cue card appears showing it is time to finish the puzzle game. What should you do before putting the game tablet in the resting tray? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-device-time-schedule-independent", title: "Plan a device transition with a visible cue: your turn",
     skillId: S_aivoLife1DeviceTimeSchedule, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-device-time-schedule"],
@@ -611,10 +528,8 @@ const activities: Activity[] = [
   }, [
     "Device game time is over on the classroom visual schedule, and the class is moving to story circle. What happens to a student's AAC communication tablet during story circle? Take your time; one step at a time with read-aloud available.",
     "Device game time is over on the classroom visual schedule, and the class is moving to story circle. What happens to a student's AAC communication tablet during story circle? Point, tap, or say one word to answer.",
-    "Device game time is over on the classroom visual schedule, and the class is moving to story circle. What happens to a student's AAC communication tablet during story circle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a visual first-then device schedule board, a bookmark/save sticker, a gentle visual cue card, and activity picture tiles on the table, device game time is over on the classroom visual schedule, and the class is moving to story circle. What happens to a student's AAC communication tablet during story circle? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-device-time-schedule-match", title: "Plan a device transition with a visible cue: sort and match",
     skillId: S_aivoLife1DeviceTimeSchedule, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-device-time-schedule"],
@@ -628,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "Match each visual-schedule tool to how it supports a smooth device transition. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each visual-schedule tool to how it supports a smooth device transition. Point, tap, or slide each card to its partner.",
-    "Match each visual-schedule tool to how it supports a smooth device transition. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a visual first-then device schedule board, a bookmark/save sticker, a gentle visual cue card, and activity picture tiles on the table, match each visual-schedule tool to how it supports a smooth device transition. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-device-time-schedule-check", title: "Plan a device transition with a visible cue: quick check",
     skillId: S_aivoLife1DeviceTimeSchedule, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-device-time-schedule","rubric-cards"],
@@ -640,10 +553,8 @@ const activities: Activity[] = [
   }, [
     "Eli sees the 'Finish Up' card on his schedule board while playing a drawing app. He taps Save, closes the app, sets the class tablet on the shelf, and checks the next tile on his board. What did Eli show? Take your time; one step at a time with read-aloud available.",
     "Eli sees the 'Finish Up' card on his schedule board while playing a drawing app. He taps Save, closes the app, sets the class tablet on the shelf, and checks the next tile on his board. What did Eli show? Point, tap, or say one word to answer.",
-    "Eli sees the 'Finish Up' card on his schedule board while playing a drawing app. He taps Save, closes the app, sets the class tablet on the shelf, and checks the next tile on his board. What did Eli show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a visual first-then device schedule board, a bookmark/save sticker, a gentle visual cue card, and activity picture tiles on the table, eli sees the 'Finish Up' card on his schedule board while playing a drawing app. He taps Save, closes the app, sets the class tablet on the shelf, and checks the next tile on his board. What did Eli show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-device-time-schedule-reteach", title: "Plan a device transition with a visible cue: another way in",
     skillId: S_aivoLife1DeviceTimeSchedule, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-device-time-schedule","steps"],
@@ -651,10 +562,8 @@ const activities: Activity[] = [
   }, [
     "Transitions feel much easier when they are not a surprise! Look at our two-box schedule strip. Box one shows the learning tablet; box two shows our next fun stop, music time. When the gentle yellow 'Almost Done' card slides in, we do three calm steps: one, tap Save or pause; two, place the learning tablet in its tray; three, move our marker to box two. And if you use an AAC tablet to talk, keep it right beside you the whole time! One step at a time: we look at one example first, then review the key idea together.",
     "Transitions feel much easier when they are not a surprise! Look at our two-box schedule strip. Box one shows the learning tablet; box two shows our next fun stop, music time. When the gentle yellow 'Almost Done' card slides in, we do three calm steps: one, tap Save or pause; two, place the learning tablet in its tray; three, move our marker to box two. And if you use an AAC tablet to talk, keep it right beside you the whole time! Watch and listen; tap, point, or say one word when ready.",
-    "Transitions feel much easier when they are not a surprise! Look at our two-box schedule strip. Box one shows the learning tablet; box two shows our next fun stop, music time. When the gentle yellow 'Almost Done' card slides in, we do three calm steps: one, tap Save or pause; two, place the learning tablet in its tray; three, move our marker to box two. And if you use an AAC tablet to talk, keep it right beside you the whole time! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a visual first-then device schedule board, a bookmark/save sticker, a gentle visual cue card, and activity picture tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: Transitions feel much easier when they are not a surprise! Look at our two-box schedule strip. Box one shows the learning tablet; box two shows our next fun stop, music time. When the gentle yellow 'Almost Done' card slides in, we do three calm steps: one, tap Save or pause; two, place the learning tablet in its tray; three, move our marker to box two. And if you use an AAC tablet to talk, keep it right beside you the whole time!",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-device-time-schedule-transfer", title: "Plan a device transition with a visible cue: wrapping up tablet time before dinner at home",
     skillId: S_aivoLife1DeviceTimeSchedule, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -664,10 +573,8 @@ const activities: Activity[] = [
   }, [
     "At home, your picture schedule shows 'Tablet Story' followed by 'Set the Table'. Your caregiver holds up the 'One More Page, Then Pause' card. What is your calm next step when that page finishes? Take your time; one step at a time with read-aloud available.",
     "At home, your picture schedule shows 'Tablet Story' followed by 'Set the Table'. Your caregiver holds up the 'One More Page, Then Pause' card. What is your calm next step when that page finishes? Point, tap, or say one word to answer.",
-    "At home, your picture schedule shows 'Tablet Story' followed by 'Set the Table'. Your caregiver holds up the 'One More Page, Then Pause' card. What is your calm next step when that page finishes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a visual first-then device schedule board, a bookmark/save sticker, a gentle visual cue card, and activity picture tiles on the table, at home, your picture schedule shows 'Tablet Story' followed by 'Set the Table'. Your caregiver holds up the 'One More Page, Then Pause' card. What is your calm next step when that page finishes? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-device-time-schedule-show", title: "Plan a device transition with a visible cue: show what you know",
     skillId: S_aivoLife1DeviceTimeSchedule, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-device-time-schedule","rubric-cards","help-cards"],
@@ -677,10 +584,8 @@ const activities: Activity[] = [
   }, [
     "Your visual device schedule shows that learning-tablet time is ending and building-blocks time is next. Which plan follows your schedule while respecting your supports? Take your time; one step at a time with read-aloud available.",
     "Your visual device schedule shows that learning-tablet time is ending and building-blocks time is next. Which plan follows your schedule while respecting your supports? Point, tap, or say one word to answer.",
-    "Your visual device schedule shows that learning-tablet time is ending and building-blocks time is next. Which plan follows your schedule while respecting your supports? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a visual first-then device schedule board, a bookmark/save sticker, a gentle visual cue card, and activity picture tiles on the table, your visual device schedule shows that learning-tablet time is ending and building-blocks time is next. Which plan follows your schedule while respecting your supports? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-dress-in-order-instruction", title: "Plan an accessible dressing sequence: watch and learn",
     skillId: S_aivoLife1DressInOrder, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-dress-in-order","steps"],
@@ -688,10 +593,8 @@ const activities: Activity[] = [
   }, [
     "Putting on clothes feels much easier when we plan a workable order before we start. Some steps can swap places—you might put on your shirt before your pants, or your pants before your shirt, and both work great! Other steps truly have a before-and-after rule: socks need to go onto your feet before your shoes, because socks cannot slip over the outside of sneakers. Whether you use slip-on shoes, soft adaptive fasteners, or use AAC and pointing to direct a helper, organizing your four items in order sets you up for a smooth morning. One step at a time: we look at one example first, then review the key idea together.",
     "Putting on clothes feels much easier when we plan a workable order before we start. Some steps can swap places—you might put on your shirt before your pants, or your pants before your shirt, and both work great! Other steps truly have a before-and-after rule: socks need to go onto your feet before your shoes, because socks cannot slip over the outside of sneakers. Whether you use slip-on shoes, soft adaptive fasteners, or use AAC and pointing to direct a helper, organizing your four items in order sets you up for a smooth morning. Watch and listen; tap, point, or say one word when ready.",
-    "Putting on clothes feels much easier when we plan a workable order before we start. Some steps can swap places—you might put on your shirt before your pants, or your pants before your shirt, and both work great! Other steps truly have a before-and-after rule: socks need to go onto your feet before your shoes, because socks cannot slip over the outside of sneakers. Whether you use slip-on shoes, soft adaptive fasteners, or use AAC and pointing to direct a helper, organizing your four items in order sets you up for a smooth morning. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four clothing picture cards (shirt, pants, socks, shoes), a felt dressing board, and an AAC direction strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Putting on clothes feels much easier when we plan a workable order before we start. Some steps can swap places—you might put on your shirt before your pants, or your pants before your shirt, and both work great! Other steps truly have a before-and-after rule: socks need to go onto your feet before your shoes, because socks cannot slip over the outside of sneakers. Whether you use slip-on shoes, soft adaptive fasteners, or use AAC and pointing to direct a helper, organizing your four items in order sets you up for a smooth morning.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-dress-in-order-guided", title: "Plan an accessible dressing sequence: try it together",
     skillId: S_aivoLife1DressInOrder, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-dress-in-order","steps"],
@@ -700,10 +603,8 @@ const activities: Activity[] = [
   }, [
     "Lay out four cards for getting dressed: shirt, pants, socks, and shoes. You have your shirt and pants on already. Which foot item must go on first? Take your time; one step at a time with read-aloud available.",
     "Lay out four cards for getting dressed: shirt, pants, socks, and shoes. You have your shirt and pants on already. Which foot item must go on first? Point, tap, or say one word to answer.",
-    "Lay out four cards for getting dressed: shirt, pants, socks, and shoes. You have your shirt and pants on already. Which foot item must go on first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four clothing picture cards (shirt, pants, socks, shoes), a felt dressing board, and an AAC direction strip on the table, lay out four cards for getting dressed: shirt, pants, socks, and shoes. You have your shirt and pants on already. Which foot item must go on first? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-dress-in-order-independent", title: "Plan an accessible dressing sequence: your turn",
     skillId: S_aivoLife1DressInOrder, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-dress-in-order"],
@@ -712,10 +613,8 @@ const activities: Activity[] = [
   }, [
     "Which dressing sequence is a workable plan for putting on all four everyday clothing items? Take your time; one step at a time with read-aloud available.",
     "Which dressing sequence is a workable plan for putting on all four everyday clothing items? Point, tap, or say one word to answer.",
-    "Which dressing sequence is a workable plan for putting on all four everyday clothing items? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four clothing picture cards (shirt, pants, socks, shoes), a felt dressing board, and an AAC direction strip on the table, which dressing sequence is a workable plan for putting on all four everyday clothing items? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-dress-in-order-match", title: "Plan an accessible dressing sequence: sort and match",
     skillId: S_aivoLife1DressInOrder, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-dress-in-order"],
@@ -729,10 +628,8 @@ const activities: Activity[] = [
   }, [
     "Match each dressing step to why its place in the sequence makes getting ready comfortable. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each dressing step to why its place in the sequence makes getting ready comfortable. Point, tap, or slide each card to its partner.",
-    "Match each dressing step to why its place in the sequence makes getting ready comfortable. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real four clothing picture cards (shirt, pants, socks, shoes), a felt dressing board, and an AAC direction strip on the table, match each dressing step to why its place in the sequence makes getting ready comfortable. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-dress-in-order-check", title: "Plan an accessible dressing sequence: quick check",
     skillId: S_aivoLife1DressInOrder, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-dress-in-order","rubric-cards"],
@@ -741,10 +638,8 @@ const activities: Activity[] = [
   }, [
     "Jordan puts on pants first, then puts on a shirt, then puts on socks, and finishes with slip-on shoes. Priya puts on her shirt first, then pants, then socks, and finishes with velcro shoes. Whose order works? Take your time; one step at a time with read-aloud available.",
     "Jordan puts on pants first, then puts on a shirt, then puts on socks, and finishes with slip-on shoes. Priya puts on her shirt first, then pants, then socks, and finishes with velcro shoes. Whose order works? Point, tap, or say one word to answer.",
-    "Jordan puts on pants first, then puts on a shirt, then puts on socks, and finishes with slip-on shoes. Priya puts on her shirt first, then pants, then socks, and finishes with velcro shoes. Whose order works? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four clothing picture cards (shirt, pants, socks, shoes), a felt dressing board, and an AAC direction strip on the table, jordan puts on pants first, then puts on a shirt, then puts on socks, and finishes with slip-on shoes. Priya puts on her shirt first, then pants, then socks, and finishes with velcro shoes. Whose order works? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-dress-in-order-reteach", title: "Plan an accessible dressing sequence: another way in",
     skillId: S_aivoLife1DressInOrder, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-dress-in-order","steps"],
@@ -752,10 +647,8 @@ const activities: Activity[] = [
   }, [
     "Let's line up the clothes right on our felt board from head to toe, or left to right! Watch how two parts are teammates: socks and shoes are always a pair, with socks on the left (first) and shoes on the right (second). Shirt and pants can go in whichever order feels best for your body and your adaptive clothes. Tap or place each picture card as we check: shirt, pants, socks, shoes—every piece has a smart spot. One step at a time: we look at one example first, then review the key idea together.",
     "Let's line up the clothes right on our felt board from head to toe, or left to right! Watch how two parts are teammates: socks and shoes are always a pair, with socks on the left (first) and shoes on the right (second). Shirt and pants can go in whichever order feels best for your body and your adaptive clothes. Tap or place each picture card as we check: shirt, pants, socks, shoes—every piece has a smart spot. Watch and listen; tap, point, or say one word when ready.",
-    "Let's line up the clothes right on our felt board from head to toe, or left to right! Watch how two parts are teammates: socks and shoes are always a pair, with socks on the left (first) and shoes on the right (second). Shirt and pants can go in whichever order feels best for your body and your adaptive clothes. Tap or place each picture card as we check: shirt, pants, socks, shoes—every piece has a smart spot. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four clothing picture cards (shirt, pants, socks, shoes), a felt dressing board, and an AAC direction strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's line up the clothes right on our felt board from head to toe, or left to right! Watch how two parts are teammates: socks and shoes are always a pair, with socks on the left (first) and shoes on the right (second). Shirt and pants can go in whichever order feels best for your body and your adaptive clothes. Tap or place each picture card as we check: shirt, pants, socks, shoes—every piece has a smart spot.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-dress-in-order-transfer", title: "Plan an accessible dressing sequence: changing after swim class",
     skillId: S_aivoLife1DressInOrder, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -765,10 +658,8 @@ const activities: Activity[] = [
   }, [
     "After drying off from swim class, you have a dry t-shirt, elastic shorts, warm socks, and sneakers ready on the bench. If you ask your helper to pass items in order using your AAC strip, which pair should you request last? Take your time; one step at a time with read-aloud available.",
     "After drying off from swim class, you have a dry t-shirt, elastic shorts, warm socks, and sneakers ready on the bench. If you ask your helper to pass items in order using your AAC strip, which pair should you request last? Point, tap, or say one word to answer.",
-    "After drying off from swim class, you have a dry t-shirt, elastic shorts, warm socks, and sneakers ready on the bench. If you ask your helper to pass items in order using your AAC strip, which pair should you request last? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four clothing picture cards (shirt, pants, socks, shoes), a felt dressing board, and an AAC direction strip on the table, after drying off from swim class, you have a dry t-shirt, elastic shorts, warm socks, and sneakers ready on the bench. If you ask your helper to pass items in order using your AAC strip, which pair should you request last? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-dress-in-order-show", title: "Plan an accessible dressing sequence: show what you know",
     skillId: S_aivoLife1DressInOrder, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-dress-in-order","rubric-cards","help-cards"],
@@ -778,10 +669,8 @@ const activities: Activity[] = [
   }, [
     "Arrange or direct the four clothing cards—shirt, pants, socks, shoes—so every piece goes on smoothly without needing to undo a step. Which sequence works best? Take your time; one step at a time with read-aloud available.",
     "Arrange or direct the four clothing cards—shirt, pants, socks, shoes—so every piece goes on smoothly without needing to undo a step. Which sequence works best? Point, tap, or say one word to answer.",
-    "Arrange or direct the four clothing cards—shirt, pants, socks, shoes—so every piece goes on smoothly without needing to undo a step. Which sequence works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four clothing picture cards (shirt, pants, socks, shoes), a felt dressing board, and an AAC direction strip on the table, arrange or direct the four clothing cards—shirt, pants, socks, shoes—so every piece goes on smoothly without needing to undo a step. Which sequence works best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-missing-step-instruction", title: "Detect a gap in a routine: watch and learn",
     skillId: S_aivoLife1FindMissingStep, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-find-missing-step","steps"],
@@ -789,10 +678,8 @@ const activities: Activity[] = [
   }, [
     "Everyday routines are like bridges made of four stepping stones—if one stone is missing, the bridge has a gap! Look at our handwashing strip: slot 1 shows turning on water and wetting hands, slot 2 has a blank question-mark card, slot 3 shows rinsing bubbles off under water, and slot 4 shows drying hands with a towel. Wait—where did those bubbles in slot 3 come from? We missed putting on soap and rubbing! Checking the picture right before the gap and the picture right after the gap tells us exactly which missing action connects them. One step at a time: we look at one example first, then review the key idea together.",
     "Everyday routines are like bridges made of four stepping stones—if one stone is missing, the bridge has a gap! Look at our handwashing strip: slot 1 shows turning on water and wetting hands, slot 2 has a blank question-mark card, slot 3 shows rinsing bubbles off under water, and slot 4 shows drying hands with a towel. Wait—where did those bubbles in slot 3 come from? We missed putting on soap and rubbing! Checking the picture right before the gap and the picture right after the gap tells us exactly which missing action connects them. Watch and listen; tap, point, or say one word when ready.",
-    "Everyday routines are like bridges made of four stepping stones—if one stone is missing, the bridge has a gap! Look at our handwashing strip: slot 1 shows turning on water and wetting hands, slot 2 has a blank question-mark card, slot 3 shows rinsing bubbles off under water, and slot 4 shows drying hands with a towel. Wait—where did those bubbles in slot 3 come from? We missed putting on soap and rubbing! Checking the picture right before the gap and the picture right after the gap tells us exactly which missing action connects them. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a four-slot routine strip, laminated step cards for familiar routines (handwashing, painting, cereal snack), and a blank question-mark card mirroring the board while reading aloud one step at a time; no response required yet. Say: Everyday routines are like bridges made of four stepping stones—if one stone is missing, the bridge has a gap! Look at our handwashing strip: slot 1 shows turning on water and wetting hands, slot 2 has a blank question-mark card, slot 3 shows rinsing bubbles off under water, and slot 4 shows drying hands with a towel. Wait—where did those bubbles in slot 3 come from? We missed putting on soap and rubbing! Checking the picture right before the gap and the picture right after the gap tells us exactly which missing action connects them.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-missing-step-guided", title: "Detect a gap in a routine: try it together",
     skillId: S_aivoLife1FindMissingStep, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-find-missing-step","steps"],
@@ -801,10 +688,8 @@ const activities: Activity[] = [
   }, [
     "Look at the four-step handwashing strip: 1) Wet hands, 2) [Blank ?], 3) Rinse soap bubbles off, 4) Dry hands with a towel. Which picture card fills the gap in slot 2? Take your time; one step at a time with read-aloud available.",
     "Look at the four-step handwashing strip: 1) Wet hands, 2) [Blank ?], 3) Rinse soap bubbles off, 4) Dry hands with a towel. Which picture card fills the gap in slot 2? Point, tap, or say one word to answer.",
-    "Look at the four-step handwashing strip: 1) Wet hands, 2) [Blank ?], 3) Rinse soap bubbles off, 4) Dry hands with a towel. Which picture card fills the gap in slot 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a four-slot routine strip, laminated step cards for familiar routines (handwashing, painting, cereal snack), and a blank question-mark card on the table, look at the four-step handwashing strip: 1) Wet hands, 2) [Blank ?], 3) Rinse soap bubbles off, 4) Dry hands with a towel. Which picture card fills the gap in slot 2? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-missing-step-independent", title: "Detect a gap in a routine: your turn",
     skillId: S_aivoLife1FindMissingStep, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-missing-step"],
@@ -813,10 +698,8 @@ const activities: Activity[] = [
   }, [
     "Here is a four-step cereal routine with a gap: 1) Set a bowl on the table, 2) Pour dry cereal into the bowl, 3) [Blank ?], 4) Eat cereal with a spoon. Which card belongs in slot 3 if the person likes milk on their cereal? Take your time; one step at a time with read-aloud available.",
     "Here is a four-step cereal routine with a gap: 1) Set a bowl on the table, 2) Pour dry cereal into the bowl, 3) [Blank ?], 4) Eat cereal with a spoon. Which card belongs in slot 3 if the person likes milk on their cereal? Point, tap, or say one word to answer.",
-    "Here is a four-step cereal routine with a gap: 1) Set a bowl on the table, 2) Pour dry cereal into the bowl, 3) [Blank ?], 4) Eat cereal with a spoon. Which card belongs in slot 3 if the person likes milk on their cereal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a four-slot routine strip, laminated step cards for familiar routines (handwashing, painting, cereal snack), and a blank question-mark card on the table, here is a four-step cereal routine with a gap: 1) Set a bowl on the table, 2) Pour dry cereal into the bowl, 3) [Blank ?], 4) Eat cereal with a spoon. Which card belongs in slot 3 if the person likes milk on their cereal? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-missing-step-match", title: "Detect a gap in a routine: sort and match",
     skillId: S_aivoLife1FindMissingStep, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-missing-step"],
@@ -830,10 +713,8 @@ const activities: Activity[] = [
   }, [
     "Match each routine gap to the missing action that connects the step before and the step after. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each routine gap to the missing action that connects the step before and the step after. Point, tap, or slide each card to its partner.",
-    "Match each routine gap to the missing action that connects the step before and the step after. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a four-slot routine strip, laminated step cards for familiar routines (handwashing, painting, cereal snack), and a blank question-mark card on the table, match each routine gap to the missing action that connects the step before and the step after. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-missing-step-check", title: "Detect a gap in a routine: quick check",
     skillId: S_aivoLife1FindMissingStep, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-missing-step","rubric-cards"],
@@ -842,10 +723,8 @@ const activities: Activity[] = [
   }, [
     "On a painting strip, slot 1 is 'Put on smock', slot 2 is 'Dip brush in paint', slot 3 is 'Paint a picture', and slot 4 is blank before putting the brush away. Why is 'Rinse the brush in water' the needed step for slot 4? Take your time; one step at a time with read-aloud available.",
     "On a painting strip, slot 1 is 'Put on smock', slot 2 is 'Dip brush in paint', slot 3 is 'Paint a picture', and slot 4 is blank before putting the brush away. Why is 'Rinse the brush in water' the needed step for slot 4? Point, tap, or say one word to answer.",
-    "On a painting strip, slot 1 is 'Put on smock', slot 2 is 'Dip brush in paint', slot 3 is 'Paint a picture', and slot 4 is blank before putting the brush away. Why is 'Rinse the brush in water' the needed step for slot 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a four-slot routine strip, laminated step cards for familiar routines (handwashing, painting, cereal snack), and a blank question-mark card on the table, on a painting strip, slot 1 is 'Put on smock', slot 2 is 'Dip brush in paint', slot 3 is 'Paint a picture', and slot 4 is blank before putting the brush away. Why is 'Rinse the brush in water' the needed step for slot 4? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-missing-step-reteach", title: "Detect a gap in a routine: another way in",
     skillId: S_aivoLife1FindMissingStep, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-find-missing-step","steps"],
@@ -853,10 +732,8 @@ const activities: Activity[] = [
   }, [
     "Let's act out our gap detective trick with real props! Pretend I hold a dry toothbrush (step 1), skip right over the question-mark card, and jump straight to rinsing my mouth (step 3). Hey—my teeth never got brushed! Point to the question mark in the middle. Look at the neighbor on the left, look at the neighbor on the right, and ask: 'What bridge connects these two?' That bridge is our missing step! One step at a time: we look at one example first, then review the key idea together.",
     "Let's act out our gap detective trick with real props! Pretend I hold a dry toothbrush (step 1), skip right over the question-mark card, and jump straight to rinsing my mouth (step 3). Hey—my teeth never got brushed! Point to the question mark in the middle. Look at the neighbor on the left, look at the neighbor on the right, and ask: 'What bridge connects these two?' That bridge is our missing step! Watch and listen; tap, point, or say one word when ready.",
-    "Let's act out our gap detective trick with real props! Pretend I hold a dry toothbrush (step 1), skip right over the question-mark card, and jump straight to rinsing my mouth (step 3). Hey—my teeth never got brushed! Point to the question mark in the middle. Look at the neighbor on the left, look at the neighbor on the right, and ask: 'What bridge connects these two?' That bridge is our missing step! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a four-slot routine strip, laminated step cards for familiar routines (handwashing, painting, cereal snack), and a blank question-mark card mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's act out our gap detective trick with real props! Pretend I hold a dry toothbrush (step 1), skip right over the question-mark card, and jump straight to rinsing my mouth (step 3). Hey—my teeth never got brushed! Point to the question mark in the middle. Look at the neighbor on the left, look at the neighbor on the right, and ask: 'What bridge connects these two?' That bridge is our missing step!",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-missing-step-transfer", title: "Detect a gap in a routine: planting a classroom bean seed",
     skillId: S_aivoLife1FindMissingStep, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -866,10 +743,8 @@ const activities: Activity[] = [
   }, [
     "Our bean-planting strip shows: 1) Scoop soil into a cup, 2) [Blank ?], 3) Cover gently with a little more soil, 4) Water the soil. Which missing action must happen in slot 2 so a plant can actually grow? Take your time; one step at a time with read-aloud available.",
     "Our bean-planting strip shows: 1) Scoop soil into a cup, 2) [Blank ?], 3) Cover gently with a little more soil, 4) Water the soil. Which missing action must happen in slot 2 so a plant can actually grow? Point, tap, or say one word to answer.",
-    "Our bean-planting strip shows: 1) Scoop soil into a cup, 2) [Blank ?], 3) Cover gently with a little more soil, 4) Water the soil. Which missing action must happen in slot 2 so a plant can actually grow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a four-slot routine strip, laminated step cards for familiar routines (handwashing, painting, cereal snack), and a blank question-mark card on the table, our bean-planting strip shows: 1) Scoop soil into a cup, 2) [Blank ?], 3) Cover gently with a little more soil, 4) Water the soil. Which missing action must happen in slot 2 so a plant can actually grow? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-missing-step-show", title: "Detect a gap in a routine: show what you know",
     skillId: S_aivoLife1FindMissingStep, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-missing-step","rubric-cards","help-cards"],
@@ -879,10 +754,8 @@ const activities: Activity[] = [
   }, [
     "Look at the four-step card strip for mailing a birthday card: 1) Draw inside the card, 2) Slip the card into an envelope, 3) [Blank ?], 4) Drop the envelope into the mailbox. Pick the missing step and why it is needed. Take your time; one step at a time with read-aloud available.",
     "Look at the four-step card strip for mailing a birthday card: 1) Draw inside the card, 2) Slip the card into an envelope, 3) [Blank ?], 4) Drop the envelope into the mailbox. Pick the missing step and why it is needed. Point, tap, or say one word to answer.",
-    "Look at the four-step card strip for mailing a birthday card: 1) Draw inside the card, 2) Slip the card into an envelope, 3) [Blank ?], 4) Drop the envelope into the mailbox. Pick the missing step and why it is needed. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a four-slot routine strip, laminated step cards for familiar routines (handwashing, painting, cereal snack), and a blank question-mark card on the table, look at the four-step card strip for mailing a birthday card: 1) Draw inside the card, 2) Slip the card into an envelope, 3) [Blank ?], 4) Drop the envelope into the mailbox. Pick the missing step and why it is needed. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-places-map-instruction", title: "Locate familiar destinations on a map: watch and learn",
     skillId: S_aivoLife1FindPlacesMap, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-find-places-map","steps"],
@@ -890,10 +763,8 @@ const activities: Activity[] = [
   }, [
     "A neighborhood map is a tiny bird's-eye picture that shows where familiar places sit. In the corner sits a legend, which is a key that matches each symbol to its place: a little house means home, a bell building means school, a shopping basket means the store, and a green tree with a swing means the park. When our story character Leo plans an outing, we check the legend first and then slide our finger or gaze to find that exact symbol on the map. That way we can tell where Leo is now and pick the right next stop. One step at a time: we look at one example first, then review the key idea together.",
     "A neighborhood map is a tiny bird's-eye picture that shows where familiar places sit. In the corner sits a legend, which is a key that matches each symbol to its place: a little house means home, a bell building means school, a shopping basket means the store, and a green tree with a swing means the park. When our story character Leo plans an outing, we check the legend first and then slide our finger or gaze to find that exact symbol on the map. That way we can tell where Leo is now and pick the right next stop. Watch and listen; tap, point, or say one word when ready.",
-    "A neighborhood map is a tiny bird's-eye picture that shows where familiar places sit. In the corner sits a legend, which is a key that matches each symbol to its place: a little house means home, a bell building means school, a shopping basket means the store, and a green tree with a swing means the park. When our story character Leo plans an outing, we check the legend first and then slide our finger or gaze to find that exact symbol on the map. That way we can tell where Leo is now and pick the right next stop. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a fictional neighborhood picture map, four symbol legend cards (home, school, store, park), and a small character token mirroring the board while reading aloud one step at a time; no response required yet. Say: A neighborhood map is a tiny bird's-eye picture that shows where familiar places sit. In the corner sits a legend, which is a key that matches each symbol to its place: a little house means home, a bell building means school, a shopping basket means the store, and a green tree with a swing means the park. When our story character Leo plans an outing, we check the legend first and then slide our finger or gaze to find that exact symbol on the map. That way we can tell where Leo is now and pick the right next stop.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-places-map-guided", title: "Locate familiar destinations on a map: try it together",
     skillId: S_aivoLife1FindPlacesMap, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-find-places-map","steps"],
@@ -902,10 +773,8 @@ const activities: Activity[] = [
   }, [
     "Look at the map legend showing a house for home, a bell for school, a basket for the store, and a tree for the park. Leo's snack bag is empty and he wants to buy apples. Which map symbol should we find next? Take your time; one step at a time with read-aloud available.",
     "Look at the map legend showing a house for home, a bell for school, a basket for the store, and a tree for the park. Leo's snack bag is empty and he wants to buy apples. Which map symbol should we find next? Point, tap, or say one word to answer.",
-    "Look at the map legend showing a house for home, a bell for school, a basket for the store, and a tree for the park. Leo's snack bag is empty and he wants to buy apples. Which map symbol should we find next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional neighborhood picture map, four symbol legend cards (home, school, store, park), and a small character token on the table, look at the map legend showing a house for home, a bell for school, a basket for the store, and a tree for the park. Leo's snack bag is empty and he wants to buy apples. Which map symbol should we find next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-places-map-independent", title: "Locate familiar destinations on a map: your turn",
     skillId: S_aivoLife1FindPlacesMap, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-places-map"],
@@ -914,10 +783,8 @@ const activities: Activity[] = [
   }, [
     "On the fictional map, Maya starts at the little house symbol and walks two blocks to a building marked with a bell. Where did Maya arrive? Take your time; one step at a time with read-aloud available.",
     "On the fictional map, Maya starts at the little house symbol and walks two blocks to a building marked with a bell. Where did Maya arrive? Point, tap, or say one word to answer.",
-    "On the fictional map, Maya starts at the little house symbol and walks two blocks to a building marked with a bell. Where did Maya arrive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional neighborhood picture map, four symbol legend cards (home, school, store, park), and a small character token on the table, on the fictional map, Maya starts at the little house symbol and walks two blocks to a building marked with a bell. Where did Maya arrive? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-places-map-match", title: "Locate familiar destinations on a map: sort and match",
     skillId: S_aivoLife1FindPlacesMap, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-places-map"],
@@ -931,10 +798,8 @@ const activities: Activity[] = [
   }, [
     "Match each picture from the neighborhood map legend to the familiar place it stands for. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each picture from the neighborhood map legend to the familiar place it stands for. Point, tap, or slide each card to its partner.",
-    "Match each picture from the neighborhood map legend to the familiar place it stands for. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a fictional neighborhood picture map, four symbol legend cards (home, school, store, park), and a small character token on the table, match each picture from the neighborhood map legend to the familiar place it stands for. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-places-map-check", title: "Locate familiar destinations on a map: quick check",
     skillId: S_aivoLife1FindPlacesMap, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-places-map","rubric-cards"],
@@ -943,10 +808,8 @@ const activities: Activity[] = [
   }, [
     "Devon points to the tree symbol on the map and says that is where his family buys milk. How can we use the legend to check Devon's idea? Take your time; one step at a time with read-aloud available.",
     "Devon points to the tree symbol on the map and says that is where his family buys milk. How can we use the legend to check Devon's idea? Point, tap, or say one word to answer.",
-    "Devon points to the tree symbol on the map and says that is where his family buys milk. How can we use the legend to check Devon's idea? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional neighborhood picture map, four symbol legend cards (home, school, store, park), and a small character token on the table, devon points to the tree symbol on the map and says that is where his family buys milk. How can we use the legend to check Devon's idea? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-places-map-reteach", title: "Locate familiar destinations on a map: another way in",
     skillId: S_aivoLife1FindPlacesMap, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-find-places-map","steps"],
@@ -954,10 +817,8 @@ const activities: Activity[] = [
   }, [
     "Let's slow down and match one legend card at a time right on top of the map. First, pick up the house legend card and hold it next to the tiny house on the map—same picture, same place: home! Next, hold the shopping basket card beside the store on the map—same picture, same place: store! Using the legend like a matching game means you never have to guess what a symbol stands for. Touch or use your AAC symbol for the basket when we look for a place to buy snacks. One step at a time: we look at one example first, then review the key idea together.",
     "Let's slow down and match one legend card at a time right on top of the map. First, pick up the house legend card and hold it next to the tiny house on the map—same picture, same place: home! Next, hold the shopping basket card beside the store on the map—same picture, same place: store! Using the legend like a matching game means you never have to guess what a symbol stands for. Touch or use your AAC symbol for the basket when we look for a place to buy snacks. Watch and listen; tap, point, or say one word when ready.",
-    "Let's slow down and match one legend card at a time right on top of the map. First, pick up the house legend card and hold it next to the tiny house on the map—same picture, same place: home! Next, hold the shopping basket card beside the store on the map—same picture, same place: store! Using the legend like a matching game means you never have to guess what a symbol stands for. Touch or use your AAC symbol for the basket when we look for a place to buy snacks. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a fictional neighborhood picture map, four symbol legend cards (home, school, store, park), and a small character token mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's slow down and match one legend card at a time right on top of the map. First, pick up the house legend card and hold it next to the tiny house on the map—same picture, same place: home! Next, hold the shopping basket card beside the store on the map—same picture, same place: store! Using the legend like a matching game means you never have to guess what a symbol stands for. Touch or use your AAC symbol for the basket when we look for a place to buy snacks.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-places-map-transfer", title: "Locate familiar destinations on a map: at the weekend community map board",
     skillId: S_aivoLife1FindPlacesMap, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -967,10 +828,8 @@ const activities: Activity[] = [
   }, [
     "At a neighborhood fair, a big map board shows a blue slide for the playground, a book for the library, and a bench for the picnic lawn. If Sam wants to borrow a storybook, which picture on the board marks the spot to go? Take your time; one step at a time with read-aloud available.",
     "At a neighborhood fair, a big map board shows a blue slide for the playground, a book for the library, and a bench for the picnic lawn. If Sam wants to borrow a storybook, which picture on the board marks the spot to go? Point, tap, or say one word to answer.",
-    "At a neighborhood fair, a big map board shows a blue slide for the playground, a book for the library, and a bench for the picnic lawn. If Sam wants to borrow a storybook, which picture on the board marks the spot to go? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional neighborhood picture map, four symbol legend cards (home, school, store, park), and a small character token on the table, at a neighborhood fair, a big map board shows a blue slide for the playground, a book for the library, and a bench for the picnic lawn. If Sam wants to borrow a storybook, which picture on the board marks the spot to go? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-places-map-show", title: "Locate familiar destinations on a map: show what you know",
     skillId: S_aivoLife1FindPlacesMap, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-places-map","rubric-cards","help-cards"],
@@ -980,10 +839,8 @@ const activities: Activity[] = [
   }, [
     "Follow Leo's outing from the little house to the bell building, and then pick his next map stop to buy a banana with his caregiver. Which symbol completes the trip? Take your time; one step at a time with read-aloud available.",
     "Follow Leo's outing from the little house to the bell building, and then pick his next map stop to buy a banana with his caregiver. Which symbol completes the trip? Point, tap, or say one word to answer.",
-    "Follow Leo's outing from the little house to the bell building, and then pick his next map stop to buy a banana with his caregiver. Which symbol completes the trip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional neighborhood picture map, four symbol legend cards (home, school, store, park), and a small character token on the table, follow Leo's outing from the little house to the bell building, and then pick his next map stop to buy a banana with his caregiver. Which symbol completes the trip? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-safe-helpers-instruction", title: "Use a plan for finding help when separated: watch and learn",
     skillId: S_aivoLife1FindSafeHelpers, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-find-safe-helpers","steps"],
@@ -991,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "What if you ever look around at a busy store or park and cannot see your caregiver or class group? Having a clear family and school help plan keeps you calm and safe! First, freeze right where you are and look carefully—often your adult is just one aisle away. Second, follow your verified plan: stay near a designated staffed help point—like a store customer-service counter, cashier lane, or school main office—and use your voice, sign, or AAC help card to tell the worker you are separated from your group. Remember an important rule: NEVER leave the building or walk off into a parking lot with an unverified person, even if they look friendly or flash a badge! One step at a time: we look at one example first, then review the key idea together.",
     "What if you ever look around at a busy store or park and cannot see your caregiver or class group? Having a clear family and school help plan keeps you calm and safe! First, freeze right where you are and look carefully—often your adult is just one aisle away. Second, follow your verified plan: stay near a designated staffed help point—like a store customer-service counter, cashier lane, or school main office—and use your voice, sign, or AAC help card to tell the worker you are separated from your group. Remember an important rule: NEVER leave the building or walk off into a parking lot with an unverified person, even if they look friendly or flash a badge! Watch and listen; tap, point, or say one word when ready.",
-    "What if you ever look around at a busy store or park and cannot see your caregiver or class group? Having a clear family and school help plan keeps you calm and safe! First, freeze right where you are and look carefully—often your adult is just one aisle away. Second, follow your verified plan: stay near a designated staffed help point—like a store customer-service counter, cashier lane, or school main office—and use your voice, sign, or AAC help card to tell the worker you are separated from your group. Remember an important rule: NEVER leave the building or walk off into a parking lot with an unverified person, even if they look friendly or flash a badge! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a fictional store and park floor board, a family help-plan card, a staffed help-desk picture, and character cards mirroring the board while reading aloud one step at a time; no response required yet. Say: What if you ever look around at a busy store or park and cannot see your caregiver or class group? Having a clear family and school help plan keeps you calm and safe! First, freeze right where you are and look carefully—often your adult is just one aisle away. Second, follow your verified plan: stay near a designated staffed help point—like a store customer-service counter, cashier lane, or school main office—and use your voice, sign, or AAC help card to tell the worker you are separated from your group. Remember an important rule: NEVER leave the building or walk off into a parking lot with an unverified person, even if they look friendly or flash a badge!",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-safe-helpers-guided", title: "Use a plan for finding help when separated: try it together",
     skillId: S_aivoLife1FindSafeHelpers, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-find-safe-helpers","steps"],
@@ -1003,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "In our story, Maya turns the corner in a big grocery store and cannot see her grandfather. According to her family safety plan, what should Maya do right away? Take your time; one step at a time with read-aloud available.",
     "In our story, Maya turns the corner in a big grocery store and cannot see her grandfather. According to her family safety plan, what should Maya do right away? Point, tap, or say one word to answer.",
-    "In our story, Maya turns the corner in a big grocery store and cannot see her grandfather. According to her family safety plan, what should Maya do right away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional store and park floor board, a family help-plan card, a staffed help-desk picture, and character cards on the table, in our story, Maya turns the corner in a big grocery store and cannot see her grandfather. According to her family safety plan, what should Maya do right away? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-safe-helpers-independent", title: "Use a plan for finding help when separated: your turn",
     skillId: S_aivoLife1FindSafeHelpers, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-safe-helpers"],
@@ -1015,10 +868,8 @@ const activities: Activity[] = [
   }, [
     "While waiting near the library front desk after getting separated from your class, an unfamiliar adult wearing a lanyard invites you to walk outside to a car to look for your teacher. What is the safest response? Take your time; one step at a time with read-aloud available.",
     "While waiting near the library front desk after getting separated from your class, an unfamiliar adult wearing a lanyard invites you to walk outside to a car to look for your teacher. What is the safest response? Point, tap, or say one word to answer.",
-    "While waiting near the library front desk after getting separated from your class, an unfamiliar adult wearing a lanyard invites you to walk outside to a car to look for your teacher. What is the safest response? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional store and park floor board, a family help-plan card, a staffed help-desk picture, and character cards on the table, while waiting near the library front desk after getting separated from your class, an unfamiliar adult wearing a lanyard invites you to walk outside to a car to look for your teacher. What is the safest response? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-safe-helpers-match", title: "Use a plan for finding help when separated: sort and match",
     skillId: S_aivoLife1FindSafeHelpers, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-safe-helpers"],
@@ -1032,10 +883,8 @@ const activities: Activity[] = [
   }, [
     "Sort each choice during a fictional getting-separated story into follows our safe help plan or unsafe choice to avoid. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each choice during a fictional getting-separated story into follows our safe help plan or unsafe choice to avoid. Point, tap, or slide each card to its partner.",
-    "Sort each choice during a fictional getting-separated story into follows our safe help plan or unsafe choice to avoid. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a fictional store and park floor board, a family help-plan card, a staffed help-desk picture, and character cards on the table, sort each choice during a fictional getting-separated story into follows our safe help plan or unsafe choice to avoid. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-safe-helpers-check", title: "Use a plan for finding help when separated: quick check",
     skillId: S_aivoLife1FindSafeHelpers, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-safe-helpers","rubric-cards"],
@@ -1044,10 +893,8 @@ const activities: Activity[] = [
   }, [
     "Why does our safety plan tell children NOT to walk away with an unverified person even if that person shows a shiny badge or wears a nice jacket? Take your time; one step at a time with read-aloud available.",
     "Why does our safety plan tell children NOT to walk away with an unverified person even if that person shows a shiny badge or wears a nice jacket? Point, tap, or say one word to answer.",
-    "Why does our safety plan tell children NOT to walk away with an unverified person even if that person shows a shiny badge or wears a nice jacket? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional store and park floor board, a family help-plan card, a staffed help-desk picture, and character cards on the table, why does our safety plan tell children NOT to walk away with an unverified person even if that person shows a shiny badge or wears a nice jacket? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-safe-helpers-reteach", title: "Use a plan for finding help when separated: another way in",
     skillId: S_aivoLife1FindSafeHelpers, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-find-safe-helpers","steps"],
@@ -1055,10 +902,8 @@ const activities: Activity[] = [
   }, [
     "Let's trace our three-step Stay-Safe Plan on our story map with Maya's token! Step 1: STOP—freeze and scan so you do not wander farther away. Step 2: DESK—spot the verified staffed help point inside the building, like the main counter or cashier lane. Step 3: ASK & STAY—show your AAC 'Need Help' message to the counter worker and STAY right there until your trusted caregiver arrives. Never leave the building with anyone unverified! One step at a time: we look at one example first, then review the key idea together.",
     "Let's trace our three-step Stay-Safe Plan on our story map with Maya's token! Step 1: STOP—freeze and scan so you do not wander farther away. Step 2: DESK—spot the verified staffed help point inside the building, like the main counter or cashier lane. Step 3: ASK & STAY—show your AAC 'Need Help' message to the counter worker and STAY right there until your trusted caregiver arrives. Never leave the building with anyone unverified! Watch and listen; tap, point, or say one word when ready.",
-    "Let's trace our three-step Stay-Safe Plan on our story map with Maya's token! Step 1: STOP—freeze and scan so you do not wander farther away. Step 2: DESK—spot the verified staffed help point inside the building, like the main counter or cashier lane. Step 3: ASK & STAY—show your AAC 'Need Help' message to the counter worker and STAY right there until your trusted caregiver arrives. Never leave the building with anyone unverified! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a fictional store and park floor board, a family help-plan card, a staffed help-desk picture, and character cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's trace our three-step Stay-Safe Plan on our story map with Maya's token! Step 1: STOP—freeze and scan so you do not wander farther away. Step 2: DESK—spot the verified staffed help point inside the building, like the main counter or cashier lane. Step 3: ASK & STAY—show your AAC 'Need Help' message to the counter worker and STAY right there until your trusted caregiver arrives. Never leave the building with anyone unverified!",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-safe-helpers-transfer", title: "Use a plan for finding help when separated: visiting a neighborhood science museum",
     skillId: S_aivoLife1FindSafeHelpers, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -1068,10 +913,8 @@ const activities: Activity[] = [
   }, [
     "Before entering the science museum, your teacher points out the big blue Information Desk in the lobby as your group's meeting spot. If you get separated near the dinosaur hall, where should you go or direct a staff worker to take you? Take your time; one step at a time with read-aloud available.",
     "Before entering the science museum, your teacher points out the big blue Information Desk in the lobby as your group's meeting spot. If you get separated near the dinosaur hall, where should you go or direct a staff worker to take you? Point, tap, or say one word to answer.",
-    "Before entering the science museum, your teacher points out the big blue Information Desk in the lobby as your group's meeting spot. If you get separated near the dinosaur hall, where should you go or direct a staff worker to take you? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional store and park floor board, a family help-plan card, a staffed help-desk picture, and character cards on the table, before entering the science museum, your teacher points out the big blue Information Desk in the lobby as your group's meeting spot. If you get separated near the dinosaur hall, where should you go or direct a staff worker to take you? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-find-safe-helpers-show", title: "Use a plan for finding help when separated: show what you know",
     skillId: S_aivoLife1FindSafeHelpers, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-find-safe-helpers","rubric-cards","help-cards"],
@@ -1081,10 +924,8 @@ const activities: Activity[] = [
   }, [
     "In a role-play at a busy pretend bookshop, our character Leo cannot see his dad. Which action uses a verified help plan safely? Take your time; one step at a time with read-aloud available.",
     "In a role-play at a busy pretend bookshop, our character Leo cannot see his dad. Which action uses a verified help plan safely? Point, tap, or say one word to answer.",
-    "In a role-play at a busy pretend bookshop, our character Leo cannot see his dad. Which action uses a verified help plan safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional store and park floor board, a family help-plan card, a staffed help-desk picture, and character cards on the table, in a role-play at a busy pretend bookshop, our character Leo cannot see his dad. Which action uses a verified help plan safely? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-half-day-schedule-instruction", title: "Track routines across half a day: watch and learn",
     skillId: S_aivoLife1HalfDaySchedule, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-half-day-schedule","steps"],
@@ -1092,10 +933,8 @@ const activities: Activity[] = [
   }, [
     "A half-day schedule shows all the activities coming up from morning arrival until lunchtime in one neat vertical list. When we finish an activity like arrival or reading circle, we place a checkmark beside it or flip its card into the 'Done' pocket, and then slide our arrow down to the very next picture. Checking off finished steps keeps our place clear so we always know what we are doing right now and what transition is coming next—and agreed helper reminders stay right there whenever we want them. One step at a time: we look at one example first, then review the key idea together.",
     "A half-day schedule shows all the activities coming up from morning arrival until lunchtime in one neat vertical list. When we finish an activity like arrival or reading circle, we place a checkmark beside it or flip its card into the 'Done' pocket, and then slide our arrow down to the very next picture. Checking off finished steps keeps our place clear so we always know what we are doing right now and what transition is coming next—and agreed helper reminders stay right there whenever we want them. Watch and listen; tap, point, or say one word when ready.",
-    "A half-day schedule shows all the activities coming up from morning arrival until lunchtime in one neat vertical list. When we finish an activity like arrival or reading circle, we place a checkmark beside it or flip its card into the 'Done' pocket, and then slide our arrow down to the very next picture. Checking off finished steps keeps our place clear so we always know what we are doing right now and what transition is coming next—and agreed helper reminders stay right there whenever we want them. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a half-day vertical visual schedule strip (arrival, reading circle, snack, art, lunch), check-off markers, and a sliding arrow mirroring the board while reading aloud one step at a time; no response required yet. Say: A half-day schedule shows all the activities coming up from morning arrival until lunchtime in one neat vertical list. When we finish an activity like arrival or reading circle, we place a checkmark beside it or flip its card into the 'Done' pocket, and then slide our arrow down to the very next picture. Checking off finished steps keeps our place clear so we always know what we are doing right now and what transition is coming next—and agreed helper reminders stay right there whenever we want them.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-half-day-schedule-guided", title: "Track routines across half a day: try it together",
     skillId: S_aivoLife1HalfDaySchedule, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-half-day-schedule","steps"],
@@ -1104,10 +943,8 @@ const activities: Activity[] = [
   }, [
     "Look at the morning schedule strip: 1) Arrival (checked), 2) Reading Circle (checked), 3) Snack, 4) Art, 5) Lunch. Reading Circle just ended. What should you do on your schedule strip next? Take your time; one step at a time with read-aloud available.",
     "Look at the morning schedule strip: 1) Arrival (checked), 2) Reading Circle (checked), 3) Snack, 4) Art, 5) Lunch. Reading Circle just ended. What should you do on your schedule strip next? Point, tap, or say one word to answer.",
-    "Look at the morning schedule strip: 1) Arrival (checked), 2) Reading Circle (checked), 3) Snack, 4) Art, 5) Lunch. Reading Circle just ended. What should you do on your schedule strip next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a half-day vertical visual schedule strip (arrival, reading circle, snack, art, lunch), check-off markers, and a sliding arrow on the table, look at the morning schedule strip: 1) Arrival (checked), 2) Reading Circle (checked), 3) Snack, 4) Art, 5) Lunch. Reading Circle just ended. What should you do on your schedule strip next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-half-day-schedule-independent", title: "Track routines across half a day: your turn",
     skillId: S_aivoLife1HalfDaySchedule, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-half-day-schedule"],
@@ -1116,10 +953,8 @@ const activities: Activity[] = [
   }, [
     "Your morning schedule lists Arrival, Math Games, Snack, Music, and Lunch. You have already checked off Arrival, Math Games, and Snack. Which activity comes next? Take your time; one step at a time with read-aloud available.",
     "Your morning schedule lists Arrival, Math Games, Snack, Music, and Lunch. You have already checked off Arrival, Math Games, and Snack. Which activity comes next? Point, tap, or say one word to answer.",
-    "Your morning schedule lists Arrival, Math Games, Snack, Music, and Lunch. You have already checked off Arrival, Math Games, and Snack. Which activity comes next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a half-day vertical visual schedule strip (arrival, reading circle, snack, art, lunch), check-off markers, and a sliding arrow on the table, your morning schedule lists Arrival, Math Games, Snack, Music, and Lunch. You have already checked off Arrival, Math Games, and Snack. Which activity comes next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-half-day-schedule-match", title: "Track routines across half a day: sort and match",
     skillId: S_aivoLife1HalfDaySchedule, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-half-day-schedule"],
@@ -1133,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of a half-day visual schedule to the job it helps you do. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each part of a half-day visual schedule to the job it helps you do. Point, tap, or slide each card to its partner.",
-    "Match each part of a half-day visual schedule to the job it helps you do. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a half-day vertical visual schedule strip (arrival, reading circle, snack, art, lunch), check-off markers, and a sliding arrow on the table, match each part of a half-day visual schedule to the job it helps you do. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-half-day-schedule-check", title: "Track routines across half a day: quick check",
     skillId: S_aivoLife1HalfDaySchedule, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-half-day-schedule","rubric-cards"],
@@ -1145,10 +978,8 @@ const activities: Activity[] = [
   }, [
     "Owen forgets to check off Snack and Art on his half-day schedule, so at 11:30 his arrow is still pointing at Arrival. Why does marking off completed steps help Owen? Take your time; one step at a time with read-aloud available.",
     "Owen forgets to check off Snack and Art on his half-day schedule, so at 11:30 his arrow is still pointing at Arrival. Why does marking off completed steps help Owen? Point, tap, or say one word to answer.",
-    "Owen forgets to check off Snack and Art on his half-day schedule, so at 11:30 his arrow is still pointing at Arrival. Why does marking off completed steps help Owen? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a half-day vertical visual schedule strip (arrival, reading circle, snack, art, lunch), check-off markers, and a sliding arrow on the table, owen forgets to check off Snack and Art on his half-day schedule, so at 11:30 his arrow is still pointing at Arrival. Why does marking off completed steps help Owen? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-half-day-schedule-reteach", title: "Track routines across half a day: another way in",
     skillId: S_aivoLife1HalfDaySchedule, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-half-day-schedule","steps"],
@@ -1156,10 +987,8 @@ const activities: Activity[] = [
   }, [
     "Let's walk our finger down the five morning boxes like climbing down five stairs! Step one: Arrival—finished, click the checkmark! Step two: Reading—finished, click the checkmark! Step three: Snack—our arrow lands right here, so we get our snack bag. Checking off what is done clears away old pictures so your eyes land immediately on what comes next. One step at a time: we look at one example first, then review the key idea together.",
     "Let's walk our finger down the five morning boxes like climbing down five stairs! Step one: Arrival—finished, click the checkmark! Step two: Reading—finished, click the checkmark! Step three: Snack—our arrow lands right here, so we get our snack bag. Checking off what is done clears away old pictures so your eyes land immediately on what comes next. Watch and listen; tap, point, or say one word when ready.",
-    "Let's walk our finger down the five morning boxes like climbing down five stairs! Step one: Arrival—finished, click the checkmark! Step two: Reading—finished, click the checkmark! Step three: Snack—our arrow lands right here, so we get our snack bag. Checking off what is done clears away old pictures so your eyes land immediately on what comes next. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a half-day vertical visual schedule strip (arrival, reading circle, snack, art, lunch), check-off markers, and a sliding arrow mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's walk our finger down the five morning boxes like climbing down five stairs! Step one: Arrival—finished, click the checkmark! Step two: Reading—finished, click the checkmark! Step three: Snack—our arrow lands right here, so we get our snack bag. Checking off what is done clears away old pictures so your eyes land immediately on what comes next.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-half-day-schedule-transfer", title: "Track routines across half a day: spending a morning at weekend camp",
     skillId: S_aivoLife1HalfDaySchedule, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -1169,10 +998,8 @@ const activities: Activity[] = [
   }, [
     "At Saturday nature camp, your half-day picture strip shows: Check-In (done), Trail Walk (done), Water Break, Leaf Craft, Picnic. Water Break just finished and you checked it off. Which tile do you point to or tap on AAC as your next stop? Take your time; one step at a time with read-aloud available.",
     "At Saturday nature camp, your half-day picture strip shows: Check-In (done), Trail Walk (done), Water Break, Leaf Craft, Picnic. Water Break just finished and you checked it off. Which tile do you point to or tap on AAC as your next stop? Point, tap, or say one word to answer.",
-    "At Saturday nature camp, your half-day picture strip shows: Check-In (done), Trail Walk (done), Water Break, Leaf Craft, Picnic. Water Break just finished and you checked it off. Which tile do you point to or tap on AAC as your next stop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a half-day vertical visual schedule strip (arrival, reading circle, snack, art, lunch), check-off markers, and a sliding arrow on the table, at Saturday nature camp, your half-day picture strip shows: Check-In (done), Trail Walk (done), Water Break, Leaf Craft, Picnic. Water Break just finished and you checked it off. Which tile do you point to or tap on AAC as your next stop? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-half-day-schedule-show", title: "Track routines across half a day: show what you know",
     skillId: S_aivoLife1HalfDaySchedule, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-half-day-schedule","rubric-cards","help-cards"],
@@ -1182,10 +1009,8 @@ const activities: Activity[] = [
   }, [
     "On your morning board, Arrival and Story Time are checked off, Snack is happening right now, and Science Lab comes after Snack. When Snack finishes, what two schedule actions show you are ready for the transition? Take your time; one step at a time with read-aloud available.",
     "On your morning board, Arrival and Story Time are checked off, Snack is happening right now, and Science Lab comes after Snack. When Snack finishes, what two schedule actions show you are ready for the transition? Point, tap, or say one word to answer.",
-    "On your morning board, Arrival and Story Time are checked off, Snack is happening right now, and Science Lab comes after Snack. When Snack finishes, what two schedule actions show you are ready for the transition? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a half-day vertical visual schedule strip (arrival, reading circle, snack, art, lunch), check-off markers, and a sliding arrow on the table, on your morning board, Arrival and Story Time are checked off, Snack is happening right now, and Science Lab comes after Snack. When Snack finishes, what two schedule actions show you are ready for the transition? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-match-coin-values-instruction", title: "Connect U.S. coins with their values: watch and learn",
     skillId: S_aivoLife1MatchCoinValues, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-match-coin-values","steps"],
@@ -1193,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "United States coins each have their own name, look, and cent value—and here is a big secret: a coin's size does NOT always tell you its value! The copper penny is worth 1 cent. The smooth-edged silver nickel is medium-large and worth 5 cents. The tiny thin silver dime with bumpy ridges is smaller than both the penny and nickel, yet it is worth 10 cents! And the biggest everyday coin, the bumpy-edged silver quarter, is worth 25 cents. Always check the coin's face, color, and edges instead of guessing by size. One step at a time: we look at one example first, then review the key idea together.",
     "United States coins each have their own name, look, and cent value—and here is a big secret: a coin's size does NOT always tell you its value! The copper penny is worth 1 cent. The smooth-edged silver nickel is medium-large and worth 5 cents. The tiny thin silver dime with bumpy ridges is smaller than both the penny and nickel, yet it is worth 10 cents! And the biggest everyday coin, the bumpy-edged silver quarter, is worth 25 cents. Always check the coin's face, color, and edges instead of guessing by size. Watch and listen; tap, point, or say one word when ready.",
-    "United States coins each have their own name, look, and cent value—and here is a big secret: a coin's size does NOT always tell you its value! The copper penny is worth 1 cent. The smooth-edged silver nickel is medium-large and worth 5 cents. The tiny thin silver dime with bumpy ridges is smaller than both the penny and nickel, yet it is worth 10 cents! And the biggest everyday coin, the bumpy-edged silver quarter, is worth 25 cents. Always check the coin's face, color, and edges instead of guessing by size. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real enlarged U.S. coin replicas (penny, nickel, dime, quarter) and four value cards (1 cent, 5 cents, 10 cents, 25 cents) mirroring the board while reading aloud one step at a time; no response required yet. Say: United States coins each have their own name, look, and cent value—and here is a big secret: a coin's size does NOT always tell you its value! The copper penny is worth 1 cent. The smooth-edged silver nickel is medium-large and worth 5 cents. The tiny thin silver dime with bumpy ridges is smaller than both the penny and nickel, yet it is worth 10 cents! And the biggest everyday coin, the bumpy-edged silver quarter, is worth 25 cents. Always check the coin's face, color, and edges instead of guessing by size.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-match-coin-values-guided", title: "Connect U.S. coins with their values: try it together",
     skillId: S_aivoLife1MatchCoinValues, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-match-coin-values","steps"],
@@ -1205,10 +1028,8 @@ const activities: Activity[] = [
   }, [
     "Hold the tiny, thin silver dime next to the thicker, larger silver nickel. Even though the dime is smaller, which value card belongs with the dime? Take your time; one step at a time with read-aloud available.",
     "Hold the tiny, thin silver dime next to the thicker, larger silver nickel. Even though the dime is smaller, which value card belongs with the dime? Point, tap, or say one word to answer.",
-    "Hold the tiny, thin silver dime next to the thicker, larger silver nickel. Even though the dime is smaller, which value card belongs with the dime? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real enlarged U.S. coin replicas (penny, nickel, dime, quarter) and four value cards (1 cent, 5 cents, 10 cents, 25 cents) on the table, hold the tiny, thin silver dime next to the thicker, larger silver nickel. Even though the dime is smaller, which value card belongs with the dime? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-match-coin-values-independent", title: "Connect U.S. coins with their values: your turn",
     skillId: S_aivoLife1MatchCoinValues, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-match-coin-values"],
@@ -1217,10 +1038,8 @@ const activities: Activity[] = [
   }, [
     "On the matching tray, someone accidentally placed the 25-cent card under the copper penny and the 1-cent card under the large silver quarter. How should you fix this mismatch? Take your time; one step at a time with read-aloud available.",
     "On the matching tray, someone accidentally placed the 25-cent card under the copper penny and the 1-cent card under the large silver quarter. How should you fix this mismatch? Point, tap, or say one word to answer.",
-    "On the matching tray, someone accidentally placed the 25-cent card under the copper penny and the 1-cent card under the large silver quarter. How should you fix this mismatch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real enlarged U.S. coin replicas (penny, nickel, dime, quarter) and four value cards (1 cent, 5 cents, 10 cents, 25 cents) on the table, on the matching tray, someone accidentally placed the 25-cent card under the copper penny and the 1-cent card under the large silver quarter. How should you fix this mismatch? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-match-coin-values-match", title: "Connect U.S. coins with their values: sort and match",
     skillId: S_aivoLife1MatchCoinValues, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-match-coin-values"],
@@ -1234,10 +1053,8 @@ const activities: Activity[] = [
   }, [
     "Match each U.S. coin to its exact cent value card. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each U.S. coin to its exact cent value card. Point, tap, or slide each card to its partner.",
-    "Match each U.S. coin to its exact cent value card. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real enlarged U.S. coin replicas (penny, nickel, dime, quarter) and four value cards (1 cent, 5 cents, 10 cents, 25 cents) on the table, match each U.S. coin to its exact cent value card. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-match-coin-values-check", title: "Connect U.S. coins with their values: quick check",
     skillId: S_aivoLife1MatchCoinValues, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-match-coin-values","rubric-cards"],
@@ -1246,10 +1063,8 @@ const activities: Activity[] = [
   }, [
     "Amir thinks the nickel must be worth more than the dime because the nickel is bigger and heavier in his palm. What fact clears up Amir's mix-up? Take your time; one step at a time with read-aloud available.",
     "Amir thinks the nickel must be worth more than the dime because the nickel is bigger and heavier in his palm. What fact clears up Amir's mix-up? Point, tap, or say one word to answer.",
-    "Amir thinks the nickel must be worth more than the dime because the nickel is bigger and heavier in his palm. What fact clears up Amir's mix-up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real enlarged U.S. coin replicas (penny, nickel, dime, quarter) and four value cards (1 cent, 5 cents, 10 cents, 25 cents) on the table, amir thinks the nickel must be worth more than the dime because the nickel is bigger and heavier in his palm. What fact clears up Amir's mix-up? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-match-coin-values-reteach", title: "Connect U.S. coins with their values: another way in",
     skillId: S_aivoLife1MatchCoinValues, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-match-coin-values","steps"],
@@ -1257,10 +1072,8 @@ const activities: Activity[] = [
   }, [
     "Let's touch and look at our four coins one by one alongside their value cards! Copper brown penny—1 cent, just one finger up. Smooth-edge silver nickel—5 cents, one whole hand of five fingers! Tiny silver dime—10 cents, two hands of ten fingers, even though it's the smallest coin! Big silver quarter—25 cents, the biggest value of all four. Look at the color and face, not just size, and match each coin right onto its card. One step at a time: we look at one example first, then review the key idea together.",
     "Let's touch and look at our four coins one by one alongside their value cards! Copper brown penny—1 cent, just one finger up. Smooth-edge silver nickel—5 cents, one whole hand of five fingers! Tiny silver dime—10 cents, two hands of ten fingers, even though it's the smallest coin! Big silver quarter—25 cents, the biggest value of all four. Look at the color and face, not just size, and match each coin right onto its card. Watch and listen; tap, point, or say one word when ready.",
-    "Let's touch and look at our four coins one by one alongside their value cards! Copper brown penny—1 cent, just one finger up. Smooth-edge silver nickel—5 cents, one whole hand of five fingers! Tiny silver dime—10 cents, two hands of ten fingers, even though it's the smallest coin! Big silver quarter—25 cents, the biggest value of all four. Look at the color and face, not just size, and match each coin right onto its card. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real enlarged U.S. coin replicas (penny, nickel, dime, quarter) and four value cards (1 cent, 5 cents, 10 cents, 25 cents) mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's touch and look at our four coins one by one alongside their value cards! Copper brown penny—1 cent, just one finger up. Smooth-edge silver nickel—5 cents, one whole hand of five fingers! Tiny silver dime—10 cents, two hands of ten fingers, even though it's the smallest coin! Big silver quarter—25 cents, the biggest value of all four. Look at the color and face, not just size, and match each coin right onto its card.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-match-coin-values-transfer", title: "Connect U.S. coins with their values: sorting coins into a home piggy-bank chart",
     skillId: S_aivoLife1MatchCoinValues, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -1270,10 +1083,8 @@ const activities: Activity[] = [
   }, [
     "Your sibling puts a smooth-edged silver nickel into the piggy-bank slot labeled '10 cents'. Which slot label actually matches that nickel? Take your time; one step at a time with read-aloud available.",
     "Your sibling puts a smooth-edged silver nickel into the piggy-bank slot labeled '10 cents'. Which slot label actually matches that nickel? Point, tap, or say one word to answer.",
-    "Your sibling puts a smooth-edged silver nickel into the piggy-bank slot labeled '10 cents'. Which slot label actually matches that nickel? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real enlarged U.S. coin replicas (penny, nickel, dime, quarter) and four value cards (1 cent, 5 cents, 10 cents, 25 cents) on the table, your sibling puts a smooth-edged silver nickel into the piggy-bank slot labeled '10 cents'. Which slot label actually matches that nickel? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-match-coin-values-show", title: "Connect U.S. coins with their values: show what you know",
     skillId: S_aivoLife1MatchCoinValues, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-match-coin-values","rubric-cards","help-cards"],
@@ -1283,10 +1094,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the tray of matched pairs: Penny = 1 cent, Nickel = 10 cents, Dime = 5 cents, Quarter = 25 cents. Which correction fixes the coin-value board? Take your time; one step at a time with read-aloud available.",
     "Inspect the tray of matched pairs: Penny = 1 cent, Nickel = 10 cents, Dime = 5 cents, Quarter = 25 cents. Which correction fixes the coin-value board? Point, tap, or say one word to answer.",
-    "Inspect the tray of matched pairs: Penny = 1 cent, Nickel = 10 cents, Dime = 5 cents, Quarter = 25 cents. Which correction fixes the coin-value board? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real enlarged U.S. coin replicas (penny, nickel, dime, quarter) and four value cards (1 cent, 5 cents, 10 cents, 25 cents) on the table, inspect the tray of matched pairs: Penny = 1 cent, Nickel = 10 cents, Dime = 5 cents, Quarter = 25 cents. Which correction fixes the coin-value board? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-operate-touch-device-instruction", title: "Navigate an accessible app: watch and learn",
     skillId: S_aivoLife1OperateTouchDevice, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-operate-touch-device","steps"],
@@ -1294,10 +1103,8 @@ const activities: Activity[] = [
   }, [
     "Using a tablet or accessible computer is all about knowing what each control does! To open an approved learning activity, we find its picture icon and select it—by tapping with a finger, pressing a switch, or using eye-gaze. Inside the app, some games ask us to tap a button, while others ask us to drag or select a tile to place it in a matching box. When we want to return to the previous page, we look for the Back arrow, and when we are completely finished with the app, we select the Home or Close button to leave it neatly. One step at a time: we look at one example first, then review the key idea together.",
     "Using a tablet or accessible computer is all about knowing what each control does! To open an approved learning activity, we find its picture icon and select it—by tapping with a finger, pressing a switch, or using eye-gaze. Inside the app, some games ask us to tap a button, while others ask us to drag or select a tile to place it in a matching box. When we want to return to the previous page, we look for the Back arrow, and when we are completely finished with the app, we select the Home or Close button to leave it neatly. Watch and listen; tap, point, or say one word when ready.",
-    "Using a tablet or accessible computer is all about knowing what each control does! To open an approved learning activity, we find its picture icon and select it—by tapping with a finger, pressing a switch, or using eye-gaze. Inside the app, some games ask us to tap a button, while others ask us to drag or select a tile to place it in a matching box. When we want to return to the previous page, we look for the Back arrow, and when we are completely finished with the app, we select the Home or Close button to leave it neatly. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a supervised practice tablet or laminated app-control cards showing an app icon, home button, back arrow, and draggable tile mirroring the board while reading aloud one step at a time; no response required yet. Say: Using a tablet or accessible computer is all about knowing what each control does! To open an approved learning activity, we find its picture icon and select it—by tapping with a finger, pressing a switch, or using eye-gaze. Inside the app, some games ask us to tap a button, while others ask us to drag or select a tile to place it in a matching box. When we want to return to the previous page, we look for the Back arrow, and when we are completely finished with the app, we select the Home or Close button to leave it neatly.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-operate-touch-device-guided", title: "Navigate an accessible app: try it together",
     skillId: S_aivoLife1OperateTouchDevice, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-operate-touch-device","steps"],
@@ -1306,10 +1113,8 @@ const activities: Activity[] = [
   }, [
     "You finished matching shapes inside your approved classroom app and now want to return safely to the main home screen. Which control icon should you select? Take your time; one step at a time with read-aloud available.",
     "You finished matching shapes inside your approved classroom app and now want to return safely to the main home screen. Which control icon should you select? Point, tap, or say one word to answer.",
-    "You finished matching shapes inside your approved classroom app and now want to return safely to the main home screen. Which control icon should you select? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a supervised practice tablet or laminated app-control cards showing an app icon, home button, back arrow, and draggable tile on the table, you finished matching shapes inside your approved classroom app and now want to return safely to the main home screen. Which control icon should you select? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-operate-touch-device-independent", title: "Navigate an accessible app: your turn",
     skillId: S_aivoLife1OperateTouchDevice, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-operate-touch-device"],
@@ -1318,10 +1123,8 @@ const activities: Activity[] = [
   }, [
     "Inside a puzzle app, a yellow star tile needs to move into a matching star outline on the right side of the screen. Which action moves the tile into place? Take your time; one step at a time with read-aloud available.",
     "Inside a puzzle app, a yellow star tile needs to move into a matching star outline on the right side of the screen. Which action moves the tile into place? Point, tap, or say one word to answer.",
-    "Inside a puzzle app, a yellow star tile needs to move into a matching star outline on the right side of the screen. Which action moves the tile into place? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a supervised practice tablet or laminated app-control cards showing an app icon, home button, back arrow, and draggable tile on the table, inside a puzzle app, a yellow star tile needs to move into a matching star outline on the right side of the screen. Which action moves the tile into place? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-operate-touch-device-match", title: "Navigate an accessible app: sort and match",
     skillId: S_aivoLife1OperateTouchDevice, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-operate-touch-device"],
@@ -1335,10 +1138,8 @@ const activities: Activity[] = [
   }, [
     "Match each tablet or accessible app control to what it does when you select it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each tablet or accessible app control to what it does when you select it. Point, tap, or slide each card to its partner.",
-    "Match each tablet or accessible app control to what it does when you select it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a supervised practice tablet or laminated app-control cards showing an app icon, home button, back arrow, and draggable tile on the table, match each tablet or accessible app control to what it does when you select it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-operate-touch-device-check", title: "Navigate an accessible app: quick check",
     skillId: S_aivoLife1OperateTouchDevice, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-operate-touch-device","rubric-cards"],
@@ -1347,10 +1148,8 @@ const activities: Activity[] = [
   }, [
     "Nadia accidentally taps into the 'Level 3' screen instead of 'Level 1' inside her approved reading app. Which control helps her step back one screen without shutting off the tablet? Take your time; one step at a time with read-aloud available.",
     "Nadia accidentally taps into the 'Level 3' screen instead of 'Level 1' inside her approved reading app. Which control helps her step back one screen without shutting off the tablet? Point, tap, or say one word to answer.",
-    "Nadia accidentally taps into the 'Level 3' screen instead of 'Level 1' inside her approved reading app. Which control helps her step back one screen without shutting off the tablet? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a supervised practice tablet or laminated app-control cards showing an app icon, home button, back arrow, and draggable tile on the table, nadia accidentally taps into the 'Level 3' screen instead of 'Level 1' inside her approved reading app. Which control helps her step back one screen without shutting off the tablet? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-operate-touch-device-reteach", title: "Navigate an accessible app: another way in",
     skillId: S_aivoLife1OperateTouchDevice, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-operate-touch-device","steps"],
@@ -1358,10 +1157,8 @@ const activities: Activity[] = [
   }, [
     "Let's name our three Big App Controls on the laminated board before we touch the real screen: Open, Do, and Leave! First, Open: point to the bright picture icon for our approved app. Second, Do: tap a choice or slide/select a piece into its matching outline. Third, Leave: point to the Back arrow to step back, or the Home button to close out safely. Whether you use a finger tap, switch scan, or eye-gaze, those same three steps guide you every time. One step at a time: we look at one example first, then review the key idea together.",
     "Let's name our three Big App Controls on the laminated board before we touch the real screen: Open, Do, and Leave! First, Open: point to the bright picture icon for our approved app. Second, Do: tap a choice or slide/select a piece into its matching outline. Third, Leave: point to the Back arrow to step back, or the Home button to close out safely. Whether you use a finger tap, switch scan, or eye-gaze, those same three steps guide you every time. Watch and listen; tap, point, or say one word when ready.",
-    "Let's name our three Big App Controls on the laminated board before we touch the real screen: Open, Do, and Leave! First, Open: point to the bright picture icon for our approved app. Second, Do: tap a choice or slide/select a piece into its matching outline. Third, Leave: point to the Back arrow to step back, or the Home button to close out safely. Whether you use a finger tap, switch scan, or eye-gaze, those same three steps guide you every time. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a supervised practice tablet or laminated app-control cards showing an app icon, home button, back arrow, and draggable tile mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's name our three Big App Controls on the laminated board before we touch the real screen: Open, Do, and Leave! First, Open: point to the bright picture icon for our approved app. Second, Do: tap a choice or slide/select a piece into its matching outline. Third, Leave: point to the Back arrow to step back, or the Home button to close out safely. Whether you use a finger tap, switch scan, or eye-gaze, those same three steps guide you every time.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-operate-touch-device-transfer", title: "Navigate an accessible app: using a library catalog tablet",
     skillId: S_aivoLife1OperateTouchDevice, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -1371,10 +1168,8 @@ const activities: Activity[] = [
   }, [
     "At the children's library, a supervised picture-book kiosk shows a big dinosaur icon for animal books and a Back arrow at the top left. After looking at dinosaur books, you want to return to the main picture menu. Which icon helps you go back? Take your time; one step at a time with read-aloud available.",
     "At the children's library, a supervised picture-book kiosk shows a big dinosaur icon for animal books and a Back arrow at the top left. After looking at dinosaur books, you want to return to the main picture menu. Which icon helps you go back? Point, tap, or say one word to answer.",
-    "At the children's library, a supervised picture-book kiosk shows a big dinosaur icon for animal books and a Back arrow at the top left. After looking at dinosaur books, you want to return to the main picture menu. Which icon helps you go back? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a supervised practice tablet or laminated app-control cards showing an app icon, home button, back arrow, and draggable tile on the table, at the children's library, a supervised picture-book kiosk shows a big dinosaur icon for animal books and a Back arrow at the top left. After looking at dinosaur books, you want to return to the main picture menu. Which icon helps you go back? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-operate-touch-device-show", title: "Navigate an accessible app: show what you know",
     skillId: S_aivoLife1OperateTouchDevice, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-operate-touch-device","rubric-cards","help-cards"],
@@ -1384,10 +1179,8 @@ const activities: Activity[] = [
   }, [
     "Show the full order for navigating an approved practice app from start to finish using tap, drag, switch, or eye-gaze controls. Take your time; one step at a time with read-aloud available.",
     "Show the full order for navigating an approved practice app from start to finish using tap, drag, switch, or eye-gaze controls. Point, tap, or say one word to answer.",
-    "Show the full order for navigating an approved practice app from start to finish using tap, drag, switch, or eye-gaze controls. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a supervised practice tablet or laminated app-control cards showing an app icon, home button, back arrow, and draggable tile on the table, show the full order for navigating an approved practice app from start to finish using tap, drag, switch, or eye-gaze controls. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-read-community-symbols-instruction", title: "Interpret a useful public sign: watch and learn",
     skillId: S_aivoLife1ReadCommunitySymbols, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-read-community-symbols","steps"],
@@ -1395,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Public buildings and streets post clear picture signs so everyone can tell what a place or boundary means without reading long paragraphs. A red eight-sided STOP sign tells walkers and drivers to halt and check before moving. A person-walking-between-lines sign shows a crosswalk where you cross with an adult. A green or red EXIT sign marks a doorway leading safely outside, and a restroom symbol shows where toilets and sinks are located. Because signs can look slightly different in different towns, we always check the local signs posted in our own neighborhood. One step at a time: we look at one example first, then review the key idea together.",
     "Public buildings and streets post clear picture signs so everyone can tell what a place or boundary means without reading long paragraphs. A red eight-sided STOP sign tells walkers and drivers to halt and check before moving. A person-walking-between-lines sign shows a crosswalk where you cross with an adult. A green or red EXIT sign marks a doorway leading safely outside, and a restroom symbol shows where toilets and sinks are located. Because signs can look slightly different in different towns, we always check the local signs posted in our own neighborhood. Watch and listen; tap, point, or say one word when ready.",
-    "Public buildings and streets post clear picture signs so everyone can tell what a place or boundary means without reading long paragraphs. A red eight-sided STOP sign tells walkers and drivers to halt and check before moving. A person-walking-between-lines sign shows a crosswalk where you cross with an adult. A green or red EXIT sign marks a doorway leading safely outside, and a restroom symbol shows where toilets and sinks are located. Because signs can look slightly different in different towns, we always check the local signs posted in our own neighborhood. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four local public sign cards (restroom, exit, stop, crosswalk) and matching picture-action cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Public buildings and streets post clear picture signs so everyone can tell what a place or boundary means without reading long paragraphs. A red eight-sided STOP sign tells walkers and drivers to halt and check before moving. A person-walking-between-lines sign shows a crosswalk where you cross with an adult. A green or red EXIT sign marks a doorway leading safely outside, and a restroom symbol shows where toilets and sinks are located. Because signs can look slightly different in different towns, we always check the local signs posted in our own neighborhood.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-read-community-symbols-guided", title: "Interpret a useful public sign: try it together",
     skillId: S_aivoLife1ReadCommunitySymbols, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-read-community-symbols","steps"],
@@ -1407,10 +1198,8 @@ const activities: Activity[] = [
   }, [
     "You are visiting the museum with your class and you need to wash your hands and use the toilet. Which public sign on the hallway wall helps you find the right door? Take your time; one step at a time with read-aloud available.",
     "You are visiting the museum with your class and you need to wash your hands and use the toilet. Which public sign on the hallway wall helps you find the right door? Point, tap, or say one word to answer.",
-    "You are visiting the museum with your class and you need to wash your hands and use the toilet. Which public sign on the hallway wall helps you find the right door? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four local public sign cards (restroom, exit, stop, crosswalk) and matching picture-action cards on the table, you are visiting the museum with your class and you need to wash your hands and use the toilet. Which public sign on the hallway wall helps you find the right door? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-read-community-symbols-independent", title: "Interpret a useful public sign: your turn",
     skillId: S_aivoLife1ReadCommunitySymbols, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-read-community-symbols"],
@@ -1419,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "While walking along the sidewalk with your caregiver, you reach a corner pole showing a person stepping across white stripes. What does that local sign tell you? Take your time; one step at a time with read-aloud available.",
     "While walking along the sidewalk with your caregiver, you reach a corner pole showing a person stepping across white stripes. What does that local sign tell you? Point, tap, or say one word to answer.",
-    "While walking along the sidewalk with your caregiver, you reach a corner pole showing a person stepping across white stripes. What does that local sign tell you? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four local public sign cards (restroom, exit, stop, crosswalk) and matching picture-action cards on the table, while walking along the sidewalk with your caregiver, you reach a corner pole showing a person stepping across white stripes. What does that local sign tell you? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-read-community-symbols-match", title: "Interpret a useful public sign: sort and match",
     skillId: S_aivoLife1ReadCommunitySymbols, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-read-community-symbols"],
@@ -1436,10 +1223,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday community sign to the helpful message it gives people nearby. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each everyday community sign to the helpful message it gives people nearby. Point, tap, or slide each card to its partner.",
-    "Match each everyday community sign to the helpful message it gives people nearby. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real four local public sign cards (restroom, exit, stop, crosswalk) and matching picture-action cards on the table, match each everyday community sign to the helpful message it gives people nearby. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-read-community-symbols-check", title: "Interpret a useful public sign: quick check",
     skillId: S_aivoLife1ReadCommunitySymbols, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-read-community-symbols","rubric-cards"],
@@ -1448,10 +1233,8 @@ const activities: Activity[] = [
   }, [
     "During a pretend grocery trip, Aria sees a glowing EXIT sign above a back doorway while she is still shopping with her dad. What does that sign mean? Take your time; one step at a time with read-aloud available.",
     "During a pretend grocery trip, Aria sees a glowing EXIT sign above a back doorway while she is still shopping with her dad. What does that sign mean? Point, tap, or say one word to answer.",
-    "During a pretend grocery trip, Aria sees a glowing EXIT sign above a back doorway while she is still shopping with her dad. What does that sign mean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four local public sign cards (restroom, exit, stop, crosswalk) and matching picture-action cards on the table, during a pretend grocery trip, Aria sees a glowing EXIT sign above a back doorway while she is still shopping with her dad. What does that sign mean? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-read-community-symbols-reteach", title: "Interpret a useful public sign: another way in",
     skillId: S_aivoLife1ReadCommunitySymbols, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-read-community-symbols","steps"],
@@ -1459,10 +1242,8 @@ const activities: Activity[] = [
   }, [
     "Let's pair each sign with a simple body cue or AAC card so it sticks in your memory. Hold up the red STOP card and show a flat palm: pause right here. Hold up the crosswalk card and tap two fingers like walking feet: cross here with my adult. Hold up the EXIT card and point toward the outside door: way out. Hold up the restroom card and show the bathroom sign or AAC button: toilet and sink inside. One sign, one clear job! One step at a time: we look at one example first, then review the key idea together.",
     "Let's pair each sign with a simple body cue or AAC card so it sticks in your memory. Hold up the red STOP card and show a flat palm: pause right here. Hold up the crosswalk card and tap two fingers like walking feet: cross here with my adult. Hold up the EXIT card and point toward the outside door: way out. Hold up the restroom card and show the bathroom sign or AAC button: toilet and sink inside. One sign, one clear job! Watch and listen; tap, point, or say one word when ready.",
-    "Let's pair each sign with a simple body cue or AAC card so it sticks in your memory. Hold up the red STOP card and show a flat palm: pause right here. Hold up the crosswalk card and tap two fingers like walking feet: cross here with my adult. Hold up the EXIT card and point toward the outside door: way out. Hold up the restroom card and show the bathroom sign or AAC button: toilet and sink inside. One sign, one clear job! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four local public sign cards (restroom, exit, stop, crosswalk) and matching picture-action cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's pair each sign with a simple body cue or AAC card so it sticks in your memory. Hold up the red STOP card and show a flat palm: pause right here. Hold up the crosswalk card and tap two fingers like walking feet: cross here with my adult. Hold up the EXIT card and point toward the outside door: way out. Hold up the restroom card and show the bathroom sign or AAC button: toilet and sink inside. One sign, one clear job!",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-read-community-symbols-transfer", title: "Interpret a useful public sign: at the neighborhood swimming pool",
     skillId: S_aivoLife1ReadCommunitySymbols, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -1472,10 +1253,8 @@ const activities: Activity[] = [
   }, [
     "At the community pool lobby, your helper asks where the class will leave the building when swim time ends. Which sign above the hallway doors should you point to? Take your time; one step at a time with read-aloud available.",
     "At the community pool lobby, your helper asks where the class will leave the building when swim time ends. Which sign above the hallway doors should you point to? Point, tap, or say one word to answer.",
-    "At the community pool lobby, your helper asks where the class will leave the building when swim time ends. Which sign above the hallway doors should you point to? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four local public sign cards (restroom, exit, stop, crosswalk) and matching picture-action cards on the table, at the community pool lobby, your helper asks where the class will leave the building when swim time ends. Which sign above the hallway doors should you point to? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-read-community-symbols-show", title: "Interpret a useful public sign: show what you know",
     skillId: S_aivoLife1ReadCommunitySymbols, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-read-community-symbols","rubric-cards","help-cards"],
@@ -1485,10 +1264,8 @@ const activities: Activity[] = [
   }, [
     "You and your adult helper walk up to a street corner with a red octagon sign facing the path. What is the safest context-matching action to pick? Take your time; one step at a time with read-aloud available.",
     "You and your adult helper walk up to a street corner with a red octagon sign facing the path. What is the safest context-matching action to pick? Point, tap, or say one word to answer.",
-    "You and your adult helper walk up to a street corner with a red octagon sign facing the path. What is the safest context-matching action to pick? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four local public sign cards (restroom, exit, stop, crosswalk) and matching picture-action cards on the table, you and your adult helper walk up to a street corner with a red octagon sign facing the path. What is the safest context-matching action to pick? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-sequence-five-cards-instruction", title: "Organize a longer getting-ready sequence: watch and learn",
     skillId: S_aivoLife1SequenceFiveCards, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-sequence-five-cards","steps"],
@@ -1496,10 +1273,8 @@ const activities: Activity[] = [
   }, [
     "Getting ready for school takes several steps, and putting five picture cards in order helps us remember all of them before stepping out the door! First, we wake up out of bed. Then come our middle getting-ready steps—getting dressed, eating breakfast, and brushing our teeth—and finally we grab our backpack before leaving. Notice something clever: more than one order can work! One family gets dressed before breakfast, while another family eats breakfast in pajamas and gets dressed afterward. What matters is keeping necessary before-and-after links right, like waking up first, brushing teeth after eating, and grabbing the backpack once you are dressed and ready to leave. One step at a time: we look at one example first, then review the key idea together.",
     "Getting ready for school takes several steps, and putting five picture cards in order helps us remember all of them before stepping out the door! First, we wake up out of bed. Then come our middle getting-ready steps—getting dressed, eating breakfast, and brushing our teeth—and finally we grab our backpack before leaving. Notice something clever: more than one order can work! One family gets dressed before breakfast, while another family eats breakfast in pajamas and gets dressed afterward. What matters is keeping necessary before-and-after links right, like waking up first, brushing teeth after eating, and grabbing the backpack once you are dressed and ready to leave. Watch and listen; tap, point, or say one word when ready.",
-    "Getting ready for school takes several steps, and putting five picture cards in order helps us remember all of them before stepping out the door! First, we wake up out of bed. Then come our middle getting-ready steps—getting dressed, eating breakfast, and brushing our teeth—and finally we grab our backpack before leaving. Notice something clever: more than one order can work! One family gets dressed before breakfast, while another family eats breakfast in pajamas and gets dressed afterward. What matters is keeping necessary before-and-after links right, like waking up first, brushing teeth after eating, and grabbing the backpack once you are dressed and ready to leave. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real five morning picture cards (wake up, get dressed, eat breakfast, brush teeth, put on backpack) and a five-box sequence strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Getting ready for school takes several steps, and putting five picture cards in order helps us remember all of them before stepping out the door! First, we wake up out of bed. Then come our middle getting-ready steps—getting dressed, eating breakfast, and brushing our teeth—and finally we grab our backpack before leaving. Notice something clever: more than one order can work! One family gets dressed before breakfast, while another family eats breakfast in pajamas and gets dressed afterward. What matters is keeping necessary before-and-after links right, like waking up first, brushing teeth after eating, and grabbing the backpack once you are dressed and ready to leave.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-sequence-five-cards-guided", title: "Organize a longer getting-ready sequence: try it together",
     skillId: S_aivoLife1SequenceFiveCards, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-sequence-five-cards","steps"],
@@ -1508,10 +1283,8 @@ const activities: Activity[] = [
   }, [
     "You have five morning cards: wake up, eat breakfast, brush teeth, get dressed, and put on backpack. Which card must come after 'eat breakfast' so your mouth stays clean for school? Take your time; one step at a time with read-aloud available.",
     "You have five morning cards: wake up, eat breakfast, brush teeth, get dressed, and put on backpack. Which card must come after 'eat breakfast' so your mouth stays clean for school? Point, tap, or say one word to answer.",
-    "You have five morning cards: wake up, eat breakfast, brush teeth, get dressed, and put on backpack. Which card must come after 'eat breakfast' so your mouth stays clean for school? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five morning picture cards (wake up, get dressed, eat breakfast, brush teeth, put on backpack) and a five-box sequence strip on the table, you have five morning cards: wake up, eat breakfast, brush teeth, get dressed, and put on backpack. Which card must come after 'eat breakfast' so your mouth stays clean for school? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-sequence-five-cards-independent", title: "Organize a longer getting-ready sequence: your turn",
     skillId: S_aivoLife1SequenceFiveCards, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-sequence-five-cards"],
@@ -1520,10 +1293,8 @@ const activities: Activity[] = [
   }, [
     "Which five-card morning plan puts every getting-ready step in a workable order before leaving for school? Take your time; one step at a time with read-aloud available.",
     "Which five-card morning plan puts every getting-ready step in a workable order before leaving for school? Point, tap, or say one word to answer.",
-    "Which five-card morning plan puts every getting-ready step in a workable order before leaving for school? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five morning picture cards (wake up, get dressed, eat breakfast, brush teeth, put on backpack) and a five-box sequence strip on the table, which five-card morning plan puts every getting-ready step in a workable order before leaving for school? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-sequence-five-cards-match", title: "Organize a longer getting-ready sequence: sort and match",
     skillId: S_aivoLife1SequenceFiveCards, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-sequence-five-cards"],
@@ -1537,10 +1308,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of getting-ready actions to why one action makes sense before the other. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each pair of getting-ready actions to why one action makes sense before the other. Point, tap, or slide each card to its partner.",
-    "Match each pair of getting-ready actions to why one action makes sense before the other. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real five morning picture cards (wake up, get dressed, eat breakfast, brush teeth, put on backpack) and a five-box sequence strip on the table, match each pair of getting-ready actions to why one action makes sense before the other. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-sequence-five-cards-check", title: "Organize a longer getting-ready sequence: quick check",
     skillId: S_aivoLife1SequenceFiveCards, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-sequence-five-cards","rubric-cards"],
@@ -1549,10 +1318,8 @@ const activities: Activity[] = [
   }, [
     "Lina's morning cards say: wake up, eat breakfast, get dressed, brush teeth, put on backpack. Mateo's cards say: wake up, get dressed, eat breakfast, brush teeth, put on backpack. Are both sequences valid? Take your time; one step at a time with read-aloud available.",
     "Lina's morning cards say: wake up, eat breakfast, get dressed, brush teeth, put on backpack. Mateo's cards say: wake up, get dressed, eat breakfast, brush teeth, put on backpack. Are both sequences valid? Point, tap, or say one word to answer.",
-    "Lina's morning cards say: wake up, eat breakfast, get dressed, brush teeth, put on backpack. Mateo's cards say: wake up, get dressed, eat breakfast, brush teeth, put on backpack. Are both sequences valid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five morning picture cards (wake up, get dressed, eat breakfast, brush teeth, put on backpack) and a five-box sequence strip on the table, lina's morning cards say: wake up, eat breakfast, get dressed, brush teeth, put on backpack. Mateo's cards say: wake up, get dressed, eat breakfast, brush teeth, put on backpack. Are both sequences valid? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-sequence-five-cards-reteach", title: "Organize a longer getting-ready sequence: another way in",
     skillId: S_aivoLife1SequenceFiveCards, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-sequence-five-cards","steps"],
@@ -1560,10 +1327,8 @@ const activities: Activity[] = [
   }, [
     "When five cards feel like a big pile, lock in the two bookends first! Card 1 on the far left is always the start: Wake Up. Card 5 on the far right is always the finish: Put On Backpack to leave. Now only three middle cards remain—eat breakfast, brush teeth, and get dressed! Link breakfast right before brushing teeth, slide getting dressed beside them, and read your whole five-step morning story from left to right. One step at a time: we look at one example first, then review the key idea together.",
     "When five cards feel like a big pile, lock in the two bookends first! Card 1 on the far left is always the start: Wake Up. Card 5 on the far right is always the finish: Put On Backpack to leave. Now only three middle cards remain—eat breakfast, brush teeth, and get dressed! Link breakfast right before brushing teeth, slide getting dressed beside them, and read your whole five-step morning story from left to right. Watch and listen; tap, point, or say one word when ready.",
-    "When five cards feel like a big pile, lock in the two bookends first! Card 1 on the far left is always the start: Wake Up. Card 5 on the far right is always the finish: Put On Backpack to leave. Now only three middle cards remain—eat breakfast, brush teeth, and get dressed! Link breakfast right before brushing teeth, slide getting dressed beside them, and read your whole five-step morning story from left to right. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real five morning picture cards (wake up, get dressed, eat breakfast, brush teeth, put on backpack) and a five-box sequence strip mirroring the board while reading aloud one step at a time; no response required yet. Say: When five cards feel like a big pile, lock in the two bookends first! Card 1 on the far left is always the start: Wake Up. Card 5 on the far right is always the finish: Put On Backpack to leave. Now only three middle cards remain—eat breakfast, brush teeth, and get dressed! Link breakfast right before brushing teeth, slide getting dressed beside them, and read your whole five-step morning story from left to right.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-sequence-five-cards-transfer", title: "Organize a longer getting-ready sequence: getting ready for Saturday soccer practice",
     skillId: S_aivoLife1SequenceFiveCards, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -1573,10 +1338,8 @@ const activities: Activity[] = [
   }, [
     "Here are five cards for heading to Saturday park play: wake up, eat toast, put on sneakers, check water bottle, step outside with caregiver. Which card belongs in box 5 at the very end? Take your time; one step at a time with read-aloud available.",
     "Here are five cards for heading to Saturday park play: wake up, eat toast, put on sneakers, check water bottle, step outside with caregiver. Which card belongs in box 5 at the very end? Point, tap, or say one word to answer.",
-    "Here are five cards for heading to Saturday park play: wake up, eat toast, put on sneakers, check water bottle, step outside with caregiver. Which card belongs in box 5 at the very end? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five morning picture cards (wake up, get dressed, eat breakfast, brush teeth, put on backpack) and a five-box sequence strip on the table, here are five cards for heading to Saturday park play: wake up, eat toast, put on sneakers, check water bottle, step outside with caregiver. Which card belongs in box 5 at the very end? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-sequence-five-cards-show", title: "Organize a longer getting-ready sequence: show what you know",
     skillId: S_aivoLife1SequenceFiveCards, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-sequence-five-cards","rubric-cards","help-cards"],
@@ -1586,10 +1349,8 @@ const activities: Activity[] = [
   }, [
     "Arrange all five morning cards so nothing has to be redone, and pick the statement that explains one true before-and-after link in your sequence. Take your time; one step at a time with read-aloud available.",
     "Arrange all five morning cards so nothing has to be redone, and pick the statement that explains one true before-and-after link in your sequence. Point, tap, or say one word to answer.",
-    "Arrange all five morning cards so nothing has to be redone, and pick the statement that explains one true before-and-after link in your sequence. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real five morning picture cards (wake up, get dressed, eat breakfast, brush teeth, put on backpack) and a five-box sequence strip on the table, arrange all five morning cards so nothing has to be redone, and pick the statement that explains one true before-and-after link in your sequence. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-identification-info-instruction", title: "Share identifying details with an appropriate helper: watch and learn",
     skillId: S_aivoLife1ShowIdentificationInfo, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-show-identification-info","steps"],
@@ -1597,10 +1358,8 @@ const activities: Activity[] = [
   }, [
     "When a designated safe helper—like a school office clerk, a library front-desk worker, or a police officer at a staffed help point—is helping reunite you with your family, they need two key pieces of information: your first and last name, and your caregiver's name. You never have to worry if speaking feels hard when you are nervous—you can hand over a laminated ID card or press your AAC 'My Info' button! Just as important: we share those details ONLY with a designated helper in person, never with a stranger in a game chat or an unknown online pop-up. One step at a time: we look at one example first, then review the key idea together.",
     "When a designated safe helper—like a school office clerk, a library front-desk worker, or a police officer at a staffed help point—is helping reunite you with your family, they need two key pieces of information: your first and last name, and your caregiver's name. You never have to worry if speaking feels hard when you are nervous—you can hand over a laminated ID card or press your AAC 'My Info' button! Just as important: we share those details ONLY with a designated helper in person, never with a stranger in a game chat or an unknown online pop-up. Watch and listen; tap, point, or say one word when ready.",
-    "When a designated safe helper—like a school office clerk, a library front-desk worker, or a police officer at a staffed help point—is helping reunite you with your family, they need two key pieces of information: your first and last name, and your caregiver's name. You never have to worry if speaking feels hard when you are nervous—you can hand over a laminated ID card or press your AAC 'My Info' button! Just as important: we share those details ONLY with a designated helper in person, never with a stranger in a game chat or an unknown online pop-up. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a fictional character ID card (Maya Lin, caregiver Sam Lin), pretend AAC contact button, and scenario picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: When a designated safe helper—like a school office clerk, a library front-desk worker, or a police officer at a staffed help point—is helping reunite you with your family, they need two key pieces of information: your first and last name, and your caregiver's name. You never have to worry if speaking feels hard when you are nervous—you can hand over a laminated ID card or press your AAC 'My Info' button! Just as important: we share those details ONLY with a designated helper in person, never with a stranger in a game chat or an unknown online pop-up.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-identification-info-guided", title: "Share identifying details with an appropriate helper: try it together",
     skillId: S_aivoLife1ShowIdentificationInfo, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-show-identification-info","steps"],
@@ -1609,10 +1368,8 @@ const activities: Activity[] = [
   }, [
     "In our role-play, our character Maya Lin is at the museum Information Desk asking the desk worker to page her caregiver, Sam Lin. What should Maya share with the designated desk helper? Take your time; one step at a time with read-aloud available.",
     "In our role-play, our character Maya Lin is at the museum Information Desk asking the desk worker to page her caregiver, Sam Lin. What should Maya share with the designated desk helper? Point, tap, or say one word to answer.",
-    "In our role-play, our character Maya Lin is at the museum Information Desk asking the desk worker to page her caregiver, Sam Lin. What should Maya share with the designated desk helper? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional character ID card (Maya Lin, caregiver Sam Lin), pretend AAC contact button, and scenario picture cards on the table, in our role-play, our character Maya Lin is at the museum Information Desk asking the desk worker to page her caregiver, Sam Lin. What should Maya share with the designated desk helper? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-identification-info-independent", title: "Share identifying details with an appropriate helper: your turn",
     skillId: S_aivoLife1ShowIdentificationInfo, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-show-identification-info"],
@@ -1621,10 +1378,8 @@ const activities: Activity[] = [
   }, [
     "During practice, an unknown pop-up box on a tablet game asks: 'Type your first and last name and your mom's name to join our club!' Should you show your ID details here? Take your time; one step at a time with read-aloud available.",
     "During practice, an unknown pop-up box on a tablet game asks: 'Type your first and last name and your mom's name to join our club!' Should you show your ID details here? Point, tap, or say one word to answer.",
-    "During practice, an unknown pop-up box on a tablet game asks: 'Type your first and last name and your mom's name to join our club!' Should you show your ID details here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional character ID card (Maya Lin, caregiver Sam Lin), pretend AAC contact button, and scenario picture cards on the table, during practice, an unknown pop-up box on a tablet game asks: 'Type your first and last name and your mom's name to join our club!' Should you show your ID details here? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-identification-info-match", title: "Share identifying details with an appropriate helper: sort and match",
     skillId: S_aivoLife1ShowIdentificationInfo, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-show-identification-info"],
@@ -1638,10 +1393,8 @@ const activities: Activity[] = [
   }, [
     "Sort each situation into appropriate place to show your ID card/AAC info or keep your identifying info private. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each situation into appropriate place to show your ID card/AAC info or keep your identifying info private. Point, tap, or slide each card to its partner.",
-    "Sort each situation into appropriate place to show your ID card/AAC info or keep your identifying info private. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a fictional character ID card (Maya Lin, caregiver Sam Lin), pretend AAC contact button, and scenario picture cards on the table, sort each situation into appropriate place to show your ID card/AAC info or keep your identifying info private. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-identification-info-check", title: "Share identifying details with an appropriate helper: quick check",
     skillId: S_aivoLife1ShowIdentificationInfo, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-show-identification-info","rubric-cards"],
@@ -1650,10 +1403,8 @@ const activities: Activity[] = [
   }, [
     "During a pretend role-play at the zoo help booth, Leo feels too shy to speak aloud when the uniformed booth worker asks his name. What is another great way Leo can share his details? Take your time; one step at a time with read-aloud available.",
     "During a pretend role-play at the zoo help booth, Leo feels too shy to speak aloud when the uniformed booth worker asks his name. What is another great way Leo can share his details? Point, tap, or say one word to answer.",
-    "During a pretend role-play at the zoo help booth, Leo feels too shy to speak aloud when the uniformed booth worker asks his name. What is another great way Leo can share his details? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional character ID card (Maya Lin, caregiver Sam Lin), pretend AAC contact button, and scenario picture cards on the table, during a pretend role-play at the zoo help booth, Leo feels too shy to speak aloud when the uniformed booth worker asks his name. What is another great way Leo can share his details? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-identification-info-reteach", title: "Share identifying details with an appropriate helper: another way in",
     skillId: S_aivoLife1ShowIdentificationInfo, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-show-identification-info","steps"],
@@ -1661,10 +1412,8 @@ const activities: Activity[] = [
   }, [
     "Let's practice with our two green-and-red audience mats! On the green mat sits our designated in-person helper at a staffed desk—here we calmly hold up our fictional ID card (Maya Lin, caregiver Sam Lin) or tap our AAC button so they can page Sam right away. On the red mat sits an unknown online screen or random passerby—here our card stays tucked safely in our pocket! Knowing WHO gets the card is just as important as carrying it. One step at a time: we look at one example first, then review the key idea together.",
     "Let's practice with our two green-and-red audience mats! On the green mat sits our designated in-person helper at a staffed desk—here we calmly hold up our fictional ID card (Maya Lin, caregiver Sam Lin) or tap our AAC button so they can page Sam right away. On the red mat sits an unknown online screen or random passerby—here our card stays tucked safely in our pocket! Knowing WHO gets the card is just as important as carrying it. Watch and listen; tap, point, or say one word when ready.",
-    "Let's practice with our two green-and-red audience mats! On the green mat sits our designated in-person helper at a staffed desk—here we calmly hold up our fictional ID card (Maya Lin, caregiver Sam Lin) or tap our AAC button so they can page Sam right away. On the red mat sits an unknown online screen or random passerby—here our card stays tucked safely in our pocket! Knowing WHO gets the card is just as important as carrying it. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a fictional character ID card (Maya Lin, caregiver Sam Lin), pretend AAC contact button, and scenario picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's practice with our two green-and-red audience mats! On the green mat sits our designated in-person helper at a staffed desk—here we calmly hold up our fictional ID card (Maya Lin, caregiver Sam Lin) or tap our AAC button so they can page Sam right away. On the red mat sits an unknown online screen or random passerby—here our card stays tucked safely in our pocket! Knowing WHO gets the card is just as important as carrying it.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-identification-info-transfer", title: "Share identifying details with an appropriate helper: checking in at the community center desk",
     skillId: S_aivoLife1ShowIdentificationInfo, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -1674,10 +1423,8 @@ const activities: Activity[] = [
   }, [
     "At a pretend community-center family fair, our fictional character Eli Diaz gets separated from his aunt, Rosa Diaz, and reaches the main lobby desk. What information helps the lobby worker reunite them? Take your time; one step at a time with read-aloud available.",
     "At a pretend community-center family fair, our fictional character Eli Diaz gets separated from his aunt, Rosa Diaz, and reaches the main lobby desk. What information helps the lobby worker reunite them? Point, tap, or say one word to answer.",
-    "At a pretend community-center family fair, our fictional character Eli Diaz gets separated from his aunt, Rosa Diaz, and reaches the main lobby desk. What information helps the lobby worker reunite them? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional character ID card (Maya Lin, caregiver Sam Lin), pretend AAC contact button, and scenario picture cards on the table, at a pretend community-center family fair, our fictional character Eli Diaz gets separated from his aunt, Rosa Diaz, and reaches the main lobby desk. What information helps the lobby worker reunite them? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-identification-info-show", title: "Share identifying details with an appropriate helper: show what you know",
     skillId: S_aivoLife1ShowIdentificationInfo, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-show-identification-info","rubric-cards","help-cards"],
@@ -1687,10 +1434,8 @@ const activities: Activity[] = [
   }, [
     "Compare two pretend scenarios: (A) A staffed airport help counter worker asks our character for her name and caregiver's name; (B) An unknown online video chat asks for the same details. Which choice handles BOTH scenarios safely? Take your time; one step at a time with read-aloud available.",
     "Compare two pretend scenarios: (A) A staffed airport help counter worker asks our character for her name and caregiver's name; (B) An unknown online video chat asks for the same details. Which choice handles BOTH scenarios safely? Point, tap, or say one word to answer.",
-    "Compare two pretend scenarios: (A) A staffed airport help counter worker asks our character for her name and caregiver's name; (B) An unknown online video chat asks for the same details. Which choice handles BOTH scenarios safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a fictional character ID card (Maya Lin, caregiver Sam Lin), pretend AAC contact button, and scenario picture cards on the table, compare two pretend scenarios: (A) A staffed airport help counter worker asks our character for her name and caregiver's name; (B) An unknown online video chat asks for the same details. Which choice handles BOTH scenarios safely? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-preference-reason-instruction", title: "Give a reason for a choice: watch and learn",
     skillId: S_aivoLife1ShowPreferenceReason, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-show-preference-reason","steps"],
@@ -1698,10 +1443,8 @@ const activities: Activity[] = [
   }, [
     "During choice time, YOUR preferences matter—there is no single 'best' activity that every child has to pick! Saying or showing WHAT you choose AND adding a simple reason helps teachers and friends understand what feels good or works best for your body and mind. Maybe you pick the quiet reading nook because the hallway feels loud, or soft play clay because squishing feels calm on your hands, or jumbo markers because the chunky shape is comfortable to grip. Sensory reasons, access reasons, and pure-fun reasons are all awesome reasons! One step at a time: we look at one example first, then review the key idea together.",
     "During choice time, YOUR preferences matter—there is no single 'best' activity that every child has to pick! Saying or showing WHAT you choose AND adding a simple reason helps teachers and friends understand what feels good or works best for your body and mind. Maybe you pick the quiet reading nook because the hallway feels loud, or soft play clay because squishing feels calm on your hands, or jumbo markers because the chunky shape is comfortable to grip. Sensory reasons, access reasons, and pure-fun reasons are all awesome reasons! Watch and listen; tap, point, or say one word when ready.",
-    "During choice time, YOUR preferences matter—there is no single 'best' activity that every child has to pick! Saying or showing WHAT you choose AND adding a simple reason helps teachers and friends understand what feels good or works best for your body and mind. Maybe you pick the quiet reading nook because the hallway feels loud, or soft play clay because squishing feels calm on your hands, or jumbo markers because the chunky shape is comfortable to grip. Sensory reasons, access reasons, and pure-fun reasons are all awesome reasons! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real choice-time picture cards (quiet reading nook, play clay, puzzle table, music headphones) and reason symbol cards (quiet, soft, fun, comfy grip) mirroring the board while reading aloud one step at a time; no response required yet. Say: During choice time, YOUR preferences matter—there is no single 'best' activity that every child has to pick! Saying or showing WHAT you choose AND adding a simple reason helps teachers and friends understand what feels good or works best for your body and mind. Maybe you pick the quiet reading nook because the hallway feels loud, or soft play clay because squishing feels calm on your hands, or jumbo markers because the chunky shape is comfortable to grip. Sensory reasons, access reasons, and pure-fun reasons are all awesome reasons!",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-preference-reason-guided", title: "Give a reason for a choice: try it together",
     skillId: S_aivoLife1ShowPreferenceReason, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-show-preference-reason","steps"],
@@ -1710,10 +1453,8 @@ const activities: Activity[] = [
   }, [
     "During free choice, Elena picks the quiet pillow corner instead of the loud drum table. Which reason symbol connects directly to why Elena chose the pillow corner? Take your time; one step at a time with read-aloud available.",
     "During free choice, Elena picks the quiet pillow corner instead of the loud drum table. Which reason symbol connects directly to why Elena chose the pillow corner? Point, tap, or say one word to answer.",
-    "During free choice, Elena picks the quiet pillow corner instead of the loud drum table. Which reason symbol connects directly to why Elena chose the pillow corner? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real choice-time picture cards (quiet reading nook, play clay, puzzle table, music headphones) and reason symbol cards (quiet, soft, fun, comfy grip) on the table, during free choice, Elena picks the quiet pillow corner instead of the loud drum table. Which reason symbol connects directly to why Elena chose the pillow corner? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-preference-reason-independent", title: "Give a reason for a choice: your turn",
     skillId: S_aivoLife1ShowPreferenceReason, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-show-preference-reason"],
@@ -1722,10 +1463,8 @@ const activities: Activity[] = [
   }, [
     "At art choice time, Theo chooses jumbo triangular crayons over thin round pencils. Which AAC message pairs his choice with a clear access or comfort reason? Take your time; one step at a time with read-aloud available.",
     "At art choice time, Theo chooses jumbo triangular crayons over thin round pencils. Which AAC message pairs his choice with a clear access or comfort reason? Point, tap, or say one word to answer.",
-    "At art choice time, Theo chooses jumbo triangular crayons over thin round pencils. Which AAC message pairs his choice with a clear access or comfort reason? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real choice-time picture cards (quiet reading nook, play clay, puzzle table, music headphones) and reason symbol cards (quiet, soft, fun, comfy grip) on the table, at art choice time, Theo chooses jumbo triangular crayons over thin round pencils. Which AAC message pairs his choice with a clear access or comfort reason? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-preference-reason-match", title: "Give a reason for a choice: sort and match",
     skillId: S_aivoLife1ShowPreferenceReason, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-show-preference-reason"],
@@ -1739,10 +1478,8 @@ const activities: Activity[] = [
   }, [
     "Match each child's choice-time pick to a meaningful personal or sensory reason that connects with it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each child's choice-time pick to a meaningful personal or sensory reason that connects with it. Point, tap, or slide each card to its partner.",
-    "Match each child's choice-time pick to a meaningful personal or sensory reason that connects with it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real choice-time picture cards (quiet reading nook, play clay, puzzle table, music headphones) and reason symbol cards (quiet, soft, fun, comfy grip) on the table, match each child's choice-time pick to a meaningful personal or sensory reason that connects with it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-preference-reason-check", title: "Give a reason for a choice: quick check",
     skillId: S_aivoLife1ShowPreferenceReason, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-show-preference-reason","rubric-cards"],
@@ -1751,10 +1488,8 @@ const activities: Activity[] = [
   }, [
     "Most classmates pick the bright finger-paint station, while Riley chooses dry colored pencils and taps 'Clean hands — no sticky paint' on AAC. How should we respond to Riley's choice? Take your time; one step at a time with read-aloud available.",
     "Most classmates pick the bright finger-paint station, while Riley chooses dry colored pencils and taps 'Clean hands — no sticky paint' on AAC. How should we respond to Riley's choice? Point, tap, or say one word to answer.",
-    "Most classmates pick the bright finger-paint station, while Riley chooses dry colored pencils and taps 'Clean hands — no sticky paint' on AAC. How should we respond to Riley's choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real choice-time picture cards (quiet reading nook, play clay, puzzle table, music headphones) and reason symbol cards (quiet, soft, fun, comfy grip) on the table, most classmates pick the bright finger-paint station, while Riley chooses dry colored pencils and taps 'Clean hands — no sticky paint' on AAC. How should we respond to Riley's choice? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-preference-reason-reteach", title: "Give a reason for a choice: another way in",
     skillId: S_aivoLife1ShowPreferenceReason, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-show-preference-reason","steps"],
@@ -1762,10 +1497,8 @@ const activities: Activity[] = [
   }, [
     "Let's build a simple two-part sentence strip: 'I choose [WHAT] because [WHY].' Put any choice card you genuinely want in the first box—say, the puzzle table or the quiet tent. Now pick a reason card for the second box that tells us WHY you like or need it—maybe 'quiet', 'soft', 'cozy', or 'fun with blocks'. Your choice belongs to you; adding the 'because' helps everyone understand you! One step at a time: we look at one example first, then review the key idea together.",
     "Let's build a simple two-part sentence strip: 'I choose [WHAT] because [WHY].' Put any choice card you genuinely want in the first box—say, the puzzle table or the quiet tent. Now pick a reason card for the second box that tells us WHY you like or need it—maybe 'quiet', 'soft', 'cozy', or 'fun with blocks'. Your choice belongs to you; adding the 'because' helps everyone understand you! Watch and listen; tap, point, or say one word when ready.",
-    "Let's build a simple two-part sentence strip: 'I choose [WHAT] because [WHY].' Put any choice card you genuinely want in the first box—say, the puzzle table or the quiet tent. Now pick a reason card for the second box that tells us WHY you like or need it—maybe 'quiet', 'soft', 'cozy', or 'fun with blocks'. Your choice belongs to you; adding the 'because' helps everyone understand you! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real choice-time picture cards (quiet reading nook, play clay, puzzle table, music headphones) and reason symbol cards (quiet, soft, fun, comfy grip) mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's build a simple two-part sentence strip: 'I choose [WHAT] because [WHY].' Put any choice card you genuinely want in the first box—say, the puzzle table or the quiet tent. Now pick a reason card for the second box that tells us WHY you like or need it—maybe 'quiet', 'soft', 'cozy', or 'fun with blocks'. Your choice belongs to you; adding the 'because' helps everyone understand you!",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-preference-reason-transfer", title: "Give a reason for a choice: picking a snack seat in the cafeteria",
     skillId: S_aivoLife1ShowPreferenceReason, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -1775,10 +1508,8 @@ const activities: Activity[] = [
   }, [
     "At a family picnic, you can sit on the grassy blanket in the bright sun or at the shaded wooden bench near a tree. If you pick the shaded bench, which sentence gives a clear reason tied to your comfort? Take your time; one step at a time with read-aloud available.",
     "At a family picnic, you can sit on the grassy blanket in the bright sun or at the shaded wooden bench near a tree. If you pick the shaded bench, which sentence gives a clear reason tied to your comfort? Point, tap, or say one word to answer.",
-    "At a family picnic, you can sit on the grassy blanket in the bright sun or at the shaded wooden bench near a tree. If you pick the shaded bench, which sentence gives a clear reason tied to your comfort? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real choice-time picture cards (quiet reading nook, play clay, puzzle table, music headphones) and reason symbol cards (quiet, soft, fun, comfy grip) on the table, at a family picnic, you can sit on the grassy blanket in the bright sun or at the shaded wooden bench near a tree. If you pick the shaded bench, which sentence gives a clear reason tied to your comfort? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-show-preference-reason-show", title: "Give a reason for a choice: show what you know",
     skillId: S_aivoLife1ShowPreferenceReason, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-show-preference-reason","rubric-cards","help-cards"],
@@ -1788,10 +1519,8 @@ const activities: Activity[] = [
   }, [
     "Choose between two accessible classroom activities—listening to an audiobook with headphones or building a marble track—and pick the response that clearly pairs a choice with a meaningful reason. Take your time; one step at a time with read-aloud available.",
     "Choose between two accessible classroom activities—listening to an audiobook with headphones or building a marble track—and pick the response that clearly pairs a choice with a meaningful reason. Point, tap, or say one word to answer.",
-    "Choose between two accessible classroom activities—listening to an audiobook with headphones or building a marble track—and pick the response that clearly pairs a choice with a meaningful reason. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real choice-time picture cards (quiet reading nook, play clay, puzzle table, music headphones) and reason symbol cards (quiet, soft, fun, comfy grip) on the table, choose between two accessible classroom activities—listening to an audiobook with headphones or building a marble track—and pick the response that clearly pairs a choice with a meaningful reason. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-tidy-labeled-space-instruction", title: "Restore materials to a labeled space: watch and learn",
     skillId: S_aivoLife1TidyLabeledSpace, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-tidy-labeled-space","steps"],
@@ -1799,10 +1528,8 @@ const activities: Activity[] = [
   }, [
     "Putting materials away is like playing a spot-the-difference game with a photo! Our shelf has a reference photo showing what the play corner looks like when it is completely tidy, and every bin has a picture-and-word label: wooden blocks in the block bin, crayons in the crayon tub, and storybooks upright on the book rack. After we return items or direct a partner where to place them, we hold up the tidy-space photo and scan the table one last time. If even one stray marker or block does not match the photo yet, we spot that mismatch and put it home before saying we are finished. One step at a time: we look at one example first, then review the key idea together.",
     "Putting materials away is like playing a spot-the-difference game with a photo! Our shelf has a reference photo showing what the play corner looks like when it is completely tidy, and every bin has a picture-and-word label: wooden blocks in the block bin, crayons in the crayon tub, and storybooks upright on the book rack. After we return items or direct a partner where to place them, we hold up the tidy-space photo and scan the table one last time. If even one stray marker or block does not match the photo yet, we spot that mismatch and put it home before saying we are finished. Watch and listen; tap, point, or say one word when ready.",
-    "Putting materials away is like playing a spot-the-difference game with a photo! Our shelf has a reference photo showing what the play corner looks like when it is completely tidy, and every bin has a picture-and-word label: wooden blocks in the block bin, crayons in the crayon tub, and storybooks upright on the book rack. After we return items or direct a partner where to place them, we hold up the tidy-space photo and scan the table one last time. If even one stray marker or block does not match the photo yet, we spot that mismatch and put it home before saying we are finished. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a tidy-space reference photo, labeled classroom bins (blocks, crayons, picture books), and practice tabletop items mirroring the board while reading aloud one step at a time; no response required yet. Say: Putting materials away is like playing a spot-the-difference game with a photo! Our shelf has a reference photo showing what the play corner looks like when it is completely tidy, and every bin has a picture-and-word label: wooden blocks in the block bin, crayons in the crayon tub, and storybooks upright on the book rack. After we return items or direct a partner where to place them, we hold up the tidy-space photo and scan the table one last time. If even one stray marker or block does not match the photo yet, we spot that mismatch and put it home before saying we are finished.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-tidy-labeled-space-guided", title: "Restore materials to a labeled space: try it together",
     skillId: S_aivoLife1TidyLabeledSpace, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-tidy-labeled-space","steps"],
@@ -1811,10 +1538,8 @@ const activities: Activity[] = [
   }, [
     "Look at the tidy-space photo: all blocks are in the blue block bin, crayons are in the yellow tub, and the tabletop is clear. On the real table, the blocks are away, yet three red crayons still sit beside the book rack. What should you do before calling the space ready? Take your time; one step at a time with read-aloud available.",
     "Look at the tidy-space photo: all blocks are in the blue block bin, crayons are in the yellow tub, and the tabletop is clear. On the real table, the blocks are away, yet three red crayons still sit beside the book rack. What should you do before calling the space ready? Point, tap, or say one word to answer.",
-    "Look at the tidy-space photo: all blocks are in the blue block bin, crayons are in the yellow tub, and the tabletop is clear. On the real table, the blocks are away, yet three red crayons still sit beside the book rack. What should you do before calling the space ready? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a tidy-space reference photo, labeled classroom bins (blocks, crayons, picture books), and practice tabletop items on the table, look at the tidy-space photo: all blocks are in the blue block bin, crayons are in the yellow tub, and the tabletop is clear. On the real table, the blocks are away, yet three red crayons still sit beside the book rack. What should you do before calling the space ready? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-tidy-labeled-space-independent", title: "Restore materials to a labeled space: your turn",
     skillId: S_aivoLife1TidyLabeledSpace, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-tidy-labeled-space"],
@@ -1823,10 +1548,8 @@ const activities: Activity[] = [
   }, [
     "You check the block bin and spot a picture book sitting on top of the wooden blocks. Using the bin labels, where does that book belong? Take your time; one step at a time with read-aloud available.",
     "You check the block bin and spot a picture book sitting on top of the wooden blocks. Using the bin labels, where does that book belong? Point, tap, or say one word to answer.",
-    "You check the block bin and spot a picture book sitting on top of the wooden blocks. Using the bin labels, where does that book belong? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a tidy-space reference photo, labeled classroom bins (blocks, crayons, picture books), and practice tabletop items on the table, you check the block bin and spot a picture book sitting on top of the wooden blocks. Using the bin labels, where does that book belong? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-tidy-labeled-space-match", title: "Restore materials to a labeled space: sort and match",
     skillId: S_aivoLife1TidyLabeledSpace, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-tidy-labeled-space"],
@@ -1840,10 +1563,8 @@ const activities: Activity[] = [
   }, [
     "Match each classroom item to the labeled storage place shown in the tidy-space photo. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each classroom item to the labeled storage place shown in the tidy-space photo. Point, tap, or slide each card to its partner.",
-    "Match each classroom item to the labeled storage place shown in the tidy-space photo. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a tidy-space reference photo, labeled classroom bins (blocks, crayons, picture books), and practice tabletop items on the table, match each classroom item to the labeled storage place shown in the tidy-space photo. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-tidy-labeled-space-check", title: "Restore materials to a labeled space: quick check",
     skillId: S_aivoLife1TidyLabeledSpace, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-tidy-labeled-space","rubric-cards"],
@@ -1852,10 +1573,8 @@ const activities: Activity[] = [
   }, [
     "Tessa looks at her table and taps 'All Done' on her AAC board, even though two puzzle pieces are still sitting on the floor by her chair. What helpful step did Tessa skip? Take your time; one step at a time with read-aloud available.",
     "Tessa looks at her table and taps 'All Done' on her AAC board, even though two puzzle pieces are still sitting on the floor by her chair. What helpful step did Tessa skip? Point, tap, or say one word to answer.",
-    "Tessa looks at her table and taps 'All Done' on her AAC board, even though two puzzle pieces are still sitting on the floor by her chair. What helpful step did Tessa skip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a tidy-space reference photo, labeled classroom bins (blocks, crayons, picture books), and practice tabletop items on the table, tessa looks at her table and taps 'All Done' on her AAC board, even though two puzzle pieces are still sitting on the floor by her chair. What helpful step did Tessa skip? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-tidy-labeled-space-reteach", title: "Restore materials to a labeled space: another way in",
     skillId: S_aivoLife1TidyLabeledSpace, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-tidy-labeled-space","steps"],
@@ -1863,10 +1582,8 @@ const activities: Activity[] = [
   }, [
     "Let's play Detective Match with our tidy photo! Hold the photo right beside the shelf. Look at corner one: blocks bin—are all blocks inside? Thumbs up! Look at corner two: crayon tub—wait, I spy a blue crayon resting on the mat! Point to it or tap 'Not done yet' so we can pop it into the crayon tub. Checking bin by bin against the photo turns cleanup into a calm, clear check instead of guessing. One step at a time: we look at one example first, then review the key idea together.",
     "Let's play Detective Match with our tidy photo! Hold the photo right beside the shelf. Look at corner one: blocks bin—are all blocks inside? Thumbs up! Look at corner two: crayon tub—wait, I spy a blue crayon resting on the mat! Point to it or tap 'Not done yet' so we can pop it into the crayon tub. Checking bin by bin against the photo turns cleanup into a calm, clear check instead of guessing. Watch and listen; tap, point, or say one word when ready.",
-    "Let's play Detective Match with our tidy photo! Hold the photo right beside the shelf. Look at corner one: blocks bin—are all blocks inside? Thumbs up! Look at corner two: crayon tub—wait, I spy a blue crayon resting on the mat! Point to it or tap 'Not done yet' so we can pop it into the crayon tub. Checking bin by bin against the photo turns cleanup into a calm, clear check instead of guessing. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a tidy-space reference photo, labeled classroom bins (blocks, crayons, picture books), and practice tabletop items mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's play Detective Match with our tidy photo! Hold the photo right beside the shelf. Look at corner one: blocks bin—are all blocks inside? Thumbs up! Look at corner two: crayon tub—wait, I spy a blue crayon resting on the mat! Point to it or tap 'Not done yet' so we can pop it into the crayon tub. Checking bin by bin against the photo turns cleanup into a calm, clear check instead of guessing.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-tidy-labeled-space-transfer", title: "Restore materials to a labeled space: cleaning up the home art desk",
     skillId: S_aivoLife1TidyLabeledSpace, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -1876,10 +1593,8 @@ const activities: Activity[] = [
   }, [
     "At home, a photo taped above your desk shows markers in the jar, glue sticks in the small tray, and paper stacked flat. Before going to dinner, you spot one glue stick rolling near the edge. What makes your desk match the photo? Take your time; one step at a time with read-aloud available.",
     "At home, a photo taped above your desk shows markers in the jar, glue sticks in the small tray, and paper stacked flat. Before going to dinner, you spot one glue stick rolling near the edge. What makes your desk match the photo? Point, tap, or say one word to answer.",
-    "At home, a photo taped above your desk shows markers in the jar, glue sticks in the small tray, and paper stacked flat. Before going to dinner, you spot one glue stick rolling near the edge. What makes your desk match the photo? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a tidy-space reference photo, labeled classroom bins (blocks, crayons, picture books), and practice tabletop items on the table, at home, a photo taped above your desk shows markers in the jar, glue sticks in the small tray, and paper stacked flat. Before going to dinner, you spot one glue stick rolling near the edge. What makes your desk match the photo? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-tidy-labeled-space-show", title: "Restore materials to a labeled space: show what you know",
     skillId: S_aivoLife1TidyLabeledSpace, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-tidy-labeled-space","rubric-cards","help-cards"],
@@ -1889,10 +1604,8 @@ const activities: Activity[] = [
   }, [
     "Compare the practice worktable to the tidy-space photo: books are on the rack, blocks are in the bin, and one crayon sits inside the block bin. What should you signal or do next? Take your time; one step at a time with read-aloud available.",
     "Compare the practice worktable to the tidy-space photo: books are on the rack, blocks are in the bin, and one crayon sits inside the block bin. What should you signal or do next? Point, tap, or say one word to answer.",
-    "Compare the practice worktable to the tidy-space photo: books are on the rack, blocks are in the bin, and one crayon sits inside the block bin. What should you signal or do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a tidy-space reference photo, labeled classroom bins (blocks, crayons, picture books), and practice tabletop items on the table, compare the practice worktable to the tidy-space photo: books are on the rack, blocks are in the bin, and one crayon sits inside the block bin. What should you signal or do next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-trade-single-coin-instruction", title: "Choose one coin for an exact small price: watch and learn",
     skillId: S_aivoLife1TradeSingleCoin, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-trade-single-coin","steps"],
@@ -1900,10 +1613,8 @@ const activities: Activity[] = [
   }, [
     "Once we know each coin's value, shopping in our classroom store gets super handy! Instead of counting out ten separate pennies for a 10-cent sticker, we can trade just ONE exact coin—a single dime! For a 5-cent chalk stick, we hand over one single nickel. For a 25-cent mini notebook, we hand over one single quarter. Read or listen to the price tag first, look across your coin tray, pick the one matching coin, and hand it to the store clerk or tap its symbol on your AAC board. One step at a time: we look at one example first, then review the key idea together.",
     "Once we know each coin's value, shopping in our classroom store gets super handy! Instead of counting out ten separate pennies for a 10-cent sticker, we can trade just ONE exact coin—a single dime! For a 5-cent chalk stick, we hand over one single nickel. For a 25-cent mini notebook, we hand over one single quarter. Read or listen to the price tag first, look across your coin tray, pick the one matching coin, and hand it to the store clerk or tap its symbol on your AAC board. Watch and listen; tap, point, or say one word when ready.",
-    "Once we know each coin's value, shopping in our classroom store gets super handy! Instead of counting out ten separate pennies for a 10-cent sticker, we can trade just ONE exact coin—a single dime! For a 5-cent chalk stick, we hand over one single nickel. For a 25-cent mini notebook, we hand over one single quarter. Read or listen to the price tag first, look across your coin tray, pick the one matching coin, and hand it to the store clerk or tap its symbol on your AAC board. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pretend classroom-store items tagged 5 cents, 10 cents, and 25 cents, and a coin tray with penny, nickel, dime, and quarter replicas mirroring the board while reading aloud one step at a time; no response required yet. Say: Once we know each coin's value, shopping in our classroom store gets super handy! Instead of counting out ten separate pennies for a 10-cent sticker, we can trade just ONE exact coin—a single dime! For a 5-cent chalk stick, we hand over one single nickel. For a 25-cent mini notebook, we hand over one single quarter. Read or listen to the price tag first, look across your coin tray, pick the one matching coin, and hand it to the store clerk or tap its symbol on your AAC board.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-trade-single-coin-guided", title: "Choose one coin for an exact small price: try it together",
     skillId: S_aivoLife1TradeSingleCoin, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-trade-single-coin","steps"],
@@ -1912,10 +1623,8 @@ const activities: Activity[] = [
   }, [
     "In the pretend school store, a bright yellow bouncy ball has a tag that says 25 cents. You want to pay using just one single coin from your tray. Which coin do you pick? Take your time; one step at a time with read-aloud available.",
     "In the pretend school store, a bright yellow bouncy ball has a tag that says 25 cents. You want to pay using just one single coin from your tray. Which coin do you pick? Point, tap, or say one word to answer.",
-    "In the pretend school store, a bright yellow bouncy ball has a tag that says 25 cents. You want to pay using just one single coin from your tray. Which coin do you pick? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pretend classroom-store items tagged 5 cents, 10 cents, and 25 cents, and a coin tray with penny, nickel, dime, and quarter replicas on the table, in the pretend school store, a bright yellow bouncy ball has a tag that says 25 cents. You want to pay using just one single coin from your tray. Which coin do you pick? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-trade-single-coin-independent", title: "Choose one coin for an exact small price: your turn",
     skillId: S_aivoLife1TradeSingleCoin, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-trade-single-coin"],
@@ -1924,10 +1633,8 @@ const activities: Activity[] = [
   }, [
     "A shiny star sticker on the classroom counter is priced at 10 cents. Which single coin makes an exact trade with the clerk? Take your time; one step at a time with read-aloud available.",
     "A shiny star sticker on the classroom counter is priced at 10 cents. Which single coin makes an exact trade with the clerk? Point, tap, or say one word to answer.",
-    "A shiny star sticker on the classroom counter is priced at 10 cents. Which single coin makes an exact trade with the clerk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pretend classroom-store items tagged 5 cents, 10 cents, and 25 cents, and a coin tray with penny, nickel, dime, and quarter replicas on the table, a shiny star sticker on the classroom counter is priced at 10 cents. Which single coin makes an exact trade with the clerk? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-trade-single-coin-match", title: "Choose one coin for an exact small price: sort and match",
     skillId: S_aivoLife1TradeSingleCoin, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-trade-single-coin"],
@@ -1941,10 +1648,8 @@ const activities: Activity[] = [
   }, [
     "Match each pretend store item's price tag to the exact single coin you trade to buy it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each pretend store item's price tag to the exact single coin you trade to buy it. Point, tap, or slide each card to its partner.",
-    "Match each pretend store item's price tag to the exact single coin you trade to buy it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real pretend classroom-store items tagged 5 cents, 10 cents, and 25 cents, and a coin tray with penny, nickel, dime, and quarter replicas on the table, match each pretend store item's price tag to the exact single coin you trade to buy it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-trade-single-coin-check", title: "Choose one coin for an exact small price: quick check",
     skillId: S_aivoLife1TradeSingleCoin, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-trade-single-coin","rubric-cards"],
@@ -1953,10 +1658,8 @@ const activities: Activity[] = [
   }, [
     "Hana wants to buy a 5-cent piece of sidewalk chalk and hands the clerk a quarter. Why is a nickel a closer exact single-coin trade for that tag? Take your time; one step at a time with read-aloud available.",
     "Hana wants to buy a 5-cent piece of sidewalk chalk and hands the clerk a quarter. Why is a nickel a closer exact single-coin trade for that tag? Point, tap, or say one word to answer.",
-    "Hana wants to buy a 5-cent piece of sidewalk chalk and hands the clerk a quarter. Why is a nickel a closer exact single-coin trade for that tag? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pretend classroom-store items tagged 5 cents, 10 cents, and 25 cents, and a coin tray with penny, nickel, dime, and quarter replicas on the table, hana wants to buy a 5-cent piece of sidewalk chalk and hands the clerk a quarter. Why is a nickel a closer exact single-coin trade for that tag? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-trade-single-coin-reteach", title: "Choose one coin for an exact small price: another way in",
     skillId: S_aivoLife1TradeSingleCoin, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-trade-single-coin","steps"],
@@ -1964,10 +1667,8 @@ const activities: Activity[] = [
   }, [
     "Let's play One-Coin Shopkeeper! I hold up a price card—look, 5 cents! We scan our tray: is the penny 5? No, that's 1. Is the nickel 5? Yes! Slide that one smooth-edged nickel right onto the 5-cent tag. Next tag: 10 cents! Scan the tray—there is our tiny silver dime! One price tag, one exact matching coin, no guessing. One step at a time: we look at one example first, then review the key idea together.",
     "Let's play One-Coin Shopkeeper! I hold up a price card—look, 5 cents! We scan our tray: is the penny 5? No, that's 1. Is the nickel 5? Yes! Slide that one smooth-edged nickel right onto the 5-cent tag. Next tag: 10 cents! Scan the tray—there is our tiny silver dime! One price tag, one exact matching coin, no guessing. Watch and listen; tap, point, or say one word when ready.",
-    "Let's play One-Coin Shopkeeper! I hold up a price card—look, 5 cents! We scan our tray: is the penny 5? No, that's 1. Is the nickel 5? Yes! Slide that one smooth-edged nickel right onto the 5-cent tag. Next tag: 10 cents! Scan the tray—there is our tiny silver dime! One price tag, one exact matching coin, no guessing. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real pretend classroom-store items tagged 5 cents, 10 cents, and 25 cents, and a coin tray with penny, nickel, dime, and quarter replicas mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's play One-Coin Shopkeeper! I hold up a price card—look, 5 cents! We scan our tray: is the penny 5? No, that's 1. Is the nickel 5? Yes! Slide that one smooth-edged nickel right onto the 5-cent tag. Next tag: 10 cents! Scan the tray—there is our tiny silver dime! One price tag, one exact matching coin, no guessing.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-trade-single-coin-transfer", title: "Choose one coin for an exact small price: buying a pretend fruit cup at the class cafe",
     skillId: S_aivoLife1TradeSingleCoin, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -1977,10 +1678,8 @@ const activities: Activity[] = [
   }, [
     "At the pretend class cafe, a wooden toy apple slice costs 5 cents. Looking at your tray holding a penny, nickel, dime, and quarter, which single coin should you hand the server? Take your time; one step at a time with read-aloud available.",
     "At the pretend class cafe, a wooden toy apple slice costs 5 cents. Looking at your tray holding a penny, nickel, dime, and quarter, which single coin should you hand the server? Point, tap, or say one word to answer.",
-    "At the pretend class cafe, a wooden toy apple slice costs 5 cents. Looking at your tray holding a penny, nickel, dime, and quarter, which single coin should you hand the server? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pretend classroom-store items tagged 5 cents, 10 cents, and 25 cents, and a coin tray with penny, nickel, dime, and quarter replicas on the table, at the pretend class cafe, a wooden toy apple slice costs 5 cents. Looking at your tray holding a penny, nickel, dime, and quarter, which single coin should you hand the server? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-trade-single-coin-show", title: "Choose one coin for an exact small price: show what you know",
     skillId: S_aivoLife1TradeSingleCoin, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-trade-single-coin","rubric-cards","help-cards"],
@@ -1990,10 +1689,8 @@ const activities: Activity[] = [
   }, [
     "Three items sit on the store shelf: a 5-cent eraser, a 10-cent crayon, and a 25-cent notepad. Which set shows the right single coin to trade for each item in that order? Take your time; one step at a time with read-aloud available.",
     "Three items sit on the store shelf: a 5-cent eraser, a 10-cent crayon, and a 25-cent notepad. Which set shows the right single coin to trade for each item in that order? Point, tap, or say one word to answer.",
-    "Three items sit on the store shelf: a 5-cent eraser, a 10-cent crayon, and a 25-cent notepad. Which set shows the right single coin to trade for each item in that order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real pretend classroom-store items tagged 5 cents, 10 cents, and 25 cents, and a coin tray with penny, nickel, dime, and quarter replicas on the table, three items sit on the store shelf: a 5-cent eraser, a 10-cent crayon, and a 25-cent notepad. Which set shows the right single coin to trade for each item in that order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-walk-school-route-instruction", title: "Navigate a short indoor route: watch and learn",
     skillId: S_aivoLife1WalkSchoolRoute, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-walk-school-route","steps"],
@@ -2001,10 +1698,8 @@ const activities: Activity[] = [
   }, [
     "A picture route card works like a recipe for moving through our school building, whether you walk, roll in a wheelchair, or use a walker. Each box shows a big landmark you will spot along the hallway—first the blue water fountain, next the painted rainbow mural, and then the glass door of the school office. At every hallway corner, we look at the next picture on our card before turning. And if something unexpected blocks our path—like a custodian's wet-floor cone or a closed gate—we stop right there and signal our adult helper instead of squeezing past on our own. One step at a time: we look at one example first, then review the key idea together.",
     "A picture route card works like a recipe for moving through our school building, whether you walk, roll in a wheelchair, or use a walker. Each box shows a big landmark you will spot along the hallway—first the blue water fountain, next the painted rainbow mural, and then the glass door of the school office. At every hallway corner, we look at the next picture on our card before turning. And if something unexpected blocks our path—like a custodian's wet-floor cone or a closed gate—we stop right there and signal our adult helper instead of squeezing past on our own. Watch and listen; tap, point, or say one word when ready.",
-    "A picture route card works like a recipe for moving through our school building, whether you walk, roll in a wheelchair, or use a walker. Each box shows a big landmark you will spot along the hallway—first the blue water fountain, next the painted rainbow mural, and then the glass door of the school office. At every hallway corner, we look at the next picture on our card before turning. And if something unexpected blocks our path—like a custodian's wet-floor cone or a closed gate—we stop right there and signal our adult helper instead of squeezing past on our own. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real picture route cards with school landmarks (water fountain, hallway mural, office door, library sign), a wet-floor cone card, and a help AAC card mirroring the board while reading aloud one step at a time; no response required yet. Say: A picture route card works like a recipe for moving through our school building, whether you walk, roll in a wheelchair, or use a walker. Each box shows a big landmark you will spot along the hallway—first the blue water fountain, next the painted rainbow mural, and then the glass door of the school office. At every hallway corner, we look at the next picture on our card before turning. And if something unexpected blocks our path—like a custodian's wet-floor cone or a closed gate—we stop right there and signal our adult helper instead of squeezing past on our own.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-walk-school-route-guided", title: "Navigate a short indoor route: try it together",
     skillId: S_aivoLife1WalkSchoolRoute, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-walk-school-route","steps"],
@@ -2013,10 +1708,8 @@ const activities: Activity[] = [
   }, [
     "Your school route card to the library shows: 1) Blue water fountain, 2) Turn right at the yellow fish mural, 3) Green library door. You just passed the blue water fountain. What landmark do you look for next? Take your time; one step at a time with read-aloud available.",
     "Your school route card to the library shows: 1) Blue water fountain, 2) Turn right at the yellow fish mural, 3) Green library door. You just passed the blue water fountain. What landmark do you look for next? Point, tap, or say one word to answer.",
-    "Your school route card to the library shows: 1) Blue water fountain, 2) Turn right at the yellow fish mural, 3) Green library door. You just passed the blue water fountain. What landmark do you look for next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture route cards with school landmarks (water fountain, hallway mural, office door, library sign), a wet-floor cone card, and a help AAC card on the table, your school route card to the library shows: 1) Blue water fountain, 2) Turn right at the yellow fish mural, 3) Green library door. You just passed the blue water fountain. What landmark do you look for next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-walk-school-route-independent", title: "Navigate a short indoor route: your turn",
     skillId: S_aivoLife1WalkSchoolRoute, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-walk-school-route"],
@@ -2025,10 +1718,8 @@ const activities: Activity[] = [
   }, [
     "You are following your picture card toward the school office with a helper watching nearby, and you see orange cones and caution tape blocking the hall ahead. What should you do? Take your time; one step at a time with read-aloud available.",
     "You are following your picture card toward the school office with a helper watching nearby, and you see orange cones and caution tape blocking the hall ahead. What should you do? Point, tap, or say one word to answer.",
-    "You are following your picture card toward the school office with a helper watching nearby, and you see orange cones and caution tape blocking the hall ahead. What should you do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture route cards with school landmarks (water fountain, hallway mural, office door, library sign), a wet-floor cone card, and a help AAC card on the table, you are following your picture card toward the school office with a helper watching nearby, and you see orange cones and caution tape blocking the hall ahead. What should you do? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-walk-school-route-match", title: "Navigate a short indoor route: sort and match",
     skillId: S_aivoLife1WalkSchoolRoute, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-life-1-walk-school-route"],
@@ -2042,10 +1733,8 @@ const activities: Activity[] = [
   }, [
     "Match each item on a school route walk to how it helps you reach your destination safely. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each item on a school route walk to how it helps you reach your destination safely. Point, tap, or slide each card to its partner.",
-    "Match each item on a school route walk to how it helps you reach your destination safely. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real picture route cards with school landmarks (water fountain, hallway mural, office door, library sign), a wet-floor cone card, and a help AAC card on the table, match each item on a school route walk to how it helps you reach your destination safely. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-walk-school-route-check", title: "Navigate a short indoor route: quick check",
     skillId: S_aivoLife1WalkSchoolRoute, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-life-1-walk-school-route","rubric-cards"],
@@ -2054,10 +1743,8 @@ const activities: Activity[] = [
   }, [
     "At a two-way hallway corner, Noah stops looking at his route card and simply follows a taller fifth-grader down the left hall. Why might Noah miss the library? Take your time; one step at a time with read-aloud available.",
     "At a two-way hallway corner, Noah stops looking at his route card and simply follows a taller fifth-grader down the left hall. Why might Noah miss the library? Point, tap, or say one word to answer.",
-    "At a two-way hallway corner, Noah stops looking at his route card and simply follows a taller fifth-grader down the left hall. Why might Noah miss the library? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture route cards with school landmarks (water fountain, hallway mural, office door, library sign), a wet-floor cone card, and a help AAC card on the table, at a two-way hallway corner, Noah stops looking at his route card and simply follows a taller fifth-grader down the left hall. Why might Noah miss the library? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-walk-school-route-reteach", title: "Navigate a short indoor route: another way in",
     skillId: S_aivoLife1WalkSchoolRoute, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-life-1-walk-school-route","steps"],
@@ -2065,10 +1752,8 @@ const activities: Activity[] = [
   }, [
     "Let's trace our mini hallway on the tabletop with just three landmark cards in a neat line. Touch card one, the classroom door—that is where we start. Slide your finger to card two, the trophy case—that is our turning clue! Now slide to card three, the library owl sign—we made it! Now watch what happens when I put a little red stop cone right in front of card two: our finger freezes, and we tap our help card so a grown-up shows us a safe way around. One step at a time: we look at one example first, then review the key idea together.",
     "Let's trace our mini hallway on the tabletop with just three landmark cards in a neat line. Touch card one, the classroom door—that is where we start. Slide your finger to card two, the trophy case—that is our turning clue! Now slide to card three, the library owl sign—we made it! Now watch what happens when I put a little red stop cone right in front of card two: our finger freezes, and we tap our help card so a grown-up shows us a safe way around. Watch and listen; tap, point, or say one word when ready.",
-    "Let's trace our mini hallway on the tabletop with just three landmark cards in a neat line. Touch card one, the classroom door—that is where we start. Slide your finger to card two, the trophy case—that is our turning clue! Now slide to card three, the library owl sign—we made it! Now watch what happens when I put a little red stop cone right in front of card two: our finger freezes, and we tap our help card so a grown-up shows us a safe way around. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real picture route cards with school landmarks (water fountain, hallway mural, office door, library sign), a wet-floor cone card, and a help AAC card mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's trace our mini hallway on the tabletop with just three landmark cards in a neat line. Touch card one, the classroom door—that is where we start. Slide your finger to card two, the trophy case—that is our turning clue! Now slide to card three, the library owl sign—we made it! Now watch what happens when I put a little red stop cone right in front of card two: our finger freezes, and we tap our help card so a grown-up shows us a safe way around.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-walk-school-route-transfer", title: "Navigate a short indoor route: heading to the school nurse's room",
     skillId: S_aivoLife1WalkSchoolRoute, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:life-skills-g1-transfer","band:1-2"],
@@ -2078,10 +1763,8 @@ const activities: Activity[] = [
   }, [
     "Your route card to the nurse's office shows: red exit sign, green plant pot, white door with a blue bandage sticker. You reach the green plant pot at a corner. Which door should you look for next? Take your time; one step at a time with read-aloud available.",
     "Your route card to the nurse's office shows: red exit sign, green plant pot, white door with a blue bandage sticker. You reach the green plant pot at a corner. Which door should you look for next? Point, tap, or say one word to answer.",
-    "Your route card to the nurse's office shows: red exit sign, green plant pot, white door with a blue bandage sticker. You reach the green plant pot at a corner. Which door should you look for next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture route cards with school landmarks (water fountain, hallway mural, office door, library sign), a wet-floor cone card, and a help AAC card on the table, your route card to the nurse's office shows: red exit sign, green plant pot, white door with a blue bandage sticker. You reach the green plant pot at a corner. Which door should you look for next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
-  remActivity({
+  ], "1-2", "life-skills-g1", unclaimedLevels),
+  remWaveActivity({
     id: "life-skills-g1-aivo-life-1-walk-school-route-show", title: "Navigate a short indoor route: show what you know",
     skillId: S_aivoLife1WalkSchoolRoute, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-life-1-walk-school-route","rubric-cards","help-cards"],
@@ -2091,9 +1774,7 @@ const activities: Activity[] = [
   }, [
     "Halfway along your picture route to the main office, a rolling book cart completely blocks the ramp you need. Show or pick your safest response. Take your time; one step at a time with read-aloud available.",
     "Halfway along your picture route to the main office, a rolling book cart completely blocks the ramp you need. Show or pick your safest response. Point, tap, or say one word to answer.",
-    "Halfway along your picture route to the main office, a rolling book cart completely blocks the ramp you need. Show or pick your safest response. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture route cards with school landmarks (water fountain, hallway mural, office door, library sign), a wet-floor cone card, and a help AAC card on the table, halfway along your picture route to the main office, a rolling book cart completely blocks the ramp you need. Show or pick your safest response. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "life-skills-g1"),
+  ], "1-2", "life-skills-g1", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -2113,7 +1794,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Life Skills · Grade 1 · Skill Lessons · Fall 2026", "1-2", "mock tablet screen cards showing an approved reading app, a flashing prize pop-up, a download button, an information form box, and a 'Check with Adult' help card; shared tabletop building bricks, a 'My turn next?' AAC picture card, a 'Two more minutes' peer card, and a turn marker; an oversized dental model, clean practice toothbrush, three surface picture cards (outside, inside, chewing tops), and a two-minute visual sand timer or song card"),
+  levelAdaptations: remWaveLevelAdaptations("Life Skills · Grade 1 · Skill Lessons · Fall 2026", "1-2", "mock tablet screen cards showing an approved reading app, a flashing prize pop-up, a download button, an information form box, and a 'Check with Adult' help card; shared tabletop building bricks, a 'My turn next?' AAC picture card, a 'Two more minutes' peer card, and a turn marker; an oversized dental model, clean practice toothbrush, three surface picture cards (outside, inside, chewing tops), and a two-minute visual sand timer or song card", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 16 skill(s) in `k12w2-world-languages-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -65,8 +64,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-world-languages-1-trace-letters-strokes", "Show the steps that make a script symbol", "World Languages (Spanish) · Grade 1 · Skill Lessons · Fall 2026 · Grade 1", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Show the steps that make a script symbol: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities require understanding or use of specific language. An object choice without an authored language cue would not show what the learner understood or communicated."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-greeting-custom-instruction", title: "Show a greeting that fits the role card: watch and learn",
     skillId: S_aivoWorldLanguages1ActGreetingCustom, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-act-greeting-custom","steps"],
@@ -75,10 +76,8 @@ const activities: Activity[] = [
   }, [
     "Around the world, people welcome one another in warm, respectful ways that fit their community. Our source cards show three real customs we can explore together. On the Mexico City classroom card, friends smile, wave, and say ¡Buenos días! On the Tokyo neighborhood card, neighbors offer a gentle bow with hands by their sides and say Konnichiwa. On the Madrid family card, our two puppets show an air-greeting while we use a wave, a sign, or an AAC button. In our classroom, nobody ever has to touch anyone else to take a full greeting turn. One step at a time: we look at one example first, then review the key idea together.",
     "Around the world, people welcome one another in warm, respectful ways that fit their community. Our source cards show three real customs we can explore together. On the Mexico City classroom card, friends smile, wave, and say ¡Buenos días! On the Tokyo neighborhood card, neighbors offer a gentle bow with hands by their sides and say Konnichiwa. On the Madrid family card, our two puppets show an air-greeting while we use a wave, a sign, or an AAC button. In our classroom, nobody ever has to touch anyone else to take a full greeting turn. Watch and listen; tap, point, or say one word when ready.",
-    "Around the world, people welcome one another in warm, respectful ways that fit their community. Our source cards show three real customs we can explore together. On the Mexico City classroom card, friends smile, wave, and say ¡Buenos días! On the Tokyo neighborhood card, neighbors offer a gentle bow with hands by their sides and say Konnichiwa. On the Madrid family card, our two puppets show an air-greeting while we use a wave, a sign, or an AAC button. In our classroom, nobody ever has to touch anyone else to take a full greeting turn. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three community greeting source cards, the Lingua puppet, a friend puppet, and an AAC greeting board mirroring the board while reading aloud one step at a time; no response required yet. Say: Around the world, people welcome one another in warm, respectful ways that fit their community. Our source cards show three real customs we can explore together. On the Mexico City classroom card, friends smile, wave, and say ¡Buenos días! On the Tokyo neighborhood card, neighbors offer a gentle bow with hands by their sides and say Konnichiwa. On the Madrid family card, our two puppets show an air-greeting while we use a wave, a sign, or an AAC button. In our classroom, nobody ever has to touch anyone else to take a full greeting turn.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-greeting-custom-guided", title: "Show a greeting that fits the role card: try it together",
     skillId: S_aivoWorldLanguages1ActGreetingCustom, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-act-greeting-custom","steps"],
@@ -88,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "You draw the Tokyo neighborhood role card showing neighbors meeting outside a shop. Which greeting matches the source card? Take your time; one step at a time with read-aloud available.",
     "You draw the Tokyo neighborhood role card showing neighbors meeting outside a shop. Which greeting matches the source card? Point, tap, or say one word to answer.",
-    "You draw the Tokyo neighborhood role card showing neighbors meeting outside a shop. Which greeting matches the source card? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three community greeting source cards, the Lingua puppet, a friend puppet, and an AAC greeting board on the table, you draw the Tokyo neighborhood role card showing neighbors meeting outside a shop. Which greeting matches the source card? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-greeting-custom-independent", title: "Show a greeting that fits the role card: your turn",
     skillId: S_aivoWorldLanguages1ActGreetingCustom, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-act-greeting-custom"],
@@ -102,10 +99,8 @@ const activities: Activity[] = [
   }, [
     "Your partner holds up the Mexico City classroom role card at the start of the morning. Which response fits that card respectfully? Take your time; one step at a time with read-aloud available.",
     "Your partner holds up the Mexico City classroom role card at the start of the morning. Which response fits that card respectfully? Point, tap, or say one word to answer.",
-    "Your partner holds up the Mexico City classroom role card at the start of the morning. Which response fits that card respectfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three community greeting source cards, the Lingua puppet, a friend puppet, and an AAC greeting board on the table, your partner holds up the Mexico City classroom role card at the start of the morning. Which response fits that card respectfully? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-greeting-custom-match", title: "Show a greeting that fits the role card: sort and match",
     skillId: S_aivoWorldLanguages1ActGreetingCustom, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-act-greeting-custom"],
@@ -120,10 +115,8 @@ const activities: Activity[] = [
   }, [
     "Match each greeting source card to the respectful movement or greeting choice shown on it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each greeting source card to the respectful movement or greeting choice shown on it. Point, tap, or slide each card to its partner.",
-    "Match each greeting source card to the respectful movement or greeting choice shown on it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three community greeting source cards, the Lingua puppet, a friend puppet, and an AAC greeting board on the table, match each greeting source card to the respectful movement or greeting choice shown on it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-greeting-custom-check", title: "Show a greeting that fits the role card: quick check",
     skillId: S_aivoWorldLanguages1ActGreetingCustom, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-act-greeting-custom","rubric-cards"],
@@ -134,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "During puppet role-play for the Madrid family card, a classmate prefers not to shake hands or touch. What is a respectful way for them to join the scene? Take your time; one step at a time with read-aloud available.",
     "During puppet role-play for the Madrid family card, a classmate prefers not to shake hands or touch. What is a respectful way for them to join the scene? Point, tap, or say one word to answer.",
-    "During puppet role-play for the Madrid family card, a classmate prefers not to shake hands or touch. What is a respectful way for them to join the scene? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three community greeting source cards, the Lingua puppet, a friend puppet, and an AAC greeting board on the table, during puppet role-play for the Madrid family card, a classmate prefers not to shake hands or touch. What is a respectful way for them to join the scene? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-greeting-custom-reteach", title: "Show a greeting that fits the role card: another way in",
     skillId: S_aivoWorldLanguages1ActGreetingCustom, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-act-greeting-custom","steps"],
@@ -146,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "Let's practice with just two source cards and our puppets. First pick up the Mexico City card. Look at the photo: the child is waving with an open hand and smiling. Let's wave our hand or tap the ¡Buenos días! button on the board. Next pick up the Tokyo card. Look at the photo: the neighbor dips their head gently in a small bow. You can dip your head gently, make the puppet bow, or point to the bow picture. Every greeting shows warmth, and you always choose a touch-free way that feels comfortable. One step at a time: we look at one example first, then review the key idea together.",
     "Let's practice with just two source cards and our puppets. First pick up the Mexico City card. Look at the photo: the child is waving with an open hand and smiling. Let's wave our hand or tap the ¡Buenos días! button on the board. Next pick up the Tokyo card. Look at the photo: the neighbor dips their head gently in a small bow. You can dip your head gently, make the puppet bow, or point to the bow picture. Every greeting shows warmth, and you always choose a touch-free way that feels comfortable. Watch and listen; tap, point, or say one word when ready.",
-    "Let's practice with just two source cards and our puppets. First pick up the Mexico City card. Look at the photo: the child is waving with an open hand and smiling. Let's wave our hand or tap the ¡Buenos días! button on the board. Next pick up the Tokyo card. Look at the photo: the neighbor dips their head gently in a small bow. You can dip your head gently, make the puppet bow, or point to the bow picture. Every greeting shows warmth, and you always choose a touch-free way that feels comfortable. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three community greeting source cards, the Lingua puppet, a friend puppet, and an AAC greeting board mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's practice with just two source cards and our puppets. First pick up the Mexico City card. Look at the photo: the child is waving with an open hand and smiling. Let's wave our hand or tap the ¡Buenos días! button on the board. Next pick up the Tokyo card. Look at the photo: the neighbor dips their head gently in a small bow. You can dip your head gently, make the puppet bow, or point to the bow picture. Every greeting shows warmth, and you always choose a touch-free way that feels comfortable.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-greeting-custom-transfer", title: "Show a greeting that fits the role card: welcoming a class guest",
     skillId: S_aivoWorldLanguages1ActGreetingCustom, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -161,10 +150,8 @@ const activities: Activity[] = [
   }, [
     "A guest teacher from Mexico City visits our classroom right after morning bell. Which greeting matches the custom we learned from the Mexico City card? Take your time; one step at a time with read-aloud available.",
     "A guest teacher from Mexico City visits our classroom right after morning bell. Which greeting matches the custom we learned from the Mexico City card? Point, tap, or say one word to answer.",
-    "A guest teacher from Mexico City visits our classroom right after morning bell. Which greeting matches the custom we learned from the Mexico City card? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three community greeting source cards, the Lingua puppet, a friend puppet, and an AAC greeting board on the table, a guest teacher from Mexico City visits our classroom right after morning bell. Which greeting matches the custom we learned from the Mexico City card? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-greeting-custom-show", title: "Show a greeting that fits the role card: show what you know",
     skillId: S_aivoWorldLanguages1ActGreetingCustom, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-act-greeting-custom","rubric-cards","help-cards"],
@@ -176,10 +163,8 @@ const activities: Activity[] = [
   }, [
     "Lingua shows the Tokyo neighborhood card first and then switches to the Mexico City classroom card. Which pair of touch-free actions matches those two cards in order? Take your time; one step at a time with read-aloud available.",
     "Lingua shows the Tokyo neighborhood card first and then switches to the Mexico City classroom card. Which pair of touch-free actions matches those two cards in order? Point, tap, or say one word to answer.",
-    "Lingua shows the Tokyo neighborhood card first and then switches to the Mexico City classroom card. Which pair of touch-free actions matches those two cards in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three community greeting source cards, the Lingua puppet, a friend puppet, and an AAC greeting board on the table, lingua shows the Tokyo neighborhood card first and then switches to the Mexico City classroom card. Which pair of touch-free actions matches those two cards in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-out-story-words-instruction", title: "Find the moment for a story action: watch and learn",
     skillId: S_aivoWorldLanguages1ActOutStoryWords, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-act-out-story-words","steps"],
@@ -188,10 +173,8 @@ const activities: Activity[] = [
   }, [
     "In a Spanish story, action words tell us what the character is doing right now. Listen to our story about La ranita, the little frog, and watch how we show each action—either by moving from our seat or by holding up an action card! When we hear camina, we walk two fingers across the table. When we hear salta, we hop our hands up like a frog. When we hear aplaude, we clap twice. And when we hear duerme, we rest our cheek on our folded hands. Listening closely lets us act out each word at the exact moment it happens. One step at a time: we look at one example first, then review the key idea together.",
     "In a Spanish story, action words tell us what the character is doing right now. Listen to our story about La ranita, the little frog, and watch how we show each action—either by moving from our seat or by holding up an action card! When we hear camina, we walk two fingers across the table. When we hear salta, we hop our hands up like a frog. When we hear aplaude, we clap twice. And when we hear duerme, we rest our cheek on our folded hands. Listening closely lets us act out each word at the exact moment it happens. Watch and listen; tap, point, or say one word when ready.",
-    "In a Spanish story, action words tell us what the character is doing right now. Listen to our story about La ranita, the little frog, and watch how we show each action—either by moving from our seat or by holding up an action card! When we hear camina, we walk two fingers across the table. When we hear salta, we hop our hands up like a frog. When we hear aplaude, we clap twice. And when we hear duerme, we rest our cheek on our folded hands. Listening closely lets us act out each word at the exact moment it happens. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real replayable audio-card story of La ranita and six Spanish action cards (camina, salta, aplaude, duerme, baila, come) mirroring the board while reading aloud one step at a time; no response required yet. Say: In a Spanish story, action words tell us what the character is doing right now. Listen to our story about La ranita, the little frog, and watch how we show each action—either by moving from our seat or by holding up an action card! When we hear camina, we walk two fingers across the table. When we hear salta, we hop our hands up like a frog. When we hear aplaude, we clap twice. And when we hear duerme, we rest our cheek on our folded hands. Listening closely lets us act out each word at the exact moment it happens.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-out-story-words-guided", title: "Find the moment for a story action: try it together",
     skillId: S_aivoWorldLanguages1ActOutStoryWords, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-act-out-story-words","steps"],
@@ -201,10 +184,8 @@ const activities: Activity[] = [
   }, [
     "In the story of La ranita, the narrator reads: Luego la ranita salta sobre una piedra. Which action or card matches the word salta? Take your time; one step at a time with read-aloud available.",
     "In the story of La ranita, the narrator reads: Luego la ranita salta sobre una piedra. Which action or card matches the word salta? Point, tap, or say one word to answer.",
-    "In the story of La ranita, the narrator reads: Luego la ranita salta sobre una piedra. Which action or card matches the word salta? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real replayable audio-card story of La ranita and six Spanish action cards (camina, salta, aplaude, duerme, baila, come) on the table, in the story of La ranita, the narrator reads: Luego la ranita salta sobre una piedra. Which action or card matches the word salta? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-out-story-words-independent", title: "Find the moment for a story action: your turn",
     skillId: S_aivoWorldLanguages1ActOutStoryWords, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-act-out-story-words"],
@@ -215,10 +196,8 @@ const activities: Activity[] = [
   }, [
     "Near the end of the story, you hear: Al final, la ranita duerme en una hoja. Which action card fits what Little Frog does right then? Take your time; one step at a time with read-aloud available.",
     "Near the end of the story, you hear: Al final, la ranita duerme en una hoja. Which action card fits what Little Frog does right then? Point, tap, or say one word to answer.",
-    "Near the end of the story, you hear: Al final, la ranita duerme en una hoja. Which action card fits what Little Frog does right then? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real replayable audio-card story of La ranita and six Spanish action cards (camina, salta, aplaude, duerme, baila, come) on the table, near the end of the story, you hear: Al final, la ranita duerme en una hoja. Which action card fits what Little Frog does right then? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-out-story-words-match", title: "Find the moment for a story action: sort and match",
     skillId: S_aivoWorldLanguages1ActOutStoryWords, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-act-out-story-words"],
@@ -234,10 +213,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish story action word to the movement or action picture it tells you to show. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each Spanish story action word to the movement or action picture it tells you to show. Point, tap, or slide each card to its partner.",
-    "Match each Spanish story action word to the movement or action picture it tells you to show. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real replayable audio-card story of La ranita and six Spanish action cards (camina, salta, aplaude, duerme, baila, come) on the table, match each Spanish story action word to the movement or action picture it tells you to show. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-out-story-words-check", title: "Find the moment for a story action: quick check",
     skillId: S_aivoWorldLanguages1ActOutStoryWords, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-act-out-story-words","rubric-cards"],
@@ -248,10 +225,8 @@ const activities: Activity[] = [
   }, [
     "You hear the line: Después la ranita aplaude con sus amigos. Which movement or card belongs at this moment in the story? Take your time; one step at a time with read-aloud available.",
     "You hear the line: Después la ranita aplaude con sus amigos. Which movement or card belongs at this moment in the story? Point, tap, or say one word to answer.",
-    "You hear the line: Después la ranita aplaude con sus amigos. Which movement or card belongs at this moment in the story? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real replayable audio-card story of La ranita and six Spanish action cards (camina, salta, aplaude, duerme, baila, come) on the table, you hear the line: Después la ranita aplaude con sus amigos. Which movement or card belongs at this moment in the story? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-out-story-words-reteach", title: "Find the moment for a story action: another way in",
     skillId: S_aivoWorldLanguages1ActOutStoryWords, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-act-out-story-words","steps"],
@@ -260,10 +235,8 @@ const activities: Activity[] = [
   }, [
     "Let's replay just two lines of La ranita and keep only two action cards in front of us: salta (jump) and duerme (sleep). Listen first without moving: La ranita salta. Did you hear salta? Tap the jumping frog card or make two fingers hop! Now listen to the second line: La ranita duerme. Tap the sleeping frog card or rest your cheek on your hands! You can replay the line as many times as you like until the sound and action click together. One step at a time: we look at one example first, then review the key idea together.",
     "Let's replay just two lines of La ranita and keep only two action cards in front of us: salta (jump) and duerme (sleep). Listen first without moving: La ranita salta. Did you hear salta? Tap the jumping frog card or make two fingers hop! Now listen to the second line: La ranita duerme. Tap the sleeping frog card or rest your cheek on your hands! You can replay the line as many times as you like until the sound and action click together. Watch and listen; tap, point, or say one word when ready.",
-    "Let's replay just two lines of La ranita and keep only two action cards in front of us: salta (jump) and duerme (sleep). Listen first without moving: La ranita salta. Did you hear salta? Tap the jumping frog card or make two fingers hop! Now listen to the second line: La ranita duerme. Tap the sleeping frog card or rest your cheek on your hands! You can replay the line as many times as you like until the sound and action click together. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real replayable audio-card story of La ranita and six Spanish action cards (camina, salta, aplaude, duerme, baila, come) mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's replay just two lines of La ranita and keep only two action cards in front of us: salta (jump) and duerme (sleep). Listen first without moving: La ranita salta. Did you hear salta? Tap the jumping frog card or make two fingers hop! Now listen to the second line: La ranita duerme. Tap the sleeping frog card or rest your cheek on your hands! You can replay the line as many times as you like until the sound and action click together.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-out-story-words-transfer", title: "Find the moment for a story action: during a Spanish movement song",
     skillId: S_aivoWorldLanguages1ActOutStoryWords, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -275,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "In a classroom Spanish song, the singer calls out ¡Baila, baila! (Dance, dance!) and then ¡Camina! (Walk!). Which pair of seated or standing movements matches the song in order? Take your time; one step at a time with read-aloud available.",
     "In a classroom Spanish song, the singer calls out ¡Baila, baila! (Dance, dance!) and then ¡Camina! (Walk!). Which pair of seated or standing movements matches the song in order? Point, tap, or say one word to answer.",
-    "In a classroom Spanish song, the singer calls out ¡Baila, baila! (Dance, dance!) and then ¡Camina! (Walk!). Which pair of seated or standing movements matches the song in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real replayable audio-card story of La ranita and six Spanish action cards (camina, salta, aplaude, duerme, baila, come) on the table, in a classroom Spanish song, the singer calls out ¡Baila, baila! (Dance, dance!) and then ¡Camina! (Walk!). Which pair of seated or standing movements matches the song in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-act-out-story-words-show", title: "Find the moment for a story action: show what you know",
     skillId: S_aivoWorldLanguages1ActOutStoryWords, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-act-out-story-words","rubric-cards","help-cards"],
@@ -290,10 +261,8 @@ const activities: Activity[] = [
   }, [
     "As the story plays, you hear camina first and aplaude second. Which pair of action cards shows those two story moments in order? Take your time; one step at a time with read-aloud available.",
     "As the story plays, you hear camina first and aplaude second. Which pair of action cards shows those two story moments in order? Point, tap, or say one word to answer.",
-    "As the story plays, you hear camina first and aplaude second. Which pair of action cards shows those two story moments in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real replayable audio-card story of La ranita and six Spanish action cards (camina, salta, aplaude, duerme, baila, come) on the table, as the story plays, you hear camina first and aplaude second. Which pair of action cards shows those two story moments in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-ask-answer-names-instruction", title: "Trade names using a question card: watch and learn",
     skillId: S_aivoWorldLanguages1AskAnswerNames, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-ask-answer-names","steps"],
@@ -301,10 +270,8 @@ const activities: Activity[] = [
   }, [
     "Trading names in Spanish is a friendly two-part conversation. To ask a partner's name, we say or tap ¿Cómo te llamas? That means What is your name? When someone asks us, we answer with Me llamo and then our name, which means My name is. Listen to our puppets practice: Mateo asks, ¿Cómo te llamas? Sofía answers, Me llamo Sofía. Then they switch turns! Sofía asks, ¿Cómo te llamas? Mateo answers, Me llamo Mateo. You can speak the phrase, sign it, or press the phrase button on your talk board. One step at a time: we look at one example first, then review the key idea together.",
     "Trading names in Spanish is a friendly two-part conversation. To ask a partner's name, we say or tap ¿Cómo te llamas? That means What is your name? When someone asks us, we answer with Me llamo and then our name, which means My name is. Listen to our puppets practice: Mateo asks, ¿Cómo te llamas? Sofía answers, Me llamo Sofía. Then they switch turns! Sofía asks, ¿Cómo te llamas? Mateo answers, Me llamo Mateo. You can speak the phrase, sign it, or press the phrase button on your talk board. Watch and listen; tap, point, or say one word when ready.",
-    "Trading names in Spanish is a friendly two-part conversation. To ask a partner's name, we say or tap ¿Cómo te llamas? That means What is your name? When someone asks us, we answer with Me llamo and then our name, which means My name is. Listen to our puppets practice: Mateo asks, ¿Cómo te llamas? Sofía answers, Me llamo Sofía. Then they switch turns! Sofía asks, ¿Cómo te llamas? Mateo answers, Me llamo Mateo. You can speak the phrase, sign it, or press the phrase button on your talk board. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two Spanish name-exchange cards (¿Cómo te llamas? and Me llamo ___), two puppets named Mateo and Sofía, and an AAC strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Trading names in Spanish is a friendly two-part conversation. To ask a partner's name, we say or tap ¿Cómo te llamas? That means What is your name? When someone asks us, we answer with Me llamo and then our name, which means My name is. Listen to our puppets practice: Mateo asks, ¿Cómo te llamas? Sofía answers, Me llamo Sofía. Then they switch turns! Sofía asks, ¿Cómo te llamas? Mateo answers, Me llamo Mateo. You can speak the phrase, sign it, or press the phrase button on your talk board.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-ask-answer-names-guided", title: "Trade names using a question card: try it together",
     skillId: S_aivoWorldLanguages1AskAnswerNames, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-ask-answer-names","steps"],
@@ -313,10 +280,8 @@ const activities: Activity[] = [
   }, [
     "Puppet Mateo looks at you and asks: ¿Cómo te llamas? (What is your name?). Which phrase starter helps you tell him your name? Take your time; one step at a time with read-aloud available.",
     "Puppet Mateo looks at you and asks: ¿Cómo te llamas? (What is your name?). Which phrase starter helps you tell him your name? Point, tap, or say one word to answer.",
-    "Puppet Mateo looks at you and asks: ¿Cómo te llamas? (What is your name?). Which phrase starter helps you tell him your name? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two Spanish name-exchange cards (¿Cómo te llamas? and Me llamo ___), two puppets named Mateo and Sofía, and an AAC strip on the table, puppet Mateo looks at you and asks: ¿Cómo te llamas? (What is your name?). Which phrase starter helps you tell him your name? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-ask-answer-names-independent", title: "Trade names using a question card: your turn",
     skillId: S_aivoWorldLanguages1AskAnswerNames, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-ask-answer-names"],
@@ -326,10 +291,8 @@ const activities: Activity[] = [
   }, [
     "A new puppet named Luna joins your table and you want to ask her name in Spanish. Which card or talk button should you choose? Take your time; one step at a time with read-aloud available.",
     "A new puppet named Luna joins your table and you want to ask her name in Spanish. Which card or talk button should you choose? Point, tap, or say one word to answer.",
-    "A new puppet named Luna joins your table and you want to ask her name in Spanish. Which card or talk button should you choose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two Spanish name-exchange cards (¿Cómo te llamas? and Me llamo ___), two puppets named Mateo and Sofía, and an AAC strip on the table, a new puppet named Luna joins your table and you want to ask her name in Spanish. Which card or talk button should you choose? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-ask-answer-names-match", title: "Trade names using a question card: sort and match",
     skillId: S_aivoWorldLanguages1AskAnswerNames, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-ask-answer-names"],
@@ -344,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish name-exchange card to the job it does in a conversation. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each Spanish name-exchange card to the job it does in a conversation. Point, tap, or slide each card to its partner.",
-    "Match each Spanish name-exchange card to the job it does in a conversation. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real two Spanish name-exchange cards (¿Cómo te llamas? and Me llamo ___), two puppets named Mateo and Sofía, and an AAC strip on the table, match each Spanish name-exchange card to the job it does in a conversation. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-ask-answer-names-check", title: "Trade names using a question card: quick check",
     skillId: S_aivoWorldLanguages1AskAnswerNames, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-ask-answer-names","rubric-cards"],
@@ -357,10 +318,8 @@ const activities: Activity[] = [
   }, [
     "You just asked your partner ¿Cómo te llamas?, and they answered Me llamo Elena. Now Elena asks ¿Cómo te llamas? back to you. What is your next turn? Take your time; one step at a time with read-aloud available.",
     "You just asked your partner ¿Cómo te llamas?, and they answered Me llamo Elena. Now Elena asks ¿Cómo te llamas? back to you. What is your next turn? Point, tap, or say one word to answer.",
-    "You just asked your partner ¿Cómo te llamas?, and they answered Me llamo Elena. Now Elena asks ¿Cómo te llamas? back to you. What is your next turn? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two Spanish name-exchange cards (¿Cómo te llamas? and Me llamo ___), two puppets named Mateo and Sofía, and an AAC strip on the table, you just asked your partner ¿Cómo te llamas?, and they answered Me llamo Elena. Now Elena asks ¿Cómo te llamas? back to you. What is your next turn? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-ask-answer-names-reteach", title: "Trade names using a question card: another way in",
     skillId: S_aivoWorldLanguages1AskAnswerNames, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-ask-answer-names","steps"],
@@ -368,10 +327,8 @@ const activities: Activity[] = [
   }, [
     "Let's think of the two cards like a question mark and a name tag. Hold the blue card with the question marks: ¿Cómo te llamas? Use the blue card whenever you want to find out someone else's name. Now hold the green card with the name tag: Me llamo ___. Use the green card whenever it is your turn to share a name. Let's try with Puppet Mateo. I hold the blue card and ask ¿Cómo te llamas? You tap the green card and add your name or your puppet's name. Now we trade cards! One step at a time: we look at one example first, then review the key idea together.",
     "Let's think of the two cards like a question mark and a name tag. Hold the blue card with the question marks: ¿Cómo te llamas? Use the blue card whenever you want to find out someone else's name. Now hold the green card with the name tag: Me llamo ___. Use the green card whenever it is your turn to share a name. Let's try with Puppet Mateo. I hold the blue card and ask ¿Cómo te llamas? You tap the green card and add your name or your puppet's name. Now we trade cards! Watch and listen; tap, point, or say one word when ready.",
-    "Let's think of the two cards like a question mark and a name tag. Hold the blue card with the question marks: ¿Cómo te llamas? Use the blue card whenever you want to find out someone else's name. Now hold the green card with the name tag: Me llamo ___. Use the green card whenever it is your turn to share a name. Let's try with Puppet Mateo. I hold the blue card and ask ¿Cómo te llamas? You tap the green card and add your name or your puppet's name. Now we trade cards! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two Spanish name-exchange cards (¿Cómo te llamas? and Me llamo ___), two puppets named Mateo and Sofía, and an AAC strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's think of the two cards like a question mark and a name tag. Hold the blue card with the question marks: ¿Cómo te llamas? Use the blue card whenever you want to find out someone else's name. Now hold the green card with the name tag: Me llamo ___. Use the green card whenever it is your turn to share a name. Let's try with Puppet Mateo. I hold the blue card and ask ¿Cómo te llamas? You tap the green card and add your name or your puppet's name. Now we trade cards!",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-ask-answer-names-transfer", title: "Trade names using a question card: at the art table",
     skillId: S_aivoWorldLanguages1AskAnswerNames, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -382,10 +339,8 @@ const activities: Activity[] = [
   }, [
     "A visiting student sits beside you at the art table. First you want to learn their name in Spanish, and then share yours when they ask. Which two phrases go in that order? Take your time; one step at a time with read-aloud available.",
     "A visiting student sits beside you at the art table. First you want to learn their name in Spanish, and then share yours when they ask. Which two phrases go in that order? Point, tap, or say one word to answer.",
-    "A visiting student sits beside you at the art table. First you want to learn their name in Spanish, and then share yours when they ask. Which two phrases go in that order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two Spanish name-exchange cards (¿Cómo te llamas? and Me llamo ___), two puppets named Mateo and Sofía, and an AAC strip on the table, a visiting student sits beside you at the art table. First you want to learn their name in Spanish, and then share yours when they ask. Which two phrases go in that order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-ask-answer-names-show", title: "Trade names using a question card: show what you know",
     skillId: S_aivoWorldLanguages1AskAnswerNames, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-ask-answer-names","rubric-cards","help-cards"],
@@ -396,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "In a puppet role-play, Sofía asks you ¿Cómo te llamas?, and after you reply, you want to learn her name too. Which two turns complete the whole exchange? Take your time; one step at a time with read-aloud available.",
     "In a puppet role-play, Sofía asks you ¿Cómo te llamas?, and after you reply, you want to learn her name too. Which two turns complete the whole exchange? Point, tap, or say one word to answer.",
-    "In a puppet role-play, Sofía asks you ¿Cómo te llamas?, and after you reply, you want to learn her name too. Which two turns complete the whole exchange? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two Spanish name-exchange cards (¿Cómo te llamas? and Me llamo ___), two puppets named Mateo and Sofía, and an AAC strip on the table, in a puppet role-play, Sofía asks you ¿Cómo te llamas?, and after you reply, you want to learn her name too. Which two turns complete the whole exchange? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-greeting-card-name-instruction", title: "Make a short greeting card: watch and learn",
     skillId: S_aivoWorldLanguages1GreetingCardName, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-greeting-card-name","steps"],
@@ -407,10 +360,8 @@ const activities: Activity[] = [
   }, [
     "Making a Spanish greeting card for a friend or family member takes just two clear parts! Look at the inside of our folded card frame. The top line is for our Spanish greeting word, such as ¡Hola! (Hello!), ¡Gracias! (Thank you!), or ¡Feliz día! (Happy day!). The bottom line says De: (From:), and that is where we write, type, or glue our own chosen name! Putting the Spanish greeting on the greeting line and our name on the sender line makes our card warm and easy to read. One step at a time: we look at one example first, then review the key idea together.",
     "Making a Spanish greeting card for a friend or family member takes just two clear parts! Look at the inside of our folded card frame. The top line is for our Spanish greeting word, such as ¡Hola! (Hello!), ¡Gracias! (Thank you!), or ¡Feliz día! (Happy day!). The bottom line says De: (From:), and that is where we write, type, or glue our own chosen name! Putting the Spanish greeting on the greeting line and our name on the sender line makes our card warm and easy to read. Watch and listen; tap, point, or say one word when ready.",
-    "Making a Spanish greeting card for a friend or family member takes just two clear parts! Look at the inside of our folded card frame. The top line is for our Spanish greeting word, such as ¡Hola! (Hello!), ¡Gracias! (Thank you!), or ¡Feliz día! (Happy day!). The bottom line says De: (From:), and that is where we write, type, or glue our own chosen name! Putting the Spanish greeting on the greeting line and our name on the sender line makes our card warm and easy to read. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real folded cardstock greeting-card frames, Spanish greeting word tiles (¡Hola!, ¡Gracias!, ¡Feliz día!), name tiles, and chunky pencils mirroring the board while reading aloud one step at a time; no response required yet. Say: Making a Spanish greeting card for a friend or family member takes just two clear parts! Look at the inside of our folded card frame. The top line is for our Spanish greeting word, such as ¡Hola! (Hello!), ¡Gracias! (Thank you!), or ¡Feliz día! (Happy day!). The bottom line says De: (From:), and that is where we write, type, or glue our own chosen name! Putting the Spanish greeting on the greeting line and our name on the sender line makes our card warm and easy to read.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-greeting-card-name-guided", title: "Make a short greeting card: try it together",
     skillId: S_aivoWorldLanguages1GreetingCardName, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-greeting-card-name","steps"],
@@ -419,10 +370,8 @@ const activities: Activity[] = [
   }, [
     "You want to make a thank-you card for the school librarian. Which Spanish greeting tile belongs on the top line of your card? Take your time; one step at a time with read-aloud available.",
     "You want to make a thank-you card for the school librarian. Which Spanish greeting tile belongs on the top line of your card? Point, tap, or say one word to answer.",
-    "You want to make a thank-you card for the school librarian. Which Spanish greeting tile belongs on the top line of your card? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real folded cardstock greeting-card frames, Spanish greeting word tiles (¡Hola!, ¡Gracias!, ¡Feliz día!), name tiles, and chunky pencils on the table, you want to make a thank-you card for the school librarian. Which Spanish greeting tile belongs on the top line of your card? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-greeting-card-name-independent", title: "Make a short greeting card: your turn",
     skillId: S_aivoWorldLanguages1GreetingCardName, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-greeting-card-name"],
@@ -432,10 +381,8 @@ const activities: Activity[] = [
   }, [
     "Sam put ¡Hola! on the top greeting line of a card for his grandmother. What belongs on the bottom line after De: (From:)? Take your time; one step at a time with read-aloud available.",
     "Sam put ¡Hola! on the top greeting line of a card for his grandmother. What belongs on the bottom line after De: (From:)? Point, tap, or say one word to answer.",
-    "Sam put ¡Hola! on the top greeting line of a card for his grandmother. What belongs on the bottom line after De: (From:)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real folded cardstock greeting-card frames, Spanish greeting word tiles (¡Hola!, ¡Gracias!, ¡Feliz día!), name tiles, and chunky pencils on the table, sam put ¡Hola! on the top greeting line of a card for his grandmother. What belongs on the bottom line after De: (From:)? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-greeting-card-name-match", title: "Make a short greeting card: sort and match",
     skillId: S_aivoWorldLanguages1GreetingCardName, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-greeting-card-name"],
@@ -450,10 +397,8 @@ const activities: Activity[] = [
   }, [
     "Match each greeting-card purpose to the Spanish card part that fits it best. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each greeting-card purpose to the Spanish card part that fits it best. Point, tap, or slide each card to its partner.",
-    "Match each greeting-card purpose to the Spanish card part that fits it best. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real folded cardstock greeting-card frames, Spanish greeting word tiles (¡Hola!, ¡Gracias!, ¡Feliz día!), name tiles, and chunky pencils on the table, match each greeting-card purpose to the Spanish card part that fits it best. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-greeting-card-name-check", title: "Make a short greeting card: quick check",
     skillId: S_aivoWorldLanguages1GreetingCardName, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-greeting-card-name","rubric-cards"],
@@ -463,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Look at this finished card: Top line says 'Mateo' and bottom line says 'De: ¡Feliz día!' What needs to be fixed so the card makes sense? Take your time; one step at a time with read-aloud available.",
     "Look at this finished card: Top line says 'Mateo' and bottom line says 'De: ¡Feliz día!' What needs to be fixed so the card makes sense? Point, tap, or say one word to answer.",
-    "Look at this finished card: Top line says 'Mateo' and bottom line says 'De: ¡Feliz día!' What needs to be fixed so the card makes sense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real folded cardstock greeting-card frames, Spanish greeting word tiles (¡Hola!, ¡Gracias!, ¡Feliz día!), name tiles, and chunky pencils on the table, look at this finished card: Top line says 'Mateo' and bottom line says 'De: ¡Feliz día!' What needs to be fixed so the card makes sense? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-greeting-card-name-reteach", title: "Make a short greeting card: another way in",
     skillId: S_aivoWorldLanguages1GreetingCardName, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-greeting-card-name","steps"],
@@ -474,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "Let's trace the two boxes on our greeting card together so each part lands in the right home. Touch the big sunny box at the top: that is where the Spanish message goes—like ¡Hola! or ¡Gracias! Now touch the smaller box at the bottom next to De: (From:). That is where your name goes! Whether you write with a pencil, type on a keyboard, or set down word tiles, top box = Spanish greeting, bottom box = your name. One step at a time: we look at one example first, then review the key idea together.",
     "Let's trace the two boxes on our greeting card together so each part lands in the right home. Touch the big sunny box at the top: that is where the Spanish message goes—like ¡Hola! or ¡Gracias! Now touch the smaller box at the bottom next to De: (From:). That is where your name goes! Whether you write with a pencil, type on a keyboard, or set down word tiles, top box = Spanish greeting, bottom box = your name. Watch and listen; tap, point, or say one word when ready.",
-    "Let's trace the two boxes on our greeting card together so each part lands in the right home. Touch the big sunny box at the top: that is where the Spanish message goes—like ¡Hola! or ¡Gracias! Now touch the smaller box at the bottom next to De: (From:). That is where your name goes! Whether you write with a pencil, type on a keyboard, or set down word tiles, top box = Spanish greeting, bottom box = your name. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real folded cardstock greeting-card frames, Spanish greeting word tiles (¡Hola!, ¡Gracias!, ¡Feliz día!), name tiles, and chunky pencils mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's trace the two boxes on our greeting card together so each part lands in the right home. Touch the big sunny box at the top: that is where the Spanish message goes—like ¡Hola! or ¡Gracias! Now touch the smaller box at the bottom next to De: (From:). That is where your name goes! Whether you write with a pencil, type on a keyboard, or set down word tiles, top box = Spanish greeting, bottom box = your name.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-greeting-card-name-transfer", title: "Make a short greeting card: making a birthday note",
     skillId: S_aivoWorldLanguages1GreetingCardName, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -488,10 +429,8 @@ const activities: Activity[] = [
   }, [
     "For a classmate's special day, you want to build a card that wishes them a happy day and shows it is from Noah. Which card layout is ready to give? Take your time; one step at a time with read-aloud available.",
     "For a classmate's special day, you want to build a card that wishes them a happy day and shows it is from Noah. Which card layout is ready to give? Point, tap, or say one word to answer.",
-    "For a classmate's special day, you want to build a card that wishes them a happy day and shows it is from Noah. Which card layout is ready to give? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real folded cardstock greeting-card frames, Spanish greeting word tiles (¡Hola!, ¡Gracias!, ¡Feliz día!), name tiles, and chunky pencils on the table, for a classmate's special day, you want to build a card that wishes them a happy day and shows it is from Noah. Which card layout is ready to give? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-greeting-card-name-show", title: "Make a short greeting card: show what you know",
     skillId: S_aivoWorldLanguages1GreetingCardName, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-greeting-card-name","rubric-cards","help-cards"],
@@ -502,10 +441,8 @@ const activities: Activity[] = [
   }, [
     "You are making a thank-you card from Ava to the bus driver using word tiles. Which pair of tiles completes both lines of the card frame? Take your time; one step at a time with read-aloud available.",
     "You are making a thank-you card from Ava to the bus driver using word tiles. Which pair of tiles completes both lines of the card frame? Point, tap, or say one word to answer.",
-    "You are making a thank-you card from Ava to the bus driver using word tiles. Which pair of tiles completes both lines of the card frame? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real folded cardstock greeting-card frames, Spanish greeting word tiles (¡Hola!, ¡Gracias!, ¡Feliz día!), name tiles, and chunky pencils on the table, you are making a thank-you card from Ava to the bus driver using word tiles. Which pair of tiles completes both lines of the card frame? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-label-picture-words-instruction", title: "Give pictures labels from a model: watch and learn",
     skillId: S_aivoWorldLanguages1LabelPictureWords, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-label-picture-words","steps"],
@@ -513,10 +450,8 @@ const activities: Activity[] = [
   }, [
     "When we make a picture poster in Spanish, a model word bank helps us spell every label neatly! Look at our picture of a grandmother smiling with a mug of tea. I scan the model bank until I see abuela. Now I copy each letter in order—a, b, u, e, l, a—or build it with letter tiles, and set the label right beside the grandmother's picture. Always check your copied word against the model bank one letter at a time so no letter sneaks away. One step at a time: we look at one example first, then review the key idea together.",
     "When we make a picture poster in Spanish, a model word bank helps us spell every label neatly! Look at our picture of a grandmother smiling with a mug of tea. I scan the model bank until I see abuela. Now I copy each letter in order—a, b, u, e, l, a—or build it with letter tiles, and set the label right beside the grandmother's picture. Always check your copied word against the model bank one letter at a time so no letter sneaks away. Watch and listen; tap, point, or say one word when ready.",
-    "When we make a picture poster in Spanish, a model word bank helps us spell every label neatly! Look at our picture of a grandmother smiling with a mug of tea. I scan the model bank until I see abuela. Now I copy each letter in order—a, b, u, e, l, a—or build it with letter tiles, and set the label right beside the grandmother's picture. Always check your copied word against the model bank one letter at a time so no letter sneaks away. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a laminated Spanish model word bank (mamá, papá, abuela, gato, perro, rojo, azul), letter tiles, mini whiteboards, and picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: When we make a picture poster in Spanish, a model word bank helps us spell every label neatly! Look at our picture of a grandmother smiling with a mug of tea. I scan the model bank until I see abuela. Now I copy each letter in order—a, b, u, e, l, a—or build it with letter tiles, and set the label right beside the grandmother's picture. Always check your copied word against the model bank one letter at a time so no letter sneaks away.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-label-picture-words-guided", title: "Give pictures labels from a model: try it together",
     skillId: S_aivoWorldLanguages1LabelPictureWords, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-label-picture-words","steps"],
@@ -525,10 +460,8 @@ const activities: Activity[] = [
   }, [
     "You have a drawing of a red heart and look at the model bank: rojo, azul, gato. Which Spanish word should you copy or build for the red heart? Take your time; one step at a time with read-aloud available.",
     "You have a drawing of a red heart and look at the model bank: rojo, azul, gato. Which Spanish word should you copy or build for the red heart? Point, tap, or say one word to answer.",
-    "You have a drawing of a red heart and look at the model bank: rojo, azul, gato. Which Spanish word should you copy or build for the red heart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a laminated Spanish model word bank (mamá, papá, abuela, gato, perro, rojo, azul), letter tiles, mini whiteboards, and picture cards on the table, you have a drawing of a red heart and look at the model bank: rojo, azul, gato. Which Spanish word should you copy or build for the red heart? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-label-picture-words-independent", title: "Give pictures labels from a model: your turn",
     skillId: S_aivoWorldLanguages1LabelPictureWords, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-label-picture-words"],
@@ -538,10 +471,8 @@ const activities: Activity[] = [
   }, [
     "Next to a picture of a grandmother, you check the model bank words: papá, abuela, perro. Which word should you copy or assemble with tiles? Take your time; one step at a time with read-aloud available.",
     "Next to a picture of a grandmother, you check the model bank words: papá, abuela, perro. Which word should you copy or assemble with tiles? Point, tap, or say one word to answer.",
-    "Next to a picture of a grandmother, you check the model bank words: papá, abuela, perro. Which word should you copy or assemble with tiles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a laminated Spanish model word bank (mamá, papá, abuela, gato, perro, rojo, azul), letter tiles, mini whiteboards, and picture cards on the table, next to a picture of a grandmother, you check the model bank words: papá, abuela, perro. Which word should you copy or assemble with tiles? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-label-picture-words-match", title: "Give pictures labels from a model: sort and match",
     skillId: S_aivoWorldLanguages1LabelPictureWords, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-label-picture-words"],
@@ -556,10 +487,8 @@ const activities: Activity[] = [
   }, [
     "Match each picture card to the exact Spanish model-bank word you would copy beside it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each picture card to the exact Spanish model-bank word you would copy beside it. Point, tap, or slide each card to its partner.",
-    "Match each picture card to the exact Spanish model-bank word you would copy beside it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a laminated Spanish model word bank (mamá, papá, abuela, gato, perro, rojo, azul), letter tiles, mini whiteboards, and picture cards on the table, match each picture card to the exact Spanish model-bank word you would copy beside it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-label-picture-words-check", title: "Give pictures labels from a model: quick check",
     skillId: S_aivoWorldLanguages1LabelPictureWords, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-label-picture-words","rubric-cards"],
@@ -569,10 +498,8 @@ const activities: Activity[] = [
   }, [
     "A student is building the word gato from the model bank to label a cat drawing and places the tiles g-a-o. Which letter tile is missing? Take your time; one step at a time with read-aloud available.",
     "A student is building the word gato from the model bank to label a cat drawing and places the tiles g-a-o. Which letter tile is missing? Point, tap, or say one word to answer.",
-    "A student is building the word gato from the model bank to label a cat drawing and places the tiles g-a-o. Which letter tile is missing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a laminated Spanish model word bank (mamá, papá, abuela, gato, perro, rojo, azul), letter tiles, mini whiteboards, and picture cards on the table, a student is building the word gato from the model bank to label a cat drawing and places the tiles g-a-o. Which letter tile is missing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-label-picture-words-reteach", title: "Give pictures labels from a model: another way in",
     skillId: S_aivoWorldLanguages1LabelPictureWords, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-label-picture-words","steps"],
@@ -580,10 +507,8 @@ const activities: Activity[] = [
   }, [
     "Let's copy one short Spanish word with a finger-check trick. Place the model card sol (sun) directly above your whiteboard or tile mat. Point to the first letter s, then write or place s. Point to the middle letter o, then write or place o. Point to the last letter l, then write or place l. Now touch each letter in the model and each letter in your word: s-s, o-o, l-l! Putting the model right above your work makes copying calm and accurate. One step at a time: we look at one example first, then review the key idea together.",
     "Let's copy one short Spanish word with a finger-check trick. Place the model card sol (sun) directly above your whiteboard or tile mat. Point to the first letter s, then write or place s. Point to the middle letter o, then write or place o. Point to the last letter l, then write or place l. Now touch each letter in the model and each letter in your word: s-s, o-o, l-l! Putting the model right above your work makes copying calm and accurate. Watch and listen; tap, point, or say one word when ready.",
-    "Let's copy one short Spanish word with a finger-check trick. Place the model card sol (sun) directly above your whiteboard or tile mat. Point to the first letter s, then write or place s. Point to the middle letter o, then write or place o. Point to the last letter l, then write or place l. Now touch each letter in the model and each letter in your word: s-s, o-o, l-l! Putting the model right above your work makes copying calm and accurate. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a laminated Spanish model word bank (mamá, papá, abuela, gato, perro, rojo, azul), letter tiles, mini whiteboards, and picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's copy one short Spanish word with a finger-check trick. Place the model card sol (sun) directly above your whiteboard or tile mat. Point to the first letter s, then write or place s. Point to the middle letter o, then write or place o. Point to the last letter l, then write or place l. Now touch each letter in the model and each letter in your word: s-s, o-o, l-l! Putting the model right above your work makes copying calm and accurate.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-label-picture-words-transfer", title: "Give pictures labels from a model: labeling a family drawing",
     skillId: S_aivoWorldLanguages1LabelPictureWords, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -594,10 +519,8 @@ const activities: Activity[] = [
   }, [
     "You drew a picture of a mom and a pet dog for a class wall book. Using the model bank (mamá, papá, gato, perro), which two labels should you copy beside your drawing? Take your time; one step at a time with read-aloud available.",
     "You drew a picture of a mom and a pet dog for a class wall book. Using the model bank (mamá, papá, gato, perro), which two labels should you copy beside your drawing? Point, tap, or say one word to answer.",
-    "You drew a picture of a mom and a pet dog for a class wall book. Using the model bank (mamá, papá, gato, perro), which two labels should you copy beside your drawing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a laminated Spanish model word bank (mamá, papá, abuela, gato, perro, rojo, azul), letter tiles, mini whiteboards, and picture cards on the table, you drew a picture of a mom and a pet dog for a class wall book. Using the model bank (mamá, papá, gato, perro), which two labels should you copy beside your drawing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-label-picture-words-show", title: "Give pictures labels from a model: show what you know",
     skillId: S_aivoWorldLanguages1LabelPictureWords, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-label-picture-words","rubric-cards","help-cards"],
@@ -608,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "Three pictures sit on your mat: a cat, a blue paint drop, and a grandmother. From the model bank, which set of copied labels matches those three pictures in order? Take your time; one step at a time with read-aloud available.",
     "Three pictures sit on your mat: a cat, a blue paint drop, and a grandmother. From the model bank, which set of copied labels matches those three pictures in order? Point, tap, or say one word to answer.",
-    "Three pictures sit on your mat: a cat, a blue paint drop, and a grandmother. From the model bank, which set of copied labels matches those three pictures in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a laminated Spanish model word bank (mamá, papá, abuela, gato, perro, rojo, azul), letter tiles, mini whiteboards, and picture cards on the table, three pictures sit on your mat: a cat, a blue paint drop, and a grandmother. From the model bank, which set of copied labels matches those three pictures in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-spoken-words-instruction", title: "Mark an object with two spoken clues: watch and learn",
     skillId: S_aivoWorldLanguages1MatchSpokenWords, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-match-spoken-words","steps"],
@@ -619,10 +540,8 @@ const activities: Activity[] = [
   }, [
     "Sometimes a picture mat tries to trick us by showing two groups with the same color or two groups with the same number! To place our counter on the exact match, we listen to both Spanish clues: the number word and the color word. Listen to Lingua: tres azules. Tres means three, and azules means blue. Look at the mat: there are two blue circles, three red circles, and three blue circles. I check the count—one, two, three—and I check the color—blue! Only the group of three blue circles matches both spoken clues. One step at a time: we look at one example first, then review the key idea together.",
     "Sometimes a picture mat tries to trick us by showing two groups with the same color or two groups with the same number! To place our counter on the exact match, we listen to both Spanish clues: the number word and the color word. Listen to Lingua: tres azules. Tres means three, and azules means blue. Look at the mat: there are two blue circles, three red circles, and three blue circles. I check the count—one, two, three—and I check the color—blue! Only the group of three blue circles matches both spoken clues. Watch and listen; tap, point, or say one word when ready.",
-    "Sometimes a picture mat tries to trick us by showing two groups with the same color or two groups with the same number! To place our counter on the exact match, we listen to both Spanish clues: the number word and the color word. Listen to Lingua: tres azules. Tres means three, and azules means blue. Look at the mat: there are two blue circles, three red circles, and three blue circles. I check the count—one, two, three—and I check the color—blue! Only the group of three blue circles matches both spoken clues. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real picture mats with competing colored shape groups, translucent counters, and replayable Spanish color-and-number cue cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Sometimes a picture mat tries to trick us by showing two groups with the same color or two groups with the same number! To place our counter on the exact match, we listen to both Spanish clues: the number word and the color word. Listen to Lingua: tres azules. Tres means three, and azules means blue. Look at the mat: there are two blue circles, three red circles, and three blue circles. I check the count—one, two, three—and I check the color—blue! Only the group of three blue circles matches both spoken clues.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-spoken-words-guided", title: "Mark an object with two spoken clues: try it together",
     skillId: S_aivoWorldLanguages1MatchSpokenWords, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-match-spoken-words","steps"],
@@ -631,10 +550,8 @@ const activities: Activity[] = [
   }, [
     "Your picture mat shows two red stars, three red stars, and three green stars. Lingua says: tres rojos (three red ones). Which group gets your counter? Take your time; one step at a time with read-aloud available.",
     "Your picture mat shows two red stars, three red stars, and three green stars. Lingua says: tres rojos (three red ones). Which group gets your counter? Point, tap, or say one word to answer.",
-    "Your picture mat shows two red stars, three red stars, and three green stars. Lingua says: tres rojos (three red ones). Which group gets your counter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture mats with competing colored shape groups, translucent counters, and replayable Spanish color-and-number cue cards on the table, your picture mat shows two red stars, three red stars, and three green stars. Lingua says: tres rojos (three red ones). Which group gets your counter? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-spoken-words-independent", title: "Mark an object with two spoken clues: your turn",
     skillId: S_aivoWorldLanguages1MatchSpokenWords, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-spoken-words"],
@@ -644,10 +561,8 @@ const activities: Activity[] = [
   }, [
     "On the mat are four blue dots, four yellow dots, and two yellow dots. Lingua calls out: cuatro amarillos. Where should you place your counter? Take your time; one step at a time with read-aloud available.",
     "On the mat are four blue dots, four yellow dots, and two yellow dots. Lingua calls out: cuatro amarillos. Where should you place your counter? Point, tap, or say one word to answer.",
-    "On the mat are four blue dots, four yellow dots, and two yellow dots. Lingua calls out: cuatro amarillos. Where should you place your counter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture mats with competing colored shape groups, translucent counters, and replayable Spanish color-and-number cue cards on the table, on the mat are four blue dots, four yellow dots, and two yellow dots. Lingua calls out: cuatro amarillos. Where should you place your counter? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-spoken-words-match", title: "Mark an object with two spoken clues: sort and match",
     skillId: S_aivoWorldLanguages1MatchSpokenWords, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-spoken-words"],
@@ -662,10 +577,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of spoken Spanish clues to the picture group it describes. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each pair of spoken Spanish clues to the picture group it describes. Point, tap, or slide each card to its partner.",
-    "Match each pair of spoken Spanish clues to the picture group it describes. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real picture mats with competing colored shape groups, translucent counters, and replayable Spanish color-and-number cue cards on the table, match each pair of spoken Spanish clues to the picture group it describes. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-spoken-words-check", title: "Mark an object with two spoken clues: quick check",
     skillId: S_aivoWorldLanguages1MatchSpokenWords, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-spoken-words","rubric-cards"],
@@ -675,10 +588,8 @@ const activities: Activity[] = [
   }, [
     "The board shows five green leaves, five purple leaves, and three green leaves. Lingua says: cinco verdes. Which picture group matches both clues? Take your time; one step at a time with read-aloud available.",
     "The board shows five green leaves, five purple leaves, and three green leaves. Lingua says: cinco verdes. Which picture group matches both clues? Point, tap, or say one word to answer.",
-    "The board shows five green leaves, five purple leaves, and three green leaves. Lingua says: cinco verdes. Which picture group matches both clues? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture mats with competing colored shape groups, translucent counters, and replayable Spanish color-and-number cue cards on the table, the board shows five green leaves, five purple leaves, and three green leaves. Lingua says: cinco verdes. Which picture group matches both clues? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-spoken-words-reteach", title: "Mark an object with two spoken clues: another way in",
     skillId: S_aivoWorldLanguages1MatchSpokenWords, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-match-spoken-words","steps"],
@@ -686,10 +597,8 @@ const activities: Activity[] = [
   }, [
     "Let's use a two-step check so we never get tricked by a close match. First listen for the color word: azul means blue. Put your finger only on the blue groups and ignore the other colors. Next listen for the number word: dos means two. Count each blue group: one, two—stop! That group has two AND it is blue, so drop your counter right there. Checking color first and count second keeps both Spanish clues clear. One step at a time: we look at one example first, then review the key idea together.",
     "Let's use a two-step check so we never get tricked by a close match. First listen for the color word: azul means blue. Put your finger only on the blue groups and ignore the other colors. Next listen for the number word: dos means two. Count each blue group: one, two—stop! That group has two AND it is blue, so drop your counter right there. Checking color first and count second keeps both Spanish clues clear. Watch and listen; tap, point, or say one word when ready.",
-    "Let's use a two-step check so we never get tricked by a close match. First listen for the color word: azul means blue. Put your finger only on the blue groups and ignore the other colors. Next listen for the number word: dos means two. Count each blue group: one, two—stop! That group has two AND it is blue, so drop your counter right there. Checking color first and count second keeps both Spanish clues clear. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real picture mats with competing colored shape groups, translucent counters, and replayable Spanish color-and-number cue cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's use a two-step check so we never get tricked by a close match. First listen for the color word: azul means blue. Put your finger only on the blue groups and ignore the other colors. Next listen for the number word: dos means two. Count each blue group: one, two—stop! That group has two AND it is blue, so drop your counter right there. Checking color first and count second keeps both Spanish clues clear.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-spoken-words-transfer", title: "Mark an object with two spoken clues: setting up art trays",
     skillId: S_aivoWorldLanguages1MatchSpokenWords, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -700,10 +609,8 @@ const activities: Activity[] = [
   }, [
     "At the art table are bundles of two blue crayons, four blue crayons, and four red crayons. Your teacher asks in Spanish for dos azules. Which bundle do you mark? Take your time; one step at a time with read-aloud available.",
     "At the art table are bundles of two blue crayons, four blue crayons, and four red crayons. Your teacher asks in Spanish for dos azules. Which bundle do you mark? Point, tap, or say one word to answer.",
-    "At the art table are bundles of two blue crayons, four blue crayons, and four red crayons. Your teacher asks in Spanish for dos azules. Which bundle do you mark? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture mats with competing colored shape groups, translucent counters, and replayable Spanish color-and-number cue cards on the table, at the art table are bundles of two blue crayons, four blue crayons, and four red crayons. Your teacher asks in Spanish for dos azules. Which bundle do you mark? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-spoken-words-show", title: "Mark an object with two spoken clues: show what you know",
     skillId: S_aivoWorldLanguages1MatchSpokenWords, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-spoken-words","rubric-cards","help-cards"],
@@ -714,10 +621,8 @@ const activities: Activity[] = [
   }, [
     "Lingua plays two rounds on a mat with competing colors and counts. Round 1 calls cuatro verdes; Round 2 calls dos rojos. Which pair of groups gets your markers? Take your time; one step at a time with read-aloud available.",
     "Lingua plays two rounds on a mat with competing colors and counts. Round 1 calls cuatro verdes; Round 2 calls dos rojos. Which pair of groups gets your markers? Point, tap, or say one word to answer.",
-    "Lingua plays two rounds on a mat with competing colors and counts. Round 1 calls cuatro verdes; Round 2 calls dos rojos. Which pair of groups gets your markers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real picture mats with competing colored shape groups, translucent counters, and replayable Spanish color-and-number cue cards on the table, lingua plays two rounds on a mat with competing colors and counts. Round 1 calls cuatro verdes; Round 2 calls dos rojos. Which pair of groups gets your markers? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-symbols-sounds-instruction", title: "Find the written sign for a sound or meaning: watch and learn",
     skillId: S_aivoWorldLanguages1MatchSymbolsSounds, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-match-symbols-sounds","steps"],
@@ -725,10 +630,8 @@ const activities: Activity[] = [
   }, [
     "Every language has written symbols that give special sound clues or meaning clues! Today we explore four special Spanish letter teams and marks. Look at ñ—the n with a wavy hat on top—which makes the /ny/ sound we hear in piñata. Look at double l, ll, which makes a smooth /y/ sound in lluvia (rain). Look at Spanish j, which makes a gentle breathy /h/ sound in jugo (juice). And ch makes the /ch/ sound in chocolate! Sorting each written sign to its sound picture helps our eyes and ears work as a team. One step at a time: we look at one example first, then review the key idea together.",
     "Every language has written symbols that give special sound clues or meaning clues! Today we explore four special Spanish letter teams and marks. Look at ñ—the n with a wavy hat on top—which makes the /ny/ sound we hear in piñata. Look at double l, ll, which makes a smooth /y/ sound in lluvia (rain). Look at Spanish j, which makes a gentle breathy /h/ sound in jugo (juice). And ch makes the /ch/ sound in chocolate! Sorting each written sign to its sound picture helps our eyes and ears work as a team. Watch and listen; tap, point, or say one word when ready.",
-    "Every language has written symbols that give special sound clues or meaning clues! Today we explore four special Spanish letter teams and marks. Look at ñ—the n with a wavy hat on top—which makes the /ny/ sound we hear in piñata. Look at double l, ll, which makes a smooth /y/ sound in lluvia (rain). Look at Spanish j, which makes a gentle breathy /h/ sound in jugo (juice). And ch makes the /ch/ sound in chocolate! Sorting each written sign to its sound picture helps our eyes and ears work as a team. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real large tactile Spanish letter-sound cards (ñ, ll, j, ch) with picture clues (piñata, lluvia, jugo, chocolate) and a sorting tray mirroring the board while reading aloud one step at a time; no response required yet. Say: Every language has written symbols that give special sound clues or meaning clues! Today we explore four special Spanish letter teams and marks. Look at ñ—the n with a wavy hat on top—which makes the /ny/ sound we hear in piñata. Look at double l, ll, which makes a smooth /y/ sound in lluvia (rain). Look at Spanish j, which makes a gentle breathy /h/ sound in jugo (juice). And ch makes the /ch/ sound in chocolate! Sorting each written sign to its sound picture helps our eyes and ears work as a team.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-symbols-sounds-guided", title: "Find the written sign for a sound or meaning: try it together",
     skillId: S_aivoWorldLanguages1MatchSymbolsSounds, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-match-symbols-sounds","steps"],
@@ -737,10 +640,8 @@ const activities: Activity[] = [
   }, [
     "Look at the written Spanish letter ñ (n with a wavy mark on top). Which picture card has that /ny/ sound inside its Spanish name? Take your time; one step at a time with read-aloud available.",
     "Look at the written Spanish letter ñ (n with a wavy mark on top). Which picture card has that /ny/ sound inside its Spanish name? Point, tap, or say one word to answer.",
-    "Look at the written Spanish letter ñ (n with a wavy mark on top). Which picture card has that /ny/ sound inside its Spanish name? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large tactile Spanish letter-sound cards (ñ, ll, j, ch) with picture clues (piñata, lluvia, jugo, chocolate) and a sorting tray on the table, look at the written Spanish letter ñ (n with a wavy mark on top). Which picture card has that /ny/ sound inside its Spanish name? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-symbols-sounds-independent", title: "Find the written sign for a sound or meaning: your turn",
     skillId: S_aivoWorldLanguages1MatchSymbolsSounds, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-symbols-sounds"],
@@ -750,10 +651,8 @@ const activities: Activity[] = [
   }, [
     "You hear the gentle /h/ sound at the start of the Spanish word jugo (juice). Which Spanish letter card matches that beginning sound? Take your time; one step at a time with read-aloud available.",
     "You hear the gentle /h/ sound at the start of the Spanish word jugo (juice). Which Spanish letter card matches that beginning sound? Point, tap, or say one word to answer.",
-    "You hear the gentle /h/ sound at the start of the Spanish word jugo (juice). Which Spanish letter card matches that beginning sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large tactile Spanish letter-sound cards (ñ, ll, j, ch) with picture clues (piñata, lluvia, jugo, chocolate) and a sorting tray on the table, you hear the gentle /h/ sound at the start of the Spanish word jugo (juice). Which Spanish letter card matches that beginning sound? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-symbols-sounds-match", title: "Find the written sign for a sound or meaning: sort and match",
     skillId: S_aivoWorldLanguages1MatchSymbolsSounds, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-symbols-sounds"],
@@ -768,10 +667,8 @@ const activities: Activity[] = [
   }, [
     "Match each written Spanish symbol to the sound-clue picture that goes with it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each written Spanish symbol to the sound-clue picture that goes with it. Point, tap, or slide each card to its partner.",
-    "Match each written Spanish symbol to the sound-clue picture that goes with it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real large tactile Spanish letter-sound cards (ñ, ll, j, ch) with picture clues (piñata, lluvia, jugo, chocolate) and a sorting tray on the table, match each written Spanish symbol to the sound-clue picture that goes with it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-symbols-sounds-check", title: "Find the written sign for a sound or meaning: quick check",
     skillId: S_aivoWorldLanguages1MatchSymbolsSounds, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-symbols-sounds","rubric-cards"],
@@ -781,10 +678,8 @@ const activities: Activity[] = [
   }, [
     "On a sorting mat, you see a picture of rain labeled lluvia and hear the /y/ sound at the start. Which written Spanish letter team makes that sound in lluvia? Take your time; one step at a time with read-aloud available.",
     "On a sorting mat, you see a picture of rain labeled lluvia and hear the /y/ sound at the start. Which written Spanish letter team makes that sound in lluvia? Point, tap, or say one word to answer.",
-    "On a sorting mat, you see a picture of rain labeled lluvia and hear the /y/ sound at the start. Which written Spanish letter team makes that sound in lluvia? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large tactile Spanish letter-sound cards (ñ, ll, j, ch) with picture clues (piñata, lluvia, jugo, chocolate) and a sorting tray on the table, on a sorting mat, you see a picture of rain labeled lluvia and hear the /y/ sound at the start. Which written Spanish letter team makes that sound in lluvia? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-symbols-sounds-reteach", title: "Find the written sign for a sound or meaning: another way in",
     skillId: S_aivoWorldLanguages1MatchSymbolsSounds, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-match-symbols-sounds","steps"],
@@ -792,10 +687,8 @@ const activities: Activity[] = [
   }, [
     "Let's explore just two symbols on our tactile cards: ñ and ll. Run your finger over the wavy tilde on ñ and listen to piñata—say or tap the /ny/ clue card! Now slide two fingers down the twin lines of ll—they look like two raindrops falling straight down! That helps us remember lluvia (rain) starts with ll and sounds like /y/. Pairing each shape with a memorable picture makes sorting symbols feel like a game. One step at a time: we look at one example first, then review the key idea together.",
     "Let's explore just two symbols on our tactile cards: ñ and ll. Run your finger over the wavy tilde on ñ and listen to piñata—say or tap the /ny/ clue card! Now slide two fingers down the twin lines of ll—they look like two raindrops falling straight down! That helps us remember lluvia (rain) starts with ll and sounds like /y/. Pairing each shape with a memorable picture makes sorting symbols feel like a game. Watch and listen; tap, point, or say one word when ready.",
-    "Let's explore just two symbols on our tactile cards: ñ and ll. Run your finger over the wavy tilde on ñ and listen to piñata—say or tap the /ny/ clue card! Now slide two fingers down the twin lines of ll—they look like two raindrops falling straight down! That helps us remember lluvia (rain) starts with ll and sounds like /y/. Pairing each shape with a memorable picture makes sorting symbols feel like a game. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real large tactile Spanish letter-sound cards (ñ, ll, j, ch) with picture clues (piñata, lluvia, jugo, chocolate) and a sorting tray mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's explore just two symbols on our tactile cards: ñ and ll. Run your finger over the wavy tilde on ñ and listen to piñata—say or tap the /ny/ clue card! Now slide two fingers down the twin lines of ll—they look like two raindrops falling straight down! That helps us remember lluvia (rain) starts with ll and sounds like /y/. Pairing each shape with a memorable picture makes sorting symbols feel like a game.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-symbols-sounds-transfer", title: "Find the written sign for a sound or meaning: exploring a character book",
     skillId: S_aivoWorldLanguages1MatchSymbolsSounds, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -806,10 +699,8 @@ const activities: Activity[] = [
   }, [
     "In a world-scripts picture book, you also see the Chinese character 山, whose three peaks look just like a mountain! Which picture card matches the meaning of 山? Take your time; one step at a time with read-aloud available.",
     "In a world-scripts picture book, you also see the Chinese character 山, whose three peaks look just like a mountain! Which picture card matches the meaning of 山? Point, tap, or say one word to answer.",
-    "In a world-scripts picture book, you also see the Chinese character 山, whose three peaks look just like a mountain! Which picture card matches the meaning of 山? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large tactile Spanish letter-sound cards (ñ, ll, j, ch) with picture clues (piñata, lluvia, jugo, chocolate) and a sorting tray on the table, in a world-scripts picture book, you also see the Chinese character 山, whose three peaks look just like a mountain! Which picture card matches the meaning of 山? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-symbols-sounds-show", title: "Find the written sign for a sound or meaning: show what you know",
     skillId: S_aivoWorldLanguages1MatchSymbolsSounds, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-symbols-sounds","rubric-cards","help-cards"],
@@ -820,10 +711,8 @@ const activities: Activity[] = [
   }, [
     "Three pictures sit on your sorting tray: a piñata, rain (lluvia), and a cup of juice (jugo). Which set of written Spanish symbols matches those three pictures in order? Take your time; one step at a time with read-aloud available.",
     "Three pictures sit on your sorting tray: a piñata, rain (lluvia), and a cup of juice (jugo). Which set of written Spanish symbols matches those three pictures in order? Point, tap, or say one word to answer.",
-    "Three pictures sit on your sorting tray: a piñata, rain (lluvia), and a cup of juice (jugo). Which set of written Spanish symbols matches those three pictures in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real large tactile Spanish letter-sound cards (ñ, ll, j, ch) with picture clues (piñata, lluvia, jugo, chocolate) and a sorting tray on the table, three pictures sit on your sorting tray: a piñata, rain (lluvia), and a cup of juice (jugo). Which set of written Spanish symbols matches those three pictures in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-written-words-instruction", title: "Find the picture for a printed word: watch and learn",
     skillId: S_aivoWorldLanguages1MatchWrittenWords, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-match-written-words","steps"],
@@ -831,10 +720,8 @@ const activities: Activity[] = [
   }, [
     "Now let's read familiar Spanish words with our eyes, without hearing them read aloud first! Even short Spanish words give us clear letter clues. Look at the printed word gato: it starts with g and ends with o, and it names a cat. Look at perro: it starts with p and has a double r in the middle, and it names a dog. Look at verde: it starts with v and names the color green. When we match a printed word card to a picture, we check the first letter and the word shape to find its partner. One step at a time: we look at one example first, then review the key idea together.",
     "Now let's read familiar Spanish words with our eyes, without hearing them read aloud first! Even short Spanish words give us clear letter clues. Look at the printed word gato: it starts with g and ends with o, and it names a cat. Look at perro: it starts with p and has a double r in the middle, and it names a dog. Look at verde: it starts with v and names the color green. When we match a printed word card to a picture, we check the first letter and the word shape to find its partner. Watch and listen; tap, point, or say one word when ready.",
-    "Now let's read familiar Spanish words with our eyes, without hearing them read aloud first! Even short Spanish words give us clear letter clues. Look at the printed word gato: it starts with g and ends with o, and it names a cat. Look at perro: it starts with p and has a double r in the middle, and it names a dog. Look at verde: it starts with v and names the color green. When we match a printed word card to a picture, we check the first letter and the word shape to find its partner. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real printed Spanish word cards (gato, perro, pato, pez, rojo, verde, azul, tres, cinco) and matching picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Now let's read familiar Spanish words with our eyes, without hearing them read aloud first! Even short Spanish words give us clear letter clues. Look at the printed word gato: it starts with g and ends with o, and it names a cat. Look at perro: it starts with p and has a double r in the middle, and it names a dog. Look at verde: it starts with v and names the color green. When we match a printed word card to a picture, we check the first letter and the word shape to find its partner.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-written-words-guided", title: "Find the picture for a printed word: try it together",
     skillId: S_aivoWorldLanguages1MatchWrittenWords, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-match-written-words","steps"],
@@ -843,10 +730,8 @@ const activities: Activity[] = [
   }, [
     "Look silently at the printed Spanish word card: perro. Which picture card belongs beside this printed word? Take your time; one step at a time with read-aloud available.",
     "Look silently at the printed Spanish word card: perro. Which picture card belongs beside this printed word? Point, tap, or say one word to answer.",
-    "Look silently at the printed Spanish word card: perro. Which picture card belongs beside this printed word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real printed Spanish word cards (gato, perro, pato, pez, rojo, verde, azul, tres, cinco) and matching picture cards on the table, look silently at the printed Spanish word card: perro. Which picture card belongs beside this printed word? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-written-words-independent", title: "Find the picture for a printed word: your turn",
     skillId: S_aivoWorldLanguages1MatchWrittenWords, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-written-words"],
@@ -856,10 +741,8 @@ const activities: Activity[] = [
   }, [
     "You pick up a printed card that reads verde. Without hearing it aloud, choose the picture card that matches the printed word. Take your time; one step at a time with read-aloud available.",
     "You pick up a printed card that reads verde. Without hearing it aloud, choose the picture card that matches the printed word. Point, tap, or say one word to answer.",
-    "You pick up a printed card that reads verde. Without hearing it aloud, choose the picture card that matches the printed word. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real printed Spanish word cards (gato, perro, pato, pez, rojo, verde, azul, tres, cinco) and matching picture cards on the table, you pick up a printed card that reads verde. Without hearing it aloud, choose the picture card that matches the printed word. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-written-words-match", title: "Find the picture for a printed word: sort and match",
     skillId: S_aivoWorldLanguages1MatchWrittenWords, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-written-words"],
@@ -874,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "Pair each printed Spanish word card with the color, number, or animal picture it names. Match one pair at a time; I can read each card aloud as often as you need.",
     "Pair each printed Spanish word card with the color, number, or animal picture it names. Point, tap, or slide each card to its partner.",
-    "Pair each printed Spanish word card with the color, number, or animal picture it names. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real printed Spanish word cards (gato, perro, pato, pez, rojo, verde, azul, tres, cinco) and matching picture cards on the table, pair each printed Spanish word card with the color, number, or animal picture it names. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-written-words-check", title: "Find the picture for a printed word: quick check",
     skillId: S_aivoWorldLanguages1MatchWrittenWords, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-written-words","rubric-cards"],
@@ -887,10 +768,8 @@ const activities: Activity[] = [
   }, [
     "Two printed cards sit near a picture of a swimming fish: pez and pato. Both begin with the letter p. Which printed card names the fish? Take your time; one step at a time with read-aloud available.",
     "Two printed cards sit near a picture of a swimming fish: pez and pato. Both begin with the letter p. Which printed card names the fish? Point, tap, or say one word to answer.",
-    "Two printed cards sit near a picture of a swimming fish: pez and pato. Both begin with the letter p. Which printed card names the fish? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real printed Spanish word cards (gato, perro, pato, pez, rojo, verde, azul, tres, cinco) and matching picture cards on the table, two printed cards sit near a picture of a swimming fish: pez and pato. Both begin with the letter p. Which printed card names the fish? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-written-words-reteach", title: "Find the picture for a printed word: another way in",
     skillId: S_aivoWorldLanguages1MatchWrittenWords, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-match-written-words","steps"],
@@ -898,10 +777,8 @@ const activities: Activity[] = [
   }, [
     "When two Spanish words start with the same letter—like pato (duck) and pez (fish)—look at the end of the word too! Pato ends with -to and has four letters. Pez is shorter, with three letters ending in z, just like the little zig-zag tail of a fish. Let's look at three printed cards together: gato (cat), rojo (red), and tres (three). Trace the first and last letters with your finger, then slide each printed word right beside its picture. One step at a time: we look at one example first, then review the key idea together.",
     "When two Spanish words start with the same letter—like pato (duck) and pez (fish)—look at the end of the word too! Pato ends with -to and has four letters. Pez is shorter, with three letters ending in z, just like the little zig-zag tail of a fish. Let's look at three printed cards together: gato (cat), rojo (red), and tres (three). Trace the first and last letters with your finger, then slide each printed word right beside its picture. Watch and listen; tap, point, or say one word when ready.",
-    "When two Spanish words start with the same letter—like pato (duck) and pez (fish)—look at the end of the word too! Pato ends with -to and has four letters. Pez is shorter, with three letters ending in z, just like the little zig-zag tail of a fish. Let's look at three printed cards together: gato (cat), rojo (red), and tres (three). Trace the first and last letters with your finger, then slide each printed word right beside its picture. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real printed Spanish word cards (gato, perro, pato, pez, rojo, verde, azul, tres, cinco) and matching picture cards mirroring the board while reading aloud one step at a time; no response required yet. Say: When two Spanish words start with the same letter—like pato (duck) and pez (fish)—look at the end of the word too! Pato ends with -to and has four letters. Pez is shorter, with three letters ending in z, just like the little zig-zag tail of a fish. Let's look at three printed cards together: gato (cat), rojo (red), and tres (three). Trace the first and last letters with your finger, then slide each printed word right beside its picture.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-written-words-transfer", title: "Find the picture for a printed word: at a classroom matching station",
     skillId: S_aivoWorldLanguages1MatchWrittenWords, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -912,10 +789,8 @@ const activities: Activity[] = [
   }, [
     "A wooden puzzle tray shows a red apple, a blue whale, and three blocks. You hold the printed Spanish tile rojo. Which spot in the tray matches your tile? Take your time; one step at a time with read-aloud available.",
     "A wooden puzzle tray shows a red apple, a blue whale, and three blocks. You hold the printed Spanish tile rojo. Which spot in the tray matches your tile? Point, tap, or say one word to answer.",
-    "A wooden puzzle tray shows a red apple, a blue whale, and three blocks. You hold the printed Spanish tile rojo. Which spot in the tray matches your tile? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real printed Spanish word cards (gato, perro, pato, pez, rojo, verde, azul, tres, cinco) and matching picture cards on the table, a wooden puzzle tray shows a red apple, a blue whale, and three blocks. You hold the printed Spanish tile rojo. Which spot in the tray matches your tile? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-match-written-words-show", title: "Find the picture for a printed word: show what you know",
     skillId: S_aivoWorldLanguages1MatchWrittenWords, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-match-written-words","rubric-cards","help-cards"],
@@ -926,10 +801,8 @@ const activities: Activity[] = [
   }, [
     "Three printed cards lie face up on your desk: gato, azul, and tres. Which row of pictures matches those three printed words in order? Take your time; one step at a time with read-aloud available.",
     "Three printed cards lie face up on your desk: gato, azul, and tres. Which row of pictures matches those three printed words in order? Point, tap, or say one word to answer.",
-    "Three printed cards lie face up on your desk: gato, azul, and tres. Which row of pictures matches those three printed words in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real printed Spanish word cards (gato, perro, pato, pez, rojo, verde, azul, tres, cinco) and matching picture cards on the table, three printed cards lie face up on your desk: gato, azul, and tres. Which row of pictures matches those three printed words in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-name-show-tell-instruction", title: "Give two objects their show-and-tell names: watch and learn",
     skillId: S_aivoWorldLanguages1NameShowTell, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-name-show-tell","steps"],
@@ -937,10 +810,8 @@ const activities: Activity[] = [
   }, [
     "It is show-and-tell circle in Spanish! When it is your turn, you pull one object from the mystery bag, hold it up so friends can see, and share its single Spanish word—using your voice, a sign, or your AAC talk button. Watch me try two items. First I pull out a bouncy ball and say pelota! Next I pull out a cozy toy bear and tap oso on the talk board! One clear item, one clear Spanish name. You never have to rush, and a tap on the talk button counts just as much as speaking aloud. One step at a time: we look at one example first, then review the key idea together.",
     "It is show-and-tell circle in Spanish! When it is your turn, you pull one object from the mystery bag, hold it up so friends can see, and share its single Spanish word—using your voice, a sign, or your AAC talk button. Watch me try two items. First I pull out a bouncy ball and say pelota! Next I pull out a cozy toy bear and tap oso on the talk board! One clear item, one clear Spanish name. You never have to rush, and a tap on the talk button counts just as much as speaking aloud. Watch and listen; tap, point, or say one word when ready.",
-    "It is show-and-tell circle in Spanish! When it is your turn, you pull one object from the mystery bag, hold it up so friends can see, and share its single Spanish word—using your voice, a sign, or your AAC talk button. Watch me try two items. First I pull out a bouncy ball and say pelota! Next I pull out a cozy toy bear and tap oso on the talk board! One clear item, one clear Spanish name. You never have to rush, and a tap on the talk button counts just as much as speaking aloud. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a cloth show-and-tell bag with classroom items (ball, book, toy bear, toy car, paper flower, sun hat) and Spanish AAC word cards mirroring the board while reading aloud one step at a time; no response required yet. Say: It is show-and-tell circle in Spanish! When it is your turn, you pull one object from the mystery bag, hold it up so friends can see, and share its single Spanish word—using your voice, a sign, or your AAC talk button. Watch me try two items. First I pull out a bouncy ball and say pelota! Next I pull out a cozy toy bear and tap oso on the talk board! One clear item, one clear Spanish name. You never have to rush, and a tap on the talk button counts just as much as speaking aloud.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-name-show-tell-guided", title: "Give two objects their show-and-tell names: try it together",
     skillId: S_aivoWorldLanguages1NameShowTell, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-name-show-tell","steps"],
@@ -949,10 +820,8 @@ const activities: Activity[] = [
   }, [
     "You reach into the show-and-tell bag and hold up a picture book for the circle. Which single Spanish word names this item? Take your time; one step at a time with read-aloud available.",
     "You reach into the show-and-tell bag and hold up a picture book for the circle. Which single Spanish word names this item? Point, tap, or say one word to answer.",
-    "You reach into the show-and-tell bag and hold up a picture book for the circle. Which single Spanish word names this item? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a cloth show-and-tell bag with classroom items (ball, book, toy bear, toy car, paper flower, sun hat) and Spanish AAC word cards on the table, you reach into the show-and-tell bag and hold up a picture book for the circle. Which single Spanish word names this item? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-name-show-tell-independent", title: "Give two objects their show-and-tell names: your turn",
     skillId: S_aivoWorldLanguages1NameShowTell, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-name-show-tell"],
@@ -962,10 +831,8 @@ const activities: Activity[] = [
   }, [
     "Next, you pull a bright yellow paper flower from the cloth bag and show your classmates. Which Spanish label matches what you are holding? Take your time; one step at a time with read-aloud available.",
     "Next, you pull a bright yellow paper flower from the cloth bag and show your classmates. Which Spanish label matches what you are holding? Point, tap, or say one word to answer.",
-    "Next, you pull a bright yellow paper flower from the cloth bag and show your classmates. Which Spanish label matches what you are holding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a cloth show-and-tell bag with classroom items (ball, book, toy bear, toy car, paper flower, sun hat) and Spanish AAC word cards on the table, next, you pull a bright yellow paper flower from the cloth bag and show your classmates. Which Spanish label matches what you are holding? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-name-show-tell-match", title: "Give two objects their show-and-tell names: sort and match",
     skillId: S_aivoWorldLanguages1NameShowTell, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-name-show-tell"],
@@ -980,10 +847,8 @@ const activities: Activity[] = [
   }, [
     "Match each show-and-tell object from the bag to its single Spanish word. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each show-and-tell object from the bag to its single Spanish word. Point, tap, or slide each card to its partner.",
-    "Match each show-and-tell object from the bag to its single Spanish word. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a cloth show-and-tell bag with classroom items (ball, book, toy bear, toy car, paper flower, sun hat) and Spanish AAC word cards on the table, match each show-and-tell object from the bag to its single Spanish word. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-name-show-tell-check", title: "Give two objects their show-and-tell names: quick check",
     skillId: S_aivoWorldLanguages1NameShowTell, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-name-show-tell","rubric-cards"],
@@ -993,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "Your friend holds up a wide-brimmed sun hat during show-and-tell and looks at the AAC board. Which button gives the Spanish word for hat? Take your time; one step at a time with read-aloud available.",
     "Your friend holds up a wide-brimmed sun hat during show-and-tell and looks at the AAC board. Which button gives the Spanish word for hat? Point, tap, or say one word to answer.",
-    "Your friend holds up a wide-brimmed sun hat during show-and-tell and looks at the AAC board. Which button gives the Spanish word for hat? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a cloth show-and-tell bag with classroom items (ball, book, toy bear, toy car, paper flower, sun hat) and Spanish AAC word cards on the table, your friend holds up a wide-brimmed sun hat during show-and-tell and looks at the AAC board. Which button gives the Spanish word for hat? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-name-show-tell-reteach", title: "Give two objects their show-and-tell names: another way in",
     skillId: S_aivoWorldLanguages1NameShowTell, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-name-show-tell","steps"],
@@ -1004,10 +867,8 @@ const activities: Activity[] = [
   }, [
     "Let's rehearse our show-and-tell turn with just two favorite items: the ball and the toy bear. Hold up the ball and look at its picture button: pelota. Say, sign, or tap pelota! Now set the ball down and hold up the bear: oso. Say, sign, or tap oso! Notice how showing one item at a time helps your audience know which Spanish word goes with which treasure. One step at a time: we look at one example first, then review the key idea together.",
     "Let's rehearse our show-and-tell turn with just two favorite items: the ball and the toy bear. Hold up the ball and look at its picture button: pelota. Say, sign, or tap pelota! Now set the ball down and hold up the bear: oso. Say, sign, or tap oso! Notice how showing one item at a time helps your audience know which Spanish word goes with which treasure. Watch and listen; tap, point, or say one word when ready.",
-    "Let's rehearse our show-and-tell turn with just two favorite items: the ball and the toy bear. Hold up the ball and look at its picture button: pelota. Say, sign, or tap pelota! Now set the ball down and hold up the bear: oso. Say, sign, or tap oso! Notice how showing one item at a time helps your audience know which Spanish word goes with which treasure. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a cloth show-and-tell bag with classroom items (ball, book, toy bear, toy car, paper flower, sun hat) and Spanish AAC word cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's rehearse our show-and-tell turn with just two favorite items: the ball and the toy bear. Hold up the ball and look at its picture button: pelota. Say, sign, or tap pelota! Now set the ball down and hold up the bear: oso. Say, sign, or tap oso! Notice how showing one item at a time helps your audience know which Spanish word goes with which treasure.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-name-show-tell-transfer", title: "Give two objects their show-and-tell names: sharing a backpack item",
     skillId: S_aivoWorldLanguages1NameShowTell, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -1018,10 +879,8 @@ const activities: Activity[] = [
   }, [
     "After lunch, you want to show a classmate your shiny red apple using one Spanish word on your talk strip. Which word names the apple? Take your time; one step at a time with read-aloud available.",
     "After lunch, you want to show a classmate your shiny red apple using one Spanish word on your talk strip. Which word names the apple? Point, tap, or say one word to answer.",
-    "After lunch, you want to show a classmate your shiny red apple using one Spanish word on your talk strip. Which word names the apple? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a cloth show-and-tell bag with classroom items (ball, book, toy bear, toy car, paper flower, sun hat) and Spanish AAC word cards on the table, after lunch, you want to show a classmate your shiny red apple using one Spanish word on your talk strip. Which word names the apple? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-name-show-tell-show", title: "Give two objects their show-and-tell names: show what you know",
     skillId: S_aivoWorldLanguages1NameShowTell, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-name-show-tell","rubric-cards","help-cards"],
@@ -1032,10 +891,8 @@ const activities: Activity[] = [
   }, [
     "For your show-and-tell turn, you pull out a toy bear first and a bouncy ball second. Which pair of Spanish words names those two objects in order? Take your time; one step at a time with read-aloud available.",
     "For your show-and-tell turn, you pull out a toy bear first and a bouncy ball second. Which pair of Spanish words names those two objects in order? Point, tap, or say one word to answer.",
-    "For your show-and-tell turn, you pull out a toy bear first and a bouncy ball second. Which pair of Spanish words names those two objects in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a cloth show-and-tell bag with classroom items (ball, book, toy bear, toy car, paper flower, sun hat) and Spanish AAC word cards on the table, for your show-and-tell turn, you pull out a toy bear first and a bouncy ball second. Which pair of Spanish words names those two objects in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-number-words-math-instruction", title: "Build a sum from number words: watch and learn",
     skillId: S_aivoWorldLanguages1NumberWordsMath, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-number-words-math","steps"],
@@ -1043,10 +900,8 @@ const activities: Activity[] = [
   }, [
     "In math today, Lingua calls out Spanish number words so we can build a sum with bears. Listen to the two groups: dos means two, and tres means three. First I put two bears in the blue bowl and count uno, dos. Next I put three bears in the yellow bowl and count uno, dos, tres. When I slide both groups together onto the mat, I count all of them in Spanish: uno, dos, tres, cuatro, cinco. Two plus three makes five, so I tap the card that says cinco. You can count aloud, tap your fingers, or press the number card on your board. One step at a time: we look at one example first, then review the key idea together.",
     "In math today, Lingua calls out Spanish number words so we can build a sum with bears. Listen to the two groups: dos means two, and tres means three. First I put two bears in the blue bowl and count uno, dos. Next I put three bears in the yellow bowl and count uno, dos, tres. When I slide both groups together onto the mat, I count all of them in Spanish: uno, dos, tres, cuatro, cinco. Two plus three makes five, so I tap the card that says cinco. You can count aloud, tap your fingers, or press the number card on your board. Watch and listen; tap, point, or say one word when ready.",
-    "In math today, Lingua calls out Spanish number words so we can build a sum with bears. Listen to the two groups: dos means two, and tres means three. First I put two bears in the blue bowl and count uno, dos. Next I put three bears in the yellow bowl and count uno, dos, tres. When I slide both groups together onto the mat, I count all of them in Spanish: uno, dos, tres, cuatro, cinco. Two plus three makes five, so I tap the card that says cinco. You can count aloud, tap your fingers, or press the number card on your board. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real ten wooden counting bears, two sorting bowls, and Spanish number-word cards from uno to diez mirroring the board while reading aloud one step at a time; no response required yet. Say: In math today, Lingua calls out Spanish number words so we can build a sum with bears. Listen to the two groups: dos means two, and tres means three. First I put two bears in the blue bowl and count uno, dos. Next I put three bears in the yellow bowl and count uno, dos, tres. When I slide both groups together onto the mat, I count all of them in Spanish: uno, dos, tres, cuatro, cinco. Two plus three makes five, so I tap the card that says cinco. You can count aloud, tap your fingers, or press the number card on your board.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-number-words-math-guided", title: "Build a sum from number words: try it together",
     skillId: S_aivoWorldLanguages1NumberWordsMath, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-number-words-math","steps"],
@@ -1055,10 +910,8 @@ const activities: Activity[] = [
   }, [
     "Lingua calls dos (two) for the first bowl and tres (three) for the second bowl. After you put both groups of bears together on the mat, which Spanish number card names the total? Take your time; one step at a time with read-aloud available.",
     "Lingua calls dos (two) for the first bowl and tres (three) for the second bowl. After you put both groups of bears together on the mat, which Spanish number card names the total? Point, tap, or say one word to answer.",
-    "Lingua calls dos (two) for the first bowl and tres (three) for the second bowl. After you put both groups of bears together on the mat, which Spanish number card names the total? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real ten wooden counting bears, two sorting bowls, and Spanish number-word cards from uno to diez on the table, lingua calls dos (two) for the first bowl and tres (three) for the second bowl. After you put both groups of bears together on the mat, which Spanish number card names the total? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-number-words-math-independent", title: "Build a sum from number words: your turn",
     skillId: S_aivoWorldLanguages1NumberWordsMath, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-number-words-math"],
@@ -1068,10 +921,8 @@ const activities: Activity[] = [
   }, [
     "Your partner puts cuatro (four) bears in one bowl and dos (two) bears in the other bowl. Push both groups together and choose the Spanish word for the total. Take your time; one step at a time with read-aloud available.",
     "Your partner puts cuatro (four) bears in one bowl and dos (two) bears in the other bowl. Push both groups together and choose the Spanish word for the total. Point, tap, or say one word to answer.",
-    "Your partner puts cuatro (four) bears in one bowl and dos (two) bears in the other bowl. Push both groups together and choose the Spanish word for the total. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real ten wooden counting bears, two sorting bowls, and Spanish number-word cards from uno to diez on the table, your partner puts cuatro (four) bears in one bowl and dos (two) bears in the other bowl. Push both groups together and choose the Spanish word for the total. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-number-words-math-match", title: "Build a sum from number words: sort and match",
     skillId: S_aivoWorldLanguages1NumberWordsMath, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-number-words-math"],
@@ -1086,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of Spanish number words to the Spanish word for their sum. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each pair of Spanish number words to the Spanish word for their sum. Point, tap, or slide each card to its partner.",
-    "Match each pair of Spanish number words to the Spanish word for their sum. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real ten wooden counting bears, two sorting bowls, and Spanish number-word cards from uno to diez on the table, match each pair of Spanish number words to the Spanish word for their sum. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-number-words-math-check", title: "Build a sum from number words: quick check",
     skillId: S_aivoWorldLanguages1NumberWordsMath, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-number-words-math","rubric-cards"],
@@ -1099,10 +948,8 @@ const activities: Activity[] = [
   }, [
     "You have tres (three) red counters and cuatro (four) yellow counters on your game mat. When you combine them, which Spanish card shows how many counters you have in all? Take your time; one step at a time with read-aloud available.",
     "You have tres (three) red counters and cuatro (four) yellow counters on your game mat. When you combine them, which Spanish card shows how many counters you have in all? Point, tap, or say one word to answer.",
-    "You have tres (three) red counters and cuatro (four) yellow counters on your game mat. When you combine them, which Spanish card shows how many counters you have in all? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real ten wooden counting bears, two sorting bowls, and Spanish number-word cards from uno to diez on the table, you have tres (three) red counters and cuatro (four) yellow counters on your game mat. When you combine them, which Spanish card shows how many counters you have in all? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-number-words-math-reteach", title: "Build a sum from number words: another way in",
     skillId: S_aivoWorldLanguages1NumberWordsMath, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-number-words-math","steps"],
@@ -1110,10 +957,8 @@ const activities: Activity[] = [
   }, [
     "Let's slow down and build one small group at a time using our bowls. Touch the first bowl as I say dos, and drop in two bears: uno, dos. Now touch the second bowl as I say uno, and drop in one bear. Tip both bowls onto the table so all the bears sit in one line. Touch each bear with your finger as we count together: uno, dos, tres. Point to the card with three dots and the word tres. Building each group before combining makes the total easy to see. One step at a time: we look at one example first, then review the key idea together.",
     "Let's slow down and build one small group at a time using our bowls. Touch the first bowl as I say dos, and drop in two bears: uno, dos. Now touch the second bowl as I say uno, and drop in one bear. Tip both bowls onto the table so all the bears sit in one line. Touch each bear with your finger as we count together: uno, dos, tres. Point to the card with three dots and the word tres. Building each group before combining makes the total easy to see. Watch and listen; tap, point, or say one word when ready.",
-    "Let's slow down and build one small group at a time using our bowls. Touch the first bowl as I say dos, and drop in two bears: uno, dos. Now touch the second bowl as I say uno, and drop in one bear. Tip both bowls onto the table so all the bears sit in one line. Touch each bear with your finger as we count together: uno, dos, tres. Point to the card with three dots and the word tres. Building each group before combining makes the total easy to see. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real ten wooden counting bears, two sorting bowls, and Spanish number-word cards from uno to diez mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's slow down and build one small group at a time using our bowls. Touch the first bowl as I say dos, and drop in two bears: uno, dos. Now touch the second bowl as I say uno, and drop in one bear. Tip both bowls onto the table so all the bears sit in one line. Touch each bear with your finger as we count together: uno, dos, tres. Point to the card with three dots and the word tres. Building each group before combining makes the total easy to see.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-number-words-math-transfer", title: "Build a sum from number words: at the beanbag game",
     skillId: S_aivoWorldLanguages1NumberWordsMath, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -1124,10 +969,8 @@ const activities: Activity[] = [
   }, [
     "At the beanbag toss, you score cinco (five) points on round one and cuatro (four) points on round two. Pick the Spanish word card for your combined score. Take your time; one step at a time with read-aloud available.",
     "At the beanbag toss, you score cinco (five) points on round one and cuatro (four) points on round two. Pick the Spanish word card for your combined score. Point, tap, or say one word to answer.",
-    "At the beanbag toss, you score cinco (five) points on round one and cuatro (four) points on round two. Pick the Spanish word card for your combined score. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real ten wooden counting bears, two sorting bowls, and Spanish number-word cards from uno to diez on the table, at the beanbag toss, you score cinco (five) points on round one and cuatro (four) points on round two. Pick the Spanish word card for your combined score. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-number-words-math-show", title: "Build a sum from number words: show what you know",
     skillId: S_aivoWorldLanguages1NumberWordsMath, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-number-words-math","rubric-cards","help-cards"],
@@ -1138,10 +981,8 @@ const activities: Activity[] = [
   }, [
     "In the counter game, Lingua calls seis (six) bears for the first cup and tres (three) bears for the second cup. Combine the two sets and choose the Spanish total. Take your time; one step at a time with read-aloud available.",
     "In the counter game, Lingua calls seis (six) bears for the first cup and tres (three) bears for the second cup. Combine the two sets and choose the Spanish total. Point, tap, or say one word to answer.",
-    "In the counter game, Lingua calls seis (six) bears for the first cup and tres (three) bears for the second cup. Combine the two sets and choose the Spanish total. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real ten wooden counting bears, two sorting bowls, and Spanish number-word cards from uno to diez on the table, in the counter game, Lingua calls seis (six) bears for the first cup and tres (three) bears for the second cup. Combine the two sets and choose the Spanish total. Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recite-memorized-lines-instruction", title: "Take the next line for an audience: watch and learn",
     skillId: S_aivoWorldLanguages1ReciteMemorizedLines, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-recite-memorized-lines","steps"],
@@ -1150,10 +991,8 @@ const activities: Activity[] = [
   }, [
     "Sharing a short Spanish rhyme with a small audience is like taking turns on a slide—each line goes in order from 1 to 2 to 3! Look at our pocket chart for the morning rhyme. Line 1 starts with a welcome: ¡Buenos días, amigos! Line 2 counts us in: Uno, dos, tres, vamos a aprender. Line 3 finishes with a cheerful wave: ¡Hola, clase! When we recite for our small group, we follow the numbered cards from top to bottom using our voice, our signs, or our AAC playback buttons. One step at a time: we look at one example first, then review the key idea together.",
     "Sharing a short Spanish rhyme with a small audience is like taking turns on a slide—each line goes in order from 1 to 2 to 3! Look at our pocket chart for the morning rhyme. Line 1 starts with a welcome: ¡Buenos días, amigos! Line 2 counts us in: Uno, dos, tres, vamos a aprender. Line 3 finishes with a cheerful wave: ¡Hola, clase! When we recite for our small group, we follow the numbered cards from top to bottom using our voice, our signs, or our AAC playback buttons. Watch and listen; tap, point, or say one word when ready.",
-    "Sharing a short Spanish rhyme with a small audience is like taking turns on a slide—each line goes in order from 1 to 2 to 3! Look at our pocket chart for the morning rhyme. Line 1 starts with a welcome: ¡Buenos días, amigos! Line 2 counts us in: Uno, dos, tres, vamos a aprender. Line 3 finishes with a cheerful wave: ¡Hola, clase! When we recite for our small group, we follow the numbered cards from top to bottom using our voice, our signs, or our AAC playback buttons. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three numbered Spanish morning-rhyme cards, a pocket chart, and an AAC sequence strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Sharing a short Spanish rhyme with a small audience is like taking turns on a slide—each line goes in order from 1 to 2 to 3! Look at our pocket chart for the morning rhyme. Line 1 starts with a welcome: ¡Buenos días, amigos! Line 2 counts us in: Uno, dos, tres, vamos a aprender. Line 3 finishes with a cheerful wave: ¡Hola, clase! When we recite for our small group, we follow the numbered cards from top to bottom using our voice, our signs, or our AAC playback buttons.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recite-memorized-lines-guided", title: "Take the next line for an audience: try it together",
     skillId: S_aivoWorldLanguages1ReciteMemorizedLines, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-recite-memorized-lines","steps"],
@@ -1163,10 +1002,8 @@ const activities: Activity[] = [
   }, [
     "Your small group starts the morning rhyme with Line 1: ¡Buenos días, amigos! Looking at our pocket chart, which line comes next as Line 2? Take your time; one step at a time with read-aloud available.",
     "Your small group starts the morning rhyme with Line 1: ¡Buenos días, amigos! Looking at our pocket chart, which line comes next as Line 2? Point, tap, or say one word to answer.",
-    "Your small group starts the morning rhyme with Line 1: ¡Buenos días, amigos! Looking at our pocket chart, which line comes next as Line 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three numbered Spanish morning-rhyme cards, a pocket chart, and an AAC sequence strip on the table, your small group starts the morning rhyme with Line 1: ¡Buenos días, amigos! Looking at our pocket chart, which line comes next as Line 2? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recite-memorized-lines-independent", title: "Take the next line for an audience: your turn",
     skillId: S_aivoWorldLanguages1ReciteMemorizedLines, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-recite-memorized-lines"],
@@ -1177,10 +1014,8 @@ const activities: Activity[] = [
   }, [
     "Your partner just shared Line 2: Uno, dos, tres, vamos a aprender. Now it is your turn for Line 3 to finish the morning rhyme. Which line completes it? Take your time; one step at a time with read-aloud available.",
     "Your partner just shared Line 2: Uno, dos, tres, vamos a aprender. Now it is your turn for Line 3 to finish the morning rhyme. Which line completes it? Point, tap, or say one word to answer.",
-    "Your partner just shared Line 2: Uno, dos, tres, vamos a aprender. Now it is your turn for Line 3 to finish the morning rhyme. Which line completes it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three numbered Spanish morning-rhyme cards, a pocket chart, and an AAC sequence strip on the table, your partner just shared Line 2: Uno, dos, tres, vamos a aprender. Now it is your turn for Line 3 to finish the morning rhyme. Which line completes it? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recite-memorized-lines-match", title: "Take the next line for an audience: sort and match",
     skillId: S_aivoWorldLanguages1ReciteMemorizedLines, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-recite-memorized-lines"],
@@ -1195,10 +1030,8 @@ const activities: Activity[] = [
   }, [
     "Put our three-line Spanish morning rhyme into its exact order from first to last. Match one pair at a time; I can read each card aloud as often as you need.",
     "Put our three-line Spanish morning rhyme into its exact order from first to last. Point, tap, or slide each card to its partner.",
-    "Put our three-line Spanish morning rhyme into its exact order from first to last. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three numbered Spanish morning-rhyme cards, a pocket chart, and an AAC sequence strip on the table, put our three-line Spanish morning rhyme into its exact order from first to last. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recite-memorized-lines-check", title: "Take the next line for an audience: quick check",
     skillId: S_aivoWorldLanguages1ReciteMemorizedLines, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-recite-memorized-lines","rubric-cards"],
@@ -1209,10 +1042,8 @@ const activities: Activity[] = [
   }, [
     "You are leading a three-line Spanish goodbye chant for the circle: Line 1 is Gracias, Line 2 is Hasta mañana, and Line 3 is ¡Adiós! After your friend says Gracias, which line do you share? Take your time; one step at a time with read-aloud available.",
     "You are leading a three-line Spanish goodbye chant for the circle: Line 1 is Gracias, Line 2 is Hasta mañana, and Line 3 is ¡Adiós! After your friend says Gracias, which line do you share? Point, tap, or say one word to answer.",
-    "You are leading a three-line Spanish goodbye chant for the circle: Line 1 is Gracias, Line 2 is Hasta mañana, and Line 3 is ¡Adiós! After your friend says Gracias, which line do you share? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three numbered Spanish morning-rhyme cards, a pocket chart, and an AAC sequence strip on the table, you are leading a three-line Spanish goodbye chant for the circle: Line 1 is Gracias, Line 2 is Hasta mañana, and Line 3 is ¡Adiós! After your friend says Gracias, which line do you share? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recite-memorized-lines-reteach", title: "Take the next line for an audience: another way in",
     skillId: S_aivoWorldLanguages1ReciteMemorizedLines, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-recite-memorized-lines","steps"],
@@ -1221,10 +1052,8 @@ const activities: Activity[] = [
   }, [
     "Let's tap our numbered pocket chart as we practice each step so the order stays steady. Point to card 1—that is our hello line: ¡Buenos días, amigos! Slide your finger down to card 2—that is our counting line: Uno, dos, tres, vamos a aprender. Slide down to card 3—that is our closing wave: ¡Hola, clase! Whether you speak the words, sign them, or press the three AAC buttons in order, keeping your finger on 1, 2, 3 guides your turn smoothly. One step at a time: we look at one example first, then review the key idea together.",
     "Let's tap our numbered pocket chart as we practice each step so the order stays steady. Point to card 1—that is our hello line: ¡Buenos días, amigos! Slide your finger down to card 2—that is our counting line: Uno, dos, tres, vamos a aprender. Slide down to card 3—that is our closing wave: ¡Hola, clase! Whether you speak the words, sign them, or press the three AAC buttons in order, keeping your finger on 1, 2, 3 guides your turn smoothly. Watch and listen; tap, point, or say one word when ready.",
-    "Let's tap our numbered pocket chart as we practice each step so the order stays steady. Point to card 1—that is our hello line: ¡Buenos días, amigos! Slide your finger down to card 2—that is our counting line: Uno, dos, tres, vamos a aprender. Slide down to card 3—that is our closing wave: ¡Hola, clase! Whether you speak the words, sign them, or press the three AAC buttons in order, keeping your finger on 1, 2, 3 guides your turn smoothly. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three numbered Spanish morning-rhyme cards, a pocket chart, and an AAC sequence strip mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's tap our numbered pocket chart as we practice each step so the order stays steady. Point to card 1—that is our hello line: ¡Buenos días, amigos! Slide your finger down to card 2—that is our counting line: Uno, dos, tres, vamos a aprender. Slide down to card 3—that is our closing wave: ¡Hola, clase! Whether you speak the words, sign them, or press the three AAC buttons in order, keeping your finger on 1, 2, 3 guides your turn smoothly.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recite-memorized-lines-transfer", title: "Take the next line for an audience: at a family showcase",
     skillId: S_aivoWorldLanguages1ReciteMemorizedLines, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -1236,10 +1065,8 @@ const activities: Activity[] = [
   }, [
     "At a small family showcase, your team performs our three-line Spanish counting cheer that counts from one to six and ends with ¡Muy bien! Which line opens the cheer? Take your time; one step at a time with read-aloud available.",
     "At a small family showcase, your team performs our three-line Spanish counting cheer that counts from one to six and ends with ¡Muy bien! Which line opens the cheer? Point, tap, or say one word to answer.",
-    "At a small family showcase, your team performs our three-line Spanish counting cheer that counts from one to six and ends with ¡Muy bien! Which line opens the cheer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three numbered Spanish morning-rhyme cards, a pocket chart, and an AAC sequence strip on the table, at a small family showcase, your team performs our three-line Spanish counting cheer that counts from one to six and ends with ¡Muy bien! Which line opens the cheer? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recite-memorized-lines-show", title: "Take the next line for an audience: show what you know",
     skillId: S_aivoWorldLanguages1ReciteMemorizedLines, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-recite-memorized-lines","rubric-cards","help-cards"],
@@ -1251,10 +1078,8 @@ const activities: Activity[] = [
   }, [
     "It is your turn to share our familiar three-line Spanish goodbye sequence in order for a small audience—starting with thank you, then see you tomorrow, and ending with goodbye. Which button order plays the lines accurately? Take your time; one step at a time with read-aloud available.",
     "It is your turn to share our familiar three-line Spanish goodbye sequence in order for a small audience—starting with thank you, then see you tomorrow, and ending with goodbye. Which button order plays the lines accurately? Point, tap, or say one word to answer.",
-    "It is your turn to share our familiar three-line Spanish goodbye sequence in order for a small audience—starting with thank you, then see you tomorrow, and ending with goodbye. Which button order plays the lines accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three numbered Spanish morning-rhyme cards, a pocket chart, and an AAC sequence strip on the table, it is your turn to share our familiar three-line Spanish goodbye sequence in order for a small audience—starting with thank you, then see you tomorrow, and ending with goodbye. Which button order plays the lines accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recognize-name-labels-instruction", title: "Find a name or classroom label in print: watch and learn",
     skillId: S_aivoWorldLanguages1RecognizeNameLabels, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-recognize-name-labels","steps"],
@@ -1262,10 +1087,8 @@ const activities: Activity[] = [
   }, [
     "Our classroom is full of helpful Spanish labels that tell us where everyday things belong! Look near the door: the printed sign says la puerta. Look on the table: the sign says la mesa. Look on the chair: la silla. And on your cubby sits your own name card! When we look at a mix of printed cards, we can spot our own name by its special capital first letter and letter pattern, and we can spot classroom signs by checking their starting words and matching them to objects around the room. One step at a time: we look at one example first, then review the key idea together.",
     "Our classroom is full of helpful Spanish labels that tell us where everyday things belong! Look near the door: the printed sign says la puerta. Look on the table: the sign says la mesa. Look on the chair: la silla. And on your cubby sits your own name card! When we look at a mix of printed cards, we can spot our own name by its special capital first letter and letter pattern, and we can spot classroom signs by checking their starting words and matching them to objects around the room. Watch and listen; tap, point, or say one word when ready.",
-    "Our classroom is full of helpful Spanish labels that tell us where everyday things belong! Look near the door: the printed sign says la puerta. Look on the table: the sign says la mesa. Look on the chair: la silla. And on your cubby sits your own name card! When we look at a mix of printed cards, we can spot our own name by its special capital first letter and letter pattern, and we can spot classroom signs by checking their starting words and matching them to objects around the room. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real student cubby name cards and printed Spanish classroom labels (la puerta, la mesa, la silla, el libro, la ventana, el lápiz) mirroring the board while reading aloud one step at a time; no response required yet. Say: Our classroom is full of helpful Spanish labels that tell us where everyday things belong! Look near the door: the printed sign says la puerta. Look on the table: the sign says la mesa. Look on the chair: la silla. And on your cubby sits your own name card! When we look at a mix of printed cards, we can spot our own name by its special capital first letter and letter pattern, and we can spot classroom signs by checking their starting words and matching them to objects around the room.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recognize-name-labels-guided", title: "Find a name or classroom label in print: try it together",
     skillId: S_aivoWorldLanguages1RecognizeNameLabels, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-recognize-name-labels","steps"],
@@ -1274,10 +1097,8 @@ const activities: Activity[] = [
   }, [
     "You have three printed classroom signs: la puerta, la mesa, and el libro. You walk over to the classroom door to hang a sign. Which printed card belongs on the door? Take your time; one step at a time with read-aloud available.",
     "You have three printed classroom signs: la puerta, la mesa, and el libro. You walk over to the classroom door to hang a sign. Which printed card belongs on the door? Point, tap, or say one word to answer.",
-    "You have three printed classroom signs: la puerta, la mesa, and el libro. You walk over to the classroom door to hang a sign. Which printed card belongs on the door? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real student cubby name cards and printed Spanish classroom labels (la puerta, la mesa, la silla, el libro, la ventana, el lápiz) on the table, you have three printed classroom signs: la puerta, la mesa, and el libro. You walk over to the classroom door to hang a sign. Which printed card belongs on the door? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recognize-name-labels-independent", title: "Find a name or classroom label in print: your turn",
     skillId: S_aivoWorldLanguages1RecognizeNameLabels, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-recognize-name-labels"],
@@ -1287,10 +1108,8 @@ const activities: Activity[] = [
   }, [
     "Maya is finding her cubby tag in a mixed stack of cards: Mateo, Maya, and la mesa. Which printed card shows Maya's own name? Take your time; one step at a time with read-aloud available.",
     "Maya is finding her cubby tag in a mixed stack of cards: Mateo, Maya, and la mesa. Which printed card shows Maya's own name? Point, tap, or say one word to answer.",
-    "Maya is finding her cubby tag in a mixed stack of cards: Mateo, Maya, and la mesa. Which printed card shows Maya's own name? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real student cubby name cards and printed Spanish classroom labels (la puerta, la mesa, la silla, el libro, la ventana, el lápiz) on the table, maya is finding her cubby tag in a mixed stack of cards: Mateo, Maya, and la mesa. Which printed card shows Maya's own name? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recognize-name-labels-match", title: "Find a name or classroom label in print: sort and match",
     skillId: S_aivoWorldLanguages1RecognizeNameLabels, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-recognize-name-labels"],
@@ -1305,10 +1124,8 @@ const activities: Activity[] = [
   }, [
     "Match each printed Spanish classroom label to the real spot or object in the room. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each printed Spanish classroom label to the real spot or object in the room. Point, tap, or slide each card to its partner.",
-    "Match each printed Spanish classroom label to the real spot or object in the room. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real student cubby name cards and printed Spanish classroom labels (la puerta, la mesa, la silla, el libro, la ventana, el lápiz) on the table, match each printed Spanish classroom label to the real spot or object in the room. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recognize-name-labels-check", title: "Find a name or classroom label in print: quick check",
     skillId: S_aivoWorldLanguages1RecognizeNameLabels, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-recognize-name-labels","rubric-cards"],
@@ -1318,10 +1135,8 @@ const activities: Activity[] = [
   }, [
     "A helper hands you a printed sign that reads la mesa. Where in the classroom should you tape this label? Take your time; one step at a time with read-aloud available.",
     "A helper hands you a printed sign that reads la mesa. Where in the classroom should you tape this label? Point, tap, or say one word to answer.",
-    "A helper hands you a printed sign that reads la mesa. Where in the classroom should you tape this label? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real student cubby name cards and printed Spanish classroom labels (la puerta, la mesa, la silla, el libro, la ventana, el lápiz) on the table, a helper hands you a printed sign that reads la mesa. Where in the classroom should you tape this label? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recognize-name-labels-reteach", title: "Find a name or classroom label in print: another way in",
     skillId: S_aivoWorldLanguages1RecognizeNameLabels, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-recognize-name-labels","steps"],
@@ -1329,10 +1144,8 @@ const activities: Activity[] = [
   }, [
     "Let's practice spotting the difference between a person's name card and a Spanish classroom label. Notice how Spanish object labels often start with a tiny helper word: el or la! For example, la silla (the chair) and el libro (the book). Your name card starts right away with a big capital letter and has no el or la in front. Let's put two cards on your desk—your name card and la silla. Tap your name card first, then walk or point to the chair for la silla. One step at a time: we look at one example first, then review the key idea together.",
     "Let's practice spotting the difference between a person's name card and a Spanish classroom label. Notice how Spanish object labels often start with a tiny helper word: el or la! For example, la silla (the chair) and el libro (the book). Your name card starts right away with a big capital letter and has no el or la in front. Let's put two cards on your desk—your name card and la silla. Tap your name card first, then walk or point to the chair for la silla. Watch and listen; tap, point, or say one word when ready.",
-    "Let's practice spotting the difference between a person's name card and a Spanish classroom label. Notice how Spanish object labels often start with a tiny helper word: el or la! For example, la silla (the chair) and el libro (the book). Your name card starts right away with a big capital letter and has no el or la in front. Let's put two cards on your desk—your name card and la silla. Tap your name card first, then walk or point to the chair for la silla. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real student cubby name cards and printed Spanish classroom labels (la puerta, la mesa, la silla, el libro, la ventana, el lápiz) mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's practice spotting the difference between a person's name card and a Spanish classroom label. Notice how Spanish object labels often start with a tiny helper word: el or la! For example, la silla (the chair) and el libro (the book). Your name card starts right away with a big capital letter and has no el or la in front. Let's put two cards on your desk—your name card and la silla. Tap your name card first, then walk or point to the chair for la silla.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recognize-name-labels-transfer", title: "Find a name or classroom label in print: during morning cleanup",
     skillId: S_aivoWorldLanguages1RecognizeNameLabels, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -1343,10 +1156,8 @@ const activities: Activity[] = [
   }, [
     "At cleanup time, three supply bins have printed Spanish signs: el libro, el lápiz, and la silla. You are holding a stack of picture books to put away. Which bin sign should you look for? Take your time; one step at a time with read-aloud available.",
     "At cleanup time, three supply bins have printed Spanish signs: el libro, el lápiz, and la silla. You are holding a stack of picture books to put away. Which bin sign should you look for? Point, tap, or say one word to answer.",
-    "At cleanup time, three supply bins have printed Spanish signs: el libro, el lápiz, and la silla. You are holding a stack of picture books to put away. Which bin sign should you look for? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real student cubby name cards and printed Spanish classroom labels (la puerta, la mesa, la silla, el libro, la ventana, el lápiz) on the table, at cleanup time, three supply bins have printed Spanish signs: el libro, el lápiz, and la silla. You are holding a stack of picture books to put away. Which bin sign should you look for? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-recognize-name-labels-show", title: "Find a name or classroom label in print: show what you know",
     skillId: S_aivoWorldLanguages1RecognizeNameLabels, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-recognize-name-labels","rubric-cards","help-cards"],
@@ -1357,10 +1168,8 @@ const activities: Activity[] = [
   }, [
     "From a mixed pile, Mateo needs his own name card plus the printed labels for the chair and the window. Which set of three printed cards should Mateo pick? Take your time; one step at a time with read-aloud available.",
     "From a mixed pile, Mateo needs his own name card plus the printed labels for the chair and the window. Which set of three printed cards should Mateo pick? Point, tap, or say one word to answer.",
-    "From a mixed pile, Mateo needs his own name card plus the printed labels for the chair and the window. Which set of three printed cards should Mateo pick? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real student cubby name cards and printed Spanish classroom labels (la puerta, la mesa, la silla, el libro, la ventana, el lápiz) on the table, from a mixed pile, Mateo needs his own name card plus the printed labels for the chair and the window. Which set of three printed cards should Mateo pick? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-respond-yes-no-instruction", title: "Show whether you like what a partner names: watch and learn",
     skillId: S_aivoWorldLanguages1RespondYesNo, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-respond-yes-no","steps"],
@@ -1368,10 +1177,8 @@ const activities: Activity[] = [
   }, [
     "In Spanish, two short, mighty words let us share what we like and what we do not like: Sí means yes, and No means no! When Lingua asks ¿Te gusta la manzana? (Do you like apples?), we can show a smile and say, sign, or tap Sí if we like apples, or shake our head and tap No if we do not. Everyone is allowed to have their own likes and dislikes! Today we will also read Lingua's puppet chart, where a green check means Lingua likes an item and a blue X means Lingua does not. One step at a time: we look at one example first, then review the key idea together.",
     "In Spanish, two short, mighty words let us share what we like and what we do not like: Sí means yes, and No means no! When Lingua asks ¿Te gusta la manzana? (Do you like apples?), we can show a smile and say, sign, or tap Sí if we like apples, or shake our head and tap No if we do not. Everyone is allowed to have their own likes and dislikes! Today we will also read Lingua's puppet chart, where a green check means Lingua likes an item and a blue X means Lingua does not. Watch and listen; tap, point, or say one word when ready.",
-    "In Spanish, two short, mighty words let us share what we like and what we do not like: Sí means yes, and No means no! When Lingua asks ¿Te gusta la manzana? (Do you like apples?), we can show a smile and say, sign, or tap Sí if we like apples, or shake our head and tap No if we do not. Everyone is allowed to have their own likes and dislikes! Today we will also read Lingua's puppet chart, where a green check means Lingua likes an item and a blue X means Lingua does not. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real green Sí and blue No symbol cards, food and activity picture cards (manzana, música, fútbol, helado), and a puppet preference chart mirroring the board while reading aloud one step at a time; no response required yet. Say: In Spanish, two short, mighty words let us share what we like and what we do not like: Sí means yes, and No means no! When Lingua asks ¿Te gusta la manzana? (Do you like apples?), we can show a smile and say, sign, or tap Sí if we like apples, or shake our head and tap No if we do not. Everyone is allowed to have their own likes and dislikes! Today we will also read Lingua's puppet chart, where a green check means Lingua likes an item and a blue X means Lingua does not.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-respond-yes-no-guided", title: "Show whether you like what a partner names: try it together",
     skillId: S_aivoWorldLanguages1RespondYesNo, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-respond-yes-no","steps"],
@@ -1380,10 +1187,8 @@ const activities: Activity[] = [
   }, [
     "Lingua's chart shows a green check next to la música (music). A friend asks Lingua: ¿Te gusta la música? Which Spanish card answers for Lingua? Take your time; one step at a time with read-aloud available.",
     "Lingua's chart shows a green check next to la música (music). A friend asks Lingua: ¿Te gusta la música? Which Spanish card answers for Lingua? Point, tap, or say one word to answer.",
-    "Lingua's chart shows a green check next to la música (music). A friend asks Lingua: ¿Te gusta la música? Which Spanish card answers for Lingua? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real green Sí and blue No symbol cards, food and activity picture cards (manzana, música, fútbol, helado), and a puppet preference chart on the table, lingua's chart shows a green check next to la música (music). A friend asks Lingua: ¿Te gusta la música? Which Spanish card answers for Lingua? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-respond-yes-no-independent", title: "Show whether you like what a partner names: your turn",
     skillId: S_aivoWorldLanguages1RespondYesNo, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-respond-yes-no"],
@@ -1393,10 +1198,8 @@ const activities: Activity[] = [
   }, [
     "On Mateo's preference chart, there is a blue X beside la sopa (soup). When asked ¿Te gusta la sopa?, which Spanish response matches Mateo's chart? Take your time; one step at a time with read-aloud available.",
     "On Mateo's preference chart, there is a blue X beside la sopa (soup). When asked ¿Te gusta la sopa?, which Spanish response matches Mateo's chart? Point, tap, or say one word to answer.",
-    "On Mateo's preference chart, there is a blue X beside la sopa (soup). When asked ¿Te gusta la sopa?, which Spanish response matches Mateo's chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real green Sí and blue No symbol cards, food and activity picture cards (manzana, música, fútbol, helado), and a puppet preference chart on the table, on Mateo's preference chart, there is a blue X beside la sopa (soup). When asked ¿Te gusta la sopa?, which Spanish response matches Mateo's chart? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-respond-yes-no-match", title: "Show whether you like what a partner names: sort and match",
     skillId: S_aivoWorldLanguages1RespondYesNo, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-respond-yes-no"],
@@ -1411,10 +1214,8 @@ const activities: Activity[] = [
   }, [
     "Match each puppet preference clue to the Spanish yes or no card that answers the partner's question. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each puppet preference clue to the Spanish yes or no card that answers the partner's question. Point, tap, or slide each card to its partner.",
-    "Match each puppet preference clue to the Spanish yes or no card that answers the partner's question. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real green Sí and blue No symbol cards, food and activity picture cards (manzana, música, fútbol, helado), and a puppet preference chart on the table, match each puppet preference clue to the Spanish yes or no card that answers the partner's question. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-respond-yes-no-check", title: "Show whether you like what a partner names: quick check",
     skillId: S_aivoWorldLanguages1RespondYesNo, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-respond-yes-no","rubric-cards"],
@@ -1424,10 +1225,8 @@ const activities: Activity[] = [
   }, [
     "Sofía loves painting and does not enjoy running in the rain. If a partner asks ¿Te gusta pintar? (Do you like to paint?), which Spanish card should Sofía hold up? Take your time; one step at a time with read-aloud available.",
     "Sofía loves painting and does not enjoy running in the rain. If a partner asks ¿Te gusta pintar? (Do you like to paint?), which Spanish card should Sofía hold up? Point, tap, or say one word to answer.",
-    "Sofía loves painting and does not enjoy running in the rain. If a partner asks ¿Te gusta pintar? (Do you like to paint?), which Spanish card should Sofía hold up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real green Sí and blue No symbol cards, food and activity picture cards (manzana, música, fútbol, helado), and a puppet preference chart on the table, sofía loves painting and does not enjoy running in the rain. If a partner asks ¿Te gusta pintar? (Do you like to paint?), which Spanish card should Sofía hold up? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-respond-yes-no-reteach", title: "Show whether you like what a partner names: another way in",
     skillId: S_aivoWorldLanguages1RespondYesNo, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-respond-yes-no","steps"],
@@ -1435,10 +1234,8 @@ const activities: Activity[] = [
   }, [
     "Let's practice with just two cards on the table: green Sí on the left and blue No on the right. Nod your head with me as we tap Sí—yes! Now gently shake your head as we tap No—no! Look at the apple card. If a puppet smiles at the apple and hears ¿Te gusta la manzana?, we tap green Sí. If the puppet wrinkles its nose and prefers a banana instead, we tap blue No. Both Sí and No are honest, complete answers whenever a friend asks what you like. One step at a time: we look at one example first, then review the key idea together.",
     "Let's practice with just two cards on the table: green Sí on the left and blue No on the right. Nod your head with me as we tap Sí—yes! Now gently shake your head as we tap No—no! Look at the apple card. If a puppet smiles at the apple and hears ¿Te gusta la manzana?, we tap green Sí. If the puppet wrinkles its nose and prefers a banana instead, we tap blue No. Both Sí and No are honest, complete answers whenever a friend asks what you like. Watch and listen; tap, point, or say one word when ready.",
-    "Let's practice with just two cards on the table: green Sí on the left and blue No on the right. Nod your head with me as we tap Sí—yes! Now gently shake your head as we tap No—no! Look at the apple card. If a puppet smiles at the apple and hears ¿Te gusta la manzana?, we tap green Sí. If the puppet wrinkles its nose and prefers a banana instead, we tap blue No. Both Sí and No are honest, complete answers whenever a friend asks what you like. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real green Sí and blue No symbol cards, food and activity picture cards (manzana, música, fútbol, helado), and a puppet preference chart mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's practice with just two cards on the table: green Sí on the left and blue No on the right. Nod your head with me as we tap Sí—yes! Now gently shake your head as we tap No—no! Look at the apple card. If a puppet smiles at the apple and hears ¿Te gusta la manzana?, we tap green Sí. If the puppet wrinkles its nose and prefers a banana instead, we tap blue No. Both Sí and No are honest, complete answers whenever a friend asks what you like.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-respond-yes-no-transfer", title: "Show whether you like what a partner names: choosing a center activity",
     skillId: S_aivoWorldLanguages1RespondYesNo, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -1449,10 +1246,8 @@ const activities: Activity[] = [
   }, [
     "At choice time, your teacher shows a puzzle card and asks a puppet whose chart has a green check for puzzles: ¿Te gusta el rompecabezas? Which Spanish word answers yes? Take your time; one step at a time with read-aloud available.",
     "At choice time, your teacher shows a puzzle card and asks a puppet whose chart has a green check for puzzles: ¿Te gusta el rompecabezas? Which Spanish word answers yes? Point, tap, or say one word to answer.",
-    "At choice time, your teacher shows a puzzle card and asks a puppet whose chart has a green check for puzzles: ¿Te gusta el rompecabezas? Which Spanish word answers yes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real green Sí and blue No symbol cards, food and activity picture cards (manzana, música, fútbol, helado), and a puppet preference chart on the table, at choice time, your teacher shows a puzzle card and asks a puppet whose chart has a green check for puzzles: ¿Te gusta el rompecabezas? Which Spanish word answers yes? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-respond-yes-no-show", title: "Show whether you like what a partner names: show what you know",
     skillId: S_aivoWorldLanguages1RespondYesNo, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-respond-yes-no","rubric-cards","help-cards"],
@@ -1463,10 +1258,8 @@ const activities: Activity[] = [
   }, [
     "A partner asks about three cards on Luna's chart: apples (check), soup (X), and music (check). Which sequence of Spanish cards matches Luna's answers in order? Take your time; one step at a time with read-aloud available.",
     "A partner asks about three cards on Luna's chart: apples (check), soup (X), and music (check). Which sequence of Spanish cards matches Luna's answers in order? Point, tap, or say one word to answer.",
-    "A partner asks about three cards on Luna's chart: apples (check), soup (X), and music (check). Which sequence of Spanish cards matches Luna's answers in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real green Sí and blue No symbol cards, food and activity picture cards (manzana, música, fútbol, helado), and a puppet preference chart on the table, a partner asks about three cards on Luna's chart: apples (check), soup (X), and music (check). Which sequence of Spanish cards matches Luna's answers in order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-cognate-pairs-instruction", title: "Find word pairs that share a clue: watch and learn",
     skillId: S_aivoWorldLanguages1SortCognatePairs, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-sort-cognate-pairs","steps"],
@@ -1474,10 +1267,8 @@ const activities: Activity[] = [
   }, [
     "Some words in Spanish and English share a helpful clue because they look and sound almost the same and name the very same thing. Look at this picture of a big gray animal: in Spanish it is elefante, and in English it is elephant. Look at this musical instrument: guitarra in Spanish and guitar in English. Still, we always check the picture too! The Spanish word sopa sounds a little like soap, yet its picture is a steaming bowl of soup. Checking both the word and the picture helps us sort true matching pairs from tricky sound-alikes. One step at a time: we look at one example first, then review the key idea together.",
     "Some words in Spanish and English share a helpful clue because they look and sound almost the same and name the very same thing. Look at this picture of a big gray animal: in Spanish it is elefante, and in English it is elephant. Look at this musical instrument: guitarra in Spanish and guitar in English. Still, we always check the picture too! The Spanish word sopa sounds a little like soap, yet its picture is a steaming bowl of soup. Checking both the word and the picture helps us sort true matching pairs from tricky sound-alikes. Watch and listen; tap, point, or say one word when ready.",
-    "Some words in Spanish and English share a helpful clue because they look and sound almost the same and name the very same thing. Look at this picture of a big gray animal: in Spanish it is elefante, and in English it is elephant. Look at this musical instrument: guitarra in Spanish and guitar in English. Still, we always check the picture too! The Spanish word sopa sounds a little like soap, yet its picture is a steaming bowl of soup. Checking both the word and the picture helps us sort true matching pairs from tricky sound-alikes. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real Spanish and English picture-word cards (elefante, tomate, guitarra, familia, sopa, ropa) and two sorting mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Some words in Spanish and English share a helpful clue because they look and sound almost the same and name the very same thing. Look at this picture of a big gray animal: in Spanish it is elefante, and in English it is elephant. Look at this musical instrument: guitarra in Spanish and guitar in English. Still, we always check the picture too! The Spanish word sopa sounds a little like soap, yet its picture is a steaming bowl of soup. Checking both the word and the picture helps us sort true matching pairs from tricky sound-alikes.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-cognate-pairs-guided", title: "Find word pairs that share a clue: try it together",
     skillId: S_aivoWorldLanguages1SortCognatePairs, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-sort-cognate-pairs","steps"],
@@ -1486,10 +1277,8 @@ const activities: Activity[] = [
   }, [
     "Look at the card showing a striped cat with the Spanish label tigre and the English label tiger. Why do these two labels belong together in the matching-pair tray? Take your time; one step at a time with read-aloud available.",
     "Look at the card showing a striped cat with the Spanish label tigre and the English label tiger. Why do these two labels belong together in the matching-pair tray? Point, tap, or say one word to answer.",
-    "Look at the card showing a striped cat with the Spanish label tigre and the English label tiger. Why do these two labels belong together in the matching-pair tray? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real Spanish and English picture-word cards (elefante, tomate, guitarra, familia, sopa, ropa) and two sorting mats on the table, look at the card showing a striped cat with the Spanish label tigre and the English label tiger. Why do these two labels belong together in the matching-pair tray? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-cognate-pairs-independent", title: "Find word pairs that share a clue: your turn",
     skillId: S_aivoWorldLanguages1SortCognatePairs, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-sort-cognate-pairs"],
@@ -1499,10 +1288,8 @@ const activities: Activity[] = [
   }, [
     "Three picture-word pairs are on your table. Which pair shares a sound clue and names the very same real object? Take your time; one step at a time with read-aloud available.",
     "Three picture-word pairs are on your table. Which pair shares a sound clue and names the very same real object? Point, tap, or say one word to answer.",
-    "Three picture-word pairs are on your table. Which pair shares a sound clue and names the very same real object? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real Spanish and English picture-word cards (elefante, tomate, guitarra, familia, sopa, ropa) and two sorting mats on the table, three picture-word pairs are on your table. Which pair shares a sound clue and names the very same real object? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-cognate-pairs-match", title: "Find word pairs that share a clue: sort and match",
     skillId: S_aivoWorldLanguages1SortCognatePairs, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-sort-cognate-pairs"],
@@ -1517,10 +1304,8 @@ const activities: Activity[] = [
   }, [
     "Sort each Spanish and English card pair into whether the words name the same picture or different pictures. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each Spanish and English card pair into whether the words name the same picture or different pictures. Point, tap, or slide each card to its partner.",
-    "Sort each Spanish and English card pair into whether the words name the same picture or different pictures. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real Spanish and English picture-word cards (elefante, tomate, guitarra, familia, sopa, ropa) and two sorting mats on the table, sort each Spanish and English card pair into whether the words name the same picture or different pictures. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-cognate-pairs-check", title: "Find word pairs that share a clue: quick check",
     skillId: S_aivoWorldLanguages1SortCognatePairs, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-sort-cognate-pairs","rubric-cards"],
@@ -1530,10 +1315,8 @@ const activities: Activity[] = [
   }, [
     "A partner puts the Spanish card sopa, which shows a bowl of vegetable soup, beside a picture of a bar of soap. What should you do next? Take your time; one step at a time with read-aloud available.",
     "A partner puts the Spanish card sopa, which shows a bowl of vegetable soup, beside a picture of a bar of soap. What should you do next? Point, tap, or say one word to answer.",
-    "A partner puts the Spanish card sopa, which shows a bowl of vegetable soup, beside a picture of a bar of soap. What should you do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real Spanish and English picture-word cards (elefante, tomate, guitarra, familia, sopa, ropa) and two sorting mats on the table, a partner puts the Spanish card sopa, which shows a bowl of vegetable soup, beside a picture of a bar of soap. What should you do next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-cognate-pairs-reteach", title: "Find word pairs that share a clue: another way in",
     skillId: S_aivoWorldLanguages1SortCognatePairs, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-sort-cognate-pairs","steps"],
@@ -1541,10 +1324,8 @@ const activities: Activity[] = [
   }, [
     "Let's use the picture detective trick with just two pairs. First hold up the banana card: in Spanish we say banana, and in English we say banana. Same word clue, same yellow fruit, so it goes on the green mat. Now hold up the ropa card: the picture shows a shirt and pants, which are clothes, not a jump rope! Even though ropa sounds a bit like rope, the picture does not match, so we place it on the blue mat for different objects. Always let the picture confirm the sound clue. One step at a time: we look at one example first, then review the key idea together.",
     "Let's use the picture detective trick with just two pairs. First hold up the banana card: in Spanish we say banana, and in English we say banana. Same word clue, same yellow fruit, so it goes on the green mat. Now hold up the ropa card: the picture shows a shirt and pants, which are clothes, not a jump rope! Even though ropa sounds a bit like rope, the picture does not match, so we place it on the blue mat for different objects. Always let the picture confirm the sound clue. Watch and listen; tap, point, or say one word when ready.",
-    "Let's use the picture detective trick with just two pairs. First hold up the banana card: in Spanish we say banana, and in English we say banana. Same word clue, same yellow fruit, so it goes on the green mat. Now hold up the ropa card: the picture shows a shirt and pants, which are clothes, not a jump rope! Even though ropa sounds a bit like rope, the picture does not match, so we place it on the blue mat for different objects. Always let the picture confirm the sound clue. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real Spanish and English picture-word cards (elefante, tomate, guitarra, familia, sopa, ropa) and two sorting mats mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's use the picture detective trick with just two pairs. First hold up the banana card: in Spanish we say banana, and in English we say banana. Same word clue, same yellow fruit, so it goes on the green mat. Now hold up the ropa card: the picture shows a shirt and pants, which are clothes, not a jump rope! Even though ropa sounds a bit like rope, the picture does not match, so we place it on the blue mat for different objects. Always let the picture confirm the sound clue.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-cognate-pairs-transfer", title: "Find word pairs that share a clue: in the school library",
     skillId: S_aivoWorldLanguages1SortCognatePairs, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -1555,10 +1336,8 @@ const activities: Activity[] = [
   }, [
     "On a bilingual library shelf, you spot a book titled Mi familia with a drawing of parents, children, and a grandparent. What is this book about? Take your time; one step at a time with read-aloud available.",
     "On a bilingual library shelf, you spot a book titled Mi familia with a drawing of parents, children, and a grandparent. What is this book about? Point, tap, or say one word to answer.",
-    "On a bilingual library shelf, you spot a book titled Mi familia with a drawing of parents, children, and a grandparent. What is this book about? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real Spanish and English picture-word cards (elefante, tomate, guitarra, familia, sopa, ropa) and two sorting mats on the table, on a bilingual library shelf, you spot a book titled Mi familia with a drawing of parents, children, and a grandparent. What is this book about? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-cognate-pairs-show", title: "Find word pairs that share a clue: show what you know",
     skillId: S_aivoWorldLanguages1SortCognatePairs, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-sort-cognate-pairs","rubric-cards","help-cards"],
@@ -1569,10 +1348,8 @@ const activities: Activity[] = [
   }, [
     "You have three pairs on your desk: limón with lemon, música with music, and pie (foot) with apple pie. Which pair belongs in the separate different-object pile? Take your time; one step at a time with read-aloud available.",
     "You have three pairs on your desk: limón with lemon, música with music, and pie (foot) with apple pie. Which pair belongs in the separate different-object pile? Point, tap, or say one word to answer.",
-    "You have three pairs on your desk: limón with lemon, música with music, and pie (foot) with apple pie. Which pair belongs in the separate different-object pile? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real Spanish and English picture-word cards (elefante, tomate, guitarra, familia, sopa, ropa) and two sorting mats on the table, you have three pairs on your desk: limón with lemon, música with music, and pie (foot) with apple pie. Which pair belongs in the separate different-object pile? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-culture-products-instruction", title: "Sort objects using a source clue: watch and learn",
     skillId: S_aivoWorldLanguages1SortCultureProducts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-sort-culture-products","steps"],
@@ -1581,10 +1358,8 @@ const activities: Activity[] = [
   }, [
     "People in different communities use some special everyday objects and also share many everyday objects in common! Let's look closely at our two source cards before we sort. On the Oaxaca, Mexico photo card, we see peso coins, a painted wooden balero toy, corn tortillas, and shiny red apples. On our local town photo card, we see quarter coins, a jump rope, sliced bread, and shiny red apples too! That is why we have three trays: one for the Oaxaca card, one for our local town card, and a middle tray for items our source cards show in both places. One step at a time: we look at one example first, then review the key idea together.",
     "People in different communities use some special everyday objects and also share many everyday objects in common! Let's look closely at our two source cards before we sort. On the Oaxaca, Mexico photo card, we see peso coins, a painted wooden balero toy, corn tortillas, and shiny red apples. On our local town photo card, we see quarter coins, a jump rope, sliced bread, and shiny red apples too! That is why we have three trays: one for the Oaxaca card, one for our local town card, and a middle tray for items our source cards show in both places. Watch and listen; tap, point, or say one word when ready.",
-    "People in different communities use some special everyday objects and also share many everyday objects in common! Let's look closely at our two source cards before we sort. On the Oaxaca, Mexico photo card, we see peso coins, a painted wooden balero toy, corn tortillas, and shiny red apples. On our local town photo card, we see quarter coins, a jump rope, sliced bread, and shiny red apples too! That is why we have three trays: one for the Oaxaca card, one for our local town card, and a middle tray for items our source cards show in both places. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real photo cards of foods, toys, and coins, two community source cards, and three sorting trays mirroring the board while reading aloud one step at a time; no response required yet. Say: People in different communities use some special everyday objects and also share many everyday objects in common! Let's look closely at our two source cards before we sort. On the Oaxaca, Mexico photo card, we see peso coins, a painted wooden balero toy, corn tortillas, and shiny red apples. On our local town photo card, we see quarter coins, a jump rope, sliced bread, and shiny red apples too! That is why we have three trays: one for the Oaxaca card, one for our local town card, and a middle tray for items our source cards show in both places.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-culture-products-guided", title: "Sort objects using a source clue: try it together",
     skillId: S_aivoWorldLanguages1SortCultureProducts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-sort-culture-products","steps"],
@@ -1594,10 +1369,8 @@ const activities: Activity[] = [
   }, [
     "Look at the photo of shiny red apples. Both the Oaxaca market card and our local town store card show apples. Which tray should hold the apples photo? Take your time; one step at a time with read-aloud available.",
     "Look at the photo of shiny red apples. Both the Oaxaca market card and our local town store card show apples. Which tray should hold the apples photo? Point, tap, or say one word to answer.",
-    "Look at the photo of shiny red apples. Both the Oaxaca market card and our local town store card show apples. Which tray should hold the apples photo? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real photo cards of foods, toys, and coins, two community source cards, and three sorting trays on the table, look at the photo of shiny red apples. Both the Oaxaca market card and our local town store card show apples. Which tray should hold the apples photo? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-culture-products-independent", title: "Sort objects using a source clue: your turn",
     skillId: S_aivoWorldLanguages1SortCultureProducts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-sort-culture-products"],
@@ -1608,10 +1381,8 @@ const activities: Activity[] = [
   }, [
     "You pick up a photo of a painted wooden balero cup-and-ball toy. Checking the source cards, where does this photo belong? Take your time; one step at a time with read-aloud available.",
     "You pick up a photo of a painted wooden balero cup-and-ball toy. Checking the source cards, where does this photo belong? Point, tap, or say one word to answer.",
-    "You pick up a photo of a painted wooden balero cup-and-ball toy. Checking the source cards, where does this photo belong? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real photo cards of foods, toys, and coins, two community source cards, and three sorting trays on the table, you pick up a photo of a painted wooden balero cup-and-ball toy. Checking the source cards, where does this photo belong? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-culture-products-match", title: "Sort objects using a source clue: sort and match",
     skillId: S_aivoWorldLanguages1SortCultureProducts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-sort-culture-products"],
@@ -1627,10 +1398,8 @@ const activities: Activity[] = [
   }, [
     "Use the two community source cards to place each everyday product into the tray that fits. Match one pair at a time; I can read each card aloud as often as you need.",
     "Use the two community source cards to place each everyday product into the tray that fits. Point, tap, or slide each card to its partner.",
-    "Use the two community source cards to place each everyday product into the tray that fits. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real photo cards of foods, toys, and coins, two community source cards, and three sorting trays on the table, use the two community source cards to place each everyday product into the tray that fits. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-culture-products-check", title: "Sort objects using a source clue: quick check",
     skillId: S_aivoWorldLanguages1SortCultureProducts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-sort-culture-products","rubric-cards"],
@@ -1641,10 +1410,8 @@ const activities: Activity[] = [
   }, [
     "A friend sees a photo of shiny quarter coins and asks where to place it based on our two source cards. Which tray matches the source clue? Take your time; one step at a time with read-aloud available.",
     "A friend sees a photo of shiny quarter coins and asks where to place it based on our two source cards. Which tray matches the source clue? Point, tap, or say one word to answer.",
-    "A friend sees a photo of shiny quarter coins and asks where to place it based on our two source cards. Which tray matches the source clue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real photo cards of foods, toys, and coins, two community source cards, and three sorting trays on the table, a friend sees a photo of shiny quarter coins and asks where to place it based on our two source cards. Which tray matches the source clue? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-culture-products-reteach", title: "Sort objects using a source clue: another way in",
     skillId: S_aivoWorldLanguages1SortCultureProducts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-sort-culture-products","steps"],
@@ -1653,10 +1420,8 @@ const activities: Activity[] = [
   }, [
     "Let's sort slowly using our finger to check both source cards every single time. Pick up the peso coin card. Touch the Oaxaca source card: yes, pesos are right there! Touch our local town card: no pesos on this card, only quarters. So pesos go in the Oaxaca tray. Now pick up the red apples card. Touch the Oaxaca card: apples are there! Touch our local town card: apples are there too! When a product shows up on both cards, it goes right into the middle shared tray. One step at a time: we look at one example first, then review the key idea together.",
     "Let's sort slowly using our finger to check both source cards every single time. Pick up the peso coin card. Touch the Oaxaca source card: yes, pesos are right there! Touch our local town card: no pesos on this card, only quarters. So pesos go in the Oaxaca tray. Now pick up the red apples card. Touch the Oaxaca card: apples are there! Touch our local town card: apples are there too! When a product shows up on both cards, it goes right into the middle shared tray. Watch and listen; tap, point, or say one word when ready.",
-    "Let's sort slowly using our finger to check both source cards every single time. Pick up the peso coin card. Touch the Oaxaca source card: yes, pesos are right there! Touch our local town card: no pesos on this card, only quarters. So pesos go in the Oaxaca tray. Now pick up the red apples card. Touch the Oaxaca card: apples are there! Touch our local town card: apples are there too! When a product shows up on both cards, it goes right into the middle shared tray. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real photo cards of foods, toys, and coins, two community source cards, and three sorting trays mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's sort slowly using our finger to check both source cards every single time. Pick up the peso coin card. Touch the Oaxaca source card: yes, pesos are right there! Touch our local town card: no pesos on this card, only quarters. So pesos go in the Oaxaca tray. Now pick up the red apples card. Touch the Oaxaca card: apples are there! Touch our local town card: apples are there too! When a product shows up on both cards, it goes right into the middle shared tray.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-culture-products-transfer", title: "Sort objects using a source clue: at a school culture fair",
     skillId: S_aivoWorldLanguages1SortCultureProducts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -1668,10 +1433,8 @@ const activities: Activity[] = [
   }, [
     "At a school culture fair, a display from Madrid, Spain and a display from our town both show soccer balls and fresh oranges. Which label fits those two items? Take your time; one step at a time with read-aloud available.",
     "At a school culture fair, a display from Madrid, Spain and a display from our town both show soccer balls and fresh oranges. Which label fits those two items? Point, tap, or say one word to answer.",
-    "At a school culture fair, a display from Madrid, Spain and a display from our town both show soccer balls and fresh oranges. Which label fits those two items? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real photo cards of foods, toys, and coins, two community source cards, and three sorting trays on the table, at a school culture fair, a display from Madrid, Spain and a display from our town both show soccer balls and fresh oranges. Which label fits those two items? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-sort-culture-products-show", title: "Sort objects using a source clue: show what you know",
     skillId: S_aivoWorldLanguages1SortCultureProducts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-sort-culture-products","rubric-cards","help-cards"],
@@ -1683,10 +1446,8 @@ const activities: Activity[] = [
   }, [
     "You have three photos left to sort from our source cards: a balero toy, a jump rope, and red apples. Which sorting plan puts every photo in the documented tray? Take your time; one step at a time with read-aloud available.",
     "You have three photos left to sort from our source cards: a balero toy, a jump rope, and red apples. Which sorting plan puts every photo in the documented tray? Point, tap, or say one word to answer.",
-    "You have three photos left to sort from our source cards: a balero toy, a jump rope, and red apples. Which sorting plan puts every photo in the documented tray? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real photo cards of foods, toys, and coins, two community source cards, and three sorting trays on the table, you have three photos left to sort from our source cards: a balero toy, a jump rope, and red apples. Which sorting plan puts every photo in the documented tray? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-trace-letters-strokes-instruction", title: "Show the steps that make a script symbol: watch and learn",
     skillId: S_aivoWorldLanguages1TraceLettersStrokes, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-trace-letters-strokes","steps"],
@@ -1694,10 +1455,8 @@ const activities: Activity[] = [
   }, [
     "When writers make special letters or script characters, following the modeled stroke order keeps every mark neat and steady! Watch how we trace the Spanish letter ñ in the sand tray: Step 1, make the lowercase n first—straight line down, then hop over in an arch. Step 2, lift your finger and add the wavy tilde hat on top! Look at another world script too: the Chinese and Japanese number character 十 (ten) uses two simple strokes—Step 1 goes straight across left to right, and Step 2 goes straight down top to bottom. Following step 1, then step 2 makes building symbols easy. One step at a time: we look at one example first, then review the key idea together.",
     "When writers make special letters or script characters, following the modeled stroke order keeps every mark neat and steady! Watch how we trace the Spanish letter ñ in the sand tray: Step 1, make the lowercase n first—straight line down, then hop over in an arch. Step 2, lift your finger and add the wavy tilde hat on top! Look at another world script too: the Chinese and Japanese number character 十 (ten) uses two simple strokes—Step 1 goes straight across left to right, and Step 2 goes straight down top to bottom. Following step 1, then step 2 makes building symbols easy. Watch and listen; tap, point, or say one word when ready.",
-    "When writers make special letters or script characters, following the modeled stroke order keeps every mark neat and steady! Watch how we trace the Spanish letter ñ in the sand tray: Step 1, make the lowercase n first—straight line down, then hop over in an arch. Step 2, lift your finger and add the wavy tilde hat on top! Look at another world script too: the Chinese and Japanese number character 十 (ten) uses two simple strokes—Step 1 goes straight across left to right, and Step 2 goes straight down top to bottom. Following step 1, then step 2 makes building symbols easy. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real numbered step-by-step stroke cards (ñ, á, 一, 十), a shallow sand tray, finger-tracing strips, and magnetic stroke pieces mirroring the board while reading aloud one step at a time; no response required yet. Say: When writers make special letters or script characters, following the modeled stroke order keeps every mark neat and steady! Watch how we trace the Spanish letter ñ in the sand tray: Step 1, make the lowercase n first—straight line down, then hop over in an arch. Step 2, lift your finger and add the wavy tilde hat on top! Look at another world script too: the Chinese and Japanese number character 十 (ten) uses two simple strokes—Step 1 goes straight across left to right, and Step 2 goes straight down top to bottom. Following step 1, then step 2 makes building symbols easy.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-trace-letters-strokes-guided", title: "Show the steps that make a script symbol: try it together",
     skillId: S_aivoWorldLanguages1TraceLettersStrokes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-trace-letters-strokes","steps"],
@@ -1706,10 +1465,8 @@ const activities: Activity[] = [
   }, [
     "Look at the numbered stroke card for Spanish ñ. After you trace the base letter n for Step 1, what do you add in Step 2? Take your time; one step at a time with read-aloud available.",
     "Look at the numbered stroke card for Spanish ñ. After you trace the base letter n for Step 1, what do you add in Step 2? Point, tap, or say one word to answer.",
-    "Look at the numbered stroke card for Spanish ñ. After you trace the base letter n for Step 1, what do you add in Step 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real numbered step-by-step stroke cards (ñ, á, 一, 十), a shallow sand tray, finger-tracing strips, and magnetic stroke pieces on the table, look at the numbered stroke card for Spanish ñ. After you trace the base letter n for Step 1, what do you add in Step 2? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-trace-letters-strokes-independent", title: "Show the steps that make a script symbol: your turn",
     skillId: S_aivoWorldLanguages1TraceLettersStrokes, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-trace-letters-strokes"],
@@ -1719,10 +1476,8 @@ const activities: Activity[] = [
   }, [
     "On the stroke-order model card for the character 十 (ten), Step 1 is a flat line going left to right. Which stroke completes Step 2? Take your time; one step at a time with read-aloud available.",
     "On the stroke-order model card for the character 十 (ten), Step 1 is a flat line going left to right. Which stroke completes Step 2? Point, tap, or say one word to answer.",
-    "On the stroke-order model card for the character 十 (ten), Step 1 is a flat line going left to right. Which stroke completes Step 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real numbered step-by-step stroke cards (ñ, á, 一, 十), a shallow sand tray, finger-tracing strips, and magnetic stroke pieces on the table, on the stroke-order model card for the character 十 (ten), Step 1 is a flat line going left to right. Which stroke completes Step 2? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-trace-letters-strokes-match", title: "Show the steps that make a script symbol: sort and match",
     skillId: S_aivoWorldLanguages1TraceLettersStrokes, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-trace-letters-strokes"],
@@ -1737,10 +1492,8 @@ const activities: Activity[] = [
   }, [
     "Match each script symbol to the modeled stroke order shown on our tracing cards. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each script symbol to the modeled stroke order shown on our tracing cards. Point, tap, or slide each card to its partner.",
-    "Match each script symbol to the modeled stroke order shown on our tracing cards. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real numbered step-by-step stroke cards (ñ, á, 一, 十), a shallow sand tray, finger-tracing strips, and magnetic stroke pieces on the table, match each script symbol to the modeled stroke order shown on our tracing cards. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-trace-letters-strokes-check", title: "Show the steps that make a script symbol: quick check",
     skillId: S_aivoWorldLanguages1TraceLettersStrokes, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-trace-letters-strokes","rubric-cards"],
@@ -1750,10 +1503,8 @@ const activities: Activity[] = [
   }, [
     "You are tracing Spanish á (as in mamá) in the sand tray. Why does the model card tell you to draw the base letter a before adding the slanted accent mark? Take your time; one step at a time with read-aloud available.",
     "You are tracing Spanish á (as in mamá) in the sand tray. Why does the model card tell you to draw the base letter a before adding the slanted accent mark? Point, tap, or say one word to answer.",
-    "You are tracing Spanish á (as in mamá) in the sand tray. Why does the model card tell you to draw the base letter a before adding the slanted accent mark? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real numbered step-by-step stroke cards (ñ, á, 一, 十), a shallow sand tray, finger-tracing strips, and magnetic stroke pieces on the table, you are tracing Spanish á (as in mamá) in the sand tray. Why does the model card tell you to draw the base letter a before adding the slanted accent mark? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-trace-letters-strokes-reteach", title: "Show the steps that make a script symbol: another way in",
     skillId: S_aivoWorldLanguages1TraceLettersStrokes, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-1-trace-letters-strokes","steps"],
@@ -1761,10 +1512,8 @@ const activities: Activity[] = [
   }, [
     "Let's build each symbol with two magnetic pieces instead of a pencil so you can feel the steps! For Spanish ñ, lay down the black n piece first—say Step 1! Then place the blue wavy tilde above it—say Step 2! Now try character 二 (two): lay down the shorter top bar going left to right—Step 1! Then lay down the longer bottom bar going left to right—Step 2! Using touch pieces, sand, or stroke cards lets every learner show the exact modeled order. One step at a time: we look at one example first, then review the key idea together.",
     "Let's build each symbol with two magnetic pieces instead of a pencil so you can feel the steps! For Spanish ñ, lay down the black n piece first—say Step 1! Then place the blue wavy tilde above it—say Step 2! Now try character 二 (two): lay down the shorter top bar going left to right—Step 1! Then lay down the longer bottom bar going left to right—Step 2! Using touch pieces, sand, or stroke cards lets every learner show the exact modeled order. Watch and listen; tap, point, or say one word when ready.",
-    "Let's build each symbol with two magnetic pieces instead of a pencil so you can feel the steps! For Spanish ñ, lay down the black n piece first—say Step 1! Then place the blue wavy tilde above it—say Step 2! Now try character 二 (two): lay down the shorter top bar going left to right—Step 1! Then lay down the longer bottom bar going left to right—Step 2! Using touch pieces, sand, or stroke cards lets every learner show the exact modeled order. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real numbered step-by-step stroke cards (ñ, á, 一, 十), a shallow sand tray, finger-tracing strips, and magnetic stroke pieces mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's build each symbol with two magnetic pieces instead of a pencil so you can feel the steps! For Spanish ñ, lay down the black n piece first—say Step 1! Then place the blue wavy tilde above it—say Step 2! Now try character 二 (two): lay down the shorter top bar going left to right—Step 1! Then lay down the longer bottom bar going left to right—Step 2! Using touch pieces, sand, or stroke cards lets every learner show the exact modeled order.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-trace-letters-strokes-transfer", title: "Show the steps that make a script symbol: at a calligraphy art center",
     skillId: S_aivoWorldLanguages1TraceLettersStrokes, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g1-transfer","band:1-2"],
@@ -1775,10 +1524,8 @@ const activities: Activity[] = [
   }, [
     "At the art center, you use a paintbrush and water on a slate to paint the Spanish letter ó (as in limón). Which stroke order follows our modeled rule? Take your time; one step at a time with read-aloud available.",
     "At the art center, you use a paintbrush and water on a slate to paint the Spanish letter ó (as in limón). Which stroke order follows our modeled rule? Point, tap, or say one word to answer.",
-    "At the art center, you use a paintbrush and water on a slate to paint the Spanish letter ó (as in limón). Which stroke order follows our modeled rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real numbered step-by-step stroke cards (ñ, á, 一, 十), a shallow sand tray, finger-tracing strips, and magnetic stroke pieces on the table, at the art center, you use a paintbrush and water on a slate to paint the Spanish letter ó (as in limón). Which stroke order follows our modeled rule? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
-  remActivity({
+  ], "1-2", "world-languages-g1", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g1-aivo-world-languages-1-trace-letters-strokes-show", title: "Show the steps that make a script symbol: show what you know",
     skillId: S_aivoWorldLanguages1TraceLettersStrokes, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-1-trace-letters-strokes","rubric-cards","help-cards"],
@@ -1789,9 +1536,7 @@ const activities: Activity[] = [
   }, [
     "You have two symbols to build with stroke cards: Spanish ñ and the character 十 (ten). Which plan follows the modeled stroke order for both? Take your time; one step at a time with read-aloud available.",
     "You have two symbols to build with stroke cards: Spanish ñ and the character 十 (ten). Which plan follows the modeled stroke order for both? Point, tap, or say one word to answer.",
-    "You have two symbols to build with stroke cards: Spanish ñ and the character 十 (ten). Which plan follows the modeled stroke order for both? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real numbered step-by-step stroke cards (ñ, á, 一, 十), a shallow sand tray, finger-tracing strips, and magnetic stroke pieces on the table, you have two symbols to build with stroke cards: Spanish ñ and the character 十 (ten). Which plan follows the modeled stroke order for both? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "world-languages-g1"),
+  ], "1-2", "world-languages-g1", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1811,7 +1556,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("World Languages (Spanish) · Grade 1 · Skill Lessons · Fall 2026", "1-2", "three community greeting source cards, the Lingua puppet, a friend puppet, and an AAC greeting board; replayable audio-card story of La ranita and six Spanish action cards (camina, salta, aplaude, duerme, baila, come); two Spanish name-exchange cards (¿Cómo te llamas? and Me llamo ___), two puppets named Mateo and Sofía, and an AAC strip"),
+  levelAdaptations: remWaveLevelAdaptations("World Languages (Spanish) · Grade 1 · Skill Lessons · Fall 2026", "1-2", "three community greeting source cards, the Lingua puppet, a friend puppet, and an AAC greeting board; replayable audio-card story of La ranita and six Spanish action cards (camina, salta, aplaude, duerme, baila, come); two Spanish name-exchange cards (¿Cómo te llamas? and Me llamo ___), two puppets named Mateo and Sofía, and an AAC strip", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

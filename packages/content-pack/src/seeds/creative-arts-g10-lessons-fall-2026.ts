@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 17 skill(s) in `k12w2-art-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -67,8 +66,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-art-10-verify-three-reads", "Test a planned viewing hierarchy", "Creative Arts · Grade 10 · Skill Lessons · Fall 2026 · Grade 10", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Test a planned viewing hierarchy: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess an artistic decision or concept in context. No separately authored material choice or participation routine in this pack observes that decision or concept."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-apply-critical-lens-instruction", title: "Recognize a critical approach's limits: worked example",
     skillId: S_aivoArt10ApplyCriticalLens, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-apply-critical-lens","steps"],
@@ -77,10 +78,8 @@ const activities: Activity[] = [
   }, [
     "Every critical lens in art history works like a specialized optical filter: it sharpens certain aspects of an artwork while inevitably dimming others. A formalist lens examines internal visual mechanics—composition, rhythm, value contrast, and spatial geometry—without consulting outside history. A contextual or socio-historical lens investigates politics, labor economics, patronage, and public reception, while a biographical lens connects motifs to the artist's lived trajectory. Tenth-grade critical literacy means applying one lens with discipline AND explicitly naming its blind spots—stating clearly both what that lens illuminates and what questions remain outside its frame. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every critical lens in art history works like a specialized optical filter: it sharpens certain aspects of an artwork while inevitably dimming others. A formalist lens examines internal visual mechanics—composition, rhythm, value contrast, and spatial geometry—without consulting outside history. A contextual or socio-historical lens investigates politics, labor economics, patronage, and public reception, while a biographical lens connects motifs to the artist's lived trajectory. Tenth-grade critical literacy means applying one lens with discipline AND explicitly naming its blind spots—stating clearly both what that lens illuminates and what questions remain outside its frame. Listen or read along; use a key word, tap, or card when ready.",
-    "Every critical lens in art history works like a specialized optical filter: it sharpens certain aspects of an artwork while inevitably dimming others. A formalist lens examines internal visual mechanics—composition, rhythm, value contrast, and spatial geometry—without consulting outside history. A contextual or socio-historical lens investigates politics, labor economics, patronage, and public reception, while a biographical lens connects motifs to the artist's lived trajectory. Tenth-grade critical literacy means applying one lens with discipline AND explicitly naming its blind spots—stating clearly both what that lens illuminates and what questions remain outside its frame. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful critical-lens reference cards (Formalist, Contextual/Socio-Historical, Biographical, Institutional), reproduced exhibition artworks, and two-column 'Reveals vs. Leaves Out' analysis chart mirroring the lesson board while reading aloud; no response is required yet. Say: Every critical lens in art history works like a specialized optical filter: it sharpens certain aspects of an artwork while inevitably dimming others. A formalist lens examines internal visual mechanics—composition, rhythm, value contrast, and spatial geometry—without consulting outside history. A contextual or socio-historical lens investigates politics, labor economics, patronage, and public reception, while a biographical lens connects motifs to the artist's lived trajectory. Tenth-grade critical literacy means applying one lens with discipline AND explicitly naming its blind spots—stating clearly both what that lens illuminates and what questions remain outside its frame.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-apply-critical-lens-guided", title: "Recognize a critical approach's limits: guided practice",
     skillId: S_aivoArt10ApplyCriticalLens, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-apply-critical-lens","steps"],
@@ -90,10 +89,8 @@ const activities: Activity[] = [
   }, [
     "Applying a strictly formalist lens to the *Detroit Industry Murals* case notes, which statement accurately describes both what this lens reveals and what it misses? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Applying a strictly formalist lens to the *Detroit Industry Murals* case notes, which statement accurately describes both what this lens reveals and what it misses? Answer with a single key word, number, tap, or card choice.",
-    "Applying a strictly formalist lens to the *Detroit Industry Murals* case notes, which statement accurately describes both what this lens reveals and what it misses? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful critical-lens reference cards (Formalist, Contextual/Socio-Historical, Biographical, Institutional), reproduced exhibition artworks, and two-column 'Reveals vs. Leaves Out' analysis chart on the desk, applying a strictly formalist lens to the *Detroit Industry Murals* case notes, which statement accurately describes both what this lens reveals and what it misses? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-apply-critical-lens-independent", title: "Recognize a critical approach's limits: independent check",
     skillId: S_aivoArt10ApplyCriticalLens, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-apply-critical-lens"],
@@ -104,10 +101,8 @@ const activities: Activity[] = [
   }, [
     "A critic analyzes Frida Kahlo's *Self-Portrait on the Borderline Between Mexico and the United States* (1932) exclusively through a biographical lens focused on her homesickness during her months in Detroit. Which important dimension sits largely outside that biographical frame? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A critic analyzes Frida Kahlo's *Self-Portrait on the Borderline Between Mexico and the United States* (1932) exclusively through a biographical lens focused on her homesickness during her months in Detroit. Which important dimension sits largely outside that biographical frame? Answer with a single key word, number, tap, or card choice.",
-    "A critic analyzes Frida Kahlo's *Self-Portrait on the Borderline Between Mexico and the United States* (1932) exclusively through a biographical lens focused on her homesickness during her months in Detroit. Which important dimension sits largely outside that biographical frame? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful critical-lens reference cards (Formalist, Contextual/Socio-Historical, Biographical, Institutional), reproduced exhibition artworks, and two-column 'Reveals vs. Leaves Out' analysis chart on the desk, a critic analyzes Frida Kahlo's *Self-Portrait on the Borderline Between Mexico and the United States* (1932) exclusively through a biographical lens focused on her homesickness during her months in Detroit. Which important dimension sits largely outside that biographical frame? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-apply-critical-lens-match", title: "Recognize a critical approach's limits: sort and match",
     skillId: S_aivoArt10ApplyCriticalLens, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-apply-critical-lens"],
@@ -123,10 +118,8 @@ const activities: Activity[] = [
   }, [
     "Match each analytical observation about an artwork to the critical lens that foregrounds it most directly. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each analytical observation about an artwork to the critical lens that foregrounds it most directly. Tap, slide, or name each matching pair.",
-    "Match each analytical observation about an artwork to the critical lens that foregrounds it most directly. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful critical-lens reference cards (Formalist, Contextual/Socio-Historical, Biographical, Institutional), reproduced exhibition artworks, and two-column 'Reveals vs. Leaves Out' analysis chart on the desk, match each analytical observation about an artwork to the critical lens that foregrounds it most directly. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-apply-critical-lens-check", title: "Recognize a critical approach's limits: formative check",
     skillId: S_aivoArt10ApplyCriticalLens, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-apply-critical-lens","rubric-cards"],
@@ -137,10 +130,8 @@ const activities: Activity[] = [
   }, [
     "Why does acknowledging a critical lens's blind spots strengthen an analytical essay rather than weakening the writer's argument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does acknowledging a critical lens's blind spots strengthen an analytical essay rather than weakening the writer's argument? Answer with a single key word, number, tap, or card choice.",
-    "Why does acknowledging a critical lens's blind spots strengthen an analytical essay rather than weakening the writer's argument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful critical-lens reference cards (Formalist, Contextual/Socio-Historical, Biographical, Institutional), reproduced exhibition artworks, and two-column 'Reveals vs. Leaves Out' analysis chart on the desk, why does acknowledging a critical lens's blind spots strengthen an analytical essay rather than weakening the writer's argument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-apply-critical-lens-reteach", title: "Recognize a critical approach's limits: another way in",
     skillId: S_aivoArt10ApplyCriticalLens, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-apply-critical-lens","steps"],
@@ -149,10 +140,8 @@ const activities: Activity[] = [
   }, [
     "Picture inspecting an old wooden bridge with two different instruments: a structural ruler and a town archive folder. The ruler measures every arch span, timber thickness, and load triangle cleanly—yet it cannot tell you who funded the bridge or which neighborhood flood it survived. The archive folder explains the civic controversy and toll fees—yet it cannot verify whether the arch geometry holds steady. Applying one critical lens rigorously means using your chosen tool honestly while telling readers plainly which questions require another tool altogether. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture inspecting an old wooden bridge with two different instruments: a structural ruler and a town archive folder. The ruler measures every arch span, timber thickness, and load triangle cleanly—yet it cannot tell you who funded the bridge or which neighborhood flood it survived. The archive folder explains the civic controversy and toll fees—yet it cannot verify whether the arch geometry holds steady. Applying one critical lens rigorously means using your chosen tool honestly while telling readers plainly which questions require another tool altogether. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture inspecting an old wooden bridge with two different instruments: a structural ruler and a town archive folder. The ruler measures every arch span, timber thickness, and load triangle cleanly—yet it cannot tell you who funded the bridge or which neighborhood flood it survived. The archive folder explains the civic controversy and toll fees—yet it cannot verify whether the arch geometry holds steady. Applying one critical lens rigorously means using your chosen tool honestly while telling readers plainly which questions require another tool altogether. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful critical-lens reference cards (Formalist, Contextual/Socio-Historical, Biographical, Institutional), reproduced exhibition artworks, and two-column 'Reveals vs. Leaves Out' analysis chart mirroring the lesson board while reading aloud; no response is required yet. Say: Picture inspecting an old wooden bridge with two different instruments: a structural ruler and a town archive folder. The ruler measures every arch span, timber thickness, and load triangle cleanly—yet it cannot tell you who funded the bridge or which neighborhood flood it survived. The archive folder explains the civic controversy and toll fees—yet it cannot verify whether the arch geometry holds steady. Applying one critical lens rigorously means using your chosen tool honestly while telling readers plainly which questions require another tool altogether.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-apply-critical-lens-transfer", title: "Recognize a critical approach's limits: in an AP-prep visual culture seminar",
     skillId: S_aivoArt10ApplyCriticalLens, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -164,10 +153,8 @@ const activities: Activity[] = [
   }, [
     "Your seminar studies a viral contemporary street mural protesting rising urban rents. One group applies a contextual socio-economic lens and documents local housing displacement statistics, eviction ordinances, and neighborhood interviews. What reflection should that group include to recognize its approach's limits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your seminar studies a viral contemporary street mural protesting rising urban rents. One group applies a contextual socio-economic lens and documents local housing displacement statistics, eviction ordinances, and neighborhood interviews. What reflection should that group include to recognize its approach's limits? Answer with a single key word, number, tap, or card choice.",
-    "Your seminar studies a viral contemporary street mural protesting rising urban rents. One group applies a contextual socio-economic lens and documents local housing displacement statistics, eviction ordinances, and neighborhood interviews. What reflection should that group include to recognize its approach's limits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful critical-lens reference cards (Formalist, Contextual/Socio-Historical, Biographical, Institutional), reproduced exhibition artworks, and two-column 'Reveals vs. Leaves Out' analysis chart on the desk, your seminar studies a viral contemporary street mural protesting rising urban rents. One group applies a contextual socio-economic lens and documents local housing displacement statistics, eviction ordinances, and neighborhood interviews. What reflection should that group include to recognize its approach's limits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-apply-critical-lens-show", title: "Recognize a critical approach's limits: show what you know",
     skillId: S_aivoArt10ApplyCriticalLens, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-apply-critical-lens","rubric-cards","help-cards"],
@@ -179,10 +166,8 @@ const activities: Activity[] = [
   }, [
     "Compare two tenth-grade critiques of Kara Walker's monumental cut-paper silhouette installations. Critique A uses a socio-historical lens to examine antebellum racial mythologies and historical visual tropes, then explicitly notes that a formalist lens would separately unpack scale, stark figure-ground contrast, and gallery shadow projection; Critique B applies a formalist lens to black-and-white cut contours and insists historical subject matter is irrelevant to understanding the piece. Which critique models disciplined lens awareness? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two tenth-grade critiques of Kara Walker's monumental cut-paper silhouette installations. Critique A uses a socio-historical lens to examine antebellum racial mythologies and historical visual tropes, then explicitly notes that a formalist lens would separately unpack scale, stark figure-ground contrast, and gallery shadow projection; Critique B applies a formalist lens to black-and-white cut contours and insists historical subject matter is irrelevant to understanding the piece. Which critique models disciplined lens awareness? Answer with a single key word, number, tap, or card choice.",
-    "Compare two tenth-grade critiques of Kara Walker's monumental cut-paper silhouette installations. Critique A uses a socio-historical lens to examine antebellum racial mythologies and historical visual tropes, then explicitly notes that a formalist lens would separately unpack scale, stark figure-ground contrast, and gallery shadow projection; Critique B applies a formalist lens to black-and-white cut contours and insists historical subject matter is irrelevant to understanding the piece. Which critique models disciplined lens awareness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful critical-lens reference cards (Formalist, Contextual/Socio-Historical, Biographical, Institutional), reproduced exhibition artworks, and two-column 'Reveals vs. Leaves Out' analysis chart on the desk, compare two tenth-grade critiques of Kara Walker's monumental cut-paper silhouette installations. Critique A uses a socio-historical lens to examine antebellum racial mythologies and historical visual tropes, then explicitly notes that a formalist lens would separately unpack scale, stark figure-ground contrast, and gallery shadow projection; Critique B applies a formalist lens to black-and-white cut contours and insists historical subject matter is irrelevant to understanding the piece. Which critique models disciplined lens awareness? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-compose-from-vantage-instruction", title: "Make viewpoint part of the meaning: worked example",
     skillId: S_aivoArt10ComposeFromVantage, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-compose-from-vantage","steps"],
@@ -190,10 +175,8 @@ const activities: Activity[] = [
   }, [
     "Where you place the viewer's eye level—the vantage point—quietly dictates the psychological relationship between viewer and subject before a single detail is read. Standard standing eye level feels neutral and conversational, whereas a dramatic worm's-eye low vantage raises the subject overhead against the sky, projecting monumentality, dominance, or awe. Conversely, a steep bird's-eye high vantage compresses depth into bold geometric patterns, exposing vulnerability, layout, or isolation. Choosing an intentional high, low, or oblique vantage point—and adjusting horizon-line height and foreshortening accurately to match it—turns camera angle itself into expressive meaning. Follow the worked example step by step; replay or pause any part before continuing.",
     "Where you place the viewer's eye level—the vantage point—quietly dictates the psychological relationship between viewer and subject before a single detail is read. Standard standing eye level feels neutral and conversational, whereas a dramatic worm's-eye low vantage raises the subject overhead against the sky, projecting monumentality, dominance, or awe. Conversely, a steep bird's-eye high vantage compresses depth into bold geometric patterns, exposing vulnerability, layout, or isolation. Choosing an intentional high, low, or oblique vantage point—and adjusting horizon-line height and foreshortening accurately to match it—turns camera angle itself into expressive meaning. Listen or read along; use a key word, tap, or card when ready.",
-    "Where you place the viewer's eye level—the vantage point—quietly dictates the psychological relationship between viewer and subject before a single detail is read. Standard standing eye level feels neutral and conversational, whereas a dramatic worm's-eye low vantage raises the subject overhead against the sky, projecting monumentality, dominance, or awe. Conversely, a steep bird's-eye high vantage compresses depth into bold geometric patterns, exposing vulnerability, layout, or isolation. Choosing an intentional high, low, or oblique vantage point—and adjusting horizon-line height and foreshortening accurately to match it—turns camera angle itself into expressive meaning. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful smartphone or DSLR camera with grid overlay, portable folding stool, low-angle ground mat, graphite perspective sketchbook, and horizon-line tracing acetate mirroring the lesson board while reading aloud; no response is required yet. Say: Where you place the viewer's eye level—the vantage point—quietly dictates the psychological relationship between viewer and subject before a single detail is read. Standard standing eye level feels neutral and conversational, whereas a dramatic worm's-eye low vantage raises the subject overhead against the sky, projecting monumentality, dominance, or awe. Conversely, a steep bird's-eye high vantage compresses depth into bold geometric patterns, exposing vulnerability, layout, or isolation. Choosing an intentional high, low, or oblique vantage point—and adjusting horizon-line height and foreshortening accurately to match it—turns camera angle itself into expressive meaning.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-compose-from-vantage-guided", title: "Make viewpoint part of the meaning: guided practice",
     skillId: S_aivoArt10ComposeFromVantage, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-compose-from-vantage","steps"],
@@ -202,10 +185,8 @@ const activities: Activity[] = [
   }, [
     "You are drawing an elderly community oak tree scheduled for preservation so viewers experience its towering endurance and shelter. Which vantage point and horizon placement strengthens that meaning most effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are drawing an elderly community oak tree scheduled for preservation so viewers experience its towering endurance and shelter. Which vantage point and horizon placement strengthens that meaning most effectively? Answer with a single key word, number, tap, or card choice.",
-    "You are drawing an elderly community oak tree scheduled for preservation so viewers experience its towering endurance and shelter. Which vantage point and horizon placement strengthens that meaning most effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful smartphone or DSLR camera with grid overlay, portable folding stool, low-angle ground mat, graphite perspective sketchbook, and horizon-line tracing acetate on the desk, you are drawing an elderly community oak tree scheduled for preservation so viewers experience its towering endurance and shelter. Which vantage point and horizon placement strengthens that meaning most effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-compose-from-vantage-independent", title: "Make viewpoint part of the meaning: independent check",
     skillId: S_aivoArt10ComposeFromVantage, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-compose-from-vantage"],
@@ -215,10 +196,8 @@ const activities: Activity[] = [
   }, [
     "An artist illustrates a solitary chess player overwhelmed by the labyrinth of a giant city intersection below. The student sketches from a steep bird's-eye vantage looking almost straight down from a fifth-story balcony. What compositional effect does this high vantage contribute to the subject? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An artist illustrates a solitary chess player overwhelmed by the labyrinth of a giant city intersection below. The student sketches from a steep bird's-eye vantage looking almost straight down from a fifth-story balcony. What compositional effect does this high vantage contribute to the subject? Answer with a single key word, number, tap, or card choice.",
-    "An artist illustrates a solitary chess player overwhelmed by the labyrinth of a giant city intersection below. The student sketches from a steep bird's-eye vantage looking almost straight down from a fifth-story balcony. What compositional effect does this high vantage contribute to the subject? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful smartphone or DSLR camera with grid overlay, portable folding stool, low-angle ground mat, graphite perspective sketchbook, and horizon-line tracing acetate on the desk, an artist illustrates a solitary chess player overwhelmed by the labyrinth of a giant city intersection below. The student sketches from a steep bird's-eye vantage looking almost straight down from a fifth-story balcony. What compositional effect does this high vantage contribute to the subject? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-compose-from-vantage-match", title: "Make viewpoint part of the meaning: sort and match",
     skillId: S_aivoArt10ComposeFromVantage, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-compose-from-vantage"],
@@ -233,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "Match each deliberate viewing position to the visual structure and expressive effect it characteristically generates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each deliberate viewing position to the visual structure and expressive effect it characteristically generates. Tap, slide, or name each matching pair.",
-    "Match each deliberate viewing position to the visual structure and expressive effect it characteristically generates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful smartphone or DSLR camera with grid overlay, portable folding stool, low-angle ground mat, graphite perspective sketchbook, and horizon-line tracing acetate on the desk, match each deliberate viewing position to the visual structure and expressive effect it characteristically generates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-compose-from-vantage-check", title: "Make viewpoint part of the meaning: formative check",
     skillId: S_aivoArt10ComposeFromVantage, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-compose-from-vantage","rubric-cards"],
@@ -246,10 +223,8 @@ const activities: Activity[] = [
   }, [
     "A student sketches a dramatic worm's-eye view of a concrete pedestrian bridge towering overhead, yet the finished drawing looks strangely flat and tilted backward. Checking the perspective lines, you notice the vertical bridge piers remain perfectly parallel instead of converging upward toward a high third vanishing point, and the horizon line sits halfway up the page. What technical mismatch weakened the vantage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student sketches a dramatic worm's-eye view of a concrete pedestrian bridge towering overhead, yet the finished drawing looks strangely flat and tilted backward. Checking the perspective lines, you notice the vertical bridge piers remain perfectly parallel instead of converging upward toward a high third vanishing point, and the horizon line sits halfway up the page. What technical mismatch weakened the vantage? Answer with a single key word, number, tap, or card choice.",
-    "A student sketches a dramatic worm's-eye view of a concrete pedestrian bridge towering overhead, yet the finished drawing looks strangely flat and tilted backward. Checking the perspective lines, you notice the vertical bridge piers remain perfectly parallel instead of converging upward toward a high third vanishing point, and the horizon line sits halfway up the page. What technical mismatch weakened the vantage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful smartphone or DSLR camera with grid overlay, portable folding stool, low-angle ground mat, graphite perspective sketchbook, and horizon-line tracing acetate on the desk, a student sketches a dramatic worm's-eye view of a concrete pedestrian bridge towering overhead, yet the finished drawing looks strangely flat and tilted backward. Checking the perspective lines, you notice the vertical bridge piers remain perfectly parallel instead of converging upward toward a high third vanishing point, and the horizon line sits halfway up the page. What technical mismatch weakened the vantage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-compose-from-vantage-reteach", title: "Make viewpoint part of the meaning: another way in",
     skillId: S_aivoArt10ComposeFromVantage, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-compose-from-vantage","steps"],
@@ -257,10 +232,8 @@ const activities: Activity[] = [
   }, [
     "Before drawing a single permanent contour, physically move your own eyes—kneel on the floor, stand safely on a sturdy step stool, or lean beside a stair railing with a viewfinder card. Watch how the horizon line (your literal eye height) rockets down near the bottom edge when you crouch and shoots above the top border when you look down from high up. That single moving line controls which undersides or rooftops suddenly become visible, letting your viewing position tell half the story before shading even starts. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before drawing a single permanent contour, physically move your own eyes—kneel on the floor, stand safely on a sturdy step stool, or lean beside a stair railing with a viewfinder card. Watch how the horizon line (your literal eye height) rockets down near the bottom edge when you crouch and shoots above the top border when you look down from high up. That single moving line controls which undersides or rooftops suddenly become visible, letting your viewing position tell half the story before shading even starts. Listen or read along; use a key word, tap, or card when ready.",
-    "Before drawing a single permanent contour, physically move your own eyes—kneel on the floor, stand safely on a sturdy step stool, or lean beside a stair railing with a viewfinder card. Watch how the horizon line (your literal eye height) rockets down near the bottom edge when you crouch and shoots above the top border when you look down from high up. That single moving line controls which undersides or rooftops suddenly become visible, letting your viewing position tell half the story before shading even starts. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful smartphone or DSLR camera with grid overlay, portable folding stool, low-angle ground mat, graphite perspective sketchbook, and horizon-line tracing acetate mirroring the lesson board while reading aloud; no response is required yet. Say: Before drawing a single permanent contour, physically move your own eyes—kneel on the floor, stand safely on a sturdy step stool, or lean beside a stair railing with a viewfinder card. Watch how the horizon line (your literal eye height) rockets down near the bottom edge when you crouch and shoots above the top border when you look down from high up. That single moving line controls which undersides or rooftops suddenly become visible, letting your viewing position tell half the story before shading even starts.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-compose-from-vantage-transfer", title: "Make viewpoint part of the meaning: for a documentary photojournalism feature",
     skillId: S_aivoArt10ComposeFromVantage, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -271,10 +244,8 @@ const activities: Activity[] = [
   }, [
     "You are shooting a feature photo essay on the choreography of a busy school culinary kitchen during lunch prep. Your first ten standing eye-level shots feel cluttered and ordinary. Which vantage choice transforms the workspace into a gripping visual story? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are shooting a feature photo essay on the choreography of a busy school culinary kitchen during lunch prep. Your first ten standing eye-level shots feel cluttered and ordinary. Which vantage choice transforms the workspace into a gripping visual story? Answer with a single key word, number, tap, or card choice.",
-    "You are shooting a feature photo essay on the choreography of a busy school culinary kitchen during lunch prep. Your first ten standing eye-level shots feel cluttered and ordinary. Which vantage choice transforms the workspace into a gripping visual story? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful smartphone or DSLR camera with grid overlay, portable folding stool, low-angle ground mat, graphite perspective sketchbook, and horizon-line tracing acetate on the desk, you are shooting a feature photo essay on the choreography of a busy school culinary kitchen during lunch prep. Your first ten standing eye-level shots feel cluttered and ordinary. Which vantage choice transforms the workspace into a gripping visual story? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-compose-from-vantage-show", title: "Make viewpoint part of the meaning: show what you know",
     skillId: S_aivoArt10ComposeFromVantage, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-compose-from-vantage","rubric-cards","help-cards"],
@@ -285,10 +256,8 @@ const activities: Activity[] = [
   }, [
     "Two tenth-grade charcoal studies depict a bicycle locked beside a wrought-iron fence to evoke tension and speed. Study A sits at normal standing side-elevation height showing the entire bike flatly centered against the brick wall; Study B drops down to axle height right beside the front tire, sharply foreshortening the spinning spokes and handlebars sweeping toward an angled fence line. Which critique accurately evaluates how vantage serves meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two tenth-grade charcoal studies depict a bicycle locked beside a wrought-iron fence to evoke tension and speed. Study A sits at normal standing side-elevation height showing the entire bike flatly centered against the brick wall; Study B drops down to axle height right beside the front tire, sharply foreshortening the spinning spokes and handlebars sweeping toward an angled fence line. Which critique accurately evaluates how vantage serves meaning? Answer with a single key word, number, tap, or card choice.",
-    "Two tenth-grade charcoal studies depict a bicycle locked beside a wrought-iron fence to evoke tension and speed. Study A sits at normal standing side-elevation height showing the entire bike flatly centered against the brick wall; Study B drops down to axle height right beside the front tire, sharply foreshortening the spinning spokes and handlebars sweeping toward an angled fence line. Which critique accurately evaluates how vantage serves meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful smartphone or DSLR camera with grid overlay, portable folding stool, low-angle ground mat, graphite perspective sketchbook, and horizon-line tracing acetate on the desk, two tenth-grade charcoal studies depict a bicycle locked beside a wrought-iron fence to evoke tension and speed. Study A sits at normal standing side-elevation height showing the entire bike flatly centered against the brick wall; Study B drops down to axle height right beside the front tire, sharply foreshortening the spinning spokes and handlebars sweeping toward an angled fence line. Which critique accurately evaluates how vantage serves meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-cut-against-criteria-instruction", title: "Edit a portfolio by defensible criteria: worked example",
     skillId: S_aivoArt10CutAgainstCriteria, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-cut-against-criteria","steps"],
@@ -297,10 +266,8 @@ const activities: Activity[] = [
   }, [
     "Editing a portfolio is often harder than making the art inside it, because cutting a piece you spent twelve hours finishing feels emotionally painful. Yet strong curatorial editing operates by one ironclad rule: a portfolio is judged by its weakest link, not by its total piece count. Removing weaker or off-criteria works immediately elevates the perceived authority of every surviving piece. Defensible editing requires stating explicit selection criteria in advance—such as craft consistency, conceptual cohesion, and originality—and justifying every single cut calmly against those criteria rather than clinging to sentimental favorites. Follow the worked example step by step; replay or pause any part before continuing.",
     "Editing a portfolio is often harder than making the art inside it, because cutting a piece you spent twelve hours finishing feels emotionally painful. Yet strong curatorial editing operates by one ironclad rule: a portfolio is judged by its weakest link, not by its total piece count. Removing weaker or off-criteria works immediately elevates the perceived authority of every surviving piece. Defensible editing requires stating explicit selection criteria in advance—such as craft consistency, conceptual cohesion, and originality—and justifying every single cut calmly against those criteria rather than clinging to sentimental favorites. Listen or read along; use a key word, tap, or card when ready.",
-    "Editing a portfolio is often harder than making the art inside it, because cutting a piece you spent twelve hours finishing feels emotionally painful. Yet strong curatorial editing operates by one ironclad rule: a portfolio is judged by its weakest link, not by its total piece count. Removing weaker or off-criteria works immediately elevates the perceived authority of every surviving piece. Defensible editing requires stating explicit selection criteria in advance—such as craft consistency, conceptual cohesion, and originality—and justifying every single cut calmly against those criteria rather than clinging to sentimental favorites. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complete candidate body of work (10–15 pieces), printed portfolio selection criteria rubric, keep/cut justification slips, and wall-pin sequencing board mirroring the lesson board while reading aloud; no response is required yet. Say: Editing a portfolio is often harder than making the art inside it, because cutting a piece you spent twelve hours finishing feels emotionally painful. Yet strong curatorial editing operates by one ironclad rule: a portfolio is judged by its weakest link, not by its total piece count. Removing weaker or off-criteria works immediately elevates the perceived authority of every surviving piece. Defensible editing requires stating explicit selection criteria in advance—such as craft consistency, conceptual cohesion, and originality—and justifying every single cut calmly against those criteria rather than clinging to sentimental favorites.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-cut-against-criteria-guided", title: "Edit a portfolio by defensible criteria: guided practice",
     skillId: S_aivoArt10CutAgainstCriteria, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-cut-against-criteria","steps"],
@@ -310,10 +277,8 @@ const activities: Activity[] = [
   }, [
     "Using the Portfolio Curation Brief, which cut justification defends removing Piece #7 (copied game-cover fan art) strictly against the stated criteria? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Portfolio Curation Brief, which cut justification defends removing Piece #7 (copied game-cover fan art) strictly against the stated criteria? Answer with a single key word, number, tap, or card choice.",
-    "Using the Portfolio Curation Brief, which cut justification defends removing Piece #7 (copied game-cover fan art) strictly against the stated criteria? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complete candidate body of work (10–15 pieces), printed portfolio selection criteria rubric, keep/cut justification slips, and wall-pin sequencing board on the desk, using the Portfolio Curation Brief, which cut justification defends removing Piece #7 (copied game-cover fan art) strictly against the stated criteria? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-cut-against-criteria-independent", title: "Edit a portfolio by defensible criteria: independent check",
     skillId: S_aivoArt10CutAgainstCriteria, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-cut-against-criteria"],
@@ -324,10 +289,8 @@ const activities: Activity[] = [
   }, [
     "Based on the same Portfolio Curation Brief, why is cutting Piece #9 (muddy overworked watercolor street-tree painting with torn masking edges) justified even though its subject matches the Urban Ecosystems theme? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Based on the same Portfolio Curation Brief, why is cutting Piece #9 (muddy overworked watercolor street-tree painting with torn masking edges) justified even though its subject matches the Urban Ecosystems theme? Answer with a single key word, number, tap, or card choice.",
-    "Based on the same Portfolio Curation Brief, why is cutting Piece #9 (muddy overworked watercolor street-tree painting with torn masking edges) justified even though its subject matches the Urban Ecosystems theme? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complete candidate body of work (10–15 pieces), printed portfolio selection criteria rubric, keep/cut justification slips, and wall-pin sequencing board on the desk, based on the same Portfolio Curation Brief, why is cutting Piece #9 (muddy overworked watercolor street-tree painting with torn masking edges) justified even though its subject matches the Urban Ecosystems theme? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-cut-against-criteria-match", title: "Edit a portfolio by defensible criteria: sort and match",
     skillId: S_aivoArt10CutAgainstCriteria, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-cut-against-criteria"],
@@ -343,10 +306,8 @@ const activities: Activity[] = [
   }, [
     "Match each candidate portfolio piece's weakness to the explicit curatorial criterion that justifies editing it out. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each candidate portfolio piece's weakness to the explicit curatorial criterion that justifies editing it out. Tap, slide, or name each matching pair.",
-    "Match each candidate portfolio piece's weakness to the explicit curatorial criterion that justifies editing it out. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful complete candidate body of work (10–15 pieces), printed portfolio selection criteria rubric, keep/cut justification slips, and wall-pin sequencing board on the desk, match each candidate portfolio piece's weakness to the explicit curatorial criterion that justifies editing it out. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-cut-against-criteria-check", title: "Edit a portfolio by defensible criteria: formative check",
     skillId: S_aivoArt10CutAgainstCriteria, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-cut-against-criteria","rubric-cards"],
@@ -357,10 +318,8 @@ const activities: Activity[] = [
   }, [
     "A sophomore hesitates to cut a stiff ninth-grade still life from a tight 8-piece showcase because 'it reminds me how hard I worked back in October.' What principle of curatorial editing resolves that hesitation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sophomore hesitates to cut a stiff ninth-grade still life from a tight 8-piece showcase because 'it reminds me how hard I worked back in October.' What principle of curatorial editing resolves that hesitation? Answer with a single key word, number, tap, or card choice.",
-    "A sophomore hesitates to cut a stiff ninth-grade still life from a tight 8-piece showcase because 'it reminds me how hard I worked back in October.' What principle of curatorial editing resolves that hesitation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complete candidate body of work (10–15 pieces), printed portfolio selection criteria rubric, keep/cut justification slips, and wall-pin sequencing board on the desk, a sophomore hesitates to cut a stiff ninth-grade still life from a tight 8-piece showcase because 'it reminds me how hard I worked back in October.' What principle of curatorial editing resolves that hesitation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-cut-against-criteria-reteach", title: "Edit a portfolio by defensible criteria: another way in",
     skillId: S_aivoArt10CutAgainstCriteria, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-cut-against-criteria","steps"],
@@ -369,10 +328,8 @@ const activities: Activity[] = [
   }, [
     "Imagine programming a 30-minute concert setlist for a chamber ensemble. Including one out-of-tune song purely because the players practiced it back in September does not make the concert feel richer—it breaks the audience's trust right in the middle of the show. Editing a portfolio works the exact same way: write your three criteria at the top of the table, score every piece honestly against them, and remember that cutting a piece from an exhibition does not erase what you learned making it—it lets your strongest works speak clearly without static. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine programming a 30-minute concert setlist for a chamber ensemble. Including one out-of-tune song purely because the players practiced it back in September does not make the concert feel richer—it breaks the audience's trust right in the middle of the show. Editing a portfolio works the exact same way: write your three criteria at the top of the table, score every piece honestly against them, and remember that cutting a piece from an exhibition does not erase what you learned making it—it lets your strongest works speak clearly without static. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine programming a 30-minute concert setlist for a chamber ensemble. Including one out-of-tune song purely because the players practiced it back in September does not make the concert feel richer—it breaks the audience's trust right in the middle of the show. Editing a portfolio works the exact same way: write your three criteria at the top of the table, score every piece honestly against them, and remember that cutting a piece from an exhibition does not erase what you learned making it—it lets your strongest works speak clearly without static. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful complete candidate body of work (10–15 pieces), printed portfolio selection criteria rubric, keep/cut justification slips, and wall-pin sequencing board mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine programming a 30-minute concert setlist for a chamber ensemble. Including one out-of-tune song purely because the players practiced it back in September does not make the concert feel richer—it breaks the audience's trust right in the middle of the show. Editing a portfolio works the exact same way: write your three criteria at the top of the table, score every piece honestly against them, and remember that cutting a piece from an exhibition does not erase what you learned making it—it lets your strongest works speak clearly without static.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-cut-against-criteria-transfer", title: "Edit a portfolio by defensible criteria: when curating a student film festival reel",
     skillId: S_aivoArt10CutAgainstCriteria, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -384,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "You are editing a 10-minute high-school animation showcase judged on narrative pacing, audio-visual clarity, and visual originality. You have nine minutes of strong films plus one 3-minute student test clip with muffled mic hiss and unfinished stick-figure roughs. Which curatorial decision is most defensible? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are editing a 10-minute high-school animation showcase judged on narrative pacing, audio-visual clarity, and visual originality. You have nine minutes of strong films plus one 3-minute student test clip with muffled mic hiss and unfinished stick-figure roughs. Which curatorial decision is most defensible? Answer with a single key word, number, tap, or card choice.",
-    "You are editing a 10-minute high-school animation showcase judged on narrative pacing, audio-visual clarity, and visual originality. You have nine minutes of strong films plus one 3-minute student test clip with muffled mic hiss and unfinished stick-figure roughs. Which curatorial decision is most defensible? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complete candidate body of work (10–15 pieces), printed portfolio selection criteria rubric, keep/cut justification slips, and wall-pin sequencing board on the desk, you are editing a 10-minute high-school animation showcase judged on narrative pacing, audio-visual clarity, and visual originality. You have nine minutes of strong films plus one 3-minute student test clip with muffled mic hiss and unfinished stick-figure roughs. Which curatorial decision is most defensible? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-cut-against-criteria-show", title: "Edit a portfolio by defensible criteria: show what you know",
     skillId: S_aivoArt10CutAgainstCriteria, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-cut-against-criteria","rubric-cards","help-cards"],
@@ -399,10 +354,8 @@ const activities: Activity[] = [
   }, [
     "Two sophomores submit 6-piece edited portfolios alongside written cut logs. Alex's cut log explains removing four pieces by tying each decision to specific stated criteria (redundancy with a stronger print, unfinished surface craft, off-theme color study, and derivative photo trace). Morgan cuts four pieces with the note 'cut these four because I felt bored looking at them today.' Which editing process is professionally defensible? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two sophomores submit 6-piece edited portfolios alongside written cut logs. Alex's cut log explains removing four pieces by tying each decision to specific stated criteria (redundancy with a stronger print, unfinished surface craft, off-theme color study, and derivative photo trace). Morgan cuts four pieces with the note 'cut these four because I felt bored looking at them today.' Which editing process is professionally defensible? Answer with a single key word, number, tap, or card choice.",
-    "Two sophomores submit 6-piece edited portfolios alongside written cut logs. Alex's cut log explains removing four pieces by tying each decision to specific stated criteria (redundancy with a stronger print, unfinished surface craft, off-theme color study, and derivative photo trace). Morgan cuts four pieces with the note 'cut these four because I felt bored looking at them today.' Which editing process is professionally defensible? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful complete candidate body of work (10–15 pieces), printed portfolio selection criteria rubric, keep/cut justification slips, and wall-pin sequencing board on the desk, two sophomores submit 6-piece edited portfolios alongside written cut logs. Alex's cut log explains removing four pieces by tying each decision to specific stated criteria (redundancy with a stronger print, unfinished surface craft, off-theme color study, and derivative photo trace). Morgan cuts four pieces with the note 'cut these four because I felt bored looking at them today.' Which editing process is professionally defensible? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-follow-patronage-money-instruction", title: "Examine who enabled an artwork: worked example",
     skillId: S_aivoArt10FollowPatronageMoney, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-follow-patronage-money","steps"],
@@ -411,10 +364,8 @@ const activities: Activity[] = [
   }, [
     "Artistic choices do not unfold solely inside a solitary imagination—they are deeply shaped by who funds materials, pays the studio rent, owns the wall, or buys the finished work. Whether a patron is a royal court, religious institution, mercantile guild, municipal public-art board, or commercial print publisher, funding relationships influence medium, scale, subject matter, iconography, and even permissible pigments. Following the patronage trail does not reduce artists to passive puppets; instead, it reveals the real negotiations between institutional priorities, market appetites, and an artist's own visual invention. Follow the worked example step by step; replay or pause any part before continuing.",
     "Artistic choices do not unfold solely inside a solitary imagination—they are deeply shaped by who funds materials, pays the studio rent, owns the wall, or buys the finished work. Whether a patron is a royal court, religious institution, mercantile guild, municipal public-art board, or commercial print publisher, funding relationships influence medium, scale, subject matter, iconography, and even permissible pigments. Following the patronage trail does not reduce artists to passive puppets; instead, it reveals the real negotiations between institutional priorities, market appetites, and an artist's own visual invention. Listen or read along; use a key word, tap, or card when ready.",
-    "Artistic choices do not unfold solely inside a solitary imagination—they are deeply shaped by who funds materials, pays the studio rent, owns the wall, or buys the finished work. Whether a patron is a royal court, religious institution, mercantile guild, municipal public-art board, or commercial print publisher, funding relationships influence medium, scale, subject matter, iconography, and even permissible pigments. Following the patronage trail does not reduce artists to passive puppets; instead, it reveals the real negotiations between institutional priorities, market appetites, and an artist's own visual invention. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful historical patronage contract excerpts, museum provenance sheets, comparative artwork pairs (court commission vs. open market vs. public grant), and patron-influence analysis chart mirroring the lesson board while reading aloud; no response is required yet. Say: Artistic choices do not unfold solely inside a solitary imagination—they are deeply shaped by who funds materials, pays the studio rent, owns the wall, or buys the finished work. Whether a patron is a royal court, religious institution, mercantile guild, municipal public-art board, or commercial print publisher, funding relationships influence medium, scale, subject matter, iconography, and even permissible pigments. Following the patronage trail does not reduce artists to passive puppets; instead, it reveals the real negotiations between institutional priorities, market appetites, and an artist's own visual invention.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-follow-patronage-money-guided", title: "Examine who enabled an artwork: guided practice",
     skillId: S_aivoArt10FollowPatronageMoney, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-follow-patronage-money","steps"],
@@ -424,10 +375,8 @@ const activities: Activity[] = [
   }, [
     "Using the Patronage Case Dossier, how did the shift from Renaissance church/guild commissions (A) to the 17th-century Dutch open merchant market (B) directly alter the physical and thematic choices painters made? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Patronage Case Dossier, how did the shift from Renaissance church/guild commissions (A) to the 17th-century Dutch open merchant market (B) directly alter the physical and thematic choices painters made? Answer with a single key word, number, tap, or card choice.",
-    "Using the Patronage Case Dossier, how did the shift from Renaissance church/guild commissions (A) to the 17th-century Dutch open merchant market (B) directly alter the physical and thematic choices painters made? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical patronage contract excerpts, museum provenance sheets, comparative artwork pairs (court commission vs. open market vs. public grant), and patron-influence analysis chart on the desk, using the Patronage Case Dossier, how did the shift from Renaissance church/guild commissions (A) to the 17th-century Dutch open merchant market (B) directly alter the physical and thematic choices painters made? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-follow-patronage-money-independent", title: "Examine who enabled an artwork: independent check",
     skillId: S_aivoArt10FollowPatronageMoney, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-follow-patronage-money"],
@@ -438,10 +387,8 @@ const activities: Activity[] = [
   }, [
     "In 18th- and 19th-century Edo (Tokyo), commercial print publishers (*hanmoto*) funded *ukiyo-e* woodblock prints, selecting marketable kabuki actors and scenic travel routes while commissioning designers like Hokusai and Hiroshige alongside master block-carvers and printers. What does this publishing model reveal about patronage's role in artistic output? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 18th- and 19th-century Edo (Tokyo), commercial print publishers (*hanmoto*) funded *ukiyo-e* woodblock prints, selecting marketable kabuki actors and scenic travel routes while commissioning designers like Hokusai and Hiroshige alongside master block-carvers and printers. What does this publishing model reveal about patronage's role in artistic output? Answer with a single key word, number, tap, or card choice.",
-    "In 18th- and 19th-century Edo (Tokyo), commercial print publishers (*hanmoto*) funded *ukiyo-e* woodblock prints, selecting marketable kabuki actors and scenic travel routes while commissioning designers like Hokusai and Hiroshige alongside master block-carvers and printers. What does this publishing model reveal about patronage's role in artistic output? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical patronage contract excerpts, museum provenance sheets, comparative artwork pairs (court commission vs. open market vs. public grant), and patron-influence analysis chart on the desk, in 18th- and 19th-century Edo (Tokyo), commercial print publishers (*hanmoto*) funded *ukiyo-e* woodblock prints, selecting marketable kabuki actors and scenic travel routes while commissioning designers like Hokusai and Hiroshige alongside master block-carvers and printers. What does this publishing model reveal about patronage's role in artistic output? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-follow-patronage-money-match", title: "Examine who enabled an artwork: sort and match",
     skillId: S_aivoArt10FollowPatronageMoney, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-follow-patronage-money"],
@@ -457,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "Match each patronage or market structure to the specific artistic decision it most characteristically shaped. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each patronage or market structure to the specific artistic decision it most characteristically shaped. Tap, slide, or name each matching pair.",
-    "Match each patronage or market structure to the specific artistic decision it most characteristically shaped. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful historical patronage contract excerpts, museum provenance sheets, comparative artwork pairs (court commission vs. open market vs. public grant), and patron-influence analysis chart on the desk, match each patronage or market structure to the specific artistic decision it most characteristically shaped. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-follow-patronage-money-check", title: "Examine who enabled an artwork: formative check",
     skillId: S_aivoArt10FollowPatronageMoney, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-follow-patronage-money","rubric-cards"],
@@ -471,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "Why is it historically inaccurate to assume that heavy patronage constraints automatically destroy artistic creativity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is it historically inaccurate to assume that heavy patronage constraints automatically destroy artistic creativity? Answer with a single key word, number, tap, or card choice.",
-    "Why is it historically inaccurate to assume that heavy patronage constraints automatically destroy artistic creativity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical patronage contract excerpts, museum provenance sheets, comparative artwork pairs (court commission vs. open market vs. public grant), and patron-influence analysis chart on the desk, why is it historically inaccurate to assume that heavy patronage constraints automatically destroy artistic creativity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-follow-patronage-money-reteach", title: "Examine who enabled an artwork: another way in",
     skillId: S_aivoArt10FollowPatronageMoney, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-follow-patronage-money","steps"],
@@ -483,10 +426,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you study a historical or contemporary artwork, try asking the detective question: 'Who signed the check, owned the wall, or bought the edition?' A medieval cathedral bishop funding a 25-foot golden altarpiece creates completely different possibilities—and limits—than a 1930s federal agency funding a public library mural or a modern sneaker brand commissioning a limited graphic drop. Tracing the funding chain lets you spot exactly where an artist fulfilled a patron's brief and where they slipped in daring personal vision. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you study a historical or contemporary artwork, try asking the detective question: 'Who signed the check, owned the wall, or bought the edition?' A medieval cathedral bishop funding a 25-foot golden altarpiece creates completely different possibilities—and limits—than a 1930s federal agency funding a public library mural or a modern sneaker brand commissioning a limited graphic drop. Tracing the funding chain lets you spot exactly where an artist fulfilled a patron's brief and where they slipped in daring personal vision. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you study a historical or contemporary artwork, try asking the detective question: 'Who signed the check, owned the wall, or bought the edition?' A medieval cathedral bishop funding a 25-foot golden altarpiece creates completely different possibilities—and limits—than a 1930s federal agency funding a public library mural or a modern sneaker brand commissioning a limited graphic drop. Tracing the funding chain lets you spot exactly where an artist fulfilled a patron's brief and where they slipped in daring personal vision. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful historical patronage contract excerpts, museum provenance sheets, comparative artwork pairs (court commission vs. open market vs. public grant), and patron-influence analysis chart mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you study a historical or contemporary artwork, try asking the detective question: 'Who signed the check, owned the wall, or bought the edition?' A medieval cathedral bishop funding a 25-foot golden altarpiece creates completely different possibilities—and limits—than a 1930s federal agency funding a public library mural or a modern sneaker brand commissioning a limited graphic drop. Tracing the funding chain lets you spot exactly where an artist fulfilled a patron's brief and where they slipped in daring personal vision.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-follow-patronage-money-transfer", title: "Examine who enabled an artwork: in a contemporary public-art commission review",
     skillId: S_aivoArt10FollowPatronageMoney, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -498,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "Your city's transit authority uses a 'Percent for Art' public budget to commission a ceramic tile mural for a new bus rapid-transit station, requiring weatherproof slip-resistant materials, community stakeholder input, and zero commercial logos. How does this public patronage framework shape the commissioned artist's decisions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your city's transit authority uses a 'Percent for Art' public budget to commission a ceramic tile mural for a new bus rapid-transit station, requiring weatherproof slip-resistant materials, community stakeholder input, and zero commercial logos. How does this public patronage framework shape the commissioned artist's decisions? Answer with a single key word, number, tap, or card choice.",
-    "Your city's transit authority uses a 'Percent for Art' public budget to commission a ceramic tile mural for a new bus rapid-transit station, requiring weatherproof slip-resistant materials, community stakeholder input, and zero commercial logos. How does this public patronage framework shape the commissioned artist's decisions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical patronage contract excerpts, museum provenance sheets, comparative artwork pairs (court commission vs. open market vs. public grant), and patron-influence analysis chart on the desk, your city's transit authority uses a 'Percent for Art' public budget to commission a ceramic tile mural for a new bus rapid-transit station, requiring weatherproof slip-resistant materials, community stakeholder input, and zero commercial logos. How does this public patronage framework shape the commissioned artist's decisions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-follow-patronage-money-show", title: "Examine who enabled an artwork: show what you know",
     skillId: S_aivoArt10FollowPatronageMoney, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-follow-patronage-money","rubric-cards","help-cards"],
@@ -513,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "Compare two historical analyses examining why Renaissance patron Giovanni Arnolfini or Medici family contracts mattered. Analysis 1 links specific contract clauses—pigment grades, gold-leaf budgets, family crests, and chapel sightlines—directly to compositional and material choices inside the paintings; Analysis 2 writes that 'wealthy people liked art, so painters naturally painted nice pictures for them.' Which analysis demonstrates rigorous patronage evaluation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two historical analyses examining why Renaissance patron Giovanni Arnolfini or Medici family contracts mattered. Analysis 1 links specific contract clauses—pigment grades, gold-leaf budgets, family crests, and chapel sightlines—directly to compositional and material choices inside the paintings; Analysis 2 writes that 'wealthy people liked art, so painters naturally painted nice pictures for them.' Which analysis demonstrates rigorous patronage evaluation? Answer with a single key word, number, tap, or card choice.",
-    "Compare two historical analyses examining why Renaissance patron Giovanni Arnolfini or Medici family contracts mattered. Analysis 1 links specific contract clauses—pigment grades, gold-leaf budgets, family crests, and chapel sightlines—directly to compositional and material choices inside the paintings; Analysis 2 writes that 'wealthy people liked art, so painters naturally painted nice pictures for them.' Which analysis demonstrates rigorous patronage evaluation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical patronage contract excerpts, museum provenance sheets, comparative artwork pairs (court commission vs. open market vs. public grant), and patron-influence analysis chart on the desk, compare two historical analyses examining why Renaissance patron Giovanni Arnolfini or Medici family contracts mattered. Analysis 1 links specific contract clauses—pigment grades, gold-leaf budgets, family crests, and chapel sightlines—directly to compositional and material choices inside the paintings; Analysis 2 writes that 'wealthy people liked art, so painters naturally painted nice pictures for them.' Which analysis demonstrates rigorous patronage evaluation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-hold-harmony-media-instruction", title: "Translate a palette across media: worked example",
     skillId: S_aivoArt10HoldHarmonyMedia, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-hold-harmony-media","steps"],
@@ -524,10 +461,8 @@ const activities: Activity[] = [
   }, [
     "Holding one color harmony intact across two completely different media—such as matte gouache on cotton paper and a backlit digital illustration or CMYK inkjet print—is a signature Grade 10 technical challenge. Physical paint and printed ink operate through subtractive color mixing (pigments absorb light), whereas digital screens operate through additive RGB light emission, giving screens glowing cyan and neon greens that fall completely outside physical ink or paint gamuts. Furthermore, water-based paints like gouache shift in value as they dry, and warm room bulbs skew perceived temperature. Maintaining color harmony across media demands swatch proofing, gamut awareness, and deliberate corrective adjustments rather than trusting uncalibrated eyes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Holding one color harmony intact across two completely different media—such as matte gouache on cotton paper and a backlit digital illustration or CMYK inkjet print—is a signature Grade 10 technical challenge. Physical paint and printed ink operate through subtractive color mixing (pigments absorb light), whereas digital screens operate through additive RGB light emission, giving screens glowing cyan and neon greens that fall completely outside physical ink or paint gamuts. Furthermore, water-based paints like gouache shift in value as they dry, and warm room bulbs skew perceived temperature. Maintaining color harmony across media demands swatch proofing, gamut awareness, and deliberate corrective adjustments rather than trusting uncalibrated eyes. Listen or read along; use a key word, tap, or card when ready.",
-    "Holding one color harmony intact across two completely different media—such as matte gouache on cotton paper and a backlit digital illustration or CMYK inkjet print—is a signature Grade 10 technical challenge. Physical paint and printed ink operate through subtractive color mixing (pigments absorb light), whereas digital screens operate through additive RGB light emission, giving screens glowing cyan and neon greens that fall completely outside physical ink or paint gamuts. Furthermore, water-based paints like gouache shift in value as they dry, and warm room bulbs skew perceived temperature. Maintaining color harmony across media demands swatch proofing, gamut awareness, and deliberate corrective adjustments rather than trusting uncalibrated eyes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful physical gouache/acrylic color harmony strip, calibrated digital tablet or monitor displaying RGB/CMYK color swatches, printed test proof strip, daylight viewing lamp (5000K), and color-drift log mirroring the lesson board while reading aloud; no response is required yet. Say: Holding one color harmony intact across two completely different media—such as matte gouache on cotton paper and a backlit digital illustration or CMYK inkjet print—is a signature Grade 10 technical challenge. Physical paint and printed ink operate through subtractive color mixing (pigments absorb light), whereas digital screens operate through additive RGB light emission, giving screens glowing cyan and neon greens that fall completely outside physical ink or paint gamuts. Furthermore, water-based paints like gouache shift in value as they dry, and warm room bulbs skew perceived temperature. Maintaining color harmony across media demands swatch proofing, gamut awareness, and deliberate corrective adjustments rather than trusting uncalibrated eyes.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-hold-harmony-media-guided", title: "Translate a palette across media: guided practice",
     skillId: S_aivoArt10HoldHarmonyMedia, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-hold-harmony-media","steps"],
@@ -536,10 +471,8 @@ const activities: Activity[] = [
   }, [
     "You design a triadic poster harmony digitally on a bright RGB tablet using electric cyan, warm coral, and deep plum. When you print a CMYK test proof and match the palette in physical acrylic paint, the glowing cyan drops into a dull teal-blue and breaks the crisp visual balance with the coral. What corrective step restores the planned harmony across media? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You design a triadic poster harmony digitally on a bright RGB tablet using electric cyan, warm coral, and deep plum. When you print a CMYK test proof and match the palette in physical acrylic paint, the glowing cyan drops into a dull teal-blue and breaks the crisp visual balance with the coral. What corrective step restores the planned harmony across media? Answer with a single key word, number, tap, or card choice.",
-    "You design a triadic poster harmony digitally on a bright RGB tablet using electric cyan, warm coral, and deep plum. When you print a CMYK test proof and match the palette in physical acrylic paint, the glowing cyan drops into a dull teal-blue and breaks the crisp visual balance with the coral. What corrective step restores the planned harmony across media? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful physical gouache/acrylic color harmony strip, calibrated digital tablet or monitor displaying RGB/CMYK color swatches, printed test proof strip, daylight viewing lamp (5000K), and color-drift log on the desk, you design a triadic poster harmony digitally on a bright RGB tablet using electric cyan, warm coral, and deep plum. When you print a CMYK test proof and match the palette in physical acrylic paint, the glowing cyan drops into a dull teal-blue and breaks the crisp visual balance with the coral. What corrective step restores the planned harmony across media? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-hold-harmony-media-independent", title: "Translate a palette across media: independent check",
     skillId: S_aivoArt10HoldHarmonyMedia, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-hold-harmony-media"],
@@ -549,10 +482,8 @@ const activities: Activity[] = [
   }, [
     "A student matches a muted analogous palette of sage green, ochre, and slate blue from a gouache painting into a digital vector map. Under warm yellow bedroom lamplight, the physical painting looks warmly golden, so the student pushes the digital file heavily toward orange—yet in crisp studio daylight the next morning, the two pieces clash sharply. What caused this color drift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student matches a muted analogous palette of sage green, ochre, and slate blue from a gouache painting into a digital vector map. Under warm yellow bedroom lamplight, the physical painting looks warmly golden, so the student pushes the digital file heavily toward orange—yet in crisp studio daylight the next morning, the two pieces clash sharply. What caused this color drift? Answer with a single key word, number, tap, or card choice.",
-    "A student matches a muted analogous palette of sage green, ochre, and slate blue from a gouache painting into a digital vector map. Under warm yellow bedroom lamplight, the physical painting looks warmly golden, so the student pushes the digital file heavily toward orange—yet in crisp studio daylight the next morning, the two pieces clash sharply. What caused this color drift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful physical gouache/acrylic color harmony strip, calibrated digital tablet or monitor displaying RGB/CMYK color swatches, printed test proof strip, daylight viewing lamp (5000K), and color-drift log on the desk, a student matches a muted analogous palette of sage green, ochre, and slate blue from a gouache painting into a digital vector map. Under warm yellow bedroom lamplight, the physical painting looks warmly golden, so the student pushes the digital file heavily toward orange—yet in crisp studio daylight the next morning, the two pieces clash sharply. What caused this color drift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-hold-harmony-media-match", title: "Translate a palette across media: sort and match",
     skillId: S_aivoArt10HoldHarmonyMedia, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-hold-harmony-media"],
@@ -567,10 +498,8 @@ const activities: Activity[] = [
   }, [
     "Match each cross-media color drift symptom to the physical or digital correction that brings both media back into unified harmony. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each cross-media color drift symptom to the physical or digital correction that brings both media back into unified harmony. Tap, slide, or name each matching pair.",
-    "Match each cross-media color drift symptom to the physical or digital correction that brings both media back into unified harmony. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful physical gouache/acrylic color harmony strip, calibrated digital tablet or monitor displaying RGB/CMYK color swatches, printed test proof strip, daylight viewing lamp (5000K), and color-drift log on the desk, match each cross-media color drift symptom to the physical or digital correction that brings both media back into unified harmony. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-hold-harmony-media-check", title: "Translate a palette across media: formative check",
     skillId: S_aivoArt10HoldHarmonyMedia, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-hold-harmony-media","rubric-cards"],
@@ -580,10 +509,8 @@ const activities: Activity[] = [
   }, [
     "Why is preserving relative color relationships (value contrast, temperature balance, and dominant-versus-accent chroma) often more effective across two media than obsessing over an impossible 100-percent spectral match? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is preserving relative color relationships (value contrast, temperature balance, and dominant-versus-accent chroma) often more effective across two media than obsessing over an impossible 100-percent spectral match? Answer with a single key word, number, tap, or card choice.",
-    "Why is preserving relative color relationships (value contrast, temperature balance, and dominant-versus-accent chroma) often more effective across two media than obsessing over an impossible 100-percent spectral match? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful physical gouache/acrylic color harmony strip, calibrated digital tablet or monitor displaying RGB/CMYK color swatches, printed test proof strip, daylight viewing lamp (5000K), and color-drift log on the desk, why is preserving relative color relationships (value contrast, temperature balance, and dominant-versus-accent chroma) often more effective across two media than obsessing over an impossible 100-percent spectral match? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-hold-harmony-media-reteach", title: "Translate a palette across media: another way in",
     skillId: S_aivoArt10HoldHarmonyMedia, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-hold-harmony-media","steps"],
@@ -591,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "Think of translating a palette from paint to screen like transposing a song from an acoustic cello to a grand piano. A cello sustains bowing resonance differently from struck piano hammers—yet if you preserve the exact harmonic intervals between the notes, listeners hear the exact same chord unmistakably. Always view your dried paint swatch and your screen under steady daylight, test a printed proof early, and adjust out-of-gamut digital neon hues or drying-dark acrylics until the proportional harmony locks across both surfaces. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of translating a palette from paint to screen like transposing a song from an acoustic cello to a grand piano. A cello sustains bowing resonance differently from struck piano hammers—yet if you preserve the exact harmonic intervals between the notes, listeners hear the exact same chord unmistakably. Always view your dried paint swatch and your screen under steady daylight, test a printed proof early, and adjust out-of-gamut digital neon hues or drying-dark acrylics until the proportional harmony locks across both surfaces. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of translating a palette from paint to screen like transposing a song from an acoustic cello to a grand piano. A cello sustains bowing resonance differently from struck piano hammers—yet if you preserve the exact harmonic intervals between the notes, listeners hear the exact same chord unmistakably. Always view your dried paint swatch and your screen under steady daylight, test a printed proof early, and adjust out-of-gamut digital neon hues or drying-dark acrylics until the proportional harmony locks across both surfaces. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful physical gouache/acrylic color harmony strip, calibrated digital tablet or monitor displaying RGB/CMYK color swatches, printed test proof strip, daylight viewing lamp (5000K), and color-drift log mirroring the lesson board while reading aloud; no response is required yet. Say: Think of translating a palette from paint to screen like transposing a song from an acoustic cello to a grand piano. A cello sustains bowing resonance differently from struck piano hammers—yet if you preserve the exact harmonic intervals between the notes, listeners hear the exact same chord unmistakably. Always view your dried paint swatch and your screen under steady daylight, test a printed proof early, and adjust out-of-gamut digital neon hues or drying-dark acrylics until the proportional harmony locks across both surfaces.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-hold-harmony-media-transfer", title: "Translate a palette across media: for a hybrid zine and web launch",
     skillId: S_aivoArt10HoldHarmonyMedia, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -605,10 +530,8 @@ const activities: Activity[] = [
   }, [
     "Your art collective releases a split-complementary zine—deep teal, terracotta orange, and soft cream—printed on risograph paper alongside a companion promotional website. On the first print proof, the uncoated cream stock mutes the teal and makes terracotta read darker than on screen. How should you harmonize the print and web pair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your art collective releases a split-complementary zine—deep teal, terracotta orange, and soft cream—printed on risograph paper alongside a companion promotional website. On the first print proof, the uncoated cream stock mutes the teal and makes terracotta read darker than on screen. How should you harmonize the print and web pair? Answer with a single key word, number, tap, or card choice.",
-    "Your art collective releases a split-complementary zine—deep teal, terracotta orange, and soft cream—printed on risograph paper alongside a companion promotional website. On the first print proof, the uncoated cream stock mutes the teal and makes terracotta read darker than on screen. How should you harmonize the print and web pair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful physical gouache/acrylic color harmony strip, calibrated digital tablet or monitor displaying RGB/CMYK color swatches, printed test proof strip, daylight viewing lamp (5000K), and color-drift log on the desk, your art collective releases a split-complementary zine—deep teal, terracotta orange, and soft cream—printed on risograph paper alongside a companion promotional website. On the first print proof, the uncoated cream stock mutes the teal and makes terracotta read darker than on screen. How should you harmonize the print and web pair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-hold-harmony-media-show", title: "Translate a palette across media: show what you know",
     skillId: S_aivoArt10HoldHarmonyMedia, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-hold-harmony-media","rubric-cards","help-cards"],
@@ -619,10 +542,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate two students translating a warm-cool split-complementary palette from acrylic canvas to digital poster. Student 1 dries physical swatch chips, checks them beside the screen under neutral daylight, soft-proofs the digital file to catch out-of-gamut blues, and documents two corrective adjustments that aligned both pieces; Student 2 photographs the wet canvas with a phone flash and uses the auto-eyedropper tool directly on the glare-washed pixels. Whose workflow preserves cross-media harmony? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate two students translating a warm-cool split-complementary palette from acrylic canvas to digital poster. Student 1 dries physical swatch chips, checks them beside the screen under neutral daylight, soft-proofs the digital file to catch out-of-gamut blues, and documents two corrective adjustments that aligned both pieces; Student 2 photographs the wet canvas with a phone flash and uses the auto-eyedropper tool directly on the glare-washed pixels. Whose workflow preserves cross-media harmony? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate two students translating a warm-cool split-complementary palette from acrylic canvas to digital poster. Student 1 dries physical swatch chips, checks them beside the screen under neutral daylight, soft-proofs the digital file to catch out-of-gamut blues, and documents two corrective adjustments that aligned both pieces; Student 2 photographs the wet canvas with a phone flash and uses the auto-eyedropper tool directly on the glare-washed pixels. Whose workflow preserves cross-media harmony? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful physical gouache/acrylic color harmony strip, calibrated digital tablet or monitor displaying RGB/CMYK color swatches, printed test proof strip, daylight viewing lamp (5000K), and color-drift log on the desk, evaluate two students translating a warm-cool split-complementary palette from acrylic canvas to digital poster. Student 1 dries physical swatch chips, checks them beside the screen under neutral daylight, soft-proofs the digital file to catch out-of-gamut blues, and documents two corrective adjustments that aligned both pieces; Student 2 photographs the wet canvas with a phone flash and uses the auto-eyedropper tool directly on the glare-washed pixels. Whose workflow preserves cross-media harmony? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-isolate-dominant-principle-instruction", title: "Prioritize one organizing principle: worked example",
     skillId: S_aivoArt10IsolateDominantPrinciple, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-isolate-dominant-principle","steps"],
@@ -630,10 +551,8 @@ const activities: Activity[] = [
   }, [
     "Every finished artwork involves multiple design principles at once—balance, unity, proportion, and rhythm never completely vanish. However, when an artist tries to shout five principles at equal volume simultaneously, compositions turn noisy and unfocused. Building a studio piece around ONE unmistakable dominant organizing principle—while deliberately subordinating all other principles to support it—forces crystal-clear visual hierarchy. Pairing the finished work with a tight one-line caption that names the dominant principle and explains the exact visual mechanism proving it trains concise studio intentionality. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every finished artwork involves multiple design principles at once—balance, unity, proportion, and rhythm never completely vanish. However, when an artist tries to shout five principles at equal volume simultaneously, compositions turn noisy and unfocused. Building a studio piece around ONE unmistakable dominant organizing principle—while deliberately subordinating all other principles to support it—forces crystal-clear visual hierarchy. Pairing the finished work with a tight one-line caption that names the dominant principle and explains the exact visual mechanism proving it trains concise studio intentionality. Listen or read along; use a key word, tap, or card when ready.",
-    "Every finished artwork involves multiple design principles at once—balance, unity, proportion, and rhythm never completely vanish. However, when an artist tries to shout five principles at equal volume simultaneously, compositions turn noisy and unfocused. Building a studio piece around ONE unmistakable dominant organizing principle—while deliberately subordinating all other principles to support it—forces crystal-clear visual hierarchy. Pairing the finished work with a tight one-line caption that names the dominant principle and explains the exact visual mechanism proving it trains concise studio intentionality. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful design principle anchor cards (Rhythm, Emphasis, Radial Balance, Contrast, Proportion, Movement), studio drawing/collage supplies, and one-line exhibition caption strips mirroring the lesson board while reading aloud; no response is required yet. Say: Every finished artwork involves multiple design principles at once—balance, unity, proportion, and rhythm never completely vanish. However, when an artist tries to shout five principles at equal volume simultaneously, compositions turn noisy and unfocused. Building a studio piece around ONE unmistakable dominant organizing principle—while deliberately subordinating all other principles to support it—forces crystal-clear visual hierarchy. Pairing the finished work with a tight one-line caption that names the dominant principle and explains the exact visual mechanism proving it trains concise studio intentionality.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-isolate-dominant-principle-guided", title: "Prioritize one organizing principle: guided practice",
     skillId: S_aivoArt10IsolateDominantPrinciple, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-isolate-dominant-principle","steps"],
@@ -642,10 +561,8 @@ const activities: Activity[] = [
   }, [
     "A student designs a charcoal architectural composition intended to showcase Rhythm as its single dominant organizing principle. Which visual plan keeps Rhythm unmistakably in command rather than allowing competing focal gimmicks to hijack the frame? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student designs a charcoal architectural composition intended to showcase Rhythm as its single dominant organizing principle. Which visual plan keeps Rhythm unmistakably in command rather than allowing competing focal gimmicks to hijack the frame? Answer with a single key word, number, tap, or card choice.",
-    "A student designs a charcoal architectural composition intended to showcase Rhythm as its single dominant organizing principle. Which visual plan keeps Rhythm unmistakably in command rather than allowing competing focal gimmicks to hijack the frame? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful design principle anchor cards (Rhythm, Emphasis, Radial Balance, Contrast, Proportion, Movement), studio drawing/collage supplies, and one-line exhibition caption strips on the desk, a student designs a charcoal architectural composition intended to showcase Rhythm as its single dominant organizing principle. Which visual plan keeps Rhythm unmistakably in command rather than allowing competing focal gimmicks to hijack the frame? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-isolate-dominant-principle-independent", title: "Prioritize one organizing principle: independent check",
     skillId: S_aivoArt10IsolateDominantPrinciple, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-isolate-dominant-principle"],
@@ -655,10 +572,8 @@ const activities: Activity[] = [
   }, [
     "Inspect three candidate one-line captions written to accompany a monochrome woodcut where a tiny crisp white sailboat sits isolated against an expanse of deep dark storm waves. Which caption accurately states the dominant principle and its concrete visual mechanism? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect three candidate one-line captions written to accompany a monochrome woodcut where a tiny crisp white sailboat sits isolated against an expanse of deep dark storm waves. Which caption accurately states the dominant principle and its concrete visual mechanism? Answer with a single key word, number, tap, or card choice.",
-    "Inspect three candidate one-line captions written to accompany a monochrome woodcut where a tiny crisp white sailboat sits isolated against an expanse of deep dark storm waves. Which caption accurately states the dominant principle and its concrete visual mechanism? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful design principle anchor cards (Rhythm, Emphasis, Radial Balance, Contrast, Proportion, Movement), studio drawing/collage supplies, and one-line exhibition caption strips on the desk, inspect three candidate one-line captions written to accompany a monochrome woodcut where a tiny crisp white sailboat sits isolated against an expanse of deep dark storm waves. Which caption accurately states the dominant principle and its concrete visual mechanism? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-isolate-dominant-principle-match", title: "Prioritize one organizing principle: sort and match",
     skillId: S_aivoArt10IsolateDominantPrinciple, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-isolate-dominant-principle"],
@@ -673,10 +588,8 @@ const activities: Activity[] = [
   }, [
     "Match each concise studio design strategy to the single dominant organizing principle it places in command. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each concise studio design strategy to the single dominant organizing principle it places in command. Tap, slide, or name each matching pair.",
-    "Match each concise studio design strategy to the single dominant organizing principle it places in command. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful design principle anchor cards (Rhythm, Emphasis, Radial Balance, Contrast, Proportion, Movement), studio drawing/collage supplies, and one-line exhibition caption strips on the desk, match each concise studio design strategy to the single dominant organizing principle it places in command. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-isolate-dominant-principle-check", title: "Prioritize one organizing principle: formative check",
     skillId: S_aivoArt10IsolateDominantPrinciple, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-isolate-dominant-principle","rubric-cards"],
@@ -686,10 +599,8 @@ const activities: Activity[] = [
   }, [
     "During critique, you review a classmate's collage built to isolate Asymmetric Balance, yet the classmate also added bright fluorescent glitter stars, frantic swirling arrows, and oversized text headlines competing in every corner. What focused diagnostic advice helps restore one dominant principle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During critique, you review a classmate's collage built to isolate Asymmetric Balance, yet the classmate also added bright fluorescent glitter stars, frantic swirling arrows, and oversized text headlines competing in every corner. What focused diagnostic advice helps restore one dominant principle? Answer with a single key word, number, tap, or card choice.",
-    "During critique, you review a classmate's collage built to isolate Asymmetric Balance, yet the classmate also added bright fluorescent glitter stars, frantic swirling arrows, and oversized text headlines competing in every corner. What focused diagnostic advice helps restore one dominant principle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful design principle anchor cards (Rhythm, Emphasis, Radial Balance, Contrast, Proportion, Movement), studio drawing/collage supplies, and one-line exhibition caption strips on the desk, during critique, you review a classmate's collage built to isolate Asymmetric Balance, yet the classmate also added bright fluorescent glitter stars, frantic swirling arrows, and oversized text headlines competing in every corner. What focused diagnostic advice helps restore one dominant principle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-isolate-dominant-principle-reteach", title: "Prioritize one organizing principle: another way in",
     skillId: S_aivoArt10IsolateDominantPrinciple, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-isolate-dominant-principle","steps"],
@@ -697,10 +608,8 @@ const activities: Activity[] = [
   }, [
     "Think of a jazz trio performing a solo feature: the drums and bass do not stop playing, yet they lower their volume and lock into a calm pocket so the trumpet solo clearly leads the entire room. When isolating one dominant design principle, other principles still exist quietly in the background—but one clear lead principle makes 80 percent of the structural decisions, and your one-line caption names that soloist and exactly how it holds the stage. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a jazz trio performing a solo feature: the drums and bass do not stop playing, yet they lower their volume and lock into a calm pocket so the trumpet solo clearly leads the entire room. When isolating one dominant design principle, other principles still exist quietly in the background—but one clear lead principle makes 80 percent of the structural decisions, and your one-line caption names that soloist and exactly how it holds the stage. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a jazz trio performing a solo feature: the drums and bass do not stop playing, yet they lower their volume and lock into a calm pocket so the trumpet solo clearly leads the entire room. When isolating one dominant design principle, other principles still exist quietly in the background—but one clear lead principle makes 80 percent of the structural decisions, and your one-line caption names that soloist and exactly how it holds the stage. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful design principle anchor cards (Rhythm, Emphasis, Radial Balance, Contrast, Proportion, Movement), studio drawing/collage supplies, and one-line exhibition caption strips mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a jazz trio performing a solo feature: the drums and bass do not stop playing, yet they lower their volume and lock into a calm pocket so the trumpet solo clearly leads the entire room. When isolating one dominant design principle, other principles still exist quietly in the background—but one clear lead principle makes 80 percent of the structural decisions, and your one-line caption names that soloist and exactly how it holds the stage.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-isolate-dominant-principle-transfer", title: "Prioritize one organizing principle: when briefing a museum exhibition designer",
     skillId: S_aivoArt10IsolateDominantPrinciple, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -711,10 +620,8 @@ const activities: Activity[] = [
   }, [
     "You are designing a banner series for a science museum gallery on wave physics, and the lead curator asks each banner to spotlight a single dominant principle with a one-line design rationale. For the acoustics banner, which layout and caption combo hits the brief cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are designing a banner series for a science museum gallery on wave physics, and the lead curator asks each banner to spotlight a single dominant principle with a one-line design rationale. For the acoustics banner, which layout and caption combo hits the brief cleanly? Answer with a single key word, number, tap, or card choice.",
-    "You are designing a banner series for a science museum gallery on wave physics, and the lead curator asks each banner to spotlight a single dominant principle with a one-line design rationale. For the acoustics banner, which layout and caption combo hits the brief cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful design principle anchor cards (Rhythm, Emphasis, Radial Balance, Contrast, Proportion, Movement), studio drawing/collage supplies, and one-line exhibition caption strips on the desk, you are designing a banner series for a science museum gallery on wave physics, and the lead curator asks each banner to spotlight a single dominant principle with a one-line design rationale. For the acoustics banner, which layout and caption combo hits the brief cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-isolate-dominant-principle-show", title: "Prioritize one organizing principle: show what you know",
     skillId: S_aivoArt10IsolateDominantPrinciple, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-isolate-dominant-principle","rubric-cards","help-cards"],
@@ -725,10 +632,8 @@ const activities: Activity[] = [
   }, [
     "Compare two sophomore studies built to isolate Scale/Proportion as their dominant principle. Study A draws a colossal realistic moth resting gently atop a miniature skyline of apartment roofs, captioned 'Dominant Principle: Proportion — inverting expected size ratios between insect and cityscape commands immediate visual tension'; Study B draws five accurately proportioned butterflies scattered across flowers, captioned 'Dominant Principle: Proportion — all insects are drawn neatly to life size.' Whose piece and caption isolate Proportion as the driving design engine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two sophomore studies built to isolate Scale/Proportion as their dominant principle. Study A draws a colossal realistic moth resting gently atop a miniature skyline of apartment roofs, captioned 'Dominant Principle: Proportion — inverting expected size ratios between insect and cityscape commands immediate visual tension'; Study B draws five accurately proportioned butterflies scattered across flowers, captioned 'Dominant Principle: Proportion — all insects are drawn neatly to life size.' Whose piece and caption isolate Proportion as the driving design engine? Answer with a single key word, number, tap, or card choice.",
-    "Compare two sophomore studies built to isolate Scale/Proportion as their dominant principle. Study A draws a colossal realistic moth resting gently atop a miniature skyline of apartment roofs, captioned 'Dominant Principle: Proportion — inverting expected size ratios between insect and cityscape commands immediate visual tension'; Study B draws five accurately proportioned butterflies scattered across flowers, captioned 'Dominant Principle: Proportion — all insects are drawn neatly to life size.' Whose piece and caption isolate Proportion as the driving design engine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful design principle anchor cards (Rhythm, Emphasis, Radial Balance, Contrast, Proportion, Movement), studio drawing/collage supplies, and one-line exhibition caption strips on the desk, compare two sophomore studies built to isolate Scale/Proportion as their dominant principle. Study A draws a colossal realistic moth resting gently atop a miniature skyline of apartment roofs, captioned 'Dominant Principle: Proportion — inverting expected size ratios between insect and cityscape commands immediate visual tension'; Study B draws five accurately proportioned butterflies scattered across flowers, captioned 'Dominant Principle: Proportion — all insects are drawn neatly to life size.' Whose piece and caption isolate Proportion as the driving design engine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mass-thumbnail-values-instruction", title: "Reduce complexity to major tonal groups: worked example",
     skillId: S_aivoArt10MassThumbnailValues, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mass-thumbnail-values","steps"],
@@ -736,10 +641,8 @@ const activities: Activity[] = [
   }, [
     "Complex scenes—tangled bicycle racks, crowded markets, ornate forest canopies—quickly turn visually illegible when an artist jumps straight into outlining hundreds of tiny details. Master painters and concept illustrators first compress the entire subject into three or four linked value masses (typically white/light, light-midtone, dark-midtone, and deep dark) inside tiny two-inch thumbnails. Merging adjacent shadows into unified dark shapes and grouping sunlit surfaces into clean light shapes ensures the picture reads instantaneously from across a gallery wall. If a composition collapses into gray static at thumbnail scale, adding fine surface detail on a large canvas will never rescue it. Follow the worked example step by step; replay or pause any part before continuing.",
     "Complex scenes—tangled bicycle racks, crowded markets, ornate forest canopies—quickly turn visually illegible when an artist jumps straight into outlining hundreds of tiny details. Master painters and concept illustrators first compress the entire subject into three or four linked value masses (typically white/light, light-midtone, dark-midtone, and deep dark) inside tiny two-inch thumbnails. Merging adjacent shadows into unified dark shapes and grouping sunlit surfaces into clean light shapes ensures the picture reads instantaneously from across a gallery wall. If a composition collapses into gray static at thumbnail scale, adding fine surface detail on a large canvas will never rescue it. Listen or read along; use a key word, tap, or card when ready.",
-    "Complex scenes—tangled bicycle racks, crowded markets, ornate forest canopies—quickly turn visually illegible when an artist jumps straight into outlining hundreds of tiny details. Master painters and concept illustrators first compress the entire subject into three or four linked value masses (typically white/light, light-midtone, dark-midtone, and deep dark) inside tiny two-inch thumbnails. Merging adjacent shadows into unified dark shapes and grouping sunlit surfaces into clean light shapes ensures the picture reads instantaneously from across a gallery wall. If a composition collapses into gray static at thumbnail scale, adding fine surface detail on a large canvas will never rescue it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3-value and 4-value broad chisel markers (white, light gray, dark gray, black), 2 × 3 in. thumbnail grid pad, squinting reducer glass or monochrome reference photo, and charcoal blocks mirroring the lesson board while reading aloud; no response is required yet. Say: Complex scenes—tangled bicycle racks, crowded markets, ornate forest canopies—quickly turn visually illegible when an artist jumps straight into outlining hundreds of tiny details. Master painters and concept illustrators first compress the entire subject into three or four linked value masses (typically white/light, light-midtone, dark-midtone, and deep dark) inside tiny two-inch thumbnails. Merging adjacent shadows into unified dark shapes and grouping sunlit surfaces into clean light shapes ensures the picture reads instantaneously from across a gallery wall. If a composition collapses into gray static at thumbnail scale, adding fine surface detail on a large canvas will never rescue it.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mass-thumbnail-values-guided", title: "Reduce complexity to major tonal groups: guided practice",
     skillId: S_aivoArt10MassThumbnailValues, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mass-thumbnail-values","steps"],
@@ -748,10 +651,8 @@ const activities: Activity[] = [
   }, [
     "You are simplifying a cluttered greenhouse interior filled with forty potted plants, iron rafters, and glass panes into a 2-by-3-inch four-value marker thumbnail. Which massing decision produces the clearest structural read at thumbnail size? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are simplifying a cluttered greenhouse interior filled with forty potted plants, iron rafters, and glass panes into a 2-by-3-inch four-value marker thumbnail. Which massing decision produces the clearest structural read at thumbnail size? Answer with a single key word, number, tap, or card choice.",
-    "You are simplifying a cluttered greenhouse interior filled with forty potted plants, iron rafters, and glass panes into a 2-by-3-inch four-value marker thumbnail. Which massing decision produces the clearest structural read at thumbnail size? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-value and 4-value broad chisel markers (white, light gray, dark gray, black), 2 × 3 in. thumbnail grid pad, squinting reducer glass or monochrome reference photo, and charcoal blocks on the desk, you are simplifying a cluttered greenhouse interior filled with forty potted plants, iron rafters, and glass panes into a 2-by-3-inch four-value marker thumbnail. Which massing decision produces the clearest structural read at thumbnail size? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mass-thumbnail-values-independent", title: "Reduce complexity to major tonal groups: independent check",
     skillId: S_aivoArt10MassThumbnailValues, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mass-thumbnail-values"],
@@ -761,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "A student presents a large detailed charcoal drawing of a rocky waterfall that feels strangely chaotic from six feet away. Shrinking a photo of the drawing down to postage-stamp size reveals scattered little black speckles and bright white dots spread evenly across every inch—known as 'salt-and-pepper' value breakup. What thumbnail planning step prevents that problem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student presents a large detailed charcoal drawing of a rocky waterfall that feels strangely chaotic from six feet away. Shrinking a photo of the drawing down to postage-stamp size reveals scattered little black speckles and bright white dots spread evenly across every inch—known as 'salt-and-pepper' value breakup. What thumbnail planning step prevents that problem? Answer with a single key word, number, tap, or card choice.",
-    "A student presents a large detailed charcoal drawing of a rocky waterfall that feels strangely chaotic from six feet away. Shrinking a photo of the drawing down to postage-stamp size reveals scattered little black speckles and bright white dots spread evenly across every inch—known as 'salt-and-pepper' value breakup. What thumbnail planning step prevents that problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-value and 4-value broad chisel markers (white, light gray, dark gray, black), 2 × 3 in. thumbnail grid pad, squinting reducer glass or monochrome reference photo, and charcoal blocks on the desk, a student presents a large detailed charcoal drawing of a rocky waterfall that feels strangely chaotic from six feet away. Shrinking a photo of the drawing down to postage-stamp size reveals scattered little black speckles and bright white dots spread evenly across every inch—known as 'salt-and-pepper' value breakup. What thumbnail planning step prevents that problem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mass-thumbnail-values-match", title: "Reduce complexity to major tonal groups: sort and match",
     skillId: S_aivoArt10MassThumbnailValues, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mass-thumbnail-values"],
@@ -779,10 +678,8 @@ const activities: Activity[] = [
   }, [
     "Sort each thumbnailing habit into whether it produces strong, readable value masses or breaks the image apart into visual clutter. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each thumbnailing habit into whether it produces strong, readable value masses or breaks the image apart into visual clutter. Tap, slide, or name each matching pair.",
-    "Sort each thumbnailing habit into whether it produces strong, readable value masses or breaks the image apart into visual clutter. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 3-value and 4-value broad chisel markers (white, light gray, dark gray, black), 2 × 3 in. thumbnail grid pad, squinting reducer glass or monochrome reference photo, and charcoal blocks on the desk, sort each thumbnailing habit into whether it produces strong, readable value masses or breaks the image apart into visual clutter. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mass-thumbnail-values-check", title: "Reduce complexity to major tonal groups: formative check",
     skillId: S_aivoArt10MassThumbnailValues, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mass-thumbnail-values","rubric-cards"],
@@ -792,10 +689,8 @@ const activities: Activity[] = [
   }, [
     "Why do illustrators test a three- or four-value composition at miniature thumbnail size (roughly two inches wide) rather than jumping directly onto an 18-by-24-inch canvas? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do illustrators test a three- or four-value composition at miniature thumbnail size (roughly two inches wide) rather than jumping directly onto an 18-by-24-inch canvas? Answer with a single key word, number, tap, or card choice.",
-    "Why do illustrators test a three- or four-value composition at miniature thumbnail size (roughly two inches wide) rather than jumping directly onto an 18-by-24-inch canvas? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-value and 4-value broad chisel markers (white, light gray, dark gray, black), 2 × 3 in. thumbnail grid pad, squinting reducer glass or monochrome reference photo, and charcoal blocks on the desk, why do illustrators test a three- or four-value composition at miniature thumbnail size (roughly two inches wide) rather than jumping directly onto an 18-by-24-inch canvas? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mass-thumbnail-values-reteach", title: "Reduce complexity to major tonal groups: another way in",
     skillId: S_aivoArt10MassThumbnailValues, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mass-thumbnail-values","steps"],
@@ -803,10 +698,8 @@ const activities: Activity[] = [
   }, [
     "Squint your eyes until ninety percent of the room turns fuzzy and every eyelash, brick line, and leaf vein melts away. What survives through half-closed eyes are strictly the big simplified light islands and dark continents—those three or four big shapes are what actually hold a picture together from across the room. Blocking those continents first with three broad gray markers inside tiny index-card boxes guarantees your composition works structurally before you invest hours polishing textures. Follow the worked example step by step; replay or pause any part before continuing.",
     "Squint your eyes until ninety percent of the room turns fuzzy and every eyelash, brick line, and leaf vein melts away. What survives through half-closed eyes are strictly the big simplified light islands and dark continents—those three or four big shapes are what actually hold a picture together from across the room. Blocking those continents first with three broad gray markers inside tiny index-card boxes guarantees your composition works structurally before you invest hours polishing textures. Listen or read along; use a key word, tap, or card when ready.",
-    "Squint your eyes until ninety percent of the room turns fuzzy and every eyelash, brick line, and leaf vein melts away. What survives through half-closed eyes are strictly the big simplified light islands and dark continents—those three or four big shapes are what actually hold a picture together from across the room. Blocking those continents first with three broad gray markers inside tiny index-card boxes guarantees your composition works structurally before you invest hours polishing textures. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3-value and 4-value broad chisel markers (white, light gray, dark gray, black), 2 × 3 in. thumbnail grid pad, squinting reducer glass or monochrome reference photo, and charcoal blocks mirroring the lesson board while reading aloud; no response is required yet. Say: Squint your eyes until ninety percent of the room turns fuzzy and every eyelash, brick line, and leaf vein melts away. What survives through half-closed eyes are strictly the big simplified light islands and dark continents—those three or four big shapes are what actually hold a picture together from across the room. Blocking those continents first with three broad gray markers inside tiny index-card boxes guarantees your composition works structurally before you invest hours polishing textures.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mass-thumbnail-values-transfer", title: "Reduce complexity to major tonal groups: in a theatrical lighting and set storyboard",
     skillId: S_aivoArt10MassThumbnailValues, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -817,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "You are designing backdrop thumbnails for a dimly lit woodland scene in a school play so audience members sitting in the back balcony immediately read the hero standing in a moonlit clearing. Which four-value thumbnail structure works from eighty feet away? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are designing backdrop thumbnails for a dimly lit woodland scene in a school play so audience members sitting in the back balcony immediately read the hero standing in a moonlit clearing. Which four-value thumbnail structure works from eighty feet away? Answer with a single key word, number, tap, or card choice.",
-    "You are designing backdrop thumbnails for a dimly lit woodland scene in a school play so audience members sitting in the back balcony immediately read the hero standing in a moonlit clearing. Which four-value thumbnail structure works from eighty feet away? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-value and 4-value broad chisel markers (white, light gray, dark gray, black), 2 × 3 in. thumbnail grid pad, squinting reducer glass or monochrome reference photo, and charcoal blocks on the desk, you are designing backdrop thumbnails for a dimly lit woodland scene in a school play so audience members sitting in the back balcony immediately read the hero standing in a moonlit clearing. Which four-value thumbnail structure works from eighty feet away? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mass-thumbnail-values-show", title: "Reduce complexity to major tonal groups: show what you know",
     skillId: S_aivoArt10MassThumbnailValues, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mass-thumbnail-values","rubric-cards","help-cards"],
@@ -831,10 +722,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate two students' thumbnail sheets simplifying a crowded street-food night market into four value masses. Sheet 1 groups illuminated awning steam and foreground counter tops into one sweeping light wedge flanked by merged dark crowd silhouettes and two balanced midtone lantern zones—remaining instantly legible at two inches wide; Sheet 2 renders sixty tiny outlined food stalls in nearly identical medium gray with scattered white dots everywhere. Which sheet demonstrates mastery of value massing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate two students' thumbnail sheets simplifying a crowded street-food night market into four value masses. Sheet 1 groups illuminated awning steam and foreground counter tops into one sweeping light wedge flanked by merged dark crowd silhouettes and two balanced midtone lantern zones—remaining instantly legible at two inches wide; Sheet 2 renders sixty tiny outlined food stalls in nearly identical medium gray with scattered white dots everywhere. Which sheet demonstrates mastery of value massing? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate two students' thumbnail sheets simplifying a crowded street-food night market into four value masses. Sheet 1 groups illuminated awning steam and foreground counter tops into one sweeping light wedge flanked by merged dark crowd silhouettes and two balanced midtone lantern zones—remaining instantly legible at two inches wide; Sheet 2 renders sixty tiny outlined food stalls in nearly identical medium gray with scattered white dots everywhere. Which sheet demonstrates mastery of value massing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-value and 4-value broad chisel markers (white, light gray, dark gray, black), 2 × 3 in. thumbnail grid pad, squinting reducer glass or monochrome reference photo, and charcoal blocks on the desk, evaluate two students' thumbnail sheets simplifying a crowded street-food night market into four value masses. Sheet 1 groups illuminated awning steam and foreground counter tops into one sweeping light wedge flanked by merged dark crowd silhouettes and two balanced midtone lantern zones—remaining instantly legible at two inches wide; Sheet 2 renders sixty tiny outlined food stalls in nearly identical medium gray with scattered white dots everywhere. Which sheet demonstrates mastery of value massing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mine-failed-piece-instruction", title: "Carry value out of an unsuccessful work: worked example",
     skillId: S_aivoArt10MineFailedPiece, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mine-failed-piece","steps"],
@@ -842,10 +731,8 @@ const activities: Activity[] = [
   }, [
     "Every serious studio accumulates unsuccessful works—paintings whose composition stalled, prints smudged off-register, or drawings whose proportions fell flat. Treating a failed piece as garbage wastes both physical material and hard-won studio intelligence. Seasoned artists mine unsuccessful works along three productive veins: harvesting strong physical passages (slicing a vibrant two-inch textured section into a fresh collage or book cover), repurposing the painted surface as an atmospheric primed ground under a new composition, or isolating one specific lesson learned to steer the next work's breakthrough. Turning a dead end into raw fuel transforms studio frustration into iterative momentum. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every serious studio accumulates unsuccessful works—paintings whose composition stalled, prints smudged off-register, or drawings whose proportions fell flat. Treating a failed piece as garbage wastes both physical material and hard-won studio intelligence. Seasoned artists mine unsuccessful works along three productive veins: harvesting strong physical passages (slicing a vibrant two-inch textured section into a fresh collage or book cover), repurposing the painted surface as an atmospheric primed ground under a new composition, or isolating one specific lesson learned to steer the next work's breakthrough. Turning a dead end into raw fuel transforms studio frustration into iterative momentum. Listen or read along; use a key word, tap, or card when ready.",
-    "Every serious studio accumulates unsuccessful works—paintings whose composition stalled, prints smudged off-register, or drawings whose proportions fell flat. Treating a failed piece as garbage wastes both physical material and hard-won studio intelligence. Seasoned artists mine unsuccessful works along three productive veins: harvesting strong physical passages (slicing a vibrant two-inch textured section into a fresh collage or book cover), repurposing the painted surface as an atmospheric primed ground under a new composition, or isolating one specific lesson learned to steer the next work's breakthrough. Turning a dead end into raw fuel transforms studio frustration into iterative momentum. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unresolved or unsuccessful prior artwork, cropped cardboard L-viewfinders, studio salvage bin (scissors, gesso, collage adhesive, transfer paper), and process-mining reflection sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Every serious studio accumulates unsuccessful works—paintings whose composition stalled, prints smudged off-register, or drawings whose proportions fell flat. Treating a failed piece as garbage wastes both physical material and hard-won studio intelligence. Seasoned artists mine unsuccessful works along three productive veins: harvesting strong physical passages (slicing a vibrant two-inch textured section into a fresh collage or book cover), repurposing the painted surface as an atmospheric primed ground under a new composition, or isolating one specific lesson learned to steer the next work's breakthrough. Turning a dead end into raw fuel transforms studio frustration into iterative momentum.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mine-failed-piece-guided", title: "Carry value out of an unsuccessful work: guided practice",
     skillId: S_aivoArt10MineFailedPiece, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mine-failed-piece","steps"],
@@ -854,10 +741,8 @@ const activities: Activity[] = [
   }, [
     "You spent six hours painting a large acrylic streetscape whose overall linear perspective warped awkwardly and left the composition dull—yet a five-inch section in the lower corner displays extraordinary layered dry-brush pavement textures and muted slate-ochre harmony. Which response productively mines this unsuccessful piece? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You spent six hours painting a large acrylic streetscape whose overall linear perspective warped awkwardly and left the composition dull—yet a five-inch section in the lower corner displays extraordinary layered dry-brush pavement textures and muted slate-ochre harmony. Which response productively mines this unsuccessful piece? Answer with a single key word, number, tap, or card choice.",
-    "You spent six hours painting a large acrylic streetscape whose overall linear perspective warped awkwardly and left the composition dull—yet a five-inch section in the lower corner displays extraordinary layered dry-brush pavement textures and muted slate-ochre harmony. Which response productively mines this unsuccessful piece? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unresolved or unsuccessful prior artwork, cropped cardboard L-viewfinders, studio salvage bin (scissors, gesso, collage adhesive, transfer paper), and process-mining reflection sheet on the desk, you spent six hours painting a large acrylic streetscape whose overall linear perspective warped awkwardly and left the composition dull—yet a five-inch section in the lower corner displays extraordinary layered dry-brush pavement textures and muted slate-ochre harmony. Which response productively mines this unsuccessful piece? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mine-failed-piece-independent", title: "Carry value out of an unsuccessful work: independent check",
     skillId: S_aivoArt10MineFailedPiece, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mine-failed-piece"],
@@ -867,10 +752,8 @@ const activities: Activity[] = [
   }, [
     "During relief printmaking, four linocut test prints come off the press with unintentional ghostly ink chatter and double-shifted registration lines that ruin the crisp clean edition you planned. How might an experimental printmaker mine those misprints constructively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During relief printmaking, four linocut test prints come off the press with unintentional ghostly ink chatter and double-shifted registration lines that ruin the crisp clean edition you planned. How might an experimental printmaker mine those misprints constructively? Answer with a single key word, number, tap, or card choice.",
-    "During relief printmaking, four linocut test prints come off the press with unintentional ghostly ink chatter and double-shifted registration lines that ruin the crisp clean edition you planned. How might an experimental printmaker mine those misprints constructively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unresolved or unsuccessful prior artwork, cropped cardboard L-viewfinders, studio salvage bin (scissors, gesso, collage adhesive, transfer paper), and process-mining reflection sheet on the desk, during relief printmaking, four linocut test prints come off the press with unintentional ghostly ink chatter and double-shifted registration lines that ruin the crisp clean edition you planned. How might an experimental printmaker mine those misprints constructively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mine-failed-piece-match", title: "Carry value out of an unsuccessful work: sort and match",
     skillId: S_aivoArt10MineFailedPiece, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mine-failed-piece"],
@@ -885,10 +768,8 @@ const activities: Activity[] = [
   }, [
     "Match each studio salvage strategy applied to an unsuccessful piece to the type of creative value it extracts. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each studio salvage strategy applied to an unsuccessful piece to the type of creative value it extracts. Tap, slide, or name each matching pair.",
-    "Match each studio salvage strategy applied to an unsuccessful piece to the type of creative value it extracts. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful unresolved or unsuccessful prior artwork, cropped cardboard L-viewfinders, studio salvage bin (scissors, gesso, collage adhesive, transfer paper), and process-mining reflection sheet on the desk, match each studio salvage strategy applied to an unsuccessful piece to the type of creative value it extracts. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mine-failed-piece-check", title: "Carry value out of an unsuccessful work: formative check",
     skillId: S_aivoArt10MineFailedPiece, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mine-failed-piece","rubric-cards"],
@@ -898,10 +779,8 @@ const activities: Activity[] = [
   }, [
     "Why do many professional painters keep a pair of cardboard L-shaped cropping viewfinders beside stalled paintings before painting over them? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do many professional painters keep a pair of cardboard L-shaped cropping viewfinders beside stalled paintings before painting over them? Answer with a single key word, number, tap, or card choice.",
-    "Why do many professional painters keep a pair of cardboard L-shaped cropping viewfinders beside stalled paintings before painting over them? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unresolved or unsuccessful prior artwork, cropped cardboard L-viewfinders, studio salvage bin (scissors, gesso, collage adhesive, transfer paper), and process-mining reflection sheet on the desk, why do many professional painters keep a pair of cardboard L-shaped cropping viewfinders beside stalled paintings before painting over them? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mine-failed-piece-reteach", title: "Carry value out of an unsuccessful work: another way in",
     skillId: S_aivoArt10MineFailedPiece, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mine-failed-piece","steps"],
@@ -909,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "Think of an unsuccessful artwork like an overgrown quarry rather than a wrecked car: buried inside the rocky rubble are veined slabs of real marble waiting to be cut free. Before tossing a frustrating drawing or muddy canvas, run a quick three-question salvage audit: (1) Can I physically cut, sand, or collage one rich passage into a new work? (2) Can a stray crop or unexpected accidental mark spark my next motif? (3) What exact mistake did this piece teach me so the very next piece leaps forward? Answering even one of those questions converts a stalled project into genuine creative capital. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of an unsuccessful artwork like an overgrown quarry rather than a wrecked car: buried inside the rocky rubble are veined slabs of real marble waiting to be cut free. Before tossing a frustrating drawing or muddy canvas, run a quick three-question salvage audit: (1) Can I physically cut, sand, or collage one rich passage into a new work? (2) Can a stray crop or unexpected accidental mark spark my next motif? (3) What exact mistake did this piece teach me so the very next piece leaps forward? Answering even one of those questions converts a stalled project into genuine creative capital. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of an unsuccessful artwork like an overgrown quarry rather than a wrecked car: buried inside the rocky rubble are veined slabs of real marble waiting to be cut free. Before tossing a frustrating drawing or muddy canvas, run a quick three-question salvage audit: (1) Can I physically cut, sand, or collage one rich passage into a new work? (2) Can a stray crop or unexpected accidental mark spark my next motif? (3) What exact mistake did this piece teach me so the very next piece leaps forward? Answering even one of those questions converts a stalled project into genuine creative capital. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unresolved or unsuccessful prior artwork, cropped cardboard L-viewfinders, studio salvage bin (scissors, gesso, collage adhesive, transfer paper), and process-mining reflection sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Think of an unsuccessful artwork like an overgrown quarry rather than a wrecked car: buried inside the rocky rubble are veined slabs of real marble waiting to be cut free. Before tossing a frustrating drawing or muddy canvas, run a quick three-question salvage audit: (1) Can I physically cut, sand, or collage one rich passage into a new work? (2) Can a stray crop or unexpected accidental mark spark my next motif? (3) What exact mistake did this piece teach me so the very next piece leaps forward? Answering even one of those questions converts a stalled project into genuine creative capital.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mine-failed-piece-transfer", title: "Carry value out of an unsuccessful work: in a mixed-media sketchbook and zine lab",
     skillId: S_aivoArt10MineFailedPiece, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -923,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "Your first attempts at cyanotype sun-prints turned overexposed and murky deep navy after you misjudged midday UV intensity, obscuring your delicate botanical silhouettes. How do you mine those murky sheets into your next studio piece? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your first attempts at cyanotype sun-prints turned overexposed and murky deep navy after you misjudged midday UV intensity, obscuring your delicate botanical silhouettes. How do you mine those murky sheets into your next studio piece? Answer with a single key word, number, tap, or card choice.",
-    "Your first attempts at cyanotype sun-prints turned overexposed and murky deep navy after you misjudged midday UV intensity, obscuring your delicate botanical silhouettes. How do you mine those murky sheets into your next studio piece? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unresolved or unsuccessful prior artwork, cropped cardboard L-viewfinders, studio salvage bin (scissors, gesso, collage adhesive, transfer paper), and process-mining reflection sheet on the desk, your first attempts at cyanotype sun-prints turned overexposed and murky deep navy after you misjudged midday UV intensity, obscuring your delicate botanical silhouettes. How do you mine those murky sheets into your next studio piece? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mine-failed-piece-show", title: "Carry value out of an unsuccessful work: show what you know",
     skillId: S_aivoArt10MineFailedPiece, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mine-failed-piece","rubric-cards","help-cards"],
@@ -937,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "Compare how two sophomores respond to a stalled charcoal figure study whose upper torso proportions collapsed. Devon discards the paper and switches to drawing a completely unrelated coffee mug from scratch without reflection; Priya crops the expressive charcoal drapery folds from the lower third using L-viewfinders, mounts a cut section as a tonal reference swatch, notes her torso measurement shortcut error in her journal, and launches a dynamic close-up drapery triptych. Whose workflow exemplifies mining an unsuccessful piece? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare how two sophomores respond to a stalled charcoal figure study whose upper torso proportions collapsed. Devon discards the paper and switches to drawing a completely unrelated coffee mug from scratch without reflection; Priya crops the expressive charcoal drapery folds from the lower third using L-viewfinders, mounts a cut section as a tonal reference swatch, notes her torso measurement shortcut error in her journal, and launches a dynamic close-up drapery triptych. Whose workflow exemplifies mining an unsuccessful piece? Answer with a single key word, number, tap, or card choice.",
-    "Compare how two sophomores respond to a stalled charcoal figure study whose upper torso proportions collapsed. Devon discards the paper and switches to drawing a completely unrelated coffee mug from scratch without reflection; Priya crops the expressive charcoal drapery folds from the lower third using L-viewfinders, mounts a cut section as a tonal reference swatch, notes her torso measurement shortcut error in her journal, and launches a dynamic close-up drapery triptych. Whose workflow exemplifies mining an unsuccessful piece? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unresolved or unsuccessful prior artwork, cropped cardboard L-viewfinders, studio salvage bin (scissors, gesso, collage adhesive, transfer paper), and process-mining reflection sheet on the desk, compare how two sophomores respond to a stalled charcoal figure study whose upper torso proportions collapsed. Devon discards the paper and switches to drawing a completely unrelated coffee mug from scratch without reflection; Priya crops the expressive charcoal drapery folds from the lower third using L-viewfinders, mounts a cut section as a tonal reference swatch, notes her torso measurement shortcut error in her journal, and launches a dynamic close-up drapery triptych. Whose workflow exemplifies mining an unsuccessful piece? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-analog-digital-instruction", title: "Carry a work through physical and digital stages: worked example",
     skillId: S_aivoArt10MixAnalogDigital, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mix-analog-digital","steps"],
@@ -948,10 +821,8 @@ const activities: Activity[] = [
   }, [
     "Contemporary visual artists rarely treat analog and digital tools as rival camps; instead, they move one evolving artwork fluidly across physical and digital stages so each environment contributes what it does best. You might begin with expressive hand-carved ink textures on cotton rag, scan at 600 DPI to preserve fine tooth and fibers, test multiple compositional crops and non-destructive value adjustments digitally, print onto heavyweight matte cotton paper, and finally rework the surface by hand with gouache accents, metallic leaf, or stitched thread. Success across this hybrid loop depends on protecting technical integrity at every handoff—proper scan resolution, clean color profiles, paper-ink compatibility, and keeping handmade tactile character alive rather than sanitizing it away. Follow the worked example step by step; replay or pause any part before continuing.",
     "Contemporary visual artists rarely treat analog and digital tools as rival camps; instead, they move one evolving artwork fluidly across physical and digital stages so each environment contributes what it does best. You might begin with expressive hand-carved ink textures on cotton rag, scan at 600 DPI to preserve fine tooth and fibers, test multiple compositional crops and non-destructive value adjustments digitally, print onto heavyweight matte cotton paper, and finally rework the surface by hand with gouache accents, metallic leaf, or stitched thread. Success across this hybrid loop depends on protecting technical integrity at every handoff—proper scan resolution, clean color profiles, paper-ink compatibility, and keeping handmade tactile character alive rather than sanitizing it away. Listen or read along; use a key word, tap, or card when ready.",
-    "Contemporary visual artists rarely treat analog and digital tools as rival camps; instead, they move one evolving artwork fluidly across physical and digital stages so each environment contributes what it does best. You might begin with expressive hand-carved ink textures on cotton rag, scan at 600 DPI to preserve fine tooth and fibers, test multiple compositional crops and non-destructive value adjustments digitally, print onto heavyweight matte cotton paper, and finally rework the surface by hand with gouache accents, metallic leaf, or stitched thread. Success across this hybrid loop depends on protecting technical integrity at every handoff—proper scan resolution, clean color profiles, paper-ink compatibility, and keeping handmade tactile character alive rather than sanitizing it away. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful flatbed scanner (300–600 DPI), handmade analog drawing/print substrate, layered raster/vector editing software, heavyweight archival inkjet paper, and physical rework tools (gouache, thread, ink, collage) mirroring the lesson board while reading aloud; no response is required yet. Say: Contemporary visual artists rarely treat analog and digital tools as rival camps; instead, they move one evolving artwork fluidly across physical and digital stages so each environment contributes what it does best. You might begin with expressive hand-carved ink textures on cotton rag, scan at 600 DPI to preserve fine tooth and fibers, test multiple compositional crops and non-destructive value adjustments digitally, print onto heavyweight matte cotton paper, and finally rework the surface by hand with gouache accents, metallic leaf, or stitched thread. Success across this hybrid loop depends on protecting technical integrity at every handoff—proper scan resolution, clean color profiles, paper-ink compatibility, and keeping handmade tactile character alive rather than sanitizing it away.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-analog-digital-guided", title: "Carry a work through physical and digital stages: guided practice",
     skillId: S_aivoArt10MixAnalogDigital, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mix-analog-digital","steps"],
@@ -960,10 +831,8 @@ const activities: Activity[] = [
   }, [
     "An illustrator creates a delicate charcoal-and-ink botanical drawing on textured paper, plans to combine it digitally with geometric typography, and intends to print an 11-by-14-inch archival print for hand-painted watercolor glazes afterward. Which scan-and-print workflow preserves both crisp tactile texture and rework durability? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An illustrator creates a delicate charcoal-and-ink botanical drawing on textured paper, plans to combine it digitally with geometric typography, and intends to print an 11-by-14-inch archival print for hand-painted watercolor glazes afterward. Which scan-and-print workflow preserves both crisp tactile texture and rework durability? Answer with a single key word, number, tap, or card choice.",
-    "An illustrator creates a delicate charcoal-and-ink botanical drawing on textured paper, plans to combine it digitally with geometric typography, and intends to print an 11-by-14-inch archival print for hand-painted watercolor glazes afterward. Which scan-and-print workflow preserves both crisp tactile texture and rework durability? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful flatbed scanner (300–600 DPI), handmade analog drawing/print substrate, layered raster/vector editing software, heavyweight archival inkjet paper, and physical rework tools (gouache, thread, ink, collage) on the desk, an illustrator creates a delicate charcoal-and-ink botanical drawing on textured paper, plans to combine it digitally with geometric typography, and intends to print an 11-by-14-inch archival print for hand-painted watercolor glazes afterward. Which scan-and-print workflow preserves both crisp tactile texture and rework durability? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-analog-digital-independent", title: "Carry a work through physical and digital stages: independent check",
     skillId: S_aivoArt10MixAnalogDigital, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mix-analog-digital"],
@@ -973,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "During an analog-to-digital-to-analog project, a student prints their edited digital collage using standard water-soluble dye desktop ink onto thin 20-lb printer paper, then brushes wet gouache washes directly on top. Immediately the printed blacks bleed into muddy purple streaks and the sheet buckles severely. What workflow misstep caused this breakdown? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During an analog-to-digital-to-analog project, a student prints their edited digital collage using standard water-soluble dye desktop ink onto thin 20-lb printer paper, then brushes wet gouache washes directly on top. Immediately the printed blacks bleed into muddy purple streaks and the sheet buckles severely. What workflow misstep caused this breakdown? Answer with a single key word, number, tap, or card choice.",
-    "During an analog-to-digital-to-analog project, a student prints their edited digital collage using standard water-soluble dye desktop ink onto thin 20-lb printer paper, then brushes wet gouache washes directly on top. Immediately the printed blacks bleed into muddy purple streaks and the sheet buckles severely. What workflow misstep caused this breakdown? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful flatbed scanner (300–600 DPI), handmade analog drawing/print substrate, layered raster/vector editing software, heavyweight archival inkjet paper, and physical rework tools (gouache, thread, ink, collage) on the desk, during an analog-to-digital-to-analog project, a student prints their edited digital collage using standard water-soluble dye desktop ink onto thin 20-lb printer paper, then brushes wet gouache washes directly on top. Immediately the printed blacks bleed into muddy purple streaks and the sheet buckles severely. What workflow misstep caused this breakdown? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-analog-digital-match", title: "Carry a work through physical and digital stages: sort and match",
     skillId: S_aivoArt10MixAnalogDigital, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mix-analog-digital"],
@@ -991,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "Match each stage of a hybrid analog-digital studio loop to the distinctive strength that stage uniquely contributes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each stage of a hybrid analog-digital studio loop to the distinctive strength that stage uniquely contributes. Tap, slide, or name each matching pair.",
-    "Match each stage of a hybrid analog-digital studio loop to the distinctive strength that stage uniquely contributes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful flatbed scanner (300–600 DPI), handmade analog drawing/print substrate, layered raster/vector editing software, heavyweight archival inkjet paper, and physical rework tools (gouache, thread, ink, collage) on the desk, match each stage of a hybrid analog-digital studio loop to the distinctive strength that stage uniquely contributes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-analog-digital-check", title: "Carry a work through physical and digital stages: formative check",
     skillId: S_aivoArt10MixAnalogDigital, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mix-analog-digital","rubric-cards"],
@@ -1004,10 +869,8 @@ const activities: Activity[] = [
   }, [
     "When cleaning up a scanned hand-drawn ink illustration digitally, why should an artist preserve subtle paper-tooth nuances and intentional brush dryness rather than hitting automatic high-threshold black-and-white smoothing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When cleaning up a scanned hand-drawn ink illustration digitally, why should an artist preserve subtle paper-tooth nuances and intentional brush dryness rather than hitting automatic high-threshold black-and-white smoothing? Answer with a single key word, number, tap, or card choice.",
-    "When cleaning up a scanned hand-drawn ink illustration digitally, why should an artist preserve subtle paper-tooth nuances and intentional brush dryness rather than hitting automatic high-threshold black-and-white smoothing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful flatbed scanner (300–600 DPI), handmade analog drawing/print substrate, layered raster/vector editing software, heavyweight archival inkjet paper, and physical rework tools (gouache, thread, ink, collage) on the desk, when cleaning up a scanned hand-drawn ink illustration digitally, why should an artist preserve subtle paper-tooth nuances and intentional brush dryness rather than hitting automatic high-threshold black-and-white smoothing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-analog-digital-reteach", title: "Carry a work through physical and digital stages: another way in",
     skillId: S_aivoArt10MixAnalogDigital, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mix-analog-digital","steps"],
@@ -1015,10 +878,8 @@ const activities: Activity[] = [
   }, [
     "Think of an analog-digital workflow like a studio relay race where every runner carries the baton cleanly without dropping what the last runner earned. Physical tools excel at grit, pressure, accidental textures, and dimensional surface; digital tools excel at fearless experimentation, precise layering, scaling, and rapid color trials. Whenever the baton crosses the boundary—scanner glass going in, archival pigment printer coming out—check resolution (at least 300–600 DPI), ink durability, and paper weight so each stage enriches the artwork rather than flattening it. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of an analog-digital workflow like a studio relay race where every runner carries the baton cleanly without dropping what the last runner earned. Physical tools excel at grit, pressure, accidental textures, and dimensional surface; digital tools excel at fearless experimentation, precise layering, scaling, and rapid color trials. Whenever the baton crosses the boundary—scanner glass going in, archival pigment printer coming out—check resolution (at least 300–600 DPI), ink durability, and paper weight so each stage enriches the artwork rather than flattening it. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of an analog-digital workflow like a studio relay race where every runner carries the baton cleanly without dropping what the last runner earned. Physical tools excel at grit, pressure, accidental textures, and dimensional surface; digital tools excel at fearless experimentation, precise layering, scaling, and rapid color trials. Whenever the baton crosses the boundary—scanner glass going in, archival pigment printer coming out—check resolution (at least 300–600 DPI), ink durability, and paper weight so each stage enriches the artwork rather than flattening it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful flatbed scanner (300–600 DPI), handmade analog drawing/print substrate, layered raster/vector editing software, heavyweight archival inkjet paper, and physical rework tools (gouache, thread, ink, collage) mirroring the lesson board while reading aloud; no response is required yet. Say: Think of an analog-digital workflow like a studio relay race where every runner carries the baton cleanly without dropping what the last runner earned. Physical tools excel at grit, pressure, accidental textures, and dimensional surface; digital tools excel at fearless experimentation, precise layering, scaling, and rapid color trials. Whenever the baton crosses the boundary—scanner glass going in, archival pigment printer coming out—check resolution (at least 300–600 DPI), ink durability, and paper weight so each stage enriches the artwork rather than flattening it.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-analog-digital-transfer", title: "Carry a work through physical and digital stages: for an independent illustrated book cover",
     skillId: S_aivoArt10MixAnalogDigital, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -1029,10 +890,8 @@ const activities: Activity[] = [
   }, [
     "You are producing a handmade small-edition zine cover uniting hand-carved woodgrain rubbings, crisp vector title typography, and physical metallic embroidery accents. Which sequential hybrid pipeline executes all three seamlessly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are producing a handmade small-edition zine cover uniting hand-carved woodgrain rubbings, crisp vector title typography, and physical metallic embroidery accents. Which sequential hybrid pipeline executes all three seamlessly? Answer with a single key word, number, tap, or card choice.",
-    "You are producing a handmade small-edition zine cover uniting hand-carved woodgrain rubbings, crisp vector title typography, and physical metallic embroidery accents. Which sequential hybrid pipeline executes all three seamlessly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful flatbed scanner (300–600 DPI), handmade analog drawing/print substrate, layered raster/vector editing software, heavyweight archival inkjet paper, and physical rework tools (gouache, thread, ink, collage) on the desk, you are producing a handmade small-edition zine cover uniting hand-carved woodgrain rubbings, crisp vector title typography, and physical metallic embroidery accents. Which sequential hybrid pipeline executes all three seamlessly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-analog-digital-show", title: "Carry a work through physical and digital stages: show what you know",
     skillId: S_aivoArt10MixAnalogDigital, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mix-analog-digital","rubric-cards","help-cards"],
@@ -1043,10 +902,8 @@ const activities: Activity[] = [
   }, [
     "Compare two hybrid pieces moving from physical sketch to digital edit back to physical finish. Piece A scans hand-inked architectural studies at 600 DPI, tests two layered color palettes digitally, outputs onto heavy archival matte stock with waterproof pigment ink, and adds opaque gouache highlights and stitched red sightlines by hand—preserving crisp line tooth throughout; Piece B snaps a crooked blurry photo of a pencil doodle, stretches it pixelated to poster size, and prints it onto flimsy paper without rework. Which critique accurately evaluates hybrid craft? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two hybrid pieces moving from physical sketch to digital edit back to physical finish. Piece A scans hand-inked architectural studies at 600 DPI, tests two layered color palettes digitally, outputs onto heavy archival matte stock with waterproof pigment ink, and adds opaque gouache highlights and stitched red sightlines by hand—preserving crisp line tooth throughout; Piece B snaps a crooked blurry photo of a pencil doodle, stretches it pixelated to poster size, and prints it onto flimsy paper without rework. Which critique accurately evaluates hybrid craft? Answer with a single key word, number, tap, or card choice.",
-    "Compare two hybrid pieces moving from physical sketch to digital edit back to physical finish. Piece A scans hand-inked architectural studies at 600 DPI, tests two layered color palettes digitally, outputs onto heavy archival matte stock with waterproof pigment ink, and adds opaque gouache highlights and stitched red sightlines by hand—preserving crisp line tooth throughout; Piece B snaps a crooked blurry photo of a pencil doodle, stretches it pixelated to poster size, and prints it onto flimsy paper without rework. Which critique accurately evaluates hybrid craft? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful flatbed scanner (300–600 DPI), handmade analog drawing/print substrate, layered raster/vector editing software, heavyweight archival inkjet paper, and physical rework tools (gouache, thread, ink, collage) on the desk, compare two hybrid pieces moving from physical sketch to digital edit back to physical finish. Piece A scans hand-inked architectural studies at 600 DPI, tests two layered color palettes digitally, outputs onto heavy archival matte stock with waterproof pigment ink, and adds opaque gouache highlights and stitched red sightlines by hand—preserving crisp line tooth throughout; Piece B snaps a crooked blurry photo of a pencil doodle, stretches it pixelated to poster size, and prints it onto flimsy paper without rework. Which critique accurately evaluates hybrid craft? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-optically-strokes-instruction", title: "Build a perceived mixture from separate marks: worked example",
     skillId: S_aivoArt10MixOpticallyStrokes, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mix-optically-strokes","steps"],
@@ -1054,10 +911,8 @@ const activities: Activity[] = [
   }, [
     "When you stir yellow and ultramarine blue together on a palette, the physical pigments subtract light from each other and settle into a quieter, slightly dulled green. Optical color mixing—pioneered in painting by Impressionists and Divisionists like Georges Seurat and Paul Signac, and fundamental to woven tapestries and halftone printmaking—places discrete strokes, dots, or hatched marks of unmixed colors right next to each other. Up close, the marks read as crisp separate hues; at viewing distance, the viewer's eye and visual cortex fuse those adjacent wavelengths into a shimmering, vibration-rich perceived mixture. Controlling mark size, stroke spacing, and color proportions determines whether the surface fuses smoothly into vibrant midtones or stays jagged and patchy. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you stir yellow and ultramarine blue together on a palette, the physical pigments subtract light from each other and settle into a quieter, slightly dulled green. Optical color mixing—pioneered in painting by Impressionists and Divisionists like Georges Seurat and Paul Signac, and fundamental to woven tapestries and halftone printmaking—places discrete strokes, dots, or hatched marks of unmixed colors right next to each other. Up close, the marks read as crisp separate hues; at viewing distance, the viewer's eye and visual cortex fuse those adjacent wavelengths into a shimmering, vibration-rich perceived mixture. Controlling mark size, stroke spacing, and color proportions determines whether the surface fuses smoothly into vibrant midtones or stays jagged and patchy. Listen or read along; use a key word, tap, or card when ready.",
-    "When you stir yellow and ultramarine blue together on a palette, the physical pigments subtract light from each other and settle into a quieter, slightly dulled green. Optical color mixing—pioneered in painting by Impressionists and Divisionists like Georges Seurat and Paul Signac, and fundamental to woven tapestries and halftone printmaking—places discrete strokes, dots, or hatched marks of unmixed colors right next to each other. Up close, the marks read as crisp separate hues; at viewing distance, the viewer's eye and visual cortex fuse those adjacent wavelengths into a shimmering, vibration-rich perceived mixture. Controlling mark size, stroke spacing, and color proportions determines whether the surface fuses smoothly into vibrant midtones or stays jagged and patchy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful flat and filbert bristle brushes, colored-pencil or pastel hatching sets, heavy primed panel, viewing-distance floor tape (2 ft vs. 8 ft), and Divisionist / Neo-Impressionist detail reproductions mirroring the lesson board while reading aloud; no response is required yet. Say: When you stir yellow and ultramarine blue together on a palette, the physical pigments subtract light from each other and settle into a quieter, slightly dulled green. Optical color mixing—pioneered in painting by Impressionists and Divisionists like Georges Seurat and Paul Signac, and fundamental to woven tapestries and halftone printmaking—places discrete strokes, dots, or hatched marks of unmixed colors right next to each other. Up close, the marks read as crisp separate hues; at viewing distance, the viewer's eye and visual cortex fuse those adjacent wavelengths into a shimmering, vibration-rich perceived mixture. Controlling mark size, stroke spacing, and color proportions determines whether the surface fuses smoothly into vibrant midtones or stays jagged and patchy.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-optically-strokes-guided", title: "Build a perceived mixture from separate marks: guided practice",
     skillId: S_aivoArt10MixOpticallyStrokes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mix-optically-strokes","steps"],
@@ -1066,10 +921,8 @@ const activities: Activity[] = [
   }, [
     "A painter places alternating small vertical dabs of pure cadmium orange and pure cobalt blue side by side across a sunlit stone facade rather than stirring them together on the palette. Standing eight feet back, what visual effect will viewers perceive compared to a flat palette-mixed brown? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A painter places alternating small vertical dabs of pure cadmium orange and pure cobalt blue side by side across a sunlit stone facade rather than stirring them together on the palette. Standing eight feet back, what visual effect will viewers perceive compared to a flat palette-mixed brown? Answer with a single key word, number, tap, or card choice.",
-    "A painter places alternating small vertical dabs of pure cadmium orange and pure cobalt blue side by side across a sunlit stone facade rather than stirring them together on the palette. Standing eight feet back, what visual effect will viewers perceive compared to a flat palette-mixed brown? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful flat and filbert bristle brushes, colored-pencil or pastel hatching sets, heavy primed panel, viewing-distance floor tape (2 ft vs. 8 ft), and Divisionist / Neo-Impressionist detail reproductions on the desk, a painter places alternating small vertical dabs of pure cadmium orange and pure cobalt blue side by side across a sunlit stone facade rather than stirring them together on the palette. Standing eight feet back, what visual effect will viewers perceive compared to a flat palette-mixed brown? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-optically-strokes-independent", title: "Build a perceived mixture from separate marks: independent check",
     skillId: S_aivoArt10MixOpticallyStrokes, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mix-optically-strokes"],
@@ -1079,10 +932,8 @@ const activities: Activity[] = [
   }, [
     "A student tries optical color mixing in oil pastel using wide two-inch chunky blocks of yellow beside two-inch blocks of blue on a 9-by-12-inch sketchbook sheet. Even from across the classroom, the sheet still reads simply as striped yellow and blue boxes rather than a blended green lawn. Which variable broke the optical mixture? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student tries optical color mixing in oil pastel using wide two-inch chunky blocks of yellow beside two-inch blocks of blue on a 9-by-12-inch sketchbook sheet. Even from across the classroom, the sheet still reads simply as striped yellow and blue boxes rather than a blended green lawn. Which variable broke the optical mixture? Answer with a single key word, number, tap, or card choice.",
-    "A student tries optical color mixing in oil pastel using wide two-inch chunky blocks of yellow beside two-inch blocks of blue on a 9-by-12-inch sketchbook sheet. Even from across the classroom, the sheet still reads simply as striped yellow and blue boxes rather than a blended green lawn. Which variable broke the optical mixture? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful flat and filbert bristle brushes, colored-pencil or pastel hatching sets, heavy primed panel, viewing-distance floor tape (2 ft vs. 8 ft), and Divisionist / Neo-Impressionist detail reproductions on the desk, a student tries optical color mixing in oil pastel using wide two-inch chunky blocks of yellow beside two-inch blocks of blue on a 9-by-12-inch sketchbook sheet. Even from across the classroom, the sheet still reads simply as striped yellow and blue boxes rather than a blended green lawn. Which variable broke the optical mixture? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-optically-strokes-match", title: "Build a perceived mixture from separate marks: sort and match",
     skillId: S_aivoArt10MixOpticallyStrokes, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mix-optically-strokes"],
@@ -1097,10 +948,8 @@ const activities: Activity[] = [
   }, [
     "Match each mark-making proportion or technique to the optical color perception it generates at standard gallery viewing distance. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each mark-making proportion or technique to the optical color perception it generates at standard gallery viewing distance. Tap, slide, or name each matching pair.",
-    "Match each mark-making proportion or technique to the optical color perception it generates at standard gallery viewing distance. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful flat and filbert bristle brushes, colored-pencil or pastel hatching sets, heavy primed panel, viewing-distance floor tape (2 ft vs. 8 ft), and Divisionist / Neo-Impressionist detail reproductions on the desk, match each mark-making proportion or technique to the optical color perception it generates at standard gallery viewing distance. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-optically-strokes-check", title: "Build a perceived mixture from separate marks: formative check",
     skillId: S_aivoArt10MixOpticallyStrokes, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mix-optically-strokes","rubric-cards"],
@@ -1110,10 +959,8 @@ const activities: Activity[] = [
   }, [
     "How does traditional CMYK four-color offset printing rely on the exact same optical-mixing principle used by Neo-Impressionist painters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does traditional CMYK four-color offset printing rely on the exact same optical-mixing principle used by Neo-Impressionist painters? Answer with a single key word, number, tap, or card choice.",
-    "How does traditional CMYK four-color offset printing rely on the exact same optical-mixing principle used by Neo-Impressionist painters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful flat and filbert bristle brushes, colored-pencil or pastel hatching sets, heavy primed panel, viewing-distance floor tape (2 ft vs. 8 ft), and Divisionist / Neo-Impressionist detail reproductions on the desk, how does traditional CMYK four-color offset printing rely on the exact same optical-mixing principle used by Neo-Impressionist painters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-optically-strokes-reteach", title: "Build a perceived mixture from separate marks: another way in",
     skillId: S_aivoArt10MixOpticallyStrokes, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-mix-optically-strokes","steps"],
@@ -1121,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "Walk right up to a woven plaid scarf or look closely at a magazine photograph through a magnifying glass: what looked like rich plum or mossy green from arm's length turns out to be crisp separate threads or tiny dots of red, blue, and yellow sitting side by side without ever physically blending together. To make optical mixing work in paint, pastel, or colored pencil, scale your mark size down to match your intended viewing distance, vary the ratio of marks to steer hue temperature, and step back six to ten feet periodically to verify how the eye merges your strokes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Walk right up to a woven plaid scarf or look closely at a magazine photograph through a magnifying glass: what looked like rich plum or mossy green from arm's length turns out to be crisp separate threads or tiny dots of red, blue, and yellow sitting side by side without ever physically blending together. To make optical mixing work in paint, pastel, or colored pencil, scale your mark size down to match your intended viewing distance, vary the ratio of marks to steer hue temperature, and step back six to ten feet periodically to verify how the eye merges your strokes. Listen or read along; use a key word, tap, or card when ready.",
-    "Walk right up to a woven plaid scarf or look closely at a magazine photograph through a magnifying glass: what looked like rich plum or mossy green from arm's length turns out to be crisp separate threads or tiny dots of red, blue, and yellow sitting side by side without ever physically blending together. To make optical mixing work in paint, pastel, or colored pencil, scale your mark size down to match your intended viewing distance, vary the ratio of marks to steer hue temperature, and step back six to ten feet periodically to verify how the eye merges your strokes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful flat and filbert bristle brushes, colored-pencil or pastel hatching sets, heavy primed panel, viewing-distance floor tape (2 ft vs. 8 ft), and Divisionist / Neo-Impressionist detail reproductions mirroring the lesson board while reading aloud; no response is required yet. Say: Walk right up to a woven plaid scarf or look closely at a magazine photograph through a magnifying glass: what looked like rich plum or mossy green from arm's length turns out to be crisp separate threads or tiny dots of red, blue, and yellow sitting side by side without ever physically blending together. To make optical mixing work in paint, pastel, or colored pencil, scale your mark size down to match your intended viewing distance, vary the ratio of marks to steer hue temperature, and step back six to ten feet periodically to verify how the eye merges your strokes.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-optically-strokes-transfer", title: "Build a perceived mixture from separate marks: in a textile weaving studio",
     skillId: S_aivoArt10MixOpticallyStrokes, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -1135,10 +980,8 @@ const activities: Activity[] = [
   }, [
     "You are weaving a tapestry wall hanging meant to be viewed from twelve feet across a lobby, and you only have spools of pure scarlet, golden yellow, and deep navy yarn—no purple or orange yarn. How do you produce a luminous plum shadow and warm apricot highlight? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are weaving a tapestry wall hanging meant to be viewed from twelve feet across a lobby, and you only have spools of pure scarlet, golden yellow, and deep navy yarn—no purple or orange yarn. How do you produce a luminous plum shadow and warm apricot highlight? Answer with a single key word, number, tap, or card choice.",
-    "You are weaving a tapestry wall hanging meant to be viewed from twelve feet across a lobby, and you only have spools of pure scarlet, golden yellow, and deep navy yarn—no purple or orange yarn. How do you produce a luminous plum shadow and warm apricot highlight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful flat and filbert bristle brushes, colored-pencil or pastel hatching sets, heavy primed panel, viewing-distance floor tape (2 ft vs. 8 ft), and Divisionist / Neo-Impressionist detail reproductions on the desk, you are weaving a tapestry wall hanging meant to be viewed from twelve feet across a lobby, and you only have spools of pure scarlet, golden yellow, and deep navy yarn—no purple or orange yarn. How do you produce a luminous plum shadow and warm apricot highlight? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-mix-optically-strokes-show", title: "Build a perceived mixture from separate marks: show what you know",
     skillId: S_aivoArt10MixOpticallyStrokes, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-mix-optically-strokes","rubric-cards","help-cards"],
@@ -1149,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "Compare two pastel landscapes exploring optical color mixing across a twilight river. Piece 1 layers fine, directional unmixed strokes of turquoise, cobalt, warm ochre, and violet that remain distinct up close yet fuse from eight feet back into rich, shimmering twilight water; Piece 2 rubs all four pastels heavily together with a paper stump until they smear into one smooth flat greenish-gray smudge. Which evaluation accurately distinguishes them? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two pastel landscapes exploring optical color mixing across a twilight river. Piece 1 layers fine, directional unmixed strokes of turquoise, cobalt, warm ochre, and violet that remain distinct up close yet fuse from eight feet back into rich, shimmering twilight water; Piece 2 rubs all four pastels heavily together with a paper stump until they smear into one smooth flat greenish-gray smudge. Which evaluation accurately distinguishes them? Answer with a single key word, number, tap, or card choice.",
-    "Compare two pastel landscapes exploring optical color mixing across a twilight river. Piece 1 layers fine, directional unmixed strokes of turquoise, cobalt, warm ochre, and violet that remain distinct up close yet fuse from eight feet back into rich, shimmering twilight water; Piece 2 rubs all four pastels heavily together with a paper stump until they smear into one smooth flat greenish-gray smudge. Which evaluation accurately distinguishes them? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful flat and filbert bristle brushes, colored-pencil or pastel hatching sets, heavy primed panel, viewing-distance floor tape (2 ft vs. 8 ft), and Divisionist / Neo-Impressionist detail reproductions on the desk, compare two pastel landscapes exploring optical color mixing across a twilight river. Piece 1 layers fine, directional unmixed strokes of turquoise, cobalt, warm ochre, and violet that remain distinct up close yet fuse from eight feet back into rich, shimmering twilight water; Piece 2 rubs all four pastels heavily together with a paper stump until they smear into one smooth flat greenish-gray smudge. Which evaluation accurately distinguishes them? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-present-portfolio-walkthrough-instruction", title: "Guide an audience through artistic decisions: worked example",
     skillId: S_aivoArt10PresentPortfolioWalkthrough, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-present-portfolio-walkthrough","steps"],
@@ -1160,10 +1001,8 @@ const activities: Activity[] = [
   }, [
     "Presenting a portfolio walkthrough to peers, teachers, or admissions reviewers is an act of curatorial storytelling—not reading wall captions aloud or apologizing for perceived flaws. A compelling walkthrough guides visitors through three selected works by bridging what the audience already sees on the surface with the invisible studio decisions behind them: what conceptual question sparked the piece, which failed thumbnail or material pivot changed its trajectory, and how the three pieces converse with each other. Pacing attention smoothly across visual focal points, citing process sketches, and answering questions calmly with studio evidence turn a display of finished objects into a coherent artistic voice. Follow the worked example step by step; replay or pause any part before continuing.",
     "Presenting a portfolio walkthrough to peers, teachers, or admissions reviewers is an act of curatorial storytelling—not reading wall captions aloud or apologizing for perceived flaws. A compelling walkthrough guides visitors through three selected works by bridging what the audience already sees on the surface with the invisible studio decisions behind them: what conceptual question sparked the piece, which failed thumbnail or material pivot changed its trajectory, and how the three pieces converse with each other. Pacing attention smoothly across visual focal points, citing process sketches, and answering questions calmly with studio evidence turn a display of finished objects into a coherent artistic voice. Listen or read along; use a key word, tap, or card when ready.",
-    "Presenting a portfolio walkthrough to peers, teachers, or admissions reviewers is an act of curatorial storytelling—not reading wall captions aloud or apologizing for perceived flaws. A compelling walkthrough guides visitors through three selected works by bridging what the audience already sees on the surface with the invisible studio decisions behind them: what conceptual question sparked the piece, which failed thumbnail or material pivot changed its trajectory, and how the three pieces converse with each other. Pacing attention smoothly across visual focal points, citing process sketches, and answering questions calmly with studio evidence turn a display of finished objects into a coherent artistic voice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three curated finished works (physical or projected high-res slides), process sketches/studies, speaking cue cards, and audience Q&A feedback rubric mirroring the lesson board while reading aloud; no response is required yet. Say: Presenting a portfolio walkthrough to peers, teachers, or admissions reviewers is an act of curatorial storytelling—not reading wall captions aloud or apologizing for perceived flaws. A compelling walkthrough guides visitors through three selected works by bridging what the audience already sees on the surface with the invisible studio decisions behind them: what conceptual question sparked the piece, which failed thumbnail or material pivot changed its trajectory, and how the three pieces converse with each other. Pacing attention smoothly across visual focal points, citing process sketches, and answering questions calmly with studio evidence turn a display of finished objects into a coherent artistic voice.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-present-portfolio-walkthrough-guided", title: "Guide an audience through artistic decisions: guided practice",
     skillId: S_aivoArt10PresentPortfolioWalkthrough, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-present-portfolio-walkthrough","steps"],
@@ -1172,10 +1011,8 @@ const activities: Activity[] = [
   }, [
     "You are walking a panel of art teachers through three charcoal and collage works exploring neighborhood bridges. Which opening framing effectively guides visitors from visible surface features to unseen artistic decisions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are walking a panel of art teachers through three charcoal and collage works exploring neighborhood bridges. Which opening framing effectively guides visitors from visible surface features to unseen artistic decisions? Answer with a single key word, number, tap, or card choice.",
-    "You are walking a panel of art teachers through three charcoal and collage works exploring neighborhood bridges. Which opening framing effectively guides visitors from visible surface features to unseen artistic decisions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three curated finished works (physical or projected high-res slides), process sketches/studies, speaking cue cards, and audience Q&A feedback rubric on the desk, you are walking a panel of art teachers through three charcoal and collage works exploring neighborhood bridges. Which opening framing effectively guides visitors from visible surface features to unseen artistic decisions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-present-portfolio-walkthrough-independent", title: "Guide an audience through artistic decisions: independent check",
     skillId: S_aivoArt10PresentPortfolioWalkthrough, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-present-portfolio-walkthrough"],
@@ -1185,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "During a three-work portfolio walkthrough, an audience member asks why your second ceramic sculpture shifted abruptly from smooth glazed porcelain to raw unglazed grog clay. Which response models reflective, authoritative portfolio presentation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a three-work portfolio walkthrough, an audience member asks why your second ceramic sculpture shifted abruptly from smooth glazed porcelain to raw unglazed grog clay. Which response models reflective, authoritative portfolio presentation? Answer with a single key word, number, tap, or card choice.",
-    "During a three-work portfolio walkthrough, an audience member asks why your second ceramic sculpture shifted abruptly from smooth glazed porcelain to raw unglazed grog clay. Which response models reflective, authoritative portfolio presentation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three curated finished works (physical or projected high-res slides), process sketches/studies, speaking cue cards, and audience Q&A feedback rubric on the desk, during a three-work portfolio walkthrough, an audience member asks why your second ceramic sculpture shifted abruptly from smooth glazed porcelain to raw unglazed grog clay. Which response models reflective, authoritative portfolio presentation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-present-portfolio-walkthrough-match", title: "Guide an audience through artistic decisions: sort and match",
     skillId: S_aivoArt10PresentPortfolioWalkthrough, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-present-portfolio-walkthrough"],
@@ -1203,10 +1038,8 @@ const activities: Activity[] = [
   }, [
     "Classify each portfolio walkthrough move into whether it strengthens audience insight into artistic decisions or wastes presentation focus. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each portfolio walkthrough move into whether it strengthens audience insight into artistic decisions or wastes presentation focus. Tap, slide, or name each matching pair.",
-    "Classify each portfolio walkthrough move into whether it strengthens audience insight into artistic decisions or wastes presentation focus. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three curated finished works (physical or projected high-res slides), process sketches/studies, speaking cue cards, and audience Q&A feedback rubric on the desk, classify each portfolio walkthrough move into whether it strengthens audience insight into artistic decisions or wastes presentation focus. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-present-portfolio-walkthrough-check", title: "Guide an audience through artistic decisions: formative check",
     skillId: S_aivoArt10PresentPortfolioWalkthrough, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-present-portfolio-walkthrough","rubric-cards"],
@@ -1216,10 +1049,8 @@ const activities: Activity[] = [
   }, [
     "Why is bringing two or three brief process artifacts—such as a color swatch card, rejected thumbnail, or kiln test tile—alongside three finished artworks so effective during a live portfolio walkthrough? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is bringing two or three brief process artifacts—such as a color swatch card, rejected thumbnail, or kiln test tile—alongside three finished artworks so effective during a live portfolio walkthrough? Answer with a single key word, number, tap, or card choice.",
-    "Why is bringing two or three brief process artifacts—such as a color swatch card, rejected thumbnail, or kiln test tile—alongside three finished artworks so effective during a live portfolio walkthrough? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three curated finished works (physical or projected high-res slides), process sketches/studies, speaking cue cards, and audience Q&A feedback rubric on the desk, why is bringing two or three brief process artifacts—such as a color swatch card, rejected thumbnail, or kiln test tile—alongside three finished artworks so effective during a live portfolio walkthrough? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-present-portfolio-walkthrough-reteach", title: "Guide an audience through artistic decisions: another way in",
     skillId: S_aivoArt10PresentPortfolioWalkthrough, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-present-portfolio-walkthrough","steps"],
@@ -1227,10 +1058,8 @@ const activities: Activity[] = [
   }, [
     "Think of a portfolio walkthrough like a backstage tour led right after a performance: the audience has already seen the finished set onstage—they came backstage to learn HOW you solved the lighting, why you rewrote Act 2, and how all three scenes tie together. For each of your three works, use one simple three-beat rhythm: point to one visible anchor detail, reveal one invisible choice or pivot behind it, and bridge straight into what carried forward into the next work. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a portfolio walkthrough like a backstage tour led right after a performance: the audience has already seen the finished set onstage—they came backstage to learn HOW you solved the lighting, why you rewrote Act 2, and how all three scenes tie together. For each of your three works, use one simple three-beat rhythm: point to one visible anchor detail, reveal one invisible choice or pivot behind it, and bridge straight into what carried forward into the next work. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a portfolio walkthrough like a backstage tour led right after a performance: the audience has already seen the finished set onstage—they came backstage to learn HOW you solved the lighting, why you rewrote Act 2, and how all three scenes tie together. For each of your three works, use one simple three-beat rhythm: point to one visible anchor detail, reveal one invisible choice or pivot behind it, and bridge straight into what carried forward into the next work. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three curated finished works (physical or projected high-res slides), process sketches/studies, speaking cue cards, and audience Q&A feedback rubric mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a portfolio walkthrough like a backstage tour led right after a performance: the audience has already seen the finished set onstage—they came backstage to learn HOW you solved the lighting, why you rewrote Act 2, and how all three scenes tie together. For each of your three works, use one simple three-beat rhythm: point to one visible anchor detail, reveal one invisible choice or pivot behind it, and bridge straight into what carried forward into the next work.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-present-portfolio-walkthrough-transfer", title: "Guide an audience through artistic decisions: at a high-school portfolio review day",
     skillId: S_aivoArt10PresentPortfolioWalkthrough, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -1241,10 +1070,8 @@ const activities: Activity[] = [
   }, [
     "At a regional college portfolio review, a visiting reviewer has five minutes to hear you walk through three linked digital-and-print pieces. How should you structure your presentation to maximize clarity and impact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a regional college portfolio review, a visiting reviewer has five minutes to hear you walk through three linked digital-and-print pieces. How should you structure your presentation to maximize clarity and impact? Answer with a single key word, number, tap, or card choice.",
-    "At a regional college portfolio review, a visiting reviewer has five minutes to hear you walk through three linked digital-and-print pieces. How should you structure your presentation to maximize clarity and impact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three curated finished works (physical or projected high-res slides), process sketches/studies, speaking cue cards, and audience Q&A feedback rubric on the desk, at a regional college portfolio review, a visiting reviewer has five minutes to hear you walk through three linked digital-and-print pieces. How should you structure your presentation to maximize clarity and impact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-present-portfolio-walkthrough-show", title: "Guide an audience through artistic decisions: show what you know",
     skillId: S_aivoArt10PresentPortfolioWalkthrough, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-present-portfolio-walkthrough","rubric-cards","help-cards"],
@@ -1255,10 +1082,8 @@ const activities: Activity[] = [
   }, [
     "Compare two sophomore walkthroughs covering three mixed-media self-portraits. Presenter A sequences the three pieces chronologically to trace an evolving question about light and memory, points to exact compositional and glaze pivots backed by two process swatches, and answers a challenging critique question thoughtfully; Presenter B points briefly at each frame, announces its medium and how many hours it took, and concludes 'that's basically it.' Whose walkthrough meets Grade 10 presentation standards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two sophomore walkthroughs covering three mixed-media self-portraits. Presenter A sequences the three pieces chronologically to trace an evolving question about light and memory, points to exact compositional and glaze pivots backed by two process swatches, and answers a challenging critique question thoughtfully; Presenter B points briefly at each frame, announces its medium and how many hours it took, and concludes 'that's basically it.' Whose walkthrough meets Grade 10 presentation standards? Answer with a single key word, number, tap, or card choice.",
-    "Compare two sophomore walkthroughs covering three mixed-media self-portraits. Presenter A sequences the three pieces chronologically to trace an evolving question about light and memory, points to exact compositional and glaze pivots backed by two process swatches, and answers a challenging critique question thoughtfully; Presenter B points briefly at each frame, announces its medium and how many hours it took, and concludes 'that's basically it.' Whose walkthrough meets Grade 10 presentation standards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three curated finished works (physical or projected high-res slides), process sketches/studies, speaking cue cards, and audience Q&A feedback rubric on the desk, compare two sophomore walkthroughs covering three mixed-media self-portraits. Presenter A sequences the three pieces chronologically to trace an evolving question about light and memory, points to exact compositional and glaze pivots backed by two process swatches, and answers a challenging critique question thoughtfully; Presenter B points briefly at each frame, announces its medium and how many hours it took, and concludes 'that's basically it.' Whose walkthrough meets Grade 10 presentation standards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-recover-from-failure-instruction", title: "Diagnose a failed studio process: worked example",
     skillId: S_aivoArt10RecoverFromFailure, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-recover-from-failure","steps"],
@@ -1266,10 +1091,8 @@ const activities: Activity[] = [
   }, [
     "When a ceramic handle snaps off in the bisque kiln, an acrylic layer peels away from a slick surface, or an oil painting cracks along thick under-layers, guessing blindly invites the exact same failure twice. Technical mastery grows from treating studio failures like forensic evidence: inspect the physical defect closely, trace its root material or process cause (such as mismatched moisture levels, improper surface priming, violating the fat-over-lean rule, or over-inked rollers), and choose an evidence-based repair or documented restart. Logging what broke, why it happened, and exactly which process step changed converts costly studio setbacks into lasting material expertise. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a ceramic handle snaps off in the bisque kiln, an acrylic layer peels away from a slick surface, or an oil painting cracks along thick under-layers, guessing blindly invites the exact same failure twice. Technical mastery grows from treating studio failures like forensic evidence: inspect the physical defect closely, trace its root material or process cause (such as mismatched moisture levels, improper surface priming, violating the fat-over-lean rule, or over-inked rollers), and choose an evidence-based repair or documented restart. Logging what broke, why it happened, and exactly which process step changed converts costly studio setbacks into lasting material expertise. Listen or read along; use a key word, tap, or card when ready.",
-    "When a ceramic handle snaps off in the bisque kiln, an acrylic layer peels away from a slick surface, or an oil painting cracks along thick under-layers, guessing blindly invites the exact same failure twice. Technical mastery grows from treating studio failures like forensic evidence: inspect the physical defect closely, trace its root material or process cause (such as mismatched moisture levels, improper surface priming, violating the fat-over-lean rule, or over-inked rollers), and choose an evidence-based repair or documented restart. Logging what broke, why it happened, and exactly which process step changed converts costly studio setbacks into lasting material expertise. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful studio failure-diagnosis log, studio material reference chart (ceramics, printmaking, painting, adhesive compatibility), test strips, and repair/restart toolkit mirroring the lesson board while reading aloud; no response is required yet. Say: When a ceramic handle snaps off in the bisque kiln, an acrylic layer peels away from a slick surface, or an oil painting cracks along thick under-layers, guessing blindly invites the exact same failure twice. Technical mastery grows from treating studio failures like forensic evidence: inspect the physical defect closely, trace its root material or process cause (such as mismatched moisture levels, improper surface priming, violating the fat-over-lean rule, or over-inked rollers), and choose an evidence-based repair or documented restart. Logging what broke, why it happened, and exactly which process step changed converts costly studio setbacks into lasting material expertise.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-recover-from-failure-guided", title: "Diagnose a failed studio process: guided practice",
     skillId: S_aivoArt10RecoverFromFailure, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-recover-from-failure","steps"],
@@ -1278,10 +1101,8 @@ const activities: Activity[] = [
   }, [
     "After a stoneware mug comes out of bisque firing, its pulled handle has cracked cleanly away from the mug wall at the top attachment point. Inspection shows smooth un-roughened clay faces inside the seam. What diagnosis and documented process change resolves this failure on the restart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a stoneware mug comes out of bisque firing, its pulled handle has cracked cleanly away from the mug wall at the top attachment point. Inspection shows smooth un-roughened clay faces inside the seam. What diagnosis and documented process change resolves this failure on the restart? Answer with a single key word, number, tap, or card choice.",
-    "After a stoneware mug comes out of bisque firing, its pulled handle has cracked cleanly away from the mug wall at the top attachment point. Inspection shows smooth un-roughened clay faces inside the seam. What diagnosis and documented process change resolves this failure on the restart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful studio failure-diagnosis log, studio material reference chart (ceramics, printmaking, painting, adhesive compatibility), test strips, and repair/restart toolkit on the desk, after a stoneware mug comes out of bisque firing, its pulled handle has cracked cleanly away from the mug wall at the top attachment point. Inspection shows smooth un-roughened clay faces inside the seam. What diagnosis and documented process change resolves this failure on the restart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-recover-from-failure-independent", title: "Diagnose a failed studio process: independent check",
     skillId: S_aivoArt10RecoverFromFailure, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-recover-from-failure"],
@@ -1291,10 +1112,8 @@ const activities: Activity[] = [
   }, [
     "A student paints thick glossy acrylic paint directly over a waxy oil-pastel drawing on illustration board; two days later, the dried acrylic sheets peel right off like plastic stickers. Which forensic diagnosis and recovery plan prevents recurrence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student paints thick glossy acrylic paint directly over a waxy oil-pastel drawing on illustration board; two days later, the dried acrylic sheets peel right off like plastic stickers. Which forensic diagnosis and recovery plan prevents recurrence? Answer with a single key word, number, tap, or card choice.",
-    "A student paints thick glossy acrylic paint directly over a waxy oil-pastel drawing on illustration board; two days later, the dried acrylic sheets peel right off like plastic stickers. Which forensic diagnosis and recovery plan prevents recurrence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful studio failure-diagnosis log, studio material reference chart (ceramics, printmaking, painting, adhesive compatibility), test strips, and repair/restart toolkit on the desk, a student paints thick glossy acrylic paint directly over a waxy oil-pastel drawing on illustration board; two days later, the dried acrylic sheets peel right off like plastic stickers. Which forensic diagnosis and recovery plan prevents recurrence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-recover-from-failure-match", title: "Diagnose a failed studio process: sort and match",
     skillId: S_aivoArt10RecoverFromFailure, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-recover-from-failure"],
@@ -1309,10 +1128,8 @@ const activities: Activity[] = [
   }, [
     "Match each observable studio material breakdown to its root process cause and corrective fix. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each observable studio material breakdown to its root process cause and corrective fix. Tap, slide, or name each matching pair.",
-    "Match each observable studio material breakdown to its root process cause and corrective fix. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful studio failure-diagnosis log, studio material reference chart (ceramics, printmaking, painting, adhesive compatibility), test strips, and repair/restart toolkit on the desk, match each observable studio material breakdown to its root process cause and corrective fix. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-recover-from-failure-check", title: "Diagnose a failed studio process: formative check",
     skillId: S_aivoArt10RecoverFromFailure, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-recover-from-failure","rubric-cards"],
@@ -1322,10 +1139,8 @@ const activities: Activity[] = [
   }, [
     "Why is documenting the exact adjusted variable before executing a repair or restart essential in high-school studio work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is documenting the exact adjusted variable before executing a repair or restart essential in high-school studio work? Answer with a single key word, number, tap, or card choice.",
-    "Why is documenting the exact adjusted variable before executing a repair or restart essential in high-school studio work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful studio failure-diagnosis log, studio material reference chart (ceramics, printmaking, painting, adhesive compatibility), test strips, and repair/restart toolkit on the desk, why is documenting the exact adjusted variable before executing a repair or restart essential in high-school studio work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-recover-from-failure-reteach", title: "Diagnose a failed studio process: another way in",
     skillId: S_aivoArt10RecoverFromFailure, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-recover-from-failure","steps"],
@@ -1333,10 +1148,8 @@ const activities: Activity[] = [
   }, [
     "Think like an aviation mechanic investigating why a wing flap jammed: you never slap duct tape over the metal and hope for the best. First, examine the exact symptom—cracked glaze, blistered paper, smeared relief edge, or peeling paint. Second, trace the material science behind why that surface behaved that way. Third, test your fix on a small scrap or documented restart so you walk away owning a permanent piece of craft knowledge. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think like an aviation mechanic investigating why a wing flap jammed: you never slap duct tape over the metal and hope for the best. First, examine the exact symptom—cracked glaze, blistered paper, smeared relief edge, or peeling paint. Second, trace the material science behind why that surface behaved that way. Third, test your fix on a small scrap or documented restart so you walk away owning a permanent piece of craft knowledge. Listen or read along; use a key word, tap, or card when ready.",
-    "Think like an aviation mechanic investigating why a wing flap jammed: you never slap duct tape over the metal and hope for the best. First, examine the exact symptom—cracked glaze, blistered paper, smeared relief edge, or peeling paint. Second, trace the material science behind why that surface behaved that way. Third, test your fix on a small scrap or documented restart so you walk away owning a permanent piece of craft knowledge. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful studio failure-diagnosis log, studio material reference chart (ceramics, printmaking, painting, adhesive compatibility), test strips, and repair/restart toolkit mirroring the lesson board while reading aloud; no response is required yet. Say: Think like an aviation mechanic investigating why a wing flap jammed: you never slap duct tape over the metal and hope for the best. First, examine the exact symptom—cracked glaze, blistered paper, smeared relief edge, or peeling paint. Second, trace the material science behind why that surface behaved that way. Third, test your fix on a small scrap or documented restart so you walk away owning a permanent piece of craft knowledge.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-recover-from-failure-transfer", title: "Diagnose a failed studio process: in an architectural scale-model lab",
     skillId: S_aivoArt10RecoverFromFailure, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -1347,10 +1160,8 @@ const activities: Activity[] = [
   }, [
     "Your basswood-and-foamcore architectural site model warps violently overnight after you brush heavy wet white school glue across one entire side of thin foamcore to attach textured cardstock. How do you diagnose and recover cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your basswood-and-foamcore architectural site model warps violently overnight after you brush heavy wet white school glue across one entire side of thin foamcore to attach textured cardstock. How do you diagnose and recover cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Your basswood-and-foamcore architectural site model warps violently overnight after you brush heavy wet white school glue across one entire side of thin foamcore to attach textured cardstock. How do you diagnose and recover cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful studio failure-diagnosis log, studio material reference chart (ceramics, printmaking, painting, adhesive compatibility), test strips, and repair/restart toolkit on the desk, your basswood-and-foamcore architectural site model warps violently overnight after you brush heavy wet white school glue across one entire side of thin foamcore to attach textured cardstock. How do you diagnose and recover cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-recover-from-failure-show", title: "Diagnose a failed studio process: show what you know",
     skillId: S_aivoArt10RecoverFromFailure, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-recover-from-failure","rubric-cards","help-cards"],
@@ -1361,10 +1172,8 @@ const activities: Activity[] = [
   }, [
     "Two printmakers encounter clogged fine detail and muddy ink halos on their first five woodblock proofs. Printmaker A examines the ink slab, identifies over-charged thick ink plus dry paper stiffness, cleans the block, rolls a thin even ink film, dampens cotton paper slightly between blotters, logs both changes, and pulls crisp proofs #6–10; Printmaker B presses twice as hard with a spoon on the exact same over-inked block and blames the wood. Which workflow models authentic technical recovery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two printmakers encounter clogged fine detail and muddy ink halos on their first five woodblock proofs. Printmaker A examines the ink slab, identifies over-charged thick ink plus dry paper stiffness, cleans the block, rolls a thin even ink film, dampens cotton paper slightly between blotters, logs both changes, and pulls crisp proofs #6–10; Printmaker B presses twice as hard with a spoon on the exact same over-inked block and blames the wood. Which workflow models authentic technical recovery? Answer with a single key word, number, tap, or card choice.",
-    "Two printmakers encounter clogged fine detail and muddy ink halos on their first five woodblock proofs. Printmaker A examines the ink slab, identifies over-charged thick ink plus dry paper stiffness, cleans the block, rolls a thin even ink film, dampens cotton paper slightly between blotters, logs both changes, and pulls crisp proofs #6–10; Printmaker B presses twice as hard with a spoon on the exact same over-inked block and blames the wood. Which workflow models authentic technical recovery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful studio failure-diagnosis log, studio material reference chart (ceramics, printmaking, painting, adhesive compatibility), test strips, and repair/restart toolkit on the desk, two printmakers encounter clogged fine detail and muddy ink halos on their first five woodblock proofs. Printmaker A examines the ink slab, identifies over-charged thick ink plus dry paper stiffness, cleans the block, rolls a thin even ink film, dampens cotton paper slightly between blotters, logs both changes, and pulls crisp proofs #6–10; Printmaker B presses twice as hard with a spoon on the exact same over-inked block and blames the wood. Which workflow models authentic technical recovery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-restate-three-ways-instruction", title: "Compare alternative organizing principles: worked example",
     skillId: S_aivoArt10RestateThreeWays, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-restate-three-ways","steps"],
@@ -1372,10 +1181,8 @@ const activities: Activity[] = [
   }, [
     "Most novice artists assume a subject's mood is baked into the object itself—that a bicycle is simply a bicycle or a lemon simply a lemon. Reworking ONE constant subject into three separate studies, each governed by a different organizing principle—for instance, Study 1 anchored in tranquil Symmetrical Balance, Study 2 driven by surging Diagonal Movement, and Study 3 built on dramatic Scale Contrast—proves that compositional organization generates meaning just as powerfully as subject choice. Comparing all three studies side by side exposes exactly how shifting the governing principle alters visual tension, emotional pacing, and viewer gaze. Follow the worked example step by step; replay or pause any part before continuing.",
     "Most novice artists assume a subject's mood is baked into the object itself—that a bicycle is simply a bicycle or a lemon simply a lemon. Reworking ONE constant subject into three separate studies, each governed by a different organizing principle—for instance, Study 1 anchored in tranquil Symmetrical Balance, Study 2 driven by surging Diagonal Movement, and Study 3 built on dramatic Scale Contrast—proves that compositional organization generates meaning just as powerfully as subject choice. Comparing all three studies side by side exposes exactly how shifting the governing principle alters visual tension, emotional pacing, and viewer gaze. Listen or read along; use a key word, tap, or card when ready.",
-    "Most novice artists assume a subject's mood is baked into the object itself—that a bicycle is simply a bicycle or a lemon simply a lemon. Reworking ONE constant subject into three separate studies, each governed by a different organizing principle—for instance, Study 1 anchored in tranquil Symmetrical Balance, Study 2 driven by surging Diagonal Movement, and Study 3 built on dramatic Scale Contrast—proves that compositional organization generates meaning just as powerfully as subject choice. Comparing all three studies side by side exposes exactly how shifting the governing principle alters visual tension, emotional pacing, and viewer gaze. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one constant reference subject (e.g., botanical specimen, mechanical tool, or still-life cluster), three uniform 8 × 10 in. study boards, design-principle comparison rubric, and studio drawing/paint kit mirroring the lesson board while reading aloud; no response is required yet. Say: Most novice artists assume a subject's mood is baked into the object itself—that a bicycle is simply a bicycle or a lemon simply a lemon. Reworking ONE constant subject into three separate studies, each governed by a different organizing principle—for instance, Study 1 anchored in tranquil Symmetrical Balance, Study 2 driven by surging Diagonal Movement, and Study 3 built on dramatic Scale Contrast—proves that compositional organization generates meaning just as powerfully as subject choice. Comparing all three studies side by side exposes exactly how shifting the governing principle alters visual tension, emotional pacing, and viewer gaze.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-restate-three-ways-guided", title: "Compare alternative organizing principles: guided practice",
     skillId: S_aivoArt10RestateThreeWays, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-restate-three-ways","steps"],
@@ -1384,10 +1191,8 @@ const activities: Activity[] = [
   }, [
     "You select a classic glass hourglass as your single constant subject and produce three studies: Study 1 centers the hourglass starkly inside formal mirror symmetry; Study 2 tilts five repeating transparent hourglass silhouettes sweeping from upper left to lower right; Study 3 places one gigantic monumental hourglass looming over a tiny distant doorway. What comparative insight does viewing all three side by side reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You select a classic glass hourglass as your single constant subject and produce three studies: Study 1 centers the hourglass starkly inside formal mirror symmetry; Study 2 tilts five repeating transparent hourglass silhouettes sweeping from upper left to lower right; Study 3 places one gigantic monumental hourglass looming over a tiny distant doorway. What comparative insight does viewing all three side by side reveal? Answer with a single key word, number, tap, or card choice.",
-    "You select a classic glass hourglass as your single constant subject and produce three studies: Study 1 centers the hourglass starkly inside formal mirror symmetry; Study 2 tilts five repeating transparent hourglass silhouettes sweeping from upper left to lower right; Study 3 places one gigantic monumental hourglass looming over a tiny distant doorway. What comparative insight does viewing all three side by side reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one constant reference subject (e.g., botanical specimen, mechanical tool, or still-life cluster), three uniform 8 × 10 in. study boards, design-principle comparison rubric, and studio drawing/paint kit on the desk, you select a classic glass hourglass as your single constant subject and produce three studies: Study 1 centers the hourglass starkly inside formal mirror symmetry; Study 2 tilts five repeating transparent hourglass silhouettes sweeping from upper left to lower right; Study 3 places one gigantic monumental hourglass looming over a tiny distant doorway. What comparative insight does viewing all three side by side reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-restate-three-ways-independent", title: "Compare alternative organizing principles: independent check",
     skillId: S_aivoArt10RestateThreeWays, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-restate-three-ways"],
@@ -1397,10 +1202,8 @@ const activities: Activity[] = [
   }, [
     "A student is asked to restate a brass desk lamp three ways using three different organizing principles (Emphasis, Pattern/Rhythm, Asymmetric Balance). Instead, the student draws the exact same centered lamp composition three times—simply switching Paper 1 to green pastel, Paper 2 to blue colored pencil, and Paper 3 to red marker. Why does this set miss the core learning goal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student is asked to restate a brass desk lamp three ways using three different organizing principles (Emphasis, Pattern/Rhythm, Asymmetric Balance). Instead, the student draws the exact same centered lamp composition three times—simply switching Paper 1 to green pastel, Paper 2 to blue colored pencil, and Paper 3 to red marker. Why does this set miss the core learning goal? Answer with a single key word, number, tap, or card choice.",
-    "A student is asked to restate a brass desk lamp three ways using three different organizing principles (Emphasis, Pattern/Rhythm, Asymmetric Balance). Instead, the student draws the exact same centered lamp composition three times—simply switching Paper 1 to green pastel, Paper 2 to blue colored pencil, and Paper 3 to red marker. Why does this set miss the core learning goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one constant reference subject (e.g., botanical specimen, mechanical tool, or still-life cluster), three uniform 8 × 10 in. study boards, design-principle comparison rubric, and studio drawing/paint kit on the desk, a student is asked to restate a brass desk lamp three ways using three different organizing principles (Emphasis, Pattern/Rhythm, Asymmetric Balance). Instead, the student draws the exact same centered lamp composition three times—simply switching Paper 1 to green pastel, Paper 2 to blue colored pencil, and Paper 3 to red marker. Why does this set miss the core learning goal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-restate-three-ways-match", title: "Compare alternative organizing principles: sort and match",
     skillId: S_aivoArt10RestateThreeWays, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-restate-three-ways"],
@@ -1415,10 +1218,8 @@ const activities: Activity[] = [
   }, [
     "Match each of four compositional restatements of a single iron garden gate to the distinct organizing principle steering that study's effect. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each of four compositional restatements of a single iron garden gate to the distinct organizing principle steering that study's effect. Tap, slide, or name each matching pair.",
-    "Match each of four compositional restatements of a single iron garden gate to the distinct organizing principle steering that study's effect. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful one constant reference subject (e.g., botanical specimen, mechanical tool, or still-life cluster), three uniform 8 × 10 in. study boards, design-principle comparison rubric, and studio drawing/paint kit on the desk, match each of four compositional restatements of a single iron garden gate to the distinct organizing principle steering that study's effect. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-restate-three-ways-check", title: "Compare alternative organizing principles: formative check",
     skillId: S_aivoArt10RestateThreeWays, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-restate-three-ways","rubric-cards"],
@@ -1428,10 +1229,8 @@ const activities: Activity[] = [
   }, [
     "Why is holding the physical subject and frame dimensions constant across all three restatement studies essential when comparing the effects of different design principles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is holding the physical subject and frame dimensions constant across all three restatement studies essential when comparing the effects of different design principles? Answer with a single key word, number, tap, or card choice.",
-    "Why is holding the physical subject and frame dimensions constant across all three restatement studies essential when comparing the effects of different design principles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one constant reference subject (e.g., botanical specimen, mechanical tool, or still-life cluster), three uniform 8 × 10 in. study boards, design-principle comparison rubric, and studio drawing/paint kit on the desk, why is holding the physical subject and frame dimensions constant across all three restatement studies essential when comparing the effects of different design principles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-restate-three-ways-reteach", title: "Compare alternative organizing principles: another way in",
     skillId: S_aivoArt10RestateThreeWays, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-restate-three-ways","steps"],
@@ -1439,10 +1238,8 @@ const activities: Activity[] = [
   }, [
     "Imagine filming the exact same wooden stairwell three different ways for three movie genres: centered symmetrically for a stately museum documentary, tilted into repeating swirling banisters for a dizzying psychological thriller, and shrouded in pitch darkness save one glowing doorway at the top for a quiet mystery. The wooden stairs never changed a single splinter—yet changing which design principle ran the composition rewrote the entire story. Lining your three studies side by side lets you prove with your own eyes how powerfully structure governs feeling. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine filming the exact same wooden stairwell three different ways for three movie genres: centered symmetrically for a stately museum documentary, tilted into repeating swirling banisters for a dizzying psychological thriller, and shrouded in pitch darkness save one glowing doorway at the top for a quiet mystery. The wooden stairs never changed a single splinter—yet changing which design principle ran the composition rewrote the entire story. Lining your three studies side by side lets you prove with your own eyes how powerfully structure governs feeling. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine filming the exact same wooden stairwell three different ways for three movie genres: centered symmetrically for a stately museum documentary, tilted into repeating swirling banisters for a dizzying psychological thriller, and shrouded in pitch darkness save one glowing doorway at the top for a quiet mystery. The wooden stairs never changed a single splinter—yet changing which design principle ran the composition rewrote the entire story. Lining your three studies side by side lets you prove with your own eyes how powerfully structure governs feeling. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful one constant reference subject (e.g., botanical specimen, mechanical tool, or still-life cluster), three uniform 8 × 10 in. study boards, design-principle comparison rubric, and studio drawing/paint kit mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine filming the exact same wooden stairwell three different ways for three movie genres: centered symmetrically for a stately museum documentary, tilted into repeating swirling banisters for a dizzying psychological thriller, and shrouded in pitch darkness save one glowing doorway at the top for a quiet mystery. The wooden stairs never changed a single splinter—yet changing which design principle ran the composition rewrote the entire story. Lining your three studies side by side lets you prove with your own eyes how powerfully structure governs feeling.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-restate-three-ways-transfer", title: "Compare alternative organizing principles: in a book-jacket art direction pitch",
     skillId: S_aivoArt10RestateThreeWays, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -1453,10 +1250,8 @@ const activities: Activity[] = [
   }, [
     "A publisher asks you for three distinct cover comps using the exact same motif—a compass—for three potential editions of a maritime adventure novel (a classic heirloom edition, a high-stakes survival thriller, and a poetic travel memoir). How do you restate the compass across three organizing principles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A publisher asks you for three distinct cover comps using the exact same motif—a compass—for three potential editions of a maritime adventure novel (a classic heirloom edition, a high-stakes survival thriller, and a poetic travel memoir). How do you restate the compass across three organizing principles? Answer with a single key word, number, tap, or card choice.",
-    "A publisher asks you for three distinct cover comps using the exact same motif—a compass—for three potential editions of a maritime adventure novel (a classic heirloom edition, a high-stakes survival thriller, and a poetic travel memoir). How do you restate the compass across three organizing principles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one constant reference subject (e.g., botanical specimen, mechanical tool, or still-life cluster), three uniform 8 × 10 in. study boards, design-principle comparison rubric, and studio drawing/paint kit on the desk, a publisher asks you for three distinct cover comps using the exact same motif—a compass—for three potential editions of a maritime adventure novel (a classic heirloom edition, a high-stakes survival thriller, and a poetic travel memoir). How do you restate the compass across three organizing principles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-restate-three-ways-show", title: "Compare alternative organizing principles: show what you know",
     skillId: S_aivoArt10RestateThreeWays, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-restate-three-ways","rubric-cards","help-cards"],
@@ -1467,10 +1262,8 @@ const activities: Activity[] = [
   }, [
     "Compare two students' three-way restatement sets using a ceramic pitcher. Student 1 presents Study A (calm formal symmetry), Study B (compressed rhythmic repetition of echoed pitcher handles), and Study C (dramatic asymmetric light contrast), accompanied by a concise side-by-side comparison noting how eye path and tension shift across the three; Student 2 turns in three near-identical centered pitchers drawn from the exact same spot with minor shading tweaks. Which analysis accurately evaluates their sets? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two students' three-way restatement sets using a ceramic pitcher. Student 1 presents Study A (calm formal symmetry), Study B (compressed rhythmic repetition of echoed pitcher handles), and Study C (dramatic asymmetric light contrast), accompanied by a concise side-by-side comparison noting how eye path and tension shift across the three; Student 2 turns in three near-identical centered pitchers drawn from the exact same spot with minor shading tweaks. Which analysis accurately evaluates their sets? Answer with a single key word, number, tap, or card choice.",
-    "Compare two students' three-way restatement sets using a ceramic pitcher. Student 1 presents Study A (calm formal symmetry), Study B (compressed rhythmic repetition of echoed pitcher handles), and Study C (dramatic asymmetric light contrast), accompanied by a concise side-by-side comparison noting how eye path and tension shift across the three; Student 2 turns in three near-identical centered pitchers drawn from the exact same spot with minor shading tweaks. Which analysis accurately evaluates their sets? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful one constant reference subject (e.g., botanical specimen, mechanical tool, or still-life cluster), three uniform 8 × 10 in. study boards, design-principle comparison rubric, and studio drawing/paint kit on the desk, compare two students' three-way restatement sets using a ceramic pitcher. Student 1 presents Study A (calm formal symmetry), Study B (compressed rhythmic repetition of echoed pitcher handles), and Study C (dramatic asymmetric light contrast), accompanied by a concise side-by-side comparison noting how eye path and tension shift across the three; Student 2 turns in three near-identical centered pitchers drawn from the exact same spot with minor shading tweaks. Which analysis accurately evaluates their sets? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-study-tradition-terms-instruction", title: "Interpret a tradition through its own criteria: worked example",
     skillId: S_aivoArt10StudyTraditionTerms, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-study-tradition-terms","steps"],
@@ -1479,10 +1272,8 @@ const activities: Activity[] = [
   }, [
     "For centuries, Western art surveys routinely judged global visual traditions against a narrow European Renaissance yardstick—measuring artworks solely by optical photographic illusion or single-point linear perspective. Approaching an artistic tradition rigorously means researching how its OWN makers, patrons, and thinkers define excellence. Judging a hand-pinched Japanese *raku* tea bowl as 'sloppy' because its rim is irregular—or dismissing a royal Yoruba wooden carving as 'anatomically distorted' because the head is enlarged—completely misses *wabi-sabi* naturalness and Yoruba *orí* (spiritual seat of destiny) proportions. Presenting a tradition through its own aesthetic vocabulary shows genuine cultural literacy and analytical depth. Follow the worked example step by step; replay or pause any part before continuing.",
     "For centuries, Western art surveys routinely judged global visual traditions against a narrow European Renaissance yardstick—measuring artworks solely by optical photographic illusion or single-point linear perspective. Approaching an artistic tradition rigorously means researching how its OWN makers, patrons, and thinkers define excellence. Judging a hand-pinched Japanese *raku* tea bowl as 'sloppy' because its rim is irregular—or dismissing a royal Yoruba wooden carving as 'anatomically distorted' because the head is enlarged—completely misses *wabi-sabi* naturalness and Yoruba *orí* (spiritual seat of destiny) proportions. Presenting a tradition through its own aesthetic vocabulary shows genuine cultural literacy and analytical depth. Listen or read along; use a key word, tap, or card when ready.",
-    "For centuries, Western art surveys routinely judged global visual traditions against a narrow European Renaissance yardstick—measuring artworks solely by optical photographic illusion or single-point linear perspective. Approaching an artistic tradition rigorously means researching how its OWN makers, patrons, and thinkers define excellence. Judging a hand-pinched Japanese *raku* tea bowl as 'sloppy' because its rim is irregular—or dismissing a royal Yoruba wooden carving as 'anatomically distorted' because the head is enlarged—completely misses *wabi-sabi* naturalness and Yoruba *orí* (spiritual seat of destiny) proportions. Presenting a tradition through its own aesthetic vocabulary shows genuine cultural literacy and analytical depth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful primary-source writings or translated practitioner aesthetics texts, curated global tradition dossiers (e.g., Japanese ceramic/ink aesthetics, Yoruba sculptural philosophy, Chinese literati painting, Islamic geometric & calligraphic arts), and bilingual aesthetic glossary cards mirroring the lesson board while reading aloud; no response is required yet. Say: For centuries, Western art surveys routinely judged global visual traditions against a narrow European Renaissance yardstick—measuring artworks solely by optical photographic illusion or single-point linear perspective. Approaching an artistic tradition rigorously means researching how its OWN makers, patrons, and thinkers define excellence. Judging a hand-pinched Japanese *raku* tea bowl as 'sloppy' because its rim is irregular—or dismissing a royal Yoruba wooden carving as 'anatomically distorted' because the head is enlarged—completely misses *wabi-sabi* naturalness and Yoruba *orí* (spiritual seat of destiny) proportions. Presenting a tradition through its own aesthetic vocabulary shows genuine cultural literacy and analytical depth.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-study-tradition-terms-guided", title: "Interpret a tradition through its own criteria: guided practice",
     skillId: S_aivoArt10StudyTraditionTerms, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-study-tradition-terms","steps"],
@@ -1492,10 +1283,8 @@ const activities: Activity[] = [
   }, [
     "Using the Global Aesthetics Reference Cards, why would critiquing a classical Yoruba commemorative portrait sculpture as 'inaccurate because the head is one-third of body height and lacks wrinkles' misread the artwork? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Global Aesthetics Reference Cards, why would critiquing a classical Yoruba commemorative portrait sculpture as 'inaccurate because the head is one-third of body height and lacks wrinkles' misread the artwork? Answer with a single key word, number, tap, or card choice.",
-    "Using the Global Aesthetics Reference Cards, why would critiquing a classical Yoruba commemorative portrait sculpture as 'inaccurate because the head is one-third of body height and lacks wrinkles' misread the artwork? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful primary-source writings or translated practitioner aesthetics texts, curated global tradition dossiers (e.g., Japanese ceramic/ink aesthetics, Yoruba sculptural philosophy, Chinese literati painting, Islamic geometric & calligraphic arts), and bilingual aesthetic glossary cards on the desk, using the Global Aesthetics Reference Cards, why would critiquing a classical Yoruba commemorative portrait sculpture as 'inaccurate because the head is one-third of body height and lacks wrinkles' misread the artwork? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-study-tradition-terms-independent", title: "Interpret a tradition through its own criteria: independent check",
     skillId: S_aivoArt10StudyTraditionTerms, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-study-tradition-terms"],
@@ -1506,10 +1295,8 @@ const activities: Activity[] = [
   }, [
     "A student researches Song Dynasty Chinese literati ink landscapes (*shan shui*) and presents a hanging scroll where sixty percent of the silk remains bare unpainted mist. Using that tradition's own aesthetic terms, how should the student interpret that vast unpainted area? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student researches Song Dynasty Chinese literati ink landscapes (*shan shui*) and presents a hanging scroll where sixty percent of the silk remains bare unpainted mist. Using that tradition's own aesthetic terms, how should the student interpret that vast unpainted area? Answer with a single key word, number, tap, or card choice.",
-    "A student researches Song Dynasty Chinese literati ink landscapes (*shan shui*) and presents a hanging scroll where sixty percent of the silk remains bare unpainted mist. Using that tradition's own aesthetic terms, how should the student interpret that vast unpainted area? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful primary-source writings or translated practitioner aesthetics texts, curated global tradition dossiers (e.g., Japanese ceramic/ink aesthetics, Yoruba sculptural philosophy, Chinese literati painting, Islamic geometric & calligraphic arts), and bilingual aesthetic glossary cards on the desk, a student researches Song Dynasty Chinese literati ink landscapes (*shan shui*) and presents a hanging scroll where sixty percent of the silk remains bare unpainted mist. Using that tradition's own aesthetic terms, how should the student interpret that vast unpainted area? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-study-tradition-terms-match", title: "Interpret a tradition through its own criteria: sort and match",
     skillId: S_aivoArt10StudyTraditionTerms, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-study-tradition-terms"],
@@ -1525,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "Match each practitioner-defined aesthetic concept to the artistic tradition and visual quality it evaluates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each practitioner-defined aesthetic concept to the artistic tradition and visual quality it evaluates. Tap, slide, or name each matching pair.",
-    "Match each practitioner-defined aesthetic concept to the artistic tradition and visual quality it evaluates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful primary-source writings or translated practitioner aesthetics texts, curated global tradition dossiers (e.g., Japanese ceramic/ink aesthetics, Yoruba sculptural philosophy, Chinese literati painting, Islamic geometric & calligraphic arts), and bilingual aesthetic glossary cards on the desk, match each practitioner-defined aesthetic concept to the artistic tradition and visual quality it evaluates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-study-tradition-terms-check", title: "Interpret a tradition through its own criteria: formative check",
     skillId: S_aivoArt10StudyTraditionTerms, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-study-tradition-terms","rubric-cards"],
@@ -1539,10 +1324,8 @@ const activities: Activity[] = [
   }, [
     "When researching an artistic tradition unfamiliar to you for a Grade 10 presentation, which source strategy best ensures you present it through its own aesthetic criteria rather than outside stereotypes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When researching an artistic tradition unfamiliar to you for a Grade 10 presentation, which source strategy best ensures you present it through its own aesthetic criteria rather than outside stereotypes? Answer with a single key word, number, tap, or card choice.",
-    "When researching an artistic tradition unfamiliar to you for a Grade 10 presentation, which source strategy best ensures you present it through its own aesthetic criteria rather than outside stereotypes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful primary-source writings or translated practitioner aesthetics texts, curated global tradition dossiers (e.g., Japanese ceramic/ink aesthetics, Yoruba sculptural philosophy, Chinese literati painting, Islamic geometric & calligraphic arts), and bilingual aesthetic glossary cards on the desk, when researching an artistic tradition unfamiliar to you for a Grade 10 presentation, which source strategy best ensures you present it through its own aesthetic criteria rather than outside stereotypes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-study-tradition-terms-reteach", title: "Interpret a tradition through its own criteria: another way in",
     skillId: S_aivoArt10StudyTraditionTerms, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-study-tradition-terms","steps"],
@@ -1551,10 +1334,8 @@ const activities: Activity[] = [
   }, [
     "Imagine judging a championship basketball game using baseball rules—penalizing players for dribbling without a bat and complaining there are no innings. You would completely miss the brilliance happening right on the court because you brought the wrong rulebook. Every enduring visual tradition—from Japanese ceramics to Yoruba sculpture to Islamic geometric illumination—has cultivated its own deep vocabulary of excellence over centuries. Learning and using that tradition's own concepts lets you see what its masters were actually striving to achieve. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine judging a championship basketball game using baseball rules—penalizing players for dribbling without a bat and complaining there are no innings. You would completely miss the brilliance happening right on the court because you brought the wrong rulebook. Every enduring visual tradition—from Japanese ceramics to Yoruba sculpture to Islamic geometric illumination—has cultivated its own deep vocabulary of excellence over centuries. Learning and using that tradition's own concepts lets you see what its masters were actually striving to achieve. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine judging a championship basketball game using baseball rules—penalizing players for dribbling without a bat and complaining there are no innings. You would completely miss the brilliance happening right on the court because you brought the wrong rulebook. Every enduring visual tradition—from Japanese ceramics to Yoruba sculpture to Islamic geometric illumination—has cultivated its own deep vocabulary of excellence over centuries. Learning and using that tradition's own concepts lets you see what its masters were actually striving to achieve. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful primary-source writings or translated practitioner aesthetics texts, curated global tradition dossiers (e.g., Japanese ceramic/ink aesthetics, Yoruba sculptural philosophy, Chinese literati painting, Islamic geometric & calligraphic arts), and bilingual aesthetic glossary cards mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine judging a championship basketball game using baseball rules—penalizing players for dribbling without a bat and complaining there are no innings. You would completely miss the brilliance happening right on the court because you brought the wrong rulebook. Every enduring visual tradition—from Japanese ceramics to Yoruba sculpture to Islamic geometric illumination—has cultivated its own deep vocabulary of excellence over centuries. Learning and using that tradition's own concepts lets you see what its masters were actually striving to achieve.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-study-tradition-terms-transfer", title: "Interpret a tradition through its own criteria: when writing museum docent notes",
     skillId: S_aivoArt10StudyTraditionTerms, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -1566,10 +1347,8 @@ const activities: Activity[] = [
   }, [
     "You volunteer as a student docent preparing talking points for an exhibition of traditional hand-built Japanese *raku* tea bowls featuring irregular crackle glazes and uneven hand-pinched rims. A visitor asks, 'Why didn't the potter use a fast electric wheel to make these bowls perfectly round and smooth?' Which docent response honors the tradition's own criteria? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You volunteer as a student docent preparing talking points for an exhibition of traditional hand-built Japanese *raku* tea bowls featuring irregular crackle glazes and uneven hand-pinched rims. A visitor asks, 'Why didn't the potter use a fast electric wheel to make these bowls perfectly round and smooth?' Which docent response honors the tradition's own criteria? Answer with a single key word, number, tap, or card choice.",
-    "You volunteer as a student docent preparing talking points for an exhibition of traditional hand-built Japanese *raku* tea bowls featuring irregular crackle glazes and uneven hand-pinched rims. A visitor asks, 'Why didn't the potter use a fast electric wheel to make these bowls perfectly round and smooth?' Which docent response honors the tradition's own criteria? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful primary-source writings or translated practitioner aesthetics texts, curated global tradition dossiers (e.g., Japanese ceramic/ink aesthetics, Yoruba sculptural philosophy, Chinese literati painting, Islamic geometric & calligraphic arts), and bilingual aesthetic glossary cards on the desk, you volunteer as a student docent preparing talking points for an exhibition of traditional hand-built Japanese *raku* tea bowls featuring irregular crackle glazes and uneven hand-pinched rims. A visitor asks, 'Why didn't the potter use a fast electric wheel to make these bowls perfectly round and smooth?' Which docent response honors the tradition's own criteria? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-study-tradition-terms-show", title: "Interpret a tradition through its own criteria: show what you know",
     skillId: S_aivoArt10StudyTraditionTerms, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-study-tradition-terms","rubric-cards","help-cards"],
@@ -1581,10 +1360,8 @@ const activities: Activity[] = [
   }, [
     "Compare two tenth-grade research presentations on classical Islamic architectural tilework (*zellige* and *girih* geometric tiling). Presentation 1 examines proportional compass-and-straightedge geometry, mathematical symmetry, infinite spatial rhythm, and the non-figural contemplation of cosmic order using practitioner craft terminology; Presentation 2 complains that the tilework lacks realistic shaded portraits of people and concludes it is merely decorative wallpaper. Which presentation fulfills high-school global art inquiry? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two tenth-grade research presentations on classical Islamic architectural tilework (*zellige* and *girih* geometric tiling). Presentation 1 examines proportional compass-and-straightedge geometry, mathematical symmetry, infinite spatial rhythm, and the non-figural contemplation of cosmic order using practitioner craft terminology; Presentation 2 complains that the tilework lacks realistic shaded portraits of people and concludes it is merely decorative wallpaper. Which presentation fulfills high-school global art inquiry? Answer with a single key word, number, tap, or card choice.",
-    "Compare two tenth-grade research presentations on classical Islamic architectural tilework (*zellige* and *girih* geometric tiling). Presentation 1 examines proportional compass-and-straightedge geometry, mathematical symmetry, infinite spatial rhythm, and the non-figural contemplation of cosmic order using practitioner craft terminology; Presentation 2 complains that the tilework lacks realistic shaded portraits of people and concludes it is merely decorative wallpaper. Which presentation fulfills high-school global art inquiry? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful primary-source writings or translated practitioner aesthetics texts, curated global tradition dossiers (e.g., Japanese ceramic/ink aesthetics, Yoruba sculptural philosophy, Chinese literati painting, Islamic geometric & calligraphic arts), and bilingual aesthetic glossary cards on the desk, compare two tenth-grade research presentations on classical Islamic architectural tilework (*zellige* and *girih* geometric tiling). Presentation 1 examines proportional compass-and-straightedge geometry, mathematical symmetry, infinite spatial rhythm, and the non-figural contemplation of cosmic order using practitioner craft terminology; Presentation 2 complains that the tilework lacks realistic shaded portraits of people and concludes it is merely decorative wallpaper. Which presentation fulfills high-school global art inquiry? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-sustain-craft-sessions-instruction", title: "Maintain craft across a long project: worked example",
     skillId: S_aivoArt10SustainCraftSessions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-sustain-craft-sessions","steps"],
@@ -1592,10 +1369,8 @@ const activities: Activity[] = [
   }, [
     "Anyone can maintain clean craft during a focused forty-minute sprint; sustaining consistent line weight, mixed color matches, edge control, and surface cleanliness across five, eight, or twelve studio sessions requires deliberate systems. Without session-to-session continuity habits, artists return three days later with a slightly thicker pen nib, a subtly warmer remix of their sky gray, smudge marks from resting hands on dry graphite, or rushed sloppy background shortcuts during the final hour. Treating a long-term piece like a disciplined studio workflow—logging pigment recipes and nib grades, storing damp palettes properly, resting hands on clean barrier sheets, and auditing edge consistency before stopping each day—keeps Week 3 craft indistinguishable from Day 1. Follow the worked example step by step; replay or pause any part before continuing.",
     "Anyone can maintain clean craft during a focused forty-minute sprint; sustaining consistent line weight, mixed color matches, edge control, and surface cleanliness across five, eight, or twelve studio sessions requires deliberate systems. Without session-to-session continuity habits, artists return three days later with a slightly thicker pen nib, a subtly warmer remix of their sky gray, smudge marks from resting hands on dry graphite, or rushed sloppy background shortcuts during the final hour. Treating a long-term piece like a disciplined studio workflow—logging pigment recipes and nib grades, storing damp palettes properly, resting hands on clean barrier sheets, and auditing edge consistency before stopping each day—keeps Week 3 craft indistinguishable from Day 1. Listen or read along; use a key word, tap, or card when ready.",
-    "Anyone can maintain clean craft during a focused forty-minute sprint; sustaining consistent line weight, mixed color matches, edge control, and surface cleanliness across five, eight, or twelve studio sessions requires deliberate systems. Without session-to-session continuity habits, artists return three days later with a slightly thicker pen nib, a subtly warmer remix of their sky gray, smudge marks from resting hands on dry graphite, or rushed sloppy background shortcuts during the final hour. Treating a long-term piece like a disciplined studio workflow—logging pigment recipes and nib grades, storing damp palettes properly, resting hands on clean barrier sheets, and auditing edge consistency before stopping each day—keeps Week 3 craft indistinguishable from Day 1. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-session project log, stay-wet acrylic palette or labeled glass pigment jars, tool/nib spec card, protective glassine cover sheet, and session-handoff checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Anyone can maintain clean craft during a focused forty-minute sprint; sustaining consistent line weight, mixed color matches, edge control, and surface cleanliness across five, eight, or twelve studio sessions requires deliberate systems. Without session-to-session continuity habits, artists return three days later with a slightly thicker pen nib, a subtly warmer remix of their sky gray, smudge marks from resting hands on dry graphite, or rushed sloppy background shortcuts during the final hour. Treating a long-term piece like a disciplined studio workflow—logging pigment recipes and nib grades, storing damp palettes properly, resting hands on clean barrier sheets, and auditing edge consistency before stopping each day—keeps Week 3 craft indistinguishable from Day 1.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-sustain-craft-sessions-guided", title: "Maintain craft across a long project: guided practice",
     skillId: S_aivoArt10SustainCraftSessions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-sustain-craft-sessions","steps"],
@@ -1604,10 +1379,8 @@ const activities: Activity[] = [
   }, [
     "A sophomore is four sessions into a detailed 18-by-24-inch stippled ink architectural drawing. Comparing Day 1 (left spire) against Day 4 (right arch), the instructor notices the right arch uses heavier, sparser dots that look noticeably coarser and darker than the left spire. Which continuity system prevents this drift across long multi-session work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sophomore is four sessions into a detailed 18-by-24-inch stippled ink architectural drawing. Comparing Day 1 (left spire) against Day 4 (right arch), the instructor notices the right arch uses heavier, sparser dots that look noticeably coarser and darker than the left spire. Which continuity system prevents this drift across long multi-session work? Answer with a single key word, number, tap, or card choice.",
-    "A sophomore is four sessions into a detailed 18-by-24-inch stippled ink architectural drawing. Comparing Day 1 (left spire) against Day 4 (right arch), the instructor notices the right arch uses heavier, sparser dots that look noticeably coarser and darker than the left spire. Which continuity system prevents this drift across long multi-session work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-session project log, stay-wet acrylic palette or labeled glass pigment jars, tool/nib spec card, protective glassine cover sheet, and session-handoff checklist on the desk, a sophomore is four sessions into a detailed 18-by-24-inch stippled ink architectural drawing. Comparing Day 1 (left spire) against Day 4 (right arch), the instructor notices the right arch uses heavier, sparser dots that look noticeably coarser and darker than the left spire. Which continuity system prevents this drift across long multi-session work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-sustain-craft-sessions-independent", title: "Maintain craft across a long project: independent check",
     skillId: S_aivoArt10SustainCraftSessions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-sustain-craft-sessions"],
@@ -1617,10 +1390,8 @@ const activities: Activity[] = [
   }, [
     "Midway through a three-week acrylic portrait, your carefully mixed cool shadow tone dries out completely on an open paper plate over the weekend, and your Day 6 remix reads conspicuously greener across the cheekbone. What multi-session studio habit prevents both wasted paint and sudden color shifts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Midway through a three-week acrylic portrait, your carefully mixed cool shadow tone dries out completely on an open paper plate over the weekend, and your Day 6 remix reads conspicuously greener across the cheekbone. What multi-session studio habit prevents both wasted paint and sudden color shifts? Answer with a single key word, number, tap, or card choice.",
-    "Midway through a three-week acrylic portrait, your carefully mixed cool shadow tone dries out completely on an open paper plate over the weekend, and your Day 6 remix reads conspicuously greener across the cheekbone. What multi-session studio habit prevents both wasted paint and sudden color shifts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-session project log, stay-wet acrylic palette or labeled glass pigment jars, tool/nib spec card, protective glassine cover sheet, and session-handoff checklist on the desk, midway through a three-week acrylic portrait, your carefully mixed cool shadow tone dries out completely on an open paper plate over the weekend, and your Day 6 remix reads conspicuously greener across the cheekbone. What multi-session studio habit prevents both wasted paint and sudden color shifts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-sustain-craft-sessions-match", title: "Maintain craft across a long project: sort and match",
     skillId: S_aivoArt10SustainCraftSessions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-sustain-craft-sessions"],
@@ -1635,10 +1406,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-session craft breakdown to the preventive studio continuity habit that sustains uniform execution from start to finish. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-session craft breakdown to the preventive studio continuity habit that sustains uniform execution from start to finish. Tap, slide, or name each matching pair.",
-    "Match each multi-session craft breakdown to the preventive studio continuity habit that sustains uniform execution from start to finish. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-session project log, stay-wet acrylic palette or labeled glass pigment jars, tool/nib spec card, protective glassine cover sheet, and session-handoff checklist on the desk, match each multi-session craft breakdown to the preventive studio continuity habit that sustains uniform execution from start to finish. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-sustain-craft-sessions-check", title: "Maintain craft across a long project: formative check",
     skillId: S_aivoArt10SustainCraftSessions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-sustain-craft-sessions","rubric-cards"],
@@ -1648,10 +1417,8 @@ const activities: Activity[] = [
   }, [
     "Why is ending every studio session with a three-minute 'handoff note' (recording exact active tool, next target area, and drying/storage status) a hallmark of sustained long-term craft? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is ending every studio session with a three-minute 'handoff note' (recording exact active tool, next target area, and drying/storage status) a hallmark of sustained long-term craft? Answer with a single key word, number, tap, or card choice.",
-    "Why is ending every studio session with a three-minute 'handoff note' (recording exact active tool, next target area, and drying/storage status) a hallmark of sustained long-term craft? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-session project log, stay-wet acrylic palette or labeled glass pigment jars, tool/nib spec card, protective glassine cover sheet, and session-handoff checklist on the desk, why is ending every studio session with a three-minute 'handoff note' (recording exact active tool, next target area, and drying/storage status) a hallmark of sustained long-term craft? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-sustain-craft-sessions-reteach", title: "Maintain craft across a long project: another way in",
     skillId: S_aivoArt10SustainCraftSessions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-sustain-craft-sessions","steps"],
@@ -1659,10 +1426,8 @@ const activities: Activity[] = [
   }, [
     "Picture building a cedar strip canoe over six weekends: if you use one wood stain formula in Week 1 and eyeball a different mix in Week 5, the hull splits visibly in half. Long-term artworks behave the exact same way. Keep a tiny 'continuity kit' clipped right beside your piece—your exact tool numbers, sealed color jars or swatch card, a clean cover sheet to protect finished passages, and a two-line stopping note—so your hand steps right back into the exact rhythm of your last session without dropping craft. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture building a cedar strip canoe over six weekends: if you use one wood stain formula in Week 1 and eyeball a different mix in Week 5, the hull splits visibly in half. Long-term artworks behave the exact same way. Keep a tiny 'continuity kit' clipped right beside your piece—your exact tool numbers, sealed color jars or swatch card, a clean cover sheet to protect finished passages, and a two-line stopping note—so your hand steps right back into the exact rhythm of your last session without dropping craft. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture building a cedar strip canoe over six weekends: if you use one wood stain formula in Week 1 and eyeball a different mix in Week 5, the hull splits visibly in half. Long-term artworks behave the exact same way. Keep a tiny 'continuity kit' clipped right beside your piece—your exact tool numbers, sealed color jars or swatch card, a clean cover sheet to protect finished passages, and a two-line stopping note—so your hand steps right back into the exact rhythm of your last session without dropping craft. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-session project log, stay-wet acrylic palette or labeled glass pigment jars, tool/nib spec card, protective glassine cover sheet, and session-handoff checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Picture building a cedar strip canoe over six weekends: if you use one wood stain formula in Week 1 and eyeball a different mix in Week 5, the hull splits visibly in half. Long-term artworks behave the exact same way. Keep a tiny 'continuity kit' clipped right beside your piece—your exact tool numbers, sealed color jars or swatch card, a clean cover sheet to protect finished passages, and a two-line stopping note—so your hand steps right back into the exact rhythm of your last session without dropping craft.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-sustain-craft-sessions-transfer", title: "Maintain craft across a long project: on a multi-week school mural team",
     skillId: S_aivoArt10SustainCraftSessions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -1673,10 +1438,8 @@ const activities: Activity[] = [
   }, [
     "Four students take turns painting an intricate geometric botanical hallway mural across ten after-school sessions. How do you guarantee that Session 9 brushwork on the far right wall matches the crisp edge precision and muted terracotta-teal craft established in Session 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four students take turns painting an intricate geometric botanical hallway mural across ten after-school sessions. How do you guarantee that Session 9 brushwork on the far right wall matches the crisp edge precision and muted terracotta-teal craft established in Session 2? Answer with a single key word, number, tap, or card choice.",
-    "Four students take turns painting an intricate geometric botanical hallway mural across ten after-school sessions. How do you guarantee that Session 9 brushwork on the far right wall matches the crisp edge precision and muted terracotta-teal craft established in Session 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-session project log, stay-wet acrylic palette or labeled glass pigment jars, tool/nib spec card, protective glassine cover sheet, and session-handoff checklist on the desk, four students take turns painting an intricate geometric botanical hallway mural across ten after-school sessions. How do you guarantee that Session 9 brushwork on the far right wall matches the crisp edge precision and muted terracotta-teal craft established in Session 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-sustain-craft-sessions-show", title: "Maintain craft across a long project: show what you know",
     skillId: S_aivoArt10SustainCraftSessions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-sustain-craft-sessions","rubric-cards","help-cards"],
@@ -1687,10 +1450,8 @@ const activities: Activity[] = [
   }, [
     "Examine two six-session linocut reduction prints. Printmaker 1 logs exact registration jig pins, ink mixing weights, drying rack spacing, and carving gouge sizes across all four color passes, maintaining razor-sharp alignment and uniform ink coverage across every inch of the edition; Printmaker 2 prints Passes 1 and 2 crisply, then rushes Passes 3 and 4 without checking pin registration or ink tackiness, leaving muddy off-center shadows in the final edition. Which evaluation accurately identifies sustained craft? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine two six-session linocut reduction prints. Printmaker 1 logs exact registration jig pins, ink mixing weights, drying rack spacing, and carving gouge sizes across all four color passes, maintaining razor-sharp alignment and uniform ink coverage across every inch of the edition; Printmaker 2 prints Passes 1 and 2 crisply, then rushes Passes 3 and 4 without checking pin registration or ink tackiness, leaving muddy off-center shadows in the final edition. Which evaluation accurately identifies sustained craft? Answer with a single key word, number, tap, or card choice.",
-    "Examine two six-session linocut reduction prints. Printmaker 1 logs exact registration jig pins, ink mixing weights, drying rack spacing, and carving gouge sizes across all four color passes, maintaining razor-sharp alignment and uniform ink coverage across every inch of the edition; Printmaker 2 prints Passes 1 and 2 crisply, then rushes Passes 3 and 4 without checking pin registration or ink tackiness, leaving muddy off-center shadows in the final edition. Which evaluation accurately identifies sustained craft? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-session project log, stay-wet acrylic palette or labeled glass pigment jars, tool/nib spec card, protective glassine cover sheet, and session-handoff checklist on the desk, examine two six-session linocut reduction prints. Printmaker 1 logs exact registration jig pins, ink mixing weights, drying rack spacing, and carving gouge sizes across all four color passes, maintaining razor-sharp alignment and uniform ink coverage across every inch of the edition; Printmaker 2 prints Passes 1 and 2 crisply, then rushes Passes 3 and 4 without checking pin registration or ink tackiness, leaving muddy off-center shadows in the final edition. Which evaluation accurately identifies sustained craft? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-vary-one-variable-instruction", title: "Design a controlled art investigation: worked example",
     skillId: S_aivoArt10VaryOneVariable, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-vary-one-variable","steps"],
@@ -1698,10 +1459,8 @@ const activities: Activity[] = [
   }, [
     "When artists want to truly discover what one studio choice accomplishes—such as how paper texture changes watercolor blooms, how warm versus cool underpainting alters skin tones, or how lighting angle reshapes sculptural drama—they borrow the logic of a controlled scientific investigation. Changing four things simultaneously (different subject, different paper, different palette, AND different brush) makes it impossible to tell which choice caused the shift you admire. By holding every baseline condition constant and altering strictly ONE variable across a side-by-side matrix of small studies, you see with crystal-clear visual proof what that single decision contributes. Follow the worked example step by step; replay or pause any part before continuing.",
     "When artists want to truly discover what one studio choice accomplishes—such as how paper texture changes watercolor blooms, how warm versus cool underpainting alters skin tones, or how lighting angle reshapes sculptural drama—they borrow the logic of a controlled scientific investigation. Changing four things simultaneously (different subject, different paper, different palette, AND different brush) makes it impossible to tell which choice caused the shift you admire. By holding every baseline condition constant and altering strictly ONE variable across a side-by-side matrix of small studies, you see with crystal-clear visual proof what that single decision contributes. Listen or read along; use a key word, tap, or card when ready.",
-    "When artists want to truly discover what one studio choice accomplishes—such as how paper texture changes watercolor blooms, how warm versus cool underpainting alters skin tones, or how lighting angle reshapes sculptural drama—they borrow the logic of a controlled scientific investigation. Changing four things simultaneously (different subject, different paper, different palette, AND different brush) makes it impossible to tell which choice caused the shift you admire. By holding every baseline condition constant and altering strictly ONE variable across a side-by-side matrix of small studies, you see with crystal-clear visual proof what that single decision contributes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four to six uniform test panels or grid squares, studio variable-control log, consistent reference motif, and side-by-side critique display rail mirroring the lesson board while reading aloud; no response is required yet. Say: When artists want to truly discover what one studio choice accomplishes—such as how paper texture changes watercolor blooms, how warm versus cool underpainting alters skin tones, or how lighting angle reshapes sculptural drama—they borrow the logic of a controlled scientific investigation. Changing four things simultaneously (different subject, different paper, different palette, AND different brush) makes it impossible to tell which choice caused the shift you admire. By holding every baseline condition constant and altering strictly ONE variable across a side-by-side matrix of small studies, you see with crystal-clear visual proof what that single decision contributes.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-vary-one-variable-guided", title: "Design a controlled art investigation: guided practice",
     skillId: S_aivoArt10VaryOneVariable, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-vary-one-variable","steps"],
@@ -1710,10 +1469,8 @@ const activities: Activity[] = [
   }, [
     "A painter wants to test how the hue of a tinted acrylic underpainting affects the perceived mood of a sunlit yellow pear. Which experimental study setup isolates that single variable cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A painter wants to test how the hue of a tinted acrylic underpainting affects the perceived mood of a sunlit yellow pear. Which experimental study setup isolates that single variable cleanly? Answer with a single key word, number, tap, or card choice.",
-    "A painter wants to test how the hue of a tinted acrylic underpainting affects the perceived mood of a sunlit yellow pear. Which experimental study setup isolates that single variable cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four to six uniform test panels or grid squares, studio variable-control log, consistent reference motif, and side-by-side critique display rail on the desk, a painter wants to test how the hue of a tinted acrylic underpainting affects the perceived mood of a sunlit yellow pear. Which experimental study setup isolates that single variable cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-vary-one-variable-independent", title: "Design a controlled art investigation: independent check",
     skillId: S_aivoArt10VaryOneVariable, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-vary-one-variable"],
@@ -1723,10 +1480,8 @@ const activities: Activity[] = [
   }, [
     "Review a student's four-card printmaking test meant to isolate how paper dampness affects ink richness: Card 1 uses dry smooth hot-press paper with heavy press pressure; Card 2 uses damp textured cold-press paper with light pressure; Card 3 uses wet rice paper with extra linseed oil mixed into the ink. Why can the student NOT draw a reliable conclusion about paper dampness from these cards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review a student's four-card printmaking test meant to isolate how paper dampness affects ink richness: Card 1 uses dry smooth hot-press paper with heavy press pressure; Card 2 uses damp textured cold-press paper with light pressure; Card 3 uses wet rice paper with extra linseed oil mixed into the ink. Why can the student NOT draw a reliable conclusion about paper dampness from these cards? Answer with a single key word, number, tap, or card choice.",
-    "Review a student's four-card printmaking test meant to isolate how paper dampness affects ink richness: Card 1 uses dry smooth hot-press paper with heavy press pressure; Card 2 uses damp textured cold-press paper with light pressure; Card 3 uses wet rice paper with extra linseed oil mixed into the ink. Why can the student NOT draw a reliable conclusion about paper dampness from these cards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four to six uniform test panels or grid squares, studio variable-control log, consistent reference motif, and side-by-side critique display rail on the desk, review a student's four-card printmaking test meant to isolate how paper dampness affects ink richness: Card 1 uses dry smooth hot-press paper with heavy press pressure; Card 2 uses damp textured cold-press paper with light pressure; Card 3 uses wet rice paper with extra linseed oil mixed into the ink. Why can the student NOT draw a reliable conclusion about paper dampness from these cards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-vary-one-variable-match", title: "Design a controlled art investigation: sort and match",
     skillId: S_aivoArt10VaryOneVariable, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-vary-one-variable"],
@@ -1741,10 +1496,8 @@ const activities: Activity[] = [
   }, [
     "Classify each studio study matrix according to whether it runs a clean single-variable art investigation or confounds multiple variables at once. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each studio study matrix according to whether it runs a clean single-variable art investigation or confounds multiple variables at once. Tap, slide, or name each matching pair.",
-    "Classify each studio study matrix according to whether it runs a clean single-variable art investigation or confounds multiple variables at once. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four to six uniform test panels or grid squares, studio variable-control log, consistent reference motif, and side-by-side critique display rail on the desk, classify each studio study matrix according to whether it runs a clean single-variable art investigation or confounds multiple variables at once. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-vary-one-variable-check", title: "Design a controlled art investigation: formative check",
     skillId: S_aivoArt10VaryOneVariable, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-vary-one-variable","rubric-cards"],
@@ -1754,10 +1507,8 @@ const activities: Activity[] = [
   }, [
     "Once your four single-variable studies—for instance, testing rough cold-press, hot-press, toned gray, and smooth Bristol papers with identical charcoal strokes—dry and hang side by side, what final step completes the studio investigation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Once your four single-variable studies—for instance, testing rough cold-press, hot-press, toned gray, and smooth Bristol papers with identical charcoal strokes—dry and hang side by side, what final step completes the studio investigation? Answer with a single key word, number, tap, or card choice.",
-    "Once your four single-variable studies—for instance, testing rough cold-press, hot-press, toned gray, and smooth Bristol papers with identical charcoal strokes—dry and hang side by side, what final step completes the studio investigation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four to six uniform test panels or grid squares, studio variable-control log, consistent reference motif, and side-by-side critique display rail on the desk, once your four single-variable studies—for instance, testing rough cold-press, hot-press, toned gray, and smooth Bristol papers with identical charcoal strokes—dry and hang side by side, what final step completes the studio investigation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-vary-one-variable-reteach", title: "Design a controlled art investigation: another way in",
     skillId: S_aivoArt10VaryOneVariable, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-vary-one-variable","steps"],
@@ -1765,10 +1516,8 @@ const activities: Activity[] = [
   }, [
     "Think of a controlled art study like tasting four cups of the exact same brewed coffee where Cup 1 gets zero cinnamon, Cup 2 gets a pinch, Cup 3 gets half a teaspoon, and Cup 4 gets a full spoon—if you also secretly changed one cup to orange juice and another to icy tea, you would never learn what cinnamon actually does. Holding subject, size, light, and tools steady while sliding just ONE studio dial across three or four side-by-side tiles gives you unmistakable proof you can reuse in every future project. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a controlled art study like tasting four cups of the exact same brewed coffee where Cup 1 gets zero cinnamon, Cup 2 gets a pinch, Cup 3 gets half a teaspoon, and Cup 4 gets a full spoon—if you also secretly changed one cup to orange juice and another to icy tea, you would never learn what cinnamon actually does. Holding subject, size, light, and tools steady while sliding just ONE studio dial across three or four side-by-side tiles gives you unmistakable proof you can reuse in every future project. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a controlled art study like tasting four cups of the exact same brewed coffee where Cup 1 gets zero cinnamon, Cup 2 gets a pinch, Cup 3 gets half a teaspoon, and Cup 4 gets a full spoon—if you also secretly changed one cup to orange juice and another to icy tea, you would never learn what cinnamon actually does. Holding subject, size, light, and tools steady while sliding just ONE studio dial across three or four side-by-side tiles gives you unmistakable proof you can reuse in every future project. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four to six uniform test panels or grid squares, studio variable-control log, consistent reference motif, and side-by-side critique display rail mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a controlled art study like tasting four cups of the exact same brewed coffee where Cup 1 gets zero cinnamon, Cup 2 gets a pinch, Cup 3 gets half a teaspoon, and Cup 4 gets a full spoon—if you also secretly changed one cup to orange juice and another to icy tea, you would never learn what cinnamon actually does. Holding subject, size, light, and tools steady while sliding just ONE studio dial across three or four side-by-side tiles gives you unmistakable proof you can reuse in every future project.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-vary-one-variable-transfer", title: "Design a controlled art investigation: in a digital animation lighting workshop",
     skillId: S_aivoArt10VaryOneVariable, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -1779,10 +1528,8 @@ const activities: Activity[] = [
   }, [
     "You are lighting a 3D animated forest cabin scene and want to test strictly how key-light color temperature shifts emotional tone before locking the episode's look. Which studio render matrix isolates that single variable cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are lighting a 3D animated forest cabin scene and want to test strictly how key-light color temperature shifts emotional tone before locking the episode's look. Which studio render matrix isolates that single variable cleanly? Answer with a single key word, number, tap, or card choice.",
-    "You are lighting a 3D animated forest cabin scene and want to test strictly how key-light color temperature shifts emotional tone before locking the episode's look. Which studio render matrix isolates that single variable cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four to six uniform test panels or grid squares, studio variable-control log, consistent reference motif, and side-by-side critique display rail on the desk, you are lighting a 3D animated forest cabin scene and want to test strictly how key-light color temperature shifts emotional tone before locking the episode's look. Which studio render matrix isolates that single variable cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-vary-one-variable-show", title: "Design a controlled art investigation: show what you know",
     skillId: S_aivoArt10VaryOneVariable, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-vary-one-variable","rubric-cards","help-cards"],
@@ -1793,10 +1540,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate two sophomores running studio investigations into watercolor edge control. Study Set A paints four identical spheres on matching 140-lb cold-press paper using identical cobalt blue wash ratios, varying strictly paper moisture at application (bone-dry, damp sheen, flooded wet, misted spritz) and labeling observable edge spreads beside each tile; Study Set B paints a dry cactus, a wet ocean wave, a damp sunset, and a misted flower on four different paper scraps without noting ratios. Whose set exemplifies a controlled art investigation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate two sophomores running studio investigations into watercolor edge control. Study Set A paints four identical spheres on matching 140-lb cold-press paper using identical cobalt blue wash ratios, varying strictly paper moisture at application (bone-dry, damp sheen, flooded wet, misted spritz) and labeling observable edge spreads beside each tile; Study Set B paints a dry cactus, a wet ocean wave, a damp sunset, and a misted flower on four different paper scraps without noting ratios. Whose set exemplifies a controlled art investigation? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate two sophomores running studio investigations into watercolor edge control. Study Set A paints four identical spheres on matching 140-lb cold-press paper using identical cobalt blue wash ratios, varying strictly paper moisture at application (bone-dry, damp sheen, flooded wet, misted spritz) and labeling observable edge spreads beside each tile; Study Set B paints a dry cactus, a wet ocean wave, a damp sunset, and a misted flower on four different paper scraps without noting ratios. Whose set exemplifies a controlled art investigation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four to six uniform test panels or grid squares, studio variable-control log, consistent reference motif, and side-by-side critique display rail on the desk, evaluate two sophomores running studio investigations into watercolor edge control. Study Set A paints four identical spheres on matching 140-lb cold-press paper using identical cobalt blue wash ratios, varying strictly paper moisture at application (bone-dry, damp sheen, flooded wet, misted spritz) and labeling observable edge spreads beside each tile; Study Set B paints a dry cactus, a wet ocean wave, a damp sunset, and a misted flower on four different paper scraps without noting ratios. Whose set exemplifies a controlled art investigation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-verify-three-reads-instruction", title: "Test a planned viewing hierarchy: worked example",
     skillId: S_aivoArt10VerifyThreeReads, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-verify-three-reads","steps"],
@@ -1804,10 +1549,8 @@ const activities: Activity[] = [
   }, [
     "Visual hierarchy is the intentional choreography of attention: guiding a viewer's eye cleanly to a Primary Read (1st stop), then along an effortless path to a Secondary Read (2nd stop), and finally to supporting Tertiary Details (3rd stop). Artists build this three-step sequence using calibrated contrasts of scale, luminance, saturation, edge sharpness, and directional sightlines—yet because makers already know where they want viewers to look, makers are poor judges of their own hierarchy. Running a quick viewer verification test—asking a fresh observer on an initial glance to point to where their eye landed first, second, and third without coaching—exposes immediately whether planned hierarchy actually holds in real eyes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Visual hierarchy is the intentional choreography of attention: guiding a viewer's eye cleanly to a Primary Read (1st stop), then along an effortless path to a Secondary Read (2nd stop), and finally to supporting Tertiary Details (3rd stop). Artists build this three-step sequence using calibrated contrasts of scale, luminance, saturation, edge sharpness, and directional sightlines—yet because makers already know where they want viewers to look, makers are poor judges of their own hierarchy. Running a quick viewer verification test—asking a fresh observer on an initial glance to point to where their eye landed first, second, and third without coaching—exposes immediately whether planned hierarchy actually holds in real eyes. Listen or read along; use a key word, tap, or card when ready.",
-    "Visual hierarchy is the intentional choreography of attention: guiding a viewer's eye cleanly to a Primary Read (1st stop), then along an effortless path to a Secondary Read (2nd stop), and finally to supporting Tertiary Details (3rd stop). Artists build this three-step sequence using calibrated contrasts of scale, luminance, saturation, edge sharpness, and directional sightlines—yet because makers already know where they want viewers to look, makers are poor judges of their own hierarchy. Running a quick viewer verification test—asking a fresh observer on an initial glance to point to where their eye landed first, second, and third without coaching—exposes immediately whether planned hierarchy actually holds in real eyes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful finished or draft composition/poster, numbered sticky dots (1, 2, 3), fresh peer viewer feedback log, value-contrast squint checklist, and revision tracing overlay mirroring the lesson board while reading aloud; no response is required yet. Say: Visual hierarchy is the intentional choreography of attention: guiding a viewer's eye cleanly to a Primary Read (1st stop), then along an effortless path to a Secondary Read (2nd stop), and finally to supporting Tertiary Details (3rd stop). Artists build this three-step sequence using calibrated contrasts of scale, luminance, saturation, edge sharpness, and directional sightlines—yet because makers already know where they want viewers to look, makers are poor judges of their own hierarchy. Running a quick viewer verification test—asking a fresh observer on an initial glance to point to where their eye landed first, second, and third without coaching—exposes immediately whether planned hierarchy actually holds in real eyes.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-verify-three-reads-guided", title: "Test a planned viewing hierarchy: guided practice",
     skillId: S_aivoArt10VerifyThreeReads, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-verify-three-reads","steps"],
@@ -1816,10 +1559,8 @@ const activities: Activity[] = [
   }, [
     "You designed an environmental exhibition poster intending viewers to read (1) the stark silhouette of a melting glacier first, (2) the bold exhibition title second, and (3) the small gallery date block third. When you test the poster with three fresh viewers on an opening glance, all three report looking first at a bright neon-yellow sponsor logo stuck in the lower-right corner. What does this viewer test diagnose? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You designed an environmental exhibition poster intending viewers to read (1) the stark silhouette of a melting glacier first, (2) the bold exhibition title second, and (3) the small gallery date block third. When you test the poster with three fresh viewers on an opening glance, all three report looking first at a bright neon-yellow sponsor logo stuck in the lower-right corner. What does this viewer test diagnose? Answer with a single key word, number, tap, or card choice.",
-    "You designed an environmental exhibition poster intending viewers to read (1) the stark silhouette of a melting glacier first, (2) the bold exhibition title second, and (3) the small gallery date block third. When you test the poster with three fresh viewers on an opening glance, all three report looking first at a bright neon-yellow sponsor logo stuck in the lower-right corner. What does this viewer test diagnose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished or draft composition/poster, numbered sticky dots (1, 2, 3), fresh peer viewer feedback log, value-contrast squint checklist, and revision tracing overlay on the desk, you designed an environmental exhibition poster intending viewers to read (1) the stark silhouette of a melting glacier first, (2) the bold exhibition title second, and (3) the small gallery date block third. When you test the poster with three fresh viewers on an opening glance, all three report looking first at a bright neon-yellow sponsor logo stuck in the lower-right corner. What does this viewer test diagnose? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-verify-three-reads-independent", title: "Test a planned viewing hierarchy: independent check",
     skillId: S_aivoArt10VerifyThreeReads, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-verify-three-reads"],
@@ -1829,10 +1570,8 @@ const activities: Activity[] = [
   }, [
     "During a three-read verification test of your charcoal narrative illustration, you hand the print to a classmate and say beforehand: 'Look at the glowing lantern first, then follow the staircase down to the cat, then notice the open letter—did you see that?' Why does giving those instructions invalidate your viewer verification? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a three-read verification test of your charcoal narrative illustration, you hand the print to a classmate and say beforehand: 'Look at the glowing lantern first, then follow the staircase down to the cat, then notice the open letter—did you see that?' Why does giving those instructions invalidate your viewer verification? Answer with a single key word, number, tap, or card choice.",
-    "During a three-read verification test of your charcoal narrative illustration, you hand the print to a classmate and say beforehand: 'Look at the glowing lantern first, then follow the staircase down to the cat, then notice the open letter—did you see that?' Why does giving those instructions invalidate your viewer verification? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished or draft composition/poster, numbered sticky dots (1, 2, 3), fresh peer viewer feedback log, value-contrast squint checklist, and revision tracing overlay on the desk, during a three-read verification test of your charcoal narrative illustration, you hand the print to a classmate and say beforehand: 'Look at the glowing lantern first, then follow the staircase down to the cat, then notice the open letter—did you see that?' Why does giving those instructions invalidate your viewer verification? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-verify-three-reads-match", title: "Test a planned viewing hierarchy: sort and match",
     skillId: S_aivoArt10VerifyThreeReads, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-10-verify-three-reads"],
@@ -1847,10 +1586,8 @@ const activities: Activity[] = [
   }, [
     "Match each planned visual-hierarchy tier in a poster or narrative painting to the visual weight calibrated to sustain that read. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each planned visual-hierarchy tier in a poster or narrative painting to the visual weight calibrated to sustain that read. Tap, slide, or name each matching pair.",
-    "Match each planned visual-hierarchy tier in a poster or narrative painting to the visual weight calibrated to sustain that read. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful finished or draft composition/poster, numbered sticky dots (1, 2, 3), fresh peer viewer feedback log, value-contrast squint checklist, and revision tracing overlay on the desk, match each planned visual-hierarchy tier in a poster or narrative painting to the visual weight calibrated to sustain that read. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-verify-three-reads-check", title: "Test a planned viewing hierarchy: formative check",
     skillId: S_aivoArt10VerifyThreeReads, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-10-verify-three-reads","rubric-cards"],
@@ -1860,10 +1597,8 @@ const activities: Activity[] = [
   }, [
     "You verify your landscape painting with two fresh viewers: both lock onto your intended Primary Read (a sunlit red barn) immediately, yet both report their eyes bounce straight off the right edge of the canvas afterward instead of discovering your intended Secondary Read (a winding creek on the left). What targeted compositional adjustment repairs the transition from Read 1 to Read 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You verify your landscape painting with two fresh viewers: both lock onto your intended Primary Read (a sunlit red barn) immediately, yet both report their eyes bounce straight off the right edge of the canvas afterward instead of discovering your intended Secondary Read (a winding creek on the left). What targeted compositional adjustment repairs the transition from Read 1 to Read 2? Answer with a single key word, number, tap, or card choice.",
-    "You verify your landscape painting with two fresh viewers: both lock onto your intended Primary Read (a sunlit red barn) immediately, yet both report their eyes bounce straight off the right edge of the canvas afterward instead of discovering your intended Secondary Read (a winding creek on the left). What targeted compositional adjustment repairs the transition from Read 1 to Read 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished or draft composition/poster, numbered sticky dots (1, 2, 3), fresh peer viewer feedback log, value-contrast squint checklist, and revision tracing overlay on the desk, you verify your landscape painting with two fresh viewers: both lock onto your intended Primary Read (a sunlit red barn) immediately, yet both report their eyes bounce straight off the right edge of the canvas afterward instead of discovering your intended Secondary Read (a winding creek on the left). What targeted compositional adjustment repairs the transition from Read 1 to Read 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-verify-three-reads-reteach", title: "Test a planned viewing hierarchy: another way in",
     skillId: S_aivoArt10VerifyThreeReads, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-10-verify-three-reads","steps"],
@@ -1871,10 +1606,8 @@ const activities: Activity[] = [
   }, [
     "Designing a three-step viewing hierarchy is like laying garden stepping-stones across a pond: Stone 1 should be huge and brightly lit right in front of the gate, Stone 2 slightly smaller right where a natural step leads next, and Stone 3 a quiet resting spot beyond. Because you built the pond yourself, you always walk straight across without looking—so invite two fresh visitors who have never seen the piece, show it without giving a single hint, and ask simply: 'Where did your eye go first, second, and third?' Wherever their footsteps diverge from your blueprint, adjust contrast, scale, or sightlines until real eyes follow your choreography effortlessly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Designing a three-step viewing hierarchy is like laying garden stepping-stones across a pond: Stone 1 should be huge and brightly lit right in front of the gate, Stone 2 slightly smaller right where a natural step leads next, and Stone 3 a quiet resting spot beyond. Because you built the pond yourself, you always walk straight across without looking—so invite two fresh visitors who have never seen the piece, show it without giving a single hint, and ask simply: 'Where did your eye go first, second, and third?' Wherever their footsteps diverge from your blueprint, adjust contrast, scale, or sightlines until real eyes follow your choreography effortlessly. Listen or read along; use a key word, tap, or card when ready.",
-    "Designing a three-step viewing hierarchy is like laying garden stepping-stones across a pond: Stone 1 should be huge and brightly lit right in front of the gate, Stone 2 slightly smaller right where a natural step leads next, and Stone 3 a quiet resting spot beyond. Because you built the pond yourself, you always walk straight across without looking—so invite two fresh visitors who have never seen the piece, show it without giving a single hint, and ask simply: 'Where did your eye go first, second, and third?' Wherever their footsteps diverge from your blueprint, adjust contrast, scale, or sightlines until real eyes follow your choreography effortlessly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful finished or draft composition/poster, numbered sticky dots (1, 2, 3), fresh peer viewer feedback log, value-contrast squint checklist, and revision tracing overlay mirroring the lesson board while reading aloud; no response is required yet. Say: Designing a three-step viewing hierarchy is like laying garden stepping-stones across a pond: Stone 1 should be huge and brightly lit right in front of the gate, Stone 2 slightly smaller right where a natural step leads next, and Stone 3 a quiet resting spot beyond. Because you built the pond yourself, you always walk straight across without looking—so invite two fresh visitors who have never seen the piece, show it without giving a single hint, and ask simply: 'Where did your eye go first, second, and third?' Wherever their footsteps diverge from your blueprint, adjust contrast, scale, or sightlines until real eyes follow your choreography effortlessly.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-verify-three-reads-transfer", title: "Test a planned viewing hierarchy: for a community health infographic",
     skillId: S_aivoArt10VerifyThreeReads, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g10-transfer","band:9-12"],
@@ -1885,10 +1618,8 @@ const activities: Activity[] = [
   }, [
     "Your graphic-design team creates an illustrated bus-stop infographic showing (1) an unmistakable visual icon for heat-wave hydration stations first, (2) the bold nearest-location headline second, and (3) municipal transit hours third. How do you verify and refine that three-read sequence before printing 200 posters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your graphic-design team creates an illustrated bus-stop infographic showing (1) an unmistakable visual icon for heat-wave hydration stations first, (2) the bold nearest-location headline second, and (3) municipal transit hours third. How do you verify and refine that three-read sequence before printing 200 posters? Answer with a single key word, number, tap, or card choice.",
-    "Your graphic-design team creates an illustrated bus-stop infographic showing (1) an unmistakable visual icon for heat-wave hydration stations first, (2) the bold nearest-location headline second, and (3) municipal transit hours third. How do you verify and refine that three-read sequence before printing 200 posters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished or draft composition/poster, numbered sticky dots (1, 2, 3), fresh peer viewer feedback log, value-contrast squint checklist, and revision tracing overlay on the desk, your graphic-design team creates an illustrated bus-stop infographic showing (1) an unmistakable visual icon for heat-wave hydration stations first, (2) the bold nearest-location headline second, and (3) municipal transit hours third. How do you verify and refine that three-read sequence before printing 200 posters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
-  remActivity({
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g10-aivo-art-10-verify-three-reads-show", title: "Test a planned viewing hierarchy: show what you know",
     skillId: S_aivoArt10VerifyThreeReads, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-10-verify-three-reads","rubric-cards","help-cards"],
@@ -1899,9 +1630,7 @@ const activities: Activity[] = [
   }, [
     "Compare two sophomores testing three-read hierarchy on a narrative mixed-media painting of a rooftop astronomer. Student 1 writes a planned 1-2-3 map (telescope glint → silhouetted astronomer → distant city skyline), collects uncoached 1-2-3 eye-path reports from two fresh peers revealing the overly bright skyline stole Read 1, glazes the skyline darker to quiet its contrast, and re-tests to confirm the intended sequence holds; Student 2 assumes their favorite brushstroke is Read 1 without asking any outside viewer. Which evaluation accurately identifies verified visual hierarchy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two sophomores testing three-read hierarchy on a narrative mixed-media painting of a rooftop astronomer. Student 1 writes a planned 1-2-3 map (telescope glint → silhouetted astronomer → distant city skyline), collects uncoached 1-2-3 eye-path reports from two fresh peers revealing the overly bright skyline stole Read 1, glazes the skyline darker to quiet its contrast, and re-tests to confirm the intended sequence holds; Student 2 assumes their favorite brushstroke is Read 1 without asking any outside viewer. Which evaluation accurately identifies verified visual hierarchy? Answer with a single key word, number, tap, or card choice.",
-    "Compare two sophomores testing three-read hierarchy on a narrative mixed-media painting of a rooftop astronomer. Student 1 writes a planned 1-2-3 map (telescope glint → silhouetted astronomer → distant city skyline), collects uncoached 1-2-3 eye-path reports from two fresh peers revealing the overly bright skyline stole Read 1, glazes the skyline darker to quiet its contrast, and re-tests to confirm the intended sequence holds; Student 2 assumes their favorite brushstroke is Read 1 without asking any outside viewer. Which evaluation accurately identifies verified visual hierarchy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished or draft composition/poster, numbered sticky dots (1, 2, 3), fresh peer viewer feedback log, value-contrast squint checklist, and revision tracing overlay on the desk, compare two sophomores testing three-read hierarchy on a narrative mixed-media painting of a rooftop astronomer. Student 1 writes a planned 1-2-3 map (telescope glint → silhouetted astronomer → distant city skyline), collects uncoached 1-2-3 eye-path reports from two fresh peers revealing the overly bright skyline stole Read 1, glazes the skyline darker to quiet its contrast, and re-tests to confirm the intended sequence holds; Student 2 assumes their favorite brushstroke is Read 1 without asking any outside viewer. Which evaluation accurately identifies verified visual hierarchy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g10"),
+  ], "9-12", "creative-arts-g10", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1921,7 +1650,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Creative Arts · Grade 10 · Skill Lessons · Fall 2026", "9-12", "critical-lens reference cards (Formalist, Contextual/Socio-Historical, Biographical, Institutional), reproduced exhibition artworks, and two-column 'Reveals vs. Leaves Out' analysis chart; smartphone or DSLR camera with grid overlay, portable folding stool, low-angle ground mat, graphite perspective sketchbook, and horizon-line tracing acetate; complete candidate body of work (10–15 pieces), printed portfolio selection criteria rubric, keep/cut justification slips, and wall-pin sequencing board"),
+  levelAdaptations: remWaveLevelAdaptations("Creative Arts · Grade 10 · Skill Lessons · Fall 2026", "9-12", "critical-lens reference cards (Formalist, Contextual/Socio-Historical, Biographical, Institutional), reproduced exhibition artworks, and two-column 'Reveals vs. Leaves Out' analysis chart; smartphone or DSLR camera with grid overlay, portable folding stool, low-angle ground mat, graphite perspective sketchbook, and horizon-line tracing acetate; complete candidate body of work (10–15 pieces), printed portfolio selection criteria rubric, keep/cut justification slips, and wall-pin sequencing board", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

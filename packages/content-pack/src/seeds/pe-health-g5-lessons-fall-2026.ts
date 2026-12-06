@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 15 skill(s) in `k12w2-physical-education-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -63,8 +62,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-physical-education-5-warmup-lowers-risk", "Build toward stronger effort gradually", "PE and Health · Grade 5 · Skill Lessons · Fall 2026 · Grade 5", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Build toward stronger effort gradually: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a movement, health or safety scenario. They do not include a separately authored accessible routine with evidence tied to the scenario’s specific skill."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adapt-game-everybody-instruction", title: "Try an access change and ask how it worked: worked example",
     skillId: S_aivoPhysicalEducation5AdaptGameEverybody, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-adapt-game-everybody","steps"],
@@ -72,10 +73,8 @@ const activities: Activity[] = [
   }, [
     "Inclusive games do not happen by accident—fifth-grade leaders use simple rule or equipment tweaks so EVERY body in the group gets meaningful, challenging turns. You can adjust Space (wider lanes or closer target zones), Task (allowing a two-bounce option or seated bounce pass), Equipment (brighter, lighter, or larger balls, shorter paddles, or bowling ramps), or People (balanced teams and rotating helper spots). After agreeing on one adaptation and trying it in a short round, check whether it actually worked by observing touches and asking teammates through speech, thumbs, or AAC. Follow the worked example step by step; replay or pause any part before continuing.",
     "Inclusive games do not happen by accident—fifth-grade leaders use simple rule or equipment tweaks so EVERY body in the group gets meaningful, challenging turns. You can adjust Space (wider lanes or closer target zones), Task (allowing a two-bounce option or seated bounce pass), Equipment (brighter, lighter, or larger balls, shorter paddles, or bowling ramps), or People (balanced teams and rotating helper spots). After agreeing on one adaptation and trying it in a short round, check whether it actually worked by observing touches and asking teammates through speech, thumbs, or AAC. Listen or read along; use a key word, tap, or card when ready.",
-    "Inclusive games do not happen by accident—fifth-grade leaders use simple rule or equipment tweaks so EVERY body in the group gets meaningful, challenging turns. You can adjust Space (wider lanes or closer target zones), Task (allowing a two-bounce option or seated bounce pass), Equipment (brighter, lighter, or larger balls, shorter paddles, or bowling ramps), or People (balanced teams and rotating helper spots). After agreeing on one adaptation and trying it in a short round, check whether it actually worked by observing touches and asking teammates through speech, thumbs, or AAC. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful STEP adaptation cards (Space, Task, Equipment, People), modified game equipment (ramps, bells, larger soft balls), and check-in voting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Inclusive games do not happen by accident—fifth-grade leaders use simple rule or equipment tweaks so EVERY body in the group gets meaningful, challenging turns. You can adjust Space (wider lanes or closer target zones), Task (allowing a two-bounce option or seated bounce pass), Equipment (brighter, lighter, or larger balls, shorter paddles, or bowling ramps), or People (balanced teams and rotating helper spots). After agreeing on one adaptation and trying it in a short round, check whether it actually worked by observing touches and asking teammates through speech, thumbs, or AAC.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adapt-game-everybody-guided", title: "Try an access change and ask how it worked: guided practice",
     skillId: S_aivoPhysicalEducation5AdaptGameEverybody, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-adapt-game-everybody","steps"],
@@ -84,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "During a 4-on-4 volleyball-style game, the heavy rubber ball drops too quickly for two seated players and a beginner to reach. Which group adaptation makes play fairer while keeping the game exciting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a 4-on-4 volleyball-style game, the heavy rubber ball drops too quickly for two seated players and a beginner to reach. Which group adaptation makes play fairer while keeping the game exciting? Answer with a single key word, number, tap, or card choice.",
-    "During a 4-on-4 volleyball-style game, the heavy rubber ball drops too quickly for two seated players and a beginner to reach. Which group adaptation makes play fairer while keeping the game exciting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful STEP adaptation cards (Space, Task, Equipment, People), modified game equipment (ramps, bells, larger soft balls), and check-in voting cards on the desk, during a 4-on-4 volleyball-style game, the heavy rubber ball drops too quickly for two seated players and a beginner to reach. Which group adaptation makes play fairer while keeping the game exciting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adapt-game-everybody-independent", title: "Try an access change and ask how it worked: independent check",
     skillId: S_aivoPhysicalEducation5AdaptGameEverybody, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-adapt-game-everybody"],
@@ -97,10 +94,8 @@ const activities: Activity[] = [
   }, [
     "A group agreed to widen the boundary lanes and allow floor-roll passes so a classmate using a walker can participate fully. After three minutes of play, how should the group check whether their adaptation actually helped? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A group agreed to widen the boundary lanes and allow floor-roll passes so a classmate using a walker can participate fully. After three minutes of play, how should the group check whether their adaptation actually helped? Answer with a single key word, number, tap, or card choice.",
-    "A group agreed to widen the boundary lanes and allow floor-roll passes so a classmate using a walker can participate fully. After three minutes of play, how should the group check whether their adaptation actually helped? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful STEP adaptation cards (Space, Task, Equipment, People), modified game equipment (ramps, bells, larger soft balls), and check-in voting cards on the desk, a group agreed to widen the boundary lanes and allow floor-roll passes so a classmate using a walker can participate fully. After three minutes of play, how should the group check whether their adaptation actually helped? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adapt-game-everybody-match", title: "Try an access change and ask how it worked: sort and match",
     skillId: S_aivoPhysicalEducation5AdaptGameEverybody, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-adapt-game-everybody"],
@@ -115,10 +110,8 @@ const activities: Activity[] = [
   }, [
     "Match each inclusive game modification to the STEP adaptation category it uses. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each inclusive game modification to the STEP adaptation category it uses. Tap, slide, or name each matching pair.",
-    "Match each inclusive game modification to the STEP adaptation category it uses. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful STEP adaptation cards (Space, Task, Equipment, People), modified game equipment (ramps, bells, larger soft balls), and check-in voting cards on the desk, match each inclusive game modification to the STEP adaptation category it uses. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adapt-game-everybody-check", title: "Try an access change and ask how it worked: formative check",
     skillId: S_aivoPhysicalEducation5AdaptGameEverybody, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-adapt-game-everybody","rubric-cards"],
@@ -128,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "Why is agreeing on ONE specific adaptation and trialing it together smarter than changing six rules at once without asking the group? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is agreeing on ONE specific adaptation and trialing it together smarter than changing six rules at once without asking the group? Answer with a single key word, number, tap, or card choice.",
-    "Why is agreeing on ONE specific adaptation and trialing it together smarter than changing six rules at once without asking the group? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful STEP adaptation cards (Space, Task, Equipment, People), modified game equipment (ramps, bells, larger soft balls), and check-in voting cards on the desk, why is agreeing on ONE specific adaptation and trialing it together smarter than changing six rules at once without asking the group? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adapt-game-everybody-reteach", title: "Try an access change and ask how it worked: another way in",
     skillId: S_aivoPhysicalEducation5AdaptGameEverybody, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-adapt-game-everybody","steps"],
@@ -139,10 +130,8 @@ const activities: Activity[] = [
   }, [
     "Remember the three-step Inclusive Designer Loop: 'Agree -> Trial -> Check.' Step 1 (Agree): Spot one barrier together—like a narrow lane or fast ball—and pick ONE tweak everyone supports (Equipment, Space, or Rule). Step 2 (Trial): Play a short 3-minute round using that tweak. Step 3 (Check): Look at one real clue—did more people touch the ball?—and ask every player with thumbs, cards, or AAC whether to keep it or adjust again. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the three-step Inclusive Designer Loop: 'Agree -> Trial -> Check.' Step 1 (Agree): Spot one barrier together—like a narrow lane or fast ball—and pick ONE tweak everyone supports (Equipment, Space, or Rule). Step 2 (Trial): Play a short 3-minute round using that tweak. Step 3 (Check): Look at one real clue—did more people touch the ball?—and ask every player with thumbs, cards, or AAC whether to keep it or adjust again. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the three-step Inclusive Designer Loop: 'Agree -> Trial -> Check.' Step 1 (Agree): Spot one barrier together—like a narrow lane or fast ball—and pick ONE tweak everyone supports (Equipment, Space, or Rule). Step 2 (Trial): Play a short 3-minute round using that tweak. Step 3 (Check): Look at one real clue—did more people touch the ball?—and ask every player with thumbs, cards, or AAC whether to keep it or adjust again. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful STEP adaptation cards (Space, Task, Equipment, People), modified game equipment (ramps, bells, larger soft balls), and check-in voting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the three-step Inclusive Designer Loop: 'Agree -> Trial -> Check.' Step 1 (Agree): Spot one barrier together—like a narrow lane or fast ball—and pick ONE tweak everyone supports (Equipment, Space, or Rule). Step 2 (Trial): Play a short 3-minute round using that tweak. Step 3 (Check): Look at one real clue—did more people touch the ball?—and ask every player with thumbs, cards, or AAC whether to keep it or adjust again.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adapt-game-everybody-transfer", title: "Try an access change and ask how it worked: neighborhood block kickball",
     skillId: S_aivoPhysicalEducation5AdaptGameEverybody, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -153,10 +142,8 @@ const activities: Activity[] = [
   }, [
     "At a neighborhood park kickball game with mixed ages and a friend who uses a manual wheelchair, how can the kids adapt the game so everyone gets real at-bats? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a neighborhood park kickball game with mixed ages and a friend who uses a manual wheelchair, how can the kids adapt the game so everyone gets real at-bats? Answer with a single key word, number, tap, or card choice.",
-    "At a neighborhood park kickball game with mixed ages and a friend who uses a manual wheelchair, how can the kids adapt the game so everyone gets real at-bats? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful STEP adaptation cards (Space, Task, Equipment, People), modified game equipment (ramps, bells, larger soft balls), and check-in voting cards on the desk, at a neighborhood park kickball game with mixed ages and a friend who uses a manual wheelchair, how can the kids adapt the game so everyone gets real at-bats? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adapt-game-everybody-show", title: "Try an access change and ask how it worked: show what you know",
     skillId: S_aivoPhysicalEducation5AdaptGameEverybody, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-adapt-game-everybody","rubric-cards","help-cards"],
@@ -167,10 +154,8 @@ const activities: Activity[] = [
   }, [
     "Which fifth-grade team demonstrates the complete adaptation cycle during a modified court game? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which fifth-grade team demonstrates the complete adaptation cycle during a modified court game? Answer with a single key word, number, tap, or card choice.",
-    "Which fifth-grade team demonstrates the complete adaptation cycle during a modified court game? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful STEP adaptation cards (Space, Task, Equipment, People), modified game equipment (ramps, bells, larger soft balls), and check-in voting cards on the desk, which fifth-grade team demonstrates the complete adaptation cycle during a modified court game? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adjust-catch-height-instruction", title: "Meet a pass at three different heights or angles: worked example",
     skillId: S_aivoPhysicalEducation5AdjustCatchHeight, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-adjust-catch-height","steps"],
@@ -178,10 +163,8 @@ const activities: Activity[] = [
   }, [
     "In real games, passes rarely arrive straight at the center of your chest—they come high, low, or slightly wide to either side! Adjusting your catching setup smoothly keeps rallies alive: for passes above your waist, place thumbs together with fingers pointing up (forming a soft diamond window); for passes below your waist, flip pinkies together with fingers pointing down (forming a low scoop); and for wide passes, take a balanced side step, trunk lean, or angled scoop reach before cushioning the ball smoothly into a return throw. Follow the worked example step by step; replay or pause any part before continuing.",
     "In real games, passes rarely arrive straight at the center of your chest—they come high, low, or slightly wide to either side! Adjusting your catching setup smoothly keeps rallies alive: for passes above your waist, place thumbs together with fingers pointing up (forming a soft diamond window); for passes below your waist, flip pinkies together with fingers pointing down (forming a low scoop); and for wide passes, take a balanced side step, trunk lean, or angled scoop reach before cushioning the ball smoothly into a return throw. Listen or read along; use a key word, tap, or card when ready.",
-    "In real games, passes rarely arrive straight at the center of your chest—they come high, low, or slightly wide to either side! Adjusting your catching setup smoothly keeps rallies alive: for passes above your waist, place thumbs together with fingers pointing up (forming a soft diamond window); for passes below your waist, flip pinkies together with fingers pointing down (forming a low scoop); and for wide passes, take a balanced side step, trunk lean, or angled scoop reach before cushioning the ball smoothly into a return throw. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful foam balls, textured grip balls, catcher mitts or scoops, partner-lane cones, and hand-position cue charts (thumbs together vs pinkies together) mirroring the lesson board while reading aloud; no response is required yet. Say: In real games, passes rarely arrive straight at the center of your chest—they come high, low, or slightly wide to either side! Adjusting your catching setup smoothly keeps rallies alive: for passes above your waist, place thumbs together with fingers pointing up (forming a soft diamond window); for passes below your waist, flip pinkies together with fingers pointing down (forming a low scoop); and for wide passes, take a balanced side step, trunk lean, or angled scoop reach before cushioning the ball smoothly into a return throw.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adjust-catch-height-guided", title: "Meet a pass at three different heights or angles: guided practice",
     skillId: S_aivoPhysicalEducation5AdjustCatchHeight, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-adjust-catch-height","steps"],
@@ -190,10 +173,8 @@ const activities: Activity[] = [
   }, [
     "A partner's chest pass drifts higher than expected, arriving near Maya's forehead height. How should Maya position her hands to catch it safely and smoothly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A partner's chest pass drifts higher than expected, arriving near Maya's forehead height. How should Maya position her hands to catch it safely and smoothly? Answer with a single key word, number, tap, or card choice.",
-    "A partner's chest pass drifts higher than expected, arriving near Maya's forehead height. How should Maya position her hands to catch it safely and smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam balls, textured grip balls, catcher mitts or scoops, partner-lane cones, and hand-position cue charts (thumbs together vs pinkies together) on the desk, a partner's chest pass drifts higher than expected, arriving near Maya's forehead height. How should Maya position her hands to catch it safely and smoothly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adjust-catch-height-independent", title: "Meet a pass at three different heights or angles: independent check",
     skillId: S_aivoPhysicalEducation5AdjustCatchHeight, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-adjust-catch-height"],
@@ -203,10 +184,8 @@ const activities: Activity[] = [
   }, [
     "During a seated or standing partner drill, a bounce pass arrives low near knee height. Which catching position matches a low pass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a seated or standing partner drill, a bounce pass arrives low near knee height. Which catching position matches a low pass? Answer with a single key word, number, tap, or card choice.",
-    "During a seated or standing partner drill, a bounce pass arrives low near knee height. Which catching position matches a low pass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam balls, textured grip balls, catcher mitts or scoops, partner-lane cones, and hand-position cue charts (thumbs together vs pinkies together) on the desk, during a seated or standing partner drill, a bounce pass arrives low near knee height. Which catching position matches a low pass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adjust-catch-height-match", title: "Meet a pass at three different heights or angles: sort and match",
     skillId: S_aivoPhysicalEducation5AdjustCatchHeight, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-adjust-catch-height"],
@@ -221,10 +200,8 @@ const activities: Activity[] = [
   }, [
     "Match each incoming pass location to the controlled receiving adjustment it requires. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each incoming pass location to the controlled receiving adjustment it requires. Tap, slide, or name each matching pair.",
-    "Match each incoming pass location to the controlled receiving adjustment it requires. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful foam balls, textured grip balls, catcher mitts or scoops, partner-lane cones, and hand-position cue charts (thumbs together vs pinkies together) on the desk, match each incoming pass location to the controlled receiving adjustment it requires. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adjust-catch-height-check", title: "Meet a pass at three different heights or angles: formative check",
     skillId: S_aivoPhysicalEducation5AdjustCatchHeight, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-adjust-catch-height","rubric-cards"],
@@ -234,10 +211,8 @@ const activities: Activity[] = [
   }, [
     "A pass travels wide to Eli's left side during a wheelchair partner drill. Why is angling his torso or rolling slightly left better than keeping his chest frozen and stretching one fingertip? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A pass travels wide to Eli's left side during a wheelchair partner drill. Why is angling his torso or rolling slightly left better than keeping his chest frozen and stretching one fingertip? Answer with a single key word, number, tap, or card choice.",
-    "A pass travels wide to Eli's left side during a wheelchair partner drill. Why is angling his torso or rolling slightly left better than keeping his chest frozen and stretching one fingertip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam balls, textured grip balls, catcher mitts or scoops, partner-lane cones, and hand-position cue charts (thumbs together vs pinkies together) on the desk, a pass travels wide to Eli's left side during a wheelchair partner drill. Why is angling his torso or rolling slightly left better than keeping his chest frozen and stretching one fingertip? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adjust-catch-height-reteach", title: "Meet a pass at three different heights or angles: another way in",
     skillId: S_aivoPhysicalEducation5AdjustCatchHeight, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-adjust-catch-height","steps"],
@@ -245,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "Try the three-signal Catch Code before catching a single ball: High = Thumbs Kiss (hands up like a diamond frame); Low = Pinkies Kiss (hands low like a basket); Wide = Shift First, Then Frame (step, lean, or angle your scoop behind the ball's path). As soon as the ball lands softly in your hands or scoop, bring it cleanly to your throwing pocket, turn side-on, and send a balanced return pass back to your partner. Follow the worked example step by step; replay or pause any part before continuing.",
     "Try the three-signal Catch Code before catching a single ball: High = Thumbs Kiss (hands up like a diamond frame); Low = Pinkies Kiss (hands low like a basket); Wide = Shift First, Then Frame (step, lean, or angle your scoop behind the ball's path). As soon as the ball lands softly in your hands or scoop, bring it cleanly to your throwing pocket, turn side-on, and send a balanced return pass back to your partner. Listen or read along; use a key word, tap, or card when ready.",
-    "Try the three-signal Catch Code before catching a single ball: High = Thumbs Kiss (hands up like a diamond frame); Low = Pinkies Kiss (hands low like a basket); Wide = Shift First, Then Frame (step, lean, or angle your scoop behind the ball's path). As soon as the ball lands softly in your hands or scoop, bring it cleanly to your throwing pocket, turn side-on, and send a balanced return pass back to your partner. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful foam balls, textured grip balls, catcher mitts or scoops, partner-lane cones, and hand-position cue charts (thumbs together vs pinkies together) mirroring the lesson board while reading aloud; no response is required yet. Say: Try the three-signal Catch Code before catching a single ball: High = Thumbs Kiss (hands up like a diamond frame); Low = Pinkies Kiss (hands low like a basket); Wide = Shift First, Then Frame (step, lean, or angle your scoop behind the ball's path). As soon as the ball lands softly in your hands or scoop, bring it cleanly to your throwing pocket, turn side-on, and send a balanced return pass back to your partner.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adjust-catch-height-transfer", title: "Meet a pass at three different heights or angles: outfield catch with friends",
     skillId: S_aivoPhysicalEducation5AdjustCatchHeight, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -259,10 +232,8 @@ const activities: Activity[] = [
   }, [
     "Playing catch on a grassy park field, Nora sees a gust of wind carry her friend's toss low and slightly to her right. What adjustment helps her make a clean catch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Playing catch on a grassy park field, Nora sees a gust of wind carry her friend's toss low and slightly to her right. What adjustment helps her make a clean catch? Answer with a single key word, number, tap, or card choice.",
-    "Playing catch on a grassy park field, Nora sees a gust of wind carry her friend's toss low and slightly to her right. What adjustment helps her make a clean catch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam balls, textured grip balls, catcher mitts or scoops, partner-lane cones, and hand-position cue charts (thumbs together vs pinkies together) on the desk, playing catch on a grassy park field, Nora sees a gust of wind carry her friend's toss low and slightly to her right. What adjustment helps her make a clean catch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-adjust-catch-height-show", title: "Meet a pass at three different heights or angles: show what you know",
     skillId: S_aivoPhysicalEducation5AdjustCatchHeight, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-adjust-catch-height","rubric-cards","help-cards"],
@@ -273,10 +244,8 @@ const activities: Activity[] = [
   }, [
     "In a three-pass evaluation—one high, one low, and one wide—followed by a return throw, which student demonstrates full-body catching and throwing adaptability? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a three-pass evaluation—one high, one low, and one wide—followed by a return throw, which student demonstrates full-body catching and throwing adaptability? Answer with a single key word, number, tap, or card choice.",
-    "In a three-pass evaluation—one high, one low, and one wide—followed by a return throw, which student demonstrates full-body catching and throwing adaptability? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful foam balls, textured grip balls, catcher mitts or scoops, partner-lane cones, and hand-position cue charts (thumbs together vs pinkies together) on the desk, in a three-pass evaluation—one high, one low, and one wide—followed by a return throw, which student demonstrates full-body catching and throwing adaptability? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-combine-skills-game-instruction", title: "Move from dribble to pass to receive: worked example",
     skillId: S_aivoPhysicalEducation5CombineSkillsGame, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-combine-skills-game","steps"],
@@ -284,10 +253,8 @@ const activities: Activity[] = [
   }, [
     "In fifth-grade small-sided games, ball skills stop living in separate drill boxes—you link them smoothly into one connected flow: receive under control, take a purposeful short dribble into open space, deliver a playable pass to a teammate, and IMMEDIATELY relocate into a fresh open lane to receive the return pass! Pausing awkwardly after your pass—often called 'pass and admire'—leaves your teammate trapped with fewer options. Connecting dribble, pass, and follow-up movement keeps your entire team flowing down the court. Follow the worked example step by step; replay or pause any part before continuing.",
     "In fifth-grade small-sided games, ball skills stop living in separate drill boxes—you link them smoothly into one connected flow: receive under control, take a purposeful short dribble into open space, deliver a playable pass to a teammate, and IMMEDIATELY relocate into a fresh open lane to receive the return pass! Pausing awkwardly after your pass—often called 'pass and admire'—leaves your teammate trapped with fewer options. Connecting dribble, pass, and follow-up movement keeps your entire team flowing down the court. Listen or read along; use a key word, tap, or card when ready.",
-    "In fifth-grade small-sided games, ball skills stop living in separate drill boxes—you link them smoothly into one connected flow: receive under control, take a purposeful short dribble into open space, deliver a playable pass to a teammate, and IMMEDIATELY relocate into a fresh open lane to receive the return pass! Pausing awkwardly after your pass—often called 'pass and admire'—leaves your teammate trapped with fewer options. Connecting dribble, pass, and follow-up movement keeps your entire team flowing down the court. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3-on-3 small-sided court cones, basketballs or foam soccer balls, team pinnies, and transition sequence cards (Dribble -> Pass -> Move to Receive) mirroring the lesson board while reading aloud; no response is required yet. Say: In fifth-grade small-sided games, ball skills stop living in separate drill boxes—you link them smoothly into one connected flow: receive under control, take a purposeful short dribble into open space, deliver a playable pass to a teammate, and IMMEDIATELY relocate into a fresh open lane to receive the return pass! Pausing awkwardly after your pass—often called 'pass and admire'—leaves your teammate trapped with fewer options. Connecting dribble, pass, and follow-up movement keeps your entire team flowing down the court.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-combine-skills-game-guided", title: "Move from dribble to pass to receive: guided practice",
     skillId: S_aivoPhysicalEducation5CombineSkillsGame, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-combine-skills-game","steps"],
@@ -296,10 +263,8 @@ const activities: Activity[] = [
   }, [
     "In a 3-on-3 basketball game, Carlos dribbles twice past a cone, makes a crisp chest pass to Aria on the right wing, and then freezes flat-footed watching her. What missing link completes the combined game sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a 3-on-3 basketball game, Carlos dribbles twice past a cone, makes a crisp chest pass to Aria on the right wing, and then freezes flat-footed watching her. What missing link completes the combined game sequence? Answer with a single key word, number, tap, or card choice.",
-    "In a 3-on-3 basketball game, Carlos dribbles twice past a cone, makes a crisp chest pass to Aria on the right wing, and then freezes flat-footed watching her. What missing link completes the combined game sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-on-3 small-sided court cones, basketballs or foam soccer balls, team pinnies, and transition sequence cards (Dribble -> Pass -> Move to Receive) on the desk, in a 3-on-3 basketball game, Carlos dribbles twice past a cone, makes a crisp chest pass to Aria on the right wing, and then freezes flat-footed watching her. What missing link completes the combined game sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-combine-skills-game-independent", title: "Move from dribble to pass to receive: independent check",
     skillId: S_aivoPhysicalEducation5CombineSkillsGame, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-combine-skills-game"],
@@ -309,10 +274,8 @@ const activities: Activity[] = [
   }, [
     "During a modified wheelchair or floor-soccer scrimmage, Sam receives a clean pass while closely guarded on the left sideline. Which three-part sequence connects his skills effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a modified wheelchair or floor-soccer scrimmage, Sam receives a clean pass while closely guarded on the left sideline. Which three-part sequence connects his skills effectively? Answer with a single key word, number, tap, or card choice.",
-    "During a modified wheelchair or floor-soccer scrimmage, Sam receives a clean pass while closely guarded on the left sideline. Which three-part sequence connects his skills effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-on-3 small-sided court cones, basketballs or foam soccer balls, team pinnies, and transition sequence cards (Dribble -> Pass -> Move to Receive) on the desk, during a modified wheelchair or floor-soccer scrimmage, Sam receives a clean pass while closely guarded on the left sideline. Which three-part sequence connects his skills effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-combine-skills-game-match", title: "Move from dribble to pass to receive: sort and match",
     skillId: S_aivoPhysicalEducation5CombineSkillsGame, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-combine-skills-game"],
@@ -327,10 +290,8 @@ const activities: Activity[] = [
   }, [
     "Put each small-sided game decision in order by matching the moment to the skill link that keeps play moving. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Put each small-sided game decision in order by matching the moment to the skill link that keeps play moving. Tap, slide, or name each matching pair.",
-    "Put each small-sided game decision in order by matching the moment to the skill link that keeps play moving. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 3-on-3 small-sided court cones, basketballs or foam soccer balls, team pinnies, and transition sequence cards (Dribble -> Pass -> Move to Receive) on the desk, put each small-sided game decision in order by matching the moment to the skill link that keeps play moving. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-combine-skills-game-check", title: "Move from dribble to pass to receive: formative check",
     skillId: S_aivoPhysicalEducation5CombineSkillsGame, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-combine-skills-game","rubric-cards"],
@@ -340,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "Why is taking only TWO or THREE controlled dribbles before passing often more effective in small-sided games than dribbling endlessly across the entire floor? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is taking only TWO or THREE controlled dribbles before passing often more effective in small-sided games than dribbling endlessly across the entire floor? Answer with a single key word, number, tap, or card choice.",
-    "Why is taking only TWO or THREE controlled dribbles before passing often more effective in small-sided games than dribbling endlessly across the entire floor? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-on-3 small-sided court cones, basketballs or foam soccer balls, team pinnies, and transition sequence cards (Dribble -> Pass -> Move to Receive) on the desk, why is taking only TWO or THREE controlled dribbles before passing often more effective in small-sided games than dribbling endlessly across the entire floor? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-combine-skills-game-reteach", title: "Move from dribble to pass to receive: another way in",
     skillId: S_aivoPhysicalEducation5CombineSkillsGame, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-combine-skills-game","steps"],
@@ -351,10 +310,8 @@ const activities: Activity[] = [
   }, [
     "Call the three-beat game rhythm aloud in slow motion first: 'Tap-Tap, Send, Slide!' 'Tap-Tap' = two soft, controlled dribbles or wheel-and-bounce touches to open an angle. 'Send' = one clean pass to an open partner. 'Slide' = move right away to a brand-new cone or empty gap with ready hands or catching setup to welcome the next pass back. Practice that three-beat chain with two classmates at a walking or steady rolling pace before playing live 3-on-3. Follow the worked example step by step; replay or pause any part before continuing.",
     "Call the three-beat game rhythm aloud in slow motion first: 'Tap-Tap, Send, Slide!' 'Tap-Tap' = two soft, controlled dribbles or wheel-and-bounce touches to open an angle. 'Send' = one clean pass to an open partner. 'Slide' = move right away to a brand-new cone or empty gap with ready hands or catching setup to welcome the next pass back. Practice that three-beat chain with two classmates at a walking or steady rolling pace before playing live 3-on-3. Listen or read along; use a key word, tap, or card when ready.",
-    "Call the three-beat game rhythm aloud in slow motion first: 'Tap-Tap, Send, Slide!' 'Tap-Tap' = two soft, controlled dribbles or wheel-and-bounce touches to open an angle. 'Send' = one clean pass to an open partner. 'Slide' = move right away to a brand-new cone or empty gap with ready hands or catching setup to welcome the next pass back. Practice that three-beat chain with two classmates at a walking or steady rolling pace before playing live 3-on-3. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3-on-3 small-sided court cones, basketballs or foam soccer balls, team pinnies, and transition sequence cards (Dribble -> Pass -> Move to Receive) mirroring the lesson board while reading aloud; no response is required yet. Say: Call the three-beat game rhythm aloud in slow motion first: 'Tap-Tap, Send, Slide!' 'Tap-Tap' = two soft, controlled dribbles or wheel-and-bounce touches to open an angle. 'Send' = one clean pass to an open partner. 'Slide' = move right away to a brand-new cone or empty gap with ready hands or catching setup to welcome the next pass back. Practice that three-beat chain with two classmates at a walking or steady rolling pace before playing live 3-on-3.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-combine-skills-game-transfer", title: "Move from dribble to pass to receive: community youth futsal",
     skillId: S_aivoPhysicalEducation5CombineSkillsGame, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -365,10 +322,8 @@ const activities: Activity[] = [
   }, [
     "Playing small-sided indoor soccer at the recreation center, Mei receives a pass near midfield, takes two controlled inside-foot touches past a cone, passes wide to Ben, and runs into the open central gap. What skill combination did Mei demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Playing small-sided indoor soccer at the recreation center, Mei receives a pass near midfield, takes two controlled inside-foot touches past a cone, passes wide to Ben, and runs into the open central gap. What skill combination did Mei demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "Playing small-sided indoor soccer at the recreation center, Mei receives a pass near midfield, takes two controlled inside-foot touches past a cone, passes wide to Ben, and runs into the open central gap. What skill combination did Mei demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-on-3 small-sided court cones, basketballs or foam soccer balls, team pinnies, and transition sequence cards (Dribble -> Pass -> Move to Receive) on the desk, playing small-sided indoor soccer at the recreation center, Mei receives a pass near midfield, takes two controlled inside-foot touches past a cone, passes wide to Ben, and runs into the open central gap. What skill combination did Mei demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-combine-skills-game-show", title: "Move from dribble to pass to receive: show what you know",
     skillId: S_aivoPhysicalEducation5CombineSkillsGame, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-combine-skills-game","rubric-cards","help-cards"],
@@ -379,10 +334,8 @@ const activities: Activity[] = [
   }, [
     "Coach Ellis watches a 3-on-3 possession round to check skill combination. Which player best links dribbling, passing, and receiving in live modified play? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Coach Ellis watches a 3-on-3 possession round to check skill combination. Which player best links dribbling, passing, and receiving in live modified play? Answer with a single key word, number, tap, or card choice.",
-    "Coach Ellis watches a 3-on-3 possession round to check skill combination. Which player best links dribbling, passing, and receiving in live modified play? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-on-3 small-sided court cones, basketballs or foam soccer balls, team pinnies, and transition sequence cards (Dribble -> Pass -> Move to Receive) on the desk, coach Ellis watches a 3-on-3 possession round to check skill combination. Which player best links dribbling, passing, and receiving in live modified play? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-compare-two-labels-instruction", title: "Compare labels on the same serving basis: worked example",
     skillId: S_aivoPhysicalEducation5CompareTwoLabels, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-compare-two-labels","steps"],
@@ -391,10 +344,8 @@ const activities: Activity[] = [
   }, [
     "Comparing two similar packaged foods—like two cereals or two boxes of crackers—takes one critical math check BEFORE you look at sugar, sodium, or fiber: Do both labels list the SAME serving size? If Product A uses a 1-cup serving and Product B uses a 1/2-cup serving, comparing raw numbers directly is unfair because one label is measuring twice as much food! Scaling both labels to equal quantities lets you make an honest, accurate comparison of sugar, sodium, and fiber without judging any food as 'bad.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing two similar packaged foods—like two cereals or two boxes of crackers—takes one critical math check BEFORE you look at sugar, sodium, or fiber: Do both labels list the SAME serving size? If Product A uses a 1-cup serving and Product B uses a 1/2-cup serving, comparing raw numbers directly is unfair because one label is measuring twice as much food! Scaling both labels to equal quantities lets you make an honest, accurate comparison of sugar, sodium, and fiber without judging any food as 'bad.' Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing two similar packaged foods—like two cereals or two boxes of crackers—takes one critical math check BEFORE you look at sugar, sodium, or fiber: Do both labels list the SAME serving size? If Product A uses a 1-cup serving and Product B uses a 1/2-cup serving, comparing raw numbers directly is unfair because one label is measuring twice as much food! Scaling both labels to equal quantities lets you make an honest, accurate comparison of sugar, sodium, and fiber without judging any food as 'bad.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired Nutrition Facts cards (cereals, yogurts, crackers, soups), serving-size scaling strips, highlighters, and comparison charts mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing two similar packaged foods—like two cereals or two boxes of crackers—takes one critical math check BEFORE you look at sugar, sodium, or fiber: Do both labels list the SAME serving size? If Product A uses a 1-cup serving and Product B uses a 1/2-cup serving, comparing raw numbers directly is unfair because one label is measuring twice as much food! Scaling both labels to equal quantities lets you make an honest, accurate comparison of sugar, sodium, and fiber without judging any food as 'bad.'",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-compare-two-labels-guided", title: "Compare labels on the same serving basis: guided practice",
     skillId: S_aivoPhysicalEducation5CompareTwoLabels, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-compare-two-labels","steps"],
@@ -404,10 +355,8 @@ const activities: Activity[] = [
   }, [
     "Compare two oat cereals for 1 full cup of each. Oat Crunch (Serving size: 1 cup) has 6 g sugar, 140 mg sodium, and 5 g fiber. Honey Rings (Serving size: 1/2 cup) has 5 g sugar, 100 mg sodium, and 2 g fiber. When scaled to 1 full cup of BOTH cereals, which statement is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two oat cereals for 1 full cup of each. Oat Crunch (Serving size: 1 cup) has 6 g sugar, 140 mg sodium, and 5 g fiber. Honey Rings (Serving size: 1/2 cup) has 5 g sugar, 100 mg sodium, and 2 g fiber. When scaled to 1 full cup of BOTH cereals, which statement is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Compare two oat cereals for 1 full cup of each. Oat Crunch (Serving size: 1 cup) has 6 g sugar, 140 mg sodium, and 5 g fiber. Honey Rings (Serving size: 1/2 cup) has 5 g sugar, 100 mg sodium, and 2 g fiber. When scaled to 1 full cup of BOTH cereals, which statement is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired Nutrition Facts cards (cereals, yogurts, crackers, soups), serving-size scaling strips, highlighters, and comparison charts on the desk, compare two oat cereals for 1 full cup of each. Oat Crunch (Serving size: 1 cup) has 6 g sugar, 140 mg sodium, and 5 g fiber. Honey Rings (Serving size: 1/2 cup) has 5 g sugar, 100 mg sodium, and 2 g fiber. When scaled to 1 full cup of BOTH cereals, which statement is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-compare-two-labels-independent", title: "Compare labels on the same serving basis: independent check",
     skillId: S_aivoPhysicalEducation5CompareTwoLabels, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-compare-two-labels"],
@@ -418,10 +367,8 @@ const activities: Activity[] = [
   }, [
     "Two yogurt tubs share the exact same serving size (1 cup / 240 g). Tub A has 8 g added sugar, 85 mg sodium, and 0 g fiber. Tub B has 14 g added sugar, 85 mg sodium, and 2 g fiber. Which comparison accurately reads all three nutrients? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two yogurt tubs share the exact same serving size (1 cup / 240 g). Tub A has 8 g added sugar, 85 mg sodium, and 0 g fiber. Tub B has 14 g added sugar, 85 mg sodium, and 2 g fiber. Which comparison accurately reads all three nutrients? Answer with a single key word, number, tap, or card choice.",
-    "Two yogurt tubs share the exact same serving size (1 cup / 240 g). Tub A has 8 g added sugar, 85 mg sodium, and 0 g fiber. Tub B has 14 g added sugar, 85 mg sodium, and 2 g fiber. Which comparison accurately reads all three nutrients? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired Nutrition Facts cards (cereals, yogurts, crackers, soups), serving-size scaling strips, highlighters, and comparison charts on the desk, two yogurt tubs share the exact same serving size (1 cup / 240 g). Tub A has 8 g added sugar, 85 mg sodium, and 0 g fiber. Tub B has 14 g added sugar, 85 mg sodium, and 2 g fiber. Which comparison accurately reads all three nutrients? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-compare-two-labels-match", title: "Compare labels on the same serving basis: sort and match",
     skillId: S_aivoPhysicalEducation5CompareTwoLabels, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-compare-two-labels"],
@@ -437,10 +384,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of label serving sizes to the exact math step needed for a fair comparison. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pair of label serving sizes to the exact math step needed for a fair comparison. Tap, slide, or name each matching pair.",
-    "Match each pair of label serving sizes to the exact math step needed for a fair comparison. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired Nutrition Facts cards (cereals, yogurts, crackers, soups), serving-size scaling strips, highlighters, and comparison charts on the desk, match each pair of label serving sizes to the exact math step needed for a fair comparison. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-compare-two-labels-check", title: "Compare labels on the same serving basis: formative check",
     skillId: S_aivoPhysicalEducation5CompareTwoLabels, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-compare-two-labels","rubric-cards"],
@@ -451,10 +396,8 @@ const activities: Activity[] = [
   }, [
     "Granola Bar X (Serving size: 40 g) lists 7 g sugar, 110 mg sodium, and 4 g fiber. Granola Bites Y (Serving size: 20 g) lists 4 g sugar, 70 mg sodium, and 1 g fiber. On an equal 40 g basis, how do their fiber amounts compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Granola Bar X (Serving size: 40 g) lists 7 g sugar, 110 mg sodium, and 4 g fiber. Granola Bites Y (Serving size: 20 g) lists 4 g sugar, 70 mg sodium, and 1 g fiber. On an equal 40 g basis, how do their fiber amounts compare? Answer with a single key word, number, tap, or card choice.",
-    "Granola Bar X (Serving size: 40 g) lists 7 g sugar, 110 mg sodium, and 4 g fiber. Granola Bites Y (Serving size: 20 g) lists 4 g sugar, 70 mg sodium, and 1 g fiber. On an equal 40 g basis, how do their fiber amounts compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired Nutrition Facts cards (cereals, yogurts, crackers, soups), serving-size scaling strips, highlighters, and comparison charts on the desk, granola Bar X (Serving size: 40 g) lists 7 g sugar, 110 mg sodium, and 4 g fiber. Granola Bites Y (Serving size: 20 g) lists 4 g sugar, 70 mg sodium, and 1 g fiber. On an equal 40 g basis, how do their fiber amounts compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-compare-two-labels-reteach", title: "Compare labels on the same serving basis: another way in",
     skillId: S_aivoPhysicalEducation5CompareTwoLabels, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-compare-two-labels","steps"],
@@ -463,10 +406,8 @@ const activities: Activity[] = [
   }, [
     "Picture placing two snacks on a balance scale: you would never compare one whole apple to half a banana and call the banana smaller! Circle the serving-size lines on both Nutrition Facts cards first. If they match (like 1 cup and 1 cup), jump straight to comparing sugar, sodium, and fiber. If one serving is half as big (like 1/2 cup vs 1 cup or 14 g vs 28 g), multiply the half-size label's sugar, sodium, and fiber by 2 on a scrap strip—then compare side by side cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture placing two snacks on a balance scale: you would never compare one whole apple to half a banana and call the banana smaller! Circle the serving-size lines on both Nutrition Facts cards first. If they match (like 1 cup and 1 cup), jump straight to comparing sugar, sodium, and fiber. If one serving is half as big (like 1/2 cup vs 1 cup or 14 g vs 28 g), multiply the half-size label's sugar, sodium, and fiber by 2 on a scrap strip—then compare side by side cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture placing two snacks on a balance scale: you would never compare one whole apple to half a banana and call the banana smaller! Circle the serving-size lines on both Nutrition Facts cards first. If they match (like 1 cup and 1 cup), jump straight to comparing sugar, sodium, and fiber. If one serving is half as big (like 1/2 cup vs 1 cup or 14 g vs 28 g), multiply the half-size label's sugar, sodium, and fiber by 2 on a scrap strip—then compare side by side cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired Nutrition Facts cards (cereals, yogurts, crackers, soups), serving-size scaling strips, highlighters, and comparison charts mirroring the lesson board while reading aloud; no response is required yet. Say: Picture placing two snacks on a balance scale: you would never compare one whole apple to half a banana and call the banana smaller! Circle the serving-size lines on both Nutrition Facts cards first. If they match (like 1 cup and 1 cup), jump straight to comparing sugar, sodium, and fiber. If one serving is half as big (like 1/2 cup vs 1 cup or 14 g vs 28 g), multiply the half-size label's sugar, sodium, and fiber by 2 on a scrap strip—then compare side by side cleanly.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-compare-two-labels-transfer", title: "Compare labels on the same serving basis: family pantry soup check",
     skillId: S_aivoPhysicalEducation5CompareTwoLabels, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -478,10 +419,8 @@ const activities: Activity[] = [
   }, [
     "At home, Elena checks two tomato soups for lunch. Brand 1 (Serving size: 1/2 cup) has 360 mg sodium, 5 g sugar, and 3 g fiber. Brand 2 (Serving size: 1 cup) has 480 mg sodium, 6 g sugar, and 4 g fiber. If Elena eats 1 full cup, which brand actually has LESS sodium? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, Elena checks two tomato soups for lunch. Brand 1 (Serving size: 1/2 cup) has 360 mg sodium, 5 g sugar, and 3 g fiber. Brand 2 (Serving size: 1 cup) has 480 mg sodium, 6 g sugar, and 4 g fiber. If Elena eats 1 full cup, which brand actually has LESS sodium? Answer with a single key word, number, tap, or card choice.",
-    "At home, Elena checks two tomato soups for lunch. Brand 1 (Serving size: 1/2 cup) has 360 mg sodium, 5 g sugar, and 3 g fiber. Brand 2 (Serving size: 1 cup) has 480 mg sodium, 6 g sugar, and 4 g fiber. If Elena eats 1 full cup, which brand actually has LESS sodium? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired Nutrition Facts cards (cereals, yogurts, crackers, soups), serving-size scaling strips, highlighters, and comparison charts on the desk, at home, Elena checks two tomato soups for lunch. Brand 1 (Serving size: 1/2 cup) has 360 mg sodium, 5 g sugar, and 3 g fiber. Brand 2 (Serving size: 1 cup) has 480 mg sodium, 6 g sugar, and 4 g fiber. If Elena eats 1 full cup, which brand actually has LESS sodium? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-compare-two-labels-show", title: "Compare labels on the same serving basis: show what you know",
     skillId: S_aivoPhysicalEducation5CompareTwoLabels, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-compare-two-labels","rubric-cards","help-cards"],
@@ -493,10 +432,8 @@ const activities: Activity[] = [
   }, [
     "Compare Cracker A (Serving size: 28 g -> 160 mg sodium, 3 g fiber, 1 g sugar) and Cracker B (Serving size: 14 g -> 110 mg sodium, 1 g fiber, 1 g sugar). Which statement gives a valid equal-quantity comparison across all three nutrients? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Cracker A (Serving size: 28 g -> 160 mg sodium, 3 g fiber, 1 g sugar) and Cracker B (Serving size: 14 g -> 110 mg sodium, 1 g fiber, 1 g sugar). Which statement gives a valid equal-quantity comparison across all three nutrients? Answer with a single key word, number, tap, or card choice.",
-    "Compare Cracker A (Serving size: 28 g -> 160 mg sodium, 3 g fiber, 1 g sugar) and Cracker B (Serving size: 14 g -> 110 mg sodium, 1 g fiber, 1 g sugar). Which statement gives a valid equal-quantity comparison across all three nutrients? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired Nutrition Facts cards (cereals, yogurts, crackers, soups), serving-size scaling strips, highlighters, and comparison charts on the desk, compare Cracker A (Serving size: 28 g -> 160 mg sodium, 3 g fiber, 1 g sugar) and Cracker B (Serving size: 14 g -> 110 mg sodium, 1 g fiber, 1 g sugar). Which statement gives a valid equal-quantity comparison across all three nutrients? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-map-support-network-instruction", title: "Match problems with people who can help: worked example",
     skillId: S_aivoPhysicalEducation5MapSupportNetwork, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-map-support-network","steps"],
@@ -504,10 +441,8 @@ const activities: Activity[] = [
   }, [
     "Different kinds of problems call for different kinds of helpers—that is why building a personal support network map is so useful in fifth grade. Trusted peers (like a kind friend or study partner) can help with everyday school hiccups like borrowing notes or inviting you into a game, while trusted adults (parents, caregivers, counselors, teachers, coaches, or school nurses) are essential for safety worries, health concerns, bullying, or heavy stress. Adding a BACKUP adult for serious concerns guarantees you still have a clear next step if your first adult is busy or unavailable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Different kinds of problems call for different kinds of helpers—that is why building a personal support network map is so useful in fifth grade. Trusted peers (like a kind friend or study partner) can help with everyday school hiccups like borrowing notes or inviting you into a game, while trusted adults (parents, caregivers, counselors, teachers, coaches, or school nurses) are essential for safety worries, health concerns, bullying, or heavy stress. Adding a BACKUP adult for serious concerns guarantees you still have a clear next step if your first adult is busy or unavailable. Listen or read along; use a key word, tap, or card when ready.",
-    "Different kinds of problems call for different kinds of helpers—that is why building a personal support network map is so useful in fifth grade. Trusted peers (like a kind friend or study partner) can help with everyday school hiccups like borrowing notes or inviting you into a game, while trusted adults (parents, caregivers, counselors, teachers, coaches, or school nurses) are essential for safety worries, health concerns, bullying, or heavy stress. Adding a BACKUP adult for serious concerns guarantees you still have a clear next step if your first adult is busy or unavailable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful concentric support-network map templates (Peers, School Adults, Home/Community Adults), problem-type cards, and backup-star stickers mirroring the lesson board while reading aloud; no response is required yet. Say: Different kinds of problems call for different kinds of helpers—that is why building a personal support network map is so useful in fifth grade. Trusted peers (like a kind friend or study partner) can help with everyday school hiccups like borrowing notes or inviting you into a game, while trusted adults (parents, caregivers, counselors, teachers, coaches, or school nurses) are essential for safety worries, health concerns, bullying, or heavy stress. Adding a BACKUP adult for serious concerns guarantees you still have a clear next step if your first adult is busy or unavailable.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-map-support-network-guided", title: "Match problems with people who can help: guided practice",
     skillId: S_aivoPhysicalEducation5MapSupportNetwork, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-map-support-network","steps"],
@@ -516,10 +451,8 @@ const activities: Activity[] = [
   }, [
     "In a fictional support map, Jamal has three different needs: (1) forgot which page math homework is on, (2) keeps getting cyberbullied in a group chat, and (3) scraped his elbow during recess. Which mapping pairs each need with an appropriate helper? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a fictional support map, Jamal has three different needs: (1) forgot which page math homework is on, (2) keeps getting cyberbullied in a group chat, and (3) scraped his elbow during recess. Which mapping pairs each need with an appropriate helper? Answer with a single key word, number, tap, or card choice.",
-    "In a fictional support map, Jamal has three different needs: (1) forgot which page math homework is on, (2) keeps getting cyberbullied in a group chat, and (3) scraped his elbow during recess. Which mapping pairs each need with an appropriate helper? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful concentric support-network map templates (Peers, School Adults, Home/Community Adults), problem-type cards, and backup-star stickers on the desk, in a fictional support map, Jamal has three different needs: (1) forgot which page math homework is on, (2) keeps getting cyberbullied in a group chat, and (3) scraped his elbow during recess. Which mapping pairs each need with an appropriate helper? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-map-support-network-independent", title: "Match problems with people who can help: independent check",
     skillId: S_aivoPhysicalEducation5MapSupportNetwork, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-map-support-network"],
@@ -529,10 +462,8 @@ const activities: Activity[] = [
   }, [
     "Why is marking a BACKUP trusted adult on your support map smart for a worry like persistent teasing or feeling overwhelmed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is marking a BACKUP trusted adult on your support map smart for a worry like persistent teasing or feeling overwhelmed? Answer with a single key word, number, tap, or card choice.",
-    "Why is marking a BACKUP trusted adult on your support map smart for a worry like persistent teasing or feeling overwhelmed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful concentric support-network map templates (Peers, School Adults, Home/Community Adults), problem-type cards, and backup-star stickers on the desk, why is marking a BACKUP trusted adult on your support map smart for a worry like persistent teasing or feeling overwhelmed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-map-support-network-match", title: "Match problems with people who can help: sort and match",
     skillId: S_aivoPhysicalEducation5MapSupportNetwork, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-map-support-network"],
@@ -547,10 +478,8 @@ const activities: Activity[] = [
   }, [
     "Match each fifth-grade challenge to the best first helper role on a support network map. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fifth-grade challenge to the best first helper role on a support network map. Tap, slide, or name each matching pair.",
-    "Match each fifth-grade challenge to the best first helper role on a support network map. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful concentric support-network map templates (Peers, School Adults, Home/Community Adults), problem-type cards, and backup-star stickers on the desk, match each fifth-grade challenge to the best first helper role on a support network map. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-map-support-network-check", title: "Match problems with people who can help: formative check",
     skillId: S_aivoPhysicalEducation5MapSupportNetwork, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-map-support-network","rubric-cards"],
@@ -560,10 +489,8 @@ const activities: Activity[] = [
   }, [
     "Maya tells her best friend about a serious safety threat she overheard on the bus, and her friend does not know what to do. What does Maya's support map remind her to do next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya tells her best friend about a serious safety threat she overheard on the bus, and her friend does not know what to do. What does Maya's support map remind her to do next? Answer with a single key word, number, tap, or card choice.",
-    "Maya tells her best friend about a serious safety threat she overheard on the bus, and her friend does not know what to do. What does Maya's support map remind her to do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful concentric support-network map templates (Peers, School Adults, Home/Community Adults), problem-type cards, and backup-star stickers on the desk, maya tells her best friend about a serious safety threat she overheard on the bus, and her friend does not know what to do. What does Maya's support map remind her to do next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-map-support-network-reteach", title: "Match problems with people who can help: another way in",
     skillId: S_aivoPhysicalEducation5MapSupportNetwork, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-map-support-network","steps"],
@@ -571,10 +498,8 @@ const activities: Activity[] = [
   }, [
     "Draw three simple rings on your support-map card like a target: Ring 1 = Helpful Peers (great for homework reminders, recess invites, and friendly encouragement). Ring 2 = School Trusted Adults (teachers, counselor, nurse, coach). Ring 3 = Home & Community Trusted Adults (parents, caregivers, relatives, club leaders). Place a gold star beside TWO adults on Rings 2 and 3—your Go-To Adult and your Backup Adult—for any health, safety, or big-worry problem. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw three simple rings on your support-map card like a target: Ring 1 = Helpful Peers (great for homework reminders, recess invites, and friendly encouragement). Ring 2 = School Trusted Adults (teachers, counselor, nurse, coach). Ring 3 = Home & Community Trusted Adults (parents, caregivers, relatives, club leaders). Place a gold star beside TWO adults on Rings 2 and 3—your Go-To Adult and your Backup Adult—for any health, safety, or big-worry problem. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw three simple rings on your support-map card like a target: Ring 1 = Helpful Peers (great for homework reminders, recess invites, and friendly encouragement). Ring 2 = School Trusted Adults (teachers, counselor, nurse, coach). Ring 3 = Home & Community Trusted Adults (parents, caregivers, relatives, club leaders). Place a gold star beside TWO adults on Rings 2 and 3—your Go-To Adult and your Backup Adult—for any health, safety, or big-worry problem. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful concentric support-network map templates (Peers, School Adults, Home/Community Adults), problem-type cards, and backup-star stickers mirroring the lesson board while reading aloud; no response is required yet. Say: Draw three simple rings on your support-map card like a target: Ring 1 = Helpful Peers (great for homework reminders, recess invites, and friendly encouragement). Ring 2 = School Trusted Adults (teachers, counselor, nurse, coach). Ring 3 = Home & Community Trusted Adults (parents, caregivers, relatives, club leaders). Place a gold star beside TWO adults on Rings 2 and 3—your Go-To Adult and your Backup Adult—for any health, safety, or big-worry problem.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-map-support-network-transfer", title: "Match problems with people who can help: summer sports camp",
     skillId: S_aivoPhysicalEducation5MapSupportNetwork, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -585,10 +510,8 @@ const activities: Activity[] = [
   }, [
     "At a weeklong summer day camp where his regular school counselor is not present, Owen feels very homesick and worried about a rough camper in his cabin. How does Owen apply support-network mapping in a new setting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a weeklong summer day camp where his regular school counselor is not present, Owen feels very homesick and worried about a rough camper in his cabin. How does Owen apply support-network mapping in a new setting? Answer with a single key word, number, tap, or card choice.",
-    "At a weeklong summer day camp where his regular school counselor is not present, Owen feels very homesick and worried about a rough camper in his cabin. How does Owen apply support-network mapping in a new setting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful concentric support-network map templates (Peers, School Adults, Home/Community Adults), problem-type cards, and backup-star stickers on the desk, at a weeklong summer day camp where his regular school counselor is not present, Owen feels very homesick and worried about a rough camper in his cabin. How does Owen apply support-network mapping in a new setting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-map-support-network-show", title: "Match problems with people who can help: show what you know",
     skillId: S_aivoPhysicalEducation5MapSupportNetwork, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-map-support-network","rubric-cards","help-cards"],
@@ -599,10 +522,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sofia's completed support map for three scenarios: (A) Missed a class note -> Classmate; (B) Twisted wrist at practice -> Coach (backup: School Nurse); (C) Ongoing worry about friendship exclusion -> School Counselor (backup: Parent/Caregiver). How well does Sofia's map meet the goal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sofia's completed support map for three scenarios: (A) Missed a class note -> Classmate; (B) Twisted wrist at practice -> Coach (backup: School Nurse); (C) Ongoing worry about friendship exclusion -> School Counselor (backup: Parent/Caregiver). How well does Sofia's map meet the goal? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sofia's completed support map for three scenarios: (A) Missed a class note -> Classmate; (B) Twisted wrist at practice -> Coach (backup: School Nurse); (C) Ongoing worry about friendship exclusion -> School Counselor (backup: Parent/Caregiver). How well does Sofia's map meet the goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful concentric support-network map templates (Peers, School Adults, Home/Community Adults), problem-type cards, and backup-star stickers on the desk, look at Sofia's completed support map for three scenarios: (A) Missed a class note -> Classmate; (B) Twisted wrist at practice -> Coach (backup: School Nurse); (C) Ongoing worry about friendship exclusion -> School Counselor (backup: Parent/Caregiver). How well does Sofia's map meet the goal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-plan-day-menu-instruction", title: "Build a day of meals around familiar food: worked example",
     skillId: S_aivoPhysicalEducation5PlanDayMenu, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-plan-day-menu","steps"],
@@ -610,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "Planning a full day of meals and snacks starts with foods you actually enjoy and have access to at home or school—like rice and beans, oatmeal, tortillas, stir-fry vegetables, fruit, yogurt, tofu, chicken, or nut-free seed butter! Looking across breakfast, lunch, snacks, and dinner as a whole day (rather than stressing over one single plate) lets you check whether all five taught food groups appear somewhere during the day. Including one practical swap for an ingredient—like swapping berries for a banana or dairy milk for calcium-fortified soy milk—keeps your menu flexible for allergies, budgets, and pantry stock. Follow the worked example step by step; replay or pause any part before continuing.",
     "Planning a full day of meals and snacks starts with foods you actually enjoy and have access to at home or school—like rice and beans, oatmeal, tortillas, stir-fry vegetables, fruit, yogurt, tofu, chicken, or nut-free seed butter! Looking across breakfast, lunch, snacks, and dinner as a whole day (rather than stressing over one single plate) lets you check whether all five taught food groups appear somewhere during the day. Including one practical swap for an ingredient—like swapping berries for a banana or dairy milk for calcium-fortified soy milk—keeps your menu flexible for allergies, budgets, and pantry stock. Listen or read along; use a key word, tap, or card when ready.",
-    "Planning a full day of meals and snacks starts with foods you actually enjoy and have access to at home or school—like rice and beans, oatmeal, tortillas, stir-fry vegetables, fruit, yogurt, tofu, chicken, or nut-free seed butter! Looking across breakfast, lunch, snacks, and dinner as a whole day (rather than stressing over one single plate) lets you check whether all five taught food groups appear somewhere during the day. Including one practical swap for an ingredient—like swapping berries for a banana or dairy milk for calcium-fortified soy milk—keeps your menu flexible for allergies, budgets, and pantry stock. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-food-group checklist cards (Fruits, Vegetables, Grains, Protein foods, Dairy/Calcium alternatives), cultural/familiar food cards, and swap cards mirroring the lesson board while reading aloud; no response is required yet. Say: Planning a full day of meals and snacks starts with foods you actually enjoy and have access to at home or school—like rice and beans, oatmeal, tortillas, stir-fry vegetables, fruit, yogurt, tofu, chicken, or nut-free seed butter! Looking across breakfast, lunch, snacks, and dinner as a whole day (rather than stressing over one single plate) lets you check whether all five taught food groups appear somewhere during the day. Including one practical swap for an ingredient—like swapping berries for a banana or dairy milk for calcium-fortified soy milk—keeps your menu flexible for allergies, budgets, and pantry stock.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-plan-day-menu-guided", title: "Build a day of meals around familiar food: guided practice",
     skillId: S_aivoPhysicalEducation5PlanDayMenu, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-plan-day-menu","steps"],
@@ -622,10 +541,8 @@ const activities: Activity[] = [
   }, [
     "Review Devon's draft one-day menu: Breakfast = oatmeal with banana and calcium-fortified soy milk; Lunch = turkey-and-cheese sandwich on whole-wheat bread with apple slices; Snack = pretzels; Dinner = baked chicken and brown rice. Which food group is currently missing across Devon's whole day? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review Devon's draft one-day menu: Breakfast = oatmeal with banana and calcium-fortified soy milk; Lunch = turkey-and-cheese sandwich on whole-wheat bread with apple slices; Snack = pretzels; Dinner = baked chicken and brown rice. Which food group is currently missing across Devon's whole day? Answer with a single key word, number, tap, or card choice.",
-    "Review Devon's draft one-day menu: Breakfast = oatmeal with banana and calcium-fortified soy milk; Lunch = turkey-and-cheese sandwich on whole-wheat bread with apple slices; Snack = pretzels; Dinner = baked chicken and brown rice. Which food group is currently missing across Devon's whole day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-food-group checklist cards (Fruits, Vegetables, Grains, Protein foods, Dairy/Calcium alternatives), cultural/familiar food cards, and swap cards on the desk, review Devon's draft one-day menu: Breakfast = oatmeal with banana and calcium-fortified soy milk; Lunch = turkey-and-cheese sandwich on whole-wheat bread with apple slices; Snack = pretzels; Dinner = baked chicken and brown rice. Which food group is currently missing across Devon's whole day? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-plan-day-menu-independent", title: "Build a day of meals around familiar food: independent check",
     skillId: S_aivoPhysicalEducation5PlanDayMenu, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-plan-day-menu"],
@@ -635,10 +552,8 @@ const activities: Activity[] = [
   }, [
     "Aria wants to add a vegetable she genuinely likes to her menu and also plan an accessible backup in case the kitchen runs out. Which addition best fits this goal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Aria wants to add a vegetable she genuinely likes to her menu and also plan an accessible backup in case the kitchen runs out. Which addition best fits this goal? Answer with a single key word, number, tap, or card choice.",
-    "Aria wants to add a vegetable she genuinely likes to her menu and also plan an accessible backup in case the kitchen runs out. Which addition best fits this goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-food-group checklist cards (Fruits, Vegetables, Grains, Protein foods, Dairy/Calcium alternatives), cultural/familiar food cards, and swap cards on the desk, aria wants to add a vegetable she genuinely likes to her menu and also plan an accessible backup in case the kitchen runs out. Which addition best fits this goal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-plan-day-menu-match", title: "Build a day of meals around familiar food: sort and match",
     skillId: S_aivoPhysicalEducation5PlanDayMenu, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-plan-day-menu"],
@@ -653,10 +568,8 @@ const activities: Activity[] = [
   }, [
     "Match each familiar everyday food to the food group it contributes to a one-day menu. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each familiar everyday food to the food group it contributes to a one-day menu. Tap, slide, or name each matching pair.",
-    "Match each familiar everyday food to the food group it contributes to a one-day menu. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful five-food-group checklist cards (Fruits, Vegetables, Grains, Protein foods, Dairy/Calcium alternatives), cultural/familiar food cards, and swap cards on the desk, match each familiar everyday food to the food group it contributes to a one-day menu. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-plan-day-menu-check", title: "Build a day of meals around familiar food: formative check",
     skillId: S_aivoPhysicalEducation5PlanDayMenu, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-plan-day-menu","rubric-cards"],
@@ -666,10 +579,8 @@ const activities: Activity[] = [
   }, [
     "Why is checking food groups across an ENTIRE day of meals and snacks—using familiar cultural and family foods—more helpful than demanding all five groups in one snack? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is checking food groups across an ENTIRE day of meals and snacks—using familiar cultural and family foods—more helpful than demanding all five groups in one snack? Answer with a single key word, number, tap, or card choice.",
-    "Why is checking food groups across an ENTIRE day of meals and snacks—using familiar cultural and family foods—more helpful than demanding all five groups in one snack? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-food-group checklist cards (Fruits, Vegetables, Grains, Protein foods, Dairy/Calcium alternatives), cultural/familiar food cards, and swap cards on the desk, why is checking food groups across an ENTIRE day of meals and snacks—using familiar cultural and family foods—more helpful than demanding all five groups in one snack? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-plan-day-menu-reteach", title: "Build a day of meals around familiar food: another way in",
     skillId: S_aivoPhysicalEducation5PlanDayMenu, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-plan-day-menu","steps"],
@@ -677,10 +588,8 @@ const activities: Activity[] = [
   }, [
     "Think of a one-day menu like a five-color stamp card: Red (Fruit), Green (Vegetables), Tan (Grains), Purple (Protein), and Blue (Dairy or Calcium Alternative). Fill in breakfast, lunch, snack, and dinner using foods your family actually cooks and enjoys, placing each color stamp as you go. Look at the bottom of your card—if one color has zero stamps, tuck one enjoyable item from that group into a meal or snack, and write one easy pantry substitute beside any item! Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a one-day menu like a five-color stamp card: Red (Fruit), Green (Vegetables), Tan (Grains), Purple (Protein), and Blue (Dairy or Calcium Alternative). Fill in breakfast, lunch, snack, and dinner using foods your family actually cooks and enjoys, placing each color stamp as you go. Look at the bottom of your card—if one color has zero stamps, tuck one enjoyable item from that group into a meal or snack, and write one easy pantry substitute beside any item! Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a one-day menu like a five-color stamp card: Red (Fruit), Green (Vegetables), Tan (Grains), Purple (Protein), and Blue (Dairy or Calcium Alternative). Fill in breakfast, lunch, snack, and dinner using foods your family actually cooks and enjoys, placing each color stamp as you go. Look at the bottom of your card—if one color has zero stamps, tuck one enjoyable item from that group into a meal or snack, and write one easy pantry substitute beside any item! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-food-group checklist cards (Fruits, Vegetables, Grains, Protein foods, Dairy/Calcium alternatives), cultural/familiar food cards, and swap cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a one-day menu like a five-color stamp card: Red (Fruit), Green (Vegetables), Tan (Grains), Purple (Protein), and Blue (Dairy or Calcium Alternative). Fill in breakfast, lunch, snack, and dinner using foods your family actually cooks and enjoys, placing each color stamp as you go. Look at the bottom of your card—if one color has zero stamps, tuck one enjoyable item from that group into a meal or snack, and write one easy pantry substitute beside any item!",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-plan-day-menu-transfer", title: "Build a day of meals around familiar food: school-cafeteria & home day",
     skillId: S_aivoPhysicalEducation5PlanDayMenu, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -691,10 +600,8 @@ const activities: Activity[] = [
   }, [
     "On Wednesday, Leo eats school lunch (bean-and-cheese burrito, corn, orange slices, milk) after having toast with sunflower-seed butter for breakfast. What familiar dinner and snack choices keep all five groups represented comfortably? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Wednesday, Leo eats school lunch (bean-and-cheese burrito, corn, orange slices, milk) after having toast with sunflower-seed butter for breakfast. What familiar dinner and snack choices keep all five groups represented comfortably? Answer with a single key word, number, tap, or card choice.",
-    "On Wednesday, Leo eats school lunch (bean-and-cheese burrito, corn, orange slices, milk) after having toast with sunflower-seed butter for breakfast. What familiar dinner and snack choices keep all five groups represented comfortably? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-food-group checklist cards (Fruits, Vegetables, Grains, Protein foods, Dairy/Calcium alternatives), cultural/familiar food cards, and swap cards on the desk, on Wednesday, Leo eats school lunch (bean-and-cheese burrito, corn, orange slices, milk) after having toast with sunflower-seed butter for breakfast. What familiar dinner and snack choices keep all five groups represented comfortably? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-plan-day-menu-show", title: "Build a day of meals around familiar food: show what you know",
     skillId: S_aivoPhysicalEducation5PlanDayMenu, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-plan-day-menu","rubric-cards","help-cards"],
@@ -705,10 +612,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Priya's full-day plan: Breakfast = dal and flatbread with yogurt (or fortified soy yogurt substitute); Lunch = veggie-and-hummus wrap with grapes; Snack = mango slices; Dinner = lentil soup, spinach, and rice. How well does Priya's plan fulfill the day-menu criteria? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Priya's full-day plan: Breakfast = dal and flatbread with yogurt (or fortified soy yogurt substitute); Lunch = veggie-and-hummus wrap with grapes; Snack = mango slices; Dinner = lentil soup, spinach, and rice. How well does Priya's plan fulfill the day-menu criteria? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Priya's full-day plan: Breakfast = dal and flatbread with yogurt (or fortified soy yogurt substitute); Lunch = veggie-and-hummus wrap with grapes; Snack = mango slices; Dinner = lentil soup, spinach, and rice. How well does Priya's plan fulfill the day-menu criteria? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-food-group checklist cards (Fruits, Vegetables, Grains, Protein foods, Dairy/Calcium alternatives), cultural/familiar food cards, and swap cards on the desk, inspect Priya's full-day plan: Breakfast = dal and flatbread with yogurt (or fortified soy yogurt substitute); Lunch = veggie-and-hummus wrap with grapes; Snack = mango slices; Dinner = lentil soup, spinach, and rice. How well does Priya's plan fulfill the day-menu criteria? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-rate-intensity-talk-test-instruction", title: "Sort activities by how hard they feel: worked example",
     skillId: S_aivoPhysicalEducation5RateIntensityTalkTest, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-rate-intensity-talk-test","steps"],
@@ -717,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "Checking activity intensity with the Talk Test (or an adapted 1–4 effort/breathing scale for AAC or non-speaking learners) lets you judge how hard an activity feels to YOUR body right now. Light activity lets you chat or sing comfortably; moderate activity lets you speak a full sentence but not sing; vigorous activity leaves you speaking only a few words between deeper breaths. Importantly, two classmates doing the exact same circuit can honestly give different intensity ratings—because sleep, weather, hill incline, disability/mobility setup, or personal pace all affect how hard movement feels. Follow the worked example step by step; replay or pause any part before continuing.",
     "Checking activity intensity with the Talk Test (or an adapted 1–4 effort/breathing scale for AAC or non-speaking learners) lets you judge how hard an activity feels to YOUR body right now. Light activity lets you chat or sing comfortably; moderate activity lets you speak a full sentence but not sing; vigorous activity leaves you speaking only a few words between deeper breaths. Importantly, two classmates doing the exact same circuit can honestly give different intensity ratings—because sleep, weather, hill incline, disability/mobility setup, or personal pace all affect how hard movement feels. Listen or read along; use a key word, tap, or card when ready.",
-    "Checking activity intensity with the Talk Test (or an adapted 1–4 effort/breathing scale for AAC or non-speaking learners) lets you judge how hard an activity feels to YOUR body right now. Light activity lets you chat or sing comfortably; moderate activity lets you speak a full sentence but not sing; vigorous activity leaves you speaking only a few words between deeper breaths. Importantly, two classmates doing the exact same circuit can honestly give different intensity ratings—because sleep, weather, hill incline, disability/mobility setup, or personal pace all affect how hard movement feels. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1–4 Effort & Talk-Test Scale cards (Level 1 Rest, Level 2 Light, Level 3 Moderate, Level 4 Vigorous), activity scenario cards, and AAC scale strips mirroring the lesson board while reading aloud; no response is required yet. Say: Checking activity intensity with the Talk Test (or an adapted 1–4 effort/breathing scale for AAC or non-speaking learners) lets you judge how hard an activity feels to YOUR body right now. Light activity lets you chat or sing comfortably; moderate activity lets you speak a full sentence but not sing; vigorous activity leaves you speaking only a few words between deeper breaths. Importantly, two classmates doing the exact same circuit can honestly give different intensity ratings—because sleep, weather, hill incline, disability/mobility setup, or personal pace all affect how hard movement feels.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-rate-intensity-talk-test-guided", title: "Sort activities by how hard they feel: guided practice",
     skillId: S_aivoPhysicalEducation5RateIntensityTalkTest, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-rate-intensity-talk-test","steps"],
@@ -730,10 +633,8 @@ const activities: Activity[] = [
   }, [
     "During a brisk gym walk (or steady wheelchair loop), Maya can speak a full sentence to her partner clearly, yet she notices she is breathing too deeply to sing a song. Which Talk-Test intensity level matches Maya's effort? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a brisk gym walk (or steady wheelchair loop), Maya can speak a full sentence to her partner clearly, yet she notices she is breathing too deeply to sing a song. Which Talk-Test intensity level matches Maya's effort? Answer with a single key word, number, tap, or card choice.",
-    "During a brisk gym walk (or steady wheelchair loop), Maya can speak a full sentence to her partner clearly, yet she notices she is breathing too deeply to sing a song. Which Talk-Test intensity level matches Maya's effort? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1–4 Effort & Talk-Test Scale cards (Level 1 Rest, Level 2 Light, Level 3 Moderate, Level 4 Vigorous), activity scenario cards, and AAC scale strips on the desk, during a brisk gym walk (or steady wheelchair loop), Maya can speak a full sentence to her partner clearly, yet she notices she is breathing too deeply to sing a song. Which Talk-Test intensity level matches Maya's effort? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-rate-intensity-talk-test-independent", title: "Sort activities by how hard they feel: independent check",
     skillId: S_aivoPhysicalEducation5RateIntensityTalkTest, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-rate-intensity-talk-test"],
@@ -744,10 +645,8 @@ const activities: Activity[] = [
   }, [
     "Sort these three accessible PE activities from lowest to highest typical intensity for a student: (X) Gentle seated stretching while chatting effortlessly, (Y) Brisk hallway lap where full sentences are comfortable but singing is not, (Z) Fast continuous shuttle pushes or jogging where only two or three words come out between breaths. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sort these three accessible PE activities from lowest to highest typical intensity for a student: (X) Gentle seated stretching while chatting effortlessly, (Y) Brisk hallway lap where full sentences are comfortable but singing is not, (Z) Fast continuous shuttle pushes or jogging where only two or three words come out between breaths. Answer with a single key word, number, tap, or card choice.",
-    "Sort these three accessible PE activities from lowest to highest typical intensity for a student: (X) Gentle seated stretching while chatting effortlessly, (Y) Brisk hallway lap where full sentences are comfortable but singing is not, (Z) Fast continuous shuttle pushes or jogging where only two or three words come out between breaths. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1–4 Effort & Talk-Test Scale cards (Level 1 Rest, Level 2 Light, Level 3 Moderate, Level 4 Vigorous), activity scenario cards, and AAC scale strips on the desk, sort these three accessible PE activities from lowest to highest typical intensity for a student: (X) Gentle seated stretching while chatting effortlessly, (Y) Brisk hallway lap where full sentences are comfortable but singing is not, (Z) Fast continuous shuttle pushes or jogging where only two or three words come out between breaths. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-rate-intensity-talk-test-match", title: "Sort activities by how hard they feel: sort and match",
     skillId: S_aivoPhysicalEducation5RateIntensityTalkTest, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-rate-intensity-talk-test"],
@@ -763,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "Match each breathing or speaking clue during movement to its intensity level on the Talk-Test Scale. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each breathing or speaking clue during movement to its intensity level on the Talk-Test Scale. Tap, slide, or name each matching pair.",
-    "Match each breathing or speaking clue during movement to its intensity level on the Talk-Test Scale. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1–4 Effort & Talk-Test Scale cards (Level 1 Rest, Level 2 Light, Level 3 Moderate, Level 4 Vigorous), activity scenario cards, and AAC scale strips on the desk, match each breathing or speaking clue during movement to its intensity level on the Talk-Test Scale. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-rate-intensity-talk-test-check", title: "Sort activities by how hard they feel: formative check",
     skillId: S_aivoPhysicalEducation5RateIntensityTalkTest, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-rate-intensity-talk-test","rubric-cards"],
@@ -777,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "After the exact same three-minute cone circuit, Jordan rates it Moderate (Level 3) while his friend Carlos—who slept poorly last night and pushed up a sloped ramp—rates it Vigorous (Level 4). What explains their different ratings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After the exact same three-minute cone circuit, Jordan rates it Moderate (Level 3) while his friend Carlos—who slept poorly last night and pushed up a sloped ramp—rates it Vigorous (Level 4). What explains their different ratings? Answer with a single key word, number, tap, or card choice.",
-    "After the exact same three-minute cone circuit, Jordan rates it Moderate (Level 3) while his friend Carlos—who slept poorly last night and pushed up a sloped ramp—rates it Vigorous (Level 4). What explains their different ratings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1–4 Effort & Talk-Test Scale cards (Level 1 Rest, Level 2 Light, Level 3 Moderate, Level 4 Vigorous), activity scenario cards, and AAC scale strips on the desk, after the exact same three-minute cone circuit, Jordan rates it Moderate (Level 3) while his friend Carlos—who slept poorly last night and pushed up a sloped ramp—rates it Vigorous (Level 4). What explains their different ratings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-rate-intensity-talk-test-reteach", title: "Sort activities by how hard they feel: another way in",
     skillId: S_aivoPhysicalEducation5RateIntensityTalkTest, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-rate-intensity-talk-test","steps"],
@@ -789,10 +684,8 @@ const activities: Activity[] = [
   }, [
     "Think of your effort scale like a volume dial on a speaker from 1 to 4, tuned strictly to YOUR own breath and body—never copied from a neighbor! If you use AAC or prefer non-verbal cues, check your breathing depth and chest work instead of speaking aloud: calm easy breaths = Light; deeper steady rhythmic breaths = Moderate; strong deep breaths needing pauses = Vigorous. Rate three different moves, arrange them from calmest to hardest, and remember two honest people can legitimately land on different numbers. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your effort scale like a volume dial on a speaker from 1 to 4, tuned strictly to YOUR own breath and body—never copied from a neighbor! If you use AAC or prefer non-verbal cues, check your breathing depth and chest work instead of speaking aloud: calm easy breaths = Light; deeper steady rhythmic breaths = Moderate; strong deep breaths needing pauses = Vigorous. Rate three different moves, arrange them from calmest to hardest, and remember two honest people can legitimately land on different numbers. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your effort scale like a volume dial on a speaker from 1 to 4, tuned strictly to YOUR own breath and body—never copied from a neighbor! If you use AAC or prefer non-verbal cues, check your breathing depth and chest work instead of speaking aloud: calm easy breaths = Light; deeper steady rhythmic breaths = Moderate; strong deep breaths needing pauses = Vigorous. Rate three different moves, arrange them from calmest to hardest, and remember two honest people can legitimately land on different numbers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1–4 Effort & Talk-Test Scale cards (Level 1 Rest, Level 2 Light, Level 3 Moderate, Level 4 Vigorous), activity scenario cards, and AAC scale strips mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your effort scale like a volume dial on a speaker from 1 to 4, tuned strictly to YOUR own breath and body—never copied from a neighbor! If you use AAC or prefer non-verbal cues, check your breathing depth and chest work instead of speaking aloud: calm easy breaths = Light; deeper steady rhythmic breaths = Moderate; strong deep breaths needing pauses = Vigorous. Rate three different moves, arrange them from calmest to hardest, and remember two honest people can legitimately land on different numbers.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-rate-intensity-talk-test-transfer", title: "Sort activities by how hard they feel: family neighborhood hill walk",
     skillId: S_aivoPhysicalEducation5RateIntensityTalkTest, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -804,10 +697,8 @@ const activities: Activity[] = [
   }, [
     "Walking or rolling with family along a flat park loop feels Light (easy singing), then turning up a steep sunny hill makes Eli pause every few words for a deep breath. How did Eli's intensity change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Walking or rolling with family along a flat park loop feels Light (easy singing), then turning up a steep sunny hill makes Eli pause every few words for a deep breath. How did Eli's intensity change? Answer with a single key word, number, tap, or card choice.",
-    "Walking or rolling with family along a flat park loop feels Light (easy singing), then turning up a steep sunny hill makes Eli pause every few words for a deep breath. How did Eli's intensity change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1–4 Effort & Talk-Test Scale cards (Level 1 Rest, Level 2 Light, Level 3 Moderate, Level 4 Vigorous), activity scenario cards, and AAC scale strips on the desk, walking or rolling with family along a flat park loop feels Light (easy singing), then turning up a steep sunny hill makes Eli pause every few words for a deep breath. How did Eli's intensity change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-rate-intensity-talk-test-show", title: "Sort activities by how hard they feel: show what you know",
     skillId: S_aivoPhysicalEducation5RateIntensityTalkTest, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-rate-intensity-talk-test","rubric-cards","help-cards"],
@@ -819,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "After three stations—gentle wrist/shoulder mobility (Level 2), steady rhythmic step-or-wheel laps (Level 3), and upbeat shadow-boxing intervals (Level 4)—which explanation covers BOTH accurate sorting and individual variation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After three stations—gentle wrist/shoulder mobility (Level 2), steady rhythmic step-or-wheel laps (Level 3), and upbeat shadow-boxing intervals (Level 4)—which explanation covers BOTH accurate sorting and individual variation? Answer with a single key word, number, tap, or card choice.",
-    "After three stations—gentle wrist/shoulder mobility (Level 2), steady rhythmic step-or-wheel laps (Level 3), and upbeat shadow-boxing intervals (Level 4)—which explanation covers BOTH accurate sorting and individual variation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1–4 Effort & Talk-Test Scale cards (Level 1 Rest, Level 2 Light, Level 3 Moderate, Level 4 Vigorous), activity scenario cards, and AAC scale strips on the desk, after three stations—gentle wrist/shoulder mobility (Level 2), steady rhythmic step-or-wheel laps (Level 3), and upbeat shadow-boxing intervals (Level 4)—which explanation covers BOTH accurate sorting and individual variation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-read-play-position-instruction", title: "Move to where a play is likely to go: worked example",
     skillId: S_aivoPhysicalEducation5ReadPlayPosition, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-read-play-position","steps"],
@@ -830,10 +719,8 @@ const activities: Activity[] = [
   }, [
     "Smart fielders and court players do not wait until AFTER the ball is hit or thrown to figure out where to stand—they read visual cues BEFORE the play starts! Look at three concrete clues: where the striker's shoulders or racket face point, how hard or far the player usually sends the ball, and where teammates are already covering space. Moving a few steps or rolling your chair into the likely landing zone ahead of time makes catching, fielding, or defending smoother without frantic chasing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Smart fielders and court players do not wait until AFTER the ball is hit or thrown to figure out where to stand—they read visual cues BEFORE the play starts! Look at three concrete clues: where the striker's shoulders or racket face point, how hard or far the player usually sends the ball, and where teammates are already covering space. Moving a few steps or rolling your chair into the likely landing zone ahead of time makes catching, fielding, or defending smoother without frantic chasing. Listen or read along; use a key word, tap, or card when ready.",
-    "Smart fielders and court players do not wait until AFTER the ball is hit or thrown to figure out where to stand—they read visual cues BEFORE the play starts! Look at three concrete clues: where the striker's shoulders or racket face point, how hard or far the player usually sends the ball, and where teammates are already covering space. Moving a few steps or rolling your chair into the likely landing zone ahead of time makes catching, fielding, or defending smoother without frantic chasing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful court and field positioning diagrams (kickball/softball outfield, badminton/volleyball court, 3-on-3 defense), player magnets, and ball-cue arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Smart fielders and court players do not wait until AFTER the ball is hit or thrown to figure out where to stand—they read visual cues BEFORE the play starts! Look at three concrete clues: where the striker's shoulders or racket face point, how hard or far the player usually sends the ball, and where teammates are already covering space. Moving a few steps or rolling your chair into the likely landing zone ahead of time makes catching, fielding, or defending smoother without frantic chasing.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-read-play-position-guided", title: "Move to where a play is likely to go: guided practice",
     skillId: S_aivoPhysicalEducation5ReadPlayPosition, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-read-play-position","steps"],
@@ -842,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "In a tee-ball diagram, a right-handed batter sets up angled clearly toward the open left-field gap, while two teammates already cover right field tightly. Where is the smartest pre-play starting spot for the third fielder? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a tee-ball diagram, a right-handed batter sets up angled clearly toward the open left-field gap, while two teammates already cover right field tightly. Where is the smartest pre-play starting spot for the third fielder? Answer with a single key word, number, tap, or card choice.",
-    "In a tee-ball diagram, a right-handed batter sets up angled clearly toward the open left-field gap, while two teammates already cover right field tightly. Where is the smartest pre-play starting spot for the third fielder? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court and field positioning diagrams (kickball/softball outfield, badminton/volleyball court, 3-on-3 defense), player magnets, and ball-cue arrows on the desk, in a tee-ball diagram, a right-handed batter sets up angled clearly toward the open left-field gap, while two teammates already cover right field tightly. Where is the smartest pre-play starting spot for the third fielder? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-read-play-position-independent", title: "Move to where a play is likely to go: independent check",
     skillId: S_aivoPhysicalEducation5ReadPlayPosition, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-read-play-position"],
@@ -855,10 +740,8 @@ const activities: Activity[] = [
   }, [
     "In a 2-on-2 cooperative paddle-net game, your opponent lines up near the back baseline for a long high serve while your partner covers the front right box. Which pre-play cue helps you choose your starting position? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a 2-on-2 cooperative paddle-net game, your opponent lines up near the back baseline for a long high serve while your partner covers the front right box. Which pre-play cue helps you choose your starting position? Answer with a single key word, number, tap, or card choice.",
-    "In a 2-on-2 cooperative paddle-net game, your opponent lines up near the back baseline for a long high serve while your partner covers the front right box. Which pre-play cue helps you choose your starting position? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court and field positioning diagrams (kickball/softball outfield, badminton/volleyball court, 3-on-3 defense), player magnets, and ball-cue arrows on the desk, in a 2-on-2 cooperative paddle-net game, your opponent lines up near the back baseline for a long high serve while your partner covers the front right box. Which pre-play cue helps you choose your starting position? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-read-play-position-match", title: "Move to where a play is likely to go: sort and match",
     skillId: S_aivoPhysicalEducation5ReadPlayPosition, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-read-play-position"],
@@ -873,10 +756,8 @@ const activities: Activity[] = [
   }, [
     "Match each pre-play visual cue to the smart starting-position adjustment it supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pre-play visual cue to the smart starting-position adjustment it supports. Tap, slide, or name each matching pair.",
-    "Match each pre-play visual cue to the smart starting-position adjustment it supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful court and field positioning diagrams (kickball/softball outfield, badminton/volleyball court, 3-on-3 defense), player magnets, and ball-cue arrows on the desk, match each pre-play visual cue to the smart starting-position adjustment it supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-read-play-position-check", title: "Move to where a play is likely to go: formative check",
     skillId: S_aivoPhysicalEducation5ReadPlayPosition, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-read-play-position","rubric-cards"],
@@ -886,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "Why is naming the exact ball or player cue—such as 'the kicker lined up angled right'—helpful when practicing pre-play positioning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is naming the exact ball or player cue—such as 'the kicker lined up angled right'—helpful when practicing pre-play positioning? Answer with a single key word, number, tap, or card choice.",
-    "Why is naming the exact ball or player cue—such as 'the kicker lined up angled right'—helpful when practicing pre-play positioning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court and field positioning diagrams (kickball/softball outfield, badminton/volleyball court, 3-on-3 defense), player magnets, and ball-cue arrows on the desk, why is naming the exact ball or player cue—such as 'the kicker lined up angled right'—helpful when practicing pre-play positioning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-read-play-position-reteach", title: "Move to where a play is likely to go: another way in",
     skillId: S_aivoPhysicalEducation5ReadPlayPosition, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-read-play-position","steps"],
@@ -897,10 +776,8 @@ const activities: Activity[] = [
   }, [
     "Use the 'Two-Check Radar' before every play begins: Check 1—Look at the Ball Sender (which way are their hips, shoulders, paddle face, or eyes pointing?). Check 2—Look at Your Teammates (which big open slice of court or field has nobody guarding it yet?). Move smoothly—on foot, with a walker, or by wheelchair—into the spot where those two clues overlap, and be ready to point to the clue that guided your choice! Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 'Two-Check Radar' before every play begins: Check 1—Look at the Ball Sender (which way are their hips, shoulders, paddle face, or eyes pointing?). Check 2—Look at Your Teammates (which big open slice of court or field has nobody guarding it yet?). Move smoothly—on foot, with a walker, or by wheelchair—into the spot where those two clues overlap, and be ready to point to the clue that guided your choice! Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 'Two-Check Radar' before every play begins: Check 1—Look at the Ball Sender (which way are their hips, shoulders, paddle face, or eyes pointing?). Check 2—Look at Your Teammates (which big open slice of court or field has nobody guarding it yet?). Move smoothly—on foot, with a walker, or by wheelchair—into the spot where those two clues overlap, and be ready to point to the clue that guided your choice! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful court and field positioning diagrams (kickball/softball outfield, badminton/volleyball court, 3-on-3 defense), player magnets, and ball-cue arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 'Two-Check Radar' before every play begins: Check 1—Look at the Ball Sender (which way are their hips, shoulders, paddle face, or eyes pointing?). Check 2—Look at Your Teammates (which big open slice of court or field has nobody guarding it yet?). Move smoothly—on foot, with a walker, or by wheelchair—into the spot where those two clues overlap, and be ready to point to the clue that guided your choice!",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-read-play-position-transfer", title: "Move to where a play is likely to go: recess four-square and kickball",
     skillId: S_aivoPhysicalEducation5ReadPlayPosition, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -911,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "During recess kickball, Ava notices the next kicker always kicks soft grounders down the third-base line, and nobody is standing near third base. What pre-play adjustment makes sense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During recess kickball, Ava notices the next kicker always kicks soft grounders down the third-base line, and nobody is standing near third base. What pre-play adjustment makes sense? Answer with a single key word, number, tap, or card choice.",
-    "During recess kickball, Ava notices the next kicker always kicks soft grounders down the third-base line, and nobody is standing near third base. What pre-play adjustment makes sense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court and field positioning diagrams (kickball/softball outfield, badminton/volleyball court, 3-on-3 defense), player magnets, and ball-cue arrows on the desk, during recess kickball, Ava notices the next kicker always kicks soft grounders down the third-base line, and nobody is standing near third base. What pre-play adjustment makes sense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-read-play-position-show", title: "Move to where a play is likely to go: show what you know",
     skillId: S_aivoPhysicalEducation5ReadPlayPosition, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-read-play-position","rubric-cards","help-cards"],
@@ -925,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "On two play diagrams—Diagram 1 (right-angled striker with empty right-center gap) and Diagram 2 (front-court server aiming short over a low net)—which student shows strong pre-play reading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On two play diagrams—Diagram 1 (right-angled striker with empty right-center gap) and Diagram 2 (front-court server aiming short over a low net)—which student shows strong pre-play reading? Answer with a single key word, number, tap, or card choice.",
-    "On two play diagrams—Diagram 1 (right-angled striker with empty right-center gap) and Diagram 2 (front-court server aiming short over a low net)—which student shows strong pre-play reading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful court and field positioning diagrams (kickball/softball outfield, badminton/volleyball court, 3-on-3 defense), player magnets, and ball-cue arrows on the desk, on two play diagrams—Diagram 1 (right-angled striker with empty right-center gap) and Diagram 2 (front-court server aiming short over a low net)—which student shows strong pre-play reading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-select-force-path-instruction", title: "Pick a ball path that fits the target: worked example",
     skillId: S_aivoPhysicalEducation5SelectForcePath, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-select-force-path","steps"],
@@ -936,10 +809,8 @@ const activities: Activity[] = [
   }, [
     "Sending a ball accurately to different targets means matching BOTH force (how gently or firmly you send it) AND flight path (high arc, flatter straight path, or soft drop) to the target's distance and obstacles. A close hoop right over a low line calls for a gentle 'soft drop'; a wide-open mid-range wall target fits a steady, medium-force 'flat drive'; and a deep target sitting behind a tall barrier or defender requires a lofted 'high lob.' Checking where your first attempt lands gives instant evidence to tweak force or arc on the next try. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sending a ball accurately to different targets means matching BOTH force (how gently or firmly you send it) AND flight path (high arc, flatter straight path, or soft drop) to the target's distance and obstacles. A close hoop right over a low line calls for a gentle 'soft drop'; a wide-open mid-range wall target fits a steady, medium-force 'flat drive'; and a deep target sitting behind a tall barrier or defender requires a lofted 'high lob.' Checking where your first attempt lands gives instant evidence to tweak force or arc on the next try. Listen or read along; use a key word, tap, or card when ready.",
-    "Sending a ball accurately to different targets means matching BOTH force (how gently or firmly you send it) AND flight path (high arc, flatter straight path, or soft drop) to the target's distance and obstacles. A close hoop right over a low line calls for a gentle 'soft drop'; a wide-open mid-range wall target fits a steady, medium-force 'flat drive'; and a deep target sitting behind a tall barrier or defender requires a lofted 'high lob.' Checking where your first attempt lands gives instant evidence to tweak force or arc on the next try. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful target hoops at near/mid/far distances, low barrier net or foam hurdle, lightweight balls/beanbags, and flight-path arc cards (Soft Drop, Flat Drive, High Lob) mirroring the lesson board while reading aloud; no response is required yet. Say: Sending a ball accurately to different targets means matching BOTH force (how gently or firmly you send it) AND flight path (high arc, flatter straight path, or soft drop) to the target's distance and obstacles. A close hoop right over a low line calls for a gentle 'soft drop'; a wide-open mid-range wall target fits a steady, medium-force 'flat drive'; and a deep target sitting behind a tall barrier or defender requires a lofted 'high lob.' Checking where your first attempt lands gives instant evidence to tweak force or arc on the next try.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-select-force-path-guided", title: "Pick a ball path that fits the target: guided practice",
     skillId: S_aivoPhysicalEducation5SelectForcePath, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-select-force-path","steps"],
@@ -948,10 +819,8 @@ const activities: Activity[] = [
   }, [
     "Target Hoop 1 sits just four feet past a low gym line with empty floor behind it. If you fire a hard, flat drive, the ball will skip right out of bounds. Which force and flight path best fits Target Hoop 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Target Hoop 1 sits just four feet past a low gym line with empty floor behind it. If you fire a hard, flat drive, the ball will skip right out of bounds. Which force and flight path best fits Target Hoop 1? Answer with a single key word, number, tap, or card choice.",
-    "Target Hoop 1 sits just four feet past a low gym line with empty floor behind it. If you fire a hard, flat drive, the ball will skip right out of bounds. Which force and flight path best fits Target Hoop 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful target hoops at near/mid/far distances, low barrier net or foam hurdle, lightweight balls/beanbags, and flight-path arc cards (Soft Drop, Flat Drive, High Lob) on the desk, target Hoop 1 sits just four feet past a low gym line with empty floor behind it. If you fire a hard, flat drive, the ball will skip right out of bounds. Which force and flight path best fits Target Hoop 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-select-force-path-independent", title: "Pick a ball path that fits the target: independent check",
     skillId: S_aivoPhysicalEducation5SelectForcePath, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-select-force-path"],
@@ -961,10 +830,8 @@ const activities: Activity[] = [
   }, [
     "Target Zone 3 is a deep mat placed behind a tall five-foot volleyball net barrier. Which flight path clears the tall barrier and lands cleanly onto the deep mat? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Target Zone 3 is a deep mat placed behind a tall five-foot volleyball net barrier. Which flight path clears the tall barrier and lands cleanly onto the deep mat? Answer with a single key word, number, tap, or card choice.",
-    "Target Zone 3 is a deep mat placed behind a tall five-foot volleyball net barrier. Which flight path clears the tall barrier and lands cleanly onto the deep mat? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful target hoops at near/mid/far distances, low barrier net or foam hurdle, lightweight balls/beanbags, and flight-path arc cards (Soft Drop, Flat Drive, High Lob) on the desk, target Zone 3 is a deep mat placed behind a tall five-foot volleyball net barrier. Which flight path clears the tall barrier and lands cleanly onto the deep mat? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-select-force-path-match", title: "Pick a ball path that fits the target: sort and match",
     skillId: S_aivoPhysicalEducation5SelectForcePath, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-select-force-path"],
@@ -979,10 +846,8 @@ const activities: Activity[] = [
   }, [
     "Match each target setup to the flight path and force combination that fits it best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each target setup to the flight path and force combination that fits it best. Tap, slide, or name each matching pair.",
-    "Match each target setup to the flight path and force combination that fits it best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful target hoops at near/mid/far distances, low barrier net or foam hurdle, lightweight balls/beanbags, and flight-path arc cards (Soft Drop, Flat Drive, High Lob) on the desk, match each target setup to the flight path and force combination that fits it best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-select-force-path-check", title: "Pick a ball path that fits the target: formative check",
     skillId: S_aivoPhysicalEducation5SelectForcePath, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-select-force-path","rubric-cards"],
@@ -992,10 +857,8 @@ const activities: Activity[] = [
   }, [
     "Devon aims a high lob toward a far hoop behind a barrier, and his ball clears the barrier cleanly but lands three feet SHORT of the hoop. What does that landing spot tell Devon to adjust? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon aims a high lob toward a far hoop behind a barrier, and his ball clears the barrier cleanly but lands three feet SHORT of the hoop. What does that landing spot tell Devon to adjust? Answer with a single key word, number, tap, or card choice.",
-    "Devon aims a high lob toward a far hoop behind a barrier, and his ball clears the barrier cleanly but lands three feet SHORT of the hoop. What does that landing spot tell Devon to adjust? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful target hoops at near/mid/far distances, low barrier net or foam hurdle, lightweight balls/beanbags, and flight-path arc cards (Soft Drop, Flat Drive, High Lob) on the desk, devon aims a high lob toward a far hoop behind a barrier, and his ball clears the barrier cleanly but lands three feet SHORT of the hoop. What does that landing spot tell Devon to adjust? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-select-force-path-reteach", title: "Pick a ball path that fits the target: another way in",
     skillId: S_aivoPhysicalEducation5SelectForcePath, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-select-force-path","steps"],
@@ -1003,10 +866,8 @@ const activities: Activity[] = [
   }, [
     "Picture three colorful rainbow stickers for ball paths: Yellow = Soft Drop (short gentle rainbow for close targets); Blue = Flat Drive (clean laser beam for clear mid-distance targets); Purple = High Lob (tall bridge rainbow that clears barriers to reach far targets). After releasing a throw, strike, or ramp push, become a landing-spot detective: short landing = add a bit more force; long landing = ease force back; hit the barrier = lift the arc higher! Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture three colorful rainbow stickers for ball paths: Yellow = Soft Drop (short gentle rainbow for close targets); Blue = Flat Drive (clean laser beam for clear mid-distance targets); Purple = High Lob (tall bridge rainbow that clears barriers to reach far targets). After releasing a throw, strike, or ramp push, become a landing-spot detective: short landing = add a bit more force; long landing = ease force back; hit the barrier = lift the arc higher! Listen or read along; use a key word, tap, or card when ready.",
-    "Picture three colorful rainbow stickers for ball paths: Yellow = Soft Drop (short gentle rainbow for close targets); Blue = Flat Drive (clean laser beam for clear mid-distance targets); Purple = High Lob (tall bridge rainbow that clears barriers to reach far targets). After releasing a throw, strike, or ramp push, become a landing-spot detective: short landing = add a bit more force; long landing = ease force back; hit the barrier = lift the arc higher! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful target hoops at near/mid/far distances, low barrier net or foam hurdle, lightweight balls/beanbags, and flight-path arc cards (Soft Drop, Flat Drive, High Lob) mirroring the lesson board while reading aloud; no response is required yet. Say: Picture three colorful rainbow stickers for ball paths: Yellow = Soft Drop (short gentle rainbow for close targets); Blue = Flat Drive (clean laser beam for clear mid-distance targets); Purple = High Lob (tall bridge rainbow that clears barriers to reach far targets). After releasing a throw, strike, or ramp push, become a landing-spot detective: short landing = add a bit more force; long landing = ease force back; hit the barrier = lift the arc higher!",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-select-force-path-transfer", title: "Pick a ball path that fits the target: park beanbag toss and badminton",
     skillId: S_aivoPhysicalEducation5SelectForcePath, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -1017,10 +878,8 @@ const activities: Activity[] = [
   }, [
     "During a backyard badminton rally, your partner stands way back near the rear boundary line, leaving the front area right behind the net completely open. Which shot choice fits that close open target? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a backyard badminton rally, your partner stands way back near the rear boundary line, leaving the front area right behind the net completely open. Which shot choice fits that close open target? Answer with a single key word, number, tap, or card choice.",
-    "During a backyard badminton rally, your partner stands way back near the rear boundary line, leaving the front area right behind the net completely open. Which shot choice fits that close open target? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful target hoops at near/mid/far distances, low barrier net or foam hurdle, lightweight balls/beanbags, and flight-path arc cards (Soft Drop, Flat Drive, High Lob) on the desk, during a backyard badminton rally, your partner stands way back near the rear boundary line, leaving the front area right behind the net completely open. Which shot choice fits that close open target? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-select-force-path-show", title: "Pick a ball path that fits the target: show what you know",
     skillId: S_aivoPhysicalEducation5SelectForcePath, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-select-force-path","rubric-cards","help-cards"],
@@ -1031,10 +890,8 @@ const activities: Activity[] = [
   }, [
     "A learner faces three stations: Station A (close hoop just past a line), Station B (clear mid-range wall target), Station C (deep zone behind a high barrier). On Station C, their first try hits the top of the barrier. Which complete sequence meets this skill? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A learner faces three stations: Station A (close hoop just past a line), Station B (clear mid-range wall target), Station C (deep zone behind a high barrier). On Station C, their first try hits the top of the barrier. Which complete sequence meets this skill? Answer with a single key word, number, tap, or card choice.",
-    "A learner faces three stations: Station A (close hoop just past a line), Station B (clear mid-range wall target), Station C (deep zone behind a high barrier). On Station C, their first try hits the top of the barrier. Which complete sequence meets this skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful target hoops at near/mid/far distances, low barrier net or foam hurdle, lightweight balls/beanbags, and flight-path arc cards (Soft Drop, Flat Drive, High Lob) on the desk, a learner faces three stations: Station A (close hoop just past a line), Station B (clear mid-range wall target), Station C (deep zone behind a high barrier). On Station C, their first try hits the top of the barrier. Which complete sequence meets this skill? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-assess-set-goal-instruction", title: "Set a private goal from my baseline: worked example",
     skillId: S_aivoPhysicalEducation5SelfAssessSetGoal, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-self-assess-set-goal","steps"],
@@ -1042,10 +899,8 @@ const activities: Activity[] = [
   }, [
     "A fitness self-assessment is a private snapshot of where YOUR body starts today—never a public contest against classmates! First, record one honest baseline using an age-appropriate, accessible check (for example, completing 6 steady wall push-ups or rolling 4 smooth gym laps at moderate effort). Next, write a private, self-referenced goal that is realistic and measurable against your own baseline (like reaching 8 steady wall push-ups in three weeks), and pick the exact follow-up check you will use later to see your personal growth. Follow the worked example step by step; replay or pause any part before continuing.",
     "A fitness self-assessment is a private snapshot of where YOUR body starts today—never a public contest against classmates! First, record one honest baseline using an age-appropriate, accessible check (for example, completing 6 steady wall push-ups or rolling 4 smooth gym laps at moderate effort). Next, write a private, self-referenced goal that is realistic and measurable against your own baseline (like reaching 8 steady wall push-ups in three weeks), and pick the exact follow-up check you will use later to see your personal growth. Listen or read along; use a key word, tap, or card when ready.",
-    "A fitness self-assessment is a private snapshot of where YOUR body starts today—never a public contest against classmates! First, record one honest baseline using an age-appropriate, accessible check (for example, completing 6 steady wall push-ups or rolling 4 smooth gym laps at moderate effort). Next, write a private, self-referenced goal that is realistic and measurable against your own baseline (like reaching 8 steady wall push-ups in three weeks), and pick the exact follow-up check you will use later to see your personal growth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful private fitness baseline folders, adapted self-check stations (endurance laps, band rows, gentle reach/mobility), SMART-style goal cards, and follow-up date calendars mirroring the lesson board while reading aloud; no response is required yet. Say: A fitness self-assessment is a private snapshot of where YOUR body starts today—never a public contest against classmates! First, record one honest baseline using an age-appropriate, accessible check (for example, completing 6 steady wall push-ups or rolling 4 smooth gym laps at moderate effort). Next, write a private, self-referenced goal that is realistic and measurable against your own baseline (like reaching 8 steady wall push-ups in three weeks), and pick the exact follow-up check you will use later to see your personal growth.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-assess-set-goal-guided", title: "Set a private goal from my baseline: guided practice",
     skillId: S_aivoPhysicalEducation5SelfAssessSetGoal, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-self-assess-set-goal","steps"],
@@ -1054,10 +909,8 @@ const activities: Activity[] = [
   }, [
     "In a private self-assessment, Maya records her baseline of 8 smooth seated resistance-band rows with good posture. Which goal is private, realistic, and measurable against her own baseline? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a private self-assessment, Maya records her baseline of 8 smooth seated resistance-band rows with good posture. Which goal is private, realistic, and measurable against her own baseline? Answer with a single key word, number, tap, or card choice.",
-    "In a private self-assessment, Maya records her baseline of 8 smooth seated resistance-band rows with good posture. Which goal is private, realistic, and measurable against her own baseline? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful private fitness baseline folders, adapted self-check stations (endurance laps, band rows, gentle reach/mobility), SMART-style goal cards, and follow-up date calendars on the desk, in a private self-assessment, Maya records her baseline of 8 smooth seated resistance-band rows with good posture. Which goal is private, realistic, and measurable against her own baseline? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-assess-set-goal-independent", title: "Set a private goal from my baseline: independent check",
     skillId: S_aivoPhysicalEducation5SelfAssessSetGoal, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-self-assess-set-goal"],
@@ -1067,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "Why should fifth-grade fitness self-assessments and goals stay PRIVATE and self-referenced rather than posted on a public hallway leaderboard? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why should fifth-grade fitness self-assessments and goals stay PRIVATE and self-referenced rather than posted on a public hallway leaderboard? Answer with a single key word, number, tap, or card choice.",
-    "Why should fifth-grade fitness self-assessments and goals stay PRIVATE and self-referenced rather than posted on a public hallway leaderboard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful private fitness baseline folders, adapted self-check stations (endurance laps, band rows, gentle reach/mobility), SMART-style goal cards, and follow-up date calendars on the desk, why should fifth-grade fitness self-assessments and goals stay PRIVATE and self-referenced rather than posted on a public hallway leaderboard? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-assess-set-goal-match", title: "Set a private goal from my baseline: sort and match",
     skillId: S_aivoPhysicalEducation5SelfAssessSetGoal, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-self-assess-set-goal"],
@@ -1085,10 +936,8 @@ const activities: Activity[] = [
   }, [
     "Sort each goal statement into Strong Self-Referenced Goal or Needs Revision. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each goal statement into Strong Self-Referenced Goal or Needs Revision. Tap, slide, or name each matching pair.",
-    "Sort each goal statement into Strong Self-Referenced Goal or Needs Revision. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful private fitness baseline folders, adapted self-check stations (endurance laps, band rows, gentle reach/mobility), SMART-style goal cards, and follow-up date calendars on the desk, sort each goal statement into Strong Self-Referenced Goal or Needs Revision. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-assess-set-goal-check", title: "Set a private goal from my baseline: formative check",
     skillId: S_aivoPhysicalEducation5SelfAssessSetGoal, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-self-assess-set-goal","rubric-cards"],
@@ -1098,10 +947,8 @@ const activities: Activity[] = [
   }, [
     "Carlos records a baseline of 5 continuous moderate-effort gym laps and sets a goal to reach 7 steady laps in four weeks. Which follow-up measure checks his exact goal fairly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Carlos records a baseline of 5 continuous moderate-effort gym laps and sets a goal to reach 7 steady laps in four weeks. Which follow-up measure checks his exact goal fairly? Answer with a single key word, number, tap, or card choice.",
-    "Carlos records a baseline of 5 continuous moderate-effort gym laps and sets a goal to reach 7 steady laps in four weeks. Which follow-up measure checks his exact goal fairly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful private fitness baseline folders, adapted self-check stations (endurance laps, band rows, gentle reach/mobility), SMART-style goal cards, and follow-up date calendars on the desk, carlos records a baseline of 5 continuous moderate-effort gym laps and sets a goal to reach 7 steady laps in four weeks. Which follow-up measure checks his exact goal fairly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-assess-set-goal-reteach", title: "Set a private goal from my baseline: another way in",
     skillId: S_aivoPhysicalEducation5SelfAssessSetGoal, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-self-assess-set-goal","steps"],
@@ -1109,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "Build your private goal card with four simple puzzle pieces: (1) My Private Baseline (e.g., 'Today: 6 steady wall push-ups'); (2) My Own Next Target (e.g., 'Goal: 8 steady wall push-ups'); (3) My Weekly Practice Habit (e.g., 'Practice 2 sets on Tuesdays and Thursdays'); and (4) My Follow-Up Check (e.g., 'Retest wall push-ups in 3 weeks'). Because every piece points back to YOUR own starting line, your progress belongs 100% to you. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build your private goal card with four simple puzzle pieces: (1) My Private Baseline (e.g., 'Today: 6 steady wall push-ups'); (2) My Own Next Target (e.g., 'Goal: 8 steady wall push-ups'); (3) My Weekly Practice Habit (e.g., 'Practice 2 sets on Tuesdays and Thursdays'); and (4) My Follow-Up Check (e.g., 'Retest wall push-ups in 3 weeks'). Because every piece points back to YOUR own starting line, your progress belongs 100% to you. Listen or read along; use a key word, tap, or card when ready.",
-    "Build your private goal card with four simple puzzle pieces: (1) My Private Baseline (e.g., 'Today: 6 steady wall push-ups'); (2) My Own Next Target (e.g., 'Goal: 8 steady wall push-ups'); (3) My Weekly Practice Habit (e.g., 'Practice 2 sets on Tuesdays and Thursdays'); and (4) My Follow-Up Check (e.g., 'Retest wall push-ups in 3 weeks'). Because every piece points back to YOUR own starting line, your progress belongs 100% to you. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful private fitness baseline folders, adapted self-check stations (endurance laps, band rows, gentle reach/mobility), SMART-style goal cards, and follow-up date calendars mirroring the lesson board while reading aloud; no response is required yet. Say: Build your private goal card with four simple puzzle pieces: (1) My Private Baseline (e.g., 'Today: 6 steady wall push-ups'); (2) My Own Next Target (e.g., 'Goal: 8 steady wall push-ups'); (3) My Weekly Practice Habit (e.g., 'Practice 2 sets on Tuesdays and Thursdays'); and (4) My Follow-Up Check (e.g., 'Retest wall push-ups in 3 weeks'). Because every piece points back to YOUR own starting line, your progress belongs 100% to you.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-assess-set-goal-transfer", title: "Set a private goal from my baseline: home weekend stamina plan",
     skillId: S_aivoPhysicalEducation5SelfAssessSetGoal, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -1123,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "At home, Elena currently walks or wheels comfortably around two neighborhood blocks before needing a rest break and wants to build stamina gently over a month. Which personal plan uses baseline goal-setting well? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, Elena currently walks or wheels comfortably around two neighborhood blocks before needing a rest break and wants to build stamina gently over a month. Which personal plan uses baseline goal-setting well? Answer with a single key word, number, tap, or card choice.",
-    "At home, Elena currently walks or wheels comfortably around two neighborhood blocks before needing a rest break and wants to build stamina gently over a month. Which personal plan uses baseline goal-setting well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful private fitness baseline folders, adapted self-check stations (endurance laps, band rows, gentle reach/mobility), SMART-style goal cards, and follow-up date calendars on the desk, at home, Elena currently walks or wheels comfortably around two neighborhood blocks before needing a rest break and wants to build stamina gently over a month. Which personal plan uses baseline goal-setting well? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-assess-set-goal-show", title: "Set a private goal from my baseline: show what you know",
     skillId: S_aivoPhysicalEducation5SelfAssessSetGoal, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-self-assess-set-goal","rubric-cards","help-cards"],
@@ -1137,10 +980,8 @@ const activities: Activity[] = [
   }, [
     "Look at three private student goal cards after an accessible fitness baseline check. Which card includes a clear baseline, a measurable self-referenced target, AND a matching follow-up check? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at three private student goal cards after an accessible fitness baseline check. Which card includes a clear baseline, a measurable self-referenced target, AND a matching follow-up check? Answer with a single key word, number, tap, or card choice.",
-    "Look at three private student goal cards after an accessible fitness baseline check. Which card includes a clear baseline, a measurable self-referenced target, AND a matching follow-up check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful private fitness baseline folders, adapted self-check stations (endurance laps, band rows, gentle reach/mobility), SMART-style goal cards, and follow-up date calendars on the desk, look at three private student goal cards after an accessible fitness baseline check. Which card includes a clear baseline, a measurable self-referenced target, AND a matching follow-up check? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-run-breathing-instruction", title: "Lead myself through a quiet reset: worked example",
     skillId: S_aivoPhysicalEducation5SelfRunBreathing, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-self-run-breathing","steps"],
@@ -1148,10 +989,8 @@ const activities: Activity[] = [
   }, [
     "Before a big test, presentation, or close game, leading YOURSELF through a brief quiet reset helps settle fast thoughts and tense muscles without waiting for an adult to walk you step-by-step. You get to pick an optional routine that feels comfortable for your body—like tracing five fingers with calm breaths, doing three slow box-breathing rounds, or focusing steadily on five quiet objects in the room if breathing-focus feels uncomfortable. Afterward, check in honestly with yourself using a simple cue: continue one more round, feel ready to start, or switch to a different grounding option. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before a big test, presentation, or close game, leading YOURSELF through a brief quiet reset helps settle fast thoughts and tense muscles without waiting for an adult to walk you step-by-step. You get to pick an optional routine that feels comfortable for your body—like tracing five fingers with calm breaths, doing three slow box-breathing rounds, or focusing steadily on five quiet objects in the room if breathing-focus feels uncomfortable. Afterward, check in honestly with yourself using a simple cue: continue one more round, feel ready to start, or switch to a different grounding option. Listen or read along; use a key word, tap, or card when ready.",
-    "Before a big test, presentation, or close game, leading YOURSELF through a brief quiet reset helps settle fast thoughts and tense muscles without waiting for an adult to walk you step-by-step. You get to pick an optional routine that feels comfortable for your body—like tracing five fingers with calm breaths, doing three slow box-breathing rounds, or focusing steadily on five quiet objects in the room if breathing-focus feels uncomfortable. Afterward, check in honestly with yourself using a simple cue: continue one more round, feel ready to start, or switch to a different grounding option. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful optional quiet-reset routine cards (Box Breathing 4-4-4-4, 5-Finger Trace, Seated Shoulder-Drop & Count, Visual Horizon Focus) and continue/switch cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Before a big test, presentation, or close game, leading YOURSELF through a brief quiet reset helps settle fast thoughts and tense muscles without waiting for an adult to walk you step-by-step. You get to pick an optional routine that feels comfortable for your body—like tracing five fingers with calm breaths, doing three slow box-breathing rounds, or focusing steadily on five quiet objects in the room if breathing-focus feels uncomfortable. Afterward, check in honestly with yourself using a simple cue: continue one more round, feel ready to start, or switch to a different grounding option.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-run-breathing-guided", title: "Lead myself through a quiet reset: guided practice",
     skillId: S_aivoPhysicalEducation5SelfRunBreathing, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-self-run-breathing","steps"],
@@ -1160,10 +999,8 @@ const activities: Activity[] = [
   }, [
     "Right before a fifth-grade science presentation, Noah feels butterflies and decides to lead himself through a 5-Finger Trace reset. How does Noah self-run this routine independently? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Right before a fifth-grade science presentation, Noah feels butterflies and decides to lead himself through a 5-Finger Trace reset. How does Noah self-run this routine independently? Answer with a single key word, number, tap, or card choice.",
-    "Right before a fifth-grade science presentation, Noah feels butterflies and decides to lead himself through a 5-Finger Trace reset. How does Noah self-run this routine independently? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful optional quiet-reset routine cards (Box Breathing 4-4-4-4, 5-Finger Trace, Seated Shoulder-Drop & Count, Visual Horizon Focus) and continue/switch cue cards on the desk, right before a fifth-grade science presentation, Noah feels butterflies and decides to lead himself through a 5-Finger Trace reset. How does Noah self-run this routine independently? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-run-breathing-independent", title: "Lead myself through a quiet reset: independent check",
     skillId: S_aivoPhysicalEducation5SelfRunBreathing, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-self-run-breathing"],
@@ -1173,10 +1010,8 @@ const activities: Activity[] = [
   }, [
     "Midway through trying a silent eyes-closed breathing exercise before a game, Sam notices closing his eyes actually makes him feel MORE uneasy. What is the healthiest next step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Midway through trying a silent eyes-closed breathing exercise before a game, Sam notices closing his eyes actually makes him feel MORE uneasy. What is the healthiest next step? Answer with a single key word, number, tap, or card choice.",
-    "Midway through trying a silent eyes-closed breathing exercise before a game, Sam notices closing his eyes actually makes him feel MORE uneasy. What is the healthiest next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful optional quiet-reset routine cards (Box Breathing 4-4-4-4, 5-Finger Trace, Seated Shoulder-Drop & Count, Visual Horizon Focus) and continue/switch cue cards on the desk, midway through trying a silent eyes-closed breathing exercise before a game, Sam notices closing his eyes actually makes him feel MORE uneasy. What is the healthiest next step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-run-breathing-match", title: "Lead myself through a quiet reset: sort and match",
     skillId: S_aivoPhysicalEducation5SelfRunBreathing, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-self-run-breathing"],
@@ -1191,10 +1026,8 @@ const activities: Activity[] = [
   }, [
     "Match each self-led quiet reset option to how a student guides themselves through it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each self-led quiet reset option to how a student guides themselves through it. Tap, slide, or name each matching pair.",
-    "Match each self-led quiet reset option to how a student guides themselves through it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful optional quiet-reset routine cards (Box Breathing 4-4-4-4, 5-Finger Trace, Seated Shoulder-Drop & Count, Visual Horizon Focus) and continue/switch cue cards on the desk, match each self-led quiet reset option to how a student guides themselves through it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-run-breathing-check", title: "Lead myself through a quiet reset: formative check",
     skillId: S_aivoPhysicalEducation5SelfRunBreathing, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-self-run-breathing","rubric-cards"],
@@ -1204,10 +1037,8 @@ const activities: Activity[] = [
   }, [
     "Why is including a personal check-in cue ('Ready', 'One more round', or 'Switch routine') at the end of a self-run reset important? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is including a personal check-in cue ('Ready', 'One more round', or 'Switch routine') at the end of a self-run reset important? Answer with a single key word, number, tap, or card choice.",
-    "Why is including a personal check-in cue ('Ready', 'One more round', or 'Switch routine') at the end of a self-run reset important? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful optional quiet-reset routine cards (Box Breathing 4-4-4-4, 5-Finger Trace, Seated Shoulder-Drop & Count, Visual Horizon Focus) and continue/switch cue cards on the desk, why is including a personal check-in cue ('Ready', 'One more round', or 'Switch routine') at the end of a self-run reset important? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-run-breathing-reteach", title: "Lead myself through a quiet reset: another way in",
     skillId: S_aivoPhysicalEducation5SelfRunBreathing, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-self-run-breathing","steps"],
@@ -1215,10 +1046,8 @@ const activities: Activity[] = [
   }, [
     "Treat your quiet reset like a short, private playlist with three steps: Pick, Run, Check. Step 1 (Pick): Choose one comfortable card—like 5-Finger Trace, Seated Shoulder Drop, or Open-Eyed Object Scan (you never have to close your eyes or hold your breath if that feels uncomfortable). Step 2 (Run): Guide yourself gently through 3 to 5 slow cycles. Step 3 (Check): Tap or think 'Ready to go', 'One more gentle round', or 'Switch tools' based on how your body genuinely feels. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat your quiet reset like a short, private playlist with three steps: Pick, Run, Check. Step 1 (Pick): Choose one comfortable card—like 5-Finger Trace, Seated Shoulder Drop, or Open-Eyed Object Scan (you never have to close your eyes or hold your breath if that feels uncomfortable). Step 2 (Run): Guide yourself gently through 3 to 5 slow cycles. Step 3 (Check): Tap or think 'Ready to go', 'One more gentle round', or 'Switch tools' based on how your body genuinely feels. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat your quiet reset like a short, private playlist with three steps: Pick, Run, Check. Step 1 (Pick): Choose one comfortable card—like 5-Finger Trace, Seated Shoulder Drop, or Open-Eyed Object Scan (you never have to close your eyes or hold your breath if that feels uncomfortable). Step 2 (Run): Guide yourself gently through 3 to 5 slow cycles. Step 3 (Check): Tap or think 'Ready to go', 'One more gentle round', or 'Switch tools' based on how your body genuinely feels. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful optional quiet-reset routine cards (Box Breathing 4-4-4-4, 5-Finger Trace, Seated Shoulder-Drop & Count, Visual Horizon Focus) and continue/switch cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Treat your quiet reset like a short, private playlist with three steps: Pick, Run, Check. Step 1 (Pick): Choose one comfortable card—like 5-Finger Trace, Seated Shoulder Drop, or Open-Eyed Object Scan (you never have to close your eyes or hold your breath if that feels uncomfortable). Step 2 (Run): Guide yourself gently through 3 to 5 slow cycles. Step 3 (Check): Tap or think 'Ready to go', 'One more gentle round', or 'Switch tools' based on how your body genuinely feels.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-run-breathing-transfer", title: "Lead myself through a quiet reset: before a free-throw turn",
     skillId: S_aivoPhysicalEducation5SelfRunBreathing, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -1229,10 +1058,8 @@ const activities: Activity[] = [
   }, [
     "Stepping up to take a practice target shot while classmates watch, Priya notices her heart pounding. Which self-led reset takes just a few seconds and keeps her comfortable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Stepping up to take a practice target shot while classmates watch, Priya notices her heart pounding. Which self-led reset takes just a few seconds and keeps her comfortable? Answer with a single key word, number, tap, or card choice.",
-    "Stepping up to take a practice target shot while classmates watch, Priya notices her heart pounding. Which self-led reset takes just a few seconds and keeps her comfortable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful optional quiet-reset routine cards (Box Breathing 4-4-4-4, 5-Finger Trace, Seated Shoulder-Drop & Count, Visual Horizon Focus) and continue/switch cue cards on the desk, stepping up to take a practice target shot while classmates watch, Priya notices her heart pounding. Which self-led reset takes just a few seconds and keeps her comfortable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-self-run-breathing-show", title: "Lead myself through a quiet reset: show what you know",
     skillId: S_aivoPhysicalEducation5SelfRunBreathing, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-self-run-breathing","rubric-cards","help-cards"],
@@ -1243,10 +1070,8 @@ const activities: Activity[] = [
   }, [
     "Before a challenging state reading checkpoint, Leo selects a quiet desk reset, completes three slow square-trace breaths on his notebook corner without individual prompting, notices his hands still feel tense, and switches smoothly to two gentle shoulder drops before beginning. What does Leo demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a challenging state reading checkpoint, Leo selects a quiet desk reset, completes three slow square-trace breaths on his notebook corner without individual prompting, notices his hands still feel tense, and switches smoothly to two gentle shoulder drops before beginning. What does Leo demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "Before a challenging state reading checkpoint, Leo selects a quiet desk reset, completes three slow square-trace breaths on his notebook corner without individual prompting, notices his hands still feel tense, and switches smoothly to two gentle shoulder drops before beginning. What does Leo demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful optional quiet-reset routine cards (Box Breathing 4-4-4-4, 5-Finger Trace, Seated Shoulder-Drop & Count, Visual Horizon Focus) and continue/switch cue cards on the desk, before a challenging state reading checkpoint, Leo selects a quiet desk reset, completes three slow square-trace breaths on his notebook corner without individual prompting, notices his hands still feel tense, and switches smoothly to two gentle shoulder drops before beginning. What does Leo demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-show-activity-etiquette-instruction", title: "Use a shared courtesy in a new game: worked example",
     skillId: S_aivoPhysicalEducation5ShowActivityEtiquette, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-show-activity-etiquette","steps"],
@@ -1254,10 +1079,8 @@ const activities: Activity[] = [
   }, [
     "Every sport and lifelong activity has shared courtesies—called etiquette—that keep spaces safe, fair, and welcoming for everyone even when no referee is watching. For example, in disc golf you wait silently until the fairway is completely clear before throwing and let the farthest player throw next; in pickleball or badminton you announce the score clearly before serving, return stray balls neatly to neighbors, and rotate courts fairly when players wait. Reading a new activity's courtesy card ahead of time lets fifth-graders practice those respectful habits automatically without waiting to be reminded. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every sport and lifelong activity has shared courtesies—called etiquette—that keep spaces safe, fair, and welcoming for everyone even when no referee is watching. For example, in disc golf you wait silently until the fairway is completely clear before throwing and let the farthest player throw next; in pickleball or badminton you announce the score clearly before serving, return stray balls neatly to neighbors, and rotate courts fairly when players wait. Reading a new activity's courtesy card ahead of time lets fifth-graders practice those respectful habits automatically without waiting to be reminded. Listen or read along; use a key word, tap, or card when ready.",
-    "Every sport and lifelong activity has shared courtesies—called etiquette—that keep spaces safe, fair, and welcoming for everyone even when no referee is watching. For example, in disc golf you wait silently until the fairway is completely clear before throwing and let the farthest player throw next; in pickleball or badminton you announce the score clearly before serving, return stray balls neatly to neighbors, and rotate courts fairly when players wait. Reading a new activity's courtesy card ahead of time lets fifth-graders practice those respectful habits automatically without waiting to be reminded. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful new-activity rule and courtesy cards (disc golf fairway, pickleball court rotation, archery/target retrieval lane, bowling lane yield), and observation checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Every sport and lifelong activity has shared courtesies—called etiquette—that keep spaces safe, fair, and welcoming for everyone even when no referee is watching. For example, in disc golf you wait silently until the fairway is completely clear before throwing and let the farthest player throw next; in pickleball or badminton you announce the score clearly before serving, return stray balls neatly to neighbors, and rotate courts fairly when players wait. Reading a new activity's courtesy card ahead of time lets fifth-graders practice those respectful habits automatically without waiting to be reminded.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-show-activity-etiquette-guided", title: "Use a shared courtesy in a new game: guided practice",
     skillId: S_aivoPhysicalEducation5ShowActivityEtiquette, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-show-activity-etiquette","steps"],
@@ -1266,10 +1089,8 @@ const activities: Activity[] = [
   }, [
     "Your class is learning disc golf on the school field for the first time, and the rule card lists two courtesies: wait for a completely clear fairway before throwing, and stay quiet behind the active thrower. Two classmates are still walking near the target basket ahead of Marcus. What should Marcus do unprompted? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class is learning disc golf on the school field for the first time, and the rule card lists two courtesies: wait for a completely clear fairway before throwing, and stay quiet behind the active thrower. Two classmates are still walking near the target basket ahead of Marcus. What should Marcus do unprompted? Answer with a single key word, number, tap, or card choice.",
-    "Your class is learning disc golf on the school field for the first time, and the rule card lists two courtesies: wait for a completely clear fairway before throwing, and stay quiet behind the active thrower. Two classmates are still walking near the target basket ahead of Marcus. What should Marcus do unprompted? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful new-activity rule and courtesy cards (disc golf fairway, pickleball court rotation, archery/target retrieval lane, bowling lane yield), and observation checklists on the desk, your class is learning disc golf on the school field for the first time, and the rule card lists two courtesies: wait for a completely clear fairway before throwing, and stay quiet behind the active thrower. Two classmates are still walking near the target basket ahead of Marcus. What should Marcus do unprompted? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-show-activity-etiquette-independent", title: "Use a shared courtesy in a new game: independent check",
     skillId: S_aivoPhysicalEducation5ShowActivityEtiquette, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-show-activity-etiquette"],
@@ -1279,10 +1100,8 @@ const activities: Activity[] = [
   }, [
     "At an indoor badminton court, two students are waiting politely on the sideline bench for their turn under the posted 'Rotate after one 7-point game' courtesy card. Your game just finished 7–5. What shows unprompted activity etiquette? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At an indoor badminton court, two students are waiting politely on the sideline bench for their turn under the posted 'Rotate after one 7-point game' courtesy card. Your game just finished 7–5. What shows unprompted activity etiquette? Answer with a single key word, number, tap, or card choice.",
-    "At an indoor badminton court, two students are waiting politely on the sideline bench for their turn under the posted 'Rotate after one 7-point game' courtesy card. Your game just finished 7–5. What shows unprompted activity etiquette? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful new-activity rule and courtesy cards (disc golf fairway, pickleball court rotation, archery/target retrieval lane, bowling lane yield), and observation checklists on the desk, at an indoor badminton court, two students are waiting politely on the sideline bench for their turn under the posted 'Rotate after one 7-point game' courtesy card. Your game just finished 7–5. What shows unprompted activity etiquette? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-show-activity-etiquette-match", title: "Use a shared courtesy in a new game: sort and match",
     skillId: S_aivoPhysicalEducation5ShowActivityEtiquette, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-show-activity-etiquette"],
@@ -1297,10 +1116,8 @@ const activities: Activity[] = [
   }, [
     "Match each new PE or community activity to an authentic courtesy rule that keeps play safe and respectful. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each new PE or community activity to an authentic courtesy rule that keeps play safe and respectful. Tap, slide, or name each matching pair.",
-    "Match each new PE or community activity to an authentic courtesy rule that keeps play safe and respectful. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful new-activity rule and courtesy cards (disc golf fairway, pickleball court rotation, archery/target retrieval lane, bowling lane yield), and observation checklists on the desk, match each new PE or community activity to an authentic courtesy rule that keeps play safe and respectful. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-show-activity-etiquette-check", title: "Use a shared courtesy in a new game: formative check",
     skillId: S_aivoPhysicalEducation5ShowActivityEtiquette, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-show-activity-etiquette","rubric-cards"],
@@ -1310,10 +1127,8 @@ const activities: Activity[] = [
   }, [
     "A stray foam ball from Court 1 rolls across the baseline of Court 2 while players on Court 2 are mid-rally. What is the proper court-etiquette response for the player from Court 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A stray foam ball from Court 1 rolls across the baseline of Court 2 while players on Court 2 are mid-rally. What is the proper court-etiquette response for the player from Court 1? Answer with a single key word, number, tap, or card choice.",
-    "A stray foam ball from Court 1 rolls across the baseline of Court 2 while players on Court 2 are mid-rally. What is the proper court-etiquette response for the player from Court 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful new-activity rule and courtesy cards (disc golf fairway, pickleball court rotation, archery/target retrieval lane, bowling lane yield), and observation checklists on the desk, a stray foam ball from Court 1 rolls across the baseline of Court 2 while players on Court 2 are mid-rally. What is the proper court-etiquette response for the player from Court 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-show-activity-etiquette-reteach", title: "Use a shared courtesy in a new game: another way in",
     skillId: S_aivoPhysicalEducation5ShowActivityEtiquette, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-show-activity-etiquette","steps"],
@@ -1321,10 +1136,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you try a brand-new sport or recreation activity, scan its Courtesy Card for two quick questions: (1) Safety courtesy—when must I wait or pause so nobody gets hit or bumped? (2) Fairness courtesy—how do we share turns, call scores, or return stray equipment respectfully? Remembering those two checkpoints lets you walk onto any new court, course, or alley ready to show automatic sportsmanship without waiting for a teacher reminder. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you try a brand-new sport or recreation activity, scan its Courtesy Card for two quick questions: (1) Safety courtesy—when must I wait or pause so nobody gets hit or bumped? (2) Fairness courtesy—how do we share turns, call scores, or return stray equipment respectfully? Remembering those two checkpoints lets you walk onto any new court, course, or alley ready to show automatic sportsmanship without waiting for a teacher reminder. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you try a brand-new sport or recreation activity, scan its Courtesy Card for two quick questions: (1) Safety courtesy—when must I wait or pause so nobody gets hit or bumped? (2) Fairness courtesy—how do we share turns, call scores, or return stray equipment respectfully? Remembering those two checkpoints lets you walk onto any new court, course, or alley ready to show automatic sportsmanship without waiting for a teacher reminder. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful new-activity rule and courtesy cards (disc golf fairway, pickleball court rotation, archery/target retrieval lane, bowling lane yield), and observation checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you try a brand-new sport or recreation activity, scan its Courtesy Card for two quick questions: (1) Safety courtesy—when must I wait or pause so nobody gets hit or bumped? (2) Fairness courtesy—how do we share turns, call scores, or return stray equipment respectfully? Remembering those two checkpoints lets you walk onto any new court, course, or alley ready to show automatic sportsmanship without waiting for a teacher reminder.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-show-activity-etiquette-transfer", title: "Use a shared courtesy in a new game: community bowling alley",
     skillId: S_aivoPhysicalEducation5ShowActivityEtiquette, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -1335,10 +1148,8 @@ const activities: Activity[] = [
   }, [
     "At a family bowling night, Sofia notices the bowler on the right lane is already lined up to roll down their ramp just as Sofia picks up her ball. How does Sofia show unprompted bowling etiquette? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a family bowling night, Sofia notices the bowler on the right lane is already lined up to roll down their ramp just as Sofia picks up her ball. How does Sofia show unprompted bowling etiquette? Answer with a single key word, number, tap, or card choice.",
-    "At a family bowling night, Sofia notices the bowler on the right lane is already lined up to roll down their ramp just as Sofia picks up her ball. How does Sofia show unprompted bowling etiquette? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful new-activity rule and courtesy cards (disc golf fairway, pickleball court rotation, archery/target retrieval lane, bowling lane yield), and observation checklists on the desk, at a family bowling night, Sofia notices the bowler on the right lane is already lined up to roll down their ramp just as Sofia picks up her ball. How does Sofia show unprompted bowling etiquette? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-show-activity-etiquette-show", title: "Use a shared courtesy in a new game: show what you know",
     skillId: S_aivoPhysicalEducation5ShowActivityEtiquette, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-show-activity-etiquette","rubric-cards","help-cards"],
@@ -1349,10 +1160,8 @@ const activities: Activity[] = [
   }, [
     "After reading the new Pickleball Courtesy Card (1. Announce score before serving; 2. Wait until neighboring rally pauses before returning stray balls; 3. Rotate courts when games end), which student demonstrates unprompted etiquette? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After reading the new Pickleball Courtesy Card (1. Announce score before serving; 2. Wait until neighboring rally pauses before returning stray balls; 3. Rotate courts when games end), which student demonstrates unprompted etiquette? Answer with a single key word, number, tap, or card choice.",
-    "After reading the new Pickleball Courtesy Card (1. Announce score before serving; 2. Wait until neighboring rally pauses before returning stray balls; 3. Rotate courts when games end), which student demonstrates unprompted etiquette? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful new-activity rule and courtesy cards (disc golf fairway, pickleball court rotation, archery/target retrieval lane, bowling lane yield), and observation checklists on the desk, after reading the new Pickleball Courtesy Card (1. Announce score before serving; 2. Wait until neighboring rally pauses before returning stray balls; 3. Rotate courts when games end), which student demonstrates unprompted etiquette? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-switch-offense-defense-instruction", title: "Change my job when possession changes: worked example",
     skillId: S_aivoPhysicalEducation5SwitchOffenseDefense, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-switch-offense-defense","steps"],
@@ -1360,10 +1169,8 @@ const activities: Activity[] = [
   }, [
     "In invasion games like basketball, soccer, handball, or wheelchair keep-away, possession can flip at any moment on an interception, missed shot, or turnover. The instant possession changes, your job changes too—without any race or reaction-time test! When your team GAINS possession, you shift into OFFENSE (spread wide into open passing lanes toward your target); when the other team GAINS possession, you shift into DEFENSE (relocate goalside between an opponent and your protected goal with safe spacing). Follow the worked example step by step; replay or pause any part before continuing.",
     "In invasion games like basketball, soccer, handball, or wheelchair keep-away, possession can flip at any moment on an interception, missed shot, or turnover. The instant possession changes, your job changes too—without any race or reaction-time test! When your team GAINS possession, you shift into OFFENSE (spread wide into open passing lanes toward your target); when the other team GAINS possession, you shift into DEFENSE (relocate goalside between an opponent and your protected goal with safe spacing). Listen or read along; use a key word, tap, or card when ready.",
-    "In invasion games like basketball, soccer, handball, or wheelchair keep-away, possession can flip at any moment on an interception, missed shot, or turnover. The instant possession changes, your job changes too—without any race or reaction-time test! When your team GAINS possession, you shift into OFFENSE (spread wide into open passing lanes toward your target); when the other team GAINS possession, you shift into DEFENSE (relocate goalside between an opponent and your protected goal with safe spacing). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful possession-flip indicator cones (Green = Offense, Blue = Defense), small-sided court boards, player markers, and AAC role-switch icons mirroring the lesson board while reading aloud; no response is required yet. Say: In invasion games like basketball, soccer, handball, or wheelchair keep-away, possession can flip at any moment on an interception, missed shot, or turnover. The instant possession changes, your job changes too—without any race or reaction-time test! When your team GAINS possession, you shift into OFFENSE (spread wide into open passing lanes toward your target); when the other team GAINS possession, you shift into DEFENSE (relocate goalside between an opponent and your protected goal with safe spacing).",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-switch-offense-defense-guided", title: "Change my job when possession changes: guided practice",
     skillId: S_aivoPhysicalEducation5SwitchOffenseDefense, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-switch-offense-defense","steps"],
@@ -1372,10 +1179,8 @@ const activities: Activity[] = [
   }, [
     "Your team is attacking on offense in 3-on-3 basketball when an opponent cleanly intercepts a pass near mid-court. How does your role change immediately on that turnover? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your team is attacking on offense in 3-on-3 basketball when an opponent cleanly intercepts a pass near mid-court. How does your role change immediately on that turnover? Answer with a single key word, number, tap, or card choice.",
-    "Your team is attacking on offense in 3-on-3 basketball when an opponent cleanly intercepts a pass near mid-court. How does your role change immediately on that turnover? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful possession-flip indicator cones (Green = Offense, Blue = Defense), small-sided court boards, player markers, and AAC role-switch icons on the desk, your team is attacking on offense in 3-on-3 basketball when an opponent cleanly intercepts a pass near mid-court. How does your role change immediately on that turnover? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-switch-offense-defense-independent", title: "Change my job when possession changes: independent check",
     skillId: S_aivoPhysicalEducation5SwitchOffenseDefense, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-switch-offense-defense"],
@@ -1385,10 +1190,8 @@ const activities: Activity[] = [
   }, [
     "You have been guarding goalside near your team's cone when your teammate intercepts a bounce pass and secures the ball. Which move shows a smart transition from defense to offense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You have been guarding goalside near your team's cone when your teammate intercepts a bounce pass and secures the ball. Which move shows a smart transition from defense to offense? Answer with a single key word, number, tap, or card choice.",
-    "You have been guarding goalside near your team's cone when your teammate intercepts a bounce pass and secures the ball. Which move shows a smart transition from defense to offense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful possession-flip indicator cones (Green = Offense, Blue = Defense), small-sided court boards, player markers, and AAC role-switch icons on the desk, you have been guarding goalside near your team's cone when your teammate intercepts a bounce pass and secures the ball. Which move shows a smart transition from defense to offense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-switch-offense-defense-match", title: "Change my job when possession changes: sort and match",
     skillId: S_aivoPhysicalEducation5SwitchOffenseDefense, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-switch-offense-defense"],
@@ -1403,10 +1206,8 @@ const activities: Activity[] = [
   }, [
     "Match each game transition moment to the role shift and smart court position it calls for. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each game transition moment to the role shift and smart court position it calls for. Tap, slide, or name each matching pair.",
-    "Match each game transition moment to the role shift and smart court position it calls for. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful possession-flip indicator cones (Green = Offense, Blue = Defense), small-sided court boards, player markers, and AAC role-switch icons on the desk, match each game transition moment to the role shift and smart court position it calls for. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-switch-offense-defense-check", title: "Change my job when possession changes: formative check",
     skillId: S_aivoPhysicalEducation5SwitchOffenseDefense, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-switch-offense-defense","rubric-cards"],
@@ -1416,10 +1217,8 @@ const activities: Activity[] = [
   }, [
     "On a tabletop magnetic court board, Green Team's magnet loses the ball to Blue Team near Cone 2. A student moves their Green defender marker goalside and taps 'Defense' on their AAC card. What did the student show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a tabletop magnetic court board, Green Team's magnet loses the ball to Blue Team near Cone 2. A student moves their Green defender marker goalside and taps 'Defense' on their AAC card. What did the student show? Answer with a single key word, number, tap, or card choice.",
-    "On a tabletop magnetic court board, Green Team's magnet loses the ball to Blue Team near Cone 2. A student moves their Green defender marker goalside and taps 'Defense' on their AAC card. What did the student show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful possession-flip indicator cones (Green = Offense, Blue = Defense), small-sided court boards, player markers, and AAC role-switch icons on the desk, on a tabletop magnetic court board, Green Team's magnet loses the ball to Blue Team near Cone 2. A student moves their Green defender marker goalside and taps 'Defense' on their AAC card. What did the student show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-switch-offense-defense-reteach", title: "Change my job when possession changes: another way in",
     skillId: S_aivoPhysicalEducation5SwitchOffenseDefense, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-switch-offense-defense","steps"],
@@ -1427,10 +1226,8 @@ const activities: Activity[] = [
   }, [
     "Picture a double-sided sign hanging over the court: Green side says 'WE HAVE IT -> SPREAD OPEN (Offense)'; Blue side says 'THEY HAVE IT -> GET GOALSIDE (Defense).' Every time the ball switches teams, mentally flip that sign! You do not need stopwatch speed—focus on spotting the possession change clearly, naming or signaling your new job (Offense or Defense), and moving steadily into the matching court spot. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a double-sided sign hanging over the court: Green side says 'WE HAVE IT -> SPREAD OPEN (Offense)'; Blue side says 'THEY HAVE IT -> GET GOALSIDE (Defense).' Every time the ball switches teams, mentally flip that sign! You do not need stopwatch speed—focus on spotting the possession change clearly, naming or signaling your new job (Offense or Defense), and moving steadily into the matching court spot. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a double-sided sign hanging over the court: Green side says 'WE HAVE IT -> SPREAD OPEN (Offense)'; Blue side says 'THEY HAVE IT -> GET GOALSIDE (Defense).' Every time the ball switches teams, mentally flip that sign! You do not need stopwatch speed—focus on spotting the possession change clearly, naming or signaling your new job (Offense or Defense), and moving steadily into the matching court spot. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful possession-flip indicator cones (Green = Offense, Blue = Defense), small-sided court boards, player markers, and AAC role-switch icons mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a double-sided sign hanging over the court: Green side says 'WE HAVE IT -> SPREAD OPEN (Offense)'; Blue side says 'THEY HAVE IT -> GET GOALSIDE (Defense).' Every time the ball switches teams, mentally flip that sign! You do not need stopwatch speed—focus on spotting the possession change clearly, naming or signaling your new job (Offense or Defense), and moving steadily into the matching court spot.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-switch-offense-defense-transfer", title: "Change my job when possession changes: modified floor-hockey scrimmage",
     skillId: S_aivoPhysicalEducation5SwitchOffenseDefense, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -1441,10 +1238,8 @@ const activities: Activity[] = [
   }, [
     "During a friendly gym floor-hockey game, Noah's teammate steals the foam puck cleanly near their own net. Noah had been blocking the left shooting lane. What should Noah do next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a friendly gym floor-hockey game, Noah's teammate steals the foam puck cleanly near their own net. Noah had been blocking the left shooting lane. What should Noah do next? Answer with a single key word, number, tap, or card choice.",
-    "During a friendly gym floor-hockey game, Noah's teammate steals the foam puck cleanly near their own net. Noah had been blocking the left shooting lane. What should Noah do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful possession-flip indicator cones (Green = Offense, Blue = Defense), small-sided court boards, player markers, and AAC role-switch icons on the desk, during a friendly gym floor-hockey game, Noah's teammate steals the foam puck cleanly near their own net. Noah had been blocking the left shooting lane. What should Noah do next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-switch-offense-defense-show", title: "Change my job when possession changes: show what you know",
     skillId: S_aivoPhysicalEducation5SwitchOffenseDefense, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-switch-offense-defense","rubric-cards","help-cards"],
@@ -1455,10 +1250,8 @@ const activities: Activity[] = [
   }, [
     "During two consecutive possession changes in modified play—Change 1 (your team loses possession) and Change 2 (your team wins the ball back)—which student demonstrates complete offense-defense switching? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During two consecutive possession changes in modified play—Change 1 (your team loses possession) and Change 2 (your team wins the ball back)—which student demonstrates complete offense-defense switching? Answer with a single key word, number, tap, or card choice.",
-    "During two consecutive possession changes in modified play—Change 1 (your team loses possession) and Change 2 (your team wins the ball back)—which student demonstrates complete offense-defense switching? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful possession-flip indicator cones (Green = Offense, Blue = Defense), small-sided court boards, player markers, and AAC role-switch icons on the desk, during two consecutive possession changes in modified play—Change 1 (your team loses possession) and Change 2 (your team wins the ball back)—which student demonstrates complete offense-defense switching? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-underhand-serve-court-instruction", title: "Send an underhand serve over a low line: worked example",
     skillId: S_aivoPhysicalEducation5UnderhandServeCourt, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-underhand-serve-court","steps"],
@@ -1466,10 +1259,8 @@ const activities: Activity[] = [
   }, [
     "An underhand serve puts a lightweight ball into play cleanly over a low net or floor line and inside the opposite target court. Start from an accessible service position—standing behind the service line or angled comfortably in a wheelchair—holding the ball steady in your non-striking hand (or resting on an adapted lap-tee/partner hold) at waist level. Swing your striking arm smoothly backward like a pendulum, shift weight or rotate gently forward as you contact the lower-back side of the ball with the heel of your hand or flat forearm, and follow through upward toward the opposite court rather than tossing the ball wildly into the air. Follow the worked example step by step; replay or pause any part before continuing.",
     "An underhand serve puts a lightweight ball into play cleanly over a low net or floor line and inside the opposite target court. Start from an accessible service position—standing behind the service line or angled comfortably in a wheelchair—holding the ball steady in your non-striking hand (or resting on an adapted lap-tee/partner hold) at waist level. Swing your striking arm smoothly backward like a pendulum, shift weight or rotate gently forward as you contact the lower-back side of the ball with the heel of your hand or flat forearm, and follow through upward toward the opposite court rather than tossing the ball wildly into the air. Listen or read along; use a key word, tap, or card when ready.",
-    "An underhand serve puts a lightweight ball into play cleanly over a low net or floor line and inside the opposite target court. Start from an accessible service position—standing behind the service line or angled comfortably in a wheelchair—holding the ball steady in your non-striking hand (or resting on an adapted lap-tee/partner hold) at waist level. Swing your striking arm smoothly backward like a pendulum, shift weight or rotate gently forward as you contact the lower-back side of the ball with the heel of your hand or flat forearm, and follow through upward toward the opposite court rather than tossing the ball wildly into the air. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful lightweight trainer volleyballs or beach balls, low net or floor service rope, accessible service-line markers, and target-court floor hoops mirroring the lesson board while reading aloud; no response is required yet. Say: An underhand serve puts a lightweight ball into play cleanly over a low net or floor line and inside the opposite target court. Start from an accessible service position—standing behind the service line or angled comfortably in a wheelchair—holding the ball steady in your non-striking hand (or resting on an adapted lap-tee/partner hold) at waist level. Swing your striking arm smoothly backward like a pendulum, shift weight or rotate gently forward as you contact the lower-back side of the ball with the heel of your hand or flat forearm, and follow through upward toward the opposite court rather than tossing the ball wildly into the air.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-underhand-serve-court-guided", title: "Send an underhand serve over a low line: guided practice",
     skillId: S_aivoPhysicalEducation5UnderhandServeCourt, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-underhand-serve-court","steps"],
@@ -1478,10 +1269,8 @@ const activities: Activity[] = [
   }, [
     "When Elena prepares an underhand serve over a low volleyball net, she tosses the ball five feet up into the air and swings wildly, missing the ball completely. Which serving cue makes contact much more reliable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When Elena prepares an underhand serve over a low volleyball net, she tosses the ball five feet up into the air and swings wildly, missing the ball completely. Which serving cue makes contact much more reliable? Answer with a single key word, number, tap, or card choice.",
-    "When Elena prepares an underhand serve over a low volleyball net, she tosses the ball five feet up into the air and swings wildly, missing the ball completely. Which serving cue makes contact much more reliable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful lightweight trainer volleyballs or beach balls, low net or floor service rope, accessible service-line markers, and target-court floor hoops on the desk, when Elena prepares an underhand serve over a low volleyball net, she tosses the ball five feet up into the air and swings wildly, missing the ball completely. Which serving cue makes contact much more reliable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-underhand-serve-court-independent", title: "Send an underhand serve over a low line: independent check",
     skillId: S_aivoPhysicalEducation5UnderhandServeCourt, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-underhand-serve-court"],
@@ -1491,10 +1280,8 @@ const activities: Activity[] = [
   }, [
     "Where on the ball should the heel of your open hand (or flat striking surface) make contact so an underhand serve clears the low net and lands inside the target court? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Where on the ball should the heel of your open hand (or flat striking surface) make contact so an underhand serve clears the low net and lands inside the target court? Answer with a single key word, number, tap, or card choice.",
-    "Where on the ball should the heel of your open hand (or flat striking surface) make contact so an underhand serve clears the low net and lands inside the target court? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful lightweight trainer volleyballs or beach balls, low net or floor service rope, accessible service-line markers, and target-court floor hoops on the desk, where on the ball should the heel of your open hand (or flat striking surface) make contact so an underhand serve clears the low net and lands inside the target court? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-underhand-serve-court-match", title: "Send an underhand serve over a low line: sort and match",
     skillId: S_aivoPhysicalEducation5UnderhandServeCourt, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-underhand-serve-court"],
@@ -1509,10 +1296,8 @@ const activities: Activity[] = [
   }, [
     "Match each underhand-serve outcome to the specific form adjustment that corrects or creates it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each underhand-serve outcome to the specific form adjustment that corrects or creates it. Tap, slide, or name each matching pair.",
-    "Match each underhand-serve outcome to the specific form adjustment that corrects or creates it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful lightweight trainer volleyballs or beach balls, low net or floor service rope, accessible service-line markers, and target-court floor hoops on the desk, match each underhand-serve outcome to the specific form adjustment that corrects or creates it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-underhand-serve-court-check", title: "Send an underhand serve over a low line: formative check",
     skillId: S_aivoPhysicalEducation5UnderhandServeCourt, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-underhand-serve-court","rubric-cards"],
@@ -1522,10 +1307,8 @@ const activities: Activity[] = [
   }, [
     "During practice, Sam's underhand serves clear the low net every time, yet keep flying five feet past the far back court line. Which single adjustment helps land his next serve inside the target court? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During practice, Sam's underhand serves clear the low net every time, yet keep flying five feet past the far back court line. Which single adjustment helps land his next serve inside the target court? Answer with a single key word, number, tap, or card choice.",
-    "During practice, Sam's underhand serves clear the low net every time, yet keep flying five feet past the far back court line. Which single adjustment helps land his next serve inside the target court? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful lightweight trainer volleyballs or beach balls, low net or floor service rope, accessible service-line markers, and target-court floor hoops on the desk, during practice, Sam's underhand serves clear the low net every time, yet keep flying five feet past the far back court line. Which single adjustment helps land his next serve inside the target court? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-underhand-serve-court-reteach", title: "Send an underhand serve over a low line: another way in",
     skillId: S_aivoPhysicalEducation5UnderhandServeCourt, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-underhand-serve-court","steps"],
@@ -1533,10 +1316,8 @@ const activities: Activity[] = [
   }, [
     "Picture a grandfather-clock pendulum swinging smoothly from back to front: 'Hold Still, Pendulum Swing, Point to the Court.' Hold the lightweight ball calm and steady on your flat palm like a teacup on a saucer—no big toss needed! Swing your striking hand smoothly straight back, contact the lower-back belly of the ball cleanly, and finish with your striking hand pointing upward toward the target court on the other side of the line. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a grandfather-clock pendulum swinging smoothly from back to front: 'Hold Still, Pendulum Swing, Point to the Court.' Hold the lightweight ball calm and steady on your flat palm like a teacup on a saucer—no big toss needed! Swing your striking hand smoothly straight back, contact the lower-back belly of the ball cleanly, and finish with your striking hand pointing upward toward the target court on the other side of the line. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a grandfather-clock pendulum swinging smoothly from back to front: 'Hold Still, Pendulum Swing, Point to the Court.' Hold the lightweight ball calm and steady on your flat palm like a teacup on a saucer—no big toss needed! Swing your striking hand smoothly straight back, contact the lower-back belly of the ball cleanly, and finish with your striking hand pointing upward toward the target court on the other side of the line. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful lightweight trainer volleyballs or beach balls, low net or floor service rope, accessible service-line markers, and target-court floor hoops mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a grandfather-clock pendulum swinging smoothly from back to front: 'Hold Still, Pendulum Swing, Point to the Court.' Hold the lightweight ball calm and steady on your flat palm like a teacup on a saucer—no big toss needed! Swing your striking hand smoothly straight back, contact the lower-back belly of the ball cleanly, and finish with your striking hand pointing upward toward the target court on the other side of the line.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-underhand-serve-court-transfer", title: "Send an underhand serve over a low line: backyard low-net volley",
     skillId: S_aivoPhysicalEducation5UnderhandServeCourt, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -1547,10 +1328,8 @@ const activities: Activity[] = [
   }, [
     "At a neighborhood park picnic, Mateo sets up a friendly volley game across a chalk center line with younger cousins using a soft beach ball. How does he serve fairly into their court area? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a neighborhood park picnic, Mateo sets up a friendly volley game across a chalk center line with younger cousins using a soft beach ball. How does he serve fairly into their court area? Answer with a single key word, number, tap, or card choice.",
-    "At a neighborhood park picnic, Mateo sets up a friendly volley game across a chalk center line with younger cousins using a soft beach ball. How does he serve fairly into their court area? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful lightweight trainer volleyballs or beach balls, low net or floor service rope, accessible service-line markers, and target-court floor hoops on the desk, at a neighborhood park picnic, Mateo sets up a friendly volley game across a chalk center line with younger cousins using a soft beach ball. How does he serve fairly into their court area? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-underhand-serve-court-show", title: "Send an underhand serve over a low line: show what you know",
     skillId: S_aivoPhysicalEducation5UnderhandServeCourt, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-underhand-serve-court","rubric-cards","help-cards"],
@@ -1561,10 +1340,8 @@ const activities: Activity[] = [
   }, [
     "Which serving attempt meets all criteria for sending an underhand serve over a low line or net into the target court? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which serving attempt meets all criteria for sending an underhand serve over a low line or net into the target court? Answer with a single key word, number, tap, or card choice.",
-    "Which serving attempt meets all criteria for sending an underhand serve over a low line or net into the target court? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful lightweight trainer volleyballs or beach balls, low net or floor service rope, accessible service-line markers, and target-court floor hoops on the desk, which serving attempt meets all criteria for sending an underhand serve over a low line or net into the target court? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-warmup-lowers-risk-instruction", title: "Build toward stronger effort gradually: worked example",
     skillId: S_aivoPhysicalEducation5WarmupLowersRisk, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-warmup-lowers-risk","steps"],
@@ -1572,10 +1349,8 @@ const activities: Activity[] = [
   }, [
     "Jumping straight from sitting at a classroom desk into full-effort vigorous play asks cold muscles and stiff joints to handle sudden high forces, which raises the risk of pulled muscles or tweaked ankles. A gradual three-stage warm-up lowers injury risk step by step: Stage 1 starts with easy whole-body movement (gentle walking, marching, or smooth wheelchair cruising) to raise heart rate and warm blood flow; Stage 2 adds dynamic mobility (shoulder circles, leg swings, torso twists); and Stage 3 rehearses lighter versions of the exact main-activity moves (like slow passing or easy swings) before vigorous play begins. Follow the worked example step by step; replay or pause any part before continuing.",
     "Jumping straight from sitting at a classroom desk into full-effort vigorous play asks cold muscles and stiff joints to handle sudden high forces, which raises the risk of pulled muscles or tweaked ankles. A gradual three-stage warm-up lowers injury risk step by step: Stage 1 starts with easy whole-body movement (gentle walking, marching, or smooth wheelchair cruising) to raise heart rate and warm blood flow; Stage 2 adds dynamic mobility (shoulder circles, leg swings, torso twists); and Stage 3 rehearses lighter versions of the exact main-activity moves (like slow passing or easy swings) before vigorous play begins. Listen or read along; use a key word, tap, or card when ready.",
-    "Jumping straight from sitting at a classroom desk into full-effort vigorous play asks cold muscles and stiff joints to handle sudden high forces, which raises the risk of pulled muscles or tweaked ankles. A gradual three-stage warm-up lowers injury risk step by step: Stage 1 starts with easy whole-body movement (gentle walking, marching, or smooth wheelchair cruising) to raise heart rate and warm blood flow; Stage 2 adds dynamic mobility (shoulder circles, leg swings, torso twists); and Stage 3 rehearses lighter versions of the exact main-activity moves (like slow passing or easy swings) before vigorous play begins. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-stage warm-up sequence cards (Stage 1 Easy Whole-Body -> Stage 2 Dynamic Mobility -> Stage 3 Activity-Specific Rehearsal), gym cones, and scenario boards mirroring the lesson board while reading aloud; no response is required yet. Say: Jumping straight from sitting at a classroom desk into full-effort vigorous play asks cold muscles and stiff joints to handle sudden high forces, which raises the risk of pulled muscles or tweaked ankles. A gradual three-stage warm-up lowers injury risk step by step: Stage 1 starts with easy whole-body movement (gentle walking, marching, or smooth wheelchair cruising) to raise heart rate and warm blood flow; Stage 2 adds dynamic mobility (shoulder circles, leg swings, torso twists); and Stage 3 rehearses lighter versions of the exact main-activity moves (like slow passing or easy swings) before vigorous play begins.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-warmup-lowers-risk-guided", title: "Build toward stronger effort gradually: guided practice",
     skillId: S_aivoPhysicalEducation5WarmupLowersRisk, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-warmup-lowers-risk","steps"],
@@ -1584,10 +1359,8 @@ const activities: Activity[] = [
   }, [
     "Before a vigorous 4-on-4 basketball scrimmage, Coach Lin asks students to put three warm-up cards in safe, gradual order: (A) Easy two-minute jog/brisk walk or steady wheelchair laps; (B) Dynamic arm circles, ankle rolls, and controlled high-knee/seated marches; (C) Light half-pace passing and close-range layup or bank-shot practice. Which order builds effort safely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a vigorous 4-on-4 basketball scrimmage, Coach Lin asks students to put three warm-up cards in safe, gradual order: (A) Easy two-minute jog/brisk walk or steady wheelchair laps; (B) Dynamic arm circles, ankle rolls, and controlled high-knee/seated marches; (C) Light half-pace passing and close-range layup or bank-shot practice. Which order builds effort safely? Answer with a single key word, number, tap, or card choice.",
-    "Before a vigorous 4-on-4 basketball scrimmage, Coach Lin asks students to put three warm-up cards in safe, gradual order: (A) Easy two-minute jog/brisk walk or steady wheelchair laps; (B) Dynamic arm circles, ankle rolls, and controlled high-knee/seated marches; (C) Light half-pace passing and close-range layup or bank-shot practice. Which order builds effort safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage warm-up sequence cards (Stage 1 Easy Whole-Body -> Stage 2 Dynamic Mobility -> Stage 3 Activity-Specific Rehearsal), gym cones, and scenario boards on the desk, before a vigorous 4-on-4 basketball scrimmage, Coach Lin asks students to put three warm-up cards in safe, gradual order: (A) Easy two-minute jog/brisk walk or steady wheelchair laps; (B) Dynamic arm circles, ankle rolls, and controlled high-knee/seated marches; (C) Light half-pace passing and close-range layup or bank-shot practice. Which order builds effort safely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-warmup-lowers-risk-independent", title: "Build toward stronger effort gradually: independent check",
     skillId: S_aivoPhysicalEducation5WarmupLowersRisk, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-warmup-lowers-risk"],
@@ -1597,10 +1370,8 @@ const activities: Activity[] = [
   }, [
     "Before a vigorous paddle-striking and court-movement game, why does Stage 3 include five minutes of gentle half-speed rallies right after dynamic shoulder circles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a vigorous paddle-striking and court-movement game, why does Stage 3 include five minutes of gentle half-speed rallies right after dynamic shoulder circles? Answer with a single key word, number, tap, or card choice.",
-    "Before a vigorous paddle-striking and court-movement game, why does Stage 3 include five minutes of gentle half-speed rallies right after dynamic shoulder circles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage warm-up sequence cards (Stage 1 Easy Whole-Body -> Stage 2 Dynamic Mobility -> Stage 3 Activity-Specific Rehearsal), gym cones, and scenario boards on the desk, before a vigorous paddle-striking and court-movement game, why does Stage 3 include five minutes of gentle half-speed rallies right after dynamic shoulder circles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-warmup-lowers-risk-match", title: "Build toward stronger effort gradually: sort and match",
     skillId: S_aivoPhysicalEducation5WarmupLowersRisk, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-warmup-lowers-risk"],
@@ -1615,10 +1386,8 @@ const activities: Activity[] = [
   }, [
     "Match each warm-up step before a vigorous soccer or floor-hockey game to its exact stage in a gradual warm-up. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each warm-up step before a vigorous soccer or floor-hockey game to its exact stage in a gradual warm-up. Tap, slide, or name each matching pair.",
-    "Match each warm-up step before a vigorous soccer or floor-hockey game to its exact stage in a gradual warm-up. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-stage warm-up sequence cards (Stage 1 Easy Whole-Body -> Stage 2 Dynamic Mobility -> Stage 3 Activity-Specific Rehearsal), gym cones, and scenario boards on the desk, match each warm-up step before a vigorous soccer or floor-hockey game to its exact stage in a gradual warm-up. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-warmup-lowers-risk-check", title: "Build toward stronger effort gradually: formative check",
     skillId: S_aivoPhysicalEducation5WarmupLowersRisk, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-warmup-lowers-risk","rubric-cards"],
@@ -1628,10 +1397,8 @@ const activities: Activity[] = [
   }, [
     "What makes a gradual progression from easy movement to activity-specific practice safer than launching straight into vigorous sudden cuts and hard throws? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What makes a gradual progression from easy movement to activity-specific practice safer than launching straight into vigorous sudden cuts and hard throws? Answer with a single key word, number, tap, or card choice.",
-    "What makes a gradual progression from easy movement to activity-specific practice safer than launching straight into vigorous sudden cuts and hard throws? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage warm-up sequence cards (Stage 1 Easy Whole-Body -> Stage 2 Dynamic Mobility -> Stage 3 Activity-Specific Rehearsal), gym cones, and scenario boards on the desk, what makes a gradual progression from easy movement to activity-specific practice safer than launching straight into vigorous sudden cuts and hard throws? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-warmup-lowers-risk-reteach", title: "Build toward stronger effort gradually: another way in",
     skillId: S_aivoPhysicalEducation5WarmupLowersRisk, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-5-warmup-lowers-risk","steps"],
@@ -1639,10 +1406,8 @@ const activities: Activity[] = [
   }, [
     "Think of a dimmer switch on a light instead of a jarring ON/OFF snap! Turn your body up smoothly in three clicks before vigorous activity: Click 1 (Low Warmth) = easy whole-body movement like steady walking or wheel-rolling; Click 2 (Smooth Motion) = moving joints gently through shoulder circles, wrist rolls, and controlled marches; Click 3 (Game Preview) = easy half-effort practice of the exact throws, strikes, or pivots your main game uses. Naming which step specifically prepares for your main game locks the safety habit in. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a dimmer switch on a light instead of a jarring ON/OFF snap! Turn your body up smoothly in three clicks before vigorous activity: Click 1 (Low Warmth) = easy whole-body movement like steady walking or wheel-rolling; Click 2 (Smooth Motion) = moving joints gently through shoulder circles, wrist rolls, and controlled marches; Click 3 (Game Preview) = easy half-effort practice of the exact throws, strikes, or pivots your main game uses. Naming which step specifically prepares for your main game locks the safety habit in. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a dimmer switch on a light instead of a jarring ON/OFF snap! Turn your body up smoothly in three clicks before vigorous activity: Click 1 (Low Warmth) = easy whole-body movement like steady walking or wheel-rolling; Click 2 (Smooth Motion) = moving joints gently through shoulder circles, wrist rolls, and controlled marches; Click 3 (Game Preview) = easy half-effort practice of the exact throws, strikes, or pivots your main game uses. Naming which step specifically prepares for your main game locks the safety habit in. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-stage warm-up sequence cards (Stage 1 Easy Whole-Body -> Stage 2 Dynamic Mobility -> Stage 3 Activity-Specific Rehearsal), gym cones, and scenario boards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a dimmer switch on a light instead of a jarring ON/OFF snap! Turn your body up smoothly in three clicks before vigorous activity: Click 1 (Low Warmth) = easy whole-body movement like steady walking or wheel-rolling; Click 2 (Smooth Motion) = moving joints gently through shoulder circles, wrist rolls, and controlled marches; Click 3 (Game Preview) = easy half-effort practice of the exact throws, strikes, or pivots your main game uses. Naming which step specifically prepares for your main game locks the safety habit in.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-warmup-lowers-risk-transfer", title: "Build toward stronger effort gradually: saturday community 1-mile fun run/roll",
     skillId: S_aivoPhysicalEducation5WarmupLowersRisk, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g5-transfer","band:3-5"],
@@ -1653,10 +1418,8 @@ const activities: Activity[] = [
   }, [
     "Before a cool-morning community 1-mile walk, run, or wheelchair roll event, how should Maya prepare her body in the ten minutes before the start? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a cool-morning community 1-mile walk, run, or wheelchair roll event, how should Maya prepare her body in the ten minutes before the start? Answer with a single key word, number, tap, or card choice.",
-    "Before a cool-morning community 1-mile walk, run, or wheelchair roll event, how should Maya prepare her body in the ten minutes before the start? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage warm-up sequence cards (Stage 1 Easy Whole-Body -> Stage 2 Dynamic Mobility -> Stage 3 Activity-Specific Rehearsal), gym cones, and scenario boards on the desk, before a cool-morning community 1-mile walk, run, or wheelchair roll event, how should Maya prepare her body in the ten minutes before the start? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
-  remActivity({
+  ], "3-5", "pe-health-g5", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g5-aivo-physical-education-5-warmup-lowers-risk-show", title: "Build toward stronger effort gradually: show what you know",
     skillId: S_aivoPhysicalEducation5WarmupLowersRisk, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-5-warmup-lowers-risk","rubric-cards","help-cards"],
@@ -1667,9 +1430,7 @@ const activities: Activity[] = [
   }, [
     "For an upcoming vigorous tee-ball and base-running game, a fifth-grader arranges this warm-up: (1) easy outfield walk/roll, (2) dynamic torso twists, shoulder circles, and controlled lunges/reaches, (3) gentle half-swing tee hits and soft short throws. Which statement correctly explains how this sequence lowers risk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For an upcoming vigorous tee-ball and base-running game, a fifth-grader arranges this warm-up: (1) easy outfield walk/roll, (2) dynamic torso twists, shoulder circles, and controlled lunges/reaches, (3) gentle half-swing tee hits and soft short throws. Which statement correctly explains how this sequence lowers risk? Answer with a single key word, number, tap, or card choice.",
-    "For an upcoming vigorous tee-ball and base-running game, a fifth-grader arranges this warm-up: (1) easy outfield walk/roll, (2) dynamic torso twists, shoulder circles, and controlled lunges/reaches, (3) gentle half-swing tee hits and soft short throws. Which statement correctly explains how this sequence lowers risk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage warm-up sequence cards (Stage 1 Easy Whole-Body -> Stage 2 Dynamic Mobility -> Stage 3 Activity-Specific Rehearsal), gym cones, and scenario boards on the desk, for an upcoming vigorous tee-ball and base-running game, a fifth-grader arranges this warm-up: (1) easy outfield walk/roll, (2) dynamic torso twists, shoulder circles, and controlled lunges/reaches, (3) gentle half-swing tee hits and soft short throws. Which statement correctly explains how this sequence lowers risk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "pe-health-g5"),
+  ], "3-5", "pe-health-g5", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1689,7 +1450,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("PE and Health · Grade 5 · Skill Lessons · Fall 2026", "3-5", "STEP adaptation cards (Space, Task, Equipment, People), modified game equipment (ramps, bells, larger soft balls), and check-in voting cards; foam balls, textured grip balls, catcher mitts or scoops, partner-lane cones, and hand-position cue charts (thumbs together vs pinkies together); 3-on-3 small-sided court cones, basketballs or foam soccer balls, team pinnies, and transition sequence cards (Dribble -> Pass -> Move to Receive)"),
+  levelAdaptations: remWaveLevelAdaptations("PE and Health · Grade 5 · Skill Lessons · Fall 2026", "3-5", "STEP adaptation cards (Space, Task, Equipment, People), modified game equipment (ramps, bells, larger soft balls), and check-in voting cards; foam balls, textured grip balls, catcher mitts or scoops, partner-lane cones, and hand-position cue charts (thumbs together vs pinkies together); 3-on-3 small-sided court cones, basketballs or foam soccer balls, team pinnies, and transition sequence cards (Dribble -> Pass -> Move to Receive)", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

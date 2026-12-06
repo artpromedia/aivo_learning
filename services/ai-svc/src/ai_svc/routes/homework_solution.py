@@ -59,6 +59,7 @@ from ..services.budget_caps import (
     tenant_budget_required_envelope,
 )
 from ..services.chat_safety import safe_chat_fallback
+from ..services.generation_support import GENERATION_SUPPORT_GATES
 from ..services.homework_coaching import REF_PATTERN
 from ..services.homework_presentation import homework_access_plan
 from ..services.homework_solution import (
@@ -163,7 +164,7 @@ HOMEWORK_SOLUTION_CHECK_MODEL_CHAIN: tuple[str, ...] = (
 #: injection policies all still run.
 RESPONSIBLE_AI_CONTEXT = "homework_solution"
 
-_HARD_GATES = frozenset({"safety", "pii_leak"})
+_HARD_GATES = frozenset({"safety", "pii_leak"}) | GENERATION_SUPPORT_GATES
 
 #: The rewrite instruction of a solution above the learner's reading level.
 #: It is this route's own: the chat route's ends by telling the model not to
@@ -445,6 +446,7 @@ async def homework_solution(body: HomeworkSolutionRequest):
             sensory_profile=body.brain_context.get("sensory_profile"),
             accommodations=body.brain_context.get("active_accommodations"),
             access_plan=access_plan,
+            support_context=prompt_brain.get("support_context"),
             tutor_sku=body.tutor_sku,
             model_used=model_used,
             learner_id=learner_ref,

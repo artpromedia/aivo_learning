@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 13 skill(s) in `k12w1-social-studies-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -59,8 +58,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-social-studies-8-voting-rights-amendments", "Who gained the vote, and when", "Social Studies · Grade 8 · Skill Lessons · Fall 2026 · Grade 8", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Who gained the vote, and when: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess specific ideas about people, places, rules or sources. They have no separately authored concrete activity whose observed response can be connected to those ideas."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-civil-war-causes-instruction", title: "From slavery's expansion to secession: worked example",
     skillId: S_aivoSocialStudies8CivilWarCauses, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-civil-war-causes","steps"],
@@ -69,10 +70,8 @@ const activities: Activity[] = [
   }, [
     "By the late 1850s, the fiercest constitutional crisis in the United States centered on whether Congress could block the expansion of slavery into newly organized western territories. Following the Kansas-Nebraska Act (1854) and the Supreme Court's Dred Scott decision (1857), Abraham Lincoln warned in his 1858 'House Divided' speech that opponents of slavery must halt its spread so it would sit 'in the course of ultimate extinction' rather than expand nationwide. Two years later, when Lincoln won the 1860 presidential election on the Republican platform opposing slavery's territorial expansion, South Carolina's secession convention directly quoted Lincoln's own 'ultimate extinction' phrase as its primary reason for leaving the Union. Reading both primary sources side by side proves that disputes over slavery's western expansion — and the future political balance of free versus slave states — directly drove Southern secession. Follow the worked example step by step; replay or pause any part before continuing.",
     "By the late 1850s, the fiercest constitutional crisis in the United States centered on whether Congress could block the expansion of slavery into newly organized western territories. Following the Kansas-Nebraska Act (1854) and the Supreme Court's Dred Scott decision (1857), Abraham Lincoln warned in his 1858 'House Divided' speech that opponents of slavery must halt its spread so it would sit 'in the course of ultimate extinction' rather than expand nationwide. Two years later, when Lincoln won the 1860 presidential election on the Republican platform opposing slavery's territorial expansion, South Carolina's secession convention directly quoted Lincoln's own 'ultimate extinction' phrase as its primary reason for leaving the Union. Reading both primary sources side by side proves that disputes over slavery's western expansion — and the future political balance of free versus slave states — directly drove Southern secession. Listen or read along; use a key word, tap, or card when ready.",
-    "By the late 1850s, the fiercest constitutional crisis in the United States centered on whether Congress could block the expansion of slavery into newly organized western territories. Following the Kansas-Nebraska Act (1854) and the Supreme Court's Dred Scott decision (1857), Abraham Lincoln warned in his 1858 'House Divided' speech that opponents of slavery must halt its spread so it would sit 'in the course of ultimate extinction' rather than expand nationwide. Two years later, when Lincoln won the 1860 presidential election on the Republican platform opposing slavery's territorial expansion, South Carolina's secession convention directly quoted Lincoln's own 'ultimate extinction' phrase as its primary reason for leaving the Union. Reading both primary sources side by side proves that disputes over slavery's western expansion — and the future political balance of free versus slave states — directly drove Southern secession. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column primary-source corroboration sheet, 1854–1861 timeline strip, and quote-evidence highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: By the late 1850s, the fiercest constitutional crisis in the United States centered on whether Congress could block the expansion of slavery into newly organized western territories. Following the Kansas-Nebraska Act (1854) and the Supreme Court's Dred Scott decision (1857), Abraham Lincoln warned in his 1858 'House Divided' speech that opponents of slavery must halt its spread so it would sit 'in the course of ultimate extinction' rather than expand nationwide. Two years later, when Lincoln won the 1860 presidential election on the Republican platform opposing slavery's territorial expansion, South Carolina's secession convention directly quoted Lincoln's own 'ultimate extinction' phrase as its primary reason for leaving the Union. Reading both primary sources side by side proves that disputes over slavery's western expansion — and the future political balance of free versus slave states — directly drove Southern secession.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-civil-war-causes-guided", title: "From slavery's expansion to secession: guided practice",
     skillId: S_aivoSocialStudies8CivilWarCauses, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-civil-war-causes","steps"],
@@ -82,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Compare Source A (Lincoln, 1858) and Source B (South Carolina, 1860) in the stimulus. How does South Carolina's convention connect Lincoln's position on slavery's spread directly to its decision to secede? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Source A (Lincoln, 1858) and Source B (South Carolina, 1860) in the stimulus. How does South Carolina's convention connect Lincoln's position on slavery's spread directly to its decision to secede? Answer with a single key word, number, tap, or card choice.",
-    "Compare Source A (Lincoln, 1858) and Source B (South Carolina, 1860) in the stimulus. How does South Carolina's convention connect Lincoln's position on slavery's spread directly to its decision to secede? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column primary-source corroboration sheet, 1854–1861 timeline strip, and quote-evidence highlighters on the desk, compare Source A (Lincoln, 1858) and Source B (South Carolina, 1860) in the stimulus. How does South Carolina's convention connect Lincoln's position on slavery's spread directly to its decision to secede? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-civil-war-causes-independent", title: "From slavery's expansion to secession: independent check",
     skillId: S_aivoSocialStudies8CivilWarCauses, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-civil-war-causes"],
@@ -95,10 +92,8 @@ const activities: Activity[] = [
   }, [
     "Why did conflicts over whether western territories like Kansas and Nebraska would allow slavery alarm Southern political leaders so deeply even before Congress proposed abolishing slavery in existing Southern states? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did conflicts over whether western territories like Kansas and Nebraska would allow slavery alarm Southern political leaders so deeply even before Congress proposed abolishing slavery in existing Southern states? Answer with a single key word, number, tap, or card choice.",
-    "Why did conflicts over whether western territories like Kansas and Nebraska would allow slavery alarm Southern political leaders so deeply even before Congress proposed abolishing slavery in existing Southern states? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column primary-source corroboration sheet, 1854–1861 timeline strip, and quote-evidence highlighters on the desk, why did conflicts over whether western territories like Kansas and Nebraska would allow slavery alarm Southern political leaders so deeply even before Congress proposed abolishing slavery in existing Southern states? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-civil-war-causes-match", title: "From slavery's expansion to secession: sort and match",
     skillId: S_aivoSocialStudies8CivilWarCauses, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-civil-war-causes"],
@@ -113,10 +108,8 @@ const activities: Activity[] = [
   }, [
     "Match each pre-Civil War event or primary source (1854–1860) to how it escalated the crisis over slavery's expansion. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pre-Civil War event or primary source (1854–1860) to how it escalated the crisis over slavery's expansion. Tap, slide, or name each matching pair.",
-    "Match each pre-Civil War event or primary source (1854–1860) to how it escalated the crisis over slavery's expansion. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column primary-source corroboration sheet, 1854–1861 timeline strip, and quote-evidence highlighters on the desk, match each pre-Civil War event or primary source (1854–1860) to how it escalated the crisis over slavery's expansion. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-civil-war-causes-check", title: "From slavery's expansion to secession: formative check",
     skillId: S_aivoSocialStudies8CivilWarCauses, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-civil-war-causes","rubric-cards"],
@@ -126,10 +119,8 @@ const activities: Activity[] = [
   }, [
     "A classmate insists, 'Southern states in 1860 never mentioned slavery in their official secession documents; they only talked about shipping regulations.' Which primary-source evidence directly refutes that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate insists, 'Southern states in 1860 never mentioned slavery in their official secession documents; they only talked about shipping regulations.' Which primary-source evidence directly refutes that claim? Answer with a single key word, number, tap, or card choice.",
-    "A classmate insists, 'Southern states in 1860 never mentioned slavery in their official secession documents; they only talked about shipping regulations.' Which primary-source evidence directly refutes that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column primary-source corroboration sheet, 1854–1861 timeline strip, and quote-evidence highlighters on the desk, a classmate insists, 'Southern states in 1860 never mentioned slavery in their official secession documents; they only talked about shipping regulations.' Which primary-source evidence directly refutes that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-civil-war-causes-reteach", title: "From slavery's expansion to secession: another way in",
     skillId: S_aivoSocialStudies8CivilWarCauses, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-civil-war-causes","steps"],
@@ -138,10 +129,8 @@ const activities: Activity[] = [
   }, [
     "Use a three-step corroboration bridge whenever two primary sources speak directly to each other. Step 1 (Source A — The Spark): Lincoln and the 1860 Republican platform vowed to stop slavery from expanding into western territories — not yet immediate abolition in the South, but containment placing slavery 'in the course of ultimate extinction.' Step 2 (The Stakes): Blocking new slave states meant Southern slaveholders would steadily lose veto power in the U.S. Senate. Step 3 (Source B — The Reaction): South Carolina's 1860 secession declaration literally quoted Lincoln's words back as proof that staying in the Union endangered slavery, launching the wave of secession that brought on the Civil War. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a three-step corroboration bridge whenever two primary sources speak directly to each other. Step 1 (Source A — The Spark): Lincoln and the 1860 Republican platform vowed to stop slavery from expanding into western territories — not yet immediate abolition in the South, but containment placing slavery 'in the course of ultimate extinction.' Step 2 (The Stakes): Blocking new slave states meant Southern slaveholders would steadily lose veto power in the U.S. Senate. Step 3 (Source B — The Reaction): South Carolina's 1860 secession declaration literally quoted Lincoln's words back as proof that staying in the Union endangered slavery, launching the wave of secession that brought on the Civil War. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a three-step corroboration bridge whenever two primary sources speak directly to each other. Step 1 (Source A — The Spark): Lincoln and the 1860 Republican platform vowed to stop slavery from expanding into western territories — not yet immediate abolition in the South, but containment placing slavery 'in the course of ultimate extinction.' Step 2 (The Stakes): Blocking new slave states meant Southern slaveholders would steadily lose veto power in the U.S. Senate. Step 3 (Source B — The Reaction): South Carolina's 1860 secession declaration literally quoted Lincoln's words back as proof that staying in the Union endangered slavery, launching the wave of secession that brought on the Civil War. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column primary-source corroboration sheet, 1854–1861 timeline strip, and quote-evidence highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Use a three-step corroboration bridge whenever two primary sources speak directly to each other. Step 1 (Source A — The Spark): Lincoln and the 1860 Republican platform vowed to stop slavery from expanding into western territories — not yet immediate abolition in the South, but containment placing slavery 'in the course of ultimate extinction.' Step 2 (The Stakes): Blocking new slave states meant Southern slaveholders would steadily lose veto power in the U.S. Senate. Step 3 (Source B — The Reaction): South Carolina's 1860 secession declaration literally quoted Lincoln's words back as proof that staying in the Union endangered slavery, launching the wave of secession that brought on the Civil War.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-civil-war-causes-transfer", title: "From slavery's expansion to secession: historical archive exhibit caption review",
     skillId: S_aivoSocialStudies8CivilWarCauses, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -152,10 +141,8 @@ const activities: Activity[] = [
   }, [
     "An archive curator pairs the 1860 Republican Platform ('the normal condition of all the territory of the United States is that of freedom') with Mississippi's January 1861 secession declaration ('Our position is thoroughly identified with the institution of slavery'). Which exhibit caption synthesizes both sources accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An archive curator pairs the 1860 Republican Platform ('the normal condition of all the territory of the United States is that of freedom') with Mississippi's January 1861 secession declaration ('Our position is thoroughly identified with the institution of slavery'). Which exhibit caption synthesizes both sources accurately? Answer with a single key word, number, tap, or card choice.",
-    "An archive curator pairs the 1860 Republican Platform ('the normal condition of all the territory of the United States is that of freedom') with Mississippi's January 1861 secession declaration ('Our position is thoroughly identified with the institution of slavery'). Which exhibit caption synthesizes both sources accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column primary-source corroboration sheet, 1854–1861 timeline strip, and quote-evidence highlighters on the desk, an archive curator pairs the 1860 Republican Platform ('the normal condition of all the territory of the United States is that of freedom') with Mississippi's January 1861 secession declaration ('Our position is thoroughly identified with the institution of slavery'). Which exhibit caption synthesizes both sources accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-civil-war-causes-show", title: "From slavery's expansion to secession: show what you know",
     skillId: S_aivoSocialStudies8CivilWarCauses, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-civil-war-causes","rubric-cards","help-cards"],
@@ -166,10 +153,8 @@ const activities: Activity[] = [
   }, [
     "Using evidence from both Lincoln's 1858 speech and South Carolina's 1860 secession declaration, which historical explanation accurately connects disputes over slavery's expansion to secession? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using evidence from both Lincoln's 1858 speech and South Carolina's 1860 secession declaration, which historical explanation accurately connects disputes over slavery's expansion to secession? Answer with a single key word, number, tap, or card choice.",
-    "Using evidence from both Lincoln's 1858 speech and South Carolina's 1860 secession declaration, which historical explanation accurately connects disputes over slavery's expansion to secession? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column primary-source corroboration sheet, 1854–1861 timeline strip, and quote-evidence highlighters on the desk, using evidence from both Lincoln's 1858 speech and South Carolina's 1860 secession declaration, which historical explanation accurately connects disputes over slavery's expansion to secession? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-constitution-from-articles-instruction", title: "Fixing the Articles: worked example",
     skillId: S_aivoSocialStudies8ConstitutionFromArticles, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-constitution-from-articles","steps"],
@@ -178,10 +163,8 @@ const activities: Activity[] = [
   }, [
     "After winning independence, the United States initially governed itself under the Articles of Confederation (1781–1789), which deliberately kept the central government weak out of fear of royal tyranny. Within five years, that weakness produced severe national paralysis: Congress could not collect taxes to pay Revolutionary War veterans, could not stop states from slapping competing tariffs on neighboring states' goods, and had neither a national executive nor federal courts to enforce treaties or respond to crises like Shays' Rebellion (1786–1787). Delegates at the 1787 Constitutional Convention engineered targeted structural fixes for each breakdown — granting Congress taxation and interstate commerce powers, establishing an executive branch and Supreme Court, and replacing unanimous amendment rules with a workable supermajority. Follow the worked example step by step; replay or pause any part before continuing.",
     "After winning independence, the United States initially governed itself under the Articles of Confederation (1781–1789), which deliberately kept the central government weak out of fear of royal tyranny. Within five years, that weakness produced severe national paralysis: Congress could not collect taxes to pay Revolutionary War veterans, could not stop states from slapping competing tariffs on neighboring states' goods, and had neither a national executive nor federal courts to enforce treaties or respond to crises like Shays' Rebellion (1786–1787). Delegates at the 1787 Constitutional Convention engineered targeted structural fixes for each breakdown — granting Congress taxation and interstate commerce powers, establishing an executive branch and Supreme Court, and replacing unanimous amendment rules with a workable supermajority. Listen or read along; use a key word, tap, or card when ready.",
-    "After winning independence, the United States initially governed itself under the Articles of Confederation (1781–1789), which deliberately kept the central government weak out of fear of royal tyranny. Within five years, that weakness produced severe national paralysis: Congress could not collect taxes to pay Revolutionary War veterans, could not stop states from slapping competing tariffs on neighboring states' goods, and had neither a national executive nor federal courts to enforce treaties or respond to crises like Shays' Rebellion (1786–1787). Delegates at the 1787 Constitutional Convention engineered targeted structural fixes for each breakdown — granting Congress taxation and interstate commerce powers, establishing an executive branch and Supreme Court, and replacing unanimous amendment rules with a workable supermajority. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Articles-vs-Constitution side-by-side matrix, 1787 convention problem cards, and constitutional clause index mirroring the lesson board while reading aloud; no response is required yet. Say: After winning independence, the United States initially governed itself under the Articles of Confederation (1781–1789), which deliberately kept the central government weak out of fear of royal tyranny. Within five years, that weakness produced severe national paralysis: Congress could not collect taxes to pay Revolutionary War veterans, could not stop states from slapping competing tariffs on neighboring states' goods, and had neither a national executive nor federal courts to enforce treaties or respond to crises like Shays' Rebellion (1786–1787). Delegates at the 1787 Constitutional Convention engineered targeted structural fixes for each breakdown — granting Congress taxation and interstate commerce powers, establishing an executive branch and Supreme Court, and replacing unanimous amendment rules with a workable supermajority.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-constitution-from-articles-guided", title: "Fixing the Articles: guided practice",
     skillId: S_aivoSocialStudies8ConstitutionFromArticles, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-constitution-from-articles","steps"],
@@ -191,10 +174,8 @@ const activities: Activity[] = [
   }, [
     "Consult the Constitutional Redesign Table. Under the Articles of Confederation, New Jersey merchants complained that New York taxed New Jersey produce crossing the Hudson River. Which constitutional fix solved that exact weakness? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Consult the Constitutional Redesign Table. Under the Articles of Confederation, New Jersey merchants complained that New York taxed New Jersey produce crossing the Hudson River. Which constitutional fix solved that exact weakness? Answer with a single key word, number, tap, or card choice.",
-    "Consult the Constitutional Redesign Table. Under the Articles of Confederation, New Jersey merchants complained that New York taxed New Jersey produce crossing the Hudson River. Which constitutional fix solved that exact weakness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Articles-vs-Constitution side-by-side matrix, 1787 convention problem cards, and constitutional clause index on the desk, consult the Constitutional Redesign Table. Under the Articles of Confederation, New Jersey merchants complained that New York taxed New Jersey produce crossing the Hudson River. Which constitutional fix solved that exact weakness? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-constitution-from-articles-independent", title: "Fixing the Articles: independent check",
     skillId: S_aivoSocialStudies8ConstitutionFromArticles, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-constitution-from-articles"],
@@ -204,10 +185,8 @@ const activities: Activity[] = [
   }, [
     "In 1785, Congress owed millions in Revolutionary War bonds to soldiers and foreign allies like France, yet states sent less than one-quarter of the funds Congress requested. How did the 1787 Constitution fix this specific fiscal failure? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 1785, Congress owed millions in Revolutionary War bonds to soldiers and foreign allies like France, yet states sent less than one-quarter of the funds Congress requested. How did the 1787 Constitution fix this specific fiscal failure? Answer with a single key word, number, tap, or card choice.",
-    "In 1785, Congress owed millions in Revolutionary War bonds to soldiers and foreign allies like France, yet states sent less than one-quarter of the funds Congress requested. How did the 1787 Constitution fix this specific fiscal failure? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Articles-vs-Constitution side-by-side matrix, 1787 convention problem cards, and constitutional clause index on the desk, in 1785, Congress owed millions in Revolutionary War bonds to soldiers and foreign allies like France, yet states sent less than one-quarter of the funds Congress requested. How did the 1787 Constitution fix this specific fiscal failure? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-constitution-from-articles-match", title: "Fixing the Articles: sort and match",
     skillId: S_aivoSocialStudies8ConstitutionFromArticles, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-constitution-from-articles"],
@@ -222,10 +201,8 @@ const activities: Activity[] = [
   }, [
     "Pair each structural weakness of the Articles of Confederation with the specific fix enacted in the U.S. Constitution. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each structural weakness of the Articles of Confederation with the specific fix enacted in the U.S. Constitution. Tap, slide, or name each matching pair.",
-    "Pair each structural weakness of the Articles of Confederation with the specific fix enacted in the U.S. Constitution. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Articles-vs-Constitution side-by-side matrix, 1787 convention problem cards, and constitutional clause index on the desk, pair each structural weakness of the Articles of Confederation with the specific fix enacted in the U.S. Constitution. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-constitution-from-articles-check", title: "Fixing the Articles: formative check",
     skillId: S_aivoSocialStudies8ConstitutionFromArticles, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-constitution-from-articles","rubric-cards"],
@@ -235,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "Why did Shays' Rebellion (1786–1787) in western Massachusetts convince leaders such as George Washington and James Madison that merely tweaking the Articles of Confederation was not enough? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did Shays' Rebellion (1786–1787) in western Massachusetts convince leaders such as George Washington and James Madison that merely tweaking the Articles of Confederation was not enough? Answer with a single key word, number, tap, or card choice.",
-    "Why did Shays' Rebellion (1786–1787) in western Massachusetts convince leaders such as George Washington and James Madison that merely tweaking the Articles of Confederation was not enough? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Articles-vs-Constitution side-by-side matrix, 1787 convention problem cards, and constitutional clause index on the desk, why did Shays' Rebellion (1786–1787) in western Massachusetts convince leaders such as George Washington and James Madison that merely tweaking the Articles of Confederation was not enough? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-constitution-from-articles-reteach", title: "Fixing the Articles: another way in",
     skillId: S_aivoSocialStudies8ConstitutionFromArticles, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-constitution-from-articles","steps"],
@@ -247,10 +222,8 @@ const activities: Activity[] = [
   }, [
     "Line up the Articles-to-Constitution shift as four exact 'Broken Gear -> Replacement Part' pairs. Broken Gear 1: No federal taxing power (empty treasury) -> Fix: Article I, Section 8 federal taxation. Broken Gear 2: No interstate commerce control (state tariff wars) -> Fix: Commerce Clause + single national currency. Broken Gear 3: No President or federal courts (laws unenforceable, state disputes unsettled) -> Fix: Article II Executive + Article III Judiciary. Broken Gear 4: Unanimous 13/13 amendment lock -> Fix: Article V (2/3 Congress + 3/4 states). Whenever you answer a question on this topic, always pair the exact 1781 flaw with its matching 1787 fix. Follow the worked example step by step; replay or pause any part before continuing.",
     "Line up the Articles-to-Constitution shift as four exact 'Broken Gear -> Replacement Part' pairs. Broken Gear 1: No federal taxing power (empty treasury) -> Fix: Article I, Section 8 federal taxation. Broken Gear 2: No interstate commerce control (state tariff wars) -> Fix: Commerce Clause + single national currency. Broken Gear 3: No President or federal courts (laws unenforceable, state disputes unsettled) -> Fix: Article II Executive + Article III Judiciary. Broken Gear 4: Unanimous 13/13 amendment lock -> Fix: Article V (2/3 Congress + 3/4 states). Whenever you answer a question on this topic, always pair the exact 1781 flaw with its matching 1787 fix. Listen or read along; use a key word, tap, or card when ready.",
-    "Line up the Articles-to-Constitution shift as four exact 'Broken Gear -> Replacement Part' pairs. Broken Gear 1: No federal taxing power (empty treasury) -> Fix: Article I, Section 8 federal taxation. Broken Gear 2: No interstate commerce control (state tariff wars) -> Fix: Commerce Clause + single national currency. Broken Gear 3: No President or federal courts (laws unenforceable, state disputes unsettled) -> Fix: Article II Executive + Article III Judiciary. Broken Gear 4: Unanimous 13/13 amendment lock -> Fix: Article V (2/3 Congress + 3/4 states). Whenever you answer a question on this topic, always pair the exact 1781 flaw with its matching 1787 fix. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Articles-vs-Constitution side-by-side matrix, 1787 convention problem cards, and constitutional clause index mirroring the lesson board while reading aloud; no response is required yet. Say: Line up the Articles-to-Constitution shift as four exact 'Broken Gear -> Replacement Part' pairs. Broken Gear 1: No federal taxing power (empty treasury) -> Fix: Article I, Section 8 federal taxation. Broken Gear 2: No interstate commerce control (state tariff wars) -> Fix: Commerce Clause + single national currency. Broken Gear 3: No President or federal courts (laws unenforceable, state disputes unsettled) -> Fix: Article II Executive + Article III Judiciary. Broken Gear 4: Unanimous 13/13 amendment lock -> Fix: Article V (2/3 Congress + 3/4 states). Whenever you answer a question on this topic, always pair the exact 1781 flaw with its matching 1787 fix.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-constitution-from-articles-transfer", title: "Fixing the Articles: interstate dispute simulation at 1787 convention",
     skillId: S_aivoSocialStudies8ConstitutionFromArticles, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -261,10 +234,8 @@ const activities: Activity[] = [
   }, [
     "Two neighboring states under the Articles of Confederation clash over fishing rights along a shared border river, and neither state accepts the other's county court verdict. Which new constitutional institution was specifically built to resolve disputes between states? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two neighboring states under the Articles of Confederation clash over fishing rights along a shared border river, and neither state accepts the other's county court verdict. Which new constitutional institution was specifically built to resolve disputes between states? Answer with a single key word, number, tap, or card choice.",
-    "Two neighboring states under the Articles of Confederation clash over fishing rights along a shared border river, and neither state accepts the other's county court verdict. Which new constitutional institution was specifically built to resolve disputes between states? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Articles-vs-Constitution side-by-side matrix, 1787 convention problem cards, and constitutional clause index on the desk, two neighboring states under the Articles of Confederation clash over fishing rights along a shared border river, and neither state accepts the other's county court verdict. Which new constitutional institution was specifically built to resolve disputes between states? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-constitution-from-articles-show", title: "Fixing the Articles: show what you know",
     skillId: S_aivoSocialStudies8ConstitutionFromArticles, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-constitution-from-articles","rubric-cards","help-cards"],
@@ -275,10 +246,8 @@ const activities: Activity[] = [
   }, [
     "An eighth-grade history essay prompt asks you to explain two concrete weaknesses of the Articles of Confederation and match each to its exact fix in the U.S. Constitution. Which response is completely accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An eighth-grade history essay prompt asks you to explain two concrete weaknesses of the Articles of Confederation and match each to its exact fix in the U.S. Constitution. Which response is completely accurate? Answer with a single key word, number, tap, or card choice.",
-    "An eighth-grade history essay prompt asks you to explain two concrete weaknesses of the Articles of Confederation and match each to its exact fix in the U.S. Constitution. Which response is completely accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Articles-vs-Constitution side-by-side matrix, 1787 convention problem cards, and constitutional clause index on the desk, an eighth-grade history essay prompt asks you to explain two concrete weaknesses of the Articles of Confederation and match each to its exact fix in the U.S. Constitution. Which response is completely accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-credit-score-actions-instruction", title: "What moves a credit score: worked example",
     skillId: S_aivoSocialStudies8CreditScoreActions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-credit-score-actions","steps"],
@@ -287,10 +256,8 @@ const activities: Activity[] = [
   }, [
     "A credit score is not a measure of how much money you earn or how much sits in savings; it is a statistical snapshot summarizing how reliably you have repaid borrowed money in the past. Roughly two-thirds of a standard score comes from just two habits: payment history (about 35% — paying on time every month) and credit utilization (about 30% — keeping credit card balances low relative to total limits, ideally under 30% and even better under 10%). Maintaining older well-managed accounts and avoiding sudden bursts of new credit applications raise a score over time, while missed payments, maxed-out cards, collections, and frequent hard credit applications pull it down. Lenders track scores closely to gauge default risk — and as the auto-loan table shows, a higher score can save thousands of dollars in interest on the exact same car. Follow the worked example step by step; replay or pause any part before continuing.",
     "A credit score is not a measure of how much money you earn or how much sits in savings; it is a statistical snapshot summarizing how reliably you have repaid borrowed money in the past. Roughly two-thirds of a standard score comes from just two habits: payment history (about 35% — paying on time every month) and credit utilization (about 30% — keeping credit card balances low relative to total limits, ideally under 30% and even better under 10%). Maintaining older well-managed accounts and avoiding sudden bursts of new credit applications raise a score over time, while missed payments, maxed-out cards, collections, and frequent hard credit applications pull it down. Lenders track scores closely to gauge default risk — and as the auto-loan table shows, a higher score can save thousands of dollars in interest on the exact same car. Listen or read along; use a key word, tap, or card when ready.",
-    "A credit score is not a measure of how much money you earn or how much sits in savings; it is a statistical snapshot summarizing how reliably you have repaid borrowed money in the past. Roughly two-thirds of a standard score comes from just two habits: payment history (about 35% — paying on time every month) and credit utilization (about 30% — keeping credit card balances low relative to total limits, ideally under 30% and even better under 10%). Maintaining older well-managed accounts and avoiding sudden bursts of new credit applications raise a score over time, while missed payments, maxed-out cards, collections, and frequent hard credit applications pull it down. Lenders track scores closely to gauge default risk — and as the auto-loan table shows, a higher score can save thousands of dollars in interest on the exact same car. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-factor credit score pie chart, borrower habit sorting cards, and lender risk-pricing table mirroring the lesson board while reading aloud; no response is required yet. Say: A credit score is not a measure of how much money you earn or how much sits in savings; it is a statistical snapshot summarizing how reliably you have repaid borrowed money in the past. Roughly two-thirds of a standard score comes from just two habits: payment history (about 35% — paying on time every month) and credit utilization (about 30% — keeping credit card balances low relative to total limits, ideally under 30% and even better under 10%). Maintaining older well-managed accounts and avoiding sudden bursts of new credit applications raise a score over time, while missed payments, maxed-out cards, collections, and frequent hard credit applications pull it down. Lenders track scores closely to gauge default risk — and as the auto-loan table shows, a higher score can save thousands of dollars in interest on the exact same car.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-credit-score-actions-guided", title: "What moves a credit score: guided practice",
     skillId: S_aivoSocialStudies8CreditScoreActions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-credit-score-actions","steps"],
@@ -300,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Standard Credit Score Breakdown in the stimulus. Which two borrowing habits together account for roughly 65% of a consumer's credit score? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Standard Credit Score Breakdown in the stimulus. Which two borrowing habits together account for roughly 65% of a consumer's credit score? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Standard Credit Score Breakdown in the stimulus. Which two borrowing habits together account for roughly 65% of a consumer's credit score? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-factor credit score pie chart, borrower habit sorting cards, and lender risk-pricing table on the desk, look at the Standard Credit Score Breakdown in the stimulus. Which two borrowing habits together account for roughly 65% of a consumer's credit score? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-credit-score-actions-independent", title: "What moves a credit score: independent check",
     skillId: S_aivoSocialStudies8CreditScoreActions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-credit-score-actions"],
@@ -313,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "Jordan has a $1,000 credit limit on his only credit card. Last month he charged $920 (92% utilization), missed the due date by 35 days, and applied for four store credit cards in the same week. How will lenders interpret his resulting lower credit score? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Jordan has a $1,000 credit limit on his only credit card. Last month he charged $920 (92% utilization), missed the due date by 35 days, and applied for four store credit cards in the same week. How will lenders interpret his resulting lower credit score? Answer with a single key word, number, tap, or card choice.",
-    "Jordan has a $1,000 credit limit on his only credit card. Last month he charged $920 (92% utilization), missed the due date by 35 days, and applied for four store credit cards in the same week. How will lenders interpret his resulting lower credit score? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-factor credit score pie chart, borrower habit sorting cards, and lender risk-pricing table on the desk, jordan has a $1,000 credit limit on his only credit card. Last month he charged $920 (92% utilization), missed the due date by 35 days, and applied for four store credit cards in the same week. How will lenders interpret his resulting lower credit score? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-credit-score-actions-match", title: "What moves a credit score: sort and match",
     skillId: S_aivoSocialStudies8CreditScoreActions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-credit-score-actions"],
@@ -331,10 +294,8 @@ const activities: Activity[] = [
   }, [
     "Sort each financial action by whether it typically raises a credit score over time or lowers a credit score. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each financial action by whether it typically raises a credit score over time or lowers a credit score. Tap, slide, or name each matching pair.",
-    "Sort each financial action by whether it typically raises a credit score over time or lowers a credit score. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful five-factor credit score pie chart, borrower habit sorting cards, and lender risk-pricing table on the desk, sort each financial action by whether it typically raises a credit score over time or lowers a credit score. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-credit-score-actions-check", title: "What moves a credit score: formative check",
     skillId: S_aivoSocialStudies8CreditScoreActions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-credit-score-actions","rubric-cards"],
@@ -344,10 +305,8 @@ const activities: Activity[] = [
   }, [
     "Using the $15,000 auto-loan table in the stimulus, why does the borrower with a 560 score pay roughly $4,727 more in total interest ($7,126 vs. $2,399) than the borrower with a 760+ score for the exact same vehicle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the $15,000 auto-loan table in the stimulus, why does the borrower with a 560 score pay roughly $4,727 more in total interest ($7,126 vs. $2,399) than the borrower with a 760+ score for the exact same vehicle? Answer with a single key word, number, tap, or card choice.",
-    "Using the $15,000 auto-loan table in the stimulus, why does the borrower with a 560 score pay roughly $4,727 more in total interest ($7,126 vs. $2,399) than the borrower with a 760+ score for the exact same vehicle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-factor credit score pie chart, borrower habit sorting cards, and lender risk-pricing table on the desk, using the $15,000 auto-loan table in the stimulus, why does the borrower with a 560 score pay roughly $4,727 more in total interest ($7,126 vs. $2,399) than the borrower with a 760+ score for the exact same vehicle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-credit-score-actions-reteach", title: "What moves a credit score: another way in",
     skillId: S_aivoSocialStudies8CreditScoreActions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-credit-score-actions","steps"],
@@ -356,10 +315,8 @@ const activities: Activity[] = [
   }, [
     "Sort credit-score actions into 'Green Lights' (build trust with lenders) and 'Red Flags' (signal repayment stress). Three Green Lights: (1) Pay on time every single cycle, (2) Keep card balances small compared to your credit limit (under 30%), and (3) Keep long-standing, no-fee accounts open in good standing while spacing out new applications. Three Red Flags: (1) Late or missed payments (30+ days), (2) Maxing out cards near 100% utilization, and (3) Submitting multiple rapid credit applications or defaulting into collections. Lenders track these signals because past repayment reliability predicts future default risk — directly determining approval and interest cost. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sort credit-score actions into 'Green Lights' (build trust with lenders) and 'Red Flags' (signal repayment stress). Three Green Lights: (1) Pay on time every single cycle, (2) Keep card balances small compared to your credit limit (under 30%), and (3) Keep long-standing, no-fee accounts open in good standing while spacing out new applications. Three Red Flags: (1) Late or missed payments (30+ days), (2) Maxing out cards near 100% utilization, and (3) Submitting multiple rapid credit applications or defaulting into collections. Lenders track these signals because past repayment reliability predicts future default risk — directly determining approval and interest cost. Listen or read along; use a key word, tap, or card when ready.",
-    "Sort credit-score actions into 'Green Lights' (build trust with lenders) and 'Red Flags' (signal repayment stress). Three Green Lights: (1) Pay on time every single cycle, (2) Keep card balances small compared to your credit limit (under 30%), and (3) Keep long-standing, no-fee accounts open in good standing while spacing out new applications. Three Red Flags: (1) Late or missed payments (30+ days), (2) Maxing out cards near 100% utilization, and (3) Submitting multiple rapid credit applications or defaulting into collections. Lenders track these signals because past repayment reliability predicts future default risk — directly determining approval and interest cost. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-factor credit score pie chart, borrower habit sorting cards, and lender risk-pricing table mirroring the lesson board while reading aloud; no response is required yet. Say: Sort credit-score actions into 'Green Lights' (build trust with lenders) and 'Red Flags' (signal repayment stress). Three Green Lights: (1) Pay on time every single cycle, (2) Keep card balances small compared to your credit limit (under 30%), and (3) Keep long-standing, no-fee accounts open in good standing while spacing out new applications. Three Red Flags: (1) Late or missed payments (30+ days), (2) Maxing out cards near 100% utilization, and (3) Submitting multiple rapid credit applications or defaulting into collections. Lenders track these signals because past repayment reliability predicts future default risk — directly determining approval and interest cost.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-credit-score-actions-transfer", title: "What moves a credit score: young adult apartment lease & car financing",
     skillId: S_aivoSocialStudies8CreditScoreActions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -370,10 +327,8 @@ const activities: Activity[] = [
   }, [
     "Two recent graduates earn the exact same $48,000 salary and apply for identical apartment leases and car loans. Taylor pays bills automatically on time and keeps card balances at 8% of limits; Sam pays several weeks late twice a year and keeps cards at 88% of limits. What real-world difference will they encounter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two recent graduates earn the exact same $48,000 salary and apply for identical apartment leases and car loans. Taylor pays bills automatically on time and keeps card balances at 8% of limits; Sam pays several weeks late twice a year and keeps cards at 88% of limits. What real-world difference will they encounter? Answer with a single key word, number, tap, or card choice.",
-    "Two recent graduates earn the exact same $48,000 salary and apply for identical apartment leases and car loans. Taylor pays bills automatically on time and keeps card balances at 8% of limits; Sam pays several weeks late twice a year and keeps cards at 88% of limits. What real-world difference will they encounter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-factor credit score pie chart, borrower habit sorting cards, and lender risk-pricing table on the desk, two recent graduates earn the exact same $48,000 salary and apply for identical apartment leases and car loans. Taylor pays bills automatically on time and keeps card balances at 8% of limits; Sam pays several weeks late twice a year and keeps cards at 88% of limits. What real-world difference will they encounter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-credit-score-actions-show", title: "What moves a credit score: show what you know",
     skillId: S_aivoSocialStudies8CreditScoreActions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-credit-score-actions","rubric-cards","help-cards"],
@@ -384,10 +339,8 @@ const activities: Activity[] = [
   }, [
     "A personal-finance review asks you to list three actions that build a credit score, three that lower it, and explain why lenders care. Which summary covers all three requirements accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A personal-finance review asks you to list three actions that build a credit score, three that lower it, and explain why lenders care. Which summary covers all three requirements accurately? Answer with a single key word, number, tap, or card choice.",
-    "A personal-finance review asks you to list three actions that build a credit score, three that lower it, and explain why lenders care. Which summary covers all three requirements accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-factor credit score pie chart, borrower habit sorting cards, and lender risk-pricing table on the desk, a personal-finance review asks you to list three actions that build a credit score, three that lower it, and explain why lenders care. Which summary covers all three requirements accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-federal-state-powers-instruction", title: "Federal, state, or shared: worked example",
     skillId: S_aivoSocialStudies8FederalStatePowers, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-federal-state-powers","steps"],
@@ -396,10 +349,8 @@ const activities: Activity[] = [
   }, [
     "Federalism is the U.S. Constitution's vertical sharing of power between one national government and fifty state governments — separate from the horizontal checks among Congress, the President, and the courts. Under Article I, Section 8, the national government holds enumerated powers that require one unified nationwide rule, such as coining currency, negotiating foreign treaties, declaring war, and regulating interstate commerce. Under the Tenth Amendment, powers not delegated to the nation — like organizing public schools, issuing driver's licenses, and overseeing local zoning — remain reserved to the states so policies can reflect local needs. In the overlapping middle sit concurrent (shared) powers such as taxing, building highways, and operating courts, which both levels need to govern effectively. Follow the worked example step by step; replay or pause any part before continuing.",
     "Federalism is the U.S. Constitution's vertical sharing of power between one national government and fifty state governments — separate from the horizontal checks among Congress, the President, and the courts. Under Article I, Section 8, the national government holds enumerated powers that require one unified nationwide rule, such as coining currency, negotiating foreign treaties, declaring war, and regulating interstate commerce. Under the Tenth Amendment, powers not delegated to the nation — like organizing public schools, issuing driver's licenses, and overseeing local zoning — remain reserved to the states so policies can reflect local needs. In the overlapping middle sit concurrent (shared) powers such as taxing, building highways, and operating courts, which both levels need to govern effectively. Listen or read along; use a key word, tap, or card when ready.",
-    "Federalism is the U.S. Constitution's vertical sharing of power between one national government and fifty state governments — separate from the horizontal checks among Congress, the President, and the courts. Under Article I, Section 8, the national government holds enumerated powers that require one unified nationwide rule, such as coining currency, negotiating foreign treaties, declaring war, and regulating interstate commerce. Under the Tenth Amendment, powers not delegated to the nation — like organizing public schools, issuing driver's licenses, and overseeing local zoning — remain reserved to the states so policies can reflect local needs. In the overlapping middle sit concurrent (shared) powers such as taxing, building highways, and operating courts, which both levels need to govern effectively. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-column federalism Venn mat (Federal / Shared / State), constitutional clause cards, and Tenth Amendment strip mirroring the lesson board while reading aloud; no response is required yet. Say: Federalism is the U.S. Constitution's vertical sharing of power between one national government and fifty state governments — separate from the horizontal checks among Congress, the President, and the courts. Under Article I, Section 8, the national government holds enumerated powers that require one unified nationwide rule, such as coining currency, negotiating foreign treaties, declaring war, and regulating interstate commerce. Under the Tenth Amendment, powers not delegated to the nation — like organizing public schools, issuing driver's licenses, and overseeing local zoning — remain reserved to the states so policies can reflect local needs. In the overlapping middle sit concurrent (shared) powers such as taxing, building highways, and operating courts, which both levels need to govern effectively.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-federal-state-powers-guided", title: "Federal, state, or shared: guided practice",
     skillId: S_aivoSocialStudies8FederalStatePowers, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-federal-state-powers","steps"],
@@ -409,10 +360,8 @@ const activities: Activity[] = [
   }, [
     "Consult the U.S. Federalism Chart in the stimulus. Why did the framers place coining money and negotiating foreign treaties in the Federal column while leaving driver's licenses and public school governance in the State column? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Consult the U.S. Federalism Chart in the stimulus. Why did the framers place coining money and negotiating foreign treaties in the Federal column while leaving driver's licenses and public school governance in the State column? Answer with a single key word, number, tap, or card choice.",
-    "Consult the U.S. Federalism Chart in the stimulus. Why did the framers place coining money and negotiating foreign treaties in the Federal column while leaving driver's licenses and public school governance in the State column? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column federalism Venn mat (Federal / Shared / State), constitutional clause cards, and Tenth Amendment strip on the desk, consult the U.S. Federalism Chart in the stimulus. Why did the framers place coining money and negotiating foreign treaties in the Federal column while leaving driver's licenses and public school governance in the State column? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-federal-state-powers-independent", title: "Federal, state, or shared: independent check",
     skillId: S_aivoSocialStudies8FederalStatePowers, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-federal-state-powers"],
@@ -422,10 +371,8 @@ const activities: Activity[] = [
   }, [
     "A resident pays federal income taxes to the IRS and state income or sales taxes to their state treasury, drives on both U.S. interstate highways and state routes, and can serve on either a county court jury or a federal district court jury. Which category of constitutional powers do taxation, roads, and courts represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A resident pays federal income taxes to the IRS and state income or sales taxes to their state treasury, drives on both U.S. interstate highways and state routes, and can serve on either a county court jury or a federal district court jury. Which category of constitutional powers do taxation, roads, and courts represent? Answer with a single key word, number, tap, or card choice.",
-    "A resident pays federal income taxes to the IRS and state income or sales taxes to their state treasury, drives on both U.S. interstate highways and state routes, and can serve on either a county court jury or a federal district court jury. Which category of constitutional powers do taxation, roads, and courts represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column federalism Venn mat (Federal / Shared / State), constitutional clause cards, and Tenth Amendment strip on the desk, a resident pays federal income taxes to the IRS and state income or sales taxes to their state treasury, drives on both U.S. interstate highways and state routes, and can serve on either a county court jury or a federal district court jury. Which category of constitutional powers do taxation, roads, and courts represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-federal-state-powers-match", title: "Federal, state, or shared: sort and match",
     skillId: S_aivoSocialStudies8FederalStatePowers, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-federal-state-powers"],
@@ -440,10 +387,8 @@ const activities: Activity[] = [
   }, [
     "Sort each government power into the Federal (Enumerated), State (Reserved), or Shared (Concurrent) column as divided by the U.S. Constitution. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each government power into the Federal (Enumerated), State (Reserved), or Shared (Concurrent) column as divided by the U.S. Constitution. Tap, slide, or name each matching pair.",
-    "Sort each government power into the Federal (Enumerated), State (Reserved), or Shared (Concurrent) column as divided by the U.S. Constitution. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-column federalism Venn mat (Federal / Shared / State), constitutional clause cards, and Tenth Amendment strip on the desk, sort each government power into the Federal (Enumerated), State (Reserved), or Shared (Concurrent) column as divided by the U.S. Constitution. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-federal-state-powers-check", title: "Federal, state, or shared: formative check",
     skillId: S_aivoSocialStudies8FederalStatePowers, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-federal-state-powers","rubric-cards"],
@@ -453,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "Suppose one state legislature passes a law attempting to print its own paper dollars and sign a separate defense treaty with a European nation. Why would federal courts immediately strike down that state statute? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose one state legislature passes a law attempting to print its own paper dollars and sign a separate defense treaty with a European nation. Why would federal courts immediately strike down that state statute? Answer with a single key word, number, tap, or card choice.",
-    "Suppose one state legislature passes a law attempting to print its own paper dollars and sign a separate defense treaty with a European nation. Why would federal courts immediately strike down that state statute? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column federalism Venn mat (Federal / Shared / State), constitutional clause cards, and Tenth Amendment strip on the desk, suppose one state legislature passes a law attempting to print its own paper dollars and sign a separate defense treaty with a European nation. Why would federal courts immediately strike down that state statute? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-federal-state-powers-reteach", title: "Federal, state, or shared: another way in",
     skillId: S_aivoSocialStudies8FederalStatePowers, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-federal-state-powers","steps"],
@@ -465,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Use a quick three-question test to place any government power in the right column. Question 1: 'Would fifty different versions of this create national chaos (like 50 currencies, 50 foreign treaties, or 50 declarations of war)?' -> Federal (Enumerated). Question 2: 'Is it everyday community governance not delegated to Congress (like driver's licenses, marriage certificates, or local school districts)?' -> State (Reserved under the 10th Amendment). Question 3: 'Do BOTH Washington, D.C. and your state capital need this power to function (like taxing, borrowing, building roads, and running courts)?' -> Shared (Concurrent). Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a quick three-question test to place any government power in the right column. Question 1: 'Would fifty different versions of this create national chaos (like 50 currencies, 50 foreign treaties, or 50 declarations of war)?' -> Federal (Enumerated). Question 2: 'Is it everyday community governance not delegated to Congress (like driver's licenses, marriage certificates, or local school districts)?' -> State (Reserved under the 10th Amendment). Question 3: 'Do BOTH Washington, D.C. and your state capital need this power to function (like taxing, borrowing, building roads, and running courts)?' -> Shared (Concurrent). Listen or read along; use a key word, tap, or card when ready.",
-    "Use a quick three-question test to place any government power in the right column. Question 1: 'Would fifty different versions of this create national chaos (like 50 currencies, 50 foreign treaties, or 50 declarations of war)?' -> Federal (Enumerated). Question 2: 'Is it everyday community governance not delegated to Congress (like driver's licenses, marriage certificates, or local school districts)?' -> State (Reserved under the 10th Amendment). Question 3: 'Do BOTH Washington, D.C. and your state capital need this power to function (like taxing, borrowing, building roads, and running courts)?' -> Shared (Concurrent). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-column federalism Venn mat (Federal / Shared / State), constitutional clause cards, and Tenth Amendment strip mirroring the lesson board while reading aloud; no response is required yet. Say: Use a quick three-question test to place any government power in the right column. Question 1: 'Would fifty different versions of this create national chaos (like 50 currencies, 50 foreign treaties, or 50 declarations of war)?' -> Federal (Enumerated). Question 2: 'Is it everyday community governance not delegated to Congress (like driver's licenses, marriage certificates, or local school districts)?' -> State (Reserved under the 10th Amendment). Question 3: 'Do BOTH Washington, D.C. and your state capital need this power to function (like taxing, borrowing, building roads, and running courts)?' -> Shared (Concurrent).",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-federal-state-powers-transfer", title: "Federal, state, or shared: statehouse town hall civic Q&A",
     skillId: S_aivoSocialStudies8FederalStatePowers, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -479,10 +420,8 @@ const activities: Activity[] = [
   }, [
     "At a middle-school civic Q&A, a speaker asks why sixteen-year-olds in one state can get a restricted driver's license while another state requires waiting longer, yet a $20 bill works identically in all fifty states. Which constitutional explanation answers both halves? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a middle-school civic Q&A, a speaker asks why sixteen-year-olds in one state can get a restricted driver's license while another state requires waiting longer, yet a $20 bill works identically in all fifty states. Which constitutional explanation answers both halves? Answer with a single key word, number, tap, or card choice.",
-    "At a middle-school civic Q&A, a speaker asks why sixteen-year-olds in one state can get a restricted driver's license while another state requires waiting longer, yet a $20 bill works identically in all fifty states. Which constitutional explanation answers both halves? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column federalism Venn mat (Federal / Shared / State), constitutional clause cards, and Tenth Amendment strip on the desk, at a middle-school civic Q&A, a speaker asks why sixteen-year-olds in one state can get a restricted driver's license while another state requires waiting longer, yet a $20 bill works identically in all fifty states. Which constitutional explanation answers both halves? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-federal-state-powers-show", title: "Federal, state, or shared: show what you know",
     skillId: S_aivoSocialStudies8FederalStatePowers, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-federal-state-powers","rubric-cards","help-cards"],
@@ -493,10 +432,8 @@ const activities: Activity[] = [
   }, [
     "An eighth-grade civics rubric asks you to sort six powers accurately across Federal, State, and Shared columns with constitutional backing. Which grouping places all six powers in the exact right columns? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An eighth-grade civics rubric asks you to sort six powers accurately across Federal, State, and Shared columns with constitutional backing. Which grouping places all six powers in the exact right columns? Answer with a single key word, number, tap, or card choice.",
-    "An eighth-grade civics rubric asks you to sort six powers accurately across Federal, State, and Shared columns with constitutional backing. Which grouping places all six powers in the exact right columns? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column federalism Venn mat (Federal / Shared / State), constitutional clause cards, and Tenth Amendment strip on the desk, an eighth-grade civics rubric asks you to sort six powers accurately across Federal, State, and Shared columns with constitutional backing. Which grouping places all six powers in the exact right columns? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-landmark-case-effects-instruction", title: "Anatomy of a landmark case: worked example",
     skillId: S_aivoSocialStudies8LandmarkCaseEffects, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-landmark-case-effects","steps"],
@@ -505,10 +442,8 @@ const activities: Activity[] = [
   }, [
     "Every landmark Supreme Court decision can be analyzed clearly using a three-part anatomy: (1) the Constitutional Question before the justices, (2) the Court's Ruling and constitutional reasoning, and (3) at least one concrete Effect on American law and daily life. In Brown v. Board of Education (1954), Black families in Kansas, South Carolina, Virginia, and Delaware challenged legally segregated public schools under the Fourteenth Amendment's Equal Protection Clause. A unanimous 9–0 Court led by Chief Justice Earl Warren ruled that 'separate educational facilities are inherently unequal,' striking down Plessy v. Ferguson's 1896 'separate but equal' doctrine in public schooling. Though full integration met fierce resistance and took years of organizing and federal enforcement, Brown stripped segregation by law of constitutional protection and propelled the broader Civil Rights Movement. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every landmark Supreme Court decision can be analyzed clearly using a three-part anatomy: (1) the Constitutional Question before the justices, (2) the Court's Ruling and constitutional reasoning, and (3) at least one concrete Effect on American law and daily life. In Brown v. Board of Education (1954), Black families in Kansas, South Carolina, Virginia, and Delaware challenged legally segregated public schools under the Fourteenth Amendment's Equal Protection Clause. A unanimous 9–0 Court led by Chief Justice Earl Warren ruled that 'separate educational facilities are inherently unequal,' striking down Plessy v. Ferguson's 1896 'separate but equal' doctrine in public schooling. Though full integration met fierce resistance and took years of organizing and federal enforcement, Brown stripped segregation by law of constitutional protection and propelled the broader Civil Rights Movement. Listen or read along; use a key word, tap, or card when ready.",
-    "Every landmark Supreme Court decision can be analyzed clearly using a three-part anatomy: (1) the Constitutional Question before the justices, (2) the Court's Ruling and constitutional reasoning, and (3) at least one concrete Effect on American law and daily life. In Brown v. Board of Education (1954), Black families in Kansas, South Carolina, Virginia, and Delaware challenged legally segregated public schools under the Fourteenth Amendment's Equal Protection Clause. A unanimous 9–0 Court led by Chief Justice Earl Warren ruled that 'separate educational facilities are inherently unequal,' striking down Plessy v. Ferguson's 1896 'separate but equal' doctrine in public schooling. Though full integration met fierce resistance and took years of organizing and federal enforcement, Brown stripped segregation by law of constitutional protection and propelled the broader Civil Rights Movement. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Supreme Court three-part case brief template (Question / Ruling / Effect) and excerpt cards for Brown, Tinker, and Gideon mirroring the lesson board while reading aloud; no response is required yet. Say: Every landmark Supreme Court decision can be analyzed clearly using a three-part anatomy: (1) the Constitutional Question before the justices, (2) the Court's Ruling and constitutional reasoning, and (3) at least one concrete Effect on American law and daily life. In Brown v. Board of Education (1954), Black families in Kansas, South Carolina, Virginia, and Delaware challenged legally segregated public schools under the Fourteenth Amendment's Equal Protection Clause. A unanimous 9–0 Court led by Chief Justice Earl Warren ruled that 'separate educational facilities are inherently unequal,' striking down Plessy v. Ferguson's 1896 'separate but equal' doctrine in public schooling. Though full integration met fierce resistance and took years of organizing and federal enforcement, Brown stripped segregation by law of constitutional protection and propelled the broader Civil Rights Movement.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-landmark-case-effects-guided", title: "Anatomy of a landmark case: guided practice",
     skillId: S_aivoSocialStudies8LandmarkCaseEffects, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-landmark-case-effects","steps"],
@@ -518,10 +453,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Brown v. Board of Education case brief in the stimulus. Which constitutional clause formed the core of the legal question, and what earlier precedent did the Court reject in public education? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Brown v. Board of Education case brief in the stimulus. Which constitutional clause formed the core of the legal question, and what earlier precedent did the Court reject in public education? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Brown v. Board of Education case brief in the stimulus. Which constitutional clause formed the core of the legal question, and what earlier precedent did the Court reject in public education? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Supreme Court three-part case brief template (Question / Ruling / Effect) and excerpt cards for Brown, Tinker, and Gideon on the desk, examine the Brown v. Board of Education case brief in the stimulus. Which constitutional clause formed the core of the legal question, and what earlier precedent did the Court reject in public education? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-landmark-case-effects-independent", title: "Anatomy of a landmark case: independent check",
     skillId: S_aivoSocialStudies8LandmarkCaseEffects, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-landmark-case-effects"],
@@ -531,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "Apply the three-part landmark-case anatomy to Tinker v. Des Moines Independent Community School District (1969), where students wore black armbands to protest the Vietnam War without disrupting classes. Which summary correctly pairs Question, Ruling, and Effect? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the three-part landmark-case anatomy to Tinker v. Des Moines Independent Community School District (1969), where students wore black armbands to protest the Vietnam War without disrupting classes. Which summary correctly pairs Question, Ruling, and Effect? Answer with a single key word, number, tap, or card choice.",
-    "Apply the three-part landmark-case anatomy to Tinker v. Des Moines Independent Community School District (1969), where students wore black armbands to protest the Vietnam War without disrupting classes. Which summary correctly pairs Question, Ruling, and Effect? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Supreme Court three-part case brief template (Question / Ruling / Effect) and excerpt cards for Brown, Tinker, and Gideon on the desk, apply the three-part landmark-case anatomy to Tinker v. Des Moines Independent Community School District (1969), where students wore black armbands to protest the Vietnam War without disrupting classes. Which summary correctly pairs Question, Ruling, and Effect? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-landmark-case-effects-match", title: "Anatomy of a landmark case: sort and match",
     skillId: S_aivoSocialStudies8LandmarkCaseEffects, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-landmark-case-effects"],
@@ -549,10 +480,8 @@ const activities: Activity[] = [
   }, [
     "Match each component of Brown v. Board of Education (1954) to its exact role in a Supreme Court case brief. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each component of Brown v. Board of Education (1954) to its exact role in a Supreme Court case brief. Tap, slide, or name each matching pair.",
-    "Match each component of Brown v. Board of Education (1954) to its exact role in a Supreme Court case brief. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Supreme Court three-part case brief template (Question / Ruling / Effect) and excerpt cards for Brown, Tinker, and Gideon on the desk, match each component of Brown v. Board of Education (1954) to its exact role in a Supreme Court case brief. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-landmark-case-effects-check", title: "Anatomy of a landmark case: formative check",
     skillId: S_aivoSocialStudies8LandmarkCaseEffects, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-landmark-case-effects","rubric-cards"],
@@ -562,10 +491,8 @@ const activities: Activity[] = [
   }, [
     "Why do historians emphasize that Brown v. Board of Education (1954) was a turning point even though many Southern school districts remained segregated for over a decade afterward? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do historians emphasize that Brown v. Board of Education (1954) was a turning point even though many Southern school districts remained segregated for over a decade afterward? Answer with a single key word, number, tap, or card choice.",
-    "Why do historians emphasize that Brown v. Board of Education (1954) was a turning point even though many Southern school districts remained segregated for over a decade afterward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Supreme Court three-part case brief template (Question / Ruling / Effect) and excerpt cards for Brown, Tinker, and Gideon on the desk, why do historians emphasize that Brown v. Board of Education (1954) was a turning point even though many Southern school districts remained segregated for over a decade afterward? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-landmark-case-effects-reteach", title: "Anatomy of a landmark case: another way in",
     skillId: S_aivoSocialStudies8LandmarkCaseEffects, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-landmark-case-effects","steps"],
@@ -574,10 +501,8 @@ const activities: Activity[] = [
   }, [
     "Use the Q-R-E (Question -> Ruling -> Effect) frame to summarize any landmark Supreme Court case cleanly in three sentences. Q (Question): Name the constitutional text at stake — for Brown, the 14th Amendment's Equal Protection Clause; for Tinker, the 1st Amendment; for Gideon v. Wainwright (1963), the 6th Amendment right to counsel. R (Ruling): State how the Court decided and why (e.g., Brown ruled 9–0 that separate schools are inherently unequal). E (Effect): Identify one verifiable real-world change that followed (e.g., ending de jure school segregation and propelling federal civil rights enforcement — or establishing public defender offices after Gideon). Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the Q-R-E (Question -> Ruling -> Effect) frame to summarize any landmark Supreme Court case cleanly in three sentences. Q (Question): Name the constitutional text at stake — for Brown, the 14th Amendment's Equal Protection Clause; for Tinker, the 1st Amendment; for Gideon v. Wainwright (1963), the 6th Amendment right to counsel. R (Ruling): State how the Court decided and why (e.g., Brown ruled 9–0 that separate schools are inherently unequal). E (Effect): Identify one verifiable real-world change that followed (e.g., ending de jure school segregation and propelling federal civil rights enforcement — or establishing public defender offices after Gideon). Listen or read along; use a key word, tap, or card when ready.",
-    "Use the Q-R-E (Question -> Ruling -> Effect) frame to summarize any landmark Supreme Court case cleanly in three sentences. Q (Question): Name the constitutional text at stake — for Brown, the 14th Amendment's Equal Protection Clause; for Tinker, the 1st Amendment; for Gideon v. Wainwright (1963), the 6th Amendment right to counsel. R (Ruling): State how the Court decided and why (e.g., Brown ruled 9–0 that separate schools are inherently unequal). E (Effect): Identify one verifiable real-world change that followed (e.g., ending de jure school segregation and propelling federal civil rights enforcement — or establishing public defender offices after Gideon). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Supreme Court three-part case brief template (Question / Ruling / Effect) and excerpt cards for Brown, Tinker, and Gideon mirroring the lesson board while reading aloud; no response is required yet. Say: Use the Q-R-E (Question -> Ruling -> Effect) frame to summarize any landmark Supreme Court case cleanly in three sentences. Q (Question): Name the constitutional text at stake — for Brown, the 14th Amendment's Equal Protection Clause; for Tinker, the 1st Amendment; for Gideon v. Wainwright (1963), the 6th Amendment right to counsel. R (Ruling): State how the Court decided and why (e.g., Brown ruled 9–0 that separate schools are inherently unequal). E (Effect): Identify one verifiable real-world change that followed (e.g., ending de jure school segregation and propelling federal civil rights enforcement — or establishing public defender offices after Gideon).",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-landmark-case-effects-transfer", title: "Anatomy of a landmark case: youth mock appellate court briefing",
     skillId: S_aivoSocialStudies8LandmarkCaseEffects, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -588,10 +513,8 @@ const activities: Activity[] = [
   }, [
     "A mock-court team must summarize Gideon v. Wainwright (1963), in which Clarence Earl Gideon was denied a court-appointed lawyer in a Florida felony trial because he could not afford one. Which Q-R-E summary is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mock-court team must summarize Gideon v. Wainwright (1963), in which Clarence Earl Gideon was denied a court-appointed lawyer in a Florida felony trial because he could not afford one. Which Q-R-E summary is accurate? Answer with a single key word, number, tap, or card choice.",
-    "A mock-court team must summarize Gideon v. Wainwright (1963), in which Clarence Earl Gideon was denied a court-appointed lawyer in a Florida felony trial because he could not afford one. Which Q-R-E summary is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Supreme Court three-part case brief template (Question / Ruling / Effect) and excerpt cards for Brown, Tinker, and Gideon on the desk, a mock-court team must summarize Gideon v. Wainwright (1963), in which Clarence Earl Gideon was denied a court-appointed lawyer in a Florida felony trial because he could not afford one. Which Q-R-E summary is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-landmark-case-effects-show", title: "Anatomy of a landmark case: show what you know",
     skillId: S_aivoSocialStudies8LandmarkCaseEffects, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-landmark-case-effects","rubric-cards","help-cards"],
@@ -602,10 +525,8 @@ const activities: Activity[] = [
   }, [
     "An eighth-grade civics assessment asks you to summarize Brown v. Board of Education (1954) by naming its constitutional question, its ruling, and one lasting effect. Which brief covers all three elements accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An eighth-grade civics assessment asks you to summarize Brown v. Board of Education (1954) by naming its constitutional question, its ruling, and one lasting effect. Which brief covers all three elements accurately? Answer with a single key word, number, tap, or card choice.",
-    "An eighth-grade civics assessment asks you to summarize Brown v. Board of Education (1954) by naming its constitutional question, its ruling, and one lasting effect. Which brief covers all three elements accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Supreme Court three-part case brief template (Question / Ruling / Effect) and excerpt cards for Brown, Tinker, and Gideon on the desk, an eighth-grade civics assessment asks you to summarize Brown v. Board of Education (1954) by naming its constitutional question, its ruling, and one lasting effect. Which brief covers all three elements accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-loan-total-cost-instruction", title: "The loan's real price tag: worked example",
     skillId: S_aivoSocialStudies8LoanTotalCost, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-loan-total-cost","steps"],
@@ -614,10 +535,8 @@ const activities: Activity[] = [
   }, [
     "Borrowers often make an expensive mistake by looking only at a loan's monthly payment instead of computing its total repayment across the entire term. To find the real price tag of an installment loan, multiply the monthly payment by the total number of months, then subtract the original principal to isolate total interest paid. In the $12,000 used-car example, Offer B looks tempting at $240.46 per month — $124.60 less each month than Offer A's $365.06 — yet stretching repayment to 60 months at 7.5% APR pushes total repayment to $14,427.60 ($2,427.60 in interest), costing $1,285.44 MORE than Offer A's $13,142.16. A smart financial decision checks BOTH numbers: total lifetime cost AND whether the monthly payment fits safely inside the household's realistic monthly budget. Follow the worked example step by step; replay or pause any part before continuing.",
     "Borrowers often make an expensive mistake by looking only at a loan's monthly payment instead of computing its total repayment across the entire term. To find the real price tag of an installment loan, multiply the monthly payment by the total number of months, then subtract the original principal to isolate total interest paid. In the $12,000 used-car example, Offer B looks tempting at $240.46 per month — $124.60 less each month than Offer A's $365.06 — yet stretching repayment to 60 months at 7.5% APR pushes total repayment to $14,427.60 ($2,427.60 in interest), costing $1,285.44 MORE than Offer A's $13,142.16. A smart financial decision checks BOTH numbers: total lifetime cost AND whether the monthly payment fits safely inside the household's realistic monthly budget. Listen or read along; use a key word, tap, or card when ready.",
-    "Borrowers often make an expensive mistake by looking only at a loan's monthly payment instead of computing its total repayment across the entire term. To find the real price tag of an installment loan, multiply the monthly payment by the total number of months, then subtract the original principal to isolate total interest paid. In the $12,000 used-car example, Offer B looks tempting at $240.46 per month — $124.60 less each month than Offer A's $365.06 — yet stretching repayment to 60 months at 7.5% APR pushes total repayment to $14,427.60 ($2,427.60 in interest), costing $1,285.44 MORE than Offer A's $13,142.16. A smart financial decision checks BOTH numbers: total lifetime cost AND whether the monthly payment fits safely inside the household's realistic monthly budget. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-offer auto-loan disclosure sheet, calculator, and monthly-vs-total repayment worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Borrowers often make an expensive mistake by looking only at a loan's monthly payment instead of computing its total repayment across the entire term. To find the real price tag of an installment loan, multiply the monthly payment by the total number of months, then subtract the original principal to isolate total interest paid. In the $12,000 used-car example, Offer B looks tempting at $240.46 per month — $124.60 less each month than Offer A's $365.06 — yet stretching repayment to 60 months at 7.5% APR pushes total repayment to $14,427.60 ($2,427.60 in interest), costing $1,285.44 MORE than Offer A's $13,142.16. A smart financial decision checks BOTH numbers: total lifetime cost AND whether the monthly payment fits safely inside the household's realistic monthly budget.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-loan-total-cost-guided", title: "The loan's real price tag: guided practice",
     skillId: S_aivoSocialStudies8LoanTotalCost, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-loan-total-cost","steps"],
@@ -627,10 +546,8 @@ const activities: Activity[] = [
   }, [
     "Review the $12,000.00 auto-loan comparison in the stimulus. How much more total interest does Offer B charge over 60 months compared with Offer A over 36 months? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the $12,000.00 auto-loan comparison in the stimulus. How much more total interest does Offer B charge over 60 months compared with Offer A over 36 months? Answer with a single key word, number, tap, or card choice.",
-    "Review the $12,000.00 auto-loan comparison in the stimulus. How much more total interest does Offer B charge over 60 months compared with Offer A over 36 months? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-offer auto-loan disclosure sheet, calculator, and monthly-vs-total repayment worksheet on the desk, review the $12,000.00 auto-loan comparison in the stimulus. How much more total interest does Offer B charge over 60 months compared with Offer A over 36 months? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-loan-total-cost-independent", title: "The loan's real price tag: independent check",
     skillId: S_aivoSocialStudies8LoanTotalCost, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-loan-total-cost"],
@@ -640,10 +557,8 @@ const activities: Activity[] = [
   }, [
     "Elena is borrowing $8,000.00 for a reliable commuter hatchback and can comfortably afford up to $380 per month. Loan 1 is 6.0% APR for 24 months at $354.56/month; Loan 2 is 9.0% APR for 48 months at $199.08/month. What are the exact total repayments, and which pick is best defended for Elena? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena is borrowing $8,000.00 for a reliable commuter hatchback and can comfortably afford up to $380 per month. Loan 1 is 6.0% APR for 24 months at $354.56/month; Loan 2 is 9.0% APR for 48 months at $199.08/month. What are the exact total repayments, and which pick is best defended for Elena? Answer with a single key word, number, tap, or card choice.",
-    "Elena is borrowing $8,000.00 for a reliable commuter hatchback and can comfortably afford up to $380 per month. Loan 1 is 6.0% APR for 24 months at $354.56/month; Loan 2 is 9.0% APR for 48 months at $199.08/month. What are the exact total repayments, and which pick is best defended for Elena? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-offer auto-loan disclosure sheet, calculator, and monthly-vs-total repayment worksheet on the desk, elena is borrowing $8,000.00 for a reliable commuter hatchback and can comfortably afford up to $380 per month. Loan 1 is 6.0% APR for 24 months at $354.56/month; Loan 2 is 9.0% APR for 48 months at $199.08/month. What are the exact total repayments, and which pick is best defended for Elena? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-loan-total-cost-match", title: "The loan's real price tag: sort and match",
     skillId: S_aivoSocialStudies8LoanTotalCost, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-loan-total-cost"],
@@ -658,10 +573,8 @@ const activities: Activity[] = [
   }, [
     "Match each figure from the $12,000 used-car comparison (Offer A: $365.06 x 36 vs. Offer B: $240.46 x 60) to what it measures. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each figure from the $12,000 used-car comparison (Offer A: $365.06 x 36 vs. Offer B: $240.46 x 60) to what it measures. Tap, slide, or name each matching pair.",
-    "Match each figure from the $12,000 used-car comparison (Offer A: $365.06 x 36 vs. Offer B: $240.46 x 60) to what it measures. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-offer auto-loan disclosure sheet, calculator, and monthly-vs-total repayment worksheet on the desk, match each figure from the $12,000 used-car comparison (Offer A: $365.06 x 36 vs. Offer B: $240.46 x 60) to what it measures. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-loan-total-cost-check", title: "The loan's real price tag: formative check",
     skillId: S_aivoSocialStudies8LoanTotalCost, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-loan-total-cost","rubric-cards"],
@@ -671,10 +584,8 @@ const activities: Activity[] = [
   }, [
     "A bank offers two loans for $15,000.00 at the EXACT SAME 6.0% APR: Plan X runs 36 months at $456.33/month ($16,427.88 total), while Plan Y runs 60 months at $289.99/month ($17,399.40 total). Why does Plan Y cost $971.52 more even though the APR is identical? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bank offers two loans for $15,000.00 at the EXACT SAME 6.0% APR: Plan X runs 36 months at $456.33/month ($16,427.88 total), while Plan Y runs 60 months at $289.99/month ($17,399.40 total). Why does Plan Y cost $971.52 more even though the APR is identical? Answer with a single key word, number, tap, or card choice.",
-    "A bank offers two loans for $15,000.00 at the EXACT SAME 6.0% APR: Plan X runs 36 months at $456.33/month ($16,427.88 total), while Plan Y runs 60 months at $289.99/month ($17,399.40 total). Why does Plan Y cost $971.52 more even though the APR is identical? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-offer auto-loan disclosure sheet, calculator, and monthly-vs-total repayment worksheet on the desk, a bank offers two loans for $15,000.00 at the EXACT SAME 6.0% APR: Plan X runs 36 months at $456.33/month ($16,427.88 total), while Plan Y runs 60 months at $289.99/month ($17,399.40 total). Why does Plan Y cost $971.52 more even though the APR is identical? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-loan-total-cost-reteach", title: "The loan's real price tag: another way in",
     skillId: S_aivoSocialStudies8LoanTotalCost, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-loan-total-cost","steps"],
@@ -683,10 +594,8 @@ const activities: Activity[] = [
   }, [
     "Always run a three-line calculator audit on any two loan offers before choosing. Line 1 (Total Paid): `Monthly Payment x Months`. Line 2 (Real Borrowing Cost): `Total Paid - Original Principal = Total Interest`. Line 3 (Budget Check + Defense): Compare the interest savings of the shorter/lower-APR loan against the monthly cash-flow room in your budget. If you can afford the shorter loan's monthly payment safely (with room left for emergencies), pick it to save hundreds or thousands in interest; if that higher payment would cause missed rent or bills, either choose a less expensive item or weigh the extra interest explicitly before taking a longer term. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always run a three-line calculator audit on any two loan offers before choosing. Line 1 (Total Paid): `Monthly Payment x Months`. Line 2 (Real Borrowing Cost): `Total Paid - Original Principal = Total Interest`. Line 3 (Budget Check + Defense): Compare the interest savings of the shorter/lower-APR loan against the monthly cash-flow room in your budget. If you can afford the shorter loan's monthly payment safely (with room left for emergencies), pick it to save hundreds or thousands in interest; if that higher payment would cause missed rent or bills, either choose a less expensive item or weigh the extra interest explicitly before taking a longer term. Listen or read along; use a key word, tap, or card when ready.",
-    "Always run a three-line calculator audit on any two loan offers before choosing. Line 1 (Total Paid): `Monthly Payment x Months`. Line 2 (Real Borrowing Cost): `Total Paid - Original Principal = Total Interest`. Line 3 (Budget Check + Defense): Compare the interest savings of the shorter/lower-APR loan against the monthly cash-flow room in your budget. If you can afford the shorter loan's monthly payment safely (with room left for emergencies), pick it to save hundreds or thousands in interest; if that higher payment would cause missed rent or bills, either choose a less expensive item or weigh the extra interest explicitly before taking a longer term. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-offer auto-loan disclosure sheet, calculator, and monthly-vs-total repayment worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Always run a three-line calculator audit on any two loan offers before choosing. Line 1 (Total Paid): `Monthly Payment x Months`. Line 2 (Real Borrowing Cost): `Total Paid - Original Principal = Total Interest`. Line 3 (Budget Check + Defense): Compare the interest savings of the shorter/lower-APR loan against the monthly cash-flow room in your budget. If you can afford the shorter loan's monthly payment safely (with room left for emergencies), pick it to save hundreds or thousands in interest; if that higher payment would cause missed rent or bills, either choose a less expensive item or weigh the extra interest explicitly before taking a longer term.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-loan-total-cost-transfer", title: "The loan's real price tag: small-business delivery van financing",
     skillId: S_aivoSocialStudies8LoanTotalCost, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -697,10 +606,8 @@ const activities: Activity[] = [
   }, [
     "A landscaping startup borrows $10,000.00 for equipment with $350/month budgeted for debt service. Offer 1 charges 6.0% APR for 36 months ($304.22/month); Offer 2 charges 8.0% APR for 60 months ($202.76/month). Which analysis accurately compares total cost and recommends a defensible choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A landscaping startup borrows $10,000.00 for equipment with $350/month budgeted for debt service. Offer 1 charges 6.0% APR for 36 months ($304.22/month); Offer 2 charges 8.0% APR for 60 months ($202.76/month). Which analysis accurately compares total cost and recommends a defensible choice? Answer with a single key word, number, tap, or card choice.",
-    "A landscaping startup borrows $10,000.00 for equipment with $350/month budgeted for debt service. Offer 1 charges 6.0% APR for 36 months ($304.22/month); Offer 2 charges 8.0% APR for 60 months ($202.76/month). Which analysis accurately compares total cost and recommends a defensible choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-offer auto-loan disclosure sheet, calculator, and monthly-vs-total repayment worksheet on the desk, a landscaping startup borrows $10,000.00 for equipment with $350/month budgeted for debt service. Offer 1 charges 6.0% APR for 36 months ($304.22/month); Offer 2 charges 8.0% APR for 60 months ($202.76/month). Which analysis accurately compares total cost and recommends a defensible choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-loan-total-cost-show", title: "The loan's real price tag: show what you know",
     skillId: S_aivoSocialStudies8LoanTotalCost, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-loan-total-cost","rubric-cards","help-cards"],
@@ -711,10 +618,8 @@ const activities: Activity[] = [
   }, [
     "Compare two offers to borrow $6,000.00 for technical-school tools when your safe monthly payment limit is $280: Offer Alpha is 5.0% APR for 24 months ($263.23/month); Offer Beta is 8.0% APR for 36 months ($188.02/month). Which response computes both exact totals and defends the best choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two offers to borrow $6,000.00 for technical-school tools when your safe monthly payment limit is $280: Offer Alpha is 5.0% APR for 24 months ($263.23/month); Offer Beta is 8.0% APR for 36 months ($188.02/month). Which response computes both exact totals and defends the best choice? Answer with a single key word, number, tap, or card choice.",
-    "Compare two offers to borrow $6,000.00 for technical-school tools when your safe monthly payment limit is $280: Offer Alpha is 5.0% APR for 24 months ($263.23/month); Offer Beta is 8.0% APR for 36 months ($188.02/month). Which response computes both exact totals and defends the best choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-offer auto-loan disclosure sheet, calculator, and monthly-vs-total repayment worksheet on the desk, compare two offers to borrow $6,000.00 for technical-school tools when your safe monthly payment limit is $280: Offer Alpha is 5.0% APR for 24 months ($263.23/month); Offer Beta is 8.0% APR for 36 months ($188.02/month). Which response computes both exact totals and defends the best choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-policy-gains-costs-instruction", title: "Audit one economic policy: worked example",
     skillId: S_aivoSocialStudies8PolicyGainsCosts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-policy-gains-costs","steps"],
@@ -723,10 +628,8 @@ const activities: Activity[] = [
   }, [
     "In economics, no major public policy — whether an import tariff, a city minimum-wage hike, or a local sales tax — delivers pure benefits with zero costs. A rigorous C3 policy audit tracks three distinct lanes: (1) Who gains directly? (2) Who pays or absorbs higher costs? and (3) What secondary side effect or ripple can follow? Take a 25% steel tariff: domestic steel mills and steelworkers gain protection from lower-priced foreign steel and the treasury collects tariff revenue, yet domestic automakers, builders, and consumers pay higher prices for steel-based goods — and foreign trading partners may retaliate with tariffs targeting American farmers. Applying the same three-lane audit to taxes and wage laws equips citizens to weigh real trade-offs rather than slogans. Follow the worked example step by step; replay or pause any part before continuing.",
     "In economics, no major public policy — whether an import tariff, a city minimum-wage hike, or a local sales tax — delivers pure benefits with zero costs. A rigorous C3 policy audit tracks three distinct lanes: (1) Who gains directly? (2) Who pays or absorbs higher costs? and (3) What secondary side effect or ripple can follow? Take a 25% steel tariff: domestic steel mills and steelworkers gain protection from lower-priced foreign steel and the treasury collects tariff revenue, yet domestic automakers, builders, and consumers pay higher prices for steel-based goods — and foreign trading partners may retaliate with tariffs targeting American farmers. Applying the same three-lane audit to taxes and wage laws equips citizens to weigh real trade-offs rather than slogans. Listen or read along; use a key word, tap, or card when ready.",
-    "In economics, no major public policy — whether an import tariff, a city minimum-wage hike, or a local sales tax — delivers pure benefits with zero costs. A rigorous C3 policy audit tracks three distinct lanes: (1) Who gains directly? (2) Who pays or absorbs higher costs? and (3) What secondary side effect or ripple can follow? Take a 25% steel tariff: domestic steel mills and steelworkers gain protection from lower-priced foreign steel and the treasury collects tariff revenue, yet domestic automakers, builders, and consumers pay higher prices for steel-based goods — and foreign trading partners may retaliate with tariffs targeting American farmers. Applying the same three-lane audit to taxes and wage laws equips citizens to weigh real trade-offs rather than slogans. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful economic policy audit grid (Who Gains / Who Pays / Side Effect) and three policy brief cards (tariff, wage floor, excise tax) mirroring the lesson board while reading aloud; no response is required yet. Say: In economics, no major public policy — whether an import tariff, a city minimum-wage hike, or a local sales tax — delivers pure benefits with zero costs. A rigorous C3 policy audit tracks three distinct lanes: (1) Who gains directly? (2) Who pays or absorbs higher costs? and (3) What secondary side effect or ripple can follow? Take a 25% steel tariff: domestic steel mills and steelworkers gain protection from lower-priced foreign steel and the treasury collects tariff revenue, yet domestic automakers, builders, and consumers pay higher prices for steel-based goods — and foreign trading partners may retaliate with tariffs targeting American farmers. Applying the same three-lane audit to taxes and wage laws equips citizens to weigh real trade-offs rather than slogans.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-policy-gains-costs-guided", title: "Audit one economic policy: guided practice",
     skillId: S_aivoSocialStudies8PolicyGainsCosts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-policy-gains-costs","steps"],
@@ -736,10 +639,8 @@ const activities: Activity[] = [
   }, [
     "Review the 25% Steel Tariff audit in the stimulus. Besides consumers paying higher prices for metal goods, which domestic U.S. group bears direct input costs from the tariff? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the 25% Steel Tariff audit in the stimulus. Besides consumers paying higher prices for metal goods, which domestic U.S. group bears direct input costs from the tariff? Answer with a single key word, number, tap, or card choice.",
-    "Review the 25% Steel Tariff audit in the stimulus. Besides consumers paying higher prices for metal goods, which domestic U.S. group bears direct input costs from the tariff? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful economic policy audit grid (Who Gains / Who Pays / Side Effect) and three policy brief cards (tariff, wage floor, excise tax) on the desk, review the 25% Steel Tariff audit in the stimulus. Besides consumers paying higher prices for metal goods, which domestic U.S. group bears direct input costs from the tariff? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-policy-gains-costs-independent", title: "Audit one economic policy: independent check",
     skillId: S_aivoSocialStudies8PolicyGainsCosts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-policy-gains-costs"],
@@ -749,10 +650,8 @@ const activities: Activity[] = [
   }, [
     "A city raises its local minimum wage from $12 to $15 per hour. Applying the three-lane policy audit (gains, costs, side effect), which analysis captures all three dimensions evenly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city raises its local minimum wage from $12 to $15 per hour. Applying the three-lane policy audit (gains, costs, side effect), which analysis captures all three dimensions evenly? Answer with a single key word, number, tap, or card choice.",
-    "A city raises its local minimum wage from $12 to $15 per hour. Applying the three-lane policy audit (gains, costs, side effect), which analysis captures all three dimensions evenly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful economic policy audit grid (Who Gains / Who Pays / Side Effect) and three policy brief cards (tariff, wage floor, excise tax) on the desk, a city raises its local minimum wage from $12 to $15 per hour. Applying the three-lane policy audit (gains, costs, side effect), which analysis captures all three dimensions evenly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-policy-gains-costs-match", title: "Audit one economic policy: sort and match",
     skillId: S_aivoSocialStudies8PolicyGainsCosts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-policy-gains-costs"],
@@ -767,10 +666,8 @@ const activities: Activity[] = [
   }, [
     "Classify each outcome of a 25% import tariff on foreign steel into Who Gains, Who Pays, or Secondary Side Effect. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each outcome of a 25% import tariff on foreign steel into Who Gains, Who Pays, or Secondary Side Effect. Tap, slide, or name each matching pair.",
-    "Classify each outcome of a 25% import tariff on foreign steel into Who Gains, Who Pays, or Secondary Side Effect. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful economic policy audit grid (Who Gains / Who Pays / Side Effect) and three policy brief cards (tariff, wage floor, excise tax) on the desk, classify each outcome of a 25% import tariff on foreign steel into Who Gains, Who Pays, or Secondary Side Effect. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-policy-gains-costs-check", title: "Audit one economic policy: formative check",
     skillId: S_aivoSocialStudies8PolicyGainsCosts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-policy-gains-costs","rubric-cards"],
@@ -780,10 +677,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a county adds a 1% retail sales tax on everyday purchases to fund expanded bus routes and wheelchair-accessible transit stops. What is a predictable distributional cost economists highlight for a flat sales tax? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a county adds a 1% retail sales tax on everyday purchases to fund expanded bus routes and wheelchair-accessible transit stops. What is a predictable distributional cost economists highlight for a flat sales tax? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a county adds a 1% retail sales tax on everyday purchases to fund expanded bus routes and wheelchair-accessible transit stops. What is a predictable distributional cost economists highlight for a flat sales tax? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful economic policy audit grid (Who Gains / Who Pays / Side Effect) and three policy brief cards (tariff, wage floor, excise tax) on the desk, suppose a county adds a 1% retail sales tax on everyday purchases to fund expanded bus routes and wheelchair-accessible transit stops. What is a predictable distributional cost economists highlight for a flat sales tax? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-policy-gains-costs-reteach", title: "Audit one economic policy: another way in",
     skillId: S_aivoSocialStudies8PolicyGainsCosts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-policy-gains-costs","steps"],
@@ -792,10 +687,8 @@ const activities: Activity[] = [
   }, [
     "Never audit an economic policy with a single column. Draw three equal columns on your sheet: Column 1 = Direct Winners (who gets higher pay, protection, or public services?), Column 2 = Direct Payers (whose taxes, input costs, payroll bills, or retail prices go up?), and Column 3 = Unintended Ripple (how might businesses, shoppers, or foreign governments respond — such as retaliatory tariffs, automation, or cross-border shopping?). Checking all three columns ensures your evaluation is balanced, specific, and grounded in economic cause and effect. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never audit an economic policy with a single column. Draw three equal columns on your sheet: Column 1 = Direct Winners (who gets higher pay, protection, or public services?), Column 2 = Direct Payers (whose taxes, input costs, payroll bills, or retail prices go up?), and Column 3 = Unintended Ripple (how might businesses, shoppers, or foreign governments respond — such as retaliatory tariffs, automation, or cross-border shopping?). Checking all three columns ensures your evaluation is balanced, specific, and grounded in economic cause and effect. Listen or read along; use a key word, tap, or card when ready.",
-    "Never audit an economic policy with a single column. Draw three equal columns on your sheet: Column 1 = Direct Winners (who gets higher pay, protection, or public services?), Column 2 = Direct Payers (whose taxes, input costs, payroll bills, or retail prices go up?), and Column 3 = Unintended Ripple (how might businesses, shoppers, or foreign governments respond — such as retaliatory tariffs, automation, or cross-border shopping?). Checking all three columns ensures your evaluation is balanced, specific, and grounded in economic cause and effect. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful economic policy audit grid (Who Gains / Who Pays / Side Effect) and three policy brief cards (tariff, wage floor, excise tax) mirroring the lesson board while reading aloud; no response is required yet. Say: Never audit an economic policy with a single column. Draw three equal columns on your sheet: Column 1 = Direct Winners (who gets higher pay, protection, or public services?), Column 2 = Direct Payers (whose taxes, input costs, payroll bills, or retail prices go up?), and Column 3 = Unintended Ripple (how might businesses, shoppers, or foreign governments respond — such as retaliatory tariffs, automation, or cross-border shopping?). Checking all three columns ensures your evaluation is balanced, specific, and grounded in economic cause and effect.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-policy-gains-costs-transfer", title: "Audit one economic policy: city council beverage tax hearing",
     skillId: S_aivoSocialStudies8PolicyGainsCosts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -806,10 +699,8 @@ const activities: Activity[] = [
   }, [
     "A city proposes a $0.02-per-ounce excise tax on sugary sodas to fund neighborhood youth sports fields and parks. Which three-part policy audit best informs the city council? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city proposes a $0.02-per-ounce excise tax on sugary sodas to fund neighborhood youth sports fields and parks. Which three-part policy audit best informs the city council? Answer with a single key word, number, tap, or card choice.",
-    "A city proposes a $0.02-per-ounce excise tax on sugary sodas to fund neighborhood youth sports fields and parks. Which three-part policy audit best informs the city council? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful economic policy audit grid (Who Gains / Who Pays / Side Effect) and three policy brief cards (tariff, wage floor, excise tax) on the desk, a city proposes a $0.02-per-ounce excise tax on sugary sodas to fund neighborhood youth sports fields and parks. Which three-part policy audit best informs the city council? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-policy-gains-costs-show", title: "Audit one economic policy: show what you know",
     skillId: S_aivoSocialStudies8PolicyGainsCosts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-policy-gains-costs","rubric-cards","help-cards"],
@@ -820,10 +711,8 @@ const activities: Activity[] = [
   }, [
     "An eighth-grade economics brief asks you to audit one economic policy — the 25% imported steel tariff — naming who gains, who pays, and one side effect. Which response completes all three parts accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An eighth-grade economics brief asks you to audit one economic policy — the 25% imported steel tariff — naming who gains, who pays, and one side effect. Which response completes all three parts accurately? Answer with a single key word, number, tap, or card choice.",
-    "An eighth-grade economics brief asks you to audit one economic policy — the 25% imported steel tariff — naming who gains, who pays, and one side effect. Which response completes all three parts accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful economic policy audit grid (Who Gains / Who Pays / Side Effect) and three policy brief cards (tariff, wage floor, excise tax) on the desk, an eighth-grade economics brief asks you to audit one economic policy — the 25% imported steel tariff — naming who gains, who pays, and one side effect. Which response completes all three parts accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-rails-redraw-map-instruction", title: "Canals and rails move the people: worked example",
     skillId: S_aivoSocialStudies8RailsRedrawMap, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-rails-redraw-map","steps"],
@@ -832,10 +721,8 @@ const activities: Activity[] = [
   }, [
     "Comparing U.S. maps from 1820 and 1870 reveals how transportation revolutions physically redrew where Americans lived, farmed, and built factories. Before 1825, moving heavy wheat, lumber, or iron overland by horse wagon was ruinously expensive — about $100 per ton from Lake Erie to New York — keeping cities clustered along oceans and navigable rivers. Opening the Erie Canal in 1825 slashed shipping costs by roughly ninety percent, turning interior canal towns like Rochester and Buffalo into booming milling centers and routing Great Lakes grain straight to New York Harbor. Then railroads went even further: iron tracks climbed grades and crossed prairies where no river flowed, transforming rail junctions like Chicago and Atlanta into industrial powerhouses while leaving bypassed river landings and stagecoach towns behind. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing U.S. maps from 1820 and 1870 reveals how transportation revolutions physically redrew where Americans lived, farmed, and built factories. Before 1825, moving heavy wheat, lumber, or iron overland by horse wagon was ruinously expensive — about $100 per ton from Lake Erie to New York — keeping cities clustered along oceans and navigable rivers. Opening the Erie Canal in 1825 slashed shipping costs by roughly ninety percent, turning interior canal towns like Rochester and Buffalo into booming milling centers and routing Great Lakes grain straight to New York Harbor. Then railroads went even further: iron tracks climbed grades and crossed prairies where no river flowed, transforming rail junctions like Chicago and Atlanta into industrial powerhouses while leaving bypassed river landings and stagecoach towns behind. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing U.S. maps from 1820 and 1870 reveals how transportation revolutions physically redrew where Americans lived, farmed, and built factories. Before 1825, moving heavy wheat, lumber, or iron overland by horse wagon was ruinously expensive — about $100 per ton from Lake Erie to New York — keeping cities clustered along oceans and navigable rivers. Opening the Erie Canal in 1825 slashed shipping costs by roughly ninety percent, turning interior canal towns like Rochester and Buffalo into booming milling centers and routing Great Lakes grain straight to New York Harbor. Then railroads went even further: iron tracks climbed grades and crossed prairies where no river flowed, transforming rail junctions like Chicago and Atlanta into industrial powerhouses while leaving bypassed river landings and stagecoach towns behind. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful before-and-after 1820 vs. 1870 U.S. transport & urban-growth maps, freight-cost chart, and regional shift organizer mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing U.S. maps from 1820 and 1870 reveals how transportation revolutions physically redrew where Americans lived, farmed, and built factories. Before 1825, moving heavy wheat, lumber, or iron overland by horse wagon was ruinously expensive — about $100 per ton from Lake Erie to New York — keeping cities clustered along oceans and navigable rivers. Opening the Erie Canal in 1825 slashed shipping costs by roughly ninety percent, turning interior canal towns like Rochester and Buffalo into booming milling centers and routing Great Lakes grain straight to New York Harbor. Then railroads went even further: iron tracks climbed grades and crossed prairies where no river flowed, transforming rail junctions like Chicago and Atlanta into industrial powerhouses while leaving bypassed river landings and stagecoach towns behind.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-rails-redraw-map-guided", title: "Canals and rails move the people: guided practice",
     skillId: S_aivoSocialStudies8RailsRedrawMap, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-rails-redraw-map","steps"],
@@ -845,10 +732,8 @@ const activities: Activity[] = [
   }, [
     "Compare the 1820 and 1825–1870 spatial evidence in the stimulus. Why did Chicago's population leap from 4,470 in 1840 to nearly 299,000 by 1870? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the 1820 and 1825–1870 spatial evidence in the stimulus. Why did Chicago's population leap from 4,470 in 1840 to nearly 299,000 by 1870? Answer with a single key word, number, tap, or card choice.",
-    "Compare the 1820 and 1825–1870 spatial evidence in the stimulus. Why did Chicago's population leap from 4,470 in 1840 to nearly 299,000 by 1870? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful before-and-after 1820 vs. 1870 U.S. transport & urban-growth maps, freight-cost chart, and regional shift organizer on the desk, compare the 1820 and 1825–1870 spatial evidence in the stimulus. Why did Chicago's population leap from 4,470 in 1840 to nearly 299,000 by 1870? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-rails-redraw-map-independent", title: "Canals and rails move the people: independent check",
     skillId: S_aivoSocialStudies8RailsRedrawMap, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-rails-redraw-map"],
@@ -858,10 +743,8 @@ const activities: Activity[] = [
   }, [
     "Before the Erie Canal opened in 1825, most Ohio Valley and Great Lakes farmers floated surplus grain south down the Mississippi River to New Orleans. How did the Erie Canal and later east-west railroads alter that geographic trade pattern? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before the Erie Canal opened in 1825, most Ohio Valley and Great Lakes farmers floated surplus grain south down the Mississippi River to New Orleans. How did the Erie Canal and later east-west railroads alter that geographic trade pattern? Answer with a single key word, number, tap, or card choice.",
-    "Before the Erie Canal opened in 1825, most Ohio Valley and Great Lakes farmers floated surplus grain south down the Mississippi River to New Orleans. How did the Erie Canal and later east-west railroads alter that geographic trade pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful before-and-after 1820 vs. 1870 U.S. transport & urban-growth maps, freight-cost chart, and regional shift organizer on the desk, before the Erie Canal opened in 1825, most Ohio Valley and Great Lakes farmers floated surplus grain south down the Mississippi River to New Orleans. How did the Erie Canal and later east-west railroads alter that geographic trade pattern? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-rails-redraw-map-match", title: "Canals and rails move the people: sort and match",
     skillId: S_aivoSocialStudies8RailsRedrawMap, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-rails-redraw-map"],
@@ -876,10 +759,8 @@ const activities: Activity[] = [
   }, [
     "Match each 19th-century settlement or economic change to whether it grew rapidly or faded as canals and railroads redrew the U.S. map. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each 19th-century settlement or economic change to whether it grew rapidly or faded as canals and railroads redrew the U.S. map. Tap, slide, or name each matching pair.",
-    "Match each 19th-century settlement or economic change to whether it grew rapidly or faded as canals and railroads redrew the U.S. map. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful before-and-after 1820 vs. 1870 U.S. transport & urban-growth maps, freight-cost chart, and regional shift organizer on the desk, match each 19th-century settlement or economic change to whether it grew rapidly or faded as canals and railroads redrew the U.S. map. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-rails-redraw-map-check", title: "Canals and rails move the people: formative check",
     skillId: S_aivoSocialStudies8RailsRedrawMap, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-rails-redraw-map","rubric-cards"],
@@ -889,10 +770,8 @@ const activities: Activity[] = [
   }, [
     "What crucial geographic limit did railroads overcome in the 1850s–1880s that even successful canals like the Erie Canal could not fully solve? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What crucial geographic limit did railroads overcome in the 1850s–1880s that even successful canals like the Erie Canal could not fully solve? Answer with a single key word, number, tap, or card choice.",
-    "What crucial geographic limit did railroads overcome in the 1850s–1880s that even successful canals like the Erie Canal could not fully solve? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful before-and-after 1820 vs. 1870 U.S. transport & urban-growth maps, freight-cost chart, and regional shift organizer on the desk, what crucial geographic limit did railroads overcome in the 1850s–1880s that even successful canals like the Erie Canal could not fully solve? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-rails-redraw-map-reteach", title: "Canals and rails move the people: another way in",
     skillId: S_aivoSocialStudies8RailsRedrawMap, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-rails-redraw-map","steps"],
@@ -901,10 +780,8 @@ const activities: Activity[] = [
   }, [
     "Read before-and-after transportation maps with a simple geographic rule: 'Where shipping cost drops, jobs and people cluster.' On the 1820 'Before' map, dots crowd tightly along Atlantic ports and big rivers because wagons cost ~$100/ton. On the 1825–1870 'After' map, follow the blue Erie Canal line (boom towns: Buffalo, Rochester, NYC) and then the spiderweb of black railroad tracks (boom junctions: Chicago, Atlanta, Omaha, plus western railheads). Towns wired into the new network exploded with mills, stockyards, and factories; towns skipped by the tracks often stayed small or shrank. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read before-and-after transportation maps with a simple geographic rule: 'Where shipping cost drops, jobs and people cluster.' On the 1820 'Before' map, dots crowd tightly along Atlantic ports and big rivers because wagons cost ~$100/ton. On the 1825–1870 'After' map, follow the blue Erie Canal line (boom towns: Buffalo, Rochester, NYC) and then the spiderweb of black railroad tracks (boom junctions: Chicago, Atlanta, Omaha, plus western railheads). Towns wired into the new network exploded with mills, stockyards, and factories; towns skipped by the tracks often stayed small or shrank. Listen or read along; use a key word, tap, or card when ready.",
-    "Read before-and-after transportation maps with a simple geographic rule: 'Where shipping cost drops, jobs and people cluster.' On the 1820 'Before' map, dots crowd tightly along Atlantic ports and big rivers because wagons cost ~$100/ton. On the 1825–1870 'After' map, follow the blue Erie Canal line (boom towns: Buffalo, Rochester, NYC) and then the spiderweb of black railroad tracks (boom junctions: Chicago, Atlanta, Omaha, plus western railheads). Towns wired into the new network exploded with mills, stockyards, and factories; towns skipped by the tracks often stayed small or shrank. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful before-and-after 1820 vs. 1870 U.S. transport & urban-growth maps, freight-cost chart, and regional shift organizer mirroring the lesson board while reading aloud; no response is required yet. Say: Read before-and-after transportation maps with a simple geographic rule: 'Where shipping cost drops, jobs and people cluster.' On the 1820 'Before' map, dots crowd tightly along Atlantic ports and big rivers because wagons cost ~$100/ton. On the 1825–1870 'After' map, follow the blue Erie Canal line (boom towns: Buffalo, Rochester, NYC) and then the spiderweb of black railroad tracks (boom junctions: Chicago, Atlanta, Omaha, plus western railheads). Towns wired into the new network exploded with mills, stockyards, and factories; towns skipped by the tracks often stayed small or shrank.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-rails-redraw-map-transfer", title: "Canals and rails move the people: midwestern county museum map exhibit",
     skillId: S_aivoSocialStudies8RailsRedrawMap, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -915,10 +792,8 @@ const activities: Activity[] = [
   }, [
     "A county historical society displays two maps of an Indiana valley: in 1845, Riverbend Ferry has 1,800 residents while Oak Crossing six miles inland has 150; in 1860 a trunk railroad passes directly through Oak Crossing and skips Riverbend Ferry; by 1885 Oak Crossing has 9,400 residents and Riverbend has 900. Which explanation fits the map evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A county historical society displays two maps of an Indiana valley: in 1845, Riverbend Ferry has 1,800 residents while Oak Crossing six miles inland has 150; in 1860 a trunk railroad passes directly through Oak Crossing and skips Riverbend Ferry; by 1885 Oak Crossing has 9,400 residents and Riverbend has 900. Which explanation fits the map evidence? Answer with a single key word, number, tap, or card choice.",
-    "A county historical society displays two maps of an Indiana valley: in 1845, Riverbend Ferry has 1,800 residents while Oak Crossing six miles inland has 150; in 1860 a trunk railroad passes directly through Oak Crossing and skips Riverbend Ferry; by 1885 Oak Crossing has 9,400 residents and Riverbend has 900. Which explanation fits the map evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful before-and-after 1820 vs. 1870 U.S. transport & urban-growth maps, freight-cost chart, and regional shift organizer on the desk, a county historical society displays two maps of an Indiana valley: in 1845, Riverbend Ferry has 1,800 residents while Oak Crossing six miles inland has 150; in 1860 a trunk railroad passes directly through Oak Crossing and skips Riverbend Ferry; by 1885 Oak Crossing has 9,400 residents and Riverbend has 900. Which explanation fits the map evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-rails-redraw-map-show", title: "Canals and rails move the people: show what you know",
     skillId: S_aivoSocialStudies8RailsRedrawMap, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-rails-redraw-map","rubric-cards","help-cards"],
@@ -929,10 +804,8 @@ const activities: Activity[] = [
   }, [
     "Comparing U.S. settlement maps before 1825 and after 1870, which statement best explains how canals and railroads shifted where Americans lived and worked? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing U.S. settlement maps before 1825 and after 1870, which statement best explains how canals and railroads shifted where Americans lived and worked? Answer with a single key word, number, tap, or card choice.",
-    "Comparing U.S. settlement maps before 1825 and after 1870, which statement best explains how canals and railroads shifted where Americans lived and worked? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful before-and-after 1820 vs. 1870 U.S. transport & urban-growth maps, freight-cost chart, and regional shift organizer on the desk, comparing U.S. settlement maps before 1825 and after 1870, which statement best explains how canals and railroads shifted where Americans lived and worked? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-read-economy-graphs-instruction", title: "Ten years in one line: worked example",
     skillId: S_aivoSocialStudies8ReadEconomyGraphs, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-read-economy-graphs","steps"],
@@ -941,10 +814,8 @@ const activities: Activity[] = [
   }, [
     "Economic graphs compress a decade of millions of household decisions into a single line, and reading them like an economist requires separating what the line directly shows (the pattern) from what might explain it (a plausible cause). Look closely at the 2007–2016 U.S. unemployment series: the rate jumped sharply from 4.6% in 2007 to a peak of 9.6% in 2010 — an increase of 5.0 percentage points in three years — before declining steadily for six consecutive years down to 4.9% in 2016. Pairing that visual pattern with historical context points to a plausible cause: the 2008–2009 housing and financial crisis cut spending and hiring sharply, and gradual credit stabilization supported recovery afterward. Remember also to check the y-axis label carefully — unemployment measures the share of the labor force seeking work, whereas inflation (CPI) measures how quickly overall consumer prices are rising. Follow the worked example step by step; replay or pause any part before continuing.",
     "Economic graphs compress a decade of millions of household decisions into a single line, and reading them like an economist requires separating what the line directly shows (the pattern) from what might explain it (a plausible cause). Look closely at the 2007–2016 U.S. unemployment series: the rate jumped sharply from 4.6% in 2007 to a peak of 9.6% in 2010 — an increase of 5.0 percentage points in three years — before declining steadily for six consecutive years down to 4.9% in 2016. Pairing that visual pattern with historical context points to a plausible cause: the 2008–2009 housing and financial crisis cut spending and hiring sharply, and gradual credit stabilization supported recovery afterward. Remember also to check the y-axis label carefully — unemployment measures the share of the labor force seeking work, whereas inflation (CPI) measures how quickly overall consumer prices are rising. Listen or read along; use a key word, tap, or card when ready.",
-    "Economic graphs compress a decade of millions of household decisions into a single line, and reading them like an economist requires separating what the line directly shows (the pattern) from what might explain it (a plausible cause). Look closely at the 2007–2016 U.S. unemployment series: the rate jumped sharply from 4.6% in 2007 to a peak of 9.6% in 2010 — an increase of 5.0 percentage points in three years — before declining steadily for six consecutive years down to 4.9% in 2016. Pairing that visual pattern with historical context points to a plausible cause: the 2008–2009 housing and financial crisis cut spending and hiring sharply, and gradual credit stabilization supported recovery afterward. Remember also to check the y-axis label carefully — unemployment measures the share of the labor force seeking work, whereas inflation (CPI) measures how quickly overall consumer prices are rising. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ten-year BLS unemployment line graph (2007–2016), CPI inflation comparison card, and pattern-cause sentence frame mirroring the lesson board while reading aloud; no response is required yet. Say: Economic graphs compress a decade of millions of household decisions into a single line, and reading them like an economist requires separating what the line directly shows (the pattern) from what might explain it (a plausible cause). Look closely at the 2007–2016 U.S. unemployment series: the rate jumped sharply from 4.6% in 2007 to a peak of 9.6% in 2010 — an increase of 5.0 percentage points in three years — before declining steadily for six consecutive years down to 4.9% in 2016. Pairing that visual pattern with historical context points to a plausible cause: the 2008–2009 housing and financial crisis cut spending and hiring sharply, and gradual credit stabilization supported recovery afterward. Remember also to check the y-axis label carefully — unemployment measures the share of the labor force seeking work, whereas inflation (CPI) measures how quickly overall consumer prices are rising.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-read-economy-graphs-guided", title: "Ten years in one line: guided practice",
     skillId: S_aivoSocialStudies8ReadEconomyGraphs, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-read-economy-graphs","steps"],
@@ -954,10 +825,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the 2007–2016 U.S. unemployment data series in the stimulus. Which description accurately captures the ten-year pattern using exact numbers from the graph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the 2007–2016 U.S. unemployment data series in the stimulus. Which description accurately captures the ten-year pattern using exact numbers from the graph? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the 2007–2016 U.S. unemployment data series in the stimulus. Which description accurately captures the ten-year pattern using exact numbers from the graph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ten-year BLS unemployment line graph (2007–2016), CPI inflation comparison card, and pattern-cause sentence frame on the desk, inspect the 2007–2016 U.S. unemployment data series in the stimulus. Which description accurately captures the ten-year pattern using exact numbers from the graph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-read-economy-graphs-independent", title: "Ten years in one line: independent check",
     skillId: S_aivoSocialStudies8ReadEconomyGraphs, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-read-economy-graphs"],
@@ -967,10 +836,8 @@ const activities: Activity[] = [
   }, [
     "Why did unemployment continue edging up slightly from 9.3% in 2009 to 9.6% in 2010 even after the worst months of the 2008 financial panic had begun stabilizing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did unemployment continue edging up slightly from 9.3% in 2009 to 9.6% in 2010 even after the worst months of the 2008 financial panic had begun stabilizing? Answer with a single key word, number, tap, or card choice.",
-    "Why did unemployment continue edging up slightly from 9.3% in 2009 to 9.6% in 2010 even after the worst months of the 2008 financial panic had begun stabilizing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ten-year BLS unemployment line graph (2007–2016), CPI inflation comparison card, and pattern-cause sentence frame on the desk, why did unemployment continue edging up slightly from 9.3% in 2009 to 9.6% in 2010 even after the worst months of the 2008 financial panic had begun stabilizing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-read-economy-graphs-match", title: "Ten years in one line: sort and match",
     skillId: S_aivoSocialStudies8ReadEconomyGraphs, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-read-economy-graphs"],
@@ -985,10 +852,8 @@ const activities: Activity[] = [
   }, [
     "Classify each statement about a ten-year macroeconomic graph as a Direct Graph Pattern, a Plausible Economic Cause, or an Unsupported Overclaim. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each statement about a ten-year macroeconomic graph as a Direct Graph Pattern, a Plausible Economic Cause, or an Unsupported Overclaim. Tap, slide, or name each matching pair.",
-    "Classify each statement about a ten-year macroeconomic graph as a Direct Graph Pattern, a Plausible Economic Cause, or an Unsupported Overclaim. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful ten-year BLS unemployment line graph (2007–2016), CPI inflation comparison card, and pattern-cause sentence frame on the desk, classify each statement about a ten-year macroeconomic graph as a Direct Graph Pattern, a Plausible Economic Cause, or an Unsupported Overclaim. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-read-economy-graphs-check", title: "Ten years in one line: formative check",
     skillId: S_aivoSocialStudies8ReadEconomyGraphs, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-read-economy-graphs","rubric-cards"],
@@ -998,10 +863,8 @@ const activities: Activity[] = [
   }, [
     "Suppose you examine a different ten-year line graph labeled 'Annual U.S. Consumer Price Index (CPI) Inflation Rate, 2014–2023' showing rates hovering between 0.1% and 2.4% from 2014–2020, jumping to 8.0% in 2022, and easing to 4.1% in 2023. What does that 8.0% spike mean? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose you examine a different ten-year line graph labeled 'Annual U.S. Consumer Price Index (CPI) Inflation Rate, 2014–2023' showing rates hovering between 0.1% and 2.4% from 2014–2020, jumping to 8.0% in 2022, and easing to 4.1% in 2023. What does that 8.0% spike mean? Answer with a single key word, number, tap, or card choice.",
-    "Suppose you examine a different ten-year line graph labeled 'Annual U.S. Consumer Price Index (CPI) Inflation Rate, 2014–2023' showing rates hovering between 0.1% and 2.4% from 2014–2020, jumping to 8.0% in 2022, and easing to 4.1% in 2023. What does that 8.0% spike mean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ten-year BLS unemployment line graph (2007–2016), CPI inflation comparison card, and pattern-cause sentence frame on the desk, suppose you examine a different ten-year line graph labeled 'Annual U.S. Consumer Price Index (CPI) Inflation Rate, 2014–2023' showing rates hovering between 0.1% and 2.4% from 2014–2020, jumping to 8.0% in 2022, and easing to 4.1% in 2023. What does that 8.0% spike mean? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-read-economy-graphs-reteach", title: "Ten years in one line: another way in",
     skillId: S_aivoSocialStudies8ReadEconomyGraphs, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-read-economy-graphs","steps"],
@@ -1010,10 +873,8 @@ const activities: Activity[] = [
   }, [
     "Read every ten-year economic graph using the 3-S Routine: Scope, Shape, Story. (1) Scope: Read the title and axis units first — is it Unemployment (% of labor force out of work and looking) or Inflation (% annual change in overall prices)? (2) Shape: Name the start point, the major peak or trough with exact years/numbers, and the overall trend (spike-and-recovery, steady climb, or cycle). (3) Story: Offer one plausible, context-grounded economic cause using careful language ('likely driven by...' or 'consistent with...'), because a line graph shows timing rather than proving a single isolated cause by itself. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read every ten-year economic graph using the 3-S Routine: Scope, Shape, Story. (1) Scope: Read the title and axis units first — is it Unemployment (% of labor force out of work and looking) or Inflation (% annual change in overall prices)? (2) Shape: Name the start point, the major peak or trough with exact years/numbers, and the overall trend (spike-and-recovery, steady climb, or cycle). (3) Story: Offer one plausible, context-grounded economic cause using careful language ('likely driven by...' or 'consistent with...'), because a line graph shows timing rather than proving a single isolated cause by itself. Listen or read along; use a key word, tap, or card when ready.",
-    "Read every ten-year economic graph using the 3-S Routine: Scope, Shape, Story. (1) Scope: Read the title and axis units first — is it Unemployment (% of labor force out of work and looking) or Inflation (% annual change in overall prices)? (2) Shape: Name the start point, the major peak or trough with exact years/numbers, and the overall trend (spike-and-recovery, steady climb, or cycle). (3) Story: Offer one plausible, context-grounded economic cause using careful language ('likely driven by...' or 'consistent with...'), because a line graph shows timing rather than proving a single isolated cause by itself. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ten-year BLS unemployment line graph (2007–2016), CPI inflation comparison card, and pattern-cause sentence frame mirroring the lesson board while reading aloud; no response is required yet. Say: Read every ten-year economic graph using the 3-S Routine: Scope, Shape, Story. (1) Scope: Read the title and axis units first — is it Unemployment (% of labor force out of work and looking) or Inflation (% annual change in overall prices)? (2) Shape: Name the start point, the major peak or trough with exact years/numbers, and the overall trend (spike-and-recovery, steady climb, or cycle). (3) Story: Offer one plausible, context-grounded economic cause using careful language ('likely driven by...' or 'consistent with...'), because a line graph shows timing rather than proving a single isolated cause by itself.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-read-economy-graphs-transfer", title: "Ten years in one line: student newspaper economy explainer",
     skillId: S_aivoSocialStudies8ReadEconomyGraphs, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -1024,10 +885,8 @@ const activities: Activity[] = [
   }, [
     "A student reporter sees a 2014–2023 inflation graph where annual CPI inflation drops from 8.0% (2022) to 4.1% (2023) and writes the headline: 'Prices Fell Back to 2019 Levels in 2023!' What correction should the editor make? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student reporter sees a 2014–2023 inflation graph where annual CPI inflation drops from 8.0% (2022) to 4.1% (2023) and writes the headline: 'Prices Fell Back to 2019 Levels in 2023!' What correction should the editor make? Answer with a single key word, number, tap, or card choice.",
-    "A student reporter sees a 2014–2023 inflation graph where annual CPI inflation drops from 8.0% (2022) to 4.1% (2023) and writes the headline: 'Prices Fell Back to 2019 Levels in 2023!' What correction should the editor make? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ten-year BLS unemployment line graph (2007–2016), CPI inflation comparison card, and pattern-cause sentence frame on the desk, a student reporter sees a 2014–2023 inflation graph where annual CPI inflation drops from 8.0% (2022) to 4.1% (2023) and writes the headline: 'Prices Fell Back to 2019 Levels in 2023!' What correction should the editor make? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-read-economy-graphs-show", title: "Ten years in one line: show what you know",
     skillId: S_aivoSocialStudies8ReadEconomyGraphs, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-read-economy-graphs","rubric-cards","help-cards"],
@@ -1038,10 +897,8 @@ const activities: Activity[] = [
   }, [
     "An eighth-grade economics checkpoint gives you the 2007–2016 U.S. unemployment graph (4.6% -> 9.6% peak in 2010 -> 4.9% in 2016) and asks for one quantitative pattern plus one plausible cause. Which response meets both criteria accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An eighth-grade economics checkpoint gives you the 2007–2016 U.S. unemployment graph (4.6% -> 9.6% peak in 2010 -> 4.9% in 2016) and asks for one quantitative pattern plus one plausible cause. Which response meets both criteria accurately? Answer with a single key word, number, tap, or card choice.",
-    "An eighth-grade economics checkpoint gives you the 2007–2016 U.S. unemployment graph (4.6% -> 9.6% peak in 2010 -> 4.9% in 2016) and asks for one quantitative pattern plus one plausible cause. Which response meets both criteria accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ten-year BLS unemployment line graph (2007–2016), CPI inflation comparison card, and pattern-cause sentence frame on the desk, an eighth-grade economics checkpoint gives you the 2007–2016 U.S. unemployment graph (4.6% -> 9.6% peak in 2010 -> 4.9% in 2016) and asks for one quantitative pattern plus one plausible cause. Which response meets both criteria accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-reconstruction-gains-rollbacks-instruction", title: "Reconstruction: gains and the backlash: worked example",
     skillId: S_aivoSocialStudies8ReconstructionGainsRollbacks, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-reconstruction-gains-rollbacks","steps"],
@@ -1050,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating Reconstruction (1865–1877) honestly requires holding two historical realities side by side: extraordinary constitutional and civic breakthroughs for formerly enslaved African Americans, followed by systematic legal, economic, and violent rollbacks. During Reconstruction, the 13th, 14th, and 15th Amendments rewrote the Constitution to abolish slavery, establish birthright citizenship and equal protection, and guarantee voting rights regardless of race — enabling Black communities to build thousands of schools, found churches and colleges, and elect over 1,500 African American officeholders, including U.S. Senators Hiram Revels and Blanche K. Bruce. Yet after federal enforcement ended with the Compromise of 1877, Southern state laws erected Jim Crow segregation, poll taxes, and biased literacy tests alongside sharecropping debt and terrorist intimidation — reversing political participation for generations even though the Reconstruction Amendments remained in the Constitution to anchor the twentieth-century Civil Rights Movement. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluating Reconstruction (1865–1877) honestly requires holding two historical realities side by side: extraordinary constitutional and civic breakthroughs for formerly enslaved African Americans, followed by systematic legal, economic, and violent rollbacks. During Reconstruction, the 13th, 14th, and 15th Amendments rewrote the Constitution to abolish slavery, establish birthright citizenship and equal protection, and guarantee voting rights regardless of race — enabling Black communities to build thousands of schools, found churches and colleges, and elect over 1,500 African American officeholders, including U.S. Senators Hiram Revels and Blanche K. Bruce. Yet after federal enforcement ended with the Compromise of 1877, Southern state laws erected Jim Crow segregation, poll taxes, and biased literacy tests alongside sharecropping debt and terrorist intimidation — reversing political participation for generations even though the Reconstruction Amendments remained in the Constitution to anchor the twentieth-century Civil Rights Movement. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluating Reconstruction (1865–1877) honestly requires holding two historical realities side by side: extraordinary constitutional and civic breakthroughs for formerly enslaved African Americans, followed by systematic legal, economic, and violent rollbacks. During Reconstruction, the 13th, 14th, and 15th Amendments rewrote the Constitution to abolish slavery, establish birthright citizenship and equal protection, and guarantee voting rights regardless of race — enabling Black communities to build thousands of schools, found churches and colleges, and elect over 1,500 African American officeholders, including U.S. Senators Hiram Revels and Blanche K. Bruce. Yet after federal enforcement ended with the Compromise of 1877, Southern state laws erected Jim Crow segregation, poll taxes, and biased literacy tests alongside sharecropping debt and terrorist intimidation — reversing political participation for generations even though the Reconstruction Amendments remained in the Constitution to anchor the twentieth-century Civil Rights Movement. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Reconstruction timeline ledger (1865–1896), two-column Gains vs. Rollbacks organizer, and primary-source amendment excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluating Reconstruction (1865–1877) honestly requires holding two historical realities side by side: extraordinary constitutional and civic breakthroughs for formerly enslaved African Americans, followed by systematic legal, economic, and violent rollbacks. During Reconstruction, the 13th, 14th, and 15th Amendments rewrote the Constitution to abolish slavery, establish birthright citizenship and equal protection, and guarantee voting rights regardless of race — enabling Black communities to build thousands of schools, found churches and colleges, and elect over 1,500 African American officeholders, including U.S. Senators Hiram Revels and Blanche K. Bruce. Yet after federal enforcement ended with the Compromise of 1877, Southern state laws erected Jim Crow segregation, poll taxes, and biased literacy tests alongside sharecropping debt and terrorist intimidation — reversing political participation for generations even though the Reconstruction Amendments remained in the Constitution to anchor the twentieth-century Civil Rights Movement.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-reconstruction-gains-rollbacks-guided", title: "Reconstruction: gains and the backlash: guided practice",
     skillId: S_aivoSocialStudies8ReconstructionGainsRollbacks, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-reconstruction-gains-rollbacks","steps"],
@@ -1063,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Review the Reconstruction Evidence Dossier. Which pair of facts accurately cites ONE verifiable gain for freed African Americans during Reconstruction and ONE rollback that followed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Reconstruction Evidence Dossier. Which pair of facts accurately cites ONE verifiable gain for freed African Americans during Reconstruction and ONE rollback that followed? Answer with a single key word, number, tap, or card choice.",
-    "Review the Reconstruction Evidence Dossier. Which pair of facts accurately cites ONE verifiable gain for freed African Americans during Reconstruction and ONE rollback that followed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Reconstruction timeline ledger (1865–1896), two-column Gains vs. Rollbacks organizer, and primary-source amendment excerpts on the desk, review the Reconstruction Evidence Dossier. Which pair of facts accurately cites ONE verifiable gain for freed African Americans during Reconstruction and ONE rollback that followed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-reconstruction-gains-rollbacks-independent", title: "Reconstruction: gains and the backlash: independent check",
     skillId: S_aivoSocialStudies8ReconstructionGainsRollbacks, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-reconstruction-gains-rollbacks"],
@@ -1076,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "If the 15th Amendment (1870) explicitly barred states from denying the vote based on race, how did Southern state legislatures still eliminate most Black voting by the 1890s? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "If the 15th Amendment (1870) explicitly barred states from denying the vote based on race, how did Southern state legislatures still eliminate most Black voting by the 1890s? Answer with a single key word, number, tap, or card choice.",
-    "If the 15th Amendment (1870) explicitly barred states from denying the vote based on race, how did Southern state legislatures still eliminate most Black voting by the 1890s? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Reconstruction timeline ledger (1865–1896), two-column Gains vs. Rollbacks organizer, and primary-source amendment excerpts on the desk, if the 15th Amendment (1870) explicitly barred states from denying the vote based on race, how did Southern state legislatures still eliminate most Black voting by the 1890s? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-reconstruction-gains-rollbacks-match", title: "Reconstruction: gains and the backlash: sort and match",
     skillId: S_aivoSocialStudies8ReconstructionGainsRollbacks, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-reconstruction-gains-rollbacks"],
@@ -1094,10 +945,8 @@ const activities: Activity[] = [
   }, [
     "Classify each Reconstruction-era development as a Gain for Freed African Americans or a Rollback/Backlash. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each Reconstruction-era development as a Gain for Freed African Americans or a Rollback/Backlash. Tap, slide, or name each matching pair.",
-    "Classify each Reconstruction-era development as a Gain for Freed African Americans or a Rollback/Backlash. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Reconstruction timeline ledger (1865–1896), two-column Gains vs. Rollbacks organizer, and primary-source amendment excerpts on the desk, classify each Reconstruction-era development as a Gain for Freed African Americans or a Rollback/Backlash. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-reconstruction-gains-rollbacks-check", title: "Reconstruction: gains and the backlash: formative check",
     skillId: S_aivoSocialStudies8ReconstructionGainsRollbacks, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-reconstruction-gains-rollbacks","rubric-cards"],
@@ -1107,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "Why do historians describe Reconstruction as an 'unfinished revolution' rather than either a complete triumph or a total failure with no legacy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do historians describe Reconstruction as an 'unfinished revolution' rather than either a complete triumph or a total failure with no legacy? Answer with a single key word, number, tap, or card choice.",
-    "Why do historians describe Reconstruction as an 'unfinished revolution' rather than either a complete triumph or a total failure with no legacy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Reconstruction timeline ledger (1865–1896), two-column Gains vs. Rollbacks organizer, and primary-source amendment excerpts on the desk, why do historians describe Reconstruction as an 'unfinished revolution' rather than either a complete triumph or a total failure with no legacy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-reconstruction-gains-rollbacks-reteach", title: "Reconstruction: gains and the backlash: another way in",
     skillId: S_aivoSocialStudies8ReconstructionGainsRollbacks, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-reconstruction-gains-rollbacks","steps"],
@@ -1119,10 +966,8 @@ const activities: Activity[] = [
   }, [
     "Balance your Reconstruction evaluation on a two-pan historical scale so neither half disappears. Left Pan (Real Gains, 1865–1877): 13th/14th/15th Amendments, Freedmen's Bureau schools and HBCUs, soaring literacy, and >1,500 elected Black officials (including Senators Revels and Bruce). Right Pan (Real Rollbacks, 1877–1896): Withdrawal of federal troops (Compromise of 1877), Black Codes/Jim Crow laws, poll taxes and literacy tests blocking Black votes, sharecropping debt, Klan violence, and Plessy v. Ferguson (1896). Citing concrete evidence from BOTH pans produces a rigorous eighth-grade historical judgment. Follow the worked example step by step; replay or pause any part before continuing.",
     "Balance your Reconstruction evaluation on a two-pan historical scale so neither half disappears. Left Pan (Real Gains, 1865–1877): 13th/14th/15th Amendments, Freedmen's Bureau schools and HBCUs, soaring literacy, and >1,500 elected Black officials (including Senators Revels and Bruce). Right Pan (Real Rollbacks, 1877–1896): Withdrawal of federal troops (Compromise of 1877), Black Codes/Jim Crow laws, poll taxes and literacy tests blocking Black votes, sharecropping debt, Klan violence, and Plessy v. Ferguson (1896). Citing concrete evidence from BOTH pans produces a rigorous eighth-grade historical judgment. Listen or read along; use a key word, tap, or card when ready.",
-    "Balance your Reconstruction evaluation on a two-pan historical scale so neither half disappears. Left Pan (Real Gains, 1865–1877): 13th/14th/15th Amendments, Freedmen's Bureau schools and HBCUs, soaring literacy, and >1,500 elected Black officials (including Senators Revels and Bruce). Right Pan (Real Rollbacks, 1877–1896): Withdrawal of federal troops (Compromise of 1877), Black Codes/Jim Crow laws, poll taxes and literacy tests blocking Black votes, sharecropping debt, Klan violence, and Plessy v. Ferguson (1896). Citing concrete evidence from BOTH pans produces a rigorous eighth-grade historical judgment. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Reconstruction timeline ledger (1865–1896), two-column Gains vs. Rollbacks organizer, and primary-source amendment excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Balance your Reconstruction evaluation on a two-pan historical scale so neither half disappears. Left Pan (Real Gains, 1865–1877): 13th/14th/15th Amendments, Freedmen's Bureau schools and HBCUs, soaring literacy, and >1,500 elected Black officials (including Senators Revels and Bruce). Right Pan (Real Rollbacks, 1877–1896): Withdrawal of federal troops (Compromise of 1877), Black Codes/Jim Crow laws, poll taxes and literacy tests blocking Black votes, sharecropping debt, Klan violence, and Plessy v. Ferguson (1896). Citing concrete evidence from BOTH pans produces a rigorous eighth-grade historical judgment.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-reconstruction-gains-rollbacks-transfer", title: "Reconstruction: gains and the backlash: state history museum panel review",
     skillId: S_aivoSocialStudies8ReconstructionGainsRollbacks, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -1133,10 +978,8 @@ const activities: Activity[] = [
   }, [
     "A museum draft plaque about Mississippi between 1868 and 1895 shows Black voter turnout above 70% in 1870 (electing Hiram Revels to the U.S. Senate) plunging below 10% after Mississippi's 1890 state constitution introduced poll taxes and 'understanding' tests. What conclusion do these data support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum draft plaque about Mississippi between 1868 and 1895 shows Black voter turnout above 70% in 1870 (electing Hiram Revels to the U.S. Senate) plunging below 10% after Mississippi's 1890 state constitution introduced poll taxes and 'understanding' tests. What conclusion do these data support? Answer with a single key word, number, tap, or card choice.",
-    "A museum draft plaque about Mississippi between 1868 and 1895 shows Black voter turnout above 70% in 1870 (electing Hiram Revels to the U.S. Senate) plunging below 10% after Mississippi's 1890 state constitution introduced poll taxes and 'understanding' tests. What conclusion do these data support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Reconstruction timeline ledger (1865–1896), two-column Gains vs. Rollbacks organizer, and primary-source amendment excerpts on the desk, a museum draft plaque about Mississippi between 1868 and 1895 shows Black voter turnout above 70% in 1870 (electing Hiram Revels to the U.S. Senate) plunging below 10% after Mississippi's 1890 state constitution introduced poll taxes and 'understanding' tests. What conclusion do these data support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-reconstruction-gains-rollbacks-show", title: "Reconstruction: gains and the backlash: show what you know",
     skillId: S_aivoSocialStudies8ReconstructionGainsRollbacks, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-reconstruction-gains-rollbacks","rubric-cards","help-cards"],
@@ -1147,10 +990,8 @@ const activities: Activity[] = [
   }, [
     "An eighth-grade U.S. history prompt asks you to evaluate Reconstruction by citing at least one concrete gain for freed African Americans and one concrete rollback that followed. Which evaluation is historically accurate and balanced? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An eighth-grade U.S. history prompt asks you to evaluate Reconstruction by citing at least one concrete gain for freed African Americans and one concrete rollback that followed. Which evaluation is historically accurate and balanced? Answer with a single key word, number, tap, or card choice.",
-    "An eighth-grade U.S. history prompt asks you to evaluate Reconstruction by citing at least one concrete gain for freed African Americans and one concrete rollback that followed. Which evaluation is historically accurate and balanced? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Reconstruction timeline ledger (1865–1896), two-column Gains vs. Rollbacks organizer, and primary-source amendment excerpts on the desk, an eighth-grade U.S. history prompt asks you to evaluate Reconstruction by citing at least one concrete gain for freed African Americans and one concrete rollback that followed. Which evaluation is historically accurate and balanced? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-technology-changes-work-instruction", title: "One machine, a changed workforce: worked example",
     skillId: S_aivoSocialStudies8TechnologyChangesWork, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-technology-changes-work","steps"],
@@ -1159,10 +1000,8 @@ const activities: Activity[] = [
   }, [
     "Major production technologies almost always cut unit costs dramatically, yet their impact on workers' daily lives is never simple or automatic — it depends on who owns the machine and what labor system surrounds it. Eli Whitney's 1793 cotton gin multiplied seed-cleaning productivity fiftyfold, lowering cotton costs so dramatically that plantation profits soared; instead of reducing forced labor, the machine massively expanded plantation slavery across the Deep South and intensified grueling harvest quotas for enslaved people. Over a century later, Henry Ford's 1913 moving assembly line slashed Model T build time from 12.5 hours to 1.5 hours and made cars affordable for ordinary families — while replacing broad skilled craftwork with repetitive, machine-paced tasks that initially drove massive worker turnover until Ford introduced higher $5 daily wages and eight-hour shifts. Follow the worked example step by step; replay or pause any part before continuing.",
     "Major production technologies almost always cut unit costs dramatically, yet their impact on workers' daily lives is never simple or automatic — it depends on who owns the machine and what labor system surrounds it. Eli Whitney's 1793 cotton gin multiplied seed-cleaning productivity fiftyfold, lowering cotton costs so dramatically that plantation profits soared; instead of reducing forced labor, the machine massively expanded plantation slavery across the Deep South and intensified grueling harvest quotas for enslaved people. Over a century later, Henry Ford's 1913 moving assembly line slashed Model T build time from 12.5 hours to 1.5 hours and made cars affordable for ordinary families — while replacing broad skilled craftwork with repetitive, machine-paced tasks that initially drove massive worker turnover until Ford introduced higher $5 daily wages and eight-hour shifts. Listen or read along; use a key word, tap, or card when ready.",
-    "Major production technologies almost always cut unit costs dramatically, yet their impact on workers' daily lives is never simple or automatic — it depends on who owns the machine and what labor system surrounds it. Eli Whitney's 1793 cotton gin multiplied seed-cleaning productivity fiftyfold, lowering cotton costs so dramatically that plantation profits soared; instead of reducing forced labor, the machine massively expanded plantation slavery across the Deep South and intensified grueling harvest quotas for enslaved people. Over a century later, Henry Ford's 1913 moving assembly line slashed Model T build time from 12.5 hours to 1.5 hours and made cars affordable for ordinary families — while replacing broad skilled craftwork with repetitive, machine-paced tasks that initially drove massive worker turnover until Ford introduced higher $5 daily wages and eight-hour shifts. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-case economic innovation chart (Cotton Gin 1793 & Moving Assembly Line 1913) and production-vs-workforce matrix mirroring the lesson board while reading aloud; no response is required yet. Say: Major production technologies almost always cut unit costs dramatically, yet their impact on workers' daily lives is never simple or automatic — it depends on who owns the machine and what labor system surrounds it. Eli Whitney's 1793 cotton gin multiplied seed-cleaning productivity fiftyfold, lowering cotton costs so dramatically that plantation profits soared; instead of reducing forced labor, the machine massively expanded plantation slavery across the Deep South and intensified grueling harvest quotas for enslaved people. Over a century later, Henry Ford's 1913 moving assembly line slashed Model T build time from 12.5 hours to 1.5 hours and made cars affordable for ordinary families — while replacing broad skilled craftwork with repetitive, machine-paced tasks that initially drove massive worker turnover until Ford introduced higher $5 daily wages and eight-hour shifts.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-technology-changes-work-guided", title: "One machine, a changed workforce: guided practice",
     skillId: S_aivoSocialStudies8TechnologyChangesWork, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-technology-changes-work","steps"],
@@ -1172,10 +1011,8 @@ const activities: Activity[] = [
   }, [
     "Examine Case 1 (Cotton Gin, 1793) in the stimulus. Why did a labor-saving machine that cleaned cotton fifty times faster end up EXPANDING enslaved labor instead of reducing it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine Case 1 (Cotton Gin, 1793) in the stimulus. Why did a labor-saving machine that cleaned cotton fifty times faster end up EXPANDING enslaved labor instead of reducing it? Answer with a single key word, number, tap, or card choice.",
-    "Examine Case 1 (Cotton Gin, 1793) in the stimulus. Why did a labor-saving machine that cleaned cotton fifty times faster end up EXPANDING enslaved labor instead of reducing it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-case economic innovation chart (Cotton Gin 1793 & Moving Assembly Line 1913) and production-vs-workforce matrix on the desk, examine Case 1 (Cotton Gin, 1793) in the stimulus. Why did a labor-saving machine that cleaned cotton fifty times faster end up EXPANDING enslaved labor instead of reducing it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-technology-changes-work-independent", title: "One machine, a changed workforce: independent check",
     skillId: S_aivoSocialStudies8TechnologyChangesWork, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-technology-changes-work"],
@@ -1185,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "In Case 2 (Ford's 1913 moving assembly line), how did the new production system change BOTH the cost of building a Model T and the daily experience of factory workers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Case 2 (Ford's 1913 moving assembly line), how did the new production system change BOTH the cost of building a Model T and the daily experience of factory workers? Answer with a single key word, number, tap, or card choice.",
-    "In Case 2 (Ford's 1913 moving assembly line), how did the new production system change BOTH the cost of building a Model T and the daily experience of factory workers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-case economic innovation chart (Cotton Gin 1793 & Moving Assembly Line 1913) and production-vs-workforce matrix on the desk, in Case 2 (Ford's 1913 moving assembly line), how did the new production system change BOTH the cost of building a Model T and the daily experience of factory workers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-technology-changes-work-match", title: "One machine, a changed workforce: sort and match",
     skillId: S_aivoSocialStudies8TechnologyChangesWork, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-technology-changes-work"],
@@ -1203,10 +1038,8 @@ const activities: Activity[] = [
   }, [
     "Match each economic or workplace transformation to whether it stemmed from the 1793 Cotton Gin or the 1913 Moving Assembly Line. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each economic or workplace transformation to whether it stemmed from the 1793 Cotton Gin or the 1913 Moving Assembly Line. Tap, slide, or name each matching pair.",
-    "Match each economic or workplace transformation to whether it stemmed from the 1793 Cotton Gin or the 1913 Moving Assembly Line. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-case economic innovation chart (Cotton Gin 1793 & Moving Assembly Line 1913) and production-vs-workforce matrix on the desk, match each economic or workplace transformation to whether it stemmed from the 1793 Cotton Gin or the 1913 Moving Assembly Line. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-technology-changes-work-check", title: "One machine, a changed workforce: formative check",
     skillId: S_aivoSocialStudies8TechnologyChangesWork, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-technology-changes-work","rubric-cards"],
@@ -1216,10 +1049,8 @@ const activities: Activity[] = [
   }, [
     "Why did Henry Ford announce the '$5 Day' wage (roughly double prevailing factory pay) and an 8-hour shift in January 1914 — just months after launching the moving assembly line? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did Henry Ford announce the '$5 Day' wage (roughly double prevailing factory pay) and an 8-hour shift in January 1914 — just months after launching the moving assembly line? Answer with a single key word, number, tap, or card choice.",
-    "Why did Henry Ford announce the '$5 Day' wage (roughly double prevailing factory pay) and an 8-hour shift in January 1914 — just months after launching the moving assembly line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-case economic innovation chart (Cotton Gin 1793 & Moving Assembly Line 1913) and production-vs-workforce matrix on the desk, why did Henry Ford announce the '$5 Day' wage (roughly double prevailing factory pay) and an 8-hour shift in January 1914 — just months after launching the moving assembly line? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-technology-changes-work-reteach", title: "One machine, a changed workforce: another way in",
     skillId: S_aivoSocialStudies8TechnologyChangesWork, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-technology-changes-work","steps"],
@@ -1228,10 +1059,8 @@ const activities: Activity[] = [
   }, [
     "Analyze any workplace technology with a two-track lens: Track A = Production Cost & Output (What happened to cost per unit and speed/volume of output?), Track B = Workers' Daily Lives (Who controlled the pace, did skill demands rise or shrink, and did pay, autonomy, or coercion change?). For the Cotton Gin (1793): cost plunged & cotton output exploded -> enslaved population surged from ~700,000 to ~4 million under brutal quotas. For the Moving Assembly Line (1913): assembly time plunged from 12.5 hrs to 1.5 hrs & prices dropped -> craft autonomy gave way to repetitive paced tasks, met eventually with higher $5 wages and 8-hour shifts. Follow the worked example step by step; replay or pause any part before continuing.",
     "Analyze any workplace technology with a two-track lens: Track A = Production Cost & Output (What happened to cost per unit and speed/volume of output?), Track B = Workers' Daily Lives (Who controlled the pace, did skill demands rise or shrink, and did pay, autonomy, or coercion change?). For the Cotton Gin (1793): cost plunged & cotton output exploded -> enslaved population surged from ~700,000 to ~4 million under brutal quotas. For the Moving Assembly Line (1913): assembly time plunged from 12.5 hrs to 1.5 hrs & prices dropped -> craft autonomy gave way to repetitive paced tasks, met eventually with higher $5 wages and 8-hour shifts. Listen or read along; use a key word, tap, or card when ready.",
-    "Analyze any workplace technology with a two-track lens: Track A = Production Cost & Output (What happened to cost per unit and speed/volume of output?), Track B = Workers' Daily Lives (Who controlled the pace, did skill demands rise or shrink, and did pay, autonomy, or coercion change?). For the Cotton Gin (1793): cost plunged & cotton output exploded -> enslaved population surged from ~700,000 to ~4 million under brutal quotas. For the Moving Assembly Line (1913): assembly time plunged from 12.5 hrs to 1.5 hrs & prices dropped -> craft autonomy gave way to repetitive paced tasks, met eventually with higher $5 wages and 8-hour shifts. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-case economic innovation chart (Cotton Gin 1793 & Moving Assembly Line 1913) and production-vs-workforce matrix mirroring the lesson board while reading aloud; no response is required yet. Say: Analyze any workplace technology with a two-track lens: Track A = Production Cost & Output (What happened to cost per unit and speed/volume of output?), Track B = Workers' Daily Lives (Who controlled the pace, did skill demands rise or shrink, and did pay, autonomy, or coercion change?). For the Cotton Gin (1793): cost plunged & cotton output exploded -> enslaved population surged from ~700,000 to ~4 million under brutal quotas. For the Moving Assembly Line (1913): assembly time plunged from 12.5 hrs to 1.5 hrs & prices dropped -> craft autonomy gave way to repetitive paced tasks, met eventually with higher $5 wages and 8-hour shifts.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-technology-changes-work-transfer", title: "One machine, a changed workforce: modern warehouse automation briefing",
     skillId: S_aivoSocialStudies8TechnologyChangesWork, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -1242,10 +1071,8 @@ const activities: Activity[] = [
   }, [
     "A regional fulfillment center installs barcode scanners and conveyor-sorting robots, cutting per-package shipping costs by 35%. Packing clerks no longer walk miles hunting shelves, yet their work shifts to tightly monitored stationary packing quotas while the firm hires fewer pickers and more robotics technicians. Which historical parallel best mirrors this trade-off? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A regional fulfillment center installs barcode scanners and conveyor-sorting robots, cutting per-package shipping costs by 35%. Packing clerks no longer walk miles hunting shelves, yet their work shifts to tightly monitored stationary packing quotas while the firm hires fewer pickers and more robotics technicians. Which historical parallel best mirrors this trade-off? Answer with a single key word, number, tap, or card choice.",
-    "A regional fulfillment center installs barcode scanners and conveyor-sorting robots, cutting per-package shipping costs by 35%. Packing clerks no longer walk miles hunting shelves, yet their work shifts to tightly monitored stationary packing quotas while the firm hires fewer pickers and more robotics technicians. Which historical parallel best mirrors this trade-off? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-case economic innovation chart (Cotton Gin 1793 & Moving Assembly Line 1913) and production-vs-workforce matrix on the desk, a regional fulfillment center installs barcode scanners and conveyor-sorting robots, cutting per-package shipping costs by 35%. Packing clerks no longer walk miles hunting shelves, yet their work shifts to tightly monitored stationary packing quotas while the firm hires fewer pickers and more robotics technicians. Which historical parallel best mirrors this trade-off? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-technology-changes-work-show", title: "One machine, a changed workforce: show what you know",
     skillId: S_aivoSocialStudies8TechnologyChangesWork, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-technology-changes-work","rubric-cards","help-cards"],
@@ -1256,10 +1083,8 @@ const activities: Activity[] = [
   }, [
     "An eighth-grade economics rubric asks you to explain how ONE major technology — either the cotton gin or the moving assembly line — changed both production costs and workers' lives. Which explanation covers both dimensions accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An eighth-grade economics rubric asks you to explain how ONE major technology — either the cotton gin or the moving assembly line — changed both production costs and workers' lives. Which explanation covers both dimensions accurately? Answer with a single key word, number, tap, or card choice.",
-    "An eighth-grade economics rubric asks you to explain how ONE major technology — either the cotton gin or the moving assembly line — changed both production costs and workers' lives. Which explanation covers both dimensions accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-case economic innovation chart (Cotton Gin 1793 & Moving Assembly Line 1913) and production-vs-workforce matrix on the desk, an eighth-grade economics rubric asks you to explain how ONE major technology — either the cotton gin or the moving assembly line — changed both production costs and workers' lives. Which explanation covers both dimensions accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-territorial-growth-map-instruction", title: "The map grows westward: worked example",
     skillId: S_aivoSocialStudies8TerritorialGrowthMap, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-territorial-growth-map","steps"],
@@ -1268,10 +1093,8 @@ const activities: Activity[] = [
   }, [
     "Nineteenth-century maps often shade the Louisiana Purchase (1803) and the Mexican Cession (1848) as blank territories added neatly to the United States, yet neither region was empty land. The Louisiana Purchase transferred roughly 828,000 square miles between the Mississippi River and the Rocky Mountains from France without consulting the dozens of sovereign Indigenous nations — such as the Osage, Lakota, Pawnee, and Mandan — who governed and lived across those plains, opening decades of land loss and federal removal pressure. Similarly, the 1848 Mexican Cession transferred 529,000 square miles of the Southwest from Mexico to the United States; even though the Treaty of Guadalupe Hidalgo promised to honor existing residents' property and citizenship rights, costly English-language land courts and Gold Rush migration dispossessed many Californio and Nuevo Mexicano families while inflicting devastating displacement on Southwestern and California Indigenous nations. Follow the worked example step by step; replay or pause any part before continuing.",
     "Nineteenth-century maps often shade the Louisiana Purchase (1803) and the Mexican Cession (1848) as blank territories added neatly to the United States, yet neither region was empty land. The Louisiana Purchase transferred roughly 828,000 square miles between the Mississippi River and the Rocky Mountains from France without consulting the dozens of sovereign Indigenous nations — such as the Osage, Lakota, Pawnee, and Mandan — who governed and lived across those plains, opening decades of land loss and federal removal pressure. Similarly, the 1848 Mexican Cession transferred 529,000 square miles of the Southwest from Mexico to the United States; even though the Treaty of Guadalupe Hidalgo promised to honor existing residents' property and citizenship rights, costly English-language land courts and Gold Rush migration dispossessed many Californio and Nuevo Mexicano families while inflicting devastating displacement on Southwestern and California Indigenous nations. Listen or read along; use a key word, tap, or card when ready.",
-    "Nineteenth-century maps often shade the Louisiana Purchase (1803) and the Mexican Cession (1848) as blank territories added neatly to the United States, yet neither region was empty land. The Louisiana Purchase transferred roughly 828,000 square miles between the Mississippi River and the Rocky Mountains from France without consulting the dozens of sovereign Indigenous nations — such as the Osage, Lakota, Pawnee, and Mandan — who governed and lived across those plains, opening decades of land loss and federal removal pressure. Similarly, the 1848 Mexican Cession transferred 529,000 square miles of the Southwest from Mexico to the United States; even though the Treaty of Guadalupe Hidalgo promised to honor existing residents' property and citizenship rights, costly English-language land courts and Gold Rush migration dispossessed many Californio and Nuevo Mexicano families while inflicting devastating displacement on Southwestern and California Indigenous nations. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1803–1853 U.S. territorial acquisition map, Indigenous and resident-community impact cards, and Treaty of Guadalupe Hidalgo excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Nineteenth-century maps often shade the Louisiana Purchase (1803) and the Mexican Cession (1848) as blank territories added neatly to the United States, yet neither region was empty land. The Louisiana Purchase transferred roughly 828,000 square miles between the Mississippi River and the Rocky Mountains from France without consulting the dozens of sovereign Indigenous nations — such as the Osage, Lakota, Pawnee, and Mandan — who governed and lived across those plains, opening decades of land loss and federal removal pressure. Similarly, the 1848 Mexican Cession transferred 529,000 square miles of the Southwest from Mexico to the United States; even though the Treaty of Guadalupe Hidalgo promised to honor existing residents' property and citizenship rights, costly English-language land courts and Gold Rush migration dispossessed many Californio and Nuevo Mexicano families while inflicting devastating displacement on Southwestern and California Indigenous nations.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-territorial-growth-map-guided", title: "The map grows westward: guided practice",
     skillId: S_aivoSocialStudies8TerritorialGrowthMap, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-territorial-growth-map","steps"],
@@ -1281,10 +1104,8 @@ const activities: Activity[] = [
   }, [
     "Locate both acquisitions in the stimulus data. Which geographic boundaries accurately map the Louisiana Purchase (1803) and the Mexican Cession (1848)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Locate both acquisitions in the stimulus data. Which geographic boundaries accurately map the Louisiana Purchase (1803) and the Mexican Cession (1848)? Answer with a single key word, number, tap, or card choice.",
-    "Locate both acquisitions in the stimulus data. Which geographic boundaries accurately map the Louisiana Purchase (1803) and the Mexican Cession (1848)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1803–1853 U.S. territorial acquisition map, Indigenous and resident-community impact cards, and Treaty of Guadalupe Hidalgo excerpt on the desk, locate both acquisitions in the stimulus data. Which geographic boundaries accurately map the Louisiana Purchase (1803) and the Mexican Cession (1848)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-territorial-growth-map-independent", title: "The map grows westward: independent check",
     skillId: S_aivoSocialStudies8TerritorialGrowthMap, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-territorial-growth-map"],
@@ -1294,10 +1115,8 @@ const activities: Activity[] = [
   }, [
     "Under the Treaty of Guadalupe Hidalgo (1848), Mexican citizens living inside the Mexican Cession were promised protection of their land grants and civil rights if they stayed. What actually happened to many Californio and Nuevo Mexicano landowners over the next two decades? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Under the Treaty of Guadalupe Hidalgo (1848), Mexican citizens living inside the Mexican Cession were promised protection of their land grants and civil rights if they stayed. What actually happened to many Californio and Nuevo Mexicano landowners over the next two decades? Answer with a single key word, number, tap, or card choice.",
-    "Under the Treaty of Guadalupe Hidalgo (1848), Mexican citizens living inside the Mexican Cession were promised protection of their land grants and civil rights if they stayed. What actually happened to many Californio and Nuevo Mexicano landowners over the next two decades? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1803–1853 U.S. territorial acquisition map, Indigenous and resident-community impact cards, and Treaty of Guadalupe Hidalgo excerpt on the desk, under the Treaty of Guadalupe Hidalgo (1848), Mexican citizens living inside the Mexican Cession were promised protection of their land grants and civil rights if they stayed. What actually happened to many Californio and Nuevo Mexicano landowners over the next two decades? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-territorial-growth-map-match", title: "The map grows westward: sort and match",
     skillId: S_aivoSocialStudies8TerritorialGrowthMap, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-territorial-growth-map"],
@@ -1312,10 +1131,8 @@ const activities: Activity[] = [
   }, [
     "Match each territorial boundary or human-impact fact to either the Louisiana Purchase (1803) or the Mexican Cession (1848). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each territorial boundary or human-impact fact to either the Louisiana Purchase (1803) or the Mexican Cession (1848). Tap, slide, or name each matching pair.",
-    "Match each territorial boundary or human-impact fact to either the Louisiana Purchase (1803) or the Mexican Cession (1848). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1803–1853 U.S. territorial acquisition map, Indigenous and resident-community impact cards, and Treaty of Guadalupe Hidalgo excerpt on the desk, match each territorial boundary or human-impact fact to either the Louisiana Purchase (1803) or the Mexican Cession (1848). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-territorial-growth-map-check", title: "The map grows westward: formative check",
     skillId: S_aivoSocialStudies8TerritorialGrowthMap, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-territorial-growth-map","rubric-cards"],
@@ -1325,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "Why do historians emphasize that France sold the United States an 'imperial claim' rather than unpopulated land in the 1803 Louisiana Purchase? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do historians emphasize that France sold the United States an 'imperial claim' rather than unpopulated land in the 1803 Louisiana Purchase? Answer with a single key word, number, tap, or card choice.",
-    "Why do historians emphasize that France sold the United States an 'imperial claim' rather than unpopulated land in the 1803 Louisiana Purchase? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1803–1853 U.S. territorial acquisition map, Indigenous and resident-community impact cards, and Treaty of Guadalupe Hidalgo excerpt on the desk, why do historians emphasize that France sold the United States an 'imperial claim' rather than unpopulated land in the 1803 Louisiana Purchase? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-territorial-growth-map-reteach", title: "The map grows westward: another way in",
     skillId: S_aivoSocialStudies8TerritorialGrowthMap, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-territorial-growth-map","steps"],
@@ -1337,10 +1152,8 @@ const activities: Activity[] = [
   }, [
     "Anchor both acquisitions on your mental U.S. map with 'Where + Who Was Already There.' Map Block 1 — Louisiana Purchase (1803, France): giant center swath from the Mississippi River west to the Rockies -> already home to sovereign Plains and river nations (Osage, Lakota, Pawnee, Mandan, Caddo) plus New Orleans Creoles; U.S. expansion brought treaty pressure, removal, and bison/homeland loss. Map Block 2 — Mexican Cession (1848, Mexico, Treaty of Guadalupe Hidalgo): Southwest block from New Mexico/Arizona to Utah/Nevada/California -> already home to ~75,000–100,000 Mexican citizens plus Diné, Pueblo, Apache, and California Native peoples; despite treaty pledges, land-court costs, squatting, and violence stripped vast lands. Follow the worked example step by step; replay or pause any part before continuing.",
     "Anchor both acquisitions on your mental U.S. map with 'Where + Who Was Already There.' Map Block 1 — Louisiana Purchase (1803, France): giant center swath from the Mississippi River west to the Rockies -> already home to sovereign Plains and river nations (Osage, Lakota, Pawnee, Mandan, Caddo) plus New Orleans Creoles; U.S. expansion brought treaty pressure, removal, and bison/homeland loss. Map Block 2 — Mexican Cession (1848, Mexico, Treaty of Guadalupe Hidalgo): Southwest block from New Mexico/Arizona to Utah/Nevada/California -> already home to ~75,000–100,000 Mexican citizens plus Diné, Pueblo, Apache, and California Native peoples; despite treaty pledges, land-court costs, squatting, and violence stripped vast lands. Listen or read along; use a key word, tap, or card when ready.",
-    "Anchor both acquisitions on your mental U.S. map with 'Where + Who Was Already There.' Map Block 1 — Louisiana Purchase (1803, France): giant center swath from the Mississippi River west to the Rockies -> already home to sovereign Plains and river nations (Osage, Lakota, Pawnee, Mandan, Caddo) plus New Orleans Creoles; U.S. expansion brought treaty pressure, removal, and bison/homeland loss. Map Block 2 — Mexican Cession (1848, Mexico, Treaty of Guadalupe Hidalgo): Southwest block from New Mexico/Arizona to Utah/Nevada/California -> already home to ~75,000–100,000 Mexican citizens plus Diné, Pueblo, Apache, and California Native peoples; despite treaty pledges, land-court costs, squatting, and violence stripped vast lands. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1803–1853 U.S. territorial acquisition map, Indigenous and resident-community impact cards, and Treaty of Guadalupe Hidalgo excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Anchor both acquisitions on your mental U.S. map with 'Where + Who Was Already There.' Map Block 1 — Louisiana Purchase (1803, France): giant center swath from the Mississippi River west to the Rockies -> already home to sovereign Plains and river nations (Osage, Lakota, Pawnee, Mandan, Caddo) plus New Orleans Creoles; U.S. expansion brought treaty pressure, removal, and bison/homeland loss. Map Block 2 — Mexican Cession (1848, Mexico, Treaty of Guadalupe Hidalgo): Southwest block from New Mexico/Arizona to Utah/Nevada/California -> already home to ~75,000–100,000 Mexican citizens plus Diné, Pueblo, Apache, and California Native peoples; despite treaty pledges, land-court costs, squatting, and violence stripped vast lands.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-territorial-growth-map-transfer", title: "The map grows westward: eighth-grade museum map redesign",
     skillId: S_aivoSocialStudies8TerritorialGrowthMap, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -1351,10 +1164,8 @@ const activities: Activity[] = [
   }, [
     "An old textbook map shades the 1803 Louisiana Purchase and 1848 Mexican Cession in solid blank colors labeled 'Unsettled Frontier Acquired.' How should a middle-school curatorial team revise the map for historical accuracy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An old textbook map shades the 1803 Louisiana Purchase and 1848 Mexican Cession in solid blank colors labeled 'Unsettled Frontier Acquired.' How should a middle-school curatorial team revise the map for historical accuracy? Answer with a single key word, number, tap, or card choice.",
-    "An old textbook map shades the 1803 Louisiana Purchase and 1848 Mexican Cession in solid blank colors labeled 'Unsettled Frontier Acquired.' How should a middle-school curatorial team revise the map for historical accuracy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1803–1853 U.S. territorial acquisition map, Indigenous and resident-community impact cards, and Treaty of Guadalupe Hidalgo excerpt on the desk, an old textbook map shades the 1803 Louisiana Purchase and 1848 Mexican Cession in solid blank colors labeled 'Unsettled Frontier Acquired.' How should a middle-school curatorial team revise the map for historical accuracy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-territorial-growth-map-show", title: "The map grows westward: show what you know",
     skillId: S_aivoSocialStudies8TerritorialGrowthMap, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-territorial-growth-map","rubric-cards","help-cards"],
@@ -1365,10 +1176,8 @@ const activities: Activity[] = [
   }, [
     "Which summary accurately maps BOTH the Louisiana Purchase (1803) and the Mexican Cession (1848) AND describes a documented impact of each on peoples already living in those territories? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which summary accurately maps BOTH the Louisiana Purchase (1803) and the Mexican Cession (1848) AND describes a documented impact of each on peoples already living in those territories? Answer with a single key word, number, tap, or card choice.",
-    "Which summary accurately maps BOTH the Louisiana Purchase (1803) and the Mexican Cession (1848) AND describes a documented impact of each on peoples already living in those territories? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1803–1853 U.S. territorial acquisition map, Indigenous and resident-community impact cards, and Treaty of Guadalupe Hidalgo excerpt on the desk, which summary accurately maps BOTH the Louisiana Purchase (1803) and the Mexican Cession (1848) AND describes a documented impact of each on peoples already living in those territories? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-voting-rights-amendments-instruction", title: "Who gained the vote, and when: worked example",
     skillId: S_aivoSocialStudies8VotingRightsAmendments, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-voting-rights-amendments","steps"],
@@ -1377,10 +1186,8 @@ const activities: Activity[] = [
   }, [
     "When the U.S. Constitution took effect in 1789, most states restricted voting primarily to white adult men who owned property, leaving out the vast majority of residents. Over the next two centuries, citizen movements reshaped the Constitution through key voting-rights amendments that steadily widened the electorate. The 15th Amendment (1870) barred denying the ballot based on race or previous enslavement — enfranchising African American men (though full enforcement required the 24th Amendment in 1964 and Voting Rights Act of 1965). Fifty years later, the 19th Amendment (1920) secured women's constitutional right to vote nationwide after generations of suffragist advocacy. Finally, in 1971, the 26th Amendment lowered the voting age from 21 to 18 in record ratification time after youth activists argued that citizens old enough to be drafted during the Vietnam War were old enough to vote. Follow the worked example step by step; replay or pause any part before continuing.",
     "When the U.S. Constitution took effect in 1789, most states restricted voting primarily to white adult men who owned property, leaving out the vast majority of residents. Over the next two centuries, citizen movements reshaped the Constitution through key voting-rights amendments that steadily widened the electorate. The 15th Amendment (1870) barred denying the ballot based on race or previous enslavement — enfranchising African American men (though full enforcement required the 24th Amendment in 1964 and Voting Rights Act of 1965). Fifty years later, the 19th Amendment (1920) secured women's constitutional right to vote nationwide after generations of suffragist advocacy. Finally, in 1971, the 26th Amendment lowered the voting age from 21 to 18 in record ratification time after youth activists argued that citizens old enough to be drafted during the Vietnam War were old enough to vote. Listen or read along; use a key word, tap, or card when ready.",
-    "When the U.S. Constitution took effect in 1789, most states restricted voting primarily to white adult men who owned property, leaving out the vast majority of residents. Over the next two centuries, citizen movements reshaped the Constitution through key voting-rights amendments that steadily widened the electorate. The 15th Amendment (1870) barred denying the ballot based on race or previous enslavement — enfranchising African American men (though full enforcement required the 24th Amendment in 1964 and Voting Rights Act of 1965). Fifty years later, the 19th Amendment (1920) secured women's constitutional right to vote nationwide after generations of suffragist advocacy. Finally, in 1971, the 26th Amendment lowered the voting age from 21 to 18 in record ratification time after youth activists argued that citizens old enough to be drafted during the Vietnam War were old enough to vote. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful constitutional voting-rights timeline (1870 / 1920 / 1971), primary amendment text cards, and ballot-expansion tracker mirroring the lesson board while reading aloud; no response is required yet. Say: When the U.S. Constitution took effect in 1789, most states restricted voting primarily to white adult men who owned property, leaving out the vast majority of residents. Over the next two centuries, citizen movements reshaped the Constitution through key voting-rights amendments that steadily widened the electorate. The 15th Amendment (1870) barred denying the ballot based on race or previous enslavement — enfranchising African American men (though full enforcement required the 24th Amendment in 1964 and Voting Rights Act of 1965). Fifty years later, the 19th Amendment (1920) secured women's constitutional right to vote nationwide after generations of suffragist advocacy. Finally, in 1971, the 26th Amendment lowered the voting age from 21 to 18 in record ratification time after youth activists argued that citizens old enough to be drafted during the Vietnam War were old enough to vote.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-voting-rights-amendments-guided", title: "Who gained the vote, and when: guided practice",
     skillId: S_aivoSocialStudies8VotingRightsAmendments, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-voting-rights-amendments","steps"],
@@ -1390,10 +1197,8 @@ const activities: Activity[] = [
   }, [
     "Read the three milestone amendment texts in the stimulus. Which chronological sequence matches each amendment number to its ratification year and the group constitutionally enfranchised? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the three milestone amendment texts in the stimulus. Which chronological sequence matches each amendment number to its ratification year and the group constitutionally enfranchised? Answer with a single key word, number, tap, or card choice.",
-    "Read the three milestone amendment texts in the stimulus. Which chronological sequence matches each amendment number to its ratification year and the group constitutionally enfranchised? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constitutional voting-rights timeline (1870 / 1920 / 1971), primary amendment text cards, and ballot-expansion tracker on the desk, read the three milestone amendment texts in the stimulus. Which chronological sequence matches each amendment number to its ratification year and the group constitutionally enfranchised? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-voting-rights-amendments-independent", title: "Who gained the vote, and when: independent check",
     skillId: S_aivoSocialStudies8VotingRightsAmendments, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-voting-rights-amendments"],
@@ -1403,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "Why did the 26th Amendment achieve ratification in roughly 100 days in 1971 — the fastest ratification in U.S. history — lowering the voting age from 21 to 18 across all elections? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did the 26th Amendment achieve ratification in roughly 100 days in 1971 — the fastest ratification in U.S. history — lowering the voting age from 21 to 18 across all elections? Answer with a single key word, number, tap, or card choice.",
-    "Why did the 26th Amendment achieve ratification in roughly 100 days in 1971 — the fastest ratification in U.S. history — lowering the voting age from 21 to 18 across all elections? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constitutional voting-rights timeline (1870 / 1920 / 1971), primary amendment text cards, and ballot-expansion tracker on the desk, why did the 26th Amendment achieve ratification in roughly 100 days in 1971 — the fastest ratification in U.S. history — lowering the voting age from 21 to 18 across all elections? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-voting-rights-amendments-match", title: "Who gained the vote, and when: sort and match",
     skillId: S_aivoSocialStudies8VotingRightsAmendments, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-voting-rights-amendments"],
@@ -1421,10 +1224,8 @@ const activities: Activity[] = [
   }, [
     "Match each voting-rights milestone or enforcement law to who gained constitutional protection or ballot access through it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each voting-rights milestone or enforcement law to who gained constitutional protection or ballot access through it. Tap, slide, or name each matching pair.",
-    "Match each voting-rights milestone or enforcement law to who gained constitutional protection or ballot access through it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful constitutional voting-rights timeline (1870 / 1920 / 1971), primary amendment text cards, and ballot-expansion tracker on the desk, match each voting-rights milestone or enforcement law to who gained constitutional protection or ballot access through it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-voting-rights-amendments-check", title: "Who gained the vote, and when: formative check",
     skillId: S_aivoSocialStudies8VotingRightsAmendments, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-voting-rights-amendments","rubric-cards"],
@@ -1434,10 +1235,8 @@ const activities: Activity[] = [
   }, [
     "An encyclopedia draft says, 'Once the 15th Amendment passed in 1870 and the 19th Amendment passed in 1920, every adult citizen in the United States could immediately cast a ballot freely.' What vital historical nuance is missing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An encyclopedia draft says, 'Once the 15th Amendment passed in 1870 and the 19th Amendment passed in 1920, every adult citizen in the United States could immediately cast a ballot freely.' What vital historical nuance is missing? Answer with a single key word, number, tap, or card choice.",
-    "An encyclopedia draft says, 'Once the 15th Amendment passed in 1870 and the 19th Amendment passed in 1920, every adult citizen in the United States could immediately cast a ballot freely.' What vital historical nuance is missing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constitutional voting-rights timeline (1870 / 1920 / 1971), primary amendment text cards, and ballot-expansion tracker on the desk, an encyclopedia draft says, 'Once the 15th Amendment passed in 1870 and the 19th Amendment passed in 1920, every adult citizen in the United States could immediately cast a ballot freely.' What vital historical nuance is missing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-voting-rights-amendments-reteach", title: "Who gained the vote, and when: another way in",
     skillId: S_aivoSocialStudies8VotingRightsAmendments, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-8-voting-rights-amendments","steps"],
@@ -1446,10 +1245,8 @@ const activities: Activity[] = [
   }, [
     "Lock in the constitutional voting-rights ladder with three clean milestones: 15-19-26 (1870 -> 1920 -> 1971). Step 1: 15th Amendment (1870, Reconstruction) = Race / previous servitude barred as a voting obstacle (enfranchised Black men, later backed up by the 1964 24th Amendment and 1965 VRA). Step 2: 19th Amendment (1920, Women's Suffrage movement) = Sex barred as a voting obstacle (enfranchised women nationwide). Step 3: 26th Amendment (1971, Vietnam War draft era) = Age lowered from 21 to 18 nationwide. Notice the shared democratic pattern: each amendment removed a specific barrier so more citizens could participate in self-government. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lock in the constitutional voting-rights ladder with three clean milestones: 15-19-26 (1870 -> 1920 -> 1971). Step 1: 15th Amendment (1870, Reconstruction) = Race / previous servitude barred as a voting obstacle (enfranchised Black men, later backed up by the 1964 24th Amendment and 1965 VRA). Step 2: 19th Amendment (1920, Women's Suffrage movement) = Sex barred as a voting obstacle (enfranchised women nationwide). Step 3: 26th Amendment (1971, Vietnam War draft era) = Age lowered from 21 to 18 nationwide. Notice the shared democratic pattern: each amendment removed a specific barrier so more citizens could participate in self-government. Listen or read along; use a key word, tap, or card when ready.",
-    "Lock in the constitutional voting-rights ladder with three clean milestones: 15-19-26 (1870 -> 1920 -> 1971). Step 1: 15th Amendment (1870, Reconstruction) = Race / previous servitude barred as a voting obstacle (enfranchised Black men, later backed up by the 1964 24th Amendment and 1965 VRA). Step 2: 19th Amendment (1920, Women's Suffrage movement) = Sex barred as a voting obstacle (enfranchised women nationwide). Step 3: 26th Amendment (1971, Vietnam War draft era) = Age lowered from 21 to 18 nationwide. Notice the shared democratic pattern: each amendment removed a specific barrier so more citizens could participate in self-government. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful constitutional voting-rights timeline (1870 / 1920 / 1971), primary amendment text cards, and ballot-expansion tracker mirroring the lesson board while reading aloud; no response is required yet. Say: Lock in the constitutional voting-rights ladder with three clean milestones: 15-19-26 (1870 -> 1920 -> 1971). Step 1: 15th Amendment (1870, Reconstruction) = Race / previous servitude barred as a voting obstacle (enfranchised Black men, later backed up by the 1964 24th Amendment and 1965 VRA). Step 2: 19th Amendment (1920, Women's Suffrage movement) = Sex barred as a voting obstacle (enfranchised women nationwide). Step 3: 26th Amendment (1971, Vietnam War draft era) = Age lowered from 21 to 18 nationwide. Notice the shared democratic pattern: each amendment removed a specific barrier so more citizens could participate in self-government.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-voting-rights-amendments-transfer", title: "Who gained the vote, and when: high school voter pre-registration drive",
     skillId: S_aivoSocialStudies8VotingRightsAmendments, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g8-transfer","band:6-8"],
@@ -1460,10 +1257,8 @@ const activities: Activity[] = [
   }, [
     "At a high school voter registration drive, an eighteen-year-old woman registers to cast her first ballot in an upcoming congressional election. Which two constitutional amendments specifically prohibit states from turning her away based on her gender or her age? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a high school voter registration drive, an eighteen-year-old woman registers to cast her first ballot in an upcoming congressional election. Which two constitutional amendments specifically prohibit states from turning her away based on her gender or her age? Answer with a single key word, number, tap, or card choice.",
-    "At a high school voter registration drive, an eighteen-year-old woman registers to cast her first ballot in an upcoming congressional election. Which two constitutional amendments specifically prohibit states from turning her away based on her gender or her age? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constitutional voting-rights timeline (1870 / 1920 / 1971), primary amendment text cards, and ballot-expansion tracker on the desk, at a high school voter registration drive, an eighteen-year-old woman registers to cast her first ballot in an upcoming congressional election. Which two constitutional amendments specifically prohibit states from turning her away based on her gender or her age? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
-  remActivity({
+  ], "6-8", "social-studies-g8", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g8-aivo-social-studies-8-voting-rights-amendments-show", title: "Who gained the vote, and when: show what you know",
     skillId: S_aivoSocialStudies8VotingRightsAmendments, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-8-voting-rights-amendments","rubric-cards","help-cards"],
@@ -1474,9 +1269,7 @@ const activities: Activity[] = [
   }, [
     "An eighth-grade civics panel asks you to trace the constitutional growth of U.S. voting rights across the 15th, 19th, and 26th Amendments, naming who gained the vote in each. Which summary is completely accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An eighth-grade civics panel asks you to trace the constitutional growth of U.S. voting rights across the 15th, 19th, and 26th Amendments, naming who gained the vote in each. Which summary is completely accurate? Answer with a single key word, number, tap, or card choice.",
-    "An eighth-grade civics panel asks you to trace the constitutional growth of U.S. voting rights across the 15th, 19th, and 26th Amendments, naming who gained the vote in each. Which summary is completely accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constitutional voting-rights timeline (1870 / 1920 / 1971), primary amendment text cards, and ballot-expansion tracker on the desk, an eighth-grade civics panel asks you to trace the constitutional growth of U.S. voting rights across the 15th, 19th, and 26th Amendments, naming who gained the vote in each. Which summary is completely accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "social-studies-g8"),
+  ], "6-8", "social-studies-g8", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1496,7 +1289,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social Studies · Grade 8 · Skill Lessons · Fall 2026", "6-8", "two-column primary-source corroboration sheet, 1854–1861 timeline strip, and quote-evidence highlighters; Articles-vs-Constitution side-by-side matrix, 1787 convention problem cards, and constitutional clause index; five-factor credit score pie chart, borrower habit sorting cards, and lender risk-pricing table"),
+  levelAdaptations: remWaveLevelAdaptations("Social Studies · Grade 8 · Skill Lessons · Fall 2026", "6-8", "two-column primary-source corroboration sheet, 1854–1861 timeline strip, and quote-evidence highlighters; Articles-vs-Constitution side-by-side matrix, 1787 convention problem cards, and constitutional clause index; five-factor credit score pie chart, borrower habit sorting cards, and lender risk-pricing table", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

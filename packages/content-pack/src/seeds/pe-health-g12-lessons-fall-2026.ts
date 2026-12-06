@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 13 skill(s) in `k12w2-physical-education-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -59,8 +58,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-physical-education-12-vet-information-sources", "Pick nutrition references worth keeping", "PE and Health · Grade 12 · Skill Lessons · Fall 2026 · Grade 12", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Pick nutrition references worth keeping: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a movement, health or safety scenario. They do not include a separately authored accessible routine with evidence tied to the scenario’s specific skill."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-adult-safety-habits-instruction", title: "Set reminders for safety checks: worked example",
     skillId: S_aivoPhysicalEducation12BuildAdultSafetyHabits, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-build-adult-safety-habits","steps"],
@@ -69,10 +70,8 @@ const activities: Activity[] = [
   }, [
     "In high school, teachers and athletic staff inspect gym cables, mats, helmets, and courts for you; after graduation, maintaining safe gear becomes your personal habit. Embedding brief, automatic safety checks into your regular routine—verifying barbell collars, wheel locks, or band surfaces before set one, setting rack catch bars when lifting solo, and tracking wear thresholds like 300–500 shoe miles or post-impact helmet replacement—prevents sudden equipment failures. Linking those checks to existing cues, like opening your locker or a recurring first-of-the-month phone alert, keeps safety reliable without extra mental clutter. Follow the worked example step by step; replay or pause any part before continuing.",
     "In high school, teachers and athletic staff inspect gym cables, mats, helmets, and courts for you; after graduation, maintaining safe gear becomes your personal habit. Embedding brief, automatic safety checks into your regular routine—verifying barbell collars, wheel locks, or band surfaces before set one, setting rack catch bars when lifting solo, and tracking wear thresholds like 300–500 shoe miles or post-impact helmet replacement—prevents sudden equipment failures. Linking those checks to existing cues, like opening your locker or a recurring first-of-the-month phone alert, keeps safety reliable without extra mental clutter. Listen or read along; use a key word, tap, or card when ready.",
-    "In high school, teachers and athletic staff inspect gym cables, mats, helmets, and courts for you; after graduation, maintaining safe gear becomes your personal habit. Embedding brief, automatic safety checks into your regular routine—verifying barbell collars, wheel locks, or band surfaces before set one, setting rack catch bars when lifting solo, and tracking wear thresholds like 300–500 shoe miles or post-impact helmet replacement—prevents sudden equipment failures. Linking those checks to existing cues, like opening your locker or a recurring first-of-the-month phone alert, keeps safety reliable without extra mental clutter. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adult equipment-inspection checklist, wear-and-replacement mileage chart, spotting-agreement card, and ergonomic workstation guide mirroring the lesson board while reading aloud; no response is required yet. Say: In high school, teachers and athletic staff inspect gym cables, mats, helmets, and courts for you; after graduation, maintaining safe gear becomes your personal habit. Embedding brief, automatic safety checks into your regular routine—verifying barbell collars, wheel locks, or band surfaces before set one, setting rack catch bars when lifting solo, and tracking wear thresholds like 300–500 shoe miles or post-impact helmet replacement—prevents sudden equipment failures. Linking those checks to existing cues, like opening your locker or a recurring first-of-the-month phone alert, keeps safety reliable without extra mental clutter.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-adult-safety-habits-guided", title: "Set reminders for safety checks: guided practice",
     skillId: S_aivoPhysicalEducation12BuildAdultSafetyHabits, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-build-adult-safety-habits","steps"],
@@ -82,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Right before anchoring a heavy resistance band for seated rows at home, Elena spots a 1 cm hairline tear near the center grip. Following the Adult Activity Safety Reference, what is the right call? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Right before anchoring a heavy resistance band for seated rows at home, Elena spots a 1 cm hairline tear near the center grip. Following the Adult Activity Safety Reference, what is the right call? Answer with a single key word, number, tap, or card choice.",
-    "Right before anchoring a heavy resistance band for seated rows at home, Elena spots a 1 cm hairline tear near the center grip. Following the Adult Activity Safety Reference, what is the right call? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult equipment-inspection checklist, wear-and-replacement mileage chart, spotting-agreement card, and ergonomic workstation guide on the desk, right before anchoring a heavy resistance band for seated rows at home, Elena spots a 1 cm hairline tear near the center grip. Following the Adult Activity Safety Reference, what is the right call? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-adult-safety-habits-independent", title: "Set reminders for safety checks: independent check",
     skillId: S_aivoPhysicalEducation12BuildAdultSafetyHabits, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-build-adult-safety-habits"],
@@ -96,10 +93,8 @@ const activities: Activity[] = [
   }, [
     "Training alone at a neighborhood community gym after graduation, Devon plans heavy barbell bench presses, yet no trained spotter is nearby. Which solo-lifting protocol keeps the session safe? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Training alone at a neighborhood community gym after graduation, Devon plans heavy barbell bench presses, yet no trained spotter is nearby. Which solo-lifting protocol keeps the session safe? Answer with a single key word, number, tap, or card choice.",
-    "Training alone at a neighborhood community gym after graduation, Devon plans heavy barbell bench presses, yet no trained spotter is nearby. Which solo-lifting protocol keeps the session safe? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult equipment-inspection checklist, wear-and-replacement mileage chart, spotting-agreement card, and ergonomic workstation guide on the desk, training alone at a neighborhood community gym after graduation, Devon plans heavy barbell bench presses, yet no trained spotter is nearby. Which solo-lifting protocol keeps the session safe? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-adult-safety-habits-match", title: "Set reminders for safety checks: sort and match",
     skillId: S_aivoPhysicalEducation12BuildAdultSafetyHabits, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-build-adult-safety-habits"],
@@ -115,10 +110,8 @@ const activities: Activity[] = [
   }, [
     "Match each adult safety maintenance action to its appropriate timing trigger. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each adult safety maintenance action to its appropriate timing trigger. Tap, slide, or name each matching pair.",
-    "Match each adult safety maintenance action to its appropriate timing trigger. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful adult equipment-inspection checklist, wear-and-replacement mileage chart, spotting-agreement card, and ergonomic workstation guide on the desk, match each adult safety maintenance action to its appropriate timing trigger. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-adult-safety-habits-check", title: "Set reminders for safety checks: formative check",
     skillId: S_aivoPhysicalEducation12BuildAdultSafetyHabits, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-build-adult-safety-habits","rubric-cards"],
@@ -129,10 +122,8 @@ const activities: Activity[] = [
   }, [
     "Why does attaching equipment checks to a fixed trigger—like a monthly calendar notification or pre-set locker habit—work more reliably than trying to remember randomly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does attaching equipment checks to a fixed trigger—like a monthly calendar notification or pre-set locker habit—work more reliably than trying to remember randomly? Answer with a single key word, number, tap, or card choice.",
-    "Why does attaching equipment checks to a fixed trigger—like a monthly calendar notification or pre-set locker habit—work more reliably than trying to remember randomly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult equipment-inspection checklist, wear-and-replacement mileage chart, spotting-agreement card, and ergonomic workstation guide on the desk, why does attaching equipment checks to a fixed trigger—like a monthly calendar notification or pre-set locker habit—work more reliably than trying to remember randomly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-adult-safety-habits-reteach", title: "Set reminders for safety checks: another way in",
     skillId: S_aivoPhysicalEducation12BuildAdultSafetyHabits, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-build-adult-safety-habits","steps"],
@@ -141,10 +132,8 @@ const activities: Activity[] = [
   }, [
     "Adult fitness safety relies on three layers: a 30-second pre-session inspection (collars, pins, brakes, band nicks), clear spotter or solo-rack safeguards before heavy lifting, and scheduled replacement triggers (immediately after helmet impacts or frayed bands, and around 300–500 miles for athletic footwear). Putting a recurring monthly maintenance ping on your phone keeps every piece of gear trustworthy all year. Follow the worked example step by step; replay or pause any part before continuing.",
     "Adult fitness safety relies on three layers: a 30-second pre-session inspection (collars, pins, brakes, band nicks), clear spotter or solo-rack safeguards before heavy lifting, and scheduled replacement triggers (immediately after helmet impacts or frayed bands, and around 300–500 miles for athletic footwear). Putting a recurring monthly maintenance ping on your phone keeps every piece of gear trustworthy all year. Listen or read along; use a key word, tap, or card when ready.",
-    "Adult fitness safety relies on three layers: a 30-second pre-session inspection (collars, pins, brakes, band nicks), clear spotter or solo-rack safeguards before heavy lifting, and scheduled replacement triggers (immediately after helmet impacts or frayed bands, and around 300–500 miles for athletic footwear). Putting a recurring monthly maintenance ping on your phone keeps every piece of gear trustworthy all year. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adult equipment-inspection checklist, wear-and-replacement mileage chart, spotting-agreement card, and ergonomic workstation guide mirroring the lesson board while reading aloud; no response is required yet. Say: Adult fitness safety relies on three layers: a 30-second pre-session inspection (collars, pins, brakes, band nicks), clear spotter or solo-rack safeguards before heavy lifting, and scheduled replacement triggers (immediately after helmet impacts or frayed bands, and around 300–500 miles for athletic footwear). Putting a recurring monthly maintenance ping on your phone keeps every piece of gear trustworthy all year.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-adult-safety-habits-transfer", title: "Set reminders for safety checks: first apartment home-gym & work-desk ergonomics",
     skillId: S_aivoPhysicalEducation12BuildAdultSafetyHabits, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -156,10 +145,8 @@ const activities: Activity[] = [
   }, [
     "Setting up a shared studio-apartment corner for remote work and evening band/chair workouts, which pairing builds safety and ergonomic health into daily adult life? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Setting up a shared studio-apartment corner for remote work and evening band/chair workouts, which pairing builds safety and ergonomic health into daily adult life? Answer with a single key word, number, tap, or card choice.",
-    "Setting up a shared studio-apartment corner for remote work and evening band/chair workouts, which pairing builds safety and ergonomic health into daily adult life? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult equipment-inspection checklist, wear-and-replacement mileage chart, spotting-agreement card, and ergonomic workstation guide on the desk, setting up a shared studio-apartment corner for remote work and evening band/chair workouts, which pairing builds safety and ergonomic health into daily adult life? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-adult-safety-habits-show", title: "Set reminders for safety checks: show what you know",
     skillId: S_aivoPhysicalEducation12BuildAdultSafetyHabits, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-build-adult-safety-habits","rubric-cards","help-cards"],
@@ -171,10 +158,8 @@ const activities: Activity[] = [
   }, [
     "Compare three post-graduation activity safety plans for a senior who plans to handcycle/bike to community college and lift weights twice a week. Which plan embeds complete adult safety habits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three post-graduation activity safety plans for a senior who plans to handcycle/bike to community college and lift weights twice a week. Which plan embeds complete adult safety habits? Answer with a single key word, number, tap, or card choice.",
-    "Compare three post-graduation activity safety plans for a senior who plans to handcycle/bike to community college and lift weights twice a week. Which plan embeds complete adult safety habits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult equipment-inspection checklist, wear-and-replacement mileage chart, spotting-agreement card, and ergonomic workstation guide on the desk, compare three post-graduation activity safety plans for a senior who plans to handcycle/bike to community college and lift weights twice a week. Which plan embeds complete adult safety habits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-wellbeing-plan-instruction", title: "Put post-school supports on a weekly plan: worked example",
     skillId: S_aivoPhysicalEducation12BuildWellbeingPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-build-wellbeing-plan","steps"],
@@ -183,10 +168,8 @@ const activities: Activity[] = [
   }, [
     "Graduating from high school removes built-in daily scaffolds—bell schedules, homeroom friends, PE classes, and school counselors—all at once. A durable post-graduation wellbeing plan intentionally anchors four interconnected pillars onto your weekly calendar: realistic movement, scheduled human connection, steady sleep timing, and named help contacts *before* a hard stretch arrives. Equally essential is deciding your scaled-down fallback routine ahead of time so an overtime work week triggers a 10-minute reset rather than total burnout or abandoning care. Follow the worked example step by step; replay or pause any part before continuing.",
     "Graduating from high school removes built-in daily scaffolds—bell schedules, homeroom friends, PE classes, and school counselors—all at once. A durable post-graduation wellbeing plan intentionally anchors four interconnected pillars onto your weekly calendar: realistic movement, scheduled human connection, steady sleep timing, and named help contacts *before* a hard stretch arrives. Equally essential is deciding your scaled-down fallback routine ahead of time so an overtime work week triggers a 10-minute reset rather than total burnout or abandoning care. Listen or read along; use a key word, tap, or card when ready.",
-    "Graduating from high school removes built-in daily scaffolds—bell schedules, homeroom friends, PE classes, and school counselors—all at once. A durable post-graduation wellbeing plan intentionally anchors four interconnected pillars onto your weekly calendar: realistic movement, scheduled human connection, steady sleep timing, and named help contacts *before* a hard stretch arrives. Equally essential is deciding your scaled-down fallback routine ahead of time so an overtime work week triggers a 10-minute reset rather than total burnout or abandoning care. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-pillar graduation wellbeing blueprint, weekly schedule overlay, fallback-routine cards, and tiered support contact template mirroring the lesson board while reading aloud; no response is required yet. Say: Graduating from high school removes built-in daily scaffolds—bell schedules, homeroom friends, PE classes, and school counselors—all at once. A durable post-graduation wellbeing plan intentionally anchors four interconnected pillars onto your weekly calendar: realistic movement, scheduled human connection, steady sleep timing, and named help contacts *before* a hard stretch arrives. Equally essential is deciding your scaled-down fallback routine ahead of time so an overtime work week triggers a 10-minute reset rather than total burnout or abandoning care.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-wellbeing-plan-guided", title: "Put post-school supports on a weekly plan: guided practice",
     skillId: S_aivoPhysicalEducation12BuildWellbeingPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-build-wellbeing-plan","steps"],
@@ -196,10 +179,8 @@ const activities: Activity[] = [
   }, [
     "After moving away for an electrical apprenticeship, why does the blueprint put social connection and tiered support contacts directly on the weekly plan alongside movement and sleep? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After moving away for an electrical apprenticeship, why does the blueprint put social connection and tiered support contacts directly on the weekly plan alongside movement and sleep? Answer with a single key word, number, tap, or card choice.",
-    "After moving away for an electrical apprenticeship, why does the blueprint put social connection and tiered support contacts directly on the weekly plan alongside movement and sleep? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-pillar graduation wellbeing blueprint, weekly schedule overlay, fallback-routine cards, and tiered support contact template on the desk, after moving away for an electrical apprenticeship, why does the blueprint put social connection and tiered support contacts directly on the weekly plan alongside movement and sleep? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-wellbeing-plan-independent", title: "Put post-school supports on a weekly plan: independent check",
     skillId: S_aivoPhysicalEducation12BuildWellbeingPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-build-wellbeing-plan"],
@@ -210,10 +191,8 @@ const activities: Activity[] = [
   }, [
     "Two consecutive weeks of unexpected evening overtime cancel Mateo's Monday and Wednesday gym sessions. Applying the blueprint's contingency design, what is the healthiest adjustment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two consecutive weeks of unexpected evening overtime cancel Mateo's Monday and Wednesday gym sessions. Applying the blueprint's contingency design, what is the healthiest adjustment? Answer with a single key word, number, tap, or card choice.",
-    "Two consecutive weeks of unexpected evening overtime cancel Mateo's Monday and Wednesday gym sessions. Applying the blueprint's contingency design, what is the healthiest adjustment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-pillar graduation wellbeing blueprint, weekly schedule overlay, fallback-routine cards, and tiered support contact template on the desk, two consecutive weeks of unexpected evening overtime cancel Mateo's Monday and Wednesday gym sessions. Applying the blueprint's contingency design, what is the healthiest adjustment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-wellbeing-plan-match", title: "Put post-school supports on a weekly plan: sort and match",
     skillId: S_aivoPhysicalEducation12BuildWellbeingPlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-build-wellbeing-plan"],
@@ -229,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "Match each element of the Post-Graduation Wellbeing Blueprint to the specific transition challenge it cushions. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each element of the Post-Graduation Wellbeing Blueprint to the specific transition challenge it cushions. Tap, slide, or name each matching pair.",
-    "Match each element of the Post-Graduation Wellbeing Blueprint to the specific transition challenge it cushions. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-pillar graduation wellbeing blueprint, weekly schedule overlay, fallback-routine cards, and tiered support contact template on the desk, match each element of the Post-Graduation Wellbeing Blueprint to the specific transition challenge it cushions. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-wellbeing-plan-check", title: "Put post-school supports on a weekly plan: formative check",
     skillId: S_aivoPhysicalEducation12BuildWellbeingPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-build-wellbeing-plan","rubric-cards"],
@@ -243,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "What separates a resilient post-graduation wellbeing plan from a brittle 'all-or-nothing' lifestyle resolution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What separates a resilient post-graduation wellbeing plan from a brittle 'all-or-nothing' lifestyle resolution? Answer with a single key word, number, tap, or card choice.",
-    "What separates a resilient post-graduation wellbeing plan from a brittle 'all-or-nothing' lifestyle resolution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-pillar graduation wellbeing blueprint, weekly schedule overlay, fallback-routine cards, and tiered support contact template on the desk, what separates a resilient post-graduation wellbeing plan from a brittle 'all-or-nothing' lifestyle resolution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-wellbeing-plan-reteach", title: "Put post-school supports on a weekly plan: another way in",
     skillId: S_aivoPhysicalEducation12BuildWellbeingPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-build-wellbeing-plan","steps"],
@@ -255,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "Think of post-graduation wellbeing as a four-legged stool: movement, connection, sleep, and named support routes. If work or classes wobble one leg for a few days, your pre-planned 10-minute fallback and accountability buddy steady the stool; if strain lasts two weeks or more, your Tier 2 and Tier 3 contacts are already saved and ready without scrambling. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of post-graduation wellbeing as a four-legged stool: movement, connection, sleep, and named support routes. If work or classes wobble one leg for a few days, your pre-planned 10-minute fallback and accountability buddy steady the stool; if strain lasts two weeks or more, your Tier 2 and Tier 3 contacts are already saved and ready without scrambling. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of post-graduation wellbeing as a four-legged stool: movement, connection, sleep, and named support routes. If work or classes wobble one leg for a few days, your pre-planned 10-minute fallback and accountability buddy steady the stool; if strain lasts two weeks or more, your Tier 2 and Tier 3 contacts are already saved and ready without scrambling. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-pillar graduation wellbeing blueprint, weekly schedule overlay, fallback-routine cards, and tiered support contact template mirroring the lesson board while reading aloud; no response is required yet. Say: Think of post-graduation wellbeing as a four-legged stool: movement, connection, sleep, and named support routes. If work or classes wobble one leg for a few days, your pre-planned 10-minute fallback and accountability buddy steady the stool; if strain lasts two weeks or more, your Tier 2 and Tier 3 contacts are already saved and ready without scrambling.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-wellbeing-plan-transfer", title: "Put post-school supports on a weekly plan: first semester living independently at trade school",
     skillId: S_aivoPhysicalEducation12BuildWellbeingPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -270,10 +243,8 @@ const activities: Activity[] = [
   }, [
     "Midway through fall term, a first-year student realizes heavy course stress has disrupted sleep and cut off social contact for nearly three weeks (18 days). Using the tiered contingency map, what should happen next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Midway through fall term, a first-year student realizes heavy course stress has disrupted sleep and cut off social contact for nearly three weeks (18 days). Using the tiered contingency map, what should happen next? Answer with a single key word, number, tap, or card choice.",
-    "Midway through fall term, a first-year student realizes heavy course stress has disrupted sleep and cut off social contact for nearly three weeks (18 days). Using the tiered contingency map, what should happen next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-pillar graduation wellbeing blueprint, weekly schedule overlay, fallback-routine cards, and tiered support contact template on the desk, midway through fall term, a first-year student realizes heavy course stress has disrupted sleep and cut off social contact for nearly three weeks (18 days). Using the tiered contingency map, what should happen next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-build-wellbeing-plan-show", title: "Put post-school supports on a weekly plan: show what you know",
     skillId: S_aivoPhysicalEducation12BuildWellbeingPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-build-wellbeing-plan","rubric-cards","help-cards"],
@@ -285,10 +256,8 @@ const activities: Activity[] = [
   }, [
     "Review three seniors' post-graduation wellbeing drafts. Which plan demonstrates complete, sustainable adult readiness? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review three seniors' post-graduation wellbeing drafts. Which plan demonstrates complete, sustainable adult readiness? Answer with a single key word, number, tap, or card choice.",
-    "Review three seniors' post-graduation wellbeing drafts. Which plan demonstrates complete, sustainable adult readiness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-pillar graduation wellbeing blueprint, weekly schedule overlay, fallback-routine cards, and tiered support contact template on the desk, review three seniors' post-graduation wellbeing drafts. Which plan demonstrates complete, sustainable adult readiness? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coach-officiate-game-instruction", title: "Use rules and positioning to guide play: worked example",
     skillId: S_aivoPhysicalEducation12CoachOfficiateGame, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-coach-officiate-game","steps"],
@@ -297,10 +266,8 @@ const activities: Activity[] = [
   }, [
     "Officiating or coaching a small-sided match puts movement concepts into live leadership. As an official, clear calls start before the whistle—with smart sideline positioning that keeps play in view without stepping into passing lanes, followed by concise words paired with unambiguous hand signals every athlete can follow. As a student coach, resisting the urge to deliver a five-minute speech during a brief timeout makes all the difference: selecting one clear, forward-looking tactical adjustment gives players something concrete they can execute on the very next possession. Follow the worked example step by step; replay or pause any part before continuing.",
     "Officiating or coaching a small-sided match puts movement concepts into live leadership. As an official, clear calls start before the whistle—with smart sideline positioning that keeps play in view without stepping into passing lanes, followed by concise words paired with unambiguous hand signals every athlete can follow. As a student coach, resisting the urge to deliver a five-minute speech during a brief timeout makes all the difference: selecting one clear, forward-looking tactical adjustment gives players something concrete they can execute on the very next possession. Listen or read along; use a key word, tap, or card when ready.",
-    "Officiating or coaching a small-sided match puts movement concepts into live leadership. As an official, clear calls start before the whistle—with smart sideline positioning that keeps play in view without stepping into passing lanes, followed by concise words paired with unambiguous hand signals every athlete can follow. As a student coach, resisting the urge to deliver a five-minute speech during a brief timeout makes all the difference: selecting one clear, forward-looking tactical adjustment gives players something concrete they can execute on the very next possession. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful small-sided court sightline diagram, accessible hand-signal card, 1-fix-per-timeout coaching pad, and fair-play rule sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Officiating or coaching a small-sided match puts movement concepts into live leadership. As an official, clear calls start before the whistle—with smart sideline positioning that keeps play in view without stepping into passing lanes, followed by concise words paired with unambiguous hand signals every athlete can follow. As a student coach, resisting the urge to deliver a five-minute speech during a brief timeout makes all the difference: selecting one clear, forward-looking tactical adjustment gives players something concrete they can execute on the very next possession.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coach-officiate-game-guided", title: "Use rules and positioning to guide play: guided practice",
     skillId: S_aivoPhysicalEducation12CoachOfficiateGame, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-coach-officiate-game","steps"],
@@ -310,10 +277,8 @@ const activities: Activity[] = [
   }, [
     "While officiating a brisk 4v4 scrimmage, play shifts to the far corner and two defenders block your view of the sideline boundary. Using the Quick-Reference, how should you adjust immediately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While officiating a brisk 4v4 scrimmage, play shifts to the far corner and two defenders block your view of the sideline boundary. Using the Quick-Reference, how should you adjust immediately? Answer with a single key word, number, tap, or card choice.",
-    "While officiating a brisk 4v4 scrimmage, play shifts to the far corner and two defenders block your view of the sideline boundary. Using the Quick-Reference, how should you adjust immediately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful small-sided court sightline diagram, accessible hand-signal card, 1-fix-per-timeout coaching pad, and fair-play rule sheet on the desk, while officiating a brisk 4v4 scrimmage, play shifts to the far corner and two defenders block your view of the sideline boundary. Using the Quick-Reference, how should you adjust immediately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coach-officiate-game-independent", title: "Use rules and positioning to guide play: independent check",
     skillId: S_aivoPhysicalEducation12CoachOfficiateGame, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-coach-officiate-game"],
@@ -324,10 +289,8 @@ const activities: Activity[] = [
   }, [
     "Coaching a 4v4 team during a 60-second halftime huddle, you notice players bunching tightly around the ball carrier and losing easy passes. Which coaching intervention follows the 1-Fix-Per-Timeout rule? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Coaching a 4v4 team during a 60-second halftime huddle, you notice players bunching tightly around the ball carrier and losing easy passes. Which coaching intervention follows the 1-Fix-Per-Timeout rule? Answer with a single key word, number, tap, or card choice.",
-    "Coaching a 4v4 team during a 60-second halftime huddle, you notice players bunching tightly around the ball carrier and losing easy passes. Which coaching intervention follows the 1-Fix-Per-Timeout rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful small-sided court sightline diagram, accessible hand-signal card, 1-fix-per-timeout coaching pad, and fair-play rule sheet on the desk, coaching a 4v4 team during a 60-second halftime huddle, you notice players bunching tightly around the ball carrier and losing easy passes. Which coaching intervention follows the 1-Fix-Per-Timeout rule? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coach-officiate-game-match", title: "Use rules and positioning to guide play: sort and match",
     skillId: S_aivoPhysicalEducation12CoachOfficiateGame, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-coach-officiate-game"],
@@ -343,10 +306,8 @@ const activities: Activity[] = [
   }, [
     "Match each officiating or coaching habit to the game-management principle it upholds. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each officiating or coaching habit to the game-management principle it upholds. Tap, slide, or name each matching pair.",
-    "Match each officiating or coaching habit to the game-management principle it upholds. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful small-sided court sightline diagram, accessible hand-signal card, 1-fix-per-timeout coaching pad, and fair-play rule sheet on the desk, match each officiating or coaching habit to the game-management principle it upholds. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coach-officiate-game-check", title: "Use rules and positioning to guide play: formative check",
     skillId: S_aivoPhysicalEducation12CoachOfficiateGame, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-coach-officiate-game","rubric-cards"],
@@ -357,10 +318,8 @@ const activities: Activity[] = [
   }, [
     "A frustrated player questions a tight sideline call during a tie game. How does a poised student official preserve both fairness and game flow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A frustrated player questions a tight sideline call during a tie game. How does a poised student official preserve both fairness and game flow? Answer with a single key word, number, tap, or card choice.",
-    "A frustrated player questions a tight sideline call during a tie game. How does a poised student official preserve both fairness and game flow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful small-sided court sightline diagram, accessible hand-signal card, 1-fix-per-timeout coaching pad, and fair-play rule sheet on the desk, a frustrated player questions a tight sideline call during a tie game. How does a poised student official preserve both fairness and game flow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coach-officiate-game-reteach", title: "Use rules and positioning to guide play: another way in",
     skillId: S_aivoPhysicalEducation12CoachOfficiateGame, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-coach-officiate-game","steps"],
@@ -369,10 +328,8 @@ const activities: Activity[] = [
   }, [
     "Keep officiating and coaching crisp by anchoring three habits: position yourself on an open sideline diagonal so you actually see the play, communicate every call with both concise phrasing and clear hand signals, and limit timeout coaching to one actionable tactical fix players can apply right away. Calm, consistent rule enforcement earns trust from both teams. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep officiating and coaching crisp by anchoring three habits: position yourself on an open sideline diagonal so you actually see the play, communicate every call with both concise phrasing and clear hand signals, and limit timeout coaching to one actionable tactical fix players can apply right away. Calm, consistent rule enforcement earns trust from both teams. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep officiating and coaching crisp by anchoring three habits: position yourself on an open sideline diagonal so you actually see the play, communicate every call with both concise phrasing and clear hand signals, and limit timeout coaching to one actionable tactical fix players can apply right away. Calm, consistent rule enforcement earns trust from both teams. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful small-sided court sightline diagram, accessible hand-signal card, 1-fix-per-timeout coaching pad, and fair-play rule sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Keep officiating and coaching crisp by anchoring three habits: position yourself on an open sideline diagonal so you actually see the play, communicate every call with both concise phrasing and clear hand signals, and limit timeout coaching to one actionable tactical fix players can apply right away. Calm, consistent rule enforcement earns trust from both teams.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coach-officiate-game-transfer", title: "Use rules and positioning to guide play: unified middle-school Saturday clinic",
     skillId: S_aivoPhysicalEducation12CoachOfficiateGame, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -384,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "Coaching a mixed-experience 3v3 youth scrimmage where newer seated and standing players hesitate to ask for passes, which concise sideline guidance unlocks better team play? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Coaching a mixed-experience 3v3 youth scrimmage where newer seated and standing players hesitate to ask for passes, which concise sideline guidance unlocks better team play? Answer with a single key word, number, tap, or card choice.",
-    "Coaching a mixed-experience 3v3 youth scrimmage where newer seated and standing players hesitate to ask for passes, which concise sideline guidance unlocks better team play? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful small-sided court sightline diagram, accessible hand-signal card, 1-fix-per-timeout coaching pad, and fair-play rule sheet on the desk, coaching a mixed-experience 3v3 youth scrimmage where newer seated and standing players hesitate to ask for passes, which concise sideline guidance unlocks better team play? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coach-officiate-game-show", title: "Use rules and positioning to guide play: show what you know",
     skillId: S_aivoPhysicalEducation12CoachOfficiateGame, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-coach-officiate-game","rubric-cards","help-cards"],
@@ -399,10 +354,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate three student leaders who officiated and coached small-sided matches during senior PE. Which performance demonstrates full mastery of rules, positioning, and tactical guidance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate three student leaders who officiated and coached small-sided matches during senior PE. Which performance demonstrates full mastery of rules, positioning, and tactical guidance? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate three student leaders who officiated and coached small-sided matches during senior PE. Which performance demonstrates full mastery of rules, positioning, and tactical guidance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful small-sided court sightline diagram, accessible hand-signal card, 1-fix-per-timeout coaching pad, and fair-play rule sheet on the desk, evaluate three student leaders who officiated and coached small-sided matches during senior PE. Which performance demonstrates full mastery of rules, positioning, and tactical guidance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coordinate-bystander-response-instruction", title: "Assign bystander jobs during a simulation: worked example",
     skillId: S_aivoPhysicalEducation12CoordinateBystanderResponse, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-coordinate-bystander-response","steps"],
@@ -411,10 +364,8 @@ const activities: Activity[] = [
   }, [
     "When an emergency unfolds in a crowded gym or park, shouting 'Somebody call 911!' often triggers the bystander effect—everyone freezes assuming someone else already handled it. Prepared bystanders break that freeze with structured coordination: verify scene safety first so helpers stay safe, assign exact individual jobs by name or clothing (911 caller, AED runner, entrance guide), and require closed-loop report-back so you know help is truly on the way. Keeping bystanders clear and handing responders a crisp factual timeline turns chaos into calm, life-saving teamwork. Follow the worked example step by step; replay or pause any part before continuing.",
     "When an emergency unfolds in a crowded gym or park, shouting 'Somebody call 911!' often triggers the bystander effect—everyone freezes assuming someone else already handled it. Prepared bystanders break that freeze with structured coordination: verify scene safety first so helpers stay safe, assign exact individual jobs by name or clothing (911 caller, AED runner, entrance guide), and require closed-loop report-back so you know help is truly on the way. Keeping bystanders clear and handing responders a crisp factual timeline turns chaos into calm, life-saving teamwork. Listen or read along; use a key word, tap, or card when ready.",
-    "When an emergency unfolds in a crowded gym or park, shouting 'Somebody call 911!' often triggers the bystander effect—everyone freezes assuming someone else already handled it. Prepared bystanders break that freeze with structured coordination: verify scene safety first so helpers stay safe, assign exact individual jobs by name or clothing (911 caller, AED runner, entrance guide), and require closed-loop report-back so you know help is truly on the way. Keeping bystanders clear and handing responders a crisp factual timeline turns chaos into calm, life-saving teamwork. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bystander emergency role cards, closed-loop call script, facility AED-location map, and EMS handoff summary sheet mirroring the lesson board while reading aloud; no response is required yet. Say: When an emergency unfolds in a crowded gym or park, shouting 'Somebody call 911!' often triggers the bystander effect—everyone freezes assuming someone else already handled it. Prepared bystanders break that freeze with structured coordination: verify scene safety first so helpers stay safe, assign exact individual jobs by name or clothing (911 caller, AED runner, entrance guide), and require closed-loop report-back so you know help is truly on the way. Keeping bystanders clear and handing responders a crisp factual timeline turns chaos into calm, life-saving teamwork.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coordinate-bystander-response-guided", title: "Assign bystander jobs during a simulation: guided practice",
     skillId: S_aivoPhysicalEducation12CoordinateBystanderResponse, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-coordinate-bystander-response","steps"],
@@ -424,10 +375,8 @@ const activities: Activity[] = [
   }, [
     "During a simulated collapse on Court 2, six classmates freeze in a circle around the mannequin. Using the Bystander Emergency Coordination Protocol, which delegation phrasing breaks the bystander effect most effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a simulated collapse on Court 2, six classmates freeze in a circle around the mannequin. Using the Bystander Emergency Coordination Protocol, which delegation phrasing breaks the bystander effect most effectively? Answer with a single key word, number, tap, or card choice.",
-    "During a simulated collapse on Court 2, six classmates freeze in a circle around the mannequin. Using the Bystander Emergency Coordination Protocol, which delegation phrasing breaks the bystander effect most effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bystander emergency role cards, closed-loop call script, facility AED-location map, and EMS handoff summary sheet on the desk, during a simulated collapse on Court 2, six classmates freeze in a circle around the mannequin. Using the Bystander Emergency Coordination Protocol, which delegation phrasing breaks the bystander effect most effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coordinate-bystander-response-independent", title: "Assign bystander jobs during a simulation: independent check",
     skillId: S_aivoPhysicalEducation12CoordinateBystanderResponse, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-coordinate-bystander-response"],
@@ -438,10 +387,8 @@ const activities: Activity[] = [
   }, [
     "Why does Step 2 instruct the designated 911 caller to 'report back to me' (closed-loop communication) after dialing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Step 2 instruct the designated 911 caller to 'report back to me' (closed-loop communication) after dialing? Answer with a single key word, number, tap, or card choice.",
-    "Why does Step 2 instruct the designated 911 caller to 'report back to me' (closed-loop communication) after dialing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bystander emergency role cards, closed-loop call script, facility AED-location map, and EMS handoff summary sheet on the desk, why does Step 2 instruct the designated 911 caller to 'report back to me' (closed-loop communication) after dialing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coordinate-bystander-response-match", title: "Assign bystander jobs during a simulation: sort and match",
     skillId: S_aivoPhysicalEducation12CoordinateBystanderResponse, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-coordinate-bystander-response"],
@@ -457,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "Pair each assigned bystander role in the simulation with its core responsibility. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each assigned bystander role in the simulation with its core responsibility. Tap, slide, or name each matching pair.",
-    "Pair each assigned bystander role in the simulation with its core responsibility. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful bystander emergency role cards, closed-loop call script, facility AED-location map, and EMS handoff summary sheet on the desk, pair each assigned bystander role in the simulation with its core responsibility. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coordinate-bystander-response-check", title: "Assign bystander jobs during a simulation: formative check",
     skillId: S_aivoPhysicalEducation12CoordinateBystanderResponse, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-coordinate-bystander-response","rubric-cards"],
@@ -471,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "Before stepping into an intersection bike lane to help a fallen cyclist during a neighborhood emergency scenario, what must a prepared bystander do first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before stepping into an intersection bike lane to help a fallen cyclist during a neighborhood emergency scenario, what must a prepared bystander do first? Answer with a single key word, number, tap, or card choice.",
-    "Before stepping into an intersection bike lane to help a fallen cyclist during a neighborhood emergency scenario, what must a prepared bystander do first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bystander emergency role cards, closed-loop call script, facility AED-location map, and EMS handoff summary sheet on the desk, before stepping into an intersection bike lane to help a fallen cyclist during a neighborhood emergency scenario, what must a prepared bystander do first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coordinate-bystander-response-reteach", title: "Assign bystander jobs during a simulation: another way in",
     skillId: S_aivoPhysicalEducation12CoordinateBystanderResponse, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-coordinate-bystander-response","steps"],
@@ -483,10 +426,8 @@ const activities: Activity[] = [
   }, [
     "Remember four calm links in every emergency simulation: Check scene safety first, Assign specific people directly (911 caller, AED/kit runner, door guide), Confirm closed-loop report-back so no task vanishes, and Maintain care until trained responders arrive for handoff. Note that classroom simulations build emergency coordination literacy, while formal CPR/AED certification is earned through authorized hands-on Red Cross or AHA training. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember four calm links in every emergency simulation: Check scene safety first, Assign specific people directly (911 caller, AED/kit runner, door guide), Confirm closed-loop report-back so no task vanishes, and Maintain care until trained responders arrive for handoff. Note that classroom simulations build emergency coordination literacy, while formal CPR/AED certification is earned through authorized hands-on Red Cross or AHA training. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember four calm links in every emergency simulation: Check scene safety first, Assign specific people directly (911 caller, AED/kit runner, door guide), Confirm closed-loop report-back so no task vanishes, and Maintain care until trained responders arrive for handoff. Note that classroom simulations build emergency coordination literacy, while formal CPR/AED certification is earned through authorized hands-on Red Cross or AHA training. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bystander emergency role cards, closed-loop call script, facility AED-location map, and EMS handoff summary sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Remember four calm links in every emergency simulation: Check scene safety first, Assign specific people directly (911 caller, AED/kit runner, door guide), Confirm closed-loop report-back so no task vanishes, and Maintain care until trained responders arrive for handoff. Note that classroom simulations build emergency coordination literacy, while formal CPR/AED certification is earned through authorized hands-on Red Cross or AHA training.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coordinate-bystander-response-transfer", title: "Assign bystander jobs during a simulation: community park trailhead heat-illness drill",
     skillId: S_aivoPhysicalEducation12CoordinateBystanderResponse, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -498,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "During a summer outdoor heat-exhaustion simulation, a hiker becomes dizzy, pale, and heavily sweaty while staying alert and able to swallow small sips. How should the lead bystander organize two teammates? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a summer outdoor heat-exhaustion simulation, a hiker becomes dizzy, pale, and heavily sweaty while staying alert and able to swallow small sips. How should the lead bystander organize two teammates? Answer with a single key word, number, tap, or card choice.",
-    "During a summer outdoor heat-exhaustion simulation, a hiker becomes dizzy, pale, and heavily sweaty while staying alert and able to swallow small sips. How should the lead bystander organize two teammates? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bystander emergency role cards, closed-loop call script, facility AED-location map, and EMS handoff summary sheet on the desk, during a summer outdoor heat-exhaustion simulation, a hiker becomes dizzy, pale, and heavily sweaty while staying alert and able to swallow small sips. How should the lead bystander organize two teammates? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-coordinate-bystander-response-show", title: "Assign bystander jobs during a simulation: show what you know",
     skillId: S_aivoPhysicalEducation12CoordinateBystanderResponse, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-coordinate-bystander-response","rubric-cards","help-cards"],
@@ -513,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "Review three student debriefs of a simulated gym collapse emergency. Which debrief demonstrates complete bystander-coordination proficiency? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review three student debriefs of a simulated gym collapse emergency. Which debrief demonstrates complete bystander-coordination proficiency? Answer with a single key word, number, tap, or card choice.",
-    "Review three student debriefs of a simulated gym collapse emergency. Which debrief demonstrates complete bystander-coordination proficiency? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bystander emergency role cards, closed-loop call script, facility AED-location map, and EMS handoff summary sheet on the desk, review three student debriefs of a simulated gym collapse emergency. Which debrief demonstrates complete bystander-coordination proficiency? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-decode-new-activity-instruction", title: "Build a practice route into an unfamiliar game: worked example",
     skillId: S_aivoPhysicalEducation12DecodeNewActivity, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-decode-new-activity","steps"],
@@ -525,10 +462,8 @@ const activities: Activity[] = [
   }, [
     "Confidence as a lifelong mover comes from knowing how to teach yourself an unfamiliar activity—whether disc golf, adaptive floor curling, climbing, or pickleball—without feeling lost on Day 1. Instead of trying to copy full competitive play immediately, decode the activity into its movement family (target, net/wall, invasion, or rhythmic endurance), split it into three or four familiar building blocks, and arrange a simple-to-complex learning ladder. Mastering a closed, short foundational stage before layering distance, wind, or opponents turns any new sport into an approachable project. Follow the worked example step by step; replay or pause any part before continuing.",
     "Confidence as a lifelong mover comes from knowing how to teach yourself an unfamiliar activity—whether disc golf, adaptive floor curling, climbing, or pickleball—without feeling lost on Day 1. Instead of trying to copy full competitive play immediately, decode the activity into its movement family (target, net/wall, invasion, or rhythmic endurance), split it into three or four familiar building blocks, and arrange a simple-to-complex learning ladder. Mastering a closed, short foundational stage before layering distance, wind, or opponents turns any new sport into an approachable project. Listen or read along; use a key word, tap, or card when ready.",
-    "Confidence as a lifelong mover comes from knowing how to teach yourself an unfamiliar activity—whether disc golf, adaptive floor curling, climbing, or pickleball—without feeling lost on Day 1. Instead of trying to copy full competitive play immediately, decode the activity into its movement family (target, net/wall, invasion, or rhythmic endurance), split it into three or four familiar building blocks, and arrange a simple-to-complex learning ladder. Mastering a closed, short foundational stage before layering distance, wind, or opponents turns any new sport into an approachable project. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful movement-family classification card, 4-block skill deconstruction worksheet, 3-stage practice ladder, and self-check progression log mirroring the lesson board while reading aloud; no response is required yet. Say: Confidence as a lifelong mover comes from knowing how to teach yourself an unfamiliar activity—whether disc golf, adaptive floor curling, climbing, or pickleball—without feeling lost on Day 1. Instead of trying to copy full competitive play immediately, decode the activity into its movement family (target, net/wall, invasion, or rhythmic endurance), split it into three or four familiar building blocks, and arrange a simple-to-complex learning ladder. Mastering a closed, short foundational stage before layering distance, wind, or opponents turns any new sport into an approachable project.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-decode-new-activity-guided", title: "Build a practice route into an unfamiliar game: guided practice",
     skillId: S_aivoPhysicalEducation12DecodeNewActivity, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-decode-new-activity","steps"],
@@ -538,10 +473,8 @@ const activities: Activity[] = [
   }, [
     "Using the Activity Decomposition Framework to start learning disc golf with zero prior experience, which Day 1 entry sequence applies the model accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Activity Decomposition Framework to start learning disc golf with zero prior experience, which Day 1 entry sequence applies the model accurately? Answer with a single key word, number, tap, or card choice.",
-    "Using the Activity Decomposition Framework to start learning disc golf with zero prior experience, which Day 1 entry sequence applies the model accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful movement-family classification card, 4-block skill deconstruction worksheet, 3-stage practice ladder, and self-check progression log on the desk, using the Activity Decomposition Framework to start learning disc golf with zero prior experience, which Day 1 entry sequence applies the model accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-decode-new-activity-independent", title: "Build a practice route into an unfamiliar game: independent check",
     skillId: S_aivoPhysicalEducation12DecodeNewActivity, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-decode-new-activity"],
@@ -552,10 +485,8 @@ const activities: Activity[] = [
   }, [
     "Why does sequencing from Stage 1 stationary short targets -> Stage 2 variable approach shots -> Stage 3 full hole play produce faster real progress than jumping straight into a competitive 18-hole round? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does sequencing from Stage 1 stationary short targets -> Stage 2 variable approach shots -> Stage 3 full hole play produce faster real progress than jumping straight into a competitive 18-hole round? Answer with a single key word, number, tap, or card choice.",
-    "Why does sequencing from Stage 1 stationary short targets -> Stage 2 variable approach shots -> Stage 3 full hole play produce faster real progress than jumping straight into a competitive 18-hole round? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful movement-family classification card, 4-block skill deconstruction worksheet, 3-stage practice ladder, and self-check progression log on the desk, why does sequencing from Stage 1 stationary short targets -> Stage 2 variable approach shots -> Stage 3 full hole play produce faster real progress than jumping straight into a competitive 18-hole round? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-decode-new-activity-match", title: "Build a practice route into an unfamiliar game: sort and match",
     skillId: S_aivoPhysicalEducation12DecodeNewActivity, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-decode-new-activity"],
@@ -571,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "Match each unfamiliar adult activity to the familiar movement-concept family that unlocks how to practice it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each unfamiliar adult activity to the familiar movement-concept family that unlocks how to practice it. Tap, slide, or name each matching pair.",
-    "Match each unfamiliar adult activity to the familiar movement-concept family that unlocks how to practice it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful movement-family classification card, 4-block skill deconstruction worksheet, 3-stage practice ladder, and self-check progression log on the desk, match each unfamiliar adult activity to the familiar movement-concept family that unlocks how to practice it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-decode-new-activity-check", title: "Build a practice route into an unfamiliar game: formative check",
     skillId: S_aivoPhysicalEducation12DecodeNewActivity, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-decode-new-activity","rubric-cards"],
@@ -585,10 +514,8 @@ const activities: Activity[] = [
   }, [
     "What observable benchmark signals that a self-directed learner is ready to move from Stage 1 (5 m stationary putts) to Stage 2 (15–25 m angled approaches)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What observable benchmark signals that a self-directed learner is ready to move from Stage 1 (5 m stationary putts) to Stage 2 (15–25 m angled approaches)? Answer with a single key word, number, tap, or card choice.",
-    "What observable benchmark signals that a self-directed learner is ready to move from Stage 1 (5 m stationary putts) to Stage 2 (15–25 m angled approaches)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful movement-family classification card, 4-block skill deconstruction worksheet, 3-stage practice ladder, and self-check progression log on the desk, what observable benchmark signals that a self-directed learner is ready to move from Stage 1 (5 m stationary putts) to Stage 2 (15–25 m angled approaches)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-decode-new-activity-reteach", title: "Build a practice route into an unfamiliar game: another way in",
     skillId: S_aivoPhysicalEducation12DecodeNewActivity, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-decode-new-activity","steps"],
@@ -597,10 +524,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you meet a brand-new game or fitness activity, run the Decode-in-Three routine: name its familiar movement family, pull apart 3–4 core mechanics (base, object control, rhythm, or space), and order your practice from simple/stationary -> variable -> full context. That repeatable blueprint lets you walk into any community league or gym after graduation and build skill independently. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you meet a brand-new game or fitness activity, run the Decode-in-Three routine: name its familiar movement family, pull apart 3–4 core mechanics (base, object control, rhythm, or space), and order your practice from simple/stationary -> variable -> full context. That repeatable blueprint lets you walk into any community league or gym after graduation and build skill independently. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you meet a brand-new game or fitness activity, run the Decode-in-Three routine: name its familiar movement family, pull apart 3–4 core mechanics (base, object control, rhythm, or space), and order your practice from simple/stationary -> variable -> full context. That repeatable blueprint lets you walk into any community league or gym after graduation and build skill independently. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful movement-family classification card, 4-block skill deconstruction worksheet, 3-stage practice ladder, and self-check progression log mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you meet a brand-new game or fitness activity, run the Decode-in-Three routine: name its familiar movement family, pull apart 3–4 core mechanics (base, object control, rhythm, or space), and order your practice from simple/stationary -> variable -> full context. That repeatable blueprint lets you walk into any community league or gym after graduation and build skill independently.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-decode-new-activity-transfer", title: "Build a practice route into an unfamiliar game: trying an adult indoor bouldering or adaptive climbing gym",
     skillId: S_aivoPhysicalEducation12DecodeNewActivity, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -612,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "Stepping into a climbing gym for the first time (using standing footholds or adaptive upper-body harness/rope options), how do you decode the activity into an organized beginner plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Stepping into a climbing gym for the first time (using standing footholds or adaptive upper-body harness/rope options), how do you decode the activity into an organized beginner plan? Answer with a single key word, number, tap, or card choice.",
-    "Stepping into a climbing gym for the first time (using standing footholds or adaptive upper-body harness/rope options), how do you decode the activity into an organized beginner plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful movement-family classification card, 4-block skill deconstruction worksheet, 3-stage practice ladder, and self-check progression log on the desk, stepping into a climbing gym for the first time (using standing footholds or adaptive upper-body harness/rope options), how do you decode the activity into an organized beginner plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-decode-new-activity-show", title: "Build a practice route into an unfamiliar game: show what you know",
     skillId: S_aivoPhysicalEducation12DecodeNewActivity, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-decode-new-activity","rubric-cards","help-cards"],
@@ -627,10 +550,8 @@ const activities: Activity[] = [
   }, [
     "Compare three student learning roadmaps built for an unfamiliar community activity (seated volleyball). Which roadmap applies movement decomposition and step-by-step sequencing most effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three student learning roadmaps built for an unfamiliar community activity (seated volleyball). Which roadmap applies movement decomposition and step-by-step sequencing most effectively? Answer with a single key word, number, tap, or card choice.",
-    "Compare three student learning roadmaps built for an unfamiliar community activity (seated volleyball). Which roadmap applies movement decomposition and step-by-step sequencing most effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful movement-family classification card, 4-block skill deconstruction worksheet, 3-stage practice ladder, and self-check progression log on the desk, compare three student learning roadmaps built for an unfamiliar community activity (seated volleyball). Which roadmap applies movement decomposition and step-by-step sequencing most effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-adult-eating-instruction", title: "Build a practical meal fallback: worked example",
     skillId: S_aivoPhysicalEducation12DesignAdultEating, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-design-adult-eating","steps"],
@@ -639,10 +560,8 @@ const activities: Activity[] = [
   }, [
     "Feeding yourself consistently as an independent young adult is not about culinary perfection or rigid food rules—it is about building a realistic rhythm that survives late labs, rotating shifts, and exhausted evenings. Combining quick 20-minute staple dinners with a stocked five-minute pantry-and-freezer fallback keeps your energy steady for work, movement, and sleep without budget-busting delivery fees or skipping dinner altogether. Designing your grocery list around portable daytime snacks, hydration, and zero-guilt backup meals makes everyday nourishment genuinely sustainable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Feeding yourself consistently as an independent young adult is not about culinary perfection or rigid food rules—it is about building a realistic rhythm that survives late labs, rotating shifts, and exhausted evenings. Combining quick 20-minute staple dinners with a stocked five-minute pantry-and-freezer fallback keeps your energy steady for work, movement, and sleep without budget-busting delivery fees or skipping dinner altogether. Designing your grocery list around portable daytime snacks, hydration, and zero-guilt backup meals makes everyday nourishment genuinely sustainable. Listen or read along; use a key word, tap, or card when ready.",
-    "Feeding yourself consistently as an independent young adult is not about culinary perfection or rigid food rules—it is about building a realistic rhythm that survives late labs, rotating shifts, and exhausted evenings. Combining quick 20-minute staple dinners with a stocked five-minute pantry-and-freezer fallback keeps your energy steady for work, movement, and sleep without budget-busting delivery fees or skipping dinner altogether. Designing your grocery list around portable daytime snacks, hydration, and zero-guilt backup meals makes everyday nourishment genuinely sustainable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adult flexible meal matrix, 5-minute pantry/freezer fallback card, shift-work snack planner, and weekly grocery restock list mirroring the lesson board while reading aloud; no response is required yet. Say: Feeding yourself consistently as an independent young adult is not about culinary perfection or rigid food rules—it is about building a realistic rhythm that survives late labs, rotating shifts, and exhausted evenings. Combining quick 20-minute staple dinners with a stocked five-minute pantry-and-freezer fallback keeps your energy steady for work, movement, and sleep without budget-busting delivery fees or skipping dinner altogether. Designing your grocery list around portable daytime snacks, hydration, and zero-guilt backup meals makes everyday nourishment genuinely sustainable.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-adult-eating-guided", title: "Build a practical meal fallback: guided practice",
     skillId: S_aivoPhysicalEducation12DesignAdultEating, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-design-adult-eating","steps"],
@@ -652,10 +571,8 @@ const activities: Activity[] = [
   }, [
     "An unplanned double shift leaves Jordan walking into their apartment at 9:15 PM exhausted with zero energy to chop ingredients. Using the Adult Flexible Eating Matrix, which choice handles the night best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An unplanned double shift leaves Jordan walking into their apartment at 9:15 PM exhausted with zero energy to chop ingredients. Using the Adult Flexible Eating Matrix, which choice handles the night best? Answer with a single key word, number, tap, or card choice.",
-    "An unplanned double shift leaves Jordan walking into their apartment at 9:15 PM exhausted with zero energy to chop ingredients. Using the Adult Flexible Eating Matrix, which choice handles the night best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult flexible meal matrix, 5-minute pantry/freezer fallback card, shift-work snack planner, and weekly grocery restock list on the desk, an unplanned double shift leaves Jordan walking into their apartment at 9:15 PM exhausted with zero energy to chop ingredients. Using the Adult Flexible Eating Matrix, which choice handles the night best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-adult-eating-independent", title: "Build a practical meal fallback: independent check",
     skillId: S_aivoPhysicalEducation12DesignAdultEating, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-design-adult-eating"],
@@ -666,10 +583,8 @@ const activities: Activity[] = [
   }, [
     "Why is restocking three or four shelf-stable or frozen fallback staples on *every* grocery trip such an effective adult eating habit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is restocking three or four shelf-stable or frozen fallback staples on *every* grocery trip such an effective adult eating habit? Answer with a single key word, number, tap, or card choice.",
-    "Why is restocking three or four shelf-stable or frozen fallback staples on *every* grocery trip such an effective adult eating habit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult flexible meal matrix, 5-minute pantry/freezer fallback card, shift-work snack planner, and weekly grocery restock list on the desk, why is restocking three or four shelf-stable or frozen fallback staples on *every* grocery trip such an effective adult eating habit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-adult-eating-match", title: "Build a practical meal fallback: sort and match",
     skillId: S_aivoPhysicalEducation12DesignAdultEating, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-design-adult-eating"],
@@ -685,10 +600,8 @@ const activities: Activity[] = [
   }, [
     "Match each common post-graduation schedule reality to the realistic eating strategy that supports it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each common post-graduation schedule reality to the realistic eating strategy that supports it. Tap, slide, or name each matching pair.",
-    "Match each common post-graduation schedule reality to the realistic eating strategy that supports it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful adult flexible meal matrix, 5-minute pantry/freezer fallback card, shift-work snack planner, and weekly grocery restock list on the desk, match each common post-graduation schedule reality to the realistic eating strategy that supports it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-adult-eating-check", title: "Build a practical meal fallback: formative check",
     skillId: S_aivoPhysicalEducation12DesignAdultEating, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-design-adult-eating","rubric-cards"],
@@ -699,10 +612,8 @@ const activities: Activity[] = [
   }, [
     "Why does replacing rigid 'perfect-meal or nothing' thinking with flexible fallback choices lead to steadier nourishment across an entire year? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does replacing rigid 'perfect-meal or nothing' thinking with flexible fallback choices lead to steadier nourishment across an entire year? Answer with a single key word, number, tap, or card choice.",
-    "Why does replacing rigid 'perfect-meal or nothing' thinking with flexible fallback choices lead to steadier nourishment across an entire year? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult flexible meal matrix, 5-minute pantry/freezer fallback card, shift-work snack planner, and weekly grocery restock list on the desk, why does replacing rigid 'perfect-meal or nothing' thinking with flexible fallback choices lead to steadier nourishment across an entire year? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-adult-eating-reteach", title: "Build a practical meal fallback: another way in",
     skillId: S_aivoPhysicalEducation12DesignAdultEating, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-design-adult-eating","steps"],
@@ -711,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "Build your adult eating routine around three tiers: a 20-minute staple dinner for normal nights, grab-and-go snacks packed ahead for busy work or class blocks, and a stocked 5-minute pantry/freezer fallback for exhausted nights. Keeping dependable staples like oats, peanut butter, tortillas, canned beans/soup, and frozen vegetables on hand protects both your energy and your bank account without guilt or restriction. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build your adult eating routine around three tiers: a 20-minute staple dinner for normal nights, grab-and-go snacks packed ahead for busy work or class blocks, and a stocked 5-minute pantry/freezer fallback for exhausted nights. Keeping dependable staples like oats, peanut butter, tortillas, canned beans/soup, and frozen vegetables on hand protects both your energy and your bank account without guilt or restriction. Listen or read along; use a key word, tap, or card when ready.",
-    "Build your adult eating routine around three tiers: a 20-minute staple dinner for normal nights, grab-and-go snacks packed ahead for busy work or class blocks, and a stocked 5-minute pantry/freezer fallback for exhausted nights. Keeping dependable staples like oats, peanut butter, tortillas, canned beans/soup, and frozen vegetables on hand protects both your energy and your bank account without guilt or restriction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adult flexible meal matrix, 5-minute pantry/freezer fallback card, shift-work snack planner, and weekly grocery restock list mirroring the lesson board while reading aloud; no response is required yet. Say: Build your adult eating routine around three tiers: a 20-minute staple dinner for normal nights, grab-and-go snacks packed ahead for busy work or class blocks, and a stocked 5-minute pantry/freezer fallback for exhausted nights. Keeping dependable staples like oats, peanut butter, tortillas, canned beans/soup, and frozen vegetables on hand protects both your energy and your bank account without guilt or restriction.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-adult-eating-transfer", title: "Build a practical meal fallback: full-time job with 2:00 PM – 10:30 PM evening shift",
     skillId: S_aivoPhysicalEducation12DesignAdultEating, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -726,10 +635,8 @@ const activities: Activity[] = [
   }, [
     "Working an afternoon-to-night warehouse or retail shift where the break room offers only a fridge and microwave, which eating setup keeps energy steady without overspending? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Working an afternoon-to-night warehouse or retail shift where the break room offers only a fridge and microwave, which eating setup keeps energy steady without overspending? Answer with a single key word, number, tap, or card choice.",
-    "Working an afternoon-to-night warehouse or retail shift where the break room offers only a fridge and microwave, which eating setup keeps energy steady without overspending? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult flexible meal matrix, 5-minute pantry/freezer fallback card, shift-work snack planner, and weekly grocery restock list on the desk, working an afternoon-to-night warehouse or retail shift where the break room offers only a fridge and microwave, which eating setup keeps energy steady without overspending? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-adult-eating-show", title: "Build a practical meal fallback: show what you know",
     skillId: S_aivoPhysicalEducation12DesignAdultEating, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-design-adult-eating","rubric-cards","help-cards"],
@@ -741,10 +648,8 @@ const activities: Activity[] = [
   }, [
     "Compare three post-graduation eating plans drafted by graduating seniors. Which approach is balanced, budget-aware, and realistic for unpredictable adult weeks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three post-graduation eating plans drafted by graduating seniors. Which approach is balanced, budget-aware, and realistic for unpredictable adult weeks? Answer with a single key word, number, tap, or card choice.",
-    "Compare three post-graduation eating plans drafted by graduating seniors. Which approach is balanced, budget-aware, and realistic for unpredictable adult weeks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult flexible meal matrix, 5-minute pantry/freezer fallback card, shift-work snack planner, and weekly grocery restock list on the desk, compare three post-graduation eating plans drafted by graduating seniors. Which approach is balanced, budget-aware, and realistic for unpredictable adult weeks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-yearlong-wellness-instruction", title: "Plan activity across a changing year: worked example",
     skillId: S_aivoPhysicalEducation12DesignYearlongWellness, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-design-yearlong-wellness","steps"],
@@ -753,10 +658,8 @@ const activities: Activity[] = [
   }, [
     "Most post-graduation fitness plans stall not in Week 1, but when the first seasonal shift arrives—winter ice, 98°F summer afternoons, exam weeks, or an unexpected bill. Designing a twelve-month wellness map anticipates those four quarterly shifts ahead of time: pairing free outdoor parks and home resistance bands with short, targeted municipal passes only in the months you truly need indoor facilities or a pool. Budgeting explicitly for shoe replacement and gear upkeep ($240 total = $20/month) keeps year-round movement accessible, affordable, and realistic. Follow the worked example step by step; replay or pause any part before continuing.",
     "Most post-graduation fitness plans stall not in Week 1, but when the first seasonal shift arrives—winter ice, 98°F summer afternoons, exam weeks, or an unexpected bill. Designing a twelve-month wellness map anticipates those four quarterly shifts ahead of time: pairing free outdoor parks and home resistance bands with short, targeted municipal passes only in the months you truly need indoor facilities or a pool. Budgeting explicitly for shoe replacement and gear upkeep ($240 total = $20/month) keeps year-round movement accessible, affordable, and realistic. Listen or read along; use a key word, tap, or card when ready.",
-    "Most post-graduation fitness plans stall not in Week 1, but when the first seasonal shift arrives—winter ice, 98°F summer afternoons, exam weeks, or an unexpected bill. Designing a twelve-month wellness map anticipates those four quarterly shifts ahead of time: pairing free outdoor parks and home resistance bands with short, targeted municipal passes only in the months you truly need indoor facilities or a pool. Budgeting explicitly for shoe replacement and gear upkeep ($240 total = $20/month) keeps year-round movement accessible, affordable, and realistic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quarter annual wellness canvas, $240/year budget ledger, seasonal weather-swap deck, and local accessible-venue directory mirroring the lesson board while reading aloud; no response is required yet. Say: Most post-graduation fitness plans stall not in Week 1, but when the first seasonal shift arrives—winter ice, 98°F summer afternoons, exam weeks, or an unexpected bill. Designing a twelve-month wellness map anticipates those four quarterly shifts ahead of time: pairing free outdoor parks and home resistance bands with short, targeted municipal passes only in the months you truly need indoor facilities or a pool. Budgeting explicitly for shoe replacement and gear upkeep ($240 total = $20/month) keeps year-round movement accessible, affordable, and realistic.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-yearlong-wellness-guided", title: "Plan activity across a changing year: guided practice",
     skillId: S_aivoPhysicalEducation12DesignYearlongWellness, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-design-yearlong-wellness","steps"],
@@ -766,10 +669,8 @@ const activities: Activity[] = [
   }, [
     "In Q2 (Winter), icy sidewalks and 4:45 PM darkness block the student's outdoor trail routine. How does the 12-Month Blueprint sustain momentum without blowing the $240 annual budget? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Q2 (Winter), icy sidewalks and 4:45 PM darkness block the student's outdoor trail routine. How does the 12-Month Blueprint sustain momentum without blowing the $240 annual budget? Answer with a single key word, number, tap, or card choice.",
-    "In Q2 (Winter), icy sidewalks and 4:45 PM darkness block the student's outdoor trail routine. How does the 12-Month Blueprint sustain momentum without blowing the $240 annual budget? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quarter annual wellness canvas, $240/year budget ledger, seasonal weather-swap deck, and local accessible-venue directory on the desk, in Q2 (Winter), icy sidewalks and 4:45 PM darkness block the student's outdoor trail routine. How does the 12-Month Blueprint sustain momentum without blowing the $240 annual budget? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-yearlong-wellness-independent", title: "Plan activity across a changing year: independent check",
     skillId: S_aivoPhysicalEducation12DesignYearlongWellness, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-design-yearlong-wellness"],
@@ -780,10 +681,8 @@ const activities: Activity[] = [
   }, [
     "Verify the blueprint's full-year spending plan: $30 starter kit + $45 winter rec pass + $75 spring footwear fund + $40 summer pool pass + $50 gear maintenance reserve. How does this ledger compare to the $240 annual cap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Verify the blueprint's full-year spending plan: $30 starter kit + $45 winter rec pass + $75 spring footwear fund + $40 summer pool pass + $50 gear maintenance reserve. How does this ledger compare to the $240 annual cap? Answer with a single key word, number, tap, or card choice.",
-    "Verify the blueprint's full-year spending plan: $30 starter kit + $45 winter rec pass + $75 spring footwear fund + $40 summer pool pass + $50 gear maintenance reserve. How does this ledger compare to the $240 annual cap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quarter annual wellness canvas, $240/year budget ledger, seasonal weather-swap deck, and local accessible-venue directory on the desk, verify the blueprint's full-year spending plan: $30 starter kit + $45 winter rec pass + $75 spring footwear fund + $40 summer pool pass + $50 gear maintenance reserve. How does this ledger compare to the $240 annual cap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-yearlong-wellness-match", title: "Plan activity across a changing year: sort and match",
     skillId: S_aivoPhysicalEducation12DesignYearlongWellness, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-design-yearlong-wellness"],
@@ -799,10 +698,8 @@ const activities: Activity[] = [
   }, [
     "Match each predictable yearly disruption to the proactive wellness-map strategy designed for it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each predictable yearly disruption to the proactive wellness-map strategy designed for it. Tap, slide, or name each matching pair.",
-    "Match each predictable yearly disruption to the proactive wellness-map strategy designed for it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-quarter annual wellness canvas, $240/year budget ledger, seasonal weather-swap deck, and local accessible-venue directory on the desk, match each predictable yearly disruption to the proactive wellness-map strategy designed for it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-yearlong-wellness-check", title: "Plan activity across a changing year: formative check",
     skillId: S_aivoPhysicalEducation12DesignYearlongWellness, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-design-yearlong-wellness","rubric-cards"],
@@ -813,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "Why does mapping seasonal venue swaps and maintenance weeks in advance make year-long adult wellness far more durable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does mapping seasonal venue swaps and maintenance weeks in advance make year-long adult wellness far more durable? Answer with a single key word, number, tap, or card choice.",
-    "Why does mapping seasonal venue swaps and maintenance weeks in advance make year-long adult wellness far more durable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quarter annual wellness canvas, $240/year budget ledger, seasonal weather-swap deck, and local accessible-venue directory on the desk, why does mapping seasonal venue swaps and maintenance weeks in advance make year-long adult wellness far more durable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-yearlong-wellness-reteach", title: "Plan activity across a changing year: another way in",
     skillId: S_aivoPhysicalEducation12DesignYearlongWellness, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-design-yearlong-wellness","steps"],
@@ -825,10 +720,8 @@ const activities: Activity[] = [
   }, [
     "A smart year-long wellness plan bends with the calendar instead of snapping. Audit four realities before graduation: your realistic monthly dollar limit, local free or low-cost accessible spaces (parks, pools, municipal rec centers, home bands), predictable weather shifts across all four seasons, and lighter maintenance weeks during busy work or school crunches. Verify your yearly math on paper so every season stays funded and doable. Follow the worked example step by step; replay or pause any part before continuing.",
     "A smart year-long wellness plan bends with the calendar instead of snapping. Audit four realities before graduation: your realistic monthly dollar limit, local free or low-cost accessible spaces (parks, pools, municipal rec centers, home bands), predictable weather shifts across all four seasons, and lighter maintenance weeks during busy work or school crunches. Verify your yearly math on paper so every season stays funded and doable. Listen or read along; use a key word, tap, or card when ready.",
-    "A smart year-long wellness plan bends with the calendar instead of snapping. Audit four realities before graduation: your realistic monthly dollar limit, local free or low-cost accessible spaces (parks, pools, municipal rec centers, home bands), predictable weather shifts across all four seasons, and lighter maintenance weeks during busy work or school crunches. Verify your yearly math on paper so every season stays funded and doable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-quarter annual wellness canvas, $240/year budget ledger, seasonal weather-swap deck, and local accessible-venue directory mirroring the lesson board while reading aloud; no response is required yet. Say: A smart year-long wellness plan bends with the calendar instead of snapping. Audit four realities before graduation: your realistic monthly dollar limit, local free or low-cost accessible spaces (parks, pools, municipal rec centers, home bands), predictable weather shifts across all four seasons, and lighter maintenance weeks during busy work or school crunches. Verify your yearly math on paper so every season stays funded and doable.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-yearlong-wellness-transfer", title: "Plan activity across a changing year: full-time job paired with evening trade classes",
     skillId: S_aivoPhysicalEducation12DesignYearlongWellness, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -840,10 +733,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through Q3 Spring, a 10-week evening trade internship eliminates Tuesday and Thursday gym nights. How should the graduate adapt their year-long plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through Q3 Spring, a 10-week evening trade internship eliminates Tuesday and Thursday gym nights. How should the graduate adapt their year-long plan? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through Q3 Spring, a 10-week evening trade internship eliminates Tuesday and Thursday gym nights. How should the graduate adapt their year-long plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quarter annual wellness canvas, $240/year budget ledger, seasonal weather-swap deck, and local accessible-venue directory on the desk, halfway through Q3 Spring, a 10-week evening trade internship eliminates Tuesday and Thursday gym nights. How should the graduate adapt their year-long plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-design-yearlong-wellness-show", title: "Plan activity across a changing year: show what you know",
     skillId: S_aivoPhysicalEducation12DesignYearlongWellness, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-design-yearlong-wellness","rubric-cards","help-cards"],
@@ -855,10 +746,8 @@ const activities: Activity[] = [
   }, [
     "Compare three twelve-month post-graduation wellness plans designed for a $240/year budget. Which plan demonstrates complete year-round adaptability and fiscal realism? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three twelve-month post-graduation wellness plans designed for a $240/year budget. Which plan demonstrates complete year-round adaptability and fiscal realism? Answer with a single key word, number, tap, or card choice.",
-    "Compare three twelve-month post-graduation wellness plans designed for a $240/year budget. Which plan demonstrates complete year-round adaptability and fiscal realism? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-quarter annual wellness canvas, $240/year budget ledger, seasonal weather-swap deck, and local accessible-venue directory on the desk, compare three twelve-month post-graduation wellness plans designed for a $240/year budget. Which plan demonstrates complete year-round adaptability and fiscal realism? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-join-activity-community-instruction", title: "Take a first step toward a group: worked example",
     skillId: S_aivoPhysicalEducation12JoinActivityCommunity, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-join-activity-community","steps"],
@@ -867,10 +756,8 @@ const activities: Activity[] = [
   }, [
     "After graduation, staying active solo takes far more willpower than moving alongside a welcoming group—yet picking the wrong club can drain your budget or leave you feeling out of place. Evaluating local options through four practical filters—schedule compatibility, sustainable cost, beginner culture, and physical/sensory accessibility—quickly separates genuine fits from mismatched commitments. Once you spot a strong match, shrink Day 1 anxiety by choosing one concrete, low-pressure first step, such as emailing one specific question about beginner gear or attending a single Sunday drop-in with a friend. Follow the worked example step by step; replay or pause any part before continuing.",
     "After graduation, staying active solo takes far more willpower than moving alongside a welcoming group—yet picking the wrong club can drain your budget or leave you feeling out of place. Evaluating local options through four practical filters—schedule compatibility, sustainable cost, beginner culture, and physical/sensory accessibility—quickly separates genuine fits from mismatched commitments. Once you spot a strong match, shrink Day 1 anxiety by choosing one concrete, low-pressure first step, such as emailing one specific question about beginner gear or attending a single Sunday drop-in with a friend. Listen or read along; use a key word, tap, or card when ready.",
-    "After graduation, staying active solo takes far more willpower than moving alongside a welcoming group—yet picking the wrong club can drain your budget or leave you feeling out of place. Evaluating local options through four practical filters—schedule compatibility, sustainable cost, beginner culture, and physical/sensory accessibility—quickly separates genuine fits from mismatched commitments. Once you spot a strong match, shrink Day 1 anxiety by choosing one concrete, low-pressure first step, such as emailing one specific question about beginner gear or attending a single Sunday drop-in with a friend. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful community activity comparison table, 4-filter fit rubric, low-barrier introductory message template, and local transit/access map mirroring the lesson board while reading aloud; no response is required yet. Say: After graduation, staying active solo takes far more willpower than moving alongside a welcoming group—yet picking the wrong club can drain your budget or leave you feeling out of place. Evaluating local options through four practical filters—schedule compatibility, sustainable cost, beginner culture, and physical/sensory accessibility—quickly separates genuine fits from mismatched commitments. Once you spot a strong match, shrink Day 1 anxiety by choosing one concrete, low-pressure first step, such as emailing one specific question about beginner gear or attending a single Sunday drop-in with a friend.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-join-activity-community-guided", title: "Take a first step toward a group: guided practice",
     skillId: S_aivoPhysicalEducation12JoinActivityCommunity, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-join-activity-community","steps"],
@@ -880,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "A graduate working evening shifts until 11:00 PM on a $15/month recreation budget wants a beginner-welcoming, accessible group. Comparing the three options in the table, which selection fits all four filters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A graduate working evening shifts until 11:00 PM on a $15/month recreation budget wants a beginner-welcoming, accessible group. Comparing the three options in the table, which selection fits all four filters? Answer with a single key word, number, tap, or card choice.",
-    "A graduate working evening shifts until 11:00 PM on a $15/month recreation budget wants a beginner-welcoming, accessible group. Comparing the three options in the table, which selection fits all four filters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community activity comparison table, 4-filter fit rubric, low-barrier introductory message template, and local transit/access map on the desk, a graduate working evening shifts until 11:00 PM on a $15/month recreation budget wants a beginner-welcoming, accessible group. Comparing the three options in the table, which selection fits all four filters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-join-activity-community-independent", title: "Take a first step toward a group: independent check",
     skillId: S_aivoPhysicalEducation12JoinActivityCommunity, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-join-activity-community"],
@@ -894,10 +779,8 @@ const activities: Activity[] = [
   }, [
     "Which action turns a vague wish ('I should join a local movement group sometime this fall') into a concrete, low-barrier first step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which action turns a vague wish ('I should join a local movement group sometime this fall') into a concrete, low-barrier first step? Answer with a single key word, number, tap, or card choice.",
-    "Which action turns a vague wish ('I should join a local movement group sometime this fall') into a concrete, low-barrier first step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community activity comparison table, 4-filter fit rubric, low-barrier introductory message template, and local transit/access map on the desk, which action turns a vague wish ('I should join a local movement group sometime this fall') into a concrete, low-barrier first step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-join-activity-community-match", title: "Take a first step toward a group: sort and match",
     skillId: S_aivoPhysicalEducation12JoinActivityCommunity, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-join-activity-community"],
@@ -913,10 +796,8 @@ const activities: Activity[] = [
   }, [
     "Match each evaluation question to the community-fit dimension it verifies before joining. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each evaluation question to the community-fit dimension it verifies before joining. Tap, slide, or name each matching pair.",
-    "Match each evaluation question to the community-fit dimension it verifies before joining. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful community activity comparison table, 4-filter fit rubric, low-barrier introductory message template, and local transit/access map on the desk, match each evaluation question to the community-fit dimension it verifies before joining. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-join-activity-community-check", title: "Take a first step toward a group: formative check",
     skillId: S_aivoPhysicalEducation12JoinActivityCommunity, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-join-activity-community","rubric-cards"],
@@ -927,10 +808,8 @@ const activities: Activity[] = [
   }, [
     "Why does sending a brief two-sentence message asking one practical question ('Where does the group meet and do beginners need any gear?') reduce first-day hesitation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does sending a brief two-sentence message asking one practical question ('Where does the group meet and do beginners need any gear?') reduce first-day hesitation? Answer with a single key word, number, tap, or card choice.",
-    "Why does sending a brief two-sentence message asking one practical question ('Where does the group meet and do beginners need any gear?') reduce first-day hesitation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community activity comparison table, 4-filter fit rubric, low-barrier introductory message template, and local transit/access map on the desk, why does sending a brief two-sentence message asking one practical question ('Where does the group meet and do beginners need any gear?') reduce first-day hesitation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-join-activity-community-reteach", title: "Take a first step toward a group: another way in",
     skillId: S_aivoPhysicalEducation12JoinActivityCommunity, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-join-activity-community","steps"],
@@ -939,10 +818,8 @@ const activities: Activity[] = [
   }, [
     "Finding your post-school activity community works best in two calm steps: Filter first, then take one tiny concrete step. Check schedule, budget, beginner friendliness, and real accessibility before signing up—free library clubs, municipal rec leagues, adaptive sports chapters, and campus groups often beat pricey gyms. Then pick one five-minute action on your calendar (one email, one RSVP, or one drop-in with a friend) to cross the starting threshold. Follow the worked example step by step; replay or pause any part before continuing.",
     "Finding your post-school activity community works best in two calm steps: Filter first, then take one tiny concrete step. Check schedule, budget, beginner friendliness, and real accessibility before signing up—free library clubs, municipal rec leagues, adaptive sports chapters, and campus groups often beat pricey gyms. Then pick one five-minute action on your calendar (one email, one RSVP, or one drop-in with a friend) to cross the starting threshold. Listen or read along; use a key word, tap, or card when ready.",
-    "Finding your post-school activity community works best in two calm steps: Filter first, then take one tiny concrete step. Check schedule, budget, beginner friendliness, and real accessibility before signing up—free library clubs, municipal rec leagues, adaptive sports chapters, and campus groups often beat pricey gyms. Then pick one five-minute action on your calendar (one email, one RSVP, or one drop-in with a friend) to cross the starting threshold. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful community activity comparison table, 4-filter fit rubric, low-barrier introductory message template, and local transit/access map mirroring the lesson board while reading aloud; no response is required yet. Say: Finding your post-school activity community works best in two calm steps: Filter first, then take one tiny concrete step. Check schedule, budget, beginner friendliness, and real accessibility before signing up—free library clubs, municipal rec leagues, adaptive sports chapters, and campus groups often beat pricey gyms. Then pick one five-minute action on your calendar (one email, one RSVP, or one drop-in with a friend) to cross the starting threshold.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-join-activity-community-transfer", title: "Take a first step toward a group: relocating to a new city for college or apprenticeship",
     skillId: S_aivoPhysicalEducation12JoinActivityCommunity, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -954,10 +831,8 @@ const activities: Activity[] = [
   }, [
     "During your second week in a new city, you want an inclusive evening or weekend group that fits a tight student budget. What is the smartest search-and-start sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During your second week in a new city, you want an inclusive evening or weekend group that fits a tight student budget. What is the smartest search-and-start sequence? Answer with a single key word, number, tap, or card choice.",
-    "During your second week in a new city, you want an inclusive evening or weekend group that fits a tight student budget. What is the smartest search-and-start sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community activity comparison table, 4-filter fit rubric, low-barrier introductory message template, and local transit/access map on the desk, during your second week in a new city, you want an inclusive evening or weekend group that fits a tight student budget. What is the smartest search-and-start sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-join-activity-community-show", title: "Take a first step toward a group: show what you know",
     skillId: S_aivoPhysicalEducation12JoinActivityCommunity, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-join-activity-community","rubric-cards","help-cards"],
@@ -969,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "Review three graduates' plans for connecting with an activity community after leaving high school. Which plan demonstrates sound evaluation and an actionable commitment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review three graduates' plans for connecting with an activity community after leaving high school. Which plan demonstrates sound evaluation and an actionable commitment? Answer with a single key word, number, tap, or card choice.",
-    "Review three graduates' plans for connecting with an activity community after leaving high school. Which plan demonstrates sound evaluation and an actionable commitment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community activity comparison table, 4-filter fit rubric, low-barrier introductory message template, and local transit/access map on the desk, review three graduates' plans for connecting with an activity community after leaving high school. Which plan demonstrates sound evaluation and an actionable commitment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-locate-adult-services-instruction", title: "Find an adult support route and backup: worked example",
     skillId: S_aivoPhysicalEducation12LocateAdultServices, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-locate-adult-services","steps"],
@@ -981,10 +854,8 @@ const activities: Activity[] = [
   }, [
     "Once you turn 18 or leave high school, mental-health care shifts from automatic school counseling to adult systems you navigate yourself—and locating trustworthy options *before* you hit an overwhelming week makes getting help infinitely easier. Adult services work in clear layers: free 24/7 crisis support via 988 (by call, text, or online chat) when distress is urgent, workplace EAPs or campus counseling for short-term sessions, and Federally Qualified Health Centers (FQHCs) offering sliding-scale ongoing care even without private insurance. Verifying eligibility, cost, and communication access ahead of time—and saving both a primary and a backup option—builds genuine adult self-reliance. Follow the worked example step by step; replay or pause any part before continuing.",
     "Once you turn 18 or leave high school, mental-health care shifts from automatic school counseling to adult systems you navigate yourself—and locating trustworthy options *before* you hit an overwhelming week makes getting help infinitely easier. Adult services work in clear layers: free 24/7 crisis support via 988 (by call, text, or online chat) when distress is urgent, workplace EAPs or campus counseling for short-term sessions, and Federally Qualified Health Centers (FQHCs) offering sliding-scale ongoing care even without private insurance. Verifying eligibility, cost, and communication access ahead of time—and saving both a primary and a backup option—builds genuine adult self-reliance. Listen or read along; use a key word, tap, or card when ready.",
-    "Once you turn 18 or leave high school, mental-health care shifts from automatic school counseling to adult systems you navigate yourself—and locating trustworthy options *before* you hit an overwhelming week makes getting help infinitely easier. Adult services work in clear layers: free 24/7 crisis support via 988 (by call, text, or online chat) when distress is urgent, workplace EAPs or campus counseling for short-term sessions, and Federally Qualified Health Centers (FQHCs) offering sliding-scale ongoing care even without private insurance. Verifying eligibility, cost, and communication access ahead of time—and saving both a primary and a backup option—builds genuine adult self-reliance. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adult mental-health service directory card, tiered-care routing chart, intake verification question strip, and personal backup-contact card mirroring the lesson board while reading aloud; no response is required yet. Say: Once you turn 18 or leave high school, mental-health care shifts from automatic school counseling to adult systems you navigate yourself—and locating trustworthy options *before* you hit an overwhelming week makes getting help infinitely easier. Adult services work in clear layers: free 24/7 crisis support via 988 (by call, text, or online chat) when distress is urgent, workplace EAPs or campus counseling for short-term sessions, and Federally Qualified Health Centers (FQHCs) offering sliding-scale ongoing care even without private insurance. Verifying eligibility, cost, and communication access ahead of time—and saving both a primary and a backup option—builds genuine adult self-reliance.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-locate-adult-services-guided", title: "Find an adult support route and backup: guided practice",
     skillId: S_aivoPhysicalEducation12LocateAdultServices, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-locate-adult-services","steps"],
@@ -994,10 +865,8 @@ const activities: Activity[] = [
   }, [
     "A 19-year-old working part-time without private health insurance wants affordable ongoing counseling for persistent anxiety. Using the navigation directory, which verified route directly fits their situation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 19-year-old working part-time without private health insurance wants affordable ongoing counseling for persistent anxiety. Using the navigation directory, which verified route directly fits their situation? Answer with a single key word, number, tap, or card choice.",
-    "A 19-year-old working part-time without private health insurance wants affordable ongoing counseling for persistent anxiety. Using the navigation directory, which verified route directly fits their situation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult mental-health service directory card, tiered-care routing chart, intake verification question strip, and personal backup-contact card on the desk, a 19-year-old working part-time without private health insurance wants affordable ongoing counseling for persistent anxiety. Using the navigation directory, which verified route directly fits their situation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-locate-adult-services-independent", title: "Find an adult support route and backup: independent check",
     skillId: S_aivoPhysicalEducation12LocateAdultServices, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-locate-adult-services"],
@@ -1008,10 +877,8 @@ const activities: Activity[] = [
   }, [
     "At 1:00 AM during an acute emotional crisis, a young adult who finds typing easier than speaking aloud needs immediate confidential support. Which option from the directory matches both urgency and communication preference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At 1:00 AM during an acute emotional crisis, a young adult who finds typing easier than speaking aloud needs immediate confidential support. Which option from the directory matches both urgency and communication preference? Answer with a single key word, number, tap, or card choice.",
-    "At 1:00 AM during an acute emotional crisis, a young adult who finds typing easier than speaking aloud needs immediate confidential support. Which option from the directory matches both urgency and communication preference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult mental-health service directory card, tiered-care routing chart, intake verification question strip, and personal backup-contact card on the desk, at 1:00 AM during an acute emotional crisis, a young adult who finds typing easier than speaking aloud needs immediate confidential support. Which option from the directory matches both urgency and communication preference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-locate-adult-services-match", title: "Find an adult support route and backup: sort and match",
     skillId: S_aivoPhysicalEducation12LocateAdultServices, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-locate-adult-services"],
@@ -1027,10 +894,8 @@ const activities: Activity[] = [
   }, [
     "Match each adult mental-health need to the most appropriate verified resource from the directory. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each adult mental-health need to the most appropriate verified resource from the directory. Tap, slide, or name each matching pair.",
-    "Match each adult mental-health need to the most appropriate verified resource from the directory. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful adult mental-health service directory card, tiered-care routing chart, intake verification question strip, and personal backup-contact card on the desk, match each adult mental-health need to the most appropriate verified resource from the directory. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-locate-adult-services-check", title: "Find an adult support route and backup: formative check",
     skillId: S_aivoPhysicalEducation12LocateAdultServices, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-locate-adult-services","rubric-cards"],
@@ -1041,10 +906,8 @@ const activities: Activity[] = [
   }, [
     "Why is saving both a primary ongoing service and a backup option (such as a warm line, campus drop-in, or telehealth clinic) while you feel steady so valuable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is saving both a primary ongoing service and a backup option (such as a warm line, campus drop-in, or telehealth clinic) while you feel steady so valuable? Answer with a single key word, number, tap, or card choice.",
-    "Why is saving both a primary ongoing service and a backup option (such as a warm line, campus drop-in, or telehealth clinic) while you feel steady so valuable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult mental-health service directory card, tiered-care routing chart, intake verification question strip, and personal backup-contact card on the desk, why is saving both a primary ongoing service and a backup option (such as a warm line, campus drop-in, or telehealth clinic) while you feel steady so valuable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-locate-adult-services-reteach", title: "Find an adult support route and backup: another way in",
     skillId: S_aivoPhysicalEducation12LocateAdultServices, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-locate-adult-services","steps"],
@@ -1053,10 +916,8 @@ const activities: Activity[] = [
   }, [
     "Build a two-tier personal support card before graduation day. Put 988 (call, text, or chat) at the top for 24/7 urgent crisis moments, then verify one ongoing local route—like your campus counseling center, workplace EAP, or an FQHC sliding-scale clinic—plus one backup option in case waitlists are long. Knowing the four intake questions (eligibility, cost/sliding scale, telehealth or interpreter access, and wait time) empowers you to navigate adult care calmly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a two-tier personal support card before graduation day. Put 988 (call, text, or chat) at the top for 24/7 urgent crisis moments, then verify one ongoing local route—like your campus counseling center, workplace EAP, or an FQHC sliding-scale clinic—plus one backup option in case waitlists are long. Knowing the four intake questions (eligibility, cost/sliding scale, telehealth or interpreter access, and wait time) empowers you to navigate adult care calmly. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a two-tier personal support card before graduation day. Put 988 (call, text, or chat) at the top for 24/7 urgent crisis moments, then verify one ongoing local route—like your campus counseling center, workplace EAP, or an FQHC sliding-scale clinic—plus one backup option in case waitlists are long. Knowing the four intake questions (eligibility, cost/sliding scale, telehealth or interpreter access, and wait time) empowers you to navigate adult care calmly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adult mental-health service directory card, tiered-care routing chart, intake verification question strip, and personal backup-contact card mirroring the lesson board while reading aloud; no response is required yet. Say: Build a two-tier personal support card before graduation day. Put 988 (call, text, or chat) at the top for 24/7 urgent crisis moments, then verify one ongoing local route—like your campus counseling center, workplace EAP, or an FQHC sliding-scale clinic—plus one backup option in case waitlists are long. Knowing the four intake questions (eligibility, cost/sliding scale, telehealth or interpreter access, and wait time) empowers you to navigate adult care calmly.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-locate-adult-services-transfer", title: "Find an adult support route and backup: transitioning off pediatric/school supports at age 18",
     skillId: S_aivoPhysicalEducation12LocateAdultServices, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -1068,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Emailing or calling a community behavioral-health clinic for the first time at age 18, which concise set of verification questions gathers everything needed to confirm fit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Emailing or calling a community behavioral-health clinic for the first time at age 18, which concise set of verification questions gathers everything needed to confirm fit? Answer with a single key word, number, tap, or card choice.",
-    "Emailing or calling a community behavioral-health clinic for the first time at age 18, which concise set of verification questions gathers everything needed to confirm fit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult mental-health service directory card, tiered-care routing chart, intake verification question strip, and personal backup-contact card on the desk, emailing or calling a community behavioral-health clinic for the first time at age 18, which concise set of verification questions gathers everything needed to confirm fit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-locate-adult-services-show", title: "Find an adult support route and backup: show what you know",
     skillId: S_aivoPhysicalEducation12LocateAdultServices, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-locate-adult-services","rubric-cards","help-cards"],
@@ -1083,10 +942,8 @@ const activities: Activity[] = [
   }, [
     "Inspect three seniors' personal adult mental-health resource cards prepared for graduation transition. Which card is accurate, complete, and ready for real use? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect three seniors' personal adult mental-health resource cards prepared for graduation transition. Which card is accurate, complete, and ready for real use? Answer with a single key word, number, tap, or card choice.",
-    "Inspect three seniors' personal adult mental-health resource cards prepared for graduation transition. Which card is accurate, complete, and ready for real use? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult mental-health service directory card, tiered-care routing chart, intake verification question strip, and personal backup-contact card on the desk, inspect three seniors' personal adult mental-health resource cards prepared for graduation transition. Which card is accurate, complete, and ready for real use? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-personal-skill-routine-instruction", title: "Put a technique sequence together: worked example",
     skillId: S_aivoPhysicalEducation12PersonalSkillRoutine, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-personal-skill-routine","steps"],
@@ -1095,10 +952,8 @@ const activities: Activity[] = [
   }, [
     "Designing a personal skill routine for live observation is an exercise in control, coherence, and honest self-knowledge. Strong routines showcase four or five movements you already control reliably—around 80% consistency or higher—linked by intentional transitional cues so each element flows naturally into the next. Adding a calm opening alignment, a steady internal count to prevent rushing under observation, and a held two-second finish signals genuine mastery across any chosen format, whether standing, seated, wheelchair-based, or aquatic. Follow the worked example step by step; replay or pause any part before continuing.",
     "Designing a personal skill routine for live observation is an exercise in control, coherence, and honest self-knowledge. Strong routines showcase four or five movements you already control reliably—around 80% consistency or higher—linked by intentional transitional cues so each element flows naturally into the next. Adding a calm opening alignment, a steady internal count to prevent rushing under observation, and a held two-second finish signals genuine mastery across any chosen format, whether standing, seated, wheelchair-based, or aquatic. Listen or read along; use a key word, tap, or card when ready.",
-    "Designing a personal skill routine for live observation is an exercise in control, coherence, and honest self-knowledge. Strong routines showcase four or five movements you already control reliably—around 80% consistency or higher—linked by intentional transitional cues so each element flows naturally into the next. Adding a calm opening alignment, a steady internal count to prevent rushing under observation, and a held two-second finish signals genuine mastery across any chosen format, whether standing, seated, wheelchair-based, or aquatic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful personal technique-sequence storyboard, transition cue sheet, consistency self-audit chart, and educator-observation rubric card mirroring the lesson board while reading aloud; no response is required yet. Say: Designing a personal skill routine for live observation is an exercise in control, coherence, and honest self-knowledge. Strong routines showcase four or five movements you already control reliably—around 80% consistency or higher—linked by intentional transitional cues so each element flows naturally into the next. Adding a calm opening alignment, a steady internal count to prevent rushing under observation, and a held two-second finish signals genuine mastery across any chosen format, whether standing, seated, wheelchair-based, or aquatic.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-personal-skill-routine-guided", title: "Put a technique sequence together: guided practice",
     skillId: S_aivoPhysicalEducation12PersonalSkillRoutine, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-personal-skill-routine","steps"],
@@ -1108,10 +963,8 @@ const activities: Activity[] = [
   }, [
     "Using the Personal Technique Sequence Blueprint, why does building an observed routine around four reliable skills (>=80% practice control) beat cramming in an unpracticed trick learned ten minutes earlier? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Personal Technique Sequence Blueprint, why does building an observed routine around four reliable skills (>=80% practice control) beat cramming in an unpracticed trick learned ten minutes earlier? Answer with a single key word, number, tap, or card choice.",
-    "Using the Personal Technique Sequence Blueprint, why does building an observed routine around four reliable skills (>=80% practice control) beat cramming in an unpracticed trick learned ten minutes earlier? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal technique-sequence storyboard, transition cue sheet, consistency self-audit chart, and educator-observation rubric card on the desk, using the Personal Technique Sequence Blueprint, why does building an observed routine around four reliable skills (>=80% practice control) beat cramming in an unpracticed trick learned ten minutes earlier? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-personal-skill-routine-independent", title: "Put a technique sequence together: independent check",
     skillId: S_aivoPhysicalEducation12PersonalSkillRoutine, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-personal-skill-routine"],
@@ -1122,10 +975,8 @@ const activities: Activity[] = [
   }, [
     "In a wheelchair basketball skill round, Sam transitions from Element 2 (target chest pass off a wall) into Element 3 (angled cone weave), yet repeatedly bobbles momentum because both hands stay high after catching. What structural revision fixes the seam? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a wheelchair basketball skill round, Sam transitions from Element 2 (target chest pass off a wall) into Element 3 (angled cone weave), yet repeatedly bobbles momentum because both hands stay high after catching. What structural revision fixes the seam? Answer with a single key word, number, tap, or card choice.",
-    "In a wheelchair basketball skill round, Sam transitions from Element 2 (target chest pass off a wall) into Element 3 (angled cone weave), yet repeatedly bobbles momentum because both hands stay high after catching. What structural revision fixes the seam? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal technique-sequence storyboard, transition cue sheet, consistency self-audit chart, and educator-observation rubric card on the desk, in a wheelchair basketball skill round, Sam transitions from Element 2 (target chest pass off a wall) into Element 3 (angled cone weave), yet repeatedly bobbles momentum because both hands stay high after catching. What structural revision fixes the seam? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-personal-skill-routine-match", title: "Put a technique sequence together: sort and match",
     skillId: S_aivoPhysicalEducation12PersonalSkillRoutine, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-personal-skill-routine"],
@@ -1141,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "Match each routine rehearsal problem to the structural blueprint revision that resolves it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each routine rehearsal problem to the structural blueprint revision that resolves it. Tap, slide, or name each matching pair.",
-    "Match each routine rehearsal problem to the structural blueprint revision that resolves it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful personal technique-sequence storyboard, transition cue sheet, consistency self-audit chart, and educator-observation rubric card on the desk, match each routine rehearsal problem to the structural blueprint revision that resolves it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-personal-skill-routine-check", title: "Put a technique sequence together: formative check",
     skillId: S_aivoPhysicalEducation12PersonalSkillRoutine, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-personal-skill-routine","rubric-cards"],
@@ -1155,10 +1004,8 @@ const activities: Activity[] = [
   }, [
     "How does writing out a concise cue sheet (start base, three transition bridges, and closing hold) support consistent live execution across standing, seated, or adaptive routines? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does writing out a concise cue sheet (start base, three transition bridges, and closing hold) support consistent live execution across standing, seated, or adaptive routines? Answer with a single key word, number, tap, or card choice.",
-    "How does writing out a concise cue sheet (start base, three transition bridges, and closing hold) support consistent live execution across standing, seated, or adaptive routines? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal technique-sequence storyboard, transition cue sheet, consistency self-audit chart, and educator-observation rubric card on the desk, how does writing out a concise cue sheet (start base, three transition bridges, and closing hold) support consistent live execution across standing, seated, or adaptive routines? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-personal-skill-routine-reteach", title: "Put a technique sequence together: another way in",
     skillId: S_aivoPhysicalEducation12PersonalSkillRoutine, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-personal-skill-routine","steps"],
@@ -1167,10 +1014,8 @@ const activities: Activity[] = [
   }, [
     "Before presenting any skill sequence for educator observation, audit four checkpoints on paper: Are all 4–5 skills solidly controlled in practice? Do intentional transition steps connect every element? Is there a calm pacing marker so nerves do not rush your rhythm? And do you finish in a deliberate two-second controlled stop? Polishing those four seams elevates any personal routine—seated, standing, or aquatic. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before presenting any skill sequence for educator observation, audit four checkpoints on paper: Are all 4–5 skills solidly controlled in practice? Do intentional transition steps connect every element? Is there a calm pacing marker so nerves do not rush your rhythm? And do you finish in a deliberate two-second controlled stop? Polishing those four seams elevates any personal routine—seated, standing, or aquatic. Listen or read along; use a key word, tap, or card when ready.",
-    "Before presenting any skill sequence for educator observation, audit four checkpoints on paper: Are all 4–5 skills solidly controlled in practice? Do intentional transition steps connect every element? Is there a calm pacing marker so nerves do not rush your rhythm? And do you finish in a deliberate two-second controlled stop? Polishing those four seams elevates any personal routine—seated, standing, or aquatic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful personal technique-sequence storyboard, transition cue sheet, consistency self-audit chart, and educator-observation rubric card mirroring the lesson board while reading aloud; no response is required yet. Say: Before presenting any skill sequence for educator observation, audit four checkpoints on paper: Are all 4–5 skills solidly controlled in practice? Do intentional transition steps connect every element? Is there a calm pacing marker so nerves do not rush your rhythm? And do you finish in a deliberate two-second controlled stop? Polishing those four seams elevates any personal routine—seated, standing, or aquatic.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-personal-skill-routine-transfer", title: "Put a technique sequence together: community martial-arts belt demo or seated dance-fitness showcase",
     skillId: S_aivoPhysicalEducation12PersonalSkillRoutine, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -1182,10 +1027,8 @@ const activities: Activity[] = [
   }, [
     "Adapting a four-part tai chi or martial-arts form for a seated wheelchair showcase, which design decision maintains full technical integrity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Adapting a four-part tai chi or martial-arts form for a seated wheelchair showcase, which design decision maintains full technical integrity? Answer with a single key word, number, tap, or card choice.",
-    "Adapting a four-part tai chi or martial-arts form for a seated wheelchair showcase, which design decision maintains full technical integrity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal technique-sequence storyboard, transition cue sheet, consistency self-audit chart, and educator-observation rubric card on the desk, adapting a four-part tai chi or martial-arts form for a seated wheelchair showcase, which design decision maintains full technical integrity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-personal-skill-routine-show", title: "Put a technique sequence together: show what you know",
     skillId: S_aivoPhysicalEducation12PersonalSkillRoutine, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-personal-skill-routine","rubric-cards","help-cards"],
@@ -1197,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate three senior skill-routine blueprints submitted ahead of educator observation. Which design satisfies every structural and quality criterion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate three senior skill-routine blueprints submitted ahead of educator observation. Which design satisfies every structural and quality criterion? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate three senior skill-routine blueprints submitted ahead of educator observation. Which design satisfies every structural and quality criterion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal technique-sequence storyboard, transition cue sheet, consistency self-audit chart, and educator-observation rubric card on the desk, evaluate three senior skill-routine blueprints submitted ahead of educator observation. Which design satisfies every structural and quality criterion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-plan-activity-event-instruction", title: "Run one part of an accessible event: worked example",
     skillId: S_aivoPhysicalEducation12PlanActivityEvent, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-plan-activity-event","steps"],
@@ -1209,10 +1050,8 @@ const activities: Activity[] = [
   }, [
     "Running a welcoming class or community activity event succeeds or stumbles in the planning details handled before the first guest walks in. Verifying group and rotation math on paper—such as dividing 48 participants evenly across four 12-minute stations with four-minute transition buffers totaling exactly 60 minutes—prevents bottlenecks and rushed crowd jams. Equally critical is universal design from minute one: pre-staging ramps, dual-height targets, seated spots, wide pathways, central water, clear role leads, and a booked indoor weather backup so every attendee participates seamlessly without having to ask for special favors. Follow the worked example step by step; replay or pause any part before continuing.",
     "Running a welcoming class or community activity event succeeds or stumbles in the planning details handled before the first guest walks in. Verifying group and rotation math on paper—such as dividing 48 participants evenly across four 12-minute stations with four-minute transition buffers totaling exactly 60 minutes—prevents bottlenecks and rushed crowd jams. Equally critical is universal design from minute one: pre-staging ramps, dual-height targets, seated spots, wide pathways, central water, clear role leads, and a booked indoor weather backup so every attendee participates seamlessly without having to ask for special favors. Listen or read along; use a key word, tap, or card when ready.",
-    "Running a welcoming class or community activity event succeeds or stumbles in the planning details handled before the first guest walks in. Verifying group and rotation math on paper—such as dividing 48 participants evenly across four 12-minute stations with four-minute transition buffers totaling exactly 60 minutes—prevents bottlenecks and rushed crowd jams. Equally critical is universal design from minute one: pre-staging ramps, dual-height targets, seated spots, wide pathways, central water, clear role leads, and a booked indoor weather backup so every attendee participates seamlessly without having to ask for special favors. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful event rotation-math worksheet, universal-access site map, coordinator role cards, and weather/hydration contingency sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Running a welcoming class or community activity event succeeds or stumbles in the planning details handled before the first guest walks in. Verifying group and rotation math on paper—such as dividing 48 participants evenly across four 12-minute stations with four-minute transition buffers totaling exactly 60 minutes—prevents bottlenecks and rushed crowd jams. Equally critical is universal design from minute one: pre-staging ramps, dual-height targets, seated spots, wide pathways, central water, clear role leads, and a booked indoor weather backup so every attendee participates seamlessly without having to ask for special favors.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-plan-activity-event-guided", title: "Run one part of an accessible event: guided practice",
     skillId: S_aivoPhysicalEducation12PlanActivityEvent, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-plan-activity-event","steps"],
@@ -1222,10 +1061,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Rec Fest Operations Blueprint (48 participants, 4 stations, 60 minutes). Which numerical check verifies that the schedule runs smoothly without crowding or overtime? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Rec Fest Operations Blueprint (48 participants, 4 stations, 60 minutes). Which numerical check verifies that the schedule runs smoothly without crowding or overtime? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Rec Fest Operations Blueprint (48 participants, 4 stations, 60 minutes). Which numerical check verifies that the schedule runs smoothly without crowding or overtime? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event rotation-math worksheet, universal-access site map, coordinator role cards, and weather/hydration contingency sheet on the desk, inspect the Rec Fest Operations Blueprint (48 participants, 4 stations, 60 minutes). Which numerical check verifies that the schedule runs smoothly without crowding or overtime? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-plan-activity-event-independent", title: "Run one part of an accessible event: independent check",
     skillId: S_aivoPhysicalEducation12PlanActivityEvent, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-plan-activity-event"],
@@ -1236,10 +1073,8 @@ const activities: Activity[] = [
   }, [
     "Why does pre-staging ramps, lightweight balls, and seated court options visibly at every station before guests arrive matter so much more than keeping adaptive gear locked in a closet 'in case someone asks'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does pre-staging ramps, lightweight balls, and seated court options visibly at every station before guests arrive matter so much more than keeping adaptive gear locked in a closet 'in case someone asks'? Answer with a single key word, number, tap, or card choice.",
-    "Why does pre-staging ramps, lightweight balls, and seated court options visibly at every station before guests arrive matter so much more than keeping adaptive gear locked in a closet 'in case someone asks'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event rotation-math worksheet, universal-access site map, coordinator role cards, and weather/hydration contingency sheet on the desk, why does pre-staging ramps, lightweight balls, and seated court options visibly at every station before guests arrive matter so much more than keeping adaptive gear locked in a closet 'in case someone asks'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-plan-activity-event-match", title: "Run one part of an accessible event: sort and match",
     skillId: S_aivoPhysicalEducation12PlanActivityEvent, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-plan-activity-event"],
@@ -1255,10 +1090,8 @@ const activities: Activity[] = [
   }, [
     "Match each event-day logistics task to the assigned coordinator role in the blueprint. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each event-day logistics task to the assigned coordinator role in the blueprint. Tap, slide, or name each matching pair.",
-    "Match each event-day logistics task to the assigned coordinator role in the blueprint. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful event rotation-math worksheet, universal-access site map, coordinator role cards, and weather/hydration contingency sheet on the desk, match each event-day logistics task to the assigned coordinator role in the blueprint. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-plan-activity-event-check", title: "Run one part of an accessible event: formative check",
     skillId: S_aivoPhysicalEducation12PlanActivityEvent, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-plan-activity-event","rubric-cards"],
@@ -1269,10 +1102,8 @@ const activities: Activity[] = [
   }, [
     "Eighteen hours before the outdoor Rec Fest, the forecast updates to widespread morning thunderstorms and lightning. Applying the contingency plan, what is the strongest organizer move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Eighteen hours before the outdoor Rec Fest, the forecast updates to widespread morning thunderstorms and lightning. Applying the contingency plan, what is the strongest organizer move? Answer with a single key word, number, tap, or card choice.",
-    "Eighteen hours before the outdoor Rec Fest, the forecast updates to widespread morning thunderstorms and lightning. Applying the contingency plan, what is the strongest organizer move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event rotation-math worksheet, universal-access site map, coordinator role cards, and weather/hydration contingency sheet on the desk, eighteen hours before the outdoor Rec Fest, the forecast updates to widespread morning thunderstorms and lightning. Applying the contingency plan, what is the strongest organizer move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-plan-activity-event-reteach", title: "Run one part of an accessible event: another way in",
     skillId: S_aivoPhysicalEducation12PlanActivityEvent, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-plan-activity-event","steps"],
@@ -1281,10 +1112,8 @@ const activities: Activity[] = [
   }, [
     "Check five pillars before launching any group event: clean rotation math (including real transition minutes), unmistakable coordinator roles, visibly pre-staged universal inclusion options (wide pathways, dual targets, quiet bench), central hydration and first-aid coverage, and a pre-arranged weather backup. When those five systems are ready before doors open, participants experience effortless belonging. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check five pillars before launching any group event: clean rotation math (including real transition minutes), unmistakable coordinator roles, visibly pre-staged universal inclusion options (wide pathways, dual targets, quiet bench), central hydration and first-aid coverage, and a pre-arranged weather backup. When those five systems are ready before doors open, participants experience effortless belonging. Listen or read along; use a key word, tap, or card when ready.",
-    "Check five pillars before launching any group event: clean rotation math (including real transition minutes), unmistakable coordinator roles, visibly pre-staged universal inclusion options (wide pathways, dual targets, quiet bench), central hydration and first-aid coverage, and a pre-arranged weather backup. When those five systems are ready before doors open, participants experience effortless belonging. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful event rotation-math worksheet, universal-access site map, coordinator role cards, and weather/hydration contingency sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Check five pillars before launching any group event: clean rotation math (including real transition minutes), unmistakable coordinator roles, visibly pre-staged universal inclusion options (wide pathways, dual targets, quiet bench), central hydration and first-aid coverage, and a pre-arranged weather backup. When those five systems are ready before doors open, participants experience effortless belonging.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-plan-activity-event-transfer", title: "Run one part of an accessible event: neighborhood multi-generational park field day",
     skillId: S_aivoPhysicalEducation12PlanActivityEvent, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -1296,10 +1125,8 @@ const activities: Activity[] = [
   }, [
     "Helping organize a Saturday park morning welcoming young kids, teens, and older adults (including mobility-aid users), which event design meets everyone's access needs proactively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Helping organize a Saturday park morning welcoming young kids, teens, and older adults (including mobility-aid users), which event design meets everyone's access needs proactively? Answer with a single key word, number, tap, or card choice.",
-    "Helping organize a Saturday park morning welcoming young kids, teens, and older adults (including mobility-aid users), which event design meets everyone's access needs proactively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event rotation-math worksheet, universal-access site map, coordinator role cards, and weather/hydration contingency sheet on the desk, helping organize a Saturday park morning welcoming young kids, teens, and older adults (including mobility-aid users), which event design meets everyone's access needs proactively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-plan-activity-event-show", title: "Run one part of an accessible event: show what you know",
     skillId: S_aivoPhysicalEducation12PlanActivityEvent, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-plan-activity-event","rubric-cards","help-cards"],
@@ -1311,10 +1138,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate three senior proposals for hosting a 60-minute school-wide inclusive games afternoon for 48 students. Which operational blueprint is truly ready to run? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate three senior proposals for hosting a 60-minute school-wide inclusive games afternoon for 48 students. Which operational blueprint is truly ready to run? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate three senior proposals for hosting a 60-minute school-wide inclusive games afternoon for 48 students. Which operational blueprint is truly ready to run? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event rotation-math worksheet, universal-access site map, coordinator role cards, and weather/hydration contingency sheet on the desk, evaluate three senior proposals for hosting a 60-minute school-wide inclusive games afternoon for 48 students. Which operational blueprint is truly ready to run? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-teach-skill-peer-instruction", title: "Teach a cue through three practice steps: worked example",
     skillId: S_aivoPhysicalEducation12TeachSkillPeer, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-teach-skill-peer","steps"],
@@ -1323,10 +1148,8 @@ const activities: Activity[] = [
   }, [
     "Teaching a movement skill clearly to a peer is a benchmark of genuine senior-level understanding—and restraint matters just as much as technical knowledge. New learners get overloaded when a coach lists five errors and six muscle names all at once. Instead, show a calm two-angle demonstration paired with one or two memorable external cues, guide your peer through three logical steps from unloaded basics to contextual play, and stay responsive: watching their real attempt tells you whether to hold, step back briefly to Step 1 for clean control, or progress to Step 2. Follow the worked example step by step; replay or pause any part before continuing.",
     "Teaching a movement skill clearly to a peer is a benchmark of genuine senior-level understanding—and restraint matters just as much as technical knowledge. New learners get overloaded when a coach lists five errors and six muscle names all at once. Instead, show a calm two-angle demonstration paired with one or two memorable external cues, guide your peer through three logical steps from unloaded basics to contextual play, and stay responsive: watching their real attempt tells you whether to hold, step back briefly to Step 1 for clean control, or progress to Step 2. Listen or read along; use a key word, tap, or card when ready.",
-    "Teaching a movement skill clearly to a peer is a benchmark of genuine senior-level understanding—and restraint matters just as much as technical knowledge. New learners get overloaded when a coach lists five errors and six muscle names all at once. Instead, show a calm two-angle demonstration paired with one or two memorable external cues, guide your peer through three logical steps from unloaded basics to contextual play, and stay responsive: watching their real attempt tells you whether to hold, step back briefly to Step 1 for clean control, or progress to Step 2. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-step peer coaching card, two-angle demo checklist, external-cue prompt bank, and responsive progression/regression flowsheet mirroring the lesson board while reading aloud; no response is required yet. Say: Teaching a movement skill clearly to a peer is a benchmark of genuine senior-level understanding—and restraint matters just as much as technical knowledge. New learners get overloaded when a coach lists five errors and six muscle names all at once. Instead, show a calm two-angle demonstration paired with one or two memorable external cues, guide your peer through three logical steps from unloaded basics to contextual play, and stay responsive: watching their real attempt tells you whether to hold, step back briefly to Step 1 for clean control, or progress to Step 2.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-teach-skill-peer-guided", title: "Teach a cue through three practice steps: guided practice",
     skillId: S_aivoPhysicalEducation12TeachSkillPeer, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-teach-skill-peer","steps"],
@@ -1336,10 +1159,8 @@ const activities: Activity[] = [
   }, [
     "Teaching a peer a seated medicine-ball chest pass, Step 1 at 2 m went cleanly, yet at Step 2 (4 m distance) their elbows flare high and passes arc wildly off target. Following the Responsive Feedback Loop, what is your best coaching move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Teaching a peer a seated medicine-ball chest pass, Step 1 at 2 m went cleanly, yet at Step 2 (4 m distance) their elbows flare high and passes arc wildly off target. Following the Responsive Feedback Loop, what is your best coaching move? Answer with a single key word, number, tap, or card choice.",
-    "Teaching a peer a seated medicine-ball chest pass, Step 1 at 2 m went cleanly, yet at Step 2 (4 m distance) their elbows flare high and passes arc wildly off target. Following the Responsive Feedback Loop, what is your best coaching move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step peer coaching card, two-angle demo checklist, external-cue prompt bank, and responsive progression/regression flowsheet on the desk, teaching a peer a seated medicine-ball chest pass, Step 1 at 2 m went cleanly, yet at Step 2 (4 m distance) their elbows flare high and passes arc wildly off target. Following the Responsive Feedback Loop, what is your best coaching move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-teach-skill-peer-independent", title: "Teach a cue through three practice steps: independent check",
     skillId: S_aivoPhysicalEducation12TeachSkillPeer, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-teach-skill-peer"],
@@ -1350,10 +1171,8 @@ const activities: Activity[] = [
   }, [
     "Why does a single external cue like 'Push your hips back toward the wall behind you' help a beginner peer learn more cleanly than a dense lecture naming six joints and muscles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does a single external cue like 'Push your hips back toward the wall behind you' help a beginner peer learn more cleanly than a dense lecture naming six joints and muscles? Answer with a single key word, number, tap, or card choice.",
-    "Why does a single external cue like 'Push your hips back toward the wall behind you' help a beginner peer learn more cleanly than a dense lecture naming six joints and muscles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step peer coaching card, two-angle demo checklist, external-cue prompt bank, and responsive progression/regression flowsheet on the desk, why does a single external cue like 'Push your hips back toward the wall behind you' help a beginner peer learn more cleanly than a dense lecture naming six joints and muscles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-teach-skill-peer-match", title: "Teach a cue through three practice steps: sort and match",
     skillId: S_aivoPhysicalEducation12TeachSkillPeer, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-teach-skill-peer"],
@@ -1369,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Pair each peer-coaching action with the instructional step it belongs to on the card. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each peer-coaching action with the instructional step it belongs to on the card. Tap, slide, or name each matching pair.",
-    "Pair each peer-coaching action with the instructional step it belongs to on the card. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-step peer coaching card, two-angle demo checklist, external-cue prompt bank, and responsive progression/regression flowsheet on the desk, pair each peer-coaching action with the instructional step it belongs to on the card. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-teach-skill-peer-check", title: "Teach a cue through three practice steps: formative check",
     skillId: S_aivoPhysicalEducation12TeachSkillPeer, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-teach-skill-peer","rubric-cards"],
@@ -1383,10 +1200,8 @@ const activities: Activity[] = [
   }, [
     "While coaching a peer through a hip-hinge pattern with a lightweight wooden dowel, what observable evidence tells you they are ready to advance from Step 1 to Step 2 (light dumbbells)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While coaching a peer through a hip-hinge pattern with a lightweight wooden dowel, what observable evidence tells you they are ready to advance from Step 1 to Step 2 (light dumbbells)? Answer with a single key word, number, tap, or card choice.",
-    "While coaching a peer through a hip-hinge pattern with a lightweight wooden dowel, what observable evidence tells you they are ready to advance from Step 1 to Step 2 (light dumbbells)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step peer coaching card, two-angle demo checklist, external-cue prompt bank, and responsive progression/regression flowsheet on the desk, while coaching a peer through a hip-hinge pattern with a lightweight wooden dowel, what observable evidence tells you they are ready to advance from Step 1 to Step 2 (light dumbbells)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-teach-skill-peer-reteach", title: "Teach a cue through three practice steps: another way in",
     skillId: S_aivoPhysicalEducation12TeachSkillPeer, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-teach-skill-peer","steps"],
@@ -1395,10 +1210,8 @@ const activities: Activity[] = [
   }, [
     "Great peer teachers follow a simple rhythm: Show cleanly, Cue lightly, Step gradually, and Adapt after watching. Demonstrate from two angles with one or two plain-language cues, start at an easy unloaded Step 1, progress only after consistent control, and never hesitate to step half a notch back with encouragement if Step 2 gets messy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Great peer teachers follow a simple rhythm: Show cleanly, Cue lightly, Step gradually, and Adapt after watching. Demonstrate from two angles with one or two plain-language cues, start at an easy unloaded Step 1, progress only after consistent control, and never hesitate to step half a notch back with encouragement if Step 2 gets messy. Listen or read along; use a key word, tap, or card when ready.",
-    "Great peer teachers follow a simple rhythm: Show cleanly, Cue lightly, Step gradually, and Adapt after watching. Demonstrate from two angles with one or two plain-language cues, start at an easy unloaded Step 1, progress only after consistent control, and never hesitate to step half a notch back with encouragement if Step 2 gets messy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-step peer coaching card, two-angle demo checklist, external-cue prompt bank, and responsive progression/regression flowsheet mirroring the lesson board while reading aloud; no response is required yet. Say: Great peer teachers follow a simple rhythm: Show cleanly, Cue lightly, Step gradually, and Adapt after watching. Demonstrate from two angles with one or two plain-language cues, start at an easy unloaded Step 1, progress only after consistent control, and never hesitate to step half a notch back with encouragement if Step 2 gets messy.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-teach-skill-peer-transfer", title: "Teach a cue through three practice steps: helping a friend learn gym ergometer setup",
     skillId: S_aivoPhysicalEducation12TeachSkillPeer, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -1410,10 +1223,8 @@ const activities: Activity[] = [
   }, [
     "A friend asks you to show them basic seated rowing or arm-ergometer technique at a community rec center. Which coaching flow applies the three-step method respectfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A friend asks you to show them basic seated rowing or arm-ergometer technique at a community rec center. Which coaching flow applies the three-step method respectfully? Answer with a single key word, number, tap, or card choice.",
-    "A friend asks you to show them basic seated rowing or arm-ergometer technique at a community rec center. Which coaching flow applies the three-step method respectfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step peer coaching card, two-angle demo checklist, external-cue prompt bank, and responsive progression/regression flowsheet on the desk, a friend asks you to show them basic seated rowing or arm-ergometer technique at a community rec center. Which coaching flow applies the three-step method respectfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-teach-skill-peer-show", title: "Teach a cue through three practice steps: show what you know",
     skillId: S_aivoPhysicalEducation12TeachSkillPeer, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-teach-skill-peer","rubric-cards","help-cards"],
@@ -1425,10 +1236,8 @@ const activities: Activity[] = [
   }, [
     "Review three peer-teaching plans written for coaching a beginner standing or seated badminton serve. Which plan demonstrates full mastery of demonstrations, cues, progressions, and responsive adjustment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review three peer-teaching plans written for coaching a beginner standing or seated badminton serve. Which plan demonstrates full mastery of demonstrations, cues, progressions, and responsive adjustment? Answer with a single key word, number, tap, or card choice.",
-    "Review three peer-teaching plans written for coaching a beginner standing or seated badminton serve. Which plan demonstrates full mastery of demonstrations, cues, progressions, and responsive adjustment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-step peer coaching card, two-angle demo checklist, external-cue prompt bank, and responsive progression/regression flowsheet on the desk, review three peer-teaching plans written for coaching a beginner standing or seated badminton serve. Which plan demonstrates full mastery of demonstrations, cues, progressions, and responsive adjustment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-vet-information-sources-instruction", title: "Pick nutrition references worth keeping: worked example",
     skillId: S_aivoPhysicalEducation12VetInformationSources, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-vet-information-sources","steps"],
@@ -1437,10 +1246,8 @@ const activities: Activity[] = [
   }, [
     "Every day after high school, ads and social feeds will pitch expensive powders, fear-based 'detoxes,' and dramatic nutrition claims with polished editing. Reliable nutrition literacy relies on a simple four-part screen—C-E-C-T: check verified Credentials (such as a Registered Dietitian Nutritionist, RDN, or public-health scientists), Evidence quality (peer-reviewed human consensus rather than one tiny pilot or personal story), Conflicts of interest (affiliate links or sole brand funding), and Tone (balanced science that states limitations instead of miracle guarantees or food shaming). Bookmarking two independent, non-commercial references gives you a dependable home base whenever new trends pop up. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every day after high school, ads and social feeds will pitch expensive powders, fear-based 'detoxes,' and dramatic nutrition claims with polished editing. Reliable nutrition literacy relies on a simple four-part screen—C-E-C-T: check verified Credentials (such as a Registered Dietitian Nutritionist, RDN, or public-health scientists), Evidence quality (peer-reviewed human consensus rather than one tiny pilot or personal story), Conflicts of interest (affiliate links or sole brand funding), and Tone (balanced science that states limitations instead of miracle guarantees or food shaming). Bookmarking two independent, non-commercial references gives you a dependable home base whenever new trends pop up. Listen or read along; use a key word, tap, or card when ready.",
-    "Every day after high school, ads and social feeds will pitch expensive powders, fear-based 'detoxes,' and dramatic nutrition claims with polished editing. Reliable nutrition literacy relies on a simple four-part screen—C-E-C-T: check verified Credentials (such as a Registered Dietitian Nutritionist, RDN, or public-health scientists), Evidence quality (peer-reviewed human consensus rather than one tiny pilot or personal story), Conflicts of interest (affiliate links or sole brand funding), and Tone (balanced science that states limitations instead of miracle guarantees or food shaming). Bookmarking two independent, non-commercial references gives you a dependable home base whenever new trends pop up. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-source nutrition credibility audit, C-E-C-T vetting rubric card, credential-comparison sheet, and trusted-reference bookmark list mirroring the lesson board while reading aloud; no response is required yet. Say: Every day after high school, ads and social feeds will pitch expensive powders, fear-based 'detoxes,' and dramatic nutrition claims with polished editing. Reliable nutrition literacy relies on a simple four-part screen—C-E-C-T: check verified Credentials (such as a Registered Dietitian Nutritionist, RDN, or public-health scientists), Evidence quality (peer-reviewed human consensus rather than one tiny pilot or personal story), Conflicts of interest (affiliate links or sole brand funding), and Tone (balanced science that states limitations instead of miracle guarantees or food shaming). Bookmarking two independent, non-commercial references gives you a dependable home base whenever new trends pop up.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-vet-information-sources-guided", title: "Pick nutrition references worth keeping: guided practice",
     skillId: S_aivoPhysicalEducation12VetInformationSources, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-vet-information-sources","steps"],
@@ -1450,10 +1257,8 @@ const activities: Activity[] = [
   }, [
     "Applying the C-E-C-T Vetting Filter to the Four-Source Audit, which two nutrition references are worth bookmarking for ongoing adult use? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Applying the C-E-C-T Vetting Filter to the Four-Source Audit, which two nutrition references are worth bookmarking for ongoing adult use? Answer with a single key word, number, tap, or card choice.",
-    "Applying the C-E-C-T Vetting Filter to the Four-Source Audit, which two nutrition references are worth bookmarking for ongoing adult use? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-source nutrition credibility audit, C-E-C-T vetting rubric card, credential-comparison sheet, and trusted-reference bookmark list on the desk, applying the C-E-C-T Vetting Filter to the Four-Source Audit, which two nutrition references are worth bookmarking for ongoing adult use? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-vet-information-sources-independent", title: "Pick nutrition references worth keeping: independent check",
     skillId: S_aivoPhysicalEducation12VetInformationSources, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-vet-information-sources"],
@@ -1464,10 +1269,8 @@ const activities: Activity[] = [
   }, [
     "Despite having two million views, what cluster of red flags makes Source 3 ('Miracle Detox Greens') unreliable as a personal nutrition guide? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Despite having two million views, what cluster of red flags makes Source 3 ('Miracle Detox Greens') unreliable as a personal nutrition guide? Answer with a single key word, number, tap, or card choice.",
-    "Despite having two million views, what cluster of red flags makes Source 3 ('Miracle Detox Greens') unreliable as a personal nutrition guide? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-source nutrition credibility audit, C-E-C-T vetting rubric card, credential-comparison sheet, and trusted-reference bookmark list on the desk, despite having two million views, what cluster of red flags makes Source 3 ('Miracle Detox Greens') unreliable as a personal nutrition guide? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-vet-information-sources-match", title: "Pick nutrition references worth keeping: sort and match",
     skillId: S_aivoPhysicalEducation12VetInformationSources, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-vet-information-sources"],
@@ -1483,10 +1286,8 @@ const activities: Activity[] = [
   }, [
     "Match each source clue to the credibility signal it represents under the C-E-C-T filter. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each source clue to the credibility signal it represents under the C-E-C-T filter. Tap, slide, or name each matching pair.",
-    "Match each source clue to the credibility signal it represents under the C-E-C-T filter. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-source nutrition credibility audit, C-E-C-T vetting rubric card, credential-comparison sheet, and trusted-reference bookmark list on the desk, match each source clue to the credibility signal it represents under the C-E-C-T filter. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-vet-information-sources-check", title: "Pick nutrition references worth keeping: formative check",
     skillId: S_aivoPhysicalEducation12VetInformationSources, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-vet-information-sources","rubric-cards"],
@@ -1497,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Why does seeing the general word 'nutritionist' in a social-media bio fail to carry the same verification as Registered Dietitian Nutritionist (RDN)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does seeing the general word 'nutritionist' in a social-media bio fail to carry the same verification as Registered Dietitian Nutritionist (RDN)? Answer with a single key word, number, tap, or card choice.",
-    "Why does seeing the general word 'nutritionist' in a social-media bio fail to carry the same verification as Registered Dietitian Nutritionist (RDN)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-source nutrition credibility audit, C-E-C-T vetting rubric card, credential-comparison sheet, and trusted-reference bookmark list on the desk, why does seeing the general word 'nutritionist' in a social-media bio fail to carry the same verification as Registered Dietitian Nutritionist (RDN)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-vet-information-sources-reteach", title: "Pick nutrition references worth keeping: another way in",
     skillId: S_aivoPhysicalEducation12VetInformationSources, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-12-vet-information-sources","steps"],
@@ -1509,10 +1308,8 @@ const activities: Activity[] = [
   }, [
     "Popularity, polished video graphics, and confident tone never prove scientific accuracy. Before buying a supplement or reshaping how you eat, run the 60-second C-E-C-T check: Who holds accredited credentials? Is there peer-reviewed human consensus? Is the author earning commission or brand sponsorship? Does the tone stay nuanced rather than selling miracles or fear? Keeping two non-commercial references—like the NIH Office of Dietary Supplements and an RDN consensus hub—bookmarked saves both money and stress. Follow the worked example step by step; replay or pause any part before continuing.",
     "Popularity, polished video graphics, and confident tone never prove scientific accuracy. Before buying a supplement or reshaping how you eat, run the 60-second C-E-C-T check: Who holds accredited credentials? Is there peer-reviewed human consensus? Is the author earning commission or brand sponsorship? Does the tone stay nuanced rather than selling miracles or fear? Keeping two non-commercial references—like the NIH Office of Dietary Supplements and an RDN consensus hub—bookmarked saves both money and stress. Listen or read along; use a key word, tap, or card when ready.",
-    "Popularity, polished video graphics, and confident tone never prove scientific accuracy. Before buying a supplement or reshaping how you eat, run the 60-second C-E-C-T check: Who holds accredited credentials? Is there peer-reviewed human consensus? Is the author earning commission or brand sponsorship? Does the tone stay nuanced rather than selling miracles or fear? Keeping two non-commercial references—like the NIH Office of Dietary Supplements and an RDN consensus hub—bookmarked saves both money and stress. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-source nutrition credibility audit, C-E-C-T vetting rubric card, credential-comparison sheet, and trusted-reference bookmark list mirroring the lesson board while reading aloud; no response is required yet. Say: Popularity, polished video graphics, and confident tone never prove scientific accuracy. Before buying a supplement or reshaping how you eat, run the 60-second C-E-C-T check: Who holds accredited credentials? Is there peer-reviewed human consensus? Is the author earning commission or brand sponsorship? Does the tone stay nuanced rather than selling miracles or fear? Keeping two non-commercial references—like the NIH Office of Dietary Supplements and an RDN consensus hub—bookmarked saves both money and stress.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-vet-information-sources-transfer", title: "Pick nutrition references worth keeping: evaluating a gym-lobby supplement ad",
     skillId: S_aivoPhysicalEducation12VetInformationSources, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:pe-health-g12-transfer","band:9-12"],
@@ -1524,10 +1321,8 @@ const activities: Activity[] = [
   }, [
     "A workout partner forwards a flashy post claiming a $60 electrolyte powder 'eliminates all muscle fatigue overnight,' backed by one brand-funded infographic and a promo code. How should you evaluate the claim before buying? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A workout partner forwards a flashy post claiming a $60 electrolyte powder 'eliminates all muscle fatigue overnight,' backed by one brand-funded infographic and a promo code. How should you evaluate the claim before buying? Answer with a single key word, number, tap, or card choice.",
-    "A workout partner forwards a flashy post claiming a $60 electrolyte powder 'eliminates all muscle fatigue overnight,' backed by one brand-funded infographic and a promo code. How should you evaluate the claim before buying? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-source nutrition credibility audit, C-E-C-T vetting rubric card, credential-comparison sheet, and trusted-reference bookmark list on the desk, a workout partner forwards a flashy post claiming a $60 electrolyte powder 'eliminates all muscle fatigue overnight,' backed by one brand-funded infographic and a promo code. How should you evaluate the claim before buying? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
-  remActivity({
+  ], "9-12", "pe-health-g12", unclaimedLevels),
+  remWaveActivity({
     id: "pe-health-g12-aivo-physical-education-12-vet-information-sources-show", title: "Pick nutrition references worth keeping: show what you know",
     skillId: S_aivoPhysicalEducation12VetInformationSources, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-12-vet-information-sources","rubric-cards","help-cards"],
@@ -1539,9 +1334,7 @@ const activities: Activity[] = [
   }, [
     "Compare three strategies college freshmen use when researching everyday fueling and hydration questions. Which workflow demonstrates strong lifelong nutrition-information vetting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three strategies college freshmen use when researching everyday fueling and hydration questions. Which workflow demonstrates strong lifelong nutrition-information vetting? Answer with a single key word, number, tap, or card choice.",
-    "Compare three strategies college freshmen use when researching everyday fueling and hydration questions. Which workflow demonstrates strong lifelong nutrition-information vetting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-source nutrition credibility audit, C-E-C-T vetting rubric card, credential-comparison sheet, and trusted-reference bookmark list on the desk, compare three strategies college freshmen use when researching everyday fueling and hydration questions. Which workflow demonstrates strong lifelong nutrition-information vetting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "pe-health-g12"),
+  ], "9-12", "pe-health-g12", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1561,7 +1354,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("PE and Health · Grade 12 · Skill Lessons · Fall 2026", "9-12", "adult equipment-inspection checklist, wear-and-replacement mileage chart, spotting-agreement card, and ergonomic workstation guide; four-pillar graduation wellbeing blueprint, weekly schedule overlay, fallback-routine cards, and tiered support contact template; small-sided court sightline diagram, accessible hand-signal card, 1-fix-per-timeout coaching pad, and fair-play rule sheet"),
+  levelAdaptations: remWaveLevelAdaptations("PE and Health · Grade 12 · Skill Lessons · Fall 2026", "9-12", "adult equipment-inspection checklist, wear-and-replacement mileage chart, spotting-agreement card, and ergonomic workstation guide; four-pillar graduation wellbeing blueprint, weekly schedule overlay, fallback-routine cards, and tiered support contact template; small-sided court sightline diagram, accessible hand-signal card, 1-fix-per-timeout coaching pad, and fair-play rule sheet", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

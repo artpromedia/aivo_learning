@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 28 skill(s) in `ccss-math-1-8`, `k12w1-math-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -89,8 +88,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-math-4-oa-c-5", "Patterns that follow a rule", "Math · Grade 4 · Skill Lessons · Fall 2026 · Grade 4", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Patterns that follow a rule: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These scored activities ask the learner to show a specific number, shape or data relationship. This pack has no reviewed object-based routine that observes participation in those relationships."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-1-instruction", title: "Lines, rays, and kinds of angles: worked example",
     skillId: S_ccssMath4GA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-g-a-1","steps"],
@@ -98,10 +99,8 @@ const activities: Activity[] = [
   }, [
     "Geometry names exact parts of figures so everyone can read the same diagram clearly. A point marks one exact location, a line segment connects two endpoints with a fixed length, a ray starts at one endpoint and extends forever in one direction, and a line extends forever in both directions. When two rays meet at a vertex, they form a right angle at exactly 90 degrees, an acute angle narrower than 90 degrees, or an obtuse angle wider than 90 degrees and narrower than a straight line. Two lines in the same flat plane are parallel when they stay the same distance apart and never cross, and perpendicular when they intersect to form right angles. Follow the worked example step by step; replay or pause any part before continuing.",
     "Geometry names exact parts of figures so everyone can read the same diagram clearly. A point marks one exact location, a line segment connects two endpoints with a fixed length, a ray starts at one endpoint and extends forever in one direction, and a line extends forever in both directions. When two rays meet at a vertex, they form a right angle at exactly 90 degrees, an acute angle narrower than 90 degrees, or an obtuse angle wider than 90 degrees and narrower than a straight line. Two lines in the same flat plane are parallel when they stay the same distance apart and never cross, and perpendicular when they intersect to form right angles. Listen or read along; use a key word, tap, or card when ready.",
-    "Geometry names exact parts of figures so everyone can read the same diagram clearly. A point marks one exact location, a line segment connects two endpoints with a fixed length, a ray starts at one endpoint and extends forever in one direction, and a line extends forever in both directions. When two rays meet at a vertex, they form a right angle at exactly 90 degrees, an acute angle narrower than 90 degrees, or an obtuse angle wider than 90 degrees and narrower than a straight line. Two lines in the same flat plane are parallel when they stay the same distance apart and never cross, and perpendicular when they intersect to form right angles. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a straightedge, index-card corner tester, dot grid paper, and colored pencils mirroring the lesson board while reading aloud; no response is required yet. Say: Geometry names exact parts of figures so everyone can read the same diagram clearly. A point marks one exact location, a line segment connects two endpoints with a fixed length, a ray starts at one endpoint and extends forever in one direction, and a line extends forever in both directions. When two rays meet at a vertex, they form a right angle at exactly 90 degrees, an acute angle narrower than 90 degrees, or an obtuse angle wider than 90 degrees and narrower than a straight line. Two lines in the same flat plane are parallel when they stay the same distance apart and never cross, and perpendicular when they intersect to form right angles.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-1-guided", title: "Lines, rays, and kinds of angles: guided practice",
     skillId: S_ccssMath4GA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-g-a-1","steps"],
@@ -110,10 +109,8 @@ const activities: Activity[] = [
   }, [
     "A beam of light starts at bulb A and travels straight through point B without ever stopping. Which geometric figure models this light beam? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A beam of light starts at bulb A and travels straight through point B without ever stopping. Which geometric figure models this light beam? Answer with a single key word, number, tap, or card choice.",
-    "A beam of light starts at bulb A and travels straight through point B without ever stopping. Which geometric figure models this light beam? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a straightedge, index-card corner tester, dot grid paper, and colored pencils on the desk, a beam of light starts at bulb A and travels straight through point B without ever stopping. Which geometric figure models this light beam? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-1-independent", title: "Lines, rays, and kinds of angles: independent check",
     skillId: S_ccssMath4GA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-1"],
@@ -122,10 +119,8 @@ const activities: Activity[] = [
   }, [
     "On a neighborhood map, Maple Street and Oak Avenue intersect to form four square 90-degree corners. Which geometric term names how these two streets meet? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a neighborhood map, Maple Street and Oak Avenue intersect to form four square 90-degree corners. Which geometric term names how these two streets meet? Answer with a single key word, number, tap, or card choice.",
-    "On a neighborhood map, Maple Street and Oak Avenue intersect to form four square 90-degree corners. Which geometric term names how these two streets meet? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a straightedge, index-card corner tester, dot grid paper, and colored pencils on the desk, on a neighborhood map, Maple Street and Oak Avenue intersect to form four square 90-degree corners. Which geometric term names how these two streets meet? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-1-match", title: "Lines, rays, and kinds of angles: sort and match",
     skillId: S_ccssMath4GA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-1"],
@@ -139,10 +134,8 @@ const activities: Activity[] = [
   }, [
     "Match each geometric description to the exact figure or line relationship it defines. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each geometric description to the exact figure or line relationship it defines. Tap, slide, or name each matching pair.",
-    "Match each geometric description to the exact figure or line relationship it defines. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a straightedge, index-card corner tester, dot grid paper, and colored pencils on the desk, match each geometric description to the exact figure or line relationship it defines. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-1-check", title: "Lines, rays, and kinds of angles: formative check",
     skillId: S_ccssMath4GA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-1","rubric-cards"],
@@ -151,10 +144,8 @@ const activities: Activity[] = [
   }, [
     "Examine a right trapezoid with a flat top base, a longer flat bottom base, a vertical left side making two 90-degree corners, and a slanted right side. Which statement is true about this figure? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a right trapezoid with a flat top base, a longer flat bottom base, a vertical left side making two 90-degree corners, and a slanted right side. Which statement is true about this figure? Answer with a single key word, number, tap, or card choice.",
-    "Examine a right trapezoid with a flat top base, a longer flat bottom base, a vertical left side making two 90-degree corners, and a slanted right side. Which statement is true about this figure? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a straightedge, index-card corner tester, dot grid paper, and colored pencils on the desk, examine a right trapezoid with a flat top base, a longer flat bottom base, a vertical left side making two 90-degree corners, and a slanted right side. Which statement is true about this figure? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-1-reteach", title: "Lines, rays, and kinds of angles: another way in",
     skillId: S_ccssMath4GA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-g-a-1","steps"],
@@ -162,10 +153,8 @@ const activities: Activity[] = [
   }, [
     "Hold the square corner of an index card directly inside each angle of a drawn figure to test its type without guessing. If both rays line up flush with the card edges, the angle is right; if the opening hides behind the card, it is acute; if the rays open wider than the card, it is obtuse. Next lay two pencils across a sheet of grid paper: along two separate grid rows they show parallel lines, while along one row and one column they cross squarely to show perpendicular lines. Follow the worked example step by step; replay or pause any part before continuing.",
     "Hold the square corner of an index card directly inside each angle of a drawn figure to test its type without guessing. If both rays line up flush with the card edges, the angle is right; if the opening hides behind the card, it is acute; if the rays open wider than the card, it is obtuse. Next lay two pencils across a sheet of grid paper: along two separate grid rows they show parallel lines, while along one row and one column they cross squarely to show perpendicular lines. Listen or read along; use a key word, tap, or card when ready.",
-    "Hold the square corner of an index card directly inside each angle of a drawn figure to test its type without guessing. If both rays line up flush with the card edges, the angle is right; if the opening hides behind the card, it is acute; if the rays open wider than the card, it is obtuse. Next lay two pencils across a sheet of grid paper: along two separate grid rows they show parallel lines, while along one row and one column they cross squarely to show perpendicular lines. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a straightedge, index-card corner tester, dot grid paper, and colored pencils mirroring the lesson board while reading aloud; no response is required yet. Say: Hold the square corner of an index card directly inside each angle of a drawn figure to test its type without guessing. If both rays line up flush with the card edges, the angle is right; if the opening hides behind the card, it is acute; if the rays open wider than the card, it is obtuse. Next lay two pencils across a sheet of grid paper: along two separate grid rows they show parallel lines, while along one row and one column they cross squarely to show perpendicular lines.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-1-transfer", title: "Lines, rays, and kinds of angles: reading a city street grid",
     skillId: S_ccssMath4GA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -175,10 +164,8 @@ const activities: Activity[] = [
   }, [
     "A transit map shows Cedar Lane running straight east-west, Pine Lane running two blocks south of Cedar Lane in the exact same direction so they never cross, and River Road cutting straight north-south across both at right angles. Which pair of streets models parallel lines? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A transit map shows Cedar Lane running straight east-west, Pine Lane running two blocks south of Cedar Lane in the exact same direction so they never cross, and River Road cutting straight north-south across both at right angles. Which pair of streets models parallel lines? Answer with a single key word, number, tap, or card choice.",
-    "A transit map shows Cedar Lane running straight east-west, Pine Lane running two blocks south of Cedar Lane in the exact same direction so they never cross, and River Road cutting straight north-south across both at right angles. Which pair of streets models parallel lines? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a straightedge, index-card corner tester, dot grid paper, and colored pencils on the desk, a transit map shows Cedar Lane running straight east-west, Pine Lane running two blocks south of Cedar Lane in the exact same direction so they never cross, and River Road cutting straight north-south across both at right angles. Which pair of streets models parallel lines? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-1-show", title: "Lines, rays, and kinds of angles: show what you know",
     skillId: S_ccssMath4GA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-1","rubric-cards","help-cards"],
@@ -188,10 +175,8 @@ const activities: Activity[] = [
   }, [
     "In rectangle ABCD, side AB lies directly across from side DC, and side AB meets side BC at a square 90-degree corner. Which statement accurately names two geometric relationships in rectangle ABCD? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In rectangle ABCD, side AB lies directly across from side DC, and side AB meets side BC at a square 90-degree corner. Which statement accurately names two geometric relationships in rectangle ABCD? Answer with a single key word, number, tap, or card choice.",
-    "In rectangle ABCD, side AB lies directly across from side DC, and side AB meets side BC at a square 90-degree corner. Which statement accurately names two geometric relationships in rectangle ABCD? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a straightedge, index-card corner tester, dot grid paper, and colored pencils on the desk, in rectangle ABCD, side AB lies directly across from side DC, and side AB meets side BC at a square 90-degree corner. Which statement accurately names two geometric relationships in rectangle ABCD? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-2-instruction", title: "Classify shapes by lines and angles: worked example",
     skillId: S_ccssMath4GA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-g-a-2","steps"],
@@ -199,10 +184,8 @@ const activities: Activity[] = [
   }, [
     "Two-dimensional shapes can be classified cleanly by checking two sets of structural clues: how their sides relate and what kinds of angles sit inside their corners. First inspect pairs of sides for parallel edges (edges that never meet) and perpendicular edges (edges meeting at 90 degrees). Next inspect the interior angles: a triangle with one 90-degree angle belongs to its own special category called a right triangle, even when it is tilted onto its slanted side. Checking both side pairs and angle types lets you sort squares, rectangles, rhombuses, trapezoids, and triangles with precision. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two-dimensional shapes can be classified cleanly by checking two sets of structural clues: how their sides relate and what kinds of angles sit inside their corners. First inspect pairs of sides for parallel edges (edges that never meet) and perpendicular edges (edges meeting at 90 degrees). Next inspect the interior angles: a triangle with one 90-degree angle belongs to its own special category called a right triangle, even when it is tilted onto its slanted side. Checking both side pairs and angle types lets you sort squares, rectangles, rhombuses, trapezoids, and triangles with precision. Listen or read along; use a key word, tap, or card when ready.",
-    "Two-dimensional shapes can be classified cleanly by checking two sets of structural clues: how their sides relate and what kinds of angles sit inside their corners. First inspect pairs of sides for parallel edges (edges that never meet) and perpendicular edges (edges meeting at 90 degrees). Next inspect the interior angles: a triangle with one 90-degree angle belongs to its own special category called a right triangle, even when it is tilted onto its slanted side. Checking both side pairs and angle types lets you sort squares, rectangles, rhombuses, trapezoids, and triangles with precision. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polygon sorting cards, a right-angle corner checker, and a two-circle Venn mat mirroring the lesson board while reading aloud; no response is required yet. Say: Two-dimensional shapes can be classified cleanly by checking two sets of structural clues: how their sides relate and what kinds of angles sit inside their corners. First inspect pairs of sides for parallel edges (edges that never meet) and perpendicular edges (edges meeting at 90 degrees). Next inspect the interior angles: a triangle with one 90-degree angle belongs to its own special category called a right triangle, even when it is tilted onto its slanted side. Checking both side pairs and angle types lets you sort squares, rectangles, rhombuses, trapezoids, and triangles with precision.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-2-guided", title: "Classify shapes by lines and angles: guided practice",
     skillId: S_ccssMath4GA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-g-a-2","steps"],
@@ -211,10 +194,8 @@ const activities: Activity[] = [
   }, [
     "A triangle on dot paper has interior angles measuring 90 degrees, 55 degrees, and 35 degrees. Into which triangle category does it belong? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A triangle on dot paper has interior angles measuring 90 degrees, 55 degrees, and 35 degrees. Into which triangle category does it belong? Answer with a single key word, number, tap, or card choice.",
-    "A triangle on dot paper has interior angles measuring 90 degrees, 55 degrees, and 35 degrees. Into which triangle category does it belong? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polygon sorting cards, a right-angle corner checker, and a two-circle Venn mat on the desk, a triangle on dot paper has interior angles measuring 90 degrees, 55 degrees, and 35 degrees. Into which triangle category does it belong? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-2-independent", title: "Classify shapes by lines and angles: independent check",
     skillId: S_ccssMath4GA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-2"],
@@ -223,10 +204,8 @@ const activities: Activity[] = [
   }, [
     "A sorting bin is labeled 'Two pairs of parallel sides and at least one pair of perpendicular sides.' Which quadrilateral belongs inside that bin? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sorting bin is labeled 'Two pairs of parallel sides and at least one pair of perpendicular sides.' Which quadrilateral belongs inside that bin? Answer with a single key word, number, tap, or card choice.",
-    "A sorting bin is labeled 'Two pairs of parallel sides and at least one pair of perpendicular sides.' Which quadrilateral belongs inside that bin? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polygon sorting cards, a right-angle corner checker, and a two-circle Venn mat on the desk, a sorting bin is labeled 'Two pairs of parallel sides and at least one pair of perpendicular sides.' Which quadrilateral belongs inside that bin? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-2-match", title: "Classify shapes by lines and angles: sort and match",
     skillId: S_ccssMath4GA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-2"],
@@ -240,10 +219,8 @@ const activities: Activity[] = [
   }, [
     "Match each polygon description to the exact shape category it fits. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each polygon description to the exact shape category it fits. Tap, slide, or name each matching pair.",
-    "Match each polygon description to the exact shape category it fits. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful polygon sorting cards, a right-angle corner checker, and a two-circle Venn mat on the desk, match each polygon description to the exact shape category it fits. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-2-check", title: "Classify shapes by lines and angles: formative check",
     skillId: S_ccssMath4GA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-2","rubric-cards"],
@@ -252,10 +229,8 @@ const activities: Activity[] = [
   }, [
     "Four polygons sit inside Group A: a square, a rectangle, a right triangle, and a right trapezoid. What single geometric attribute do all four shapes in Group A share? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four polygons sit inside Group A: a square, a rectangle, a right triangle, and a right trapezoid. What single geometric attribute do all four shapes in Group A share? Answer with a single key word, number, tap, or card choice.",
-    "Four polygons sit inside Group A: a square, a rectangle, a right triangle, and a right trapezoid. What single geometric attribute do all four shapes in Group A share? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polygon sorting cards, a right-angle corner checker, and a two-circle Venn mat on the desk, four polygons sit inside Group A: a square, a rectangle, a right triangle, and a right trapezoid. What single geometric attribute do all four shapes in Group A share? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-2-reteach", title: "Classify shapes by lines and angles: another way in",
     skillId: S_ccssMath4GA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-g-a-2","steps"],
@@ -263,10 +238,8 @@ const activities: Activity[] = [
   }, [
     "Test every figure with a two-question checklist before placing it in a sorting group. Question 1: Slide a straightedge along opposite sides to count how many pairs of parallel sides exist — zero, one, or two. Question 2: Tuck an index-card corner into every vertex to spot any 90-degree square corners. Anytime a triangle passes the corner test at one vertex, place it straight into the right-triangle group regardless of its size or tilt. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test every figure with a two-question checklist before placing it in a sorting group. Question 1: Slide a straightedge along opposite sides to count how many pairs of parallel sides exist — zero, one, or two. Question 2: Tuck an index-card corner into every vertex to spot any 90-degree square corners. Anytime a triangle passes the corner test at one vertex, place it straight into the right-triangle group regardless of its size or tilt. Listen or read along; use a key word, tap, or card when ready.",
-    "Test every figure with a two-question checklist before placing it in a sorting group. Question 1: Slide a straightedge along opposite sides to count how many pairs of parallel sides exist — zero, one, or two. Question 2: Tuck an index-card corner into every vertex to spot any 90-degree square corners. Anytime a triangle passes the corner test at one vertex, place it straight into the right-triangle group regardless of its size or tilt. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful polygon sorting cards, a right-angle corner checker, and a two-circle Venn mat mirroring the lesson board while reading aloud; no response is required yet. Say: Test every figure with a two-question checklist before placing it in a sorting group. Question 1: Slide a straightedge along opposite sides to count how many pairs of parallel sides exist — zero, one, or two. Question 2: Tuck an index-card corner into every vertex to spot any 90-degree square corners. Anytime a triangle passes the corner test at one vertex, place it straight into the right-triangle group regardless of its size or tilt.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-2-transfer", title: "Classify shapes by lines and angles: designing wooden quilt tiles",
     skillId: S_ccssMath4GA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -276,10 +249,8 @@ const activities: Activity[] = [
   }, [
     "A woodworker needs triangular accent tiles that fit flush inside the 90-degree corner of a square frame without leaving any gap. Which triangle must the woodworker cut? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A woodworker needs triangular accent tiles that fit flush inside the 90-degree corner of a square frame without leaving any gap. Which triangle must the woodworker cut? Answer with a single key word, number, tap, or card choice.",
-    "A woodworker needs triangular accent tiles that fit flush inside the 90-degree corner of a square frame without leaving any gap. Which triangle must the woodworker cut? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polygon sorting cards, a right-angle corner checker, and a two-circle Venn mat on the desk, a woodworker needs triangular accent tiles that fit flush inside the 90-degree corner of a square frame without leaving any gap. Which triangle must the woodworker cut? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-2-show", title: "Classify shapes by lines and angles: show what you know",
     skillId: S_ccssMath4GA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-2","rubric-cards","help-cards"],
@@ -289,10 +260,8 @@ const activities: Activity[] = [
   }, [
     "Compare a tilted parallelogram with corner angles of 65°, 115°, 65°, and 115° to a square. Which sorting rule places the square inside the ring while keeping that parallelogram outside? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare a tilted parallelogram with corner angles of 65°, 115°, 65°, and 115° to a square. Which sorting rule places the square inside the ring while keeping that parallelogram outside? Answer with a single key word, number, tap, or card choice.",
-    "Compare a tilted parallelogram with corner angles of 65°, 115°, 65°, and 115° to a square. Which sorting rule places the square inside the ring while keeping that parallelogram outside? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful polygon sorting cards, a right-angle corner checker, and a two-circle Venn mat on the desk, compare a tilted parallelogram with corner angles of 65°, 115°, 65°, and 115° to a square. Which sorting rule places the square inside the ring while keeping that parallelogram outside? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-3-instruction", title: "Lines of symmetry: worked example",
     skillId: S_ccssMath4GA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-g-a-3","steps"],
@@ -300,10 +269,8 @@ const activities: Activity[] = [
   }, [
     "A line of symmetry is a straight fold line that divides a flat figure into two identical halves that match edge for edge with zero overhang. Some figures have zero lines of symmetry, such as a scalene triangle or a non-rectangular parallelogram with unequal sides. Other figures have one, two, or more: an isosceles trapezoid has 1 line of symmetry, a non-square rectangle has 2 (horizontal and vertical midlines, not its diagonals), an equilateral triangle has 3, and a square has 4. Always test a candidate fold line by folding or using a mirror strip to confirm that every corner and edge lands directly on its partner. Follow the worked example step by step; replay or pause any part before continuing.",
     "A line of symmetry is a straight fold line that divides a flat figure into two identical halves that match edge for edge with zero overhang. Some figures have zero lines of symmetry, such as a scalene triangle or a non-rectangular parallelogram with unequal sides. Other figures have one, two, or more: an isosceles trapezoid has 1 line of symmetry, a non-square rectangle has 2 (horizontal and vertical midlines, not its diagonals), an equilateral triangle has 3, and a square has 4. Always test a candidate fold line by folding or using a mirror strip to confirm that every corner and edge lands directly on its partner. Listen or read along; use a key word, tap, or card when ready.",
-    "A line of symmetry is a straight fold line that divides a flat figure into two identical halves that match edge for edge with zero overhang. Some figures have zero lines of symmetry, such as a scalene triangle or a non-rectangular parallelogram with unequal sides. Other figures have one, two, or more: an isosceles trapezoid has 1 line of symmetry, a non-square rectangle has 2 (horizontal and vertical midlines, not its diagonals), an equilateral triangle has 3, and a square has 4. Always test a candidate fold line by folding or using a mirror strip to confirm that every corner and edge lands directly on its partner. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paper shape cutouts, a translucent mirror strip, tracing paper, and a ruler mirroring the lesson board while reading aloud; no response is required yet. Say: A line of symmetry is a straight fold line that divides a flat figure into two identical halves that match edge for edge with zero overhang. Some figures have zero lines of symmetry, such as a scalene triangle or a non-rectangular parallelogram with unequal sides. Other figures have one, two, or more: an isosceles trapezoid has 1 line of symmetry, a non-square rectangle has 2 (horizontal and vertical midlines, not its diagonals), an equilateral triangle has 3, and a square has 4. Always test a candidate fold line by folding or using a mirror strip to confirm that every corner and edge lands directly on its partner.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-3-guided", title: "Lines of symmetry: guided practice",
     skillId: S_ccssMath4GA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-g-a-3","steps"],
@@ -312,10 +279,8 @@ const activities: Activity[] = [
   }, [
     "When you fold a non-square rectangular index card along a diagonal from one corner to the opposite corner, why is that crease NOT a line of symmetry? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When you fold a non-square rectangular index card along a diagonal from one corner to the opposite corner, why is that crease NOT a line of symmetry? Answer with a single key word, number, tap, or card choice.",
-    "When you fold a non-square rectangular index card along a diagonal from one corner to the opposite corner, why is that crease NOT a line of symmetry? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper shape cutouts, a translucent mirror strip, tracing paper, and a ruler on the desk, when you fold a non-square rectangular index card along a diagonal from one corner to the opposite corner, why is that crease NOT a line of symmetry? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-3-independent", title: "Lines of symmetry: independent check",
     skillId: S_ccssMath4GA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-3"],
@@ -324,10 +289,8 @@ const activities: Activity[] = [
   }, [
     "A square floor tile has four equal sides and four 90-degree corners. How many total lines of symmetry can be drawn across this square tile? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A square floor tile has four equal sides and four 90-degree corners. How many total lines of symmetry can be drawn across this square tile? Answer with a single key word, number, tap, or card choice.",
-    "A square floor tile has four equal sides and four 90-degree corners. How many total lines of symmetry can be drawn across this square tile? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper shape cutouts, a translucent mirror strip, tracing paper, and a ruler on the desk, a square floor tile has four equal sides and four 90-degree corners. How many total lines of symmetry can be drawn across this square tile? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-3-match", title: "Lines of symmetry: sort and match",
     skillId: S_ccssMath4GA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-3"],
@@ -341,10 +304,8 @@ const activities: Activity[] = [
   }, [
     "Match each two-dimensional figure to its exact number of lines of symmetry. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each two-dimensional figure to its exact number of lines of symmetry. Tap, slide, or name each matching pair.",
-    "Match each two-dimensional figure to its exact number of lines of symmetry. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paper shape cutouts, a translucent mirror strip, tracing paper, and a ruler on the desk, match each two-dimensional figure to its exact number of lines of symmetry. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-3-check", title: "Lines of symmetry: formative check",
     skillId: S_ccssMath4GA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-3","rubric-cards"],
@@ -353,10 +314,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the straight-stroke block capital letters A, H, and Z. Which statement accurately reports the number of lines of symmetry for each letter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the straight-stroke block capital letters A, H, and Z. Which statement accurately reports the number of lines of symmetry for each letter? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the straight-stroke block capital letters A, H, and Z. Which statement accurately reports the number of lines of symmetry for each letter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper shape cutouts, a translucent mirror strip, tracing paper, and a ruler on the desk, inspect the straight-stroke block capital letters A, H, and Z. Which statement accurately reports the number of lines of symmetry for each letter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-3-reteach", title: "Lines of symmetry: another way in",
     skillId: S_ccssMath4GA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-g-a-3","steps"],
@@ -364,10 +323,8 @@ const activities: Activity[] = [
   }, [
     "Place a flat mirror strip straight across the middle of a paper cutout and look into the reflection. If the reflection recreates the exact missing half of the original shape with no extra corners sticking out, draw a dashed line along the mirror edge to mark a true line of symmetry. Rotate the mirror strip slowly around the center to check horizontal, vertical, and diagonal directions until you have counted every valid line. Follow the worked example step by step; replay or pause any part before continuing.",
     "Place a flat mirror strip straight across the middle of a paper cutout and look into the reflection. If the reflection recreates the exact missing half of the original shape with no extra corners sticking out, draw a dashed line along the mirror edge to mark a true line of symmetry. Rotate the mirror strip slowly around the center to check horizontal, vertical, and diagonal directions until you have counted every valid line. Listen or read along; use a key word, tap, or card when ready.",
-    "Place a flat mirror strip straight across the middle of a paper cutout and look into the reflection. If the reflection recreates the exact missing half of the original shape with no extra corners sticking out, draw a dashed line along the mirror edge to mark a true line of symmetry. Rotate the mirror strip slowly around the center to check horizontal, vertical, and diagonal directions until you have counted every valid line. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paper shape cutouts, a translucent mirror strip, tracing paper, and a ruler mirroring the lesson board while reading aloud; no response is required yet. Say: Place a flat mirror strip straight across the middle of a paper cutout and look into the reflection. If the reflection recreates the exact missing half of the original shape with no extra corners sticking out, draw a dashed line along the mirror edge to mark a true line of symmetry. Rotate the mirror strip slowly around the center to check horizontal, vertical, and diagonal directions until you have counted every valid line.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-3-transfer", title: "Lines of symmetry: cutting paper banners for an exhibit",
     skillId: S_ccssMath4GA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -377,10 +334,8 @@ const activities: Activity[] = [
   }, [
     "Maya folds a sheet of poster paper cleanly in half, draws one side of a leaf flush against the folded spine, and cuts along her outline before unfolding it flat. What geometric role does the folded crease play on the finished leaf? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya folds a sheet of poster paper cleanly in half, draws one side of a leaf flush against the folded spine, and cuts along her outline before unfolding it flat. What geometric role does the folded crease play on the finished leaf? Answer with a single key word, number, tap, or card choice.",
-    "Maya folds a sheet of poster paper cleanly in half, draws one side of a leaf flush against the folded spine, and cuts along her outline before unfolding it flat. What geometric role does the folded crease play on the finished leaf? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper shape cutouts, a translucent mirror strip, tracing paper, and a ruler on the desk, maya folds a sheet of poster paper cleanly in half, draws one side of a leaf flush against the folded spine, and cuts along her outline before unfolding it flat. What geometric role does the folded crease play on the finished leaf? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-g-a-3-show", title: "Lines of symmetry: show what you know",
     skillId: S_ccssMath4GA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-g-a-3","rubric-cards","help-cards"],
@@ -390,10 +345,8 @@ const activities: Activity[] = [
   }, [
     "Consider a parallelogram whose sides measure 8 cm and 5 cm with slanted angles of 70° and 110°. How many lines of symmetry does this parallelogram have? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Consider a parallelogram whose sides measure 8 cm and 5 cm with slanted angles of 70° and 110°. How many lines of symmetry does this parallelogram have? Answer with a single key word, number, tap, or card choice.",
-    "Consider a parallelogram whose sides measure 8 cm and 5 cm with slanted angles of 70° and 110°. How many lines of symmetry does this parallelogram have? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper shape cutouts, a translucent mirror strip, tracing paper, and a ruler on the desk, consider a parallelogram whose sides measure 8 cm and 5 cm with slanted angles of 70° and 110°. How many lines of symmetry does this parallelogram have? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-1-instruction", title: "Units within one system: worked example",
     skillId: S_ccssMath4MdA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-a-1","steps"],
@@ -401,10 +354,8 @@ const activities: Activity[] = [
   }, [
     "Every measurement system connects larger units to smaller units by a steady multiplying rule. In the metric system, 1 kilometer equals 1,000 meters, 1 meter equals 100 centimeters, 1 kilogram equals 1,000 grams, and 1 liter equals 1,000 milliliters. In the customary system, 1 yard equals 3 feet, 1 foot equals 12 inches, 1 pound equals 16 ounces, and 1 hour equals 60 minutes. Because smaller units take more pieces to cover the same size, converting from a larger unit to a smaller unit always multiplies — and recording pairs in a two-column table reveals the pattern clearly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every measurement system connects larger units to smaller units by a steady multiplying rule. In the metric system, 1 kilometer equals 1,000 meters, 1 meter equals 100 centimeters, 1 kilogram equals 1,000 grams, and 1 liter equals 1,000 milliliters. In the customary system, 1 yard equals 3 feet, 1 foot equals 12 inches, 1 pound equals 16 ounces, and 1 hour equals 60 minutes. Because smaller units take more pieces to cover the same size, converting from a larger unit to a smaller unit always multiplies — and recording pairs in a two-column table reveals the pattern clearly. Listen or read along; use a key word, tap, or card when ready.",
-    "Every measurement system connects larger units to smaller units by a steady multiplying rule. In the metric system, 1 kilometer equals 1,000 meters, 1 meter equals 100 centimeters, 1 kilogram equals 1,000 grams, and 1 liter equals 1,000 milliliters. In the customary system, 1 yard equals 3 feet, 1 foot equals 12 inches, 1 pound equals 16 ounces, and 1 hour equals 60 minutes. Because smaller units take more pieces to cover the same size, converting from a larger unit to a smaller unit always multiplies — and recording pairs in a two-column table reveals the pattern clearly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a meter stick, ruler, balance gram weights, and two-column conversion tables mirroring the lesson board while reading aloud; no response is required yet. Say: Every measurement system connects larger units to smaller units by a steady multiplying rule. In the metric system, 1 kilometer equals 1,000 meters, 1 meter equals 100 centimeters, 1 kilogram equals 1,000 grams, and 1 liter equals 1,000 milliliters. In the customary system, 1 yard equals 3 feet, 1 foot equals 12 inches, 1 pound equals 16 ounces, and 1 hour equals 60 minutes. Because smaller units take more pieces to cover the same size, converting from a larger unit to a smaller unit always multiplies — and recording pairs in a two-column table reveals the pattern clearly.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-1-guided", title: "Units within one system: guided practice",
     skillId: S_ccssMath4MdA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-a-1","steps"],
@@ -413,10 +364,8 @@ const activities: Activity[] = [
   }, [
     "A two-column conversion table changes meters into centimeters using 1 meter = 100 centimeters. If the Meters column lists 1, 2, 3, and 4, which numbers complete the Centimeters column? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A two-column conversion table changes meters into centimeters using 1 meter = 100 centimeters. If the Meters column lists 1, 2, 3, and 4, which numbers complete the Centimeters column? Answer with a single key word, number, tap, or card choice.",
-    "A two-column conversion table changes meters into centimeters using 1 meter = 100 centimeters. If the Meters column lists 1, 2, 3, and 4, which numbers complete the Centimeters column? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a meter stick, ruler, balance gram weights, and two-column conversion tables on the desk, a two-column conversion table changes meters into centimeters using 1 meter = 100 centimeters. If the Meters column lists 1, 2, 3, and 4, which numbers complete the Centimeters column? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-1-independent", title: "Units within one system: independent check",
     skillId: S_ccssMath4MdA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-1"],
@@ -425,10 +374,8 @@ const activities: Activity[] = [
   }, [
     "One pound equals 16 ounces. A baker sets a 5-pound sack of whole-wheat flour on the counter. How many ounces of flour are inside that sack? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "One pound equals 16 ounces. A baker sets a 5-pound sack of whole-wheat flour on the counter. How many ounces of flour are inside that sack? Answer with a single key word, number, tap, or card choice.",
-    "One pound equals 16 ounces. A baker sets a 5-pound sack of whole-wheat flour on the counter. How many ounces of flour are inside that sack? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a meter stick, ruler, balance gram weights, and two-column conversion tables on the desk, one pound equals 16 ounces. A baker sets a 5-pound sack of whole-wheat flour on the counter. How many ounces of flour are inside that sack? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-1-match", title: "Units within one system: sort and match",
     skillId: S_ccssMath4MdA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-1"],
@@ -442,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "Match each larger-unit measurement to its equivalent amount in the smaller unit. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each larger-unit measurement to its equivalent amount in the smaller unit. Tap, slide, or name each matching pair.",
-    "Match each larger-unit measurement to its equivalent amount in the smaller unit. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a meter stick, ruler, balance gram weights, and two-column conversion tables on the desk, match each larger-unit measurement to its equivalent amount in the smaller unit. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-1-check", title: "Units within one system: formative check",
     skillId: S_ccssMath4MdA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-1","rubric-cards"],
@@ -454,10 +399,8 @@ const activities: Activity[] = [
   }, [
     "Look at four metric length units ordered from largest to smallest: kilometer, meter, centimeter, millimeter. Which comparison between two of these units is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at four metric length units ordered from largest to smallest: kilometer, meter, centimeter, millimeter. Which comparison between two of these units is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Look at four metric length units ordered from largest to smallest: kilometer, meter, centimeter, millimeter. Which comparison between two of these units is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a meter stick, ruler, balance gram weights, and two-column conversion tables on the desk, look at four metric length units ordered from largest to smallest: kilometer, meter, centimeter, millimeter. Which comparison between two of these units is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-1-reteach", title: "Units within one system: another way in",
     skillId: S_ccssMath4MdA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-a-1","steps"],
@@ -465,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Picture holding one real benchmark for each unit: a meter stick is about the width of a classroom door, while a centimeter is about the width of your pinky fingernail. It takes 100 fingernails lined up end to end to match one door width! Write the one-unit rule at the top of your two-column table (such as 1 lb = 16 oz), then multiply each larger-unit entry by that exact conversion number to fill every row. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture holding one real benchmark for each unit: a meter stick is about the width of a classroom door, while a centimeter is about the width of your pinky fingernail. It takes 100 fingernails lined up end to end to match one door width! Write the one-unit rule at the top of your two-column table (such as 1 lb = 16 oz), then multiply each larger-unit entry by that exact conversion number to fill every row. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture holding one real benchmark for each unit: a meter stick is about the width of a classroom door, while a centimeter is about the width of your pinky fingernail. It takes 100 fingernails lined up end to end to match one door width! Write the one-unit rule at the top of your two-column table (such as 1 lb = 16 oz), then multiply each larger-unit entry by that exact conversion number to fill every row. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a meter stick, ruler, balance gram weights, and two-column conversion tables mirroring the lesson board while reading aloud; no response is required yet. Say: Picture holding one real benchmark for each unit: a meter stick is about the width of a classroom door, while a centimeter is about the width of your pinky fingernail. It takes 100 fingernails lined up end to end to match one door width! Write the one-unit rule at the top of your two-column table (such as 1 lb = 16 oz), then multiply each larger-unit entry by that exact conversion number to fill every row.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-1-transfer", title: "Units within one system: packing gear for a camping trip",
     skillId: S_ccssMath4MdA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -478,10 +419,8 @@ const activities: Activity[] = [
   }, [
     "A backpack contains a 4-kilogram tent and 650 grams of trail mix. Using 1 kilogram = 1,000 grams, what is the combined mass of both items in grams? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A backpack contains a 4-kilogram tent and 650 grams of trail mix. Using 1 kilogram = 1,000 grams, what is the combined mass of both items in grams? Answer with a single key word, number, tap, or card choice.",
-    "A backpack contains a 4-kilogram tent and 650 grams of trail mix. Using 1 kilogram = 1,000 grams, what is the combined mass of both items in grams? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a meter stick, ruler, balance gram weights, and two-column conversion tables on the desk, a backpack contains a 4-kilogram tent and 650 grams of trail mix. Using 1 kilogram = 1,000 grams, what is the combined mass of both items in grams? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-1-show", title: "Units within one system: show what you know",
     skillId: S_ccssMath4MdA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-1","rubric-cards","help-cards"],
@@ -491,10 +430,8 @@ const activities: Activity[] = [
   }, [
     "A conversion table lists Yards in the left column as 2, 5, and 8. Using 1 yard = 3 feet, which list completes the Feet column? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A conversion table lists Yards in the left column as 2, 5, and 8. Using 1 yard = 3 feet, which list completes the Feet column? Answer with a single key word, number, tap, or card choice.",
-    "A conversion table lists Yards in the left column as 2, 5, and 8. Using 1 yard = 3 feet, which list completes the Feet column? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a meter stick, ruler, balance gram weights, and two-column conversion tables on the desk, a conversion table lists Yards in the left column as 2, 5, and 8. Using 1 yard = 3 feet, which list completes the Feet column? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-2-instruction", title: "Measurement stories with mixed numbers: worked example",
     skillId: S_ccssMath4MdA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-a-2","steps"],
@@ -502,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "Measurement story problems often combine two steps: converting units so everything shares one scale, and then adding, subtracting, multiplying, or dividing with whole numbers, fractions, or decimals. For example, if a 2-liter pitcher loses 650 mL and 450 mL, first trade 2 liters for 2,000 milliliters, combine 650 + 450 = 1,100 mL poured out, and subtract 2,000 - 1,100 = 900 mL remaining. Sketching a quick labeled number line keeps time jumps, money change, liquid volumes, and mixed-number distances organized from start to finish. Follow the worked example step by step; replay or pause any part before continuing.",
     "Measurement story problems often combine two steps: converting units so everything shares one scale, and then adding, subtracting, multiplying, or dividing with whole numbers, fractions, or decimals. For example, if a 2-liter pitcher loses 650 mL and 450 mL, first trade 2 liters for 2,000 milliliters, combine 650 + 450 = 1,100 mL poured out, and subtract 2,000 - 1,100 = 900 mL remaining. Sketching a quick labeled number line keeps time jumps, money change, liquid volumes, and mixed-number distances organized from start to finish. Listen or read along; use a key word, tap, or card when ready.",
-    "Measurement story problems often combine two steps: converting units so everything shares one scale, and then adding, subtracting, multiplying, or dividing with whole numbers, fractions, or decimals. For example, if a 2-liter pitcher loses 650 mL and 450 mL, first trade 2 liters for 2,000 milliliters, combine 650 + 450 = 1,100 mL poured out, and subtract 2,000 - 1,100 = 900 mL remaining. Sketching a quick labeled number line keeps time jumps, money change, liquid volumes, and mixed-number distances organized from start to finish. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful open number lines, metric rulers, play bills and coins, and fraction strips mirroring the lesson board while reading aloud; no response is required yet. Say: Measurement story problems often combine two steps: converting units so everything shares one scale, and then adding, subtracting, multiplying, or dividing with whole numbers, fractions, or decimals. For example, if a 2-liter pitcher loses 650 mL and 450 mL, first trade 2 liters for 2,000 milliliters, combine 650 + 450 = 1,100 mL poured out, and subtract 2,000 - 1,100 = 900 mL remaining. Sketching a quick labeled number line keeps time jumps, money change, liquid volumes, and mixed-number distances organized from start to finish.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-2-guided", title: "Measurement stories with mixed numbers: guided practice",
     skillId: S_ccssMath4MdA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-a-2","steps"],
@@ -514,10 +449,8 @@ const activities: Activity[] = [
   }, [
     "A watering can starts full with 2 liters of water. Noah pours 650 milliliters onto tomato seedlings and 450 milliliters onto basil plants. How many milliliters remain in the can? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A watering can starts full with 2 liters of water. Noah pours 650 milliliters onto tomato seedlings and 450 milliliters onto basil plants. How many milliliters remain in the can? Answer with a single key word, number, tap, or card choice.",
-    "A watering can starts full with 2 liters of water. Noah pours 650 milliliters onto tomato seedlings and 450 milliliters onto basil plants. How many milliliters remain in the can? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open number lines, metric rulers, play bills and coins, and fraction strips on the desk, a watering can starts full with 2 liters of water. Noah pours 650 milliliters onto tomato seedlings and 450 milliliters onto basil plants. How many milliliters remain in the can? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-2-independent", title: "Measurement stories with mixed numbers: independent check",
     skillId: S_ccssMath4MdA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-2"],
@@ -526,10 +459,8 @@ const activities: Activity[] = [
   }, [
     "Elena begins piano practice at 3:40 PM and practices for 1 hour and 35 minutes. What time does her practice session end? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena begins piano practice at 3:40 PM and practices for 1 hour and 35 minutes. What time does her practice session end? Answer with a single key word, number, tap, or card choice.",
-    "Elena begins piano practice at 3:40 PM and practices for 1 hour and 35 minutes. What time does her practice session end? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open number lines, metric rulers, play bills and coins, and fraction strips on the desk, elena begins piano practice at 3:40 PM and practices for 1 hour and 35 minutes. What time does her practice session end? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-2-match", title: "Measurement stories with mixed numbers: sort and match",
     skillId: S_ccssMath4MdA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-2"],
@@ -543,10 +474,8 @@ const activities: Activity[] = [
   }, [
     "Match each measurement calculation to its exact answer with units. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each measurement calculation to its exact answer with units. Tap, slide, or name each matching pair.",
-    "Match each measurement calculation to its exact answer with units. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful open number lines, metric rulers, play bills and coins, and fraction strips on the desk, match each measurement calculation to its exact answer with units. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-2-check", title: "Measurement stories with mixed numbers: formative check",
     skillId: S_ccssMath4MdA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-2","rubric-cards"],
@@ -555,10 +484,8 @@ const activities: Activity[] = [
   }, [
     "A cross-country runner jogs 1 3/4 miles in the morning and 2 2/4 miles in the afternoon. What is the runner's total distance for the day? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cross-country runner jogs 1 3/4 miles in the morning and 2 2/4 miles in the afternoon. What is the runner's total distance for the day? Answer with a single key word, number, tap, or card choice.",
-    "A cross-country runner jogs 1 3/4 miles in the morning and 2 2/4 miles in the afternoon. What is the runner's total distance for the day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open number lines, metric rulers, play bills and coins, and fraction strips on the desk, a cross-country runner jogs 1 3/4 miles in the morning and 2 2/4 miles in the afternoon. What is the runner's total distance for the day? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-2-reteach", title: "Measurement stories with mixed numbers: another way in",
     skillId: S_ccssMath4MdA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-a-2","steps"],
@@ -566,10 +493,8 @@ const activities: Activity[] = [
   }, [
     "Draw an open number line whenever a measurement story crosses a whole unit like a full hour, a dollar, or a meter. For elapsed time from 3:40 PM plus 1 hour 35 minutes, hop 1 hour to 4:40 PM, hop 20 minutes to land cleanly on 5:00 PM, and hop the leftover 15 minutes to 5:15 PM. Breaking each jump at friendly whole units prevents 60-minute or 100-cent regrouping slips. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw an open number line whenever a measurement story crosses a whole unit like a full hour, a dollar, or a meter. For elapsed time from 3:40 PM plus 1 hour 35 minutes, hop 1 hour to 4:40 PM, hop 20 minutes to land cleanly on 5:00 PM, and hop the leftover 15 minutes to 5:15 PM. Breaking each jump at friendly whole units prevents 60-minute or 100-cent regrouping slips. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw an open number line whenever a measurement story crosses a whole unit like a full hour, a dollar, or a meter. For elapsed time from 3:40 PM plus 1 hour 35 minutes, hop 1 hour to 4:40 PM, hop 20 minutes to land cleanly on 5:00 PM, and hop the leftover 15 minutes to 5:15 PM. Breaking each jump at friendly whole units prevents 60-minute or 100-cent regrouping slips. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful open number lines, metric rulers, play bills and coins, and fraction strips mirroring the lesson board while reading aloud; no response is required yet. Say: Draw an open number line whenever a measurement story crosses a whole unit like a full hour, a dollar, or a meter. For elapsed time from 3:40 PM plus 1 hour 35 minutes, hop 1 hour to 4:40 PM, hop 20 minutes to land cleanly on 5:00 PM, and hop the leftover 15 minutes to 5:15 PM. Breaking each jump at friendly whole units prevents 60-minute or 100-cent regrouping slips.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-2-transfer", title: "Measurement stories with mixed numbers: at the neighborhood farmers market",
     skillId: S_ccssMath4MdA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -579,10 +504,8 @@ const activities: Activity[] = [
   }, [
     "Marcus picks up a basket of apples for $4.50 and a jar of honey for $3.75, then hands the cashier a $10.00 bill. How much change should Marcus receive? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Marcus picks up a basket of apples for $4.50 and a jar of honey for $3.75, then hands the cashier a $10.00 bill. How much change should Marcus receive? Answer with a single key word, number, tap, or card choice.",
-    "Marcus picks up a basket of apples for $4.50 and a jar of honey for $3.75, then hands the cashier a $10.00 bill. How much change should Marcus receive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open number lines, metric rulers, play bills and coins, and fraction strips on the desk, marcus picks up a basket of apples for $4.50 and a jar of honey for $3.75, then hands the cashier a $10.00 bill. How much change should Marcus receive? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-2-show", title: "Measurement stories with mixed numbers: show what you know",
     skillId: S_ccssMath4MdA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-2","rubric-cards","help-cards"],
@@ -592,10 +515,8 @@ const activities: Activity[] = [
   }, [
     "A carpenter cuts two shelves from a wooden plank measuring 3 meters long. One shelf is 125 centimeters and the second shelf is 140 centimeters. How many centimeters of plank remain unused? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A carpenter cuts two shelves from a wooden plank measuring 3 meters long. One shelf is 125 centimeters and the second shelf is 140 centimeters. How many centimeters of plank remain unused? Answer with a single key word, number, tap, or card choice.",
-    "A carpenter cuts two shelves from a wooden plank measuring 3 meters long. One shelf is 125 centimeters and the second shelf is 140 centimeters. How many centimeters of plank remain unused? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open number lines, metric rulers, play bills and coins, and fraction strips on the desk, a carpenter cuts two shelves from a wooden plank measuring 3 meters long. One shelf is 125 centimeters and the second shelf is 140 centimeters. How many centimeters of plank remain unused? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-3-instruction", title: "Use area and perimeter formulas: worked example",
     skillId: S_ccssMath4MdA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-a-3","steps"],
@@ -603,10 +524,8 @@ const activities: Activity[] = [
   }, [
     "Two formulas solve almost every rectangle measurement problem, and choosing the right one depends on what the question covers. Area measures the flat space inside a rectangle in square units using Area = length × width (A = l × w). Perimeter measures the total distance around the outer border in linear units using Perimeter = 2 × length + 2 × width, or P = 2 × (l + w). When you already know the area or perimeter plus one side, work backward: divide area by the known side, or subtract twice the known side from the perimeter and divide the rest by 2. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two formulas solve almost every rectangle measurement problem, and choosing the right one depends on what the question covers. Area measures the flat space inside a rectangle in square units using Area = length × width (A = l × w). Perimeter measures the total distance around the outer border in linear units using Perimeter = 2 × length + 2 × width, or P = 2 × (l + w). When you already know the area or perimeter plus one side, work backward: divide area by the known side, or subtract twice the known side from the perimeter and divide the rest by 2. Listen or read along; use a key word, tap, or card when ready.",
-    "Two formulas solve almost every rectangle measurement problem, and choosing the right one depends on what the question covers. Area measures the flat space inside a rectangle in square units using Area = length × width (A = l × w). Perimeter measures the total distance around the outer border in linear units using Perimeter = 2 × length + 2 × width, or P = 2 × (l + w). When you already know the area or perimeter plus one side, work backward: divide area by the known side, or subtract twice the known side from the perimeter and divide the rest by 2. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful centimeter grid paper, square tiles, and formula reference cards mirroring the lesson board while reading aloud; no response is required yet. Say: Two formulas solve almost every rectangle measurement problem, and choosing the right one depends on what the question covers. Area measures the flat space inside a rectangle in square units using Area = length × width (A = l × w). Perimeter measures the total distance around the outer border in linear units using Perimeter = 2 × length + 2 × width, or P = 2 × (l + w). When you already know the area or perimeter plus one side, work backward: divide area by the known side, or subtract twice the known side from the perimeter and divide the rest by 2.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-3-guided", title: "Use area and perimeter formulas: guided practice",
     skillId: S_ccssMath4MdA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-a-3","steps"],
@@ -615,10 +534,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular community garden bed is 9 meters long and 4 meters wide. How many meters of wooden edging are needed to frame its outer border? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular community garden bed is 9 meters long and 4 meters wide. How many meters of wooden edging are needed to frame its outer border? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular community garden bed is 9 meters long and 4 meters wide. How many meters of wooden edging are needed to frame its outer border? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful centimeter grid paper, square tiles, and formula reference cards on the desk, a rectangular community garden bed is 9 meters long and 4 meters wide. How many meters of wooden edging are needed to frame its outer border? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-3-independent", title: "Use area and perimeter formulas: independent check",
     skillId: S_ccssMath4MdA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-3"],
@@ -627,10 +544,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular hallway rug covers an area of 72 square feet and measures 9 feet in length. What is the width of the rug? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular hallway rug covers an area of 72 square feet and measures 9 feet in length. What is the width of the rug? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular hallway rug covers an area of 72 square feet and measures 9 feet in length. What is the width of the rug? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful centimeter grid paper, square tiles, and formula reference cards on the desk, a rectangular hallway rug covers an area of 72 square feet and measures 9 feet in length. What is the width of the rug? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-3-match", title: "Use area and perimeter formulas: sort and match",
     skillId: S_ccssMath4MdA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-3"],
@@ -644,10 +559,8 @@ const activities: Activity[] = [
   }, [
     "Match each rectangle problem to its exact area, perimeter, or missing side length. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each rectangle problem to its exact area, perimeter, or missing side length. Tap, slide, or name each matching pair.",
-    "Match each rectangle problem to its exact area, perimeter, or missing side length. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful centimeter grid paper, square tiles, and formula reference cards on the desk, match each rectangle problem to its exact area, perimeter, or missing side length. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-3-check", title: "Use area and perimeter formulas: formative check",
     skillId: S_ccssMath4MdA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-3","rubric-cards"],
@@ -656,10 +569,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular poster has a perimeter of 44 inches and a width of 8 inches. What is the length of the poster? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular poster has a perimeter of 44 inches and a width of 8 inches. What is the length of the poster? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular poster has a perimeter of 44 inches and a width of 8 inches. What is the length of the poster? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful centimeter grid paper, square tiles, and formula reference cards on the desk, a rectangular poster has a perimeter of 44 inches and a width of 8 inches. What is the length of the poster? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-3-reteach", title: "Use area and perimeter formulas: another way in",
     skillId: S_ccssMath4MdA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-a-3","steps"],
@@ -667,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "Sketch the rectangle and write its known numbers right beside the edges or inside the middle. Put area numbers inside the box because area counts interior tiles, and put side lengths along all four outside edges so you never forget the opposite matching sides! For a perimeter of 44 inches and width 8 inches, label both short sides 8 (total 16), subtract 44 - 16 = 28 for the two long sides together, and split 28 in half to get 14 inches for each long side. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sketch the rectangle and write its known numbers right beside the edges or inside the middle. Put area numbers inside the box because area counts interior tiles, and put side lengths along all four outside edges so you never forget the opposite matching sides! For a perimeter of 44 inches and width 8 inches, label both short sides 8 (total 16), subtract 44 - 16 = 28 for the two long sides together, and split 28 in half to get 14 inches for each long side. Listen or read along; use a key word, tap, or card when ready.",
-    "Sketch the rectangle and write its known numbers right beside the edges or inside the middle. Put area numbers inside the box because area counts interior tiles, and put side lengths along all four outside edges so you never forget the opposite matching sides! For a perimeter of 44 inches and width 8 inches, label both short sides 8 (total 16), subtract 44 - 16 = 28 for the two long sides together, and split 28 in half to get 14 inches for each long side. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful centimeter grid paper, square tiles, and formula reference cards mirroring the lesson board while reading aloud; no response is required yet. Say: Sketch the rectangle and write its known numbers right beside the edges or inside the middle. Put area numbers inside the box because area counts interior tiles, and put side lengths along all four outside edges so you never forget the opposite matching sides! For a perimeter of 44 inches and width 8 inches, label both short sides 8 (total 16), subtract 44 - 16 = 28 for the two long sides together, and split 28 in half to get 14 inches for each long side.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-3-transfer", title: "Use area and perimeter formulas: planning a classroom bulletin board",
     skillId: S_ccssMath4MdA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -680,10 +589,8 @@ const activities: Activity[] = [
   }, [
     "Ms. Diaz covers a rectangular bulletin board measuring 6 feet by 4 feet with colored backing paper, then staples trim around all four edges. How much backing paper and how much trim does she need? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ms. Diaz covers a rectangular bulletin board measuring 6 feet by 4 feet with colored backing paper, then staples trim around all four edges. How much backing paper and how much trim does she need? Answer with a single key word, number, tap, or card choice.",
-    "Ms. Diaz covers a rectangular bulletin board measuring 6 feet by 4 feet with colored backing paper, then staples trim around all four edges. How much backing paper and how much trim does she need? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful centimeter grid paper, square tiles, and formula reference cards on the desk, ms. Diaz covers a rectangular bulletin board measuring 6 feet by 4 feet with colored backing paper, then staples trim around all four edges. How much backing paper and how much trim does she need? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-a-3-show", title: "Use area and perimeter formulas: show what you know",
     skillId: S_ccssMath4MdA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-a-3","rubric-cards","help-cards"],
@@ -693,10 +600,8 @@ const activities: Activity[] = [
   }, [
     "A rectangular school courtyard has a perimeter of 60 yards and a length of 18 yards. What is the area of the courtyard? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rectangular school courtyard has a perimeter of 60 yards and a length of 18 yards. What is the area of the courtyard? Answer with a single key word, number, tap, or card choice.",
-    "A rectangular school courtyard has a perimeter of 60 yards and a length of 18 yards. What is the area of the courtyard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful centimeter grid paper, square tiles, and formula reference cards on the desk, a rectangular school courtyard has a perimeter of 60 yards and a length of 18 yards. What is the area of the courtyard? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-b-4-instruction", title: "Line plots with eighths: worked example",
     skillId: S_ccssMath4MdB4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-b-4","steps"],
@@ -704,10 +609,8 @@ const activities: Activity[] = [
   }, [
     "A line plot organizes measurement data along a fraction number line where every X stands for one measured item. When measurements mix halves, fourths, and eighths, divide each whole inch into 8 equal tick marks and rename fractions into eighths so every point lands in the right spot: 1/4 = 2/8, 1/2 = 4/8, and 3/4 = 6/8. Once all X marks are plotted, you can answer fraction questions right from the graph — such as finding the spread from shortest to longest by subtracting the smallest marked value from the largest, or adding several marked measurements together. Follow the worked example step by step; replay or pause any part before continuing.",
     "A line plot organizes measurement data along a fraction number line where every X stands for one measured item. When measurements mix halves, fourths, and eighths, divide each whole inch into 8 equal tick marks and rename fractions into eighths so every point lands in the right spot: 1/4 = 2/8, 1/2 = 4/8, and 3/4 = 6/8. Once all X marks are plotted, you can answer fraction questions right from the graph — such as finding the spread from shortest to longest by subtracting the smallest marked value from the largest, or adding several marked measurements together. Listen or read along; use a key word, tap, or card when ready.",
-    "A line plot organizes measurement data along a fraction number line where every X stands for one measured item. When measurements mix halves, fourths, and eighths, divide each whole inch into 8 equal tick marks and rename fractions into eighths so every point lands in the right spot: 1/4 = 2/8, 1/2 = 4/8, and 3/4 = 6/8. Once all X marks are plotted, you can answer fraction questions right from the graph — such as finding the spread from shortest to longest by subtracting the smallest marked value from the largest, or adding several marked measurements together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction rulers marked in eighths, line-plot templates, and adhesive dot markers mirroring the lesson board while reading aloud; no response is required yet. Say: A line plot organizes measurement data along a fraction number line where every X stands for one measured item. When measurements mix halves, fourths, and eighths, divide each whole inch into 8 equal tick marks and rename fractions into eighths so every point lands in the right spot: 1/4 = 2/8, 1/2 = 4/8, and 3/4 = 6/8. Once all X marks are plotted, you can answer fraction questions right from the graph — such as finding the spread from shortest to longest by subtracting the smallest marked value from the largest, or adding several marked measurements together.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-b-4-guided", title: "Line plots with eighths: guided practice",
     skillId: S_ccssMath4MdB4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-b-4","steps"],
@@ -716,10 +619,8 @@ const activities: Activity[] = [
   }, [
     "A science class plots six ribbon lengths in inches: 1 1/8, 1 3/8, 1 3/8, 1 5/8, 1 7/8, and 2 1/8. What is the difference between the longest and shortest ribbons? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A science class plots six ribbon lengths in inches: 1 1/8, 1 3/8, 1 3/8, 1 5/8, 1 7/8, and 2 1/8. What is the difference between the longest and shortest ribbons? Answer with a single key word, number, tap, or card choice.",
-    "A science class plots six ribbon lengths in inches: 1 1/8, 1 3/8, 1 3/8, 1 5/8, 1 7/8, and 2 1/8. What is the difference between the longest and shortest ribbons? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction rulers marked in eighths, line-plot templates, and adhesive dot markers on the desk, a science class plots six ribbon lengths in inches: 1 1/8, 1 3/8, 1 3/8, 1 5/8, 1 7/8, and 2 1/8. What is the difference between the longest and shortest ribbons? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-b-4-independent", title: "Line plots with eighths: independent check",
     skillId: S_ccssMath4MdB4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-b-4"],
@@ -728,10 +629,8 @@ const activities: Activity[] = [
   }, [
     "A line plot displays twig lengths in inches with marks at 2 1/4 (two marks), 2 1/2 (three marks), and 2 7/8 (one mark). How much longer is the longest twig than one of the shortest twigs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A line plot displays twig lengths in inches with marks at 2 1/4 (two marks), 2 1/2 (three marks), and 2 7/8 (one mark). How much longer is the longest twig than one of the shortest twigs? Answer with a single key word, number, tap, or card choice.",
-    "A line plot displays twig lengths in inches with marks at 2 1/4 (two marks), 2 1/2 (three marks), and 2 7/8 (one mark). How much longer is the longest twig than one of the shortest twigs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction rulers marked in eighths, line-plot templates, and adhesive dot markers on the desk, a line plot displays twig lengths in inches with marks at 2 1/4 (two marks), 2 1/2 (three marks), and 2 7/8 (one mark). How much longer is the longest twig than one of the shortest twigs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-b-4-match", title: "Line plots with eighths: sort and match",
     skillId: S_ccssMath4MdB4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-b-4"],
@@ -745,10 +644,8 @@ const activities: Activity[] = [
   }, [
     "Match each fraction line-plot task to its exact value in eighths of an inch. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fraction line-plot task to its exact value in eighths of an inch. Tap, slide, or name each matching pair.",
-    "Match each fraction line-plot task to its exact value in eighths of an inch. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fraction rulers marked in eighths, line-plot templates, and adhesive dot markers on the desk, match each fraction line-plot task to its exact value in eighths of an inch. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-b-4-check", title: "Line plots with eighths: formative check",
     skillId: S_ccssMath4MdB4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-b-4","rubric-cards"],
@@ -757,10 +654,8 @@ const activities: Activity[] = [
   }, [
     "A line plot shows the weights of four mineral samples in pounds: 3/8, 5/8, 5/8, and 7/8. What is the combined weight of all four samples? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A line plot shows the weights of four mineral samples in pounds: 3/8, 5/8, 5/8, and 7/8. What is the combined weight of all four samples? Answer with a single key word, number, tap, or card choice.",
-    "A line plot shows the weights of four mineral samples in pounds: 3/8, 5/8, 5/8, and 7/8. What is the combined weight of all four samples? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction rulers marked in eighths, line-plot templates, and adhesive dot markers on the desk, a line plot shows the weights of four mineral samples in pounds: 3/8, 5/8, 5/8, and 7/8. What is the combined weight of all four samples? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-b-4-reteach", title: "Line plots with eighths: another way in",
     skillId: S_ccssMath4MdB4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-b-4","steps"],
@@ -768,10 +663,8 @@ const activities: Activity[] = [
   }, [
     "Before plotting or computing on an eighths line plot, label every tick mark between two whole numbers in eighths: 1/8, 2/8 (also 1/4), 3/8, 4/8 (also 1/2), 5/8, 6/8 (also 3/4), 7/8. Count the number of X marks stacked over a tick carefully — two X marks at 4 3/8 mean you add 4 3/8 twice! Counting eighths spaces directly between two ticks on the line also gives an instant check on subtraction. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before plotting or computing on an eighths line plot, label every tick mark between two whole numbers in eighths: 1/8, 2/8 (also 1/4), 3/8, 4/8 (also 1/2), 5/8, 6/8 (also 3/4), 7/8. Count the number of X marks stacked over a tick carefully — two X marks at 4 3/8 mean you add 4 3/8 twice! Counting eighths spaces directly between two ticks on the line also gives an instant check on subtraction. Listen or read along; use a key word, tap, or card when ready.",
-    "Before plotting or computing on an eighths line plot, label every tick mark between two whole numbers in eighths: 1/8, 2/8 (also 1/4), 3/8, 4/8 (also 1/2), 5/8, 6/8 (also 3/4), 7/8. Count the number of X marks stacked over a tick carefully — two X marks at 4 3/8 mean you add 4 3/8 twice! Counting eighths spaces directly between two ticks on the line also gives an instant check on subtraction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction rulers marked in eighths, line-plot templates, and adhesive dot markers mirroring the lesson board while reading aloud; no response is required yet. Say: Before plotting or computing on an eighths line plot, label every tick mark between two whole numbers in eighths: 1/8, 2/8 (also 1/4), 3/8, 4/8 (also 1/2), 5/8, 6/8 (also 3/4), 7/8. Count the number of X marks stacked over a tick carefully — two X marks at 4 3/8 mean you add 4 3/8 twice! Counting eighths spaces directly between two ticks on the line also gives an instant check on subtraction.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-b-4-transfer", title: "Line plots with eighths: measuring rain gauge records",
     skillId: S_ccssMath4MdB4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -781,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "Over five spring days, a rain gauge line plot records rainfall in inches at 1/4, 3/8, 3/8, 1/2, and 5/8. What is the combined rainfall from the two wettest days? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over five spring days, a rain gauge line plot records rainfall in inches at 1/4, 3/8, 3/8, 1/2, and 5/8. What is the combined rainfall from the two wettest days? Answer with a single key word, number, tap, or card choice.",
-    "Over five spring days, a rain gauge line plot records rainfall in inches at 1/4, 3/8, 3/8, 1/2, and 5/8. What is the combined rainfall from the two wettest days? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction rulers marked in eighths, line-plot templates, and adhesive dot markers on the desk, over five spring days, a rain gauge line plot records rainfall in inches at 1/4, 3/8, 3/8, 1/2, and 5/8. What is the combined rainfall from the two wettest days? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-b-4-show", title: "Line plots with eighths: show what you know",
     skillId: S_ccssMath4MdB4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-b-4","rubric-cards","help-cards"],
@@ -794,10 +685,8 @@ const activities: Activity[] = [
   }, [
     "A line plot of pencil lengths shows X marks at 4 1/8 (one mark), 4 3/8 (two marks), 4 3/4 (one mark), and 5 1/8 (one mark). What is the total length when the two pencils measuring 4 3/8 inches are placed end to end? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A line plot of pencil lengths shows X marks at 4 1/8 (one mark), 4 3/8 (two marks), 4 3/4 (one mark), and 5 1/8 (one mark). What is the total length when the two pencils measuring 4 3/8 inches are placed end to end? Answer with a single key word, number, tap, or card choice.",
-    "A line plot of pencil lengths shows X marks at 4 1/8 (one mark), 4 3/8 (two marks), 4 3/4 (one mark), and 5 1/8 (one mark). What is the total length when the two pencils measuring 4 3/8 inches are placed end to end? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction rulers marked in eighths, line-plot templates, and adhesive dot markers on the desk, a line plot of pencil lengths shows X marks at 4 1/8 (one mark), 4 3/8 (two marks), 4 3/4 (one mark), and 5 1/8 (one mark). What is the total length when the two pencils measuring 4 3/8 inches are placed end to end? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-5-instruction", title: "What angle measure means: worked example",
     skillId: S_ccssMath4MdC5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-c-5","steps"],
@@ -805,10 +694,8 @@ const activities: Activity[] = [
   }, [
     "An angle is formed where two rays share one common endpoint called the vertex, and its measure tells how wide the turn is between those rays — never how long the rays are drawn. Place the vertex at the exact center of a circle split into 360 equal tiny wedges: turning through 1/360 of the circle measures 1 degree (1°). An angle that turns through n of those one-degree wedges measures n degrees. That is why a quarter turn (1/4 of a circle) is 90°, a half turn (1/2 of a circle) is 180°, a three-quarter turn is 270°, and a full turn all the way around is 360°. Follow the worked example step by step; replay or pause any part before continuing.",
     "An angle is formed where two rays share one common endpoint called the vertex, and its measure tells how wide the turn is between those rays — never how long the rays are drawn. Place the vertex at the exact center of a circle split into 360 equal tiny wedges: turning through 1/360 of the circle measures 1 degree (1°). An angle that turns through n of those one-degree wedges measures n degrees. That is why a quarter turn (1/4 of a circle) is 90°, a half turn (1/2 of a circle) is 180°, a three-quarter turn is 270°, and a full turn all the way around is 360°. Listen or read along; use a key word, tap, or card when ready.",
-    "An angle is formed where two rays share one common endpoint called the vertex, and its measure tells how wide the turn is between those rays — never how long the rays are drawn. Place the vertex at the exact center of a circle split into 360 equal tiny wedges: turning through 1/360 of the circle measures 1 degree (1°). An angle that turns through n of those one-degree wedges measures n degrees. That is why a quarter turn (1/4 of a circle) is 90°, a half turn (1/2 of a circle) is 180°, a three-quarter turn is 270°, and a full turn all the way around is 360°. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 360-degree circle fraction wheels, hinged angle straws, and clear protractors mirroring the lesson board while reading aloud; no response is required yet. Say: An angle is formed where two rays share one common endpoint called the vertex, and its measure tells how wide the turn is between those rays — never how long the rays are drawn. Place the vertex at the exact center of a circle split into 360 equal tiny wedges: turning through 1/360 of the circle measures 1 degree (1°). An angle that turns through n of those one-degree wedges measures n degrees. That is why a quarter turn (1/4 of a circle) is 90°, a half turn (1/2 of a circle) is 180°, a three-quarter turn is 270°, and a full turn all the way around is 360°.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-5-guided", title: "What angle measure means: guided practice",
     skillId: S_ccssMath4MdC5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-c-5","steps"],
@@ -817,10 +704,8 @@ const activities: Activity[] = [
   }, [
     "A circle centered at an angle's vertex is split into 360 equal one-degree wedges. If the angle turns through 45 of those wedges, what is its angle measure? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A circle centered at an angle's vertex is split into 360 equal one-degree wedges. If the angle turns through 45 of those wedges, what is its angle measure? Answer with a single key word, number, tap, or card choice.",
-    "A circle centered at an angle's vertex is split into 360 equal one-degree wedges. If the angle turns through 45 of those wedges, what is its angle measure? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 360-degree circle fraction wheels, hinged angle straws, and clear protractors on the desk, a circle centered at an angle's vertex is split into 360 equal one-degree wedges. If the angle turns through 45 of those wedges, what is its angle measure? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-5-independent", title: "What angle measure means: independent check",
     skillId: S_ccssMath4MdC5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-c-5"],
@@ -829,10 +714,8 @@ const activities: Activity[] = [
   }, [
     "Angle P is drawn with short 2-inch rays that open through 1/4 of a circle. Angle Q is drawn with long 8-inch rays that also open through 1/4 of a circle. How do their angle measures compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Angle P is drawn with short 2-inch rays that open through 1/4 of a circle. Angle Q is drawn with long 8-inch rays that also open through 1/4 of a circle. How do their angle measures compare? Answer with a single key word, number, tap, or card choice.",
-    "Angle P is drawn with short 2-inch rays that open through 1/4 of a circle. Angle Q is drawn with long 8-inch rays that also open through 1/4 of a circle. How do their angle measures compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 360-degree circle fraction wheels, hinged angle straws, and clear protractors on the desk, angle P is drawn with short 2-inch rays that open through 1/4 of a circle. Angle Q is drawn with long 8-inch rays that also open through 1/4 of a circle. How do their angle measures compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-5-match", title: "What angle measure means: sort and match",
     skillId: S_ccssMath4MdC5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-c-5"],
@@ -846,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "Match each fraction of a full circle turn to its exact measure in degrees. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fraction of a full circle turn to its exact measure in degrees. Tap, slide, or name each matching pair.",
-    "Match each fraction of a full circle turn to its exact measure in degrees. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 360-degree circle fraction wheels, hinged angle straws, and clear protractors on the desk, match each fraction of a full circle turn to its exact measure in degrees. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-5-check", title: "What angle measure means: formative check",
     skillId: S_ccssMath4MdC5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-c-5","rubric-cards"],
@@ -858,10 +739,8 @@ const activities: Activity[] = [
   }, [
     "A game spinner starts pointing straight north and turns clockwise through 1/6 of a full circle. Through how many degrees did the pointer turn? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A game spinner starts pointing straight north and turns clockwise through 1/6 of a full circle. Through how many degrees did the pointer turn? Answer with a single key word, number, tap, or card choice.",
-    "A game spinner starts pointing straight north and turns clockwise through 1/6 of a full circle. Through how many degrees did the pointer turn? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 360-degree circle fraction wheels, hinged angle straws, and clear protractors on the desk, a game spinner starts pointing straight north and turns clockwise through 1/6 of a full circle. Through how many degrees did the pointer turn? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-5-reteach", title: "What angle measure means: another way in",
     skillId: S_ccssMath4MdC5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-c-5","steps"],
@@ -869,10 +748,8 @@ const activities: Activity[] = [
   }, [
     "Pin two colored paper strips together at one end to build a turning angle model right over a circle wheel. Hold the bottom strip steady and swing the top strip halfway around so both strips form one flat straight line — that half-circle turn is 180°. Now trim the paper strips shorter with scissors without moving the hinge: the strips got shorter, yet the opening between them stayed the exact same 180° turn. Follow the worked example step by step; replay or pause any part before continuing.",
     "Pin two colored paper strips together at one end to build a turning angle model right over a circle wheel. Hold the bottom strip steady and swing the top strip halfway around so both strips form one flat straight line — that half-circle turn is 180°. Now trim the paper strips shorter with scissors without moving the hinge: the strips got shorter, yet the opening between them stayed the exact same 180° turn. Listen or read along; use a key word, tap, or card when ready.",
-    "Pin two colored paper strips together at one end to build a turning angle model right over a circle wheel. Hold the bottom strip steady and swing the top strip halfway around so both strips form one flat straight line — that half-circle turn is 180°. Now trim the paper strips shorter with scissors without moving the hinge: the strips got shorter, yet the opening between them stayed the exact same 180° turn. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 360-degree circle fraction wheels, hinged angle straws, and clear protractors mirroring the lesson board while reading aloud; no response is required yet. Say: Pin two colored paper strips together at one end to build a turning angle model right over a circle wheel. Hold the bottom strip steady and swing the top strip halfway around so both strips form one flat straight line — that half-circle turn is 180°. Now trim the paper strips shorter with scissors without moving the hinge: the strips got shorter, yet the opening between them stayed the exact same 180° turn.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-5-transfer", title: "What angle measure means: reading an analog clock face",
     skillId: S_ccssMath4MdC5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -882,10 +759,8 @@ const activities: Activity[] = [
   }, [
     "The minute hand on a round classroom clock moves from 12 straight down to 6, tracing exactly half of the circle around the center pin. How many one-degree angles did the minute hand sweep through? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The minute hand on a round classroom clock moves from 12 straight down to 6, tracing exactly half of the circle around the center pin. How many one-degree angles did the minute hand sweep through? Answer with a single key word, number, tap, or card choice.",
-    "The minute hand on a round classroom clock moves from 12 straight down to 6, tracing exactly half of the circle around the center pin. How many one-degree angles did the minute hand sweep through? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 360-degree circle fraction wheels, hinged angle straws, and clear protractors on the desk, the minute hand on a round classroom clock moves from 12 straight down to 6, tracing exactly half of the circle around the center pin. How many one-degree angles did the minute hand sweep through? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-5-show", title: "What angle measure means: show what you know",
     skillId: S_ccssMath4MdC5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-c-5","rubric-cards","help-cards"],
@@ -895,10 +770,8 @@ const activities: Activity[] = [
   }, [
     "A ray centered inside a circle turns through 1/12 of a full rotation from its starting ray. What is the angle measure, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A ray centered inside a circle turns through 1/12 of a full rotation from its starting ray. What is the angle measure, and why? Answer with a single key word, number, tap, or card choice.",
-    "A ray centered inside a circle turns through 1/12 of a full rotation from its starting ray. What is the angle measure, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 360-degree circle fraction wheels, hinged angle straws, and clear protractors on the desk, a ray centered inside a circle turns through 1/12 of a full rotation from its starting ray. What is the angle measure, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-7-instruction", title: "Angles add up: worked example",
     skillId: S_ccssMath4MdC7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-c-7","steps"],
@@ -906,10 +779,8 @@ const activities: Activity[] = [
   }, [
     "Angle measures work just like lengths on a ruler: they are additive. When a larger angle is split by an interior ray into two or more non-overlapping pieces, the measure of the whole angle equals the sum of its parts. That means you can find a missing angle on a diagram without a protractor by writing an equation with a letter for the unknown. Watch closely for hidden benchmark totals too — a square corner mark always tells you the parts add to 90°, and rays forming a straight line always add to 180°. Follow the worked example step by step; replay or pause any part before continuing.",
     "Angle measures work just like lengths on a ruler: they are additive. When a larger angle is split by an interior ray into two or more non-overlapping pieces, the measure of the whole angle equals the sum of its parts. That means you can find a missing angle on a diagram without a protractor by writing an equation with a letter for the unknown. Watch closely for hidden benchmark totals too — a square corner mark always tells you the parts add to 90°, and rays forming a straight line always add to 180°. Listen or read along; use a key word, tap, or card when ready.",
-    "Angle measures work just like lengths on a ruler: they are additive. When a larger angle is split by an interior ray into two or more non-overlapping pieces, the measure of the whole angle equals the sum of its parts. That means you can find a missing angle on a diagram without a protractor by writing an equation with a letter for the unknown. Watch closely for hidden benchmark totals too — a square corner mark always tells you the parts add to 90°, and rays forming a straight line always add to 180°. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paper angle wedges, clear protractors, and labeled angle decomposition diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Angle measures work just like lengths on a ruler: they are additive. When a larger angle is split by an interior ray into two or more non-overlapping pieces, the measure of the whole angle equals the sum of its parts. That means you can find a missing angle on a diagram without a protractor by writing an equation with a letter for the unknown. Watch closely for hidden benchmark totals too — a square corner mark always tells you the parts add to 90°, and rays forming a straight line always add to 180°.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-7-guided", title: "Angles add up: guided practice",
     skillId: S_ccssMath4MdC7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-c-7","steps"],
@@ -918,10 +789,8 @@ const activities: Activity[] = [
   }, [
     "A 90-degree right angle is split by an interior ray into two non-overlapping parts. One part measures 34 degrees. What is the measure of the unknown angle x? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 90-degree right angle is split by an interior ray into two non-overlapping parts. One part measures 34 degrees. What is the measure of the unknown angle x? Answer with a single key word, number, tap, or card choice.",
-    "A 90-degree right angle is split by an interior ray into two non-overlapping parts. One part measures 34 degrees. What is the measure of the unknown angle x? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper angle wedges, clear protractors, and labeled angle decomposition diagrams on the desk, a 90-degree right angle is split by an interior ray into two non-overlapping parts. One part measures 34 degrees. What is the measure of the unknown angle x? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-7-independent", title: "Angles add up: independent check",
     skillId: S_ccssMath4MdC7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-c-7"],
@@ -930,10 +799,8 @@ const activities: Activity[] = [
   }, [
     "Three non-overlapping angles share a vertex along a 180-degree straight line. Two of the angles measure 45 degrees and 70 degrees. What is the measure of the third angle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three non-overlapping angles share a vertex along a 180-degree straight line. Two of the angles measure 45 degrees and 70 degrees. What is the measure of the third angle? Answer with a single key word, number, tap, or card choice.",
-    "Three non-overlapping angles share a vertex along a 180-degree straight line. Two of the angles measure 45 degrees and 70 degrees. What is the measure of the third angle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper angle wedges, clear protractors, and labeled angle decomposition diagrams on the desk, three non-overlapping angles share a vertex along a 180-degree straight line. Two of the angles measure 45 degrees and 70 degrees. What is the measure of the third angle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-7-match", title: "Angles add up: sort and match",
     skillId: S_ccssMath4MdC7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-c-7"],
@@ -947,10 +814,8 @@ const activities: Activity[] = [
   }, [
     "Match each decomposed angle diagram to its exact missing or combined measure. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each decomposed angle diagram to its exact missing or combined measure. Tap, slide, or name each matching pair.",
-    "Match each decomposed angle diagram to its exact missing or combined measure. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paper angle wedges, clear protractors, and labeled angle decomposition diagrams on the desk, match each decomposed angle diagram to its exact missing or combined measure. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-7-check", title: "Angles add up: formative check",
     skillId: S_ccssMath4MdC7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-c-7","rubric-cards"],
@@ -959,10 +824,8 @@ const activities: Activity[] = [
   }, [
     "An angle measuring 142 degrees is split into two non-overlapping angles, and one of those angles measures 65 degrees. Which equation and solution find the unknown angle m? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An angle measuring 142 degrees is split into two non-overlapping angles, and one of those angles measures 65 degrees. Which equation and solution find the unknown angle m? Answer with a single key word, number, tap, or card choice.",
-    "An angle measuring 142 degrees is split into two non-overlapping angles, and one of those angles measures 65 degrees. Which equation and solution find the unknown angle m? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper angle wedges, clear protractors, and labeled angle decomposition diagrams on the desk, an angle measuring 142 degrees is split into two non-overlapping angles, and one of those angles measures 65 degrees. Which equation and solution find the unknown angle m? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-7-reteach", title: "Angles add up: another way in",
     skillId: S_ccssMath4MdC7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-md-c-7","steps"],
@@ -970,10 +833,8 @@ const activities: Activity[] = [
   }, [
     "Draw a part-part-whole bar model right underneath the angle diagram so the relationship pops off the page. Place the total opening (such as 90°, 142°, or 180°) across the top bar, and write the known piece and the unknown letter in the boxes underneath. Whenever the total bar is given and one piece is missing, subtract the known piece from the total; whenever the pieces are given and the total is missing, add the pieces together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a part-part-whole bar model right underneath the angle diagram so the relationship pops off the page. Place the total opening (such as 90°, 142°, or 180°) across the top bar, and write the known piece and the unknown letter in the boxes underneath. Whenever the total bar is given and one piece is missing, subtract the known piece from the total; whenever the pieces are given and the total is missing, add the pieces together. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a part-part-whole bar model right underneath the angle diagram so the relationship pops off the page. Place the total opening (such as 90°, 142°, or 180°) across the top bar, and write the known piece and the unknown letter in the boxes underneath. Whenever the total bar is given and one piece is missing, subtract the known piece from the total; whenever the pieces are given and the total is missing, add the pieces together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paper angle wedges, clear protractors, and labeled angle decomposition diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a part-part-whole bar model right underneath the angle diagram so the relationship pops off the page. Place the total opening (such as 90°, 142°, or 180°) across the top bar, and write the known piece and the unknown letter in the boxes underneath. Whenever the total bar is given and one piece is missing, subtract the known piece from the total; whenever the pieces are given and the total is missing, add the pieces together.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-7-transfer", title: "Angles add up: adjusting a solar panel tilt",
     skillId: S_ccssMath4MdC7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -983,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "A technician tilts a solar panel 25 degrees upward from a flat roof, then increases the tilt by another 18 degrees for winter sunlight. What is the total angle between the roof and the panel now? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A technician tilts a solar panel 25 degrees upward from a flat roof, then increases the tilt by another 18 degrees for winter sunlight. What is the total angle between the roof and the panel now? Answer with a single key word, number, tap, or card choice.",
-    "A technician tilts a solar panel 25 degrees upward from a flat roof, then increases the tilt by another 18 degrees for winter sunlight. What is the total angle between the roof and the panel now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper angle wedges, clear protractors, and labeled angle decomposition diagrams on the desk, a technician tilts a solar panel 25 degrees upward from a flat roof, then increases the tilt by another 18 degrees for winter sunlight. What is the total angle between the roof and the panel now? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-md-c-7-show", title: "Angles add up: show what you know",
     skillId: S_ccssMath4MdC7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-md-c-7","rubric-cards","help-cards"],
@@ -996,10 +855,8 @@ const activities: Activity[] = [
   }, [
     "A classroom door opens 118 degrees away from its closed wall position along a flat 180-degree straight baseboard. How many degrees remain between the open door and the wall on the opposite side? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classroom door opens 118 degrees away from its closed wall position along a flat 180-degree straight baseboard. How many degrees remain between the open door and the wall on the opposite side? Answer with a single key word, number, tap, or card choice.",
-    "A classroom door opens 118 degrees away from its closed wall position along a flat 180-degree straight baseboard. How many degrees remain between the open door and the wall on the opposite side? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paper angle wedges, clear protractors, and labeled angle decomposition diagrams on the desk, a classroom door opens 118 degrees away from its closed wall position along a flat 180-degree straight baseboard. How many degrees remain between the open door and the wall on the opposite side? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-1-instruction", title: "Each place is ten times the next: worked example",
     skillId: S_ccssMath4NbtA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-a-1","steps"],
@@ -1007,10 +864,8 @@ const activities: Activity[] = [
   }, [
     "Our base-ten number system runs on one powerful rule: every place-value column is worth 10 times as much as the column immediately to its right. Ten ones bundle into 1 ten, ten tens bundle into 1 hundred, ten hundreds bundle into 1 thousand, and ten thousands bundle into 1 ten-thousand. Because of this pattern, when the same digit appears in neighboring places — such as the two 6s in 6,640 — the left 6 (6,000) is always 10 times the value of the right 6 (600), and dividing 6,000 by 600 equals 10. Follow the worked example step by step; replay or pause any part before continuing.",
     "Our base-ten number system runs on one powerful rule: every place-value column is worth 10 times as much as the column immediately to its right. Ten ones bundle into 1 ten, ten tens bundle into 1 hundred, ten hundreds bundle into 1 thousand, and ten thousands bundle into 1 ten-thousand. Because of this pattern, when the same digit appears in neighboring places — such as the two 6s in 6,640 — the left 6 (6,000) is always 10 times the value of the right 6 (600), and dividing 6,000 by 600 equals 10. Listen or read along; use a key word, tap, or card when ready.",
-    "Our base-ten number system runs on one powerful rule: every place-value column is worth 10 times as much as the column immediately to its right. Ten ones bundle into 1 ten, ten tens bundle into 1 hundred, ten hundreds bundle into 1 thousand, and ten thousands bundle into 1 ten-thousand. Because of this pattern, when the same digit appears in neighboring places — such as the two 6s in 6,640 — the left 6 (6,000) is always 10 times the value of the right 6 (600), and dividing 6,000 by 600 equals 10. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful base-ten blocks, place-value charts to hundred-thousands, and digit cards mirroring the lesson board while reading aloud; no response is required yet. Say: Our base-ten number system runs on one powerful rule: every place-value column is worth 10 times as much as the column immediately to its right. Ten ones bundle into 1 ten, ten tens bundle into 1 hundred, ten hundreds bundle into 1 thousand, and ten thousands bundle into 1 ten-thousand. Because of this pattern, when the same digit appears in neighboring places — such as the two 6s in 6,640 — the left 6 (6,000) is always 10 times the value of the right 6 (600), and dividing 6,000 by 600 equals 10.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-1-guided", title: "Each place is ten times the next: guided practice",
     skillId: S_ccssMath4NbtA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-a-1","steps"],
@@ -1019,10 +874,8 @@ const activities: Activity[] = [
   }, [
     "Compare the two 6s in the number 6,640. How does the value of the 6 in the thousands place compare to the value of the 6 in the hundreds place? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the two 6s in the number 6,640. How does the value of the 6 in the thousands place compare to the value of the 6 in the hundreds place? Answer with a single key word, number, tap, or card choice.",
-    "Compare the two 6s in the number 6,640. How does the value of the 6 in the thousands place compare to the value of the 6 in the hundreds place? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful base-ten blocks, place-value charts to hundred-thousands, and digit cards on the desk, compare the two 6s in the number 6,640. How does the value of the 6 in the thousands place compare to the value of the 6 in the hundreds place? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-1-independent", title: "Each place is ten times the next: independent check",
     skillId: S_ccssMath4NbtA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-1"],
@@ -1031,10 +884,8 @@ const activities: Activity[] = [
   }, [
     "In the number 48,820, how does the value of the 8 in the thousands place relate to the value of the 8 in the hundreds place? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the number 48,820, how does the value of the 8 in the thousands place relate to the value of the 8 in the hundreds place? Answer with a single key word, number, tap, or card choice.",
-    "In the number 48,820, how does the value of the 8 in the thousands place relate to the value of the 8 in the hundreds place? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful base-ten blocks, place-value charts to hundred-thousands, and digit cards on the desk, in the number 48,820, how does the value of the 8 in the thousands place relate to the value of the 8 in the hundreds place? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-1-match", title: "Each place is ten times the next: sort and match",
     skillId: S_ccssMath4NbtA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-1"],
@@ -1048,10 +899,8 @@ const activities: Activity[] = [
   }, [
     "Match each place-value expression or description to its exact numerical value. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each place-value expression or description to its exact numerical value. Tap, slide, or name each matching pair.",
-    "Match each place-value expression or description to its exact numerical value. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful base-ten blocks, place-value charts to hundred-thousands, and digit cards on the desk, match each place-value expression or description to its exact numerical value. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-1-check", title: "Each place is ten times the next: formative check",
     skillId: S_ccssMath4NbtA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-1","rubric-cards"],
@@ -1060,10 +909,8 @@ const activities: Activity[] = [
   }, [
     "Which whole number contains a digit 9 whose value is 10 times the value of the 9 in 3,924? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which whole number contains a digit 9 whose value is 10 times the value of the 9 in 3,924? Answer with a single key word, number, tap, or card choice.",
-    "Which whole number contains a digit 9 whose value is 10 times the value of the 9 in 3,924? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful base-ten blocks, place-value charts to hundred-thousands, and digit cards on the desk, which whole number contains a digit 9 whose value is 10 times the value of the 9 in 3,924? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-1-reteach", title: "Each place is ten times the next: another way in",
     skillId: S_ccssMath4NbtA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-a-1","steps"],
@@ -1071,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Slide a single digit card one column to the left on a place-value chart and drop a zero into the empty space behind it. Put 7 in the tens column (70), slide it one column left into the hundreds column (700), and notice that 10 bundles of 70 make 700. Slide it one more column left into thousands (7,000), and 10 bundles of 700 make 7,000 — every single column hop left multiplies the digit's value by 10. Follow the worked example step by step; replay or pause any part before continuing.",
     "Slide a single digit card one column to the left on a place-value chart and drop a zero into the empty space behind it. Put 7 in the tens column (70), slide it one column left into the hundreds column (700), and notice that 10 bundles of 70 make 700. Slide it one more column left into thousands (7,000), and 10 bundles of 700 make 7,000 — every single column hop left multiplies the digit's value by 10. Listen or read along; use a key word, tap, or card when ready.",
-    "Slide a single digit card one column to the left on a place-value chart and drop a zero into the empty space behind it. Put 7 in the tens column (70), slide it one column left into the hundreds column (700), and notice that 10 bundles of 70 make 700. Slide it one more column left into thousands (7,000), and 10 bundles of 700 make 7,000 — every single column hop left multiplies the digit's value by 10. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful base-ten blocks, place-value charts to hundred-thousands, and digit cards mirroring the lesson board while reading aloud; no response is required yet. Say: Slide a single digit card one column to the left on a place-value chart and drop a zero into the empty space behind it. Put 7 in the tens column (70), slide it one column left into the hundreds column (700), and notice that 10 bundles of 70 make 700. Slide it one more column left into thousands (7,000), and 10 bundles of 700 make 7,000 — every single column hop left multiplies the digit's value by 10.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-1-transfer", title: "Each place is ten times the next: counting tickets at a school fair",
     skillId: S_ccssMath4NbtA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -1084,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Raffle tickets are packed in bundles of 10, 100, and 1,000. Grade 4 sold 3,000 tickets and Grade 3 sold 300 tickets. How many times as many tickets did Grade 4 sell compared to Grade 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Raffle tickets are packed in bundles of 10, 100, and 1,000. Grade 4 sold 3,000 tickets and Grade 3 sold 300 tickets. How many times as many tickets did Grade 4 sell compared to Grade 3? Answer with a single key word, number, tap, or card choice.",
-    "Raffle tickets are packed in bundles of 10, 100, and 1,000. Grade 4 sold 3,000 tickets and Grade 3 sold 300 tickets. How many times as many tickets did Grade 4 sell compared to Grade 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful base-ten blocks, place-value charts to hundred-thousands, and digit cards on the desk, raffle tickets are packed in bundles of 10, 100, and 1,000. Grade 4 sold 3,000 tickets and Grade 3 sold 300 tickets. How many times as many tickets did Grade 4 sell compared to Grade 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-1-show", title: "Each place is ten times the next: show what you know",
     skillId: S_ccssMath4NbtA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-1","rubric-cards","help-cards"],
@@ -1097,10 +940,8 @@ const activities: Activity[] = [
   }, [
     "Compare the value of the digit 4 in 450,000 and in 45,000. Which equation shows the relationship between those two values? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the value of the digit 4 in 450,000 and in 45,000. Which equation shows the relationship between those two values? Answer with a single key word, number, tap, or card choice.",
-    "Compare the value of the digit 4 in 450,000 and in 45,000. Which equation shows the relationship between those two values? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful base-ten blocks, place-value charts to hundred-thousands, and digit cards on the desk, compare the value of the digit 4 in 450,000 and in 45,000. Which equation shows the relationship between those two values? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-2-instruction", title: "Read, write, and compare big numbers: worked example",
     skillId: S_ccssMath4NbtA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-a-2","steps"],
@@ -1108,10 +949,8 @@ const activities: Activity[] = [
   }, [
     "Large whole numbers become straightforward to read and write when you group digits into three-digit periods separated by a comma: the thousands period on the left and the ones period on the right. Every multi-digit number can be shown in three equivalent ways — standard base-ten numerals (74,309), word form (seventy-four thousand, three hundred nine), and expanded form (70,000 + 4,000 + 300 + 9), keeping track of every zero placeholder. To compare two large numbers, line up their places vertically and scan from the greatest place on the left until you hit the first column where the digits differ, then record >, =, or <. Follow the worked example step by step; replay or pause any part before continuing.",
     "Large whole numbers become straightforward to read and write when you group digits into three-digit periods separated by a comma: the thousands period on the left and the ones period on the right. Every multi-digit number can be shown in three equivalent ways — standard base-ten numerals (74,309), word form (seventy-four thousand, three hundred nine), and expanded form (70,000 + 4,000 + 300 + 9), keeping track of every zero placeholder. To compare two large numbers, line up their places vertically and scan from the greatest place on the left until you hit the first column where the digits differ, then record >, =, or <. Listen or read along; use a key word, tap, or card when ready.",
-    "Large whole numbers become straightforward to read and write when you group digits into three-digit periods separated by a comma: the thousands period on the left and the ones period on the right. Every multi-digit number can be shown in three equivalent ways — standard base-ten numerals (74,309), word form (seventy-four thousand, three hundred nine), and expanded form (70,000 + 4,000 + 300 + 9), keeping track of every zero placeholder. To compare two large numbers, line up their places vertically and scan from the greatest place on the left until you hit the first column where the digits differ, then record >, =, or <. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful period-grouped place-value charts, expanded-form arrow cards, and comparison symbol cards mirroring the lesson board while reading aloud; no response is required yet. Say: Large whole numbers become straightforward to read and write when you group digits into three-digit periods separated by a comma: the thousands period on the left and the ones period on the right. Every multi-digit number can be shown in three equivalent ways — standard base-ten numerals (74,309), word form (seventy-four thousand, three hundred nine), and expanded form (70,000 + 4,000 + 300 + 9), keeping track of every zero placeholder. To compare two large numbers, line up their places vertically and scan from the greatest place on the left until you hit the first column where the digits differ, then record >, =, or <.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-2-guided", title: "Read, write, and compare big numbers: guided practice",
     skillId: S_ccssMath4NbtA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-a-2","steps"],
@@ -1120,10 +959,8 @@ const activities: Activity[] = [
   }, [
     "Which standard base-ten numeral equals the expanded form 70,000 + 4,000 + 300 + 9? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which standard base-ten numeral equals the expanded form 70,000 + 4,000 + 300 + 9? Answer with a single key word, number, tap, or card choice.",
-    "Which standard base-ten numeral equals the expanded form 70,000 + 4,000 + 300 + 9? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful period-grouped place-value charts, expanded-form arrow cards, and comparison symbol cards on the desk, which standard base-ten numeral equals the expanded form 70,000 + 4,000 + 300 + 9? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-2-independent", title: "Read, write, and compare big numbers: independent check",
     skillId: S_ccssMath4NbtA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-2"],
@@ -1132,10 +969,8 @@ const activities: Activity[] = [
   }, [
     "How is the number name 'three hundred six thousand, four hundred twenty' written in standard base-ten numerals? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How is the number name 'three hundred six thousand, four hundred twenty' written in standard base-ten numerals? Answer with a single key word, number, tap, or card choice.",
-    "How is the number name 'three hundred six thousand, four hundred twenty' written in standard base-ten numerals? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful period-grouped place-value charts, expanded-form arrow cards, and comparison symbol cards on the desk, how is the number name 'three hundred six thousand, four hundred twenty' written in standard base-ten numerals? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-2-match", title: "Read, write, and compare big numbers: sort and match",
     skillId: S_ccssMath4NbtA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-2"],
@@ -1149,10 +984,8 @@ const activities: Activity[] = [
   }, [
     "Match each expanded form or word form to its exact standard base-ten numeral. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each expanded form or word form to its exact standard base-ten numeral. Tap, slide, or name each matching pair.",
-    "Match each expanded form or word form to its exact standard base-ten numeral. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful period-grouped place-value charts, expanded-form arrow cards, and comparison symbol cards on the desk, match each expanded form or word form to its exact standard base-ten numeral. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-2-check", title: "Read, write, and compare big numbers: formative check",
     skillId: S_ccssMath4NbtA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-2","rubric-cards"],
@@ -1161,10 +994,8 @@ const activities: Activity[] = [
   }, [
     "Compare 458,209 and 458,092 by checking place values from left to right. Which statement is true? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare 458,209 and 458,092 by checking place values from left to right. Which statement is true? Answer with a single key word, number, tap, or card choice.",
-    "Compare 458,209 and 458,092 by checking place values from left to right. Which statement is true? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful period-grouped place-value charts, expanded-form arrow cards, and comparison symbol cards on the desk, compare 458,209 and 458,092 by checking place values from left to right. Which statement is true? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-2-reteach", title: "Read, write, and compare big numbers: another way in",
     skillId: S_ccssMath4NbtA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-a-2","steps"],
@@ -1172,10 +1003,8 @@ const activities: Activity[] = [
   }, [
     "Draw six labeled blank slots with a comma in the middle (___,___) before writing any large number from words or expanded form. Fill the thousands period before the comma first, then fill the ones period after the comma, placing a 0 in every untouched slot so digits never slide out of place. When comparing two numbers, stack them directly one above the other so their commas align, then uncover one column at a time from left to right. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw six labeled blank slots with a comma in the middle (___,___) before writing any large number from words or expanded form. Fill the thousands period before the comma first, then fill the ones period after the comma, placing a 0 in every untouched slot so digits never slide out of place. When comparing two numbers, stack them directly one above the other so their commas align, then uncover one column at a time from left to right. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw six labeled blank slots with a comma in the middle (___,___) before writing any large number from words or expanded form. Fill the thousands period before the comma first, then fill the ones period after the comma, placing a 0 in every untouched slot so digits never slide out of place. When comparing two numbers, stack them directly one above the other so their commas align, then uncover one column at a time from left to right. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful period-grouped place-value charts, expanded-form arrow cards, and comparison symbol cards mirroring the lesson board while reading aloud; no response is required yet. Say: Draw six labeled blank slots with a comma in the middle (___,___) before writing any large number from words or expanded form. Fill the thousands period before the comma first, then fill the ones period after the comma, placing a 0 in every untouched slot so digits never slide out of place. When comparing two numbers, stack them directly one above the other so their commas align, then uncover one column at a time from left to right.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-2-transfer", title: "Read, write, and compare big numbers: comparing stadium attendance figures",
     skillId: S_ccssMath4NbtA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -1185,10 +1014,8 @@ const activities: Activity[] = [
   }, [
     "Two regional sports parks logged annual attendance: Oakridge Park welcomed 214,085 visitors, and Cedar Park welcomed 214,805 visitors. Which comparison accurately relates their attendance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two regional sports parks logged annual attendance: Oakridge Park welcomed 214,085 visitors, and Cedar Park welcomed 214,805 visitors. Which comparison accurately relates their attendance? Answer with a single key word, number, tap, or card choice.",
-    "Two regional sports parks logged annual attendance: Oakridge Park welcomed 214,085 visitors, and Cedar Park welcomed 214,805 visitors. Which comparison accurately relates their attendance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful period-grouped place-value charts, expanded-form arrow cards, and comparison symbol cards on the desk, two regional sports parks logged annual attendance: Oakridge Park welcomed 214,085 visitors, and Cedar Park welcomed 214,805 visitors. Which comparison accurately relates their attendance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-2-show", title: "Read, write, and compare big numbers: show what you know",
     skillId: S_ccssMath4NbtA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-2","rubric-cards","help-cards"],
@@ -1198,10 +1025,8 @@ const activities: Activity[] = [
   }, [
     "Which expanded form represents two hundred nine thousand, seventy-four? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which expanded form represents two hundred nine thousand, seventy-four? Answer with a single key word, number, tap, or card choice.",
-    "Which expanded form represents two hundred nine thousand, seventy-four? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful period-grouped place-value charts, expanded-form arrow cards, and comparison symbol cards on the desk, which expanded form represents two hundred nine thousand, seventy-four? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-3-instruction", title: "Round to any place: worked example",
     skillId: S_ccssMath4NbtA3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-a-3","steps"],
@@ -1209,10 +1034,8 @@ const activities: Activity[] = [
   }, [
     "Rounding replaces an exact multi-digit number with the closest benchmark value in a chosen place, such as the nearest thousand or ten thousand. First identify the target place and name the two benchmark numbers your value sits between — for example, 36,482 sits between 36,000 and 37,000 with midpoint 36,500. Next check the deciding digit one column to the right: if it is 4 or less, keep the target digit and change all digits to its right to zeros; if it is 5 or greater, increase the target digit by 1 (regrouping if it rolls past 9) and change all digits to its right to zeros. Follow the worked example step by step; replay or pause any part before continuing.",
     "Rounding replaces an exact multi-digit number with the closest benchmark value in a chosen place, such as the nearest thousand or ten thousand. First identify the target place and name the two benchmark numbers your value sits between — for example, 36,482 sits between 36,000 and 37,000 with midpoint 36,500. Next check the deciding digit one column to the right: if it is 4 or less, keep the target digit and change all digits to its right to zeros; if it is 5 or greater, increase the target digit by 1 (regrouping if it rolls past 9) and change all digits to its right to zeros. Listen or read along; use a key word, tap, or card when ready.",
-    "Rounding replaces an exact multi-digit number with the closest benchmark value in a chosen place, such as the nearest thousand or ten thousand. First identify the target place and name the two benchmark numbers your value sits between — for example, 36,482 sits between 36,000 and 37,000 with midpoint 36,500. Next check the deciding digit one column to the right: if it is 4 or less, keep the target digit and change all digits to its right to zeros; if it is 5 or greater, increase the target digit by 1 (regrouping if it rolls past 9) and change all digits to its right to zeros. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful open number lines, place-value highlighters, and midpoint benchmark strips mirroring the lesson board while reading aloud; no response is required yet. Say: Rounding replaces an exact multi-digit number with the closest benchmark value in a chosen place, such as the nearest thousand or ten thousand. First identify the target place and name the two benchmark numbers your value sits between — for example, 36,482 sits between 36,000 and 37,000 with midpoint 36,500. Next check the deciding digit one column to the right: if it is 4 or less, keep the target digit and change all digits to its right to zeros; if it is 5 or greater, increase the target digit by 1 (regrouping if it rolls past 9) and change all digits to its right to zeros.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-3-guided", title: "Round to any place: guided practice",
     skillId: S_ccssMath4NbtA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-a-3","steps"],
@@ -1221,10 +1044,8 @@ const activities: Activity[] = [
   }, [
     "Round 36,482 to the nearest thousand. Between which two thousands does 36,482 sit, and which thousand is closer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Round 36,482 to the nearest thousand. Between which two thousands does 36,482 sit, and which thousand is closer? Answer with a single key word, number, tap, or card choice.",
-    "Round 36,482 to the nearest thousand. Between which two thousands does 36,482 sit, and which thousand is closer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open number lines, place-value highlighters, and midpoint benchmark strips on the desk, round 36,482 to the nearest thousand. Between which two thousands does 36,482 sit, and which thousand is closer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-3-independent", title: "Round to any place: independent check",
     skillId: S_ccssMath4NbtA3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-3"],
@@ -1233,10 +1054,8 @@ const activities: Activity[] = [
   }, [
     "What is 487,615 rounded to the nearest ten thousand? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What is 487,615 rounded to the nearest ten thousand? Answer with a single key word, number, tap, or card choice.",
-    "What is 487,615 rounded to the nearest ten thousand? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open number lines, place-value highlighters, and midpoint benchmark strips on the desk, what is 487,615 rounded to the nearest ten thousand? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-3-match", title: "Round to any place: sort and match",
     skillId: S_ccssMath4NbtA3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-3"],
@@ -1250,10 +1069,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-digit rounding instruction to its exact rounded benchmark. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-digit rounding instruction to its exact rounded benchmark. Tap, slide, or name each matching pair.",
-    "Match each multi-digit rounding instruction to its exact rounded benchmark. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful open number lines, place-value highlighters, and midpoint benchmark strips on the desk, match each multi-digit rounding instruction to its exact rounded benchmark. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-3-check", title: "Round to any place: formative check",
     skillId: S_ccssMath4NbtA3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-3","rubric-cards"],
@@ -1262,10 +1079,8 @@ const activities: Activity[] = [
   }, [
     "A science museum recorded 129,840 visitors during the year. What is 129,840 rounded to the nearest thousand? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A science museum recorded 129,840 visitors during the year. What is 129,840 rounded to the nearest thousand? Answer with a single key word, number, tap, or card choice.",
-    "A science museum recorded 129,840 visitors during the year. What is 129,840 rounded to the nearest thousand? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open number lines, place-value highlighters, and midpoint benchmark strips on the desk, a science museum recorded 129,840 visitors during the year. What is 129,840 rounded to the nearest thousand? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-3-reteach", title: "Round to any place: another way in",
     skillId: S_ccssMath4NbtA3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-a-3","steps"],
@@ -1273,10 +1088,8 @@ const activities: Activity[] = [
   }, [
     "Sketch a vertical number line whenever a number sits near a 9 that might roll over, like rounding 129,840 to the nearest thousand. Count how many whole thousands are in 129,840: there are 129 thousands (129,000) at the bottom and 130 thousands (130,000) at the top, with 129,500 right in the middle. Since 129,840 climbs well above 129,500, it lands much closer to 130,000. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sketch a vertical number line whenever a number sits near a 9 that might roll over, like rounding 129,840 to the nearest thousand. Count how many whole thousands are in 129,840: there are 129 thousands (129,000) at the bottom and 130 thousands (130,000) at the top, with 129,500 right in the middle. Since 129,840 climbs well above 129,500, it lands much closer to 130,000. Listen or read along; use a key word, tap, or card when ready.",
-    "Sketch a vertical number line whenever a number sits near a 9 that might roll over, like rounding 129,840 to the nearest thousand. Count how many whole thousands are in 129,840: there are 129 thousands (129,000) at the bottom and 130 thousands (130,000) at the top, with 129,500 right in the middle. Since 129,840 climbs well above 129,500, it lands much closer to 130,000. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful open number lines, place-value highlighters, and midpoint benchmark strips mirroring the lesson board while reading aloud; no response is required yet. Say: Sketch a vertical number line whenever a number sits near a 9 that might roll over, like rounding 129,840 to the nearest thousand. Count how many whole thousands are in 129,840: there are 129 thousands (129,000) at the bottom and 130 thousands (130,000) at the top, with 129,500 right in the middle. Since 129,840 climbs well above 129,500, it lands much closer to 130,000.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-3-transfer", title: "Round to any place: estimating city library books",
     skillId: S_ccssMath4NbtA3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -1286,10 +1099,8 @@ const activities: Activity[] = [
   }, [
     "A city library network owns 643,290 books and prints its collection size rounded to the nearest hundred thousand on an informational poster. Which number should the poster display? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city library network owns 643,290 books and prints its collection size rounded to the nearest hundred thousand on an informational poster. Which number should the poster display? Answer with a single key word, number, tap, or card choice.",
-    "A city library network owns 643,290 books and prints its collection size rounded to the nearest hundred thousand on an informational poster. Which number should the poster display? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open number lines, place-value highlighters, and midpoint benchmark strips on the desk, a city library network owns 643,290 books and prints its collection size rounded to the nearest hundred thousand on an informational poster. Which number should the poster display? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-a-3-show", title: "Round to any place: show what you know",
     skillId: S_ccssMath4NbtA3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-a-3","rubric-cards","help-cards"],
@@ -1299,10 +1110,8 @@ const activities: Activity[] = [
   }, [
     "Which whole number rounds to 80,000 when rounded to the nearest ten thousand AND rounds to 76,000 when rounded to the nearest thousand? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which whole number rounds to 80,000 when rounded to the nearest ten thousand AND rounds to 76,000 when rounded to the nearest thousand? Answer with a single key word, number, tap, or card choice.",
-    "Which whole number rounds to 80,000 when rounded to the nearest ten thousand AND rounds to 76,000 when rounded to the nearest thousand? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful open number lines, place-value highlighters, and midpoint benchmark strips on the desk, which whole number rounds to 80,000 when rounded to the nearest ten thousand AND rounds to 76,000 when rounded to the nearest thousand? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-5-instruction", title: "Multiply bigger numbers with models: worked example",
     skillId: S_ccssMath4NbtB5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-b-5","steps"],
@@ -1310,10 +1119,8 @@ const activities: Activity[] = [
   }, [
     "An area model breaks big multiplication problems into easy place-value rectangles whose areas add together to form the full product. For a multi-digit by one-digit product like 4 × 326, expand 326 into 300 + 20 + 6, find each rectangle (1,200, 80, and 24), and sum them to get 1,304. For a two-digit by two-digit product like 24 × 37, expand both factors into tens and ones (20 + 4 across the top and 30 + 7 down the side), compute all four partial products (600, 140, 120, and 28), and add them cleanly to reach 888. Follow the worked example step by step; replay or pause any part before continuing.",
     "An area model breaks big multiplication problems into easy place-value rectangles whose areas add together to form the full product. For a multi-digit by one-digit product like 4 × 326, expand 326 into 300 + 20 + 6, find each rectangle (1,200, 80, and 24), and sum them to get 1,304. For a two-digit by two-digit product like 24 × 37, expand both factors into tens and ones (20 + 4 across the top and 30 + 7 down the side), compute all four partial products (600, 140, 120, and 28), and add them cleanly to reach 888. Listen or read along; use a key word, tap, or card when ready.",
-    "An area model breaks big multiplication problems into easy place-value rectangles whose areas add together to form the full product. For a multi-digit by one-digit product like 4 × 326, expand 326 into 300 + 20 + 6, find each rectangle (1,200, 80, and 24), and sum them to get 1,304. For a two-digit by two-digit product like 24 × 37, expand both factors into tens and ones (20 + 4 across the top and 30 + 7 down the side), compute all four partial products (600, 140, 120, and 28), and add them cleanly to reach 888. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful grid-paper area-model mats, base-ten sketches, and partial-products recording sheets mirroring the lesson board while reading aloud; no response is required yet. Say: An area model breaks big multiplication problems into easy place-value rectangles whose areas add together to form the full product. For a multi-digit by one-digit product like 4 × 326, expand 326 into 300 + 20 + 6, find each rectangle (1,200, 80, and 24), and sum them to get 1,304. For a two-digit by two-digit product like 24 × 37, expand both factors into tens and ones (20 + 4 across the top and 30 + 7 down the side), compute all four partial products (600, 140, 120, and 28), and add them cleanly to reach 888.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-5-guided", title: "Multiply bigger numbers with models: guided practice",
     skillId: S_ccssMath4NbtB5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-b-5","steps"],
@@ -1322,10 +1129,8 @@ const activities: Activity[] = [
   }, [
     "To solve 4 × 326 with an area model, break 326 into 300 + 20 + 6 and multiply each part by 4. Which sum of partial products equals 4 × 326? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To solve 4 × 326 with an area model, break 326 into 300 + 20 + 6 and multiply each part by 4. Which sum of partial products equals 4 × 326? Answer with a single key word, number, tap, or card choice.",
-    "To solve 4 × 326 with an area model, break 326 into 300 + 20 + 6 and multiply each part by 4. Which sum of partial products equals 4 × 326? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grid-paper area-model mats, base-ten sketches, and partial-products recording sheets on the desk, to solve 4 × 326 with an area model, break 326 into 300 + 20 + 6 and multiply each part by 4. Which sum of partial products equals 4 × 326? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-5-independent", title: "Multiply bigger numbers with models: independent check",
     skillId: S_ccssMath4NbtB5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-b-5"],
@@ -1334,10 +1139,8 @@ const activities: Activity[] = [
   }, [
     "Use an area model or partial products to compute 24 × 37. What is the exact product? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use an area model or partial products to compute 24 × 37. What is the exact product? Answer with a single key word, number, tap, or card choice.",
-    "Use an area model or partial products to compute 24 × 37. What is the exact product? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grid-paper area-model mats, base-ten sketches, and partial-products recording sheets on the desk, use an area model or partial products to compute 24 × 37. What is the exact product? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-5-match", title: "Multiply bigger numbers with models: sort and match",
     skillId: S_ccssMath4NbtB5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-b-5"],
@@ -1351,10 +1154,8 @@ const activities: Activity[] = [
   }, [
     "Match each box in the four-part area model for 36 × 42 to its exact partial product. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each box in the four-part area model for 36 × 42 to its exact partial product. Tap, slide, or name each matching pair.",
-    "Match each box in the four-part area model for 36 × 42 to its exact partial product. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful grid-paper area-model mats, base-ten sketches, and partial-products recording sheets on the desk, match each box in the four-part area model for 36 × 42 to its exact partial product. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-5-check", title: "Multiply bigger numbers with models: formative check",
     skillId: S_ccssMath4NbtB5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-b-5","rubric-cards"],
@@ -1363,10 +1164,8 @@ const activities: Activity[] = [
   }, [
     "A supply warehouse stacks 6 pallets, and each pallet carries 1,425 hardcover books. How many books are stacked on all 6 pallets? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A supply warehouse stacks 6 pallets, and each pallet carries 1,425 hardcover books. How many books are stacked on all 6 pallets? Answer with a single key word, number, tap, or card choice.",
-    "A supply warehouse stacks 6 pallets, and each pallet carries 1,425 hardcover books. How many books are stacked on all 6 pallets? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grid-paper area-model mats, base-ten sketches, and partial-products recording sheets on the desk, a supply warehouse stacks 6 pallets, and each pallet carries 1,425 hardcover books. How many books are stacked on all 6 pallets? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-5-reteach", title: "Multiply bigger numbers with models: another way in",
     skillId: S_ccssMath4NbtB5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-b-5","steps"],
@@ -1374,10 +1173,8 @@ const activities: Activity[] = [
   }, [
     "Always draw all four compartments of the window box when multiplying two two-digit numbers so you never drop the two middle cross-products! For 24 × 37, label the top columns 20 and 4 and the side rows 30 and 7. Multiply tens × tens (600), tens × ones (140), ones × tens (120), and ones × ones (28), then stack all four partial products with ones aligned before adding. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always draw all four compartments of the window box when multiplying two two-digit numbers so you never drop the two middle cross-products! For 24 × 37, label the top columns 20 and 4 and the side rows 30 and 7. Multiply tens × tens (600), tens × ones (140), ones × tens (120), and ones × ones (28), then stack all four partial products with ones aligned before adding. Listen or read along; use a key word, tap, or card when ready.",
-    "Always draw all four compartments of the window box when multiplying two two-digit numbers so you never drop the two middle cross-products! For 24 × 37, label the top columns 20 and 4 and the side rows 30 and 7. Multiply tens × tens (600), tens × ones (140), ones × tens (120), and ones × ones (28), then stack all four partial products with ones aligned before adding. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful grid-paper area-model mats, base-ten sketches, and partial-products recording sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Always draw all four compartments of the window box when multiplying two two-digit numbers so you never drop the two middle cross-products! For 24 × 37, label the top columns 20 and 4 and the side rows 30 and 7. Multiply tens × tens (600), tens × ones (140), ones × tens (120), and ones × ones (28), then stack all four partial products with ones aligned before adding.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-5-transfer", title: "Multiply bigger numbers with models: setting up an auditorium for band night",
     skillId: S_ccssMath4NbtB5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -1387,10 +1184,8 @@ const activities: Activity[] = [
   }, [
     "A school custodian arranges 28 rows of folding chairs with 35 chairs in every row for the spring concert. How many chairs are set up altogether? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school custodian arranges 28 rows of folding chairs with 35 chairs in every row for the spring concert. How many chairs are set up altogether? Answer with a single key word, number, tap, or card choice.",
-    "A school custodian arranges 28 rows of folding chairs with 35 chairs in every row for the spring concert. How many chairs are set up altogether? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grid-paper area-model mats, base-ten sketches, and partial-products recording sheets on the desk, a school custodian arranges 28 rows of folding chairs with 35 chairs in every row for the spring concert. How many chairs are set up altogether? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-5-show", title: "Multiply bigger numbers with models: show what you know",
     skillId: S_ccssMath4NbtB5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-b-5","rubric-cards","help-cards"],
@@ -1400,10 +1195,8 @@ const activities: Activity[] = [
   }, [
     "A student partitions 43 × 26 into four area-model boxes containing 800, 240, 60, and 18. Which multiplication equation gives the complete product? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student partitions 43 × 26 into four area-model boxes containing 800, 240, 60, and 18. Which multiplication equation gives the complete product? Answer with a single key word, number, tap, or card choice.",
-    "A student partitions 43 × 26 into four area-model boxes containing 800, 240, 60, and 18. Which multiplication equation gives the complete product? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grid-paper area-model mats, base-ten sketches, and partial-products recording sheets on the desk, a student partitions 43 × 26 into four area-model boxes containing 800, 240, 60, and 18. Which multiplication equation gives the complete product? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-6-instruction", title: "Divide with remainders using models: worked example",
     skillId: S_ccssMath4NbtB6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-b-6","steps"],
@@ -1411,10 +1204,8 @@ const activities: Activity[] = [
   }, [
     "Division asks how many equal groups of the divisor fit inside a large dividend — and whether any leftover amount remains. Using partial quotients or an area model, subtract friendly multiples of the divisor in chunks: for 435 ÷ 6, subtract 70 groups of 6 (420) to leave 15, then subtract 2 more groups of 6 (12) to leave 3, giving quotient 72 remainder 3. Notice two vital checks on every division problem: the remainder must always be strictly smaller than the divisor, and (divisor × quotient) + remainder must equal the exact starting dividend. Follow the worked example step by step; replay or pause any part before continuing.",
     "Division asks how many equal groups of the divisor fit inside a large dividend — and whether any leftover amount remains. Using partial quotients or an area model, subtract friendly multiples of the divisor in chunks: for 435 ÷ 6, subtract 70 groups of 6 (420) to leave 15, then subtract 2 more groups of 6 (12) to leave 3, giving quotient 72 remainder 3. Notice two vital checks on every division problem: the remainder must always be strictly smaller than the divisor, and (divisor × quotient) + remainder must equal the exact starting dividend. Listen or read along; use a key word, tap, or card when ready.",
-    "Division asks how many equal groups of the divisor fit inside a large dividend — and whether any leftover amount remains. Using partial quotients or an area model, subtract friendly multiples of the divisor in chunks: for 435 ÷ 6, subtract 70 groups of 6 (420) to leave 15, then subtract 2 more groups of 6 (12) to leave 3, giving quotient 72 remainder 3. Notice two vital checks on every division problem: the remainder must always be strictly smaller than the divisor, and (divisor × quotient) + remainder must equal the exact starting dividend. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful partial-quotients area mats, base-ten place-value disks, and multiplication-check frames mirroring the lesson board while reading aloud; no response is required yet. Say: Division asks how many equal groups of the divisor fit inside a large dividend — and whether any leftover amount remains. Using partial quotients or an area model, subtract friendly multiples of the divisor in chunks: for 435 ÷ 6, subtract 70 groups of 6 (420) to leave 15, then subtract 2 more groups of 6 (12) to leave 3, giving quotient 72 remainder 3. Notice two vital checks on every division problem: the remainder must always be strictly smaller than the divisor, and (divisor × quotient) + remainder must equal the exact starting dividend.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-6-guided", title: "Divide with remainders using models: guided practice",
     skillId: S_ccssMath4NbtB6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-b-6","steps"],
@@ -1423,10 +1214,8 @@ const activities: Activity[] = [
   }, [
     "Divide 97 by 4 using partial quotients: subtract 20 groups of 4 (80) to leave 17, then subtract 4 more groups of 4 (16). What are the quotient and remainder? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Divide 97 by 4 using partial quotients: subtract 20 groups of 4 (80) to leave 17, then subtract 4 more groups of 4 (16). What are the quotient and remainder? Answer with a single key word, number, tap, or card choice.",
-    "Divide 97 by 4 using partial quotients: subtract 20 groups of 4 (80) to leave 17, then subtract 4 more groups of 4 (16). What are the quotient and remainder? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partial-quotients area mats, base-ten place-value disks, and multiplication-check frames on the desk, divide 97 by 4 using partial quotients: subtract 20 groups of 4 (80) to leave 17, then subtract 4 more groups of 4 (16). What are the quotient and remainder? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-6-independent", title: "Divide with remainders using models: independent check",
     skillId: S_ccssMath4NbtB6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-b-6"],
@@ -1435,10 +1224,8 @@ const activities: Activity[] = [
   }, [
     "Use an area model or partial quotients to divide 435 by 6. What is the exact result? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use an area model or partial quotients to divide 435 by 6. What is the exact result? Answer with a single key word, number, tap, or card choice.",
-    "Use an area model or partial quotients to divide 435 by 6. What is the exact result? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partial-quotients area mats, base-ten place-value disks, and multiplication-check frames on the desk, use an area model or partial quotients to divide 435 by 6. What is the exact result? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-6-match", title: "Divide with remainders using models: sort and match",
     skillId: S_ccssMath4NbtB6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-b-6"],
@@ -1452,10 +1239,8 @@ const activities: Activity[] = [
   }, [
     "Match each division problem to its exact quotient and remainder. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each division problem to its exact quotient and remainder. Tap, slide, or name each matching pair.",
-    "Match each division problem to its exact quotient and remainder. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful partial-quotients area mats, base-ten place-value disks, and multiplication-check frames on the desk, match each division problem to its exact quotient and remainder. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-6-check", title: "Divide with remainders using models: formative check",
     skillId: S_ccssMath4NbtB6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-b-6","rubric-cards"],
@@ -1464,10 +1249,8 @@ const activities: Activity[] = [
   }, [
     "Divide 1,247 by 3. Which multiplication-plus-remainder equation verifies the exact quotient and remainder? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Divide 1,247 by 3. Which multiplication-plus-remainder equation verifies the exact quotient and remainder? Answer with a single key word, number, tap, or card choice.",
-    "Divide 1,247 by 3. Which multiplication-plus-remainder equation verifies the exact quotient and remainder? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partial-quotients area mats, base-ten place-value disks, and multiplication-check frames on the desk, divide 1,247 by 3. Which multiplication-plus-remainder equation verifies the exact quotient and remainder? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-6-reteach", title: "Divide with remainders using models: another way in",
     skillId: S_ccssMath4NbtB6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nbt-b-6","steps"],
@@ -1475,10 +1258,8 @@ const activities: Activity[] = [
   }, [
     "Build a quick 'friendly multiples' side list for your divisor before dividing — for divisor 5, jot down 5 × 10 = 50, 5 × 100 = 500, and 5 × 500 = 2,500. Peel off the largest friendly chunk that fits inside the dividend, record the chunk's group count on the side, and repeat until the leftover number is smaller than the divisor. Finally, add the side counts carefully (keeping hundreds, tens, and ones aligned so no zero disappears) and check by multiplying back. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a quick 'friendly multiples' side list for your divisor before dividing — for divisor 5, jot down 5 × 10 = 50, 5 × 100 = 500, and 5 × 500 = 2,500. Peel off the largest friendly chunk that fits inside the dividend, record the chunk's group count on the side, and repeat until the leftover number is smaller than the divisor. Finally, add the side counts carefully (keeping hundreds, tens, and ones aligned so no zero disappears) and check by multiplying back. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a quick 'friendly multiples' side list for your divisor before dividing — for divisor 5, jot down 5 × 10 = 50, 5 × 100 = 500, and 5 × 500 = 2,500. Peel off the largest friendly chunk that fits inside the dividend, record the chunk's group count on the side, and repeat until the leftover number is smaller than the divisor. Finally, add the side counts carefully (keeping hundreds, tens, and ones aligned so no zero disappears) and check by multiplying back. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful partial-quotients area mats, base-ten place-value disks, and multiplication-check frames mirroring the lesson board while reading aloud; no response is required yet. Say: Build a quick 'friendly multiples' side list for your divisor before dividing — for divisor 5, jot down 5 × 10 = 50, 5 × 100 = 500, and 5 × 500 = 2,500. Peel off the largest friendly chunk that fits inside the dividend, record the chunk's group count on the side, and repeat until the leftover number is smaller than the divisor. Finally, add the side counts carefully (keeping hundreds, tens, and ones aligned so no zero disappears) and check by multiplying back.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-6-transfer", title: "Divide with remainders using models: packing apples into gift boxes",
     skillId: S_ccssMath4NbtB6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -1488,10 +1269,8 @@ const activities: Activity[] = [
   }, [
     "An orchard harvests 318 crisp apples and packs exactly 8 apples into each gift box. How many full boxes can the orchard pack, and how many apples remain unpacked? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An orchard harvests 318 crisp apples and packs exactly 8 apples into each gift box. How many full boxes can the orchard pack, and how many apples remain unpacked? Answer with a single key word, number, tap, or card choice.",
-    "An orchard harvests 318 crisp apples and packs exactly 8 apples into each gift box. How many full boxes can the orchard pack, and how many apples remain unpacked? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partial-quotients area mats, base-ten place-value disks, and multiplication-check frames on the desk, an orchard harvests 318 crisp apples and packs exactly 8 apples into each gift box. How many full boxes can the orchard pack, and how many apples remain unpacked? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nbt-b-6-show", title: "Divide with remainders using models: show what you know",
     skillId: S_ccssMath4NbtB6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nbt-b-6","rubric-cards","help-cards"],
@@ -1501,10 +1280,8 @@ const activities: Activity[] = [
   }, [
     "A school prints 2,534 event flyers to divide equally among 5 classrooms, leaving any extra flyers in the front office. How many flyers does each classroom receive, and how many remain for the office? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school prints 2,534 event flyers to divide equally among 5 classrooms, leaving any extra flyers in the front office. How many flyers does each classroom receive, and how many remain for the office? Answer with a single key word, number, tap, or card choice.",
-    "A school prints 2,534 event flyers to divide equally among 5 classrooms, leaving any extra flyers in the front office. How many flyers does each classroom receive, and how many remain for the office? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partial-quotients area mats, base-ten place-value disks, and multiplication-check frames on the desk, a school prints 2,534 event flyers to divide equally among 5 classrooms, leaving any extra flyers in the front office. How many flyers does each classroom receive, and how many remain for the office? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3-instruction", title: "Add and subtract fractions with like denominators: worked example",
     skillId: S_ccssMath4NfB3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3","steps"],
@@ -1512,10 +1289,8 @@ const activities: Activity[] = [
   }, [
     "Every fraction a/b with numerator greater than 1 is built by joining a copies of the unit fraction 1/b of the same whole. When two fractions share the same denominator, their pieces are the exact same size — like 3/8 and 4/8 on an eighths bar. To add like-denominator fractions, join the pieces by adding the numerators while keeping the denominator unchanged (3/8 + 4/8 = 7/8). To subtract like-denominator fractions, remove pieces of that same size by subtracting the numerators while keeping the denominator unchanged. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every fraction a/b with numerator greater than 1 is built by joining a copies of the unit fraction 1/b of the same whole. When two fractions share the same denominator, their pieces are the exact same size — like 3/8 and 4/8 on an eighths bar. To add like-denominator fractions, join the pieces by adding the numerators while keeping the denominator unchanged (3/8 + 4/8 = 7/8). To subtract like-denominator fractions, remove pieces of that same size by subtracting the numerators while keeping the denominator unchanged. Listen or read along; use a key word, tap, or card when ready.",
-    "Every fraction a/b with numerator greater than 1 is built by joining a copies of the unit fraction 1/b of the same whole. When two fractions share the same denominator, their pieces are the exact same size — like 3/8 and 4/8 on an eighths bar. To add like-denominator fractions, join the pieces by adding the numerators while keeping the denominator unchanged (3/8 + 4/8 = 7/8). To subtract like-denominator fractions, remove pieces of that same size by subtracting the numerators while keeping the denominator unchanged. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful color-coded fraction strips, fraction circle pieces, and dry-erase number lines mirroring the lesson board while reading aloud; no response is required yet. Say: Every fraction a/b with numerator greater than 1 is built by joining a copies of the unit fraction 1/b of the same whole. When two fractions share the same denominator, their pieces are the exact same size — like 3/8 and 4/8 on an eighths bar. To add like-denominator fractions, join the pieces by adding the numerators while keeping the denominator unchanged (3/8 + 4/8 = 7/8). To subtract like-denominator fractions, remove pieces of that same size by subtracting the numerators while keeping the denominator unchanged.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3-guided", title: "Add and subtract fractions with like denominators: guided practice",
     skillId: S_ccssMath4NfB3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3","steps"],
@@ -1524,10 +1299,8 @@ const activities: Activity[] = [
   }, [
     "On a fraction bar split into 8 equal parts, 3 parts are shaded blue and 4 more parts are shaded green. Which equation shows the total fraction shaded? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a fraction bar split into 8 equal parts, 3 parts are shaded blue and 4 more parts are shaded green. Which equation shows the total fraction shaded? Answer with a single key word, number, tap, or card choice.",
-    "On a fraction bar split into 8 equal parts, 3 parts are shaded blue and 4 more parts are shaded green. Which equation shows the total fraction shaded? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded fraction strips, fraction circle pieces, and dry-erase number lines on the desk, on a fraction bar split into 8 equal parts, 3 parts are shaded blue and 4 more parts are shaded green. Which equation shows the total fraction shaded? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3-independent", title: "Add and subtract fractions with like denominators: independent check",
     skillId: S_ccssMath4NfB3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3"],
@@ -1536,10 +1309,8 @@ const activities: Activity[] = [
   }, [
     "A glass pitcher holds 9/10 of a liter of lemonade. Friends pour out 4/10 of a liter into cups. What fraction of a liter stays inside the pitcher? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A glass pitcher holds 9/10 of a liter of lemonade. Friends pour out 4/10 of a liter into cups. What fraction of a liter stays inside the pitcher? Answer with a single key word, number, tap, or card choice.",
-    "A glass pitcher holds 9/10 of a liter of lemonade. Friends pour out 4/10 of a liter into cups. What fraction of a liter stays inside the pitcher? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded fraction strips, fraction circle pieces, and dry-erase number lines on the desk, a glass pitcher holds 9/10 of a liter of lemonade. Friends pour out 4/10 of a liter into cups. What fraction of a liter stays inside the pitcher? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3-match", title: "Add and subtract fractions with like denominators: sort and match",
     skillId: S_ccssMath4NfB3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3"],
@@ -1553,10 +1324,8 @@ const activities: Activity[] = [
   }, [
     "Match each like-denominator addition or subtraction expression to its exact result. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each like-denominator addition or subtraction expression to its exact result. Tap, slide, or name each matching pair.",
-    "Match each like-denominator addition or subtraction expression to its exact result. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful color-coded fraction strips, fraction circle pieces, and dry-erase number lines on the desk, match each like-denominator addition or subtraction expression to its exact result. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3-check", title: "Add and subtract fractions with like denominators: formative check",
     skillId: S_ccssMath4NfB3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3","rubric-cards"],
@@ -1565,10 +1334,8 @@ const activities: Activity[] = [
   }, [
     "Why does 5/6 + 2/6 equal 7/6 rather than 7/12? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does 5/6 + 2/6 equal 7/6 rather than 7/12? Answer with a single key word, number, tap, or card choice.",
-    "Why does 5/6 + 2/6 equal 7/6 rather than 7/12? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded fraction strips, fraction circle pieces, and dry-erase number lines on the desk, why does 5/6 + 2/6 equal 7/6 rather than 7/12? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3-reteach", title: "Add and subtract fractions with like denominators: another way in",
     skillId: S_ccssMath4NfB3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3","steps"],
@@ -1576,10 +1343,8 @@ const activities: Activity[] = [
   }, [
     "Read denominators out loud as unit words instead of bottom digits: say '5 sixths plus 2 sixths' the exact same way you say '5 apples plus 2 apples.' Just as 5 apples + 2 apples equals 7 apples (not 7 double-apples), 5 sixths + 2 sixths equals 7 sixths (7/6). Laying physical sixths tiles end to end on a desk shows immediately that every tile keeps its sixth-size shape. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read denominators out loud as unit words instead of bottom digits: say '5 sixths plus 2 sixths' the exact same way you say '5 apples plus 2 apples.' Just as 5 apples + 2 apples equals 7 apples (not 7 double-apples), 5 sixths + 2 sixths equals 7 sixths (7/6). Laying physical sixths tiles end to end on a desk shows immediately that every tile keeps its sixth-size shape. Listen or read along; use a key word, tap, or card when ready.",
-    "Read denominators out loud as unit words instead of bottom digits: say '5 sixths plus 2 sixths' the exact same way you say '5 apples plus 2 apples.' Just as 5 apples + 2 apples equals 7 apples (not 7 double-apples), 5 sixths + 2 sixths equals 7 sixths (7/6). Laying physical sixths tiles end to end on a desk shows immediately that every tile keeps its sixth-size shape. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful color-coded fraction strips, fraction circle pieces, and dry-erase number lines mirroring the lesson board while reading aloud; no response is required yet. Say: Read denominators out loud as unit words instead of bottom digits: say '5 sixths plus 2 sixths' the exact same way you say '5 apples plus 2 apples.' Just as 5 apples + 2 apples equals 7 apples (not 7 double-apples), 5 sixths + 2 sixths equals 7 sixths (7/6). Laying physical sixths tiles end to end on a desk shows immediately that every tile keeps its sixth-size shape.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3-transfer", title: "Add and subtract fractions with like denominators: sharing a trail map during a hike",
     skillId: S_ccssMath4NfB3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -1589,10 +1354,8 @@ const activities: Activity[] = [
   }, [
     "A nature loop is marked off in twelfths of a mile. Hikers walk 5/12 mile to a wooden footbridge and then walk 6/12 mile farther to the overlook. How far have they hiked in total? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A nature loop is marked off in twelfths of a mile. Hikers walk 5/12 mile to a wooden footbridge and then walk 6/12 mile farther to the overlook. How far have they hiked in total? Answer with a single key word, number, tap, or card choice.",
-    "A nature loop is marked off in twelfths of a mile. Hikers walk 5/12 mile to a wooden footbridge and then walk 6/12 mile farther to the overlook. How far have they hiked in total? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded fraction strips, fraction circle pieces, and dry-erase number lines on the desk, a nature loop is marked off in twelfths of a mile. Hikers walk 5/12 mile to a wooden footbridge and then walk 6/12 mile farther to the overlook. How far have they hiked in total? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3-show", title: "Add and subtract fractions with like denominators: show what you know",
     skillId: S_ccssMath4NfB3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3","rubric-cards","help-cards"],
@@ -1602,10 +1365,8 @@ const activities: Activity[] = [
   }, [
     "A mixing bowl contains 11/8 cups of rolled oats, and a baker scoops out 5/8 cup for muffins. How much oatmeal remains in the bowl? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mixing bowl contains 11/8 cups of rolled oats, and a baker scoops out 5/8 cup for muffins. How much oatmeal remains in the bowl? Answer with a single key word, number, tap, or card choice.",
-    "A mixing bowl contains 11/8 cups of rolled oats, and a baker scoops out 5/8 cup for muffins. How much oatmeal remains in the bowl? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded fraction strips, fraction circle pieces, and dry-erase number lines on the desk, a mixing bowl contains 11/8 cups of rolled oats, and a baker scoops out 5/8 cup for muffins. How much oatmeal remains in the bowl? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3b-instruction", title: "Break a fraction into smaller sums: worked example",
     skillId: S_ccssMath4NfB3b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3b","steps"],
@@ -1613,10 +1374,8 @@ const activities: Activity[] = [
   }, [
     "Just as a whole number like 7 can be broken apart as 4 + 3 or 2 + 2 + 3, any fraction can be decomposed into sums of smaller fractions with the same denominator in more than one way. For instance, 7/8 equals 4/8 + 3/8, 2/8 + 2/8 + 3/8, or seven unit fractions 1/8 added together. When a fraction is greater than 1, such as 9/6, pulling out one whole first (6/6 + 3/6) makes it easy to see that 9/6 equals 1 whole and 3/6 more. Follow the worked example step by step; replay or pause any part before continuing.",
     "Just as a whole number like 7 can be broken apart as 4 + 3 or 2 + 2 + 3, any fraction can be decomposed into sums of smaller fractions with the same denominator in more than one way. For instance, 7/8 equals 4/8 + 3/8, 2/8 + 2/8 + 3/8, or seven unit fractions 1/8 added together. When a fraction is greater than 1, such as 9/6, pulling out one whole first (6/6 + 3/6) makes it easy to see that 9/6 equals 1 whole and 3/6 more. Listen or read along; use a key word, tap, or card when ready.",
-    "Just as a whole number like 7 can be broken apart as 4 + 3 or 2 + 2 + 3, any fraction can be decomposed into sums of smaller fractions with the same denominator in more than one way. For instance, 7/8 equals 4/8 + 3/8, 2/8 + 2/8 + 3/8, or seven unit fractions 1/8 added together. When a fraction is greater than 1, such as 9/6, pulling out one whole first (6/6 + 3/6) makes it easy to see that 9/6 equals 1 whole and 3/6 more. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction bars, colored linking cubes, and fraction-bond recording mats mirroring the lesson board while reading aloud; no response is required yet. Say: Just as a whole number like 7 can be broken apart as 4 + 3 or 2 + 2 + 3, any fraction can be decomposed into sums of smaller fractions with the same denominator in more than one way. For instance, 7/8 equals 4/8 + 3/8, 2/8 + 2/8 + 3/8, or seven unit fractions 1/8 added together. When a fraction is greater than 1, such as 9/6, pulling out one whole first (6/6 + 3/6) makes it easy to see that 9/6 equals 1 whole and 3/6 more.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3b-guided", title: "Break a fraction into smaller sums: guided practice",
     skillId: S_ccssMath4NfB3b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3b","steps"],
@@ -1625,10 +1384,8 @@ const activities: Activity[] = [
   }, [
     "Which pair of equations BOTH show accurate decompositions of 7/8 into fractions with denominator 8? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pair of equations BOTH show accurate decompositions of 7/8 into fractions with denominator 8? Answer with a single key word, number, tap, or card choice.",
-    "Which pair of equations BOTH show accurate decompositions of 7/8 into fractions with denominator 8? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bars, colored linking cubes, and fraction-bond recording mats on the desk, which pair of equations BOTH show accurate decompositions of 7/8 into fractions with denominator 8? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3b-independent", title: "Break a fraction into smaller sums: independent check",
     skillId: S_ccssMath4NfB3b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3b"],
@@ -1637,10 +1394,8 @@ const activities: Activity[] = [
   }, [
     "A fraction bar model represents 9/6. Which sum splits 9/6 into one whole written as sixths plus the leftover sixths? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fraction bar model represents 9/6. Which sum splits 9/6 into one whole written as sixths plus the leftover sixths? Answer with a single key word, number, tap, or card choice.",
-    "A fraction bar model represents 9/6. Which sum splits 9/6 into one whole written as sixths plus the leftover sixths? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bars, colored linking cubes, and fraction-bond recording mats on the desk, a fraction bar model represents 9/6. Which sum splits 9/6 into one whole written as sixths plus the leftover sixths? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3b-match", title: "Break a fraction into smaller sums: sort and match",
     skillId: S_ccssMath4NfB3b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3b"],
@@ -1654,10 +1409,8 @@ const activities: Activity[] = [
   }, [
     "Match each fraction decomposition to the single fraction it equals. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fraction decomposition to the single fraction it equals. Tap, slide, or name each matching pair.",
-    "Match each fraction decomposition to the single fraction it equals. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fraction bars, colored linking cubes, and fraction-bond recording mats on the desk, match each fraction decomposition to the single fraction it equals. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3b-check", title: "Break a fraction into smaller sums: formative check",
     skillId: S_ccssMath4NfB3b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3b","rubric-cards"],
@@ -1666,10 +1419,8 @@ const activities: Activity[] = [
   }, [
     "Which decomposition rewrites 11/4 as whole-number chunks of fourths plus the remaining fourths? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which decomposition rewrites 11/4 as whole-number chunks of fourths plus the remaining fourths? Answer with a single key word, number, tap, or card choice.",
-    "Which decomposition rewrites 11/4 as whole-number chunks of fourths plus the remaining fourths? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bars, colored linking cubes, and fraction-bond recording mats on the desk, which decomposition rewrites 11/4 as whole-number chunks of fourths plus the remaining fourths? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3b-reteach", title: "Break a fraction into smaller sums: another way in",
     skillId: S_ccssMath4NfB3b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3b","steps"],
@@ -1677,10 +1428,8 @@ const activities: Activity[] = [
   }, [
     "Snap together a train of identical cubes where each cube stands for one unit fraction — for 11/4, snap 11 cubes where every 4 cubes equal one whole bar. Break the train apart at any spot you choose: snapping off two 4-cube wholes leaves 3 cubes, giving 4/4 + 4/4 + 3/4 = 11/4. Breaking the same 11 cubes into 5 cubes, 4 cubes, and 2 cubes shows another valid split: 5/4 + 4/4 + 2/4 = 11/4. Follow the worked example step by step; replay or pause any part before continuing.",
     "Snap together a train of identical cubes where each cube stands for one unit fraction — for 11/4, snap 11 cubes where every 4 cubes equal one whole bar. Break the train apart at any spot you choose: snapping off two 4-cube wholes leaves 3 cubes, giving 4/4 + 4/4 + 3/4 = 11/4. Breaking the same 11 cubes into 5 cubes, 4 cubes, and 2 cubes shows another valid split: 5/4 + 4/4 + 2/4 = 11/4. Listen or read along; use a key word, tap, or card when ready.",
-    "Snap together a train of identical cubes where each cube stands for one unit fraction — for 11/4, snap 11 cubes where every 4 cubes equal one whole bar. Break the train apart at any spot you choose: snapping off two 4-cube wholes leaves 3 cubes, giving 4/4 + 4/4 + 3/4 = 11/4. Breaking the same 11 cubes into 5 cubes, 4 cubes, and 2 cubes shows another valid split: 5/4 + 4/4 + 2/4 = 11/4. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction bars, colored linking cubes, and fraction-bond recording mats mirroring the lesson board while reading aloud; no response is required yet. Say: Snap together a train of identical cubes where each cube stands for one unit fraction — for 11/4, snap 11 cubes where every 4 cubes equal one whole bar. Break the train apart at any spot you choose: snapping off two 4-cube wholes leaves 3 cubes, giving 4/4 + 4/4 + 3/4 = 11/4. Breaking the same 11 cubes into 5 cubes, 4 cubes, and 2 cubes shows another valid split: 5/4 + 4/4 + 2/4 = 11/4.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3b-transfer", title: "Break a fraction into smaller sums: measuring dry ingredients with scoop spoons",
     skillId: S_ccssMath4NfB3b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -1690,10 +1439,8 @@ const activities: Activity[] = [
   }, [
     "A cornbread recipe calls for 5/4 cups of cornmeal, and your drawer holds only a 1/4-cup scoop and a 2/4-cup scoop. Which combination measures exactly 5/4 cups? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cornbread recipe calls for 5/4 cups of cornmeal, and your drawer holds only a 1/4-cup scoop and a 2/4-cup scoop. Which combination measures exactly 5/4 cups? Answer with a single key word, number, tap, or card choice.",
-    "A cornbread recipe calls for 5/4 cups of cornmeal, and your drawer holds only a 1/4-cup scoop and a 2/4-cup scoop. Which combination measures exactly 5/4 cups? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bars, colored linking cubes, and fraction-bond recording mats on the desk, a cornbread recipe calls for 5/4 cups of cornmeal, and your drawer holds only a 1/4-cup scoop and a 2/4-cup scoop. Which combination measures exactly 5/4 cups? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3b-show", title: "Break a fraction into smaller sums: show what you know",
     skillId: S_ccssMath4NfB3b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3b","rubric-cards","help-cards"],
@@ -1703,10 +1450,8 @@ const activities: Activity[] = [
   }, [
     "Which equation does NOT accurately decompose the fraction 10/12? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which equation does NOT accurately decompose the fraction 10/12? Answer with a single key word, number, tap, or card choice.",
-    "Which equation does NOT accurately decompose the fraction 10/12? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bars, colored linking cubes, and fraction-bond recording mats on the desk, which equation does NOT accurately decompose the fraction 10/12? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3c-instruction", title: "Add and subtract mixed numbers: worked example",
     skillId: S_ccssMath4NfB3c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3c","steps"],
@@ -1714,10 +1459,8 @@ const activities: Activity[] = [
   }, [
     "Mixed numbers combine a whole number and a fraction, such as 2 3/5. To add mixed numbers with like denominators, add the wholes and add the fraction parts — and if the fraction sum reaches or passes one whole (like 3/5 + 4/5 = 7/5), trade 5/5 for 1 extra whole to rename 3 7/5 as 4 2/5. When subtracting mixed numbers whose second fraction is larger (like 4 1/6 - 2 5/6), either trade 1 whole for 6/6 so 4 1/6 becomes 3 7/6, or rewrite both mixed numbers as equivalent fractions (25/6 - 17/6 = 8/6 = 1 2/6). Follow the worked example step by step; replay or pause any part before continuing.",
     "Mixed numbers combine a whole number and a fraction, such as 2 3/5. To add mixed numbers with like denominators, add the wholes and add the fraction parts — and if the fraction sum reaches or passes one whole (like 3/5 + 4/5 = 7/5), trade 5/5 for 1 extra whole to rename 3 7/5 as 4 2/5. When subtracting mixed numbers whose second fraction is larger (like 4 1/6 - 2 5/6), either trade 1 whole for 6/6 so 4 1/6 becomes 3 7/6, or rewrite both mixed numbers as equivalent fractions (25/6 - 17/6 = 8/6 = 1 2/6). Listen or read along; use a key word, tap, or card when ready.",
-    "Mixed numbers combine a whole number and a fraction, such as 2 3/5. To add mixed numbers with like denominators, add the wholes and add the fraction parts — and if the fraction sum reaches or passes one whole (like 3/5 + 4/5 = 7/5), trade 5/5 for 1 extra whole to rename 3 7/5 as 4 2/5. When subtracting mixed numbers whose second fraction is larger (like 4 1/6 - 2 5/6), either trade 1 whole for 6/6 so 4 1/6 becomes 3 7/6, or rewrite both mixed numbers as equivalent fractions (25/6 - 17/6 = 8/6 = 1 2/6). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction circles with whole-unit frames, dry-erase boards, and fraction number lines mirroring the lesson board while reading aloud; no response is required yet. Say: Mixed numbers combine a whole number and a fraction, such as 2 3/5. To add mixed numbers with like denominators, add the wholes and add the fraction parts — and if the fraction sum reaches or passes one whole (like 3/5 + 4/5 = 7/5), trade 5/5 for 1 extra whole to rename 3 7/5 as 4 2/5. When subtracting mixed numbers whose second fraction is larger (like 4 1/6 - 2 5/6), either trade 1 whole for 6/6 so 4 1/6 becomes 3 7/6, or rewrite both mixed numbers as equivalent fractions (25/6 - 17/6 = 8/6 = 1 2/6).",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3c-guided", title: "Add and subtract mixed numbers: guided practice",
     skillId: S_ccssMath4NfB3c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3c","steps"],
@@ -1726,10 +1469,8 @@ const activities: Activity[] = [
   }, [
     "Add 2 3/5 + 1 4/5. After adding the wholes to get 3 and the fifths to get 7/5, rename 7/5 as 1 2/5. What is the final sum? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Add 2 3/5 + 1 4/5. After adding the wholes to get 3 and the fifths to get 7/5, rename 7/5 as 1 2/5. What is the final sum? Answer with a single key word, number, tap, or card choice.",
-    "Add 2 3/5 + 1 4/5. After adding the wholes to get 3 and the fifths to get 7/5, rename 7/5 as 1 2/5. What is the final sum? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction circles with whole-unit frames, dry-erase boards, and fraction number lines on the desk, add 2 3/5 + 1 4/5. After adding the wholes to get 3 and the fifths to get 7/5, rename 7/5 as 1 2/5. What is the final sum? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3c-independent", title: "Add and subtract mixed numbers: independent check",
     skillId: S_ccssMath4NfB3c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3c"],
@@ -1738,10 +1479,8 @@ const activities: Activity[] = [
   }, [
     "Find 4 1/6 - 2 5/6 by regrouping 1 whole from 4 into 6/6 so 4 1/6 becomes 3 7/6. What is the exact difference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find 4 1/6 - 2 5/6 by regrouping 1 whole from 4 into 6/6 so 4 1/6 becomes 3 7/6. What is the exact difference? Answer with a single key word, number, tap, or card choice.",
-    "Find 4 1/6 - 2 5/6 by regrouping 1 whole from 4 into 6/6 so 4 1/6 becomes 3 7/6. What is the exact difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction circles with whole-unit frames, dry-erase boards, and fraction number lines on the desk, find 4 1/6 - 2 5/6 by regrouping 1 whole from 4 into 6/6 so 4 1/6 becomes 3 7/6. What is the exact difference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3c-match", title: "Add and subtract mixed numbers: sort and match",
     skillId: S_ccssMath4NfB3c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3c"],
@@ -1755,10 +1494,8 @@ const activities: Activity[] = [
   }, [
     "Match each mixed-number addition or subtraction expression to its exact result. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each mixed-number addition or subtraction expression to its exact result. Tap, slide, or name each matching pair.",
-    "Match each mixed-number addition or subtraction expression to its exact result. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fraction circles with whole-unit frames, dry-erase boards, and fraction number lines on the desk, match each mixed-number addition or subtraction expression to its exact result. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3c-check", title: "Add and subtract mixed numbers: formative check",
     skillId: S_ccssMath4NfB3c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3c","rubric-cards"],
@@ -1767,10 +1504,8 @@ const activities: Activity[] = [
   }, [
     "Subtract 6 - 2 3/8 by rewriting 6 as 5 8/8 first. What is the difference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Subtract 6 - 2 3/8 by rewriting 6 as 5 8/8 first. What is the difference? Answer with a single key word, number, tap, or card choice.",
-    "Subtract 6 - 2 3/8 by rewriting 6 as 5 8/8 first. What is the difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction circles with whole-unit frames, dry-erase boards, and fraction number lines on the desk, subtract 6 - 2 3/8 by rewriting 6 as 5 8/8 first. What is the difference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3c-reteach", title: "Add and subtract mixed numbers: another way in",
     skillId: S_ccssMath4NfB3c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3c","steps"],
@@ -1778,10 +1513,8 @@ const activities: Activity[] = [
   }, [
     "Lay whole fraction circles beside cut pieces on the desk when a subtraction problem needs regrouping, such as 4 1/6 - 2 5/6. You cannot take 5 sixths from just 1 sixth, so swap one of your 4 whole circles for six 1/6 wedges! Now you clearly see 3 whole circles and 7 sixths sitting on the table — remove 2 whole circles and 5 sixths, and 1 whole circle plus 2 sixths remain. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay whole fraction circles beside cut pieces on the desk when a subtraction problem needs regrouping, such as 4 1/6 - 2 5/6. You cannot take 5 sixths from just 1 sixth, so swap one of your 4 whole circles for six 1/6 wedges! Now you clearly see 3 whole circles and 7 sixths sitting on the table — remove 2 whole circles and 5 sixths, and 1 whole circle plus 2 sixths remain. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay whole fraction circles beside cut pieces on the desk when a subtraction problem needs regrouping, such as 4 1/6 - 2 5/6. You cannot take 5 sixths from just 1 sixth, so swap one of your 4 whole circles for six 1/6 wedges! Now you clearly see 3 whole circles and 7 sixths sitting on the table — remove 2 whole circles and 5 sixths, and 1 whole circle plus 2 sixths remain. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction circles with whole-unit frames, dry-erase boards, and fraction number lines mirroring the lesson board while reading aloud; no response is required yet. Say: Lay whole fraction circles beside cut pieces on the desk when a subtraction problem needs regrouping, such as 4 1/6 - 2 5/6. You cannot take 5 sixths from just 1 sixth, so swap one of your 4 whole circles for six 1/6 wedges! Now you clearly see 3 whole circles and 7 sixths sitting on the table — remove 2 whole circles and 5 sixths, and 1 whole circle plus 2 sixths remain.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3c-transfer", title: "Add and subtract mixed numbers: measuring wood for a birdhouse",
     skillId: S_ccssMath4NfB3c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -1791,10 +1524,8 @@ const activities: Activity[] = [
   }, [
     "A cedar board measures 5 2/8 feet long. Liam saws off a 2 5/8-foot piece for the birdhouse roof. How much of the cedar board is left? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cedar board measures 5 2/8 feet long. Liam saws off a 2 5/8-foot piece for the birdhouse roof. How much of the cedar board is left? Answer with a single key word, number, tap, or card choice.",
-    "A cedar board measures 5 2/8 feet long. Liam saws off a 2 5/8-foot piece for the birdhouse roof. How much of the cedar board is left? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction circles with whole-unit frames, dry-erase boards, and fraction number lines on the desk, a cedar board measures 5 2/8 feet long. Liam saws off a 2 5/8-foot piece for the birdhouse roof. How much of the cedar board is left? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3c-show", title: "Add and subtract mixed numbers: show what you know",
     skillId: S_ccssMath4NfB3c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3c","rubric-cards","help-cards"],
@@ -1804,10 +1535,8 @@ const activities: Activity[] = [
   }, [
     "A hiker covered 3 7/10 miles on Saturday and 2 6/10 miles on Sunday. What total distance did the hiker walk across both days? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A hiker covered 3 7/10 miles on Saturday and 2 6/10 miles on Sunday. What total distance did the hiker walk across both days? Answer with a single key word, number, tap, or card choice.",
-    "A hiker covered 3 7/10 miles on Saturday and 2 6/10 miles on Sunday. What total distance did the hiker walk across both days? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction circles with whole-unit frames, dry-erase boards, and fraction number lines on the desk, a hiker covered 3 7/10 miles on Saturday and 2 6/10 miles on Sunday. What total distance did the hiker walk across both days? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3d-instruction", title: "Fraction story problems: worked example",
     skillId: S_ccssMath4NfB3d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3d","steps"],
@@ -1815,10 +1544,8 @@ const activities: Activity[] = [
   }, [
     "Solving fraction story problems starts by checking that all fractions refer to the exact same whole, such as the same pan, garden bed, or gallon jug. Next decide whether the story joins parts together (addition), removes a part or compares two amounts (subtraction), or needs two steps in a row. Sketch a labeled fraction bar, write the matching like-denominator equation, and always state your final answer with the unit from the story, like '4/8 of a pan.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Solving fraction story problems starts by checking that all fractions refer to the exact same whole, such as the same pan, garden bed, or gallon jug. Next decide whether the story joins parts together (addition), removes a part or compares two amounts (subtraction), or needs two steps in a row. Sketch a labeled fraction bar, write the matching like-denominator equation, and always state your final answer with the unit from the story, like '4/8 of a pan.' Listen or read along; use a key word, tap, or card when ready.",
-    "Solving fraction story problems starts by checking that all fractions refer to the exact same whole, such as the same pan, garden bed, or gallon jug. Next decide whether the story joins parts together (addition), removes a part or compares two amounts (subtraction), or needs two steps in a row. Sketch a labeled fraction bar, write the matching like-denominator equation, and always state your final answer with the unit from the story, like '4/8 of a pan.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction bar models, tape-diagram templates, and colored pencils mirroring the lesson board while reading aloud; no response is required yet. Say: Solving fraction story problems starts by checking that all fractions refer to the exact same whole, such as the same pan, garden bed, or gallon jug. Next decide whether the story joins parts together (addition), removes a part or compares two amounts (subtraction), or needs two steps in a row. Sketch a labeled fraction bar, write the matching like-denominator equation, and always state your final answer with the unit from the story, like '4/8 of a pan.'",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3d-guided", title: "Fraction story problems: guided practice",
     skillId: S_ccssMath4NfB3d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3d","steps"],
@@ -1827,10 +1554,8 @@ const activities: Activity[] = [
   }, [
     "Clara started with 7/8 of a pan of cornbread. Her family ate 3/8 of that same pan at dinner. Which equation and answer show how much cornbread remains? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Clara started with 7/8 of a pan of cornbread. Her family ate 3/8 of that same pan at dinner. Which equation and answer show how much cornbread remains? Answer with a single key word, number, tap, or card choice.",
-    "Clara started with 7/8 of a pan of cornbread. Her family ate 3/8 of that same pan at dinner. Which equation and answer show how much cornbread remains? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bar models, tape-diagram templates, and colored pencils on the desk, clara started with 7/8 of a pan of cornbread. Her family ate 3/8 of that same pan at dinner. Which equation and answer show how much cornbread remains? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3d-independent", title: "Fraction story problems: independent check",
     skillId: S_ccssMath4NfB3d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3d"],
@@ -1839,10 +1564,8 @@ const activities: Activity[] = [
   }, [
     "A gardener planted 2/6 of a flower bed with marigolds and 3/6 of the same flower bed with zinnias. What fraction of the flower bed is still unplanted? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A gardener planted 2/6 of a flower bed with marigolds and 3/6 of the same flower bed with zinnias. What fraction of the flower bed is still unplanted? Answer with a single key word, number, tap, or card choice.",
-    "A gardener planted 2/6 of a flower bed with marigolds and 3/6 of the same flower bed with zinnias. What fraction of the flower bed is still unplanted? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bar models, tape-diagram templates, and colored pencils on the desk, a gardener planted 2/6 of a flower bed with marigolds and 3/6 of the same flower bed with zinnias. What fraction of the flower bed is still unplanted? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3d-match", title: "Fraction story problems: sort and match",
     skillId: S_ccssMath4NfB3d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3d"],
@@ -1856,10 +1579,8 @@ const activities: Activity[] = [
   }, [
     "Match each fraction story situation to its exact answer with units. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fraction story situation to its exact answer with units. Tap, slide, or name each matching pair.",
-    "Match each fraction story situation to its exact answer with units. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fraction bar models, tape-diagram templates, and colored pencils on the desk, match each fraction story situation to its exact answer with units. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3d-check", title: "Fraction story problems: formative check",
     skillId: S_ccssMath4NfB3d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3d","rubric-cards"],
@@ -1868,10 +1589,8 @@ const activities: Activity[] = [
   }, [
     "Devon reads 4/10 of his novel on Tuesday and 5/10 of the same novel on Wednesday. What fraction of the novel has Devon read across those two days? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon reads 4/10 of his novel on Tuesday and 5/10 of the same novel on Wednesday. What fraction of the novel has Devon read across those two days? Answer with a single key word, number, tap, or card choice.",
-    "Devon reads 4/10 of his novel on Tuesday and 5/10 of the same novel on Wednesday. What fraction of the novel has Devon read across those two days? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bar models, tape-diagram templates, and colored pencils on the desk, devon reads 4/10 of his novel on Tuesday and 5/10 of the same novel on Wednesday. What fraction of the novel has Devon read across those two days? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3d-reteach", title: "Fraction story problems: another way in",
     skillId: S_ccssMath4NfB3d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-3d","steps"],
@@ -1879,10 +1598,8 @@ const activities: Activity[] = [
   }, [
     "Draw one full bar cut into the story's denominator pieces — for a flower bed in sixths, draw 6 equal boxes to represent 6/6 (the whole bed). Shade 2 boxes yellow for marigolds and 3 boxes red for zinnias; looking straight at the bar shows 5 boxes shaded and exactly 1 unshaded box (1/6) remaining. Seeing the whole bar prevents stopping halfway through a two-step problem. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw one full bar cut into the story's denominator pieces — for a flower bed in sixths, draw 6 equal boxes to represent 6/6 (the whole bed). Shade 2 boxes yellow for marigolds and 3 boxes red for zinnias; looking straight at the bar shows 5 boxes shaded and exactly 1 unshaded box (1/6) remaining. Seeing the whole bar prevents stopping halfway through a two-step problem. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw one full bar cut into the story's denominator pieces — for a flower bed in sixths, draw 6 equal boxes to represent 6/6 (the whole bed). Shade 2 boxes yellow for marigolds and 3 boxes red for zinnias; looking straight at the bar shows 5 boxes shaded and exactly 1 unshaded box (1/6) remaining. Seeing the whole bar prevents stopping halfway through a two-step problem. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction bar models, tape-diagram templates, and colored pencils mirroring the lesson board while reading aloud; no response is required yet. Say: Draw one full bar cut into the story's denominator pieces — for a flower bed in sixths, draw 6 equal boxes to represent 6/6 (the whole bed). Shade 2 boxes yellow for marigolds and 3 boxes red for zinnias; looking straight at the bar shows 5 boxes shaded and exactly 1 unshaded box (1/6) remaining. Seeing the whole bar prevents stopping halfway through a two-step problem.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3d-transfer", title: "Fraction story problems: mixing paint for a hallway mural",
     skillId: S_ccssMath4NfB3d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -1892,10 +1609,8 @@ const activities: Activity[] = [
   }, [
     "An art crew pours 5/8 gallon of blue paint and 6/8 gallon of white paint into one mixing bucket, then scoops out 3/8 gallon into roller trays. How much paint remains in the mixing bucket? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An art crew pours 5/8 gallon of blue paint and 6/8 gallon of white paint into one mixing bucket, then scoops out 3/8 gallon into roller trays. How much paint remains in the mixing bucket? Answer with a single key word, number, tap, or card choice.",
-    "An art crew pours 5/8 gallon of blue paint and 6/8 gallon of white paint into one mixing bucket, then scoops out 3/8 gallon into roller trays. How much paint remains in the mixing bucket? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bar models, tape-diagram templates, and colored pencils on the desk, an art crew pours 5/8 gallon of blue paint and 6/8 gallon of white paint into one mixing bucket, then scoops out 3/8 gallon into roller trays. How much paint remains in the mixing bucket? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-3d-show", title: "Fraction story problems: show what you know",
     skillId: S_ccssMath4NfB3d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-3d","rubric-cards","help-cards"],
@@ -1905,10 +1620,8 @@ const activities: Activity[] = [
   }, [
     "A granola recipe calls for 7/12 cup of chopped walnuts and 4/12 cup of chopped pecans. How much more walnuts than pecans does the recipe require? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A granola recipe calls for 7/12 cup of chopped walnuts and 4/12 cup of chopped pecans. How much more walnuts than pecans does the recipe require? Answer with a single key word, number, tap, or card choice.",
-    "A granola recipe calls for 7/12 cup of chopped walnuts and 4/12 cup of chopped pecans. How much more walnuts than pecans does the recipe require? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bar models, tape-diagram templates, and colored pencils on the desk, a granola recipe calls for 7/12 cup of chopped walnuts and 4/12 cup of chopped pecans. How much more walnuts than pecans does the recipe require? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4a-instruction", title: "A fraction is copies of its unit fraction: worked example",
     skillId: S_ccssMath4NfB4a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-4a","steps"],
@@ -1916,10 +1629,8 @@ const activities: Activity[] = [
   }, [
     "Just as 5 × 1 = 5 means five copies of 1, any fraction a/b can be written as a whole number multiplied by its unit fraction 1/b. Look at 5/4: on a number line marked in fourths, it takes 5 equal hops of 1/4 from zero to land on 5/4, so 5/4 = 1/4 + 1/4 + 1/4 + 1/4 + 1/4 = 5 × 1/4. The whole number tells how many copies you have, while the denominator b stays unchanged because it names the size of each single unit piece. Follow the worked example step by step; replay or pause any part before continuing.",
     "Just as 5 × 1 = 5 means five copies of 1, any fraction a/b can be written as a whole number multiplied by its unit fraction 1/b. Look at 5/4: on a number line marked in fourths, it takes 5 equal hops of 1/4 from zero to land on 5/4, so 5/4 = 1/4 + 1/4 + 1/4 + 1/4 + 1/4 = 5 × 1/4. The whole number tells how many copies you have, while the denominator b stays unchanged because it names the size of each single unit piece. Listen or read along; use a key word, tap, or card when ready.",
-    "Just as 5 × 1 = 5 means five copies of 1, any fraction a/b can be written as a whole number multiplied by its unit fraction 1/b. Look at 5/4: on a number line marked in fourths, it takes 5 equal hops of 1/4 from zero to land on 5/4, so 5/4 = 1/4 + 1/4 + 1/4 + 1/4 + 1/4 = 5 × 1/4. The whole number tells how many copies you have, while the denominator b stays unchanged because it names the size of each single unit piece. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-fraction tiles, fraction number lines, and repeated-addition equation cards mirroring the lesson board while reading aloud; no response is required yet. Say: Just as 5 × 1 = 5 means five copies of 1, any fraction a/b can be written as a whole number multiplied by its unit fraction 1/b. Look at 5/4: on a number line marked in fourths, it takes 5 equal hops of 1/4 from zero to land on 5/4, so 5/4 = 1/4 + 1/4 + 1/4 + 1/4 + 1/4 = 5 × 1/4. The whole number tells how many copies you have, while the denominator b stays unchanged because it names the size of each single unit piece.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4a-guided", title: "A fraction is copies of its unit fraction: guided practice",
     skillId: S_ccssMath4NfB4a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-4a","steps"],
@@ -1928,10 +1639,8 @@ const activities: Activity[] = [
   }, [
     "A number line shows 7 equal jumps of length 1/4 starting from 0. Which multiplication equation matches the landing point? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A number line shows 7 equal jumps of length 1/4 starting from 0. Which multiplication equation matches the landing point? Answer with a single key word, number, tap, or card choice.",
-    "A number line shows 7 equal jumps of length 1/4 starting from 0. Which multiplication equation matches the landing point? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-fraction tiles, fraction number lines, and repeated-addition equation cards on the desk, a number line shows 7 equal jumps of length 1/4 starting from 0. Which multiplication equation matches the landing point? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4a-independent", title: "A fraction is copies of its unit fraction: independent check",
     skillId: S_ccssMath4NfB4a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4a"],
@@ -1940,10 +1649,8 @@ const activities: Activity[] = [
   }, [
     "How can the fraction 9/5 be written as a whole number multiplied by a unit fraction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How can the fraction 9/5 be written as a whole number multiplied by a unit fraction? Answer with a single key word, number, tap, or card choice.",
-    "How can the fraction 9/5 be written as a whole number multiplied by a unit fraction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-fraction tiles, fraction number lines, and repeated-addition equation cards on the desk, how can the fraction 9/5 be written as a whole number multiplied by a unit fraction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4a-match", title: "A fraction is copies of its unit fraction: sort and match",
     skillId: S_ccssMath4NfB4a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4a"],
@@ -1957,10 +1664,8 @@ const activities: Activity[] = [
   }, [
     "Match each fraction description or repeated sum to its multiplication by a unit fraction. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fraction description or repeated sum to its multiplication by a unit fraction. Tap, slide, or name each matching pair.",
-    "Match each fraction description or repeated sum to its multiplication by a unit fraction. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful unit-fraction tiles, fraction number lines, and repeated-addition equation cards on the desk, match each fraction description or repeated sum to its multiplication by a unit fraction. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4a-check", title: "A fraction is copies of its unit fraction: formative check",
     skillId: S_ccssMath4NfB4a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4a","rubric-cards"],
@@ -1969,10 +1674,8 @@ const activities: Activity[] = [
   }, [
     "Look at the equation 6 × 1/8 = 6/8. Why does the denominator stay 8 instead of multiplying to 48? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the equation 6 × 1/8 = 6/8. Why does the denominator stay 8 instead of multiplying to 48? Answer with a single key word, number, tap, or card choice.",
-    "Look at the equation 6 × 1/8 = 6/8. Why does the denominator stay 8 instead of multiplying to 48? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-fraction tiles, fraction number lines, and repeated-addition equation cards on the desk, look at the equation 6 × 1/8 = 6/8. Why does the denominator stay 8 instead of multiplying to 48? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4a-reteach", title: "A fraction is copies of its unit fraction: another way in",
     skillId: S_ccssMath4NfB4a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-4a","steps"],
@@ -1980,10 +1683,8 @@ const activities: Activity[] = [
   }, [
     "Line up 5 separate 1/4 fraction tiles on your desk and count them aloud as you touch each tile: 'one fourth, two fourths, three fourths, four fourths, five fourths.' Write the matching repeated addition (1/4 + 1/4 + 1/4 + 1/4 + 1/4), then turn the 5 equal groups into multiplication: 5 × 1/4 = 5/4. Notice that every tile stayed a quarter-sized piece the entire time. Follow the worked example step by step; replay or pause any part before continuing.",
     "Line up 5 separate 1/4 fraction tiles on your desk and count them aloud as you touch each tile: 'one fourth, two fourths, three fourths, four fourths, five fourths.' Write the matching repeated addition (1/4 + 1/4 + 1/4 + 1/4 + 1/4), then turn the 5 equal groups into multiplication: 5 × 1/4 = 5/4. Notice that every tile stayed a quarter-sized piece the entire time. Listen or read along; use a key word, tap, or card when ready.",
-    "Line up 5 separate 1/4 fraction tiles on your desk and count them aloud as you touch each tile: 'one fourth, two fourths, three fourths, four fourths, five fourths.' Write the matching repeated addition (1/4 + 1/4 + 1/4 + 1/4 + 1/4), then turn the 5 equal groups into multiplication: 5 × 1/4 = 5/4. Notice that every tile stayed a quarter-sized piece the entire time. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-fraction tiles, fraction number lines, and repeated-addition equation cards mirroring the lesson board while reading aloud; no response is required yet. Say: Line up 5 separate 1/4 fraction tiles on your desk and count them aloud as you touch each tile: 'one fourth, two fourths, three fourths, four fourths, five fourths.' Write the matching repeated addition (1/4 + 1/4 + 1/4 + 1/4 + 1/4), then turn the 5 equal groups into multiplication: 5 × 1/4 = 5/4. Notice that every tile stayed a quarter-sized piece the entire time.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4a-transfer", title: "A fraction is copies of its unit fraction: portioning fruit for snack bags",
     skillId: S_ccssMath4NfB4a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -1993,10 +1694,8 @@ const activities: Activity[] = [
   }, [
     "A track coach prepares 5 snack cups by scooping 1/3 cup of blueberries into each cup. Which equation shows the total amount of blueberries used? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A track coach prepares 5 snack cups by scooping 1/3 cup of blueberries into each cup. Which equation shows the total amount of blueberries used? Answer with a single key word, number, tap, or card choice.",
-    "A track coach prepares 5 snack cups by scooping 1/3 cup of blueberries into each cup. Which equation shows the total amount of blueberries used? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-fraction tiles, fraction number lines, and repeated-addition equation cards on the desk, a track coach prepares 5 snack cups by scooping 1/3 cup of blueberries into each cup. Which equation shows the total amount of blueberries used? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4a-show", title: "A fraction is copies of its unit fraction: show what you know",
     skillId: S_ccssMath4NfB4a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4a","rubric-cards","help-cards"],
@@ -2006,10 +1705,8 @@ const activities: Activity[] = [
   }, [
     "Which fraction is a multiple of 1/12 that equals 10 × 1/12? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which fraction is a multiple of 1/12 that equals 10 × 1/12? Answer with a single key word, number, tap, or card choice.",
-    "Which fraction is a multiple of 1/12 that equals 10 × 1/12? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-fraction tiles, fraction number lines, and repeated-addition equation cards on the desk, which fraction is a multiple of 1/12 that equals 10 × 1/12? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4b-instruction", title: "Multiply a whole number by a fraction: worked example",
     skillId: S_ccssMath4NfB4b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-4b","steps"],
@@ -2017,10 +1714,8 @@ const activities: Activity[] = [
   }, [
     "Once you see a fraction as copies of its unit fraction, multiplying any whole number by any fraction follows immediately. Take 4 × 2/3: each 2/3 is 2 copies of 1/3, so 4 groups of 2/3 give (4 × 2) copies of 1/3, which is 8 × 1/3 = 8/3. In general, n × (a/b) = (n × a)/b. Multiply the whole number by the numerator to count the total unit pieces, keep the denominator unchanged, and rename as a mixed number when helpful. Follow the worked example step by step; replay or pause any part before continuing.",
     "Once you see a fraction as copies of its unit fraction, multiplying any whole number by any fraction follows immediately. Take 4 × 2/3: each 2/3 is 2 copies of 1/3, so 4 groups of 2/3 give (4 × 2) copies of 1/3, which is 8 × 1/3 = 8/3. In general, n × (a/b) = (n × a)/b. Multiply the whole number by the numerator to count the total unit pieces, keep the denominator unchanged, and rename as a mixed number when helpful. Listen or read along; use a key word, tap, or card when ready.",
-    "Once you see a fraction as copies of its unit fraction, multiplying any whole number by any fraction follows immediately. Take 4 × 2/3: each 2/3 is 2 copies of 1/3, so 4 groups of 2/3 give (4 × 2) copies of 1/3, which is 8 × 1/3 = 8/3. In general, n × (a/b) = (n × a)/b. Multiply the whole number by the numerator to count the total unit pieces, keep the denominator unchanged, and rename as a mixed number when helpful. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction bars, number-line hop templates, and associative-grouping cards mirroring the lesson board while reading aloud; no response is required yet. Say: Once you see a fraction as copies of its unit fraction, multiplying any whole number by any fraction follows immediately. Take 4 × 2/3: each 2/3 is 2 copies of 1/3, so 4 groups of 2/3 give (4 × 2) copies of 1/3, which is 8 × 1/3 = 8/3. In general, n × (a/b) = (n × a)/b. Multiply the whole number by the numerator to count the total unit pieces, keep the denominator unchanged, and rename as a mixed number when helpful.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4b-guided", title: "Multiply a whole number by a fraction: guided practice",
     skillId: S_ccssMath4NfB4b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-4b","steps"],
@@ -2029,10 +1724,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite 4 × 2/3 as a multiple of the unit fraction 1/3, and name the resulting product. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite 4 × 2/3 as a multiple of the unit fraction 1/3, and name the resulting product. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite 4 × 2/3 as a multiple of the unit fraction 1/3, and name the resulting product. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bars, number-line hop templates, and associative-grouping cards on the desk, rewrite 4 × 2/3 as a multiple of the unit fraction 1/3, and name the resulting product. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4b-independent", title: "Multiply a whole number by a fraction: independent check",
     skillId: S_ccssMath4NfB4b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4b"],
@@ -2041,10 +1734,8 @@ const activities: Activity[] = [
   }, [
     "Compute the product 5 × 3/8 and write your answer as a fraction. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the product 5 × 3/8 and write your answer as a fraction. Answer with a single key word, number, tap, or card choice.",
-    "Compute the product 5 × 3/8 and write your answer as a fraction. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bars, number-line hop templates, and associative-grouping cards on the desk, compute the product 5 × 3/8 and write your answer as a fraction. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4b-match", title: "Multiply a whole number by a fraction: sort and match",
     skillId: S_ccssMath4NfB4b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4b"],
@@ -2058,10 +1749,8 @@ const activities: Activity[] = [
   }, [
     "Match each whole-number-by-fraction multiplication expression to its exact product. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each whole-number-by-fraction multiplication expression to its exact product. Tap, slide, or name each matching pair.",
-    "Match each whole-number-by-fraction multiplication expression to its exact product. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fraction bars, number-line hop templates, and associative-grouping cards on the desk, match each whole-number-by-fraction multiplication expression to its exact product. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4b-check", title: "Multiply a whole number by a fraction: formative check",
     skillId: S_ccssMath4NfB4b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4b","rubric-cards"],
@@ -2070,10 +1759,8 @@ const activities: Activity[] = [
   }, [
     "Which unit-fraction multiplication expression has the exact same value as 6 × 3/4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which unit-fraction multiplication expression has the exact same value as 6 × 3/4? Answer with a single key word, number, tap, or card choice.",
-    "Which unit-fraction multiplication expression has the exact same value as 6 × 3/4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bars, number-line hop templates, and associative-grouping cards on the desk, which unit-fraction multiplication expression has the exact same value as 6 × 3/4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4b-reteach", title: "Multiply a whole number by a fraction: another way in",
     skillId: S_ccssMath4NfB4b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-4b","steps"],
@@ -2081,10 +1768,8 @@ const activities: Activity[] = [
   }, [
     "Show 3 × 2/5 on a number line marked in fifths by drawing 3 big arcs, each spanning 2 fifths: hop from 0 to 2/5, from 2/5 to 4/5, and from 4/5 to 6/5. Count every single fifth inside your three arcs — there are 6 fifths total (6 × 1/5 = 6/5). Seeing the arcs jump by 2 fifths makes clear why you multiply 3 × 2 on top while the fifths scale stays fixed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Show 3 × 2/5 on a number line marked in fifths by drawing 3 big arcs, each spanning 2 fifths: hop from 0 to 2/5, from 2/5 to 4/5, and from 4/5 to 6/5. Count every single fifth inside your three arcs — there are 6 fifths total (6 × 1/5 = 6/5). Seeing the arcs jump by 2 fifths makes clear why you multiply 3 × 2 on top while the fifths scale stays fixed. Listen or read along; use a key word, tap, or card when ready.",
-    "Show 3 × 2/5 on a number line marked in fifths by drawing 3 big arcs, each spanning 2 fifths: hop from 0 to 2/5, from 2/5 to 4/5, and from 4/5 to 6/5. Count every single fifth inside your three arcs — there are 6 fifths total (6 × 1/5 = 6/5). Seeing the arcs jump by 2 fifths makes clear why you multiply 3 × 2 on top while the fifths scale stays fixed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fraction bars, number-line hop templates, and associative-grouping cards mirroring the lesson board while reading aloud; no response is required yet. Say: Show 3 × 2/5 on a number line marked in fifths by drawing 3 big arcs, each spanning 2 fifths: hop from 0 to 2/5, from 2/5 to 4/5, and from 4/5 to 6/5. Count every single fifth inside your three arcs — there are 6 fifths total (6 × 1/5 = 6/5). Seeing the arcs jump by 2 fifths makes clear why you multiply 3 × 2 on top while the fifths scale stays fixed.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4b-transfer", title: "Multiply a whole number by a fraction: cutting ribbon for science fair badges",
     skillId: S_ccssMath4NfB4b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -2094,10 +1779,8 @@ const activities: Activity[] = [
   }, [
     "A science teacher cuts 7 badge ribbons, each measuring 2/5 meter long. Written as a mixed number, what total length of ribbon did the teacher cut? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A science teacher cuts 7 badge ribbons, each measuring 2/5 meter long. Written as a mixed number, what total length of ribbon did the teacher cut? Answer with a single key word, number, tap, or card choice.",
-    "A science teacher cuts 7 badge ribbons, each measuring 2/5 meter long. Written as a mixed number, what total length of ribbon did the teacher cut? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bars, number-line hop templates, and associative-grouping cards on the desk, a science teacher cuts 7 badge ribbons, each measuring 2/5 meter long. Written as a mixed number, what total length of ribbon did the teacher cut? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4b-show", title: "Multiply a whole number by a fraction: show what you know",
     skillId: S_ccssMath4NfB4b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4b","rubric-cards","help-cards"],
@@ -2107,10 +1790,8 @@ const activities: Activity[] = [
   }, [
     "Between which two consecutive whole numbers does the product 5 × 3/4 sit on a number line? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Between which two consecutive whole numbers does the product 5 × 3/4 sit on a number line? Answer with a single key word, number, tap, or card choice.",
-    "Between which two consecutive whole numbers does the product 5 × 3/4 sit on a number line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fraction bars, number-line hop templates, and associative-grouping cards on the desk, between which two consecutive whole numbers does the product 5 × 3/4 sit on a number line? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4c-instruction", title: "Stories about fraction multiples: worked example",
     skillId: S_ccssMath4NfB4c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-4c","steps"],
@@ -2118,10 +1799,8 @@ const activities: Activity[] = [
   }, [
     "Whenever a story repeats the exact same fractional amount several times — like 3 batches that each call for 3/4 cup of milk, or 5 days of practicing 3/4 hour — multiplication finds the total cleanly. Draw a tape diagram showing one box for each equal group, label each box with the fraction, and multiply the number of groups by the fraction: 3 × 3/4 = 9/4. Finally, interpret your improper fraction back in the story's real-world context by renaming 9/4 cups as 2 1/4 cups, and deciding whether a shopper must round up to whole containers. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever a story repeats the exact same fractional amount several times — like 3 batches that each call for 3/4 cup of milk, or 5 days of practicing 3/4 hour — multiplication finds the total cleanly. Draw a tape diagram showing one box for each equal group, label each box with the fraction, and multiply the number of groups by the fraction: 3 × 3/4 = 9/4. Finally, interpret your improper fraction back in the story's real-world context by renaming 9/4 cups as 2 1/4 cups, and deciding whether a shopper must round up to whole containers. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever a story repeats the exact same fractional amount several times — like 3 batches that each call for 3/4 cup of milk, or 5 days of practicing 3/4 hour — multiplication finds the total cleanly. Draw a tape diagram showing one box for each equal group, label each box with the fraction, and multiply the number of groups by the fraction: 3 × 3/4 = 9/4. Finally, interpret your improper fraction back in the story's real-world context by renaming 9/4 cups as 2 1/4 cups, and deciding whether a shopper must round up to whole containers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful measuring-cup models, fraction tape diagrams, and recipe problem cards mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever a story repeats the exact same fractional amount several times — like 3 batches that each call for 3/4 cup of milk, or 5 days of practicing 3/4 hour — multiplication finds the total cleanly. Draw a tape diagram showing one box for each equal group, label each box with the fraction, and multiply the number of groups by the fraction: 3 × 3/4 = 9/4. Finally, interpret your improper fraction back in the story's real-world context by renaming 9/4 cups as 2 1/4 cups, and deciding whether a shopper must round up to whole containers.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4c-guided", title: "Stories about fraction multiples: guided practice",
     skillId: S_ccssMath4NfB4c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-4c","steps"],
@@ -2130,10 +1809,8 @@ const activities: Activity[] = [
   }, [
     "Each batch of oatmeal muffins requires 3/4 cup of milk. Priya bakes 3 batches for a club breakfast. How much milk does she need altogether? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Each batch of oatmeal muffins requires 3/4 cup of milk. Priya bakes 3 batches for a club breakfast. How much milk does she need altogether? Answer with a single key word, number, tap, or card choice.",
-    "Each batch of oatmeal muffins requires 3/4 cup of milk. Priya bakes 3 batches for a club breakfast. How much milk does she need altogether? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful measuring-cup models, fraction tape diagrams, and recipe problem cards on the desk, each batch of oatmeal muffins requires 3/4 cup of milk. Priya bakes 3 batches for a club breakfast. How much milk does she need altogether? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4c-independent", title: "Stories about fraction multiples: independent check",
     skillId: S_ccssMath4NfB4c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4c"],
@@ -2142,10 +1819,8 @@ const activities: Activity[] = [
   }, [
     "Six teammates each drink 2/3 cup of orange juice after soccer practice. How many whole cups of juice did the six teammates drink altogether? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Six teammates each drink 2/3 cup of orange juice after soccer practice. How many whole cups of juice did the six teammates drink altogether? Answer with a single key word, number, tap, or card choice.",
-    "Six teammates each drink 2/3 cup of orange juice after soccer practice. How many whole cups of juice did the six teammates drink altogether? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful measuring-cup models, fraction tape diagrams, and recipe problem cards on the desk, six teammates each drink 2/3 cup of orange juice after soccer practice. How many whole cups of juice did the six teammates drink altogether? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4c-match", title: "Stories about fraction multiples: sort and match",
     skillId: S_ccssMath4NfB4c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4c"],
@@ -2159,10 +1834,8 @@ const activities: Activity[] = [
   }, [
     "Match each repeated-fraction story scenario to its exact total as a fraction. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each repeated-fraction story scenario to its exact total as a fraction. Tap, slide, or name each matching pair.",
-    "Match each repeated-fraction story scenario to its exact total as a fraction. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful measuring-cup models, fraction tape diagrams, and recipe problem cards on the desk, match each repeated-fraction story scenario to its exact total as a fraction. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4c-check", title: "Stories about fraction multiples: formative check",
     skillId: S_ccssMath4NfB4c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4c","rubric-cards"],
@@ -2171,10 +1844,8 @@ const activities: Activity[] = [
   }, [
     "A puppy eats 3/5 cup of kibble twice a day for 4 days, making 8 meals in all. How much kibble does the puppy eat across those 4 days? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A puppy eats 3/5 cup of kibble twice a day for 4 days, making 8 meals in all. How much kibble does the puppy eat across those 4 days? Answer with a single key word, number, tap, or card choice.",
-    "A puppy eats 3/5 cup of kibble twice a day for 4 days, making 8 meals in all. How much kibble does the puppy eat across those 4 days? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful measuring-cup models, fraction tape diagrams, and recipe problem cards on the desk, a puppy eats 3/5 cup of kibble twice a day for 4 days, making 8 meals in all. How much kibble does the puppy eat across those 4 days? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4c-reteach", title: "Stories about fraction multiples: another way in",
     skillId: S_ccssMath4NfB4c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-b-4c","steps"],
@@ -2182,10 +1853,8 @@ const activities: Activity[] = [
   }, [
     "Draw one measuring cup divided into equal slices for each group in the story, and shade the fraction inside every cup. For 6 teammates each drinking 2/3 cup, shade 2 thirds inside 6 drawn cups — count 12 shaded thirds total. Group every 3 shaded thirds into 1 full cup (3, 6, 9, 12), and you see right away that 12/3 equals exactly 4 full cups with none left over. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw one measuring cup divided into equal slices for each group in the story, and shade the fraction inside every cup. For 6 teammates each drinking 2/3 cup, shade 2 thirds inside 6 drawn cups — count 12 shaded thirds total. Group every 3 shaded thirds into 1 full cup (3, 6, 9, 12), and you see right away that 12/3 equals exactly 4 full cups with none left over. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw one measuring cup divided into equal slices for each group in the story, and shade the fraction inside every cup. For 6 teammates each drinking 2/3 cup, shade 2 thirds inside 6 drawn cups — count 12 shaded thirds total. Group every 3 shaded thirds into 1 full cup (3, 6, 9, 12), and you see right away that 12/3 equals exactly 4 full cups with none left over. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful measuring-cup models, fraction tape diagrams, and recipe problem cards mirroring the lesson board while reading aloud; no response is required yet. Say: Draw one measuring cup divided into equal slices for each group in the story, and shade the fraction inside every cup. For 6 teammates each drinking 2/3 cup, shade 2 thirds inside 6 drawn cups — count 12 shaded thirds total. Group every 3 shaded thirds into 1 full cup (3, 6, 9, 12), and you see right away that 12/3 equals exactly 4 full cups with none left over.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4c-transfer", title: "Stories about fraction multiples: stocking supplies for an art workshop",
     skillId: S_ccssMath4NfB4c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -2195,10 +1864,8 @@ const activities: Activity[] = [
   }, [
     "Each student at a weaving workshop needs 5/6 yard of wool yarn, and 5 students attend. Because the craft store sells yarn only in whole-yard skeins, how many whole yards must the teacher purchase? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Each student at a weaving workshop needs 5/6 yard of wool yarn, and 5 students attend. Because the craft store sells yarn only in whole-yard skeins, how many whole yards must the teacher purchase? Answer with a single key word, number, tap, or card choice.",
-    "Each student at a weaving workshop needs 5/6 yard of wool yarn, and 5 students attend. Because the craft store sells yarn only in whole-yard skeins, how many whole yards must the teacher purchase? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful measuring-cup models, fraction tape diagrams, and recipe problem cards on the desk, each student at a weaving workshop needs 5/6 yard of wool yarn, and 5 students attend. Because the craft store sells yarn only in whole-yard skeins, how many whole yards must the teacher purchase? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-b-4c-show", title: "Stories about fraction multiples: show what you know",
     skillId: S_ccssMath4NfB4c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-b-4c","rubric-cards","help-cards"],
@@ -2208,10 +1875,8 @@ const activities: Activity[] = [
   }, [
     "Every day for 5 days, Omar practices his violin for 3/4 hour. How many hours does Omar practice across the 5 days? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Every day for 5 days, Omar practices his violin for 3/4 hour. How many hours does Omar practice across the 5 days? Answer with a single key word, number, tap, or card choice.",
-    "Every day for 5 days, Omar practices his violin for 3/4 hour. How many hours does Omar practice across the 5 days? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful measuring-cup models, fraction tape diagrams, and recipe problem cards on the desk, every day for 5 days, Omar practices his violin for 3/4 hour. How many hours does Omar practice across the 5 days? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-5-instruction", title: "Tenths meet hundredths: worked example",
     skillId: S_ccssMath4NfC5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-c-5","steps"],
@@ -2219,10 +1884,8 @@ const activities: Activity[] = [
   }, [
     "Tenths and hundredths connect cleanly because cutting every tenth into 10 equal smaller parts creates hundredths: 1/10 = 10/100. To rewrite any tenths fraction as hundredths, multiply both numerator and denominator by 10 — so 4/10 becomes 40/100 and 7/10 becomes 70/100. That renaming step lets you add a tenths fraction and a hundredths fraction right away: to find 3/10 + 27/100, rename 3/10 as 30/100, then add 30/100 + 27/100 = 57/100. Follow the worked example step by step; replay or pause any part before continuing.",
     "Tenths and hundredths connect cleanly because cutting every tenth into 10 equal smaller parts creates hundredths: 1/10 = 10/100. To rewrite any tenths fraction as hundredths, multiply both numerator and denominator by 10 — so 4/10 becomes 40/100 and 7/10 becomes 70/100. That renaming step lets you add a tenths fraction and a hundredths fraction right away: to find 3/10 + 27/100, rename 3/10 as 30/100, then add 30/100 + 27/100 = 57/100. Listen or read along; use a key word, tap, or card when ready.",
-    "Tenths and hundredths connect cleanly because cutting every tenth into 10 equal smaller parts creates hundredths: 1/10 = 10/100. To rewrite any tenths fraction as hundredths, multiply both numerator and denominator by 10 — so 4/10 becomes 40/100 and 7/10 becomes 70/100. That renaming step lets you add a tenths fraction and a hundredths fraction right away: to find 3/10 + 27/100, rename 3/10 as 30/100, then add 30/100 + 27/100 = 57/100. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 10-by-10 hundredths grids, base-ten flats and rods, and play dimes and pennies mirroring the lesson board while reading aloud; no response is required yet. Say: Tenths and hundredths connect cleanly because cutting every tenth into 10 equal smaller parts creates hundredths: 1/10 = 10/100. To rewrite any tenths fraction as hundredths, multiply both numerator and denominator by 10 — so 4/10 becomes 40/100 and 7/10 becomes 70/100. That renaming step lets you add a tenths fraction and a hundredths fraction right away: to find 3/10 + 27/100, rename 3/10 as 30/100, then add 30/100 + 27/100 = 57/100.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-5-guided", title: "Tenths meet hundredths: guided practice",
     skillId: S_ccssMath4NfC5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-c-5","steps"],
@@ -2231,10 +1894,8 @@ const activities: Activity[] = [
   }, [
     "On a 10-by-10 hundredths grid, 4 full vertical columns are shaded to show 4/10. How is that exact shaded amount written as hundredths? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a 10-by-10 hundredths grid, 4 full vertical columns are shaded to show 4/10. How is that exact shaded amount written as hundredths? Answer with a single key word, number, tap, or card choice.",
-    "On a 10-by-10 hundredths grid, 4 full vertical columns are shaded to show 4/10. How is that exact shaded amount written as hundredths? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 10-by-10 hundredths grids, base-ten flats and rods, and play dimes and pennies on the desk, on a 10-by-10 hundredths grid, 4 full vertical columns are shaded to show 4/10. How is that exact shaded amount written as hundredths? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-5-independent", title: "Tenths meet hundredths: independent check",
     skillId: S_ccssMath4NfC5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-5"],
@@ -2243,10 +1904,8 @@ const activities: Activity[] = [
   }, [
     "Add 3/10 + 27/100 by first renaming 3/10 as an equivalent fraction in hundredths. What is the exact sum? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Add 3/10 + 27/100 by first renaming 3/10 as an equivalent fraction in hundredths. What is the exact sum? Answer with a single key word, number, tap, or card choice.",
-    "Add 3/10 + 27/100 by first renaming 3/10 as an equivalent fraction in hundredths. What is the exact sum? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 10-by-10 hundredths grids, base-ten flats and rods, and play dimes and pennies on the desk, add 3/10 + 27/100 by first renaming 3/10 as an equivalent fraction in hundredths. What is the exact sum? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-5-match", title: "Tenths meet hundredths: sort and match",
     skillId: S_ccssMath4NfC5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-5"],
@@ -2260,10 +1919,8 @@ const activities: Activity[] = [
   }, [
     "Match each tenths-plus-hundredths addition expression to its exact sum in hundredths. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each tenths-plus-hundredths addition expression to its exact sum in hundredths. Tap, slide, or name each matching pair.",
-    "Match each tenths-plus-hundredths addition expression to its exact sum in hundredths. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 10-by-10 hundredths grids, base-ten flats and rods, and play dimes and pennies on the desk, match each tenths-plus-hundredths addition expression to its exact sum in hundredths. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-5-check", title: "Tenths meet hundredths: formative check",
     skillId: S_ccssMath4NfC5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-5","rubric-cards"],
@@ -2272,10 +1929,8 @@ const activities: Activity[] = [
   }, [
     "Compute the sum 5/10 + 64/100. Which answer represents this total? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the sum 5/10 + 64/100. Which answer represents this total? Answer with a single key word, number, tap, or card choice.",
-    "Compute the sum 5/10 + 64/100. Which answer represents this total? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 10-by-10 hundredths grids, base-ten flats and rods, and play dimes and pennies on the desk, compute the sum 5/10 + 64/100. Which answer represents this total? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-5-reteach", title: "Tenths meet hundredths: another way in",
     skillId: S_ccssMath4NfC5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-c-5","steps"],
@@ -2283,10 +1938,8 @@ const activities: Activity[] = [
   }, [
     "Think of a full dollar as 1 whole: every dime is 1/10 of a dollar (worth 10 cents) and every penny is 1/100 of a dollar (worth 1 cent). To add 3/10 + 27/100, lay out 3 dimes and 27 pennies! Trade your 3 dimes for 30 pennies so every coin is the same size, then combine 30 pennies + 27 pennies = 57 pennies, which is 57/100. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a full dollar as 1 whole: every dime is 1/10 of a dollar (worth 10 cents) and every penny is 1/100 of a dollar (worth 1 cent). To add 3/10 + 27/100, lay out 3 dimes and 27 pennies! Trade your 3 dimes for 30 pennies so every coin is the same size, then combine 30 pennies + 27 pennies = 57 pennies, which is 57/100. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a full dollar as 1 whole: every dime is 1/10 of a dollar (worth 10 cents) and every penny is 1/100 of a dollar (worth 1 cent). To add 3/10 + 27/100, lay out 3 dimes and 27 pennies! Trade your 3 dimes for 30 pennies so every coin is the same size, then combine 30 pennies + 27 pennies = 57 pennies, which is 57/100. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 10-by-10 hundredths grids, base-ten flats and rods, and play dimes and pennies mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a full dollar as 1 whole: every dime is 1/10 of a dollar (worth 10 cents) and every penny is 1/100 of a dollar (worth 1 cent). To add 3/10 + 27/100, lay out 3 dimes and 27 pennies! Trade your 3 dimes for 30 pennies so every coin is the same size, then combine 30 pennies + 27 pennies = 57 pennies, which is 57/100.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-5-transfer", title: "Tenths meet hundredths: counting dimes and pennies as parts of a dollar",
     skillId: S_ccssMath4NfC5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -2296,10 +1949,8 @@ const activities: Activity[] = [
   }, [
     "One dime equals 1/10 of a dollar and one penny equals 1/100 of a dollar. Tessa pulls 7 dimes and 8 pennies from her jacket pocket. What fraction of a dollar does Tessa have? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "One dime equals 1/10 of a dollar and one penny equals 1/100 of a dollar. Tessa pulls 7 dimes and 8 pennies from her jacket pocket. What fraction of a dollar does Tessa have? Answer with a single key word, number, tap, or card choice.",
-    "One dime equals 1/10 of a dollar and one penny equals 1/100 of a dollar. Tessa pulls 7 dimes and 8 pennies from her jacket pocket. What fraction of a dollar does Tessa have? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 10-by-10 hundredths grids, base-ten flats and rods, and play dimes and pennies on the desk, one dime equals 1/10 of a dollar and one penny equals 1/100 of a dollar. Tessa pulls 7 dimes and 8 pennies from her jacket pocket. What fraction of a dollar does Tessa have? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-5-show", title: "Tenths meet hundredths: show what you know",
     skillId: S_ccssMath4NfC5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-5","rubric-cards","help-cards"],
@@ -2309,10 +1960,8 @@ const activities: Activity[] = [
   }, [
     "Which equation accurately renames tenths as hundredths to find the sum? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which equation accurately renames tenths as hundredths to find the sum? Answer with a single key word, number, tap, or card choice.",
-    "Which equation accurately renames tenths as hundredths to find the sum? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 10-by-10 hundredths grids, base-ten flats and rods, and play dimes and pennies on the desk, which equation accurately renames tenths as hundredths to find the sum? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-6-instruction", title: "Write fractions as decimals: worked example",
     skillId: S_ccssMath4NfC6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-c-6","steps"],
@@ -2320,10 +1969,8 @@ const activities: Activity[] = [
   }, [
     "Decimal notation is a compact base-ten way to write fractions with denominators 10 or 100. The decimal point separates whole numbers on the left from fractional parts on the right: the first column after the point holds tenths (1/10 = 0.1) and the second column holds hundredths (1/100 = 0.01). Always watch zero placeholders carefully: 8/10 is 0.8 (eight tenths), whereas 8/100 has zero tenths and eight hundredths, written 0.08. On a number line marked in tenths, each tenth splits into 10 tiny hundredths ticks so 0.64 sits 4 tiny ticks past 0.6. Follow the worked example step by step; replay or pause any part before continuing.",
     "Decimal notation is a compact base-ten way to write fractions with denominators 10 or 100. The decimal point separates whole numbers on the left from fractional parts on the right: the first column after the point holds tenths (1/10 = 0.1) and the second column holds hundredths (1/100 = 0.01). Always watch zero placeholders carefully: 8/10 is 0.8 (eight tenths), whereas 8/100 has zero tenths and eight hundredths, written 0.08. On a number line marked in tenths, each tenth splits into 10 tiny hundredths ticks so 0.64 sits 4 tiny ticks past 0.6. Listen or read along; use a key word, tap, or card when ready.",
-    "Decimal notation is a compact base-ten way to write fractions with denominators 10 or 100. The decimal point separates whole numbers on the left from fractional parts on the right: the first column after the point holds tenths (1/10 = 0.1) and the second column holds hundredths (1/100 = 0.01). Always watch zero placeholders carefully: 8/10 is 0.8 (eight tenths), whereas 8/100 has zero tenths and eight hundredths, written 0.08. On a number line marked in tenths, each tenth splits into 10 tiny hundredths ticks so 0.64 sits 4 tiny ticks past 0.6. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful decimal place-value charts, hundredths grids, and zoom-in decimal number lines mirroring the lesson board while reading aloud; no response is required yet. Say: Decimal notation is a compact base-ten way to write fractions with denominators 10 or 100. The decimal point separates whole numbers on the left from fractional parts on the right: the first column after the point holds tenths (1/10 = 0.1) and the second column holds hundredths (1/100 = 0.01). Always watch zero placeholders carefully: 8/10 is 0.8 (eight tenths), whereas 8/100 has zero tenths and eight hundredths, written 0.08. On a number line marked in tenths, each tenth splits into 10 tiny hundredths ticks so 0.64 sits 4 tiny ticks past 0.6.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-6-guided", title: "Write fractions as decimals: guided practice",
     skillId: S_ccssMath4NfC6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-c-6","steps"],
@@ -2332,10 +1979,8 @@ const activities: Activity[] = [
   }, [
     "How is the fraction 8/100 written in decimal notation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How is the fraction 8/100 written in decimal notation? Answer with a single key word, number, tap, or card choice.",
-    "How is the fraction 8/100 written in decimal notation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decimal place-value charts, hundredths grids, and zoom-in decimal number lines on the desk, how is the fraction 8/100 written in decimal notation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-6-independent", title: "Write fractions as decimals: independent check",
     skillId: S_ccssMath4NfC6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-6"],
@@ -2344,10 +1989,8 @@ const activities: Activity[] = [
   }, [
     "On a number line labeled in tenths from 0 to 1, a point is placed 4 tiny hundredths ticks past 0.6. Which decimal and fraction pair names that location? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a number line labeled in tenths from 0 to 1, a point is placed 4 tiny hundredths ticks past 0.6. Which decimal and fraction pair names that location? Answer with a single key word, number, tap, or card choice.",
-    "On a number line labeled in tenths from 0 to 1, a point is placed 4 tiny hundredths ticks past 0.6. Which decimal and fraction pair names that location? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decimal place-value charts, hundredths grids, and zoom-in decimal number lines on the desk, on a number line labeled in tenths from 0 to 1, a point is placed 4 tiny hundredths ticks past 0.6. Which decimal and fraction pair names that location? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-6-match", title: "Write fractions as decimals: sort and match",
     skillId: S_ccssMath4NfC6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-6"],
@@ -2361,10 +2004,8 @@ const activities: Activity[] = [
   }, [
     "Match each fraction or mixed number to its exact decimal notation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fraction or mixed number to its exact decimal notation. Tap, slide, or name each matching pair.",
-    "Match each fraction or mixed number to its exact decimal notation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful decimal place-value charts, hundredths grids, and zoom-in decimal number lines on the desk, match each fraction or mixed number to its exact decimal notation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-6-check", title: "Write fractions as decimals: formative check",
     skillId: S_ccssMath4NfC6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-6","rubric-cards"],
@@ -2373,10 +2014,8 @@ const activities: Activity[] = [
   }, [
     "An athlete's standing long jump measures 2 9/100 meters. How should the coach enter this length as a decimal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An athlete's standing long jump measures 2 9/100 meters. How should the coach enter this length as a decimal? Answer with a single key word, number, tap, or card choice.",
-    "An athlete's standing long jump measures 2 9/100 meters. How should the coach enter this length as a decimal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decimal place-value charts, hundredths grids, and zoom-in decimal number lines on the desk, an athlete's standing long jump measures 2 9/100 meters. How should the coach enter this length as a decimal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-6-reteach", title: "Write fractions as decimals: another way in",
     skillId: S_ccssMath4NfC6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-c-6","steps"],
@@ -2384,10 +2023,8 @@ const activities: Activity[] = [
   }, [
     "Write every tenths or hundredths fraction into a three-column chart labeled Ones | . | Tenths | Hundredths before writing the decimal alone. For 2 9/100, drop 2 into Ones and 9 into Hundredths — notice the Tenths column sits empty, so fill that empty slot with a 0 to read 2.09! Reading the decimal aloud by its last place name ('two and nine hundredths') confirms it matches 2 9/100 word for word. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write every tenths or hundredths fraction into a three-column chart labeled Ones | . | Tenths | Hundredths before writing the decimal alone. For 2 9/100, drop 2 into Ones and 9 into Hundredths — notice the Tenths column sits empty, so fill that empty slot with a 0 to read 2.09! Reading the decimal aloud by its last place name ('two and nine hundredths') confirms it matches 2 9/100 word for word. Listen or read along; use a key word, tap, or card when ready.",
-    "Write every tenths or hundredths fraction into a three-column chart labeled Ones | . | Tenths | Hundredths before writing the decimal alone. For 2 9/100, drop 2 into Ones and 9 into Hundredths — notice the Tenths column sits empty, so fill that empty slot with a 0 to read 2.09! Reading the decimal aloud by its last place name ('two and nine hundredths') confirms it matches 2 9/100 word for word. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful decimal place-value charts, hundredths grids, and zoom-in decimal number lines mirroring the lesson board while reading aloud; no response is required yet. Say: Write every tenths or hundredths fraction into a three-column chart labeled Ones | . | Tenths | Hundredths before writing the decimal alone. For 2 9/100, drop 2 into Ones and 9 into Hundredths — notice the Tenths column sits empty, so fill that empty slot with a 0 to read 2.09! Reading the decimal aloud by its last place name ('two and nine hundredths') confirms it matches 2 9/100 word for word.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-6-transfer", title: "Write fractions as decimals: measuring rainfall in a science notebook",
     skillId: S_ccssMath4NfC6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -2397,10 +2034,8 @@ const activities: Activity[] = [
   }, [
     "A school weather station collects 45/100 inch of rain overnight and logs the amount in decimal form on a spreadsheet. Which entry matches 45/100 inch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school weather station collects 45/100 inch of rain overnight and logs the amount in decimal form on a spreadsheet. Which entry matches 45/100 inch? Answer with a single key word, number, tap, or card choice.",
-    "A school weather station collects 45/100 inch of rain overnight and logs the amount in decimal form on a spreadsheet. Which entry matches 45/100 inch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decimal place-value charts, hundredths grids, and zoom-in decimal number lines on the desk, a school weather station collects 45/100 inch of rain overnight and logs the amount in decimal form on a spreadsheet. Which entry matches 45/100 inch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-6-show", title: "Write fractions as decimals: show what you know",
     skillId: S_ccssMath4NfC6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-6","rubric-cards","help-cards"],
@@ -2410,10 +2045,8 @@ const activities: Activity[] = [
   }, [
     "Between which two tenths on a number line does the decimal 0.83 lie, and which tenth is it closer to? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Between which two tenths on a number line does the decimal 0.83 lie, and which tenth is it closer to? Answer with a single key word, number, tap, or card choice.",
-    "Between which two tenths on a number line does the decimal 0.83 lie, and which tenth is it closer to? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decimal place-value charts, hundredths grids, and zoom-in decimal number lines on the desk, between which two tenths on a number line does the decimal 0.83 lie, and which tenth is it closer to? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-7-instruction", title: "Compare decimals to hundredths: worked example",
     skillId: S_ccssMath4NfC7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-c-7","steps"],
@@ -2421,10 +2054,8 @@ const activities: Activity[] = [
   }, [
     "Comparing two decimals to hundredths starts with two ground rules: first make sure both decimals refer to the exact same-sized whole, and then compare place values from left to right — ones first, then tenths, then hundredths. A longer decimal is not automatically larger! Look at 0.4 versus 0.38: because 0.4 equals 40 hundredths (0.40) and 0.38 equals 38 hundredths, 0.4 > 0.38 even though 0.38 shows more digits. Trailing zeros after the last nonzero decimal digit change only the unit cut, never the value, so 0.7 = 0.70. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing two decimals to hundredths starts with two ground rules: first make sure both decimals refer to the exact same-sized whole, and then compare place values from left to right — ones first, then tenths, then hundredths. A longer decimal is not automatically larger! Look at 0.4 versus 0.38: because 0.4 equals 40 hundredths (0.40) and 0.38 equals 38 hundredths, 0.4 > 0.38 even though 0.38 shows more digits. Trailing zeros after the last nonzero decimal digit change only the unit cut, never the value, so 0.7 = 0.70. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing two decimals to hundredths starts with two ground rules: first make sure both decimals refer to the exact same-sized whole, and then compare place values from left to right — ones first, then tenths, then hundredths. A longer decimal is not automatically larger! Look at 0.4 versus 0.38: because 0.4 equals 40 hundredths (0.40) and 0.38 equals 38 hundredths, 0.4 > 0.38 even though 0.38 shows more digits. Trailing zeros after the last nonzero decimal digit change only the unit cut, never the value, so 0.7 = 0.70. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful matched-size hundredths grids, decimal place-value strips, and >, =, < cards mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing two decimals to hundredths starts with two ground rules: first make sure both decimals refer to the exact same-sized whole, and then compare place values from left to right — ones first, then tenths, then hundredths. A longer decimal is not automatically larger! Look at 0.4 versus 0.38: because 0.4 equals 40 hundredths (0.40) and 0.38 equals 38 hundredths, 0.4 > 0.38 even though 0.38 shows more digits. Trailing zeros after the last nonzero decimal digit change only the unit cut, never the value, so 0.7 = 0.70.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-7-guided", title: "Compare decimals to hundredths: guided practice",
     skillId: S_ccssMath4NfC7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-c-7","steps"],
@@ -2433,10 +2064,8 @@ const activities: Activity[] = [
   }, [
     "Compare 0.4 and 0.38 shaded on two identical hundredths grids. Which comparison statement is true? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare 0.4 and 0.38 shaded on two identical hundredths grids. Which comparison statement is true? Answer with a single key word, number, tap, or card choice.",
-    "Compare 0.4 and 0.38 shaded on two identical hundredths grids. Which comparison statement is true? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched-size hundredths grids, decimal place-value strips, and >, =, < cards on the desk, compare 0.4 and 0.38 shaded on two identical hundredths grids. Which comparison statement is true? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-7-independent", title: "Compare decimals to hundredths: independent check",
     skillId: S_ccssMath4NfC7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-7"],
@@ -2445,10 +2074,8 @@ const activities: Activity[] = [
   }, [
     "Both decimals below refer to the exact same whole. Which comparison statement is true? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Both decimals below refer to the exact same whole. Which comparison statement is true? Answer with a single key word, number, tap, or card choice.",
-    "Both decimals below refer to the exact same whole. Which comparison statement is true? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched-size hundredths grids, decimal place-value strips, and >, =, < cards on the desk, both decimals below refer to the exact same whole. Which comparison statement is true? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-7-match", title: "Compare decimals to hundredths: sort and match",
     skillId: S_ccssMath4NfC7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-7"],
@@ -2462,10 +2089,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of decimals (referring to the same whole) to the exact comparison statement. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pair of decimals (referring to the same whole) to the exact comparison statement. Tap, slide, or name each matching pair.",
-    "Match each pair of decimals (referring to the same whole) to the exact comparison statement. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful matched-size hundredths grids, decimal place-value strips, and >, =, < cards on the desk, match each pair of decimals (referring to the same whole) to the exact comparison statement. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-7-check", title: "Compare decimals to hundredths: formative check",
     skillId: S_ccssMath4NfC7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-7","rubric-cards"],
@@ -2474,10 +2099,8 @@ const activities: Activity[] = [
   }, [
     "Nadia shaded 0.5 of a small index card, while Tariq shaded 0.3 of a giant poster board. Nadia claims her shaded region must cover more area because 0.5 > 0.3. Why is Nadia's conclusion not valid? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nadia shaded 0.5 of a small index card, while Tariq shaded 0.3 of a giant poster board. Nadia claims her shaded region must cover more area because 0.5 > 0.3. Why is Nadia's conclusion not valid? Answer with a single key word, number, tap, or card choice.",
-    "Nadia shaded 0.5 of a small index card, while Tariq shaded 0.3 of a giant poster board. Nadia claims her shaded region must cover more area because 0.5 > 0.3. Why is Nadia's conclusion not valid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched-size hundredths grids, decimal place-value strips, and >, =, < cards on the desk, nadia shaded 0.5 of a small index card, while Tariq shaded 0.3 of a giant poster board. Nadia claims her shaded region must cover more area because 0.5 > 0.3. Why is Nadia's conclusion not valid? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-7-reteach", title: "Compare decimals to hundredths: another way in",
     skillId: S_ccssMath4NfC7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-nf-c-7","steps"],
@@ -2485,10 +2108,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite both decimals as money amounts of one full dollar whenever one has tenths and the other has hundredths. Compare 0.4 and 0.38 as $0.40 versus $0.38, or compare 0.09 and 0.1 as $0.09 versus $0.10! Seeing forty cents beside thirty-eight cents makes it unmistakable that 4 tenths beats 3 tenths and 8 hundredths. Follow the worked example step by step; replay or pause any part before continuing.",
     "Rewrite both decimals as money amounts of one full dollar whenever one has tenths and the other has hundredths. Compare 0.4 and 0.38 as $0.40 versus $0.38, or compare 0.09 and 0.1 as $0.09 versus $0.10! Seeing forty cents beside thirty-eight cents makes it unmistakable that 4 tenths beats 3 tenths and 8 hundredths. Listen or read along; use a key word, tap, or card when ready.",
-    "Rewrite both decimals as money amounts of one full dollar whenever one has tenths and the other has hundredths. Compare 0.4 and 0.38 as $0.40 versus $0.38, or compare 0.09 and 0.1 as $0.09 versus $0.10! Seeing forty cents beside thirty-eight cents makes it unmistakable that 4 tenths beats 3 tenths and 8 hundredths. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful matched-size hundredths grids, decimal place-value strips, and >, =, < cards mirroring the lesson board while reading aloud; no response is required yet. Say: Rewrite both decimals as money amounts of one full dollar whenever one has tenths and the other has hundredths. Compare 0.4 and 0.38 as $0.40 versus $0.38, or compare 0.09 and 0.1 as $0.09 versus $0.10! Seeing forty cents beside thirty-eight cents makes it unmistakable that 4 tenths beats 3 tenths and 8 hundredths.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-7-transfer", title: "Compare decimals to hundredths: comparing long-jump scores at field day",
     skillId: S_ccssMath4NfC7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -2498,10 +2119,8 @@ const activities: Activity[] = [
   }, [
     "Four fourth graders jump from the exact same takeoff board: Maya jumps 2.45 m, Leo jumps 2.5 m, Sam jumps 2.09 m, and Aria jumps 2.48 m. Which student jumped the farthest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four fourth graders jump from the exact same takeoff board: Maya jumps 2.45 m, Leo jumps 2.5 m, Sam jumps 2.09 m, and Aria jumps 2.48 m. Which student jumped the farthest? Answer with a single key word, number, tap, or card choice.",
-    "Four fourth graders jump from the exact same takeoff board: Maya jumps 2.45 m, Leo jumps 2.5 m, Sam jumps 2.09 m, and Aria jumps 2.48 m. Which student jumped the farthest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched-size hundredths grids, decimal place-value strips, and >, =, < cards on the desk, four fourth graders jump from the exact same takeoff board: Maya jumps 2.45 m, Leo jumps 2.5 m, Sam jumps 2.09 m, and Aria jumps 2.48 m. Which student jumped the farthest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-nf-c-7-show", title: "Compare decimals to hundredths: show what you know",
     skillId: S_ccssMath4NfC7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-nf-c-7","rubric-cards","help-cards"],
@@ -2511,10 +2130,8 @@ const activities: Activity[] = [
   }, [
     "Order these three decimals from LEAST to GREATEST, assuming all refer to the same whole: 0.62, 0.7, 0.08. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Order these three decimals from LEAST to GREATEST, assuming all refer to the same whole: 0.62, 0.7, 0.08. Answer with a single key word, number, tap, or card choice.",
-    "Order these three decimals from LEAST to GREATEST, assuming all refer to the same whole: 0.62, 0.7, 0.08. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched-size hundredths grids, decimal place-value strips, and >, =, < cards on the desk, order these three decimals from LEAST to GREATEST, assuming all refer to the same whole: 0.62, 0.7, 0.08. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-1-instruction", title: "Multiplication as times-as-many: worked example",
     skillId: S_ccssMath4OaA1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-a-1","steps"],
@@ -2522,10 +2139,8 @@ const activities: Activity[] = [
   }, [
     "A multiplication equation does more than count equal groups — it also expresses a 'times as many' comparison between two quantities. Look at 42 = 6 × 7: you can read it as '42 is 6 times as many as 7' (or, because multiplication is commutative, '42 is 7 times as many as 6'). On a tape diagram, draw one bar labeled 7 for the base amount, then line up 6 identical copies of that bar to form 42. Always keep 'times as many' (multiplication) distinct from 'more than' (addition). Follow the worked example step by step; replay or pause any part before continuing.",
     "A multiplication equation does more than count equal groups — it also expresses a 'times as many' comparison between two quantities. Look at 42 = 6 × 7: you can read it as '42 is 6 times as many as 7' (or, because multiplication is commutative, '42 is 7 times as many as 6'). On a tape diagram, draw one bar labeled 7 for the base amount, then line up 6 identical copies of that bar to form 42. Always keep 'times as many' (multiplication) distinct from 'more than' (addition). Listen or read along; use a key word, tap, or card when ready.",
-    "A multiplication equation does more than count equal groups — it also expresses a 'times as many' comparison between two quantities. Look at 42 = 6 × 7: you can read it as '42 is 6 times as many as 7' (or, because multiplication is commutative, '42 is 7 times as many as 6'). On a tape diagram, draw one bar labeled 7 for the base amount, then line up 6 identical copies of that bar to form 42. Always keep 'times as many' (multiplication) distinct from 'more than' (addition). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful linking-cube comparison trains, bar-model strips, and equation matching cards mirroring the lesson board while reading aloud; no response is required yet. Say: A multiplication equation does more than count equal groups — it also expresses a 'times as many' comparison between two quantities. Look at 42 = 6 × 7: you can read it as '42 is 6 times as many as 7' (or, because multiplication is commutative, '42 is 7 times as many as 6'). On a tape diagram, draw one bar labeled 7 for the base amount, then line up 6 identical copies of that bar to form 42. Always keep 'times as many' (multiplication) distinct from 'more than' (addition).",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-1-guided", title: "Multiplication as times-as-many: guided practice",
     skillId: S_ccssMath4OaA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-a-1","steps"],
@@ -2534,10 +2149,8 @@ const activities: Activity[] = [
   }, [
     "How can you read the multiplication equation 42 = 6 × 7 as a times-as-many comparison? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How can you read the multiplication equation 42 = 6 × 7 as a times-as-many comparison? Answer with a single key word, number, tap, or card choice.",
-    "How can you read the multiplication equation 42 = 6 × 7 as a times-as-many comparison? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linking-cube comparison trains, bar-model strips, and equation matching cards on the desk, how can you read the multiplication equation 42 = 6 × 7 as a times-as-many comparison? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-1-independent", title: "Multiplication as times-as-many: independent check",
     skillId: S_ccssMath4OaA1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-a-1"],
@@ -2546,10 +2159,8 @@ const activities: Activity[] = [
   }, [
     "Which multiplication equation translates the verbal statement '54 is 9 times as many as 6'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which multiplication equation translates the verbal statement '54 is 9 times as many as 6'? Answer with a single key word, number, tap, or card choice.",
-    "Which multiplication equation translates the verbal statement '54 is 9 times as many as 6'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linking-cube comparison trains, bar-model strips, and equation matching cards on the desk, which multiplication equation translates the verbal statement '54 is 9 times as many as 6'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-1-match", title: "Multiplication as times-as-many: sort and match",
     skillId: S_ccssMath4OaA1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-a-1"],
@@ -2563,10 +2174,8 @@ const activities: Activity[] = [
   }, [
     "Match each multiplicative comparison sentence to its exact multiplication equation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multiplicative comparison sentence to its exact multiplication equation. Tap, slide, or name each matching pair.",
-    "Match each multiplicative comparison sentence to its exact multiplication equation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful linking-cube comparison trains, bar-model strips, and equation matching cards on the desk, match each multiplicative comparison sentence to its exact multiplication equation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-1-check", title: "Multiplication as times-as-many: formative check",
     skillId: S_ccssMath4OaA1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-a-1","rubric-cards"],
@@ -2575,10 +2184,8 @@ const activities: Activity[] = [
   }, [
     "A tape diagram shows one bar of 9 for Book A and four connected bars of 9 (total 36) for Book B. Which comparison matches this diagram? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tape diagram shows one bar of 9 for Book A and four connected bars of 9 (total 36) for Book B. Which comparison matches this diagram? Answer with a single key word, number, tap, or card choice.",
-    "A tape diagram shows one bar of 9 for Book A and four connected bars of 9 (total 36) for Book B. Which comparison matches this diagram? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linking-cube comparison trains, bar-model strips, and equation matching cards on the desk, a tape diagram shows one bar of 9 for Book A and four connected bars of 9 (total 36) for Book B. Which comparison matches this diagram? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-1-reteach", title: "Multiplication as times-as-many: another way in",
     skillId: S_ccssMath4OaA1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-a-1","steps"],
@@ -2586,10 +2193,8 @@ const activities: Activity[] = [
   }, [
     "Snap together one short stick of 7 cubes and place it at the top of your desk. Underneath, snap together 6 matching sticks of 7 cubes end to end to make one long train of 42 cubes. Point to the long train and read the math sentence straight off your cubes: '42 is 6 times as long as 7, which we write as 42 = 6 × 7.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Snap together one short stick of 7 cubes and place it at the top of your desk. Underneath, snap together 6 matching sticks of 7 cubes end to end to make one long train of 42 cubes. Point to the long train and read the math sentence straight off your cubes: '42 is 6 times as long as 7, which we write as 42 = 6 × 7.' Listen or read along; use a key word, tap, or card when ready.",
-    "Snap together one short stick of 7 cubes and place it at the top of your desk. Underneath, snap together 6 matching sticks of 7 cubes end to end to make one long train of 42 cubes. Point to the long train and read the math sentence straight off your cubes: '42 is 6 times as long as 7, which we write as 42 = 6 × 7.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful linking-cube comparison trains, bar-model strips, and equation matching cards mirroring the lesson board while reading aloud; no response is required yet. Say: Snap together one short stick of 7 cubes and place it at the top of your desk. Underneath, snap together 6 matching sticks of 7 cubes end to end to make one long train of 42 cubes. Point to the long train and read the math sentence straight off your cubes: '42 is 6 times as long as 7, which we write as 42 = 6 × 7.'",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-1-transfer", title: "Multiplication as times-as-many: comparing heights of plants in science class",
     skillId: S_ccssMath4OaA1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -2599,10 +2204,8 @@ const activities: Activity[] = [
   }, [
     "In the school greenhouse, a sunflower stands 48 inches tall while a marigold beside it stands 8 inches tall. Which multiplicative comparison accurately relates their heights? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the school greenhouse, a sunflower stands 48 inches tall while a marigold beside it stands 8 inches tall. Which multiplicative comparison accurately relates their heights? Answer with a single key word, number, tap, or card choice.",
-    "In the school greenhouse, a sunflower stands 48 inches tall while a marigold beside it stands 8 inches tall. Which multiplicative comparison accurately relates their heights? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linking-cube comparison trains, bar-model strips, and equation matching cards on the desk, in the school greenhouse, a sunflower stands 48 inches tall while a marigold beside it stands 8 inches tall. Which multiplicative comparison accurately relates their heights? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-1-show", title: "Multiplication as times-as-many: show what you know",
     skillId: S_ccssMath4OaA1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-a-1","rubric-cards","help-cards"],
@@ -2612,10 +2215,8 @@ const activities: Activity[] = [
   }, [
     "Because multiplication is commutative, the equation 56 = 7 × 8 expresses two true multiplicative comparisons. Which choice states both accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Because multiplication is commutative, the equation 56 = 7 × 8 expresses two true multiplicative comparisons. Which choice states both accurately? Answer with a single key word, number, tap, or card choice.",
-    "Because multiplication is commutative, the equation 56 = 7 × 8 expresses two true multiplicative comparisons. Which choice states both accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful linking-cube comparison trains, bar-model strips, and equation matching cards on the desk, because multiplication is commutative, the equation 56 = 7 × 8 expresses two true multiplicative comparisons. Which choice states both accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-2-instruction", title: "Times-as-many story problems: worked example",
     skillId: S_ccssMath4OaA2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-a-2","steps"],
@@ -2623,10 +2224,8 @@ const activities: Activity[] = [
   }, [
     "Comparison story problems come in two distinct families: additive comparisons ('more than' or 'fewer than', solved with addition or subtraction) and multiplicative comparisons ('times as many' or 'times as much', solved with multiplication or division). Draw a bar model before choosing an operation! When you know the smaller bar and the multiplier, multiply to find the larger bar; when you know the larger bar and the multiplier — such as a $48 backpack costing 6 times as much as a pencil pouch — divide (48 ÷ 6 = 8) to find the smaller bar. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparison story problems come in two distinct families: additive comparisons ('more than' or 'fewer than', solved with addition or subtraction) and multiplicative comparisons ('times as many' or 'times as much', solved with multiplication or division). Draw a bar model before choosing an operation! When you know the smaller bar and the multiplier, multiply to find the larger bar; when you know the larger bar and the multiplier — such as a $48 backpack costing 6 times as much as a pencil pouch — divide (48 ÷ 6 = 8) to find the smaller bar. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparison story problems come in two distinct families: additive comparisons ('more than' or 'fewer than', solved with addition or subtraction) and multiplicative comparisons ('times as many' or 'times as much', solved with multiplication or division). Draw a bar model before choosing an operation! When you know the smaller bar and the multiplier, multiply to find the larger bar; when you know the larger bar and the multiplier — such as a $48 backpack costing 6 times as much as a pencil pouch — divide (48 ÷ 6 = 8) to find the smaller bar. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bar-model comparison templates, colored paper strips, and unknown-letter equation cards mirroring the lesson board while reading aloud; no response is required yet. Say: Comparison story problems come in two distinct families: additive comparisons ('more than' or 'fewer than', solved with addition or subtraction) and multiplicative comparisons ('times as many' or 'times as much', solved with multiplication or division). Draw a bar model before choosing an operation! When you know the smaller bar and the multiplier, multiply to find the larger bar; when you know the larger bar and the multiplier — such as a $48 backpack costing 6 times as much as a pencil pouch — divide (48 ÷ 6 = 8) to find the smaller bar.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-2-guided", title: "Times-as-many story problems: guided practice",
     skillId: S_ccssMath4OaA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-a-2","steps"],
@@ -2635,10 +2234,8 @@ const activities: Activity[] = [
   }, [
     "Jordan gathered 7 sea-glass pebbles on the shore. His older sister gathered 4 times as many pebbles as Jordan. Which equation and solution find his sister's pebble count p? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Jordan gathered 7 sea-glass pebbles on the shore. His older sister gathered 4 times as many pebbles as Jordan. Which equation and solution find his sister's pebble count p? Answer with a single key word, number, tap, or card choice.",
-    "Jordan gathered 7 sea-glass pebbles on the shore. His older sister gathered 4 times as many pebbles as Jordan. Which equation and solution find his sister's pebble count p? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar-model comparison templates, colored paper strips, and unknown-letter equation cards on the desk, jordan gathered 7 sea-glass pebbles on the shore. His older sister gathered 4 times as many pebbles as Jordan. Which equation and solution find his sister's pebble count p? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-2-independent", title: "Times-as-many story problems: independent check",
     skillId: S_ccssMath4OaA2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-a-2"],
@@ -2647,10 +2244,8 @@ const activities: Activity[] = [
   }, [
     "A red backpack costs $48, which is 6 times as much as a pencil pouch. Let c stand for the cost of the pencil pouch. How much does the pencil pouch cost? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A red backpack costs $48, which is 6 times as much as a pencil pouch. Let c stand for the cost of the pencil pouch. How much does the pencil pouch cost? Answer with a single key word, number, tap, or card choice.",
-    "A red backpack costs $48, which is 6 times as much as a pencil pouch. Let c stand for the cost of the pencil pouch. How much does the pencil pouch cost? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar-model comparison templates, colored paper strips, and unknown-letter equation cards on the desk, a red backpack costs $48, which is 6 times as much as a pencil pouch. Let c stand for the cost of the pencil pouch. How much does the pencil pouch cost? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-2-match", title: "Times-as-many story problems: sort and match",
     skillId: S_ccssMath4OaA2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-a-2"],
@@ -2664,10 +2259,8 @@ const activities: Activity[] = [
   }, [
     "Sort each comparison story statement into multiplicative comparison or additive comparison. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each comparison story statement into multiplicative comparison or additive comparison. Tap, slide, or name each matching pair.",
-    "Sort each comparison story statement into multiplicative comparison or additive comparison. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful bar-model comparison templates, colored paper strips, and unknown-letter equation cards on the desk, sort each comparison story statement into multiplicative comparison or additive comparison. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-2-check", title: "Times-as-many story problems: formative check",
     skillId: S_ccssMath4OaA2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-a-2","rubric-cards"],
@@ -2676,10 +2269,8 @@ const activities: Activity[] = [
   }, [
     "A classroom bookshelf holds 36 graphic novels and 9 poetry books. How many times as many graphic novels as poetry books sit on that shelf? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classroom bookshelf holds 36 graphic novels and 9 poetry books. How many times as many graphic novels as poetry books sit on that shelf? Answer with a single key word, number, tap, or card choice.",
-    "A classroom bookshelf holds 36 graphic novels and 9 poetry books. How many times as many graphic novels as poetry books sit on that shelf? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar-model comparison templates, colored paper strips, and unknown-letter equation cards on the desk, a classroom bookshelf holds 36 graphic novels and 9 poetry books. How many times as many graphic novels as poetry books sit on that shelf? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-2-reteach", title: "Times-as-many story problems: another way in",
     skillId: S_ccssMath4OaA2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-a-2","steps"],
@@ -2687,10 +2278,8 @@ const activities: Activity[] = [
   }, [
     "Read every comparison story and ask: 'Which item is the bigger amount, and are we adding an extra piece or repeating equal copies?' Draw one small box labeled c for the pencil pouch and 6 connected boxes of size c totaling $48 for the backpack. Looking at the diagram stops you from blindly multiplying 48 × 6 when the backpack is already the larger amount — instead, splitting 48 across 6 equal boxes immediately reveals c = $8. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read every comparison story and ask: 'Which item is the bigger amount, and are we adding an extra piece or repeating equal copies?' Draw one small box labeled c for the pencil pouch and 6 connected boxes of size c totaling $48 for the backpack. Looking at the diagram stops you from blindly multiplying 48 × 6 when the backpack is already the larger amount — instead, splitting 48 across 6 equal boxes immediately reveals c = $8. Listen or read along; use a key word, tap, or card when ready.",
-    "Read every comparison story and ask: 'Which item is the bigger amount, and are we adding an extra piece or repeating equal copies?' Draw one small box labeled c for the pencil pouch and 6 connected boxes of size c totaling $48 for the backpack. Looking at the diagram stops you from blindly multiplying 48 × 6 when the backpack is already the larger amount — instead, splitting 48 across 6 equal boxes immediately reveals c = $8. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bar-model comparison templates, colored paper strips, and unknown-letter equation cards mirroring the lesson board while reading aloud; no response is required yet. Say: Read every comparison story and ask: 'Which item is the bigger amount, and are we adding an extra piece or repeating equal copies?' Draw one small box labeled c for the pencil pouch and 6 connected boxes of size c totaling $48 for the backpack. Looking at the diagram stops you from blindly multiplying 48 × 6 when the backpack is already the larger amount — instead, splitting 48 across 6 equal boxes immediately reveals c = $8.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-2-transfer", title: "Times-as-many story problems: comparing water containers on a field trip",
     skillId: S_ccssMath4OaA2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -2700,10 +2289,8 @@ const activities: Activity[] = [
   }, [
     "A team cooler holds 24 liters of water, a personal bottle holds 3 liters, and a spare jug holds 3 more liters than the personal bottle. Which statement accurately describes both larger containers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team cooler holds 24 liters of water, a personal bottle holds 3 liters, and a spare jug holds 3 more liters than the personal bottle. Which statement accurately describes both larger containers? Answer with a single key word, number, tap, or card choice.",
-    "A team cooler holds 24 liters of water, a personal bottle holds 3 liters, and a spare jug holds 3 more liters than the personal bottle. Which statement accurately describes both larger containers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar-model comparison templates, colored paper strips, and unknown-letter equation cards on the desk, a team cooler holds 24 liters of water, a personal bottle holds 3 liters, and a spare jug holds 3 more liters than the personal bottle. Which statement accurately describes both larger containers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-a-2-show", title: "Times-as-many story problems: show what you know",
     skillId: S_ccssMath4OaA2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-a-2","rubric-cards","help-cards"],
@@ -2713,10 +2300,8 @@ const activities: Activity[] = [
   }, [
     "A giant tortoise weighs 72 pounds, which is 8 times as heavy as a small terrier. How many pounds does the terrier weigh? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A giant tortoise weighs 72 pounds, which is 8 times as heavy as a small terrier. How many pounds does the terrier weigh? Answer with a single key word, number, tap, or card choice.",
-    "A giant tortoise weighs 72 pounds, which is 8 times as heavy as a small terrier. How many pounds does the terrier weigh? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar-model comparison templates, colored paper strips, and unknown-letter equation cards on the desk, a giant tortoise weighs 72 pounds, which is 8 times as heavy as a small terrier. How many pounds does the terrier weigh? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-b-4-instruction", title: "Factors, multiples, prime and composite: worked example",
     skillId: S_ccssMath4OaB4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-b-4","steps"],
@@ -2724,10 +2309,8 @@ const activities: Activity[] = [
   }, [
     "Factors are whole numbers that multiply together to form a product, while multiples are the skip-count products of a number. To find every factor pair of a number like 24 without missing any, test whole numbers in order starting from 1: 1 × 24, 2 × 12, 3 × 8, 4 × 6 — stop once your next test number (6) repeats a factor you already found. A whole number greater than 1 with exactly two factors (1 and itself) is prime (such as 2, 19, 29, and 37), while a number with more than two factors is composite (such as 21, 33, and 51); the number 1 is neither prime nor composite. Follow the worked example step by step; replay or pause any part before continuing.",
     "Factors are whole numbers that multiply together to form a product, while multiples are the skip-count products of a number. To find every factor pair of a number like 24 without missing any, test whole numbers in order starting from 1: 1 × 24, 2 × 12, 3 × 8, 4 × 6 — stop once your next test number (6) repeats a factor you already found. A whole number greater than 1 with exactly two factors (1 and itself) is prime (such as 2, 19, 29, and 37), while a number with more than two factors is composite (such as 21, 33, and 51); the number 1 is neither prime nor composite. Listen or read along; use a key word, tap, or card when ready.",
-    "Factors are whole numbers that multiply together to form a product, while multiples are the skip-count products of a number. To find every factor pair of a number like 24 without missing any, test whole numbers in order starting from 1: 1 × 24, 2 × 12, 3 × 8, 4 × 6 — stop once your next test number (6) repeats a factor you already found. A whole number greater than 1 with exactly two factors (1 and itself) is prime (such as 2, 19, 29, and 37), while a number with more than two factors is composite (such as 21, 33, and 51); the number 1 is neither prime nor composite. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful square array tiles, 100-charts, and factor-pair T-chart boards mirroring the lesson board while reading aloud; no response is required yet. Say: Factors are whole numbers that multiply together to form a product, while multiples are the skip-count products of a number. To find every factor pair of a number like 24 without missing any, test whole numbers in order starting from 1: 1 × 24, 2 × 12, 3 × 8, 4 × 6 — stop once your next test number (6) repeats a factor you already found. A whole number greater than 1 with exactly two factors (1 and itself) is prime (such as 2, 19, 29, and 37), while a number with more than two factors is composite (such as 21, 33, and 51); the number 1 is neither prime nor composite.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-b-4-guided", title: "Factors, multiples, prime and composite: guided practice",
     skillId: S_ccssMath4OaB4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-b-4","steps"],
@@ -2736,10 +2319,8 @@ const activities: Activity[] = [
   }, [
     "Which list contains ALL factor pairs of the whole number 24? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which list contains ALL factor pairs of the whole number 24? Answer with a single key word, number, tap, or card choice.",
-    "Which list contains ALL factor pairs of the whole number 24? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square array tiles, 100-charts, and factor-pair T-chart boards on the desk, which list contains ALL factor pairs of the whole number 24? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-b-4-independent", title: "Factors, multiples, prime and composite: independent check",
     skillId: S_ccssMath4OaB4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-b-4"],
@@ -2748,10 +2329,8 @@ const activities: Activity[] = [
   }, [
     "Test the factors of each number below. Which whole number is PRIME? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Test the factors of each number below. Which whole number is PRIME? Answer with a single key word, number, tap, or card choice.",
-    "Test the factors of each number below. Which whole number is PRIME? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square array tiles, 100-charts, and factor-pair T-chart boards on the desk, test the factors of each number below. Which whole number is PRIME? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-b-4-match", title: "Factors, multiples, prime and composite: sort and match",
     skillId: S_ccssMath4OaB4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-b-4"],
@@ -2765,10 +2344,8 @@ const activities: Activity[] = [
   }, [
     "Classify each whole number as either a prime number or a composite number using its factor list. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each whole number as either a prime number or a composite number using its factor list. Tap, slide, or name each matching pair.",
-    "Classify each whole number as either a prime number or a composite number using its factor list. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful square array tiles, 100-charts, and factor-pair T-chart boards on the desk, classify each whole number as either a prime number or a composite number using its factor list. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-b-4-check", title: "Factors, multiples, prime and composite: formative check",
     skillId: S_ccssMath4OaB4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-b-4","rubric-cards"],
@@ -2777,10 +2354,8 @@ const activities: Activity[] = [
   }, [
     "Is 78 a multiple of 6? Choose the accurate answer and reason. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Is 78 a multiple of 6? Choose the accurate answer and reason. Answer with a single key word, number, tap, or card choice.",
-    "Is 78 a multiple of 6? Choose the accurate answer and reason. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square array tiles, 100-charts, and factor-pair T-chart boards on the desk, is 78 a multiple of 6? Choose the accurate answer and reason. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-b-4-reteach", title: "Factors, multiples, prime and composite: another way in",
     skillId: S_ccssMath4OaB4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-b-4","steps"],
@@ -2788,10 +2363,8 @@ const activities: Activity[] = [
   }, [
     "Build every possible rectangular array out of square tiles to test whether a number is prime or composite. With 19 tiles, you can build only a single long skinny 1 × 19 strip — no 2-row, 3-row, or 4-row rectangle comes out even, proving 19 is prime! With 21 tiles, you can build both a 1 × 21 strip and a neat 3 × 7 rectangle, proving 21 is composite. Always test divisibility by 2, 3, 5, and 7 on odd numbers like 51 (5 + 1 = 6, so 3 × 17 = 51) before declaring a number prime. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build every possible rectangular array out of square tiles to test whether a number is prime or composite. With 19 tiles, you can build only a single long skinny 1 × 19 strip — no 2-row, 3-row, or 4-row rectangle comes out even, proving 19 is prime! With 21 tiles, you can build both a 1 × 21 strip and a neat 3 × 7 rectangle, proving 21 is composite. Always test divisibility by 2, 3, 5, and 7 on odd numbers like 51 (5 + 1 = 6, so 3 × 17 = 51) before declaring a number prime. Listen or read along; use a key word, tap, or card when ready.",
-    "Build every possible rectangular array out of square tiles to test whether a number is prime or composite. With 19 tiles, you can build only a single long skinny 1 × 19 strip — no 2-row, 3-row, or 4-row rectangle comes out even, proving 19 is prime! With 21 tiles, you can build both a 1 × 21 strip and a neat 3 × 7 rectangle, proving 21 is composite. Always test divisibility by 2, 3, 5, and 7 on odd numbers like 51 (5 + 1 = 6, so 3 × 17 = 51) before declaring a number prime. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful square array tiles, 100-charts, and factor-pair T-chart boards mirroring the lesson board while reading aloud; no response is required yet. Say: Build every possible rectangular array out of square tiles to test whether a number is prime or composite. With 19 tiles, you can build only a single long skinny 1 × 19 strip — no 2-row, 3-row, or 4-row rectangle comes out even, proving 19 is prime! With 21 tiles, you can build both a 1 × 21 strip and a neat 3 × 7 rectangle, proving 21 is composite. Always test divisibility by 2, 3, 5, and 7 on odd numbers like 51 (5 + 1 = 6, so 3 × 17 = 51) before declaring a number prime.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-b-4-transfer", title: "Factors, multiples, prime and composite: arranging chairs for a classroom play",
     skillId: S_ccssMath4OaB4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -2801,10 +2374,8 @@ const activities: Activity[] = [
   }, [
     "Ms. Chen wants to arrange 36 folding chairs into equal rectangular rows with at least 2 rows and at least 2 chairs per row. Which row count will NOT work evenly without leftover chairs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ms. Chen wants to arrange 36 folding chairs into equal rectangular rows with at least 2 rows and at least 2 chairs per row. Which row count will NOT work evenly without leftover chairs? Answer with a single key word, number, tap, or card choice.",
-    "Ms. Chen wants to arrange 36 folding chairs into equal rectangular rows with at least 2 rows and at least 2 chairs per row. Which row count will NOT work evenly without leftover chairs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square array tiles, 100-charts, and factor-pair T-chart boards on the desk, ms. Chen wants to arrange 36 folding chairs into equal rectangular rows with at least 2 rows and at least 2 chairs per row. Which row count will NOT work evenly without leftover chairs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-b-4-show", title: "Factors, multiples, prime and composite: show what you know",
     skillId: S_ccssMath4OaB4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-b-4","rubric-cards","help-cards"],
@@ -2814,10 +2385,8 @@ const activities: Activity[] = [
   }, [
     "Why is 21 classified as a composite number while 23 is classified as a prime number? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is 21 classified as a composite number while 23 is classified as a prime number? Answer with a single key word, number, tap, or card choice.",
-    "Why is 21 classified as a composite number while 23 is classified as a prime number? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful square array tiles, 100-charts, and factor-pair T-chart boards on the desk, why is 21 classified as a composite number while 23 is classified as a prime number? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-c-5-instruction", title: "Patterns that follow a rule: worked example",
     skillId: S_ccssMath4OaC5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-c-5","steps"],
@@ -2825,10 +2394,8 @@ const activities: Activity[] = [
   }, [
     "A pattern rule tells you how to build each new term from the starting number or shape, such as 'Start at 4, add 5' to generate 4, 9, 14, 19, 24. Looking closely at the generated list almost always uncovers hidden features the rule never explicitly mentioned! In 4, 9, 14, 19, 24, the ones digits alternate 4, 9, 4, 9, and the terms alternate even and odd because adding an odd number (5) flips parity every step. On repeating shape patterns, finding the cycle length lets you predict far-off positions using multiples and remainders. Follow the worked example step by step; replay or pause any part before continuing.",
     "A pattern rule tells you how to build each new term from the starting number or shape, such as 'Start at 4, add 5' to generate 4, 9, 14, 19, 24. Looking closely at the generated list almost always uncovers hidden features the rule never explicitly mentioned! In 4, 9, 14, 19, 24, the ones digits alternate 4, 9, 4, 9, and the terms alternate even and odd because adding an odd number (5) flips parity every step. On repeating shape patterns, finding the cycle length lets you predict far-off positions using multiples and remainders. Listen or read along; use a key word, tap, or card when ready.",
-    "A pattern rule tells you how to build each new term from the starting number or shape, such as 'Start at 4, add 5' to generate 4, 9, 14, 19, 24. Looking closely at the generated list almost always uncovers hidden features the rule never explicitly mentioned! In 4, 9, 14, 19, 24, the ones digits alternate 4, 9, 4, 9, and the terms alternate even and odd because adding an odd number (5) flips parity every step. On repeating shape patterns, finding the cycle length lets you predict far-off positions using multiples and remainders. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful input-output pattern tables, 100-charts, and colored pattern-block shapes mirroring the lesson board while reading aloud; no response is required yet. Say: A pattern rule tells you how to build each new term from the starting number or shape, such as 'Start at 4, add 5' to generate 4, 9, 14, 19, 24. Looking closely at the generated list almost always uncovers hidden features the rule never explicitly mentioned! In 4, 9, 14, 19, 24, the ones digits alternate 4, 9, 4, 9, and the terms alternate even and odd because adding an odd number (5) flips parity every step. On repeating shape patterns, finding the cycle length lets you predict far-off positions using multiples and remainders.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-c-5-guided", title: "Patterns that follow a rule: guided practice",
     skillId: S_ccssMath4OaC5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-c-5","steps"],
@@ -2837,10 +2404,8 @@ const activities: Activity[] = [
   }, [
     "Start at 4 and apply the rule 'Add 5' to generate 4, 9, 14, 19, 24. Which hidden feature continues across this pattern even though the rule never stated it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Start at 4 and apply the rule 'Add 5' to generate 4, 9, 14, 19, 24. Which hidden feature continues across this pattern even though the rule never stated it? Answer with a single key word, number, tap, or card choice.",
-    "Start at 4 and apply the rule 'Add 5' to generate 4, 9, 14, 19, 24. Which hidden feature continues across this pattern even though the rule never stated it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output pattern tables, 100-charts, and colored pattern-block shapes on the desk, start at 4 and apply the rule 'Add 5' to generate 4, 9, 14, 19, 24. Which hidden feature continues across this pattern even though the rule never stated it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-c-5-independent", title: "Patterns that follow a rule: independent check",
     skillId: S_ccssMath4OaC5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-c-5"],
@@ -2849,10 +2414,8 @@ const activities: Activity[] = [
   }, [
     "A repeating shape sequence follows the order: triangle, square, pentagon, triangle, square, pentagon. Which shape appears in the 14th position? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A repeating shape sequence follows the order: triangle, square, pentagon, triangle, square, pentagon. Which shape appears in the 14th position? Answer with a single key word, number, tap, or card choice.",
-    "A repeating shape sequence follows the order: triangle, square, pentagon, triangle, square, pentagon. Which shape appears in the 14th position? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output pattern tables, 100-charts, and colored pattern-block shapes on the desk, a repeating shape sequence follows the order: triangle, square, pentagon, triangle, square, pentagon. Which shape appears in the 14th position? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-c-5-match", title: "Patterns that follow a rule: sort and match",
     skillId: S_ccssMath4OaC5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-c-5"],
@@ -2866,10 +2429,8 @@ const activities: Activity[] = [
   }, [
     "Match each pattern rule and opening sequence to the hidden feature that stays true as the pattern continues. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pattern rule and opening sequence to the hidden feature that stays true as the pattern continues. Tap, slide, or name each matching pair.",
-    "Match each pattern rule and opening sequence to the hidden feature that stays true as the pattern continues. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful input-output pattern tables, 100-charts, and colored pattern-block shapes on the desk, match each pattern rule and opening sequence to the hidden feature that stays true as the pattern continues. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-c-5-check", title: "Patterns that follow a rule: formative check",
     skillId: S_ccssMath4OaC5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-c-5","rubric-cards"],
@@ -2878,10 +2439,8 @@ const activities: Activity[] = [
   }, [
     "A number sequence begins at 7 and follows the rule 'Add 6': 7, 13, 19, 25, 31. What is the 7th term, and is it even or odd? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A number sequence begins at 7 and follows the rule 'Add 6': 7, 13, 19, 25, 31. What is the 7th term, and is it even or odd? Answer with a single key word, number, tap, or card choice.",
-    "A number sequence begins at 7 and follows the rule 'Add 6': 7, 13, 19, 25, 31. What is the 7th term, and is it even or odd? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output pattern tables, 100-charts, and colored pattern-block shapes on the desk, a number sequence begins at 7 and follows the rule 'Add 6': 7, 13, 19, 25, 31. What is the 7th term, and is it even or odd? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-c-5-reteach", title: "Patterns that follow a rule: another way in",
     skillId: S_ccssMath4OaC5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-math-4-oa-c-5","steps"],
@@ -2889,10 +2448,8 @@ const activities: Activity[] = [
   }, [
     "Number the positions (1st, 2nd, 3rd, 4th...) right above every term in a two-row table so you can spot patterns both horizontally and vertically. For a 3-shape cycle (triangle, square, pentagon), notice that every multiple of 3 — positions 3, 6, 9, and 12 — lands on a pentagon! From position 12 (pentagon), count just two more steps: 13 is triangle and 14 is square, without having to draw all fourteen shapes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Number the positions (1st, 2nd, 3rd, 4th...) right above every term in a two-row table so you can spot patterns both horizontally and vertically. For a 3-shape cycle (triangle, square, pentagon), notice that every multiple of 3 — positions 3, 6, 9, and 12 — lands on a pentagon! From position 12 (pentagon), count just two more steps: 13 is triangle and 14 is square, without having to draw all fourteen shapes. Listen or read along; use a key word, tap, or card when ready.",
-    "Number the positions (1st, 2nd, 3rd, 4th...) right above every term in a two-row table so you can spot patterns both horizontally and vertically. For a 3-shape cycle (triangle, square, pentagon), notice that every multiple of 3 — positions 3, 6, 9, and 12 — lands on a pentagon! From position 12 (pentagon), count just two more steps: 13 is triangle and 14 is square, without having to draw all fourteen shapes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful input-output pattern tables, 100-charts, and colored pattern-block shapes mirroring the lesson board while reading aloud; no response is required yet. Say: Number the positions (1st, 2nd, 3rd, 4th...) right above every term in a two-row table so you can spot patterns both horizontally and vertically. For a 3-shape cycle (triangle, square, pentagon), notice that every multiple of 3 — positions 3, 6, 9, and 12 — lands on a pentagon! From position 12 (pentagon), count just two more steps: 13 is triangle and 14 is square, without having to draw all fourteen shapes.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-c-5-transfer", title: "Patterns that follow a rule: tracking a savings jar each week",
     skillId: S_ccssMath4OaC5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g4-transfer","band:3-5"],
@@ -2902,10 +2459,8 @@ const activities: Activity[] = [
   }, [
     "Leo puts $6 into his savings jar on Week 1 and adds $6 every week after that ($6, $12, $18, $24). What hidden feature holds for every weekly total, and how much money is in the jar on Week 8? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Leo puts $6 into his savings jar on Week 1 and adds $6 every week after that ($6, $12, $18, $24). What hidden feature holds for every weekly total, and how much money is in the jar on Week 8? Answer with a single key word, number, tap, or card choice.",
-    "Leo puts $6 into his savings jar on Week 1 and adds $6 every week after that ($6, $12, $18, $24). What hidden feature holds for every weekly total, and how much money is in the jar on Week 8? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output pattern tables, 100-charts, and colored pattern-block shapes on the desk, leo puts $6 into his savings jar on Week 1 and adds $6 every week after that ($6, $12, $18, $24). What hidden feature holds for every weekly total, and how much money is in the jar on Week 8? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
-  remActivity({
+  ], "3-5", "math-g4", unclaimedLevels),
+  remWaveActivity({
     id: "math-g4-ccss-math-4-oa-c-5-show", title: "Patterns that follow a rule: show what you know",
     skillId: S_ccssMath4OaC5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-math-4-oa-c-5","rubric-cards","help-cards"],
@@ -2915,9 +2470,7 @@ const activities: Activity[] = [
   }, [
     "Consider the number pattern starting at 3 with the rule 'Add 4': 3, 7, 11, 15, 19, 23. Why can the number 40 NEVER appear anywhere in this pattern? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Consider the number pattern starting at 3 with the rule 'Add 4': 3, 7, 11, 15, 19, 23. Why can the number 40 NEVER appear anywhere in this pattern? Answer with a single key word, number, tap, or card choice.",
-    "Consider the number pattern starting at 3 with the rule 'Add 4': 3, 7, 11, 15, 19, 23. Why can the number 40 NEVER appear anywhere in this pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful input-output pattern tables, 100-charts, and colored pattern-block shapes on the desk, consider the number pattern starting at 3 with the rule 'Add 4': 3, 7, 11, 15, 19, 23. Why can the number 40 NEVER appear anywhere in this pattern? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "math-g4"),
+  ], "3-5", "math-g4", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -2937,7 +2490,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Math · Grade 4 · Skill Lessons · Fall 2026", "3-5", "a straightedge, index-card corner tester, dot grid paper, and colored pencils; polygon sorting cards, a right-angle corner checker, and a two-circle Venn mat; paper shape cutouts, a translucent mirror strip, tracing paper, and a ruler"),
+  levelAdaptations: remWaveLevelAdaptations("Math · Grade 4 · Skill Lessons · Fall 2026", "3-5", "a straightedge, index-card corner tester, dot grid paper, and colored pencils; polygon sorting cards, a right-angle corner checker, and a two-circle Venn mat; paper shape cutouts, a translucent mirror strip, tracing paper, and a ruler", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

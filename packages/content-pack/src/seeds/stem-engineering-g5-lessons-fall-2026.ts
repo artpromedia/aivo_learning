@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 9 skill(s) in `k12w2-engineering-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -51,8 +50,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-engineering-5-wire-quiz-board", "Use a contact as a signal", "STEM and Engineering · Grade 5 · Skill Lessons · Fall 2026 · Grade 5", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Use a contact as a signal: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-compound-machine-instruction", title: "Hand off a lift between two machines: worked example",
     skillId: S_aivoEngineering5BuildCompoundMachine, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-build-compound-machine","steps"],
@@ -60,10 +61,8 @@ const activities: Activity[] = [
   }, [
     "A compound machine combines two or more simple machines into one coordinated system where the output of Stage 1 delivers the load directly into Stage 2's working zone. To lift a 100-gram wooden block cleanly over a 15-centimeter foam barrier, you might slide the block down a guided inclined plane onto the waiting platform of a Class 1 lever, then press the lever's far arm to raise the block above the wall—or roll it into a pulley basket and hoist it over. Tracing the load's exact handoff point between both stages lets engineers spot alignment gaps and tune each transition reliably. Follow the worked example step by step; replay or pause any part before continuing.",
     "A compound machine combines two or more simple machines into one coordinated system where the output of Stage 1 delivers the load directly into Stage 2's working zone. To lift a 100-gram wooden block cleanly over a 15-centimeter foam barrier, you might slide the block down a guided inclined plane onto the waiting platform of a Class 1 lever, then press the lever's far arm to raise the block above the wall—or roll it into a pulley basket and hoist it over. Tracing the load's exact handoff point between both stages lets engineers spot alignment gaps and tune each transition reliably. Listen or read along; use a key word, tap, or card when ready.",
-    "A compound machine combines two or more simple machines into one coordinated system where the output of Stage 1 delivers the load directly into Stage 2's working zone. To lift a 100-gram wooden block cleanly over a 15-centimeter foam barrier, you might slide the block down a guided inclined plane onto the waiting platform of a Class 1 lever, then press the lever's far arm to raise the block above the wall—or roll it into a pulley basket and hoist it over. Tracing the load's exact handoff point between both stages lets engineers spot alignment gaps and tune each transition reliably. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a wooden ramp board, a hinged Class 1 lever platform, a tabletop pulley stand with small basket, a 15-centimeter foam barrier wall, and a 100-gram wooden load block mirroring the lesson board while reading aloud; no response is required yet. Say: A compound machine combines two or more simple machines into one coordinated system where the output of Stage 1 delivers the load directly into Stage 2's working zone. To lift a 100-gram wooden block cleanly over a 15-centimeter foam barrier, you might slide the block down a guided inclined plane onto the waiting platform of a Class 1 lever, then press the lever's far arm to raise the block above the wall—or roll it into a pulley basket and hoist it over. Tracing the load's exact handoff point between both stages lets engineers spot alignment gaps and tune each transition reliably.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-compound-machine-guided", title: "Hand off a lift between two machines: guided practice",
     skillId: S_aivoEngineering5BuildCompoundMachine, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-build-compound-machine","steps"],
@@ -72,10 +71,8 @@ const activities: Activity[] = [
   }, [
     "Your compound lifter uses an inclined plane (Stage 1) to slide a weighted puck into a hanging pulley basket (Stage 2) that hoists the puck over a 15-centimeter barrier. During Test 1, the puck slides off the ramp three centimeters to the left of the basket. What is the best targeted fix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your compound lifter uses an inclined plane (Stage 1) to slide a weighted puck into a hanging pulley basket (Stage 2) that hoists the puck over a 15-centimeter barrier. During Test 1, the puck slides off the ramp three centimeters to the left of the basket. What is the best targeted fix? Answer with a single key word, number, tap, or card choice.",
-    "Your compound lifter uses an inclined plane (Stage 1) to slide a weighted puck into a hanging pulley basket (Stage 2) that hoists the puck over a 15-centimeter barrier. During Test 1, the puck slides off the ramp three centimeters to the left of the basket. What is the best targeted fix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden ramp board, a hinged Class 1 lever platform, a tabletop pulley stand with small basket, a 15-centimeter foam barrier wall, and a 100-gram wooden load block on the desk, your compound lifter uses an inclined plane (Stage 1) to slide a weighted puck into a hanging pulley basket (Stage 2) that hoists the puck over a 15-centimeter barrier. During Test 1, the puck slides off the ramp three centimeters to the left of the basket. What is the best targeted fix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-compound-machine-independent", title: "Hand off a lift between two machines: independent check",
     skillId: S_aivoEngineering5BuildCompoundMachine, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-build-compound-machine"],
@@ -84,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Inspect a two-stage tabletop lifter: Stage 1 is a wheel-and-axle cart rolling along a low ramp up onto a 6-centimeter ledge; Stage 2 is a Class 1 lever waiting on that ledge that lifts the cart 12 centimeters higher to clear a marked wall. Which sequence accurately traces the compound lift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect a two-stage tabletop lifter: Stage 1 is a wheel-and-axle cart rolling along a low ramp up onto a 6-centimeter ledge; Stage 2 is a Class 1 lever waiting on that ledge that lifts the cart 12 centimeters higher to clear a marked wall. Which sequence accurately traces the compound lift? Answer with a single key word, number, tap, or card choice.",
-    "Inspect a two-stage tabletop lifter: Stage 1 is a wheel-and-axle cart rolling along a low ramp up onto a 6-centimeter ledge; Stage 2 is a Class 1 lever waiting on that ledge that lifts the cart 12 centimeters higher to clear a marked wall. Which sequence accurately traces the compound lift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden ramp board, a hinged Class 1 lever platform, a tabletop pulley stand with small basket, a 15-centimeter foam barrier wall, and a 100-gram wooden load block on the desk, inspect a two-stage tabletop lifter: Stage 1 is a wheel-and-axle cart rolling along a low ramp up onto a 6-centimeter ledge; Stage 2 is a Class 1 lever waiting on that ledge that lifts the cart 12 centimeters higher to clear a marked wall. Which sequence accurately traces the compound lift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-compound-machine-match", title: "Hand off a lift between two machines: sort and match",
     skillId: S_aivoEngineering5BuildCompoundMachine, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-build-compound-machine"],
@@ -101,10 +96,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of a ramp-and-pulley compound lifter to its role in moving a load over a barrier. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each part of a ramp-and-pulley compound lifter to its role in moving a load over a barrier. Tap, slide, or name each matching pair.",
-    "Match each part of a ramp-and-pulley compound lifter to its role in moving a load over a barrier. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a wooden ramp board, a hinged Class 1 lever platform, a tabletop pulley stand with small basket, a 15-centimeter foam barrier wall, and a 100-gram wooden load block on the desk, match each part of a ramp-and-pulley compound lifter to its role in moving a load over a barrier. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-compound-machine-check", title: "Hand off a lift between two machines: formative check",
     skillId: S_aivoEngineering5BuildCompoundMachine, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-build-compound-machine","rubric-cards"],
@@ -113,10 +106,8 @@ const activities: Activity[] = [
   }, [
     "A student lays a ramp on the left side of the desk and sets up an unconnected pulley on the right side of the desk, then picks up the load by hand to carry it between them. Why is this setup NOT a true compound machine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student lays a ramp on the left side of the desk and sets up an unconnected pulley on the right side of the desk, then picks up the load by hand to carry it between them. Why is this setup NOT a true compound machine? Answer with a single key word, number, tap, or card choice.",
-    "A student lays a ramp on the left side of the desk and sets up an unconnected pulley on the right side of the desk, then picks up the load by hand to carry it between them. Why is this setup NOT a true compound machine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden ramp board, a hinged Class 1 lever platform, a tabletop pulley stand with small basket, a 15-centimeter foam barrier wall, and a 100-gram wooden load block on the desk, a student lays a ramp on the left side of the desk and sets up an unconnected pulley on the right side of the desk, then picks up the load by hand to carry it between them. Why is this setup NOT a true compound machine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-compound-machine-reteach", title: "Hand off a lift between two machines: another way in",
     skillId: S_aivoEngineering5BuildCompoundMachine, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-build-compound-machine","steps"],
@@ -124,10 +115,8 @@ const activities: Activity[] = [
   }, [
     "Think of a compound machine like a relay team passing a baton cleanly inside the handoff zone. Stage 1 might be a gentle inclined plane that brings your small load right onto a waiting lever pad or into a pulley cradle; Stage 2 takes over at that exact spot and hoists the load up and over the marked barrier. Before testing the full run, trace your finger along Stage 1's exit and Stage 2's entrance—smooth handoffs turn two ordinary simple machines into one capable multi-stage system. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a compound machine like a relay team passing a baton cleanly inside the handoff zone. Stage 1 might be a gentle inclined plane that brings your small load right onto a waiting lever pad or into a pulley cradle; Stage 2 takes over at that exact spot and hoists the load up and over the marked barrier. Before testing the full run, trace your finger along Stage 1's exit and Stage 2's entrance—smooth handoffs turn two ordinary simple machines into one capable multi-stage system. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a compound machine like a relay team passing a baton cleanly inside the handoff zone. Stage 1 might be a gentle inclined plane that brings your small load right onto a waiting lever pad or into a pulley cradle; Stage 2 takes over at that exact spot and hoists the load up and over the marked barrier. Before testing the full run, trace your finger along Stage 1's exit and Stage 2's entrance—smooth handoffs turn two ordinary simple machines into one capable multi-stage system. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a wooden ramp board, a hinged Class 1 lever platform, a tabletop pulley stand with small basket, a 15-centimeter foam barrier wall, and a 100-gram wooden load block mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a compound machine like a relay team passing a baton cleanly inside the handoff zone. Stage 1 might be a gentle inclined plane that brings your small load right onto a waiting lever pad or into a pulley cradle; Stage 2 takes over at that exact spot and hoists the load up and over the marked barrier. Before testing the full run, trace your finger along Stage 1's exit and Stage 2's entrance—smooth handoffs turn two ordinary simple machines into one capable multi-stage system.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-compound-machine-transfer", title: "Hand off a lift between two machines: loading grain onto a barn loft",
     skillId: S_aivoEngineering5BuildCompoundMachine, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g5-transfer","band:3-5"],
@@ -137,10 +126,8 @@ const activities: Activity[] = [
   }, [
     "A small farm uses a motorized inclined conveyor belt to carry grain sacks from a wagon bed directly onto a rope-and-pulley lift platform that raises them over the upper loft railing. Why is this two-stage layout classified as a compound machine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A small farm uses a motorized inclined conveyor belt to carry grain sacks from a wagon bed directly onto a rope-and-pulley lift platform that raises them over the upper loft railing. Why is this two-stage layout classified as a compound machine? Answer with a single key word, number, tap, or card choice.",
-    "A small farm uses a motorized inclined conveyor belt to carry grain sacks from a wagon bed directly onto a rope-and-pulley lift platform that raises them over the upper loft railing. Why is this two-stage layout classified as a compound machine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden ramp board, a hinged Class 1 lever platform, a tabletop pulley stand with small basket, a 15-centimeter foam barrier wall, and a 100-gram wooden load block on the desk, a small farm uses a motorized inclined conveyor belt to carry grain sacks from a wagon bed directly onto a rope-and-pulley lift platform that raises them over the upper loft railing. Why is this two-stage layout classified as a compound machine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-compound-machine-show", title: "Hand off a lift between two machines: show what you know",
     skillId: S_aivoEngineering5BuildCompoundMachine, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-build-compound-machine","rubric-cards","help-cards"],
@@ -150,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "Trace three tabletop prototypes built to move a 100 g block over a 15 cm barrier: Device A uses one tall vertical pulley alone; Device B uses a ramp that dumps the block cleanly onto a lever platform whose press clears the 15 cm wall; Device C uses a ramp that drops the block onto the desk beside an empty lever. Which prototype demonstrates a working compound machine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace three tabletop prototypes built to move a 100 g block over a 15 cm barrier: Device A uses one tall vertical pulley alone; Device B uses a ramp that dumps the block cleanly onto a lever platform whose press clears the 15 cm wall; Device C uses a ramp that drops the block onto the desk beside an empty lever. Which prototype demonstrates a working compound machine? Answer with a single key word, number, tap, or card choice.",
-    "Trace three tabletop prototypes built to move a 100 g block over a 15 cm barrier: Device A uses one tall vertical pulley alone; Device B uses a ramp that dumps the block cleanly onto a lever platform whose press clears the 15 cm wall; Device C uses a ramp that drops the block onto the desk beside an empty lever. Which prototype demonstrates a working compound machine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden ramp board, a hinged Class 1 lever platform, a tabletop pulley stand with small basket, a 15-centimeter foam barrier wall, and a 100-gram wooden load block on the desk, trace three tabletop prototypes built to move a 100 g block over a 15 cm barrier: Device A uses one tall vertical pulley alone; Device B uses a ramp that dumps the block cleanly onto a lever platform whose press clears the 15 cm wall; Device C uses a ramp that drops the block onto the desk beside an empty lever. Which prototype demonstrates a working compound machine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-to-budget-instruction", title: "Buy only what the bridge needs: worked example",
     skillId: S_aivoEngineering5BuildToBudget, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-build-to-budget","steps"],
@@ -161,10 +146,8 @@ const activities: Activity[] = [
   }, [
     "Real civil engineers never have unlimited money—every extra beam and fastener adds cost that must stay inside the project budget. Start from the listed unit prices—for example, $2 per craft stick and $1 per 10 centimeters of tape—and calculate the exact material total for each candidate bridge plan before buying supplies. If a strong plan comes out over budget, you must redesign intelligently: trim decorative or lightly loaded sticks while keeping core structural braces so your affordable build still carries the full test load. Follow the worked example step by step; replay or pause any part before continuing.",
     "Real civil engineers never have unlimited money—every extra beam and fastener adds cost that must stay inside the project budget. Start from the listed unit prices—for example, $2 per craft stick and $1 per 10 centimeters of tape—and calculate the exact material total for each candidate bridge plan before buying supplies. If a strong plan comes out over budget, you must redesign intelligently: trim decorative or lightly loaded sticks while keeping core structural braces so your affordable build still carries the full test load. Listen or read along; use a key word, tap, or card when ready.",
-    "Real civil engineers never have unlimited money—every extra beam and fastener adds cost that must stay inside the project budget. Start from the listed unit prices—for example, $2 per craft stick and $1 per 10 centimeters of tape—and calculate the exact material total for each candidate bridge plan before buying supplies. If a strong plan comes out over budget, you must redesign intelligently: trim decorative or lightly loaded sticks while keeping core structural braces so your affordable build still carries the full test load. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful craft sticks, measured masking tape strips, a unit price list, a budget worksheet, a 25 cm bridge gap, and a 300-gram test mass mirroring the lesson board while reading aloud; no response is required yet. Say: Real civil engineers never have unlimited money—every extra beam and fastener adds cost that must stay inside the project budget. Start from the listed unit prices—for example, $2 per craft stick and $1 per 10 centimeters of tape—and calculate the exact material total for each candidate bridge plan before buying supplies. If a strong plan comes out over budget, you must redesign intelligently: trim decorative or lightly loaded sticks while keeping core structural braces so your affordable build still carries the full test load.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-to-budget-guided", title: "Buy only what the bridge needs: guided practice",
     skillId: S_aivoEngineering5BuildToBudget, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-build-to-budget","steps"],
@@ -173,10 +156,8 @@ const activities: Activity[] = [
   }, [
     "Your bridge budget is $30, with craft sticks priced at $2 each and tape priced at $1 per 10 cm strip. Plan A uses 12 sticks and 50 cm of tape; Plan B uses 14 sticks and 50 cm of tape. Which plan stays within the $30 budget? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your bridge budget is $30, with craft sticks priced at $2 each and tape priced at $1 per 10 cm strip. Plan A uses 12 sticks and 50 cm of tape; Plan B uses 14 sticks and 50 cm of tape. Which plan stays within the $30 budget? Answer with a single key word, number, tap, or card choice.",
-    "Your bridge budget is $30, with craft sticks priced at $2 each and tape priced at $1 per 10 cm strip. Plan A uses 12 sticks and 50 cm of tape; Plan B uses 14 sticks and 50 cm of tape. Which plan stays within the $30 budget? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful craft sticks, measured masking tape strips, a unit price list, a budget worksheet, a 25 cm bridge gap, and a 300-gram test mass on the desk, your bridge budget is $30, with craft sticks priced at $2 each and tape priced at $1 per 10 cm strip. Plan A uses 12 sticks and 50 cm of tape; Plan B uses 14 sticks and 50 cm of tape. Which plan stays within the $30 budget? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-to-budget-independent", title: "Buy only what the bridge needs: independent check",
     skillId: S_aivoEngineering5BuildToBudget, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-build-to-budget"],
@@ -185,10 +166,8 @@ const activities: Activity[] = [
   }, [
     "Using a price list of $3 per craft stick and $2 per 10 cm strip of tape on a $40 budget, compare two bridge plans: Plan 1 needs 11 sticks and 40 cm of tape; Plan 2 needs 10 sticks and 40 cm of tape. What are their exact totals, and which plan is affordable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using a price list of $3 per craft stick and $2 per 10 cm strip of tape on a $40 budget, compare two bridge plans: Plan 1 needs 11 sticks and 40 cm of tape; Plan 2 needs 10 sticks and 40 cm of tape. What are their exact totals, and which plan is affordable? Answer with a single key word, number, tap, or card choice.",
-    "Using a price list of $3 per craft stick and $2 per 10 cm strip of tape on a $40 budget, compare two bridge plans: Plan 1 needs 11 sticks and 40 cm of tape; Plan 2 needs 10 sticks and 40 cm of tape. What are their exact totals, and which plan is affordable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful craft sticks, measured masking tape strips, a unit price list, a budget worksheet, a 25 cm bridge gap, and a 300-gram test mass on the desk, using a price list of $3 per craft stick and $2 per 10 cm strip of tape on a $40 budget, compare two bridge plans: Plan 1 needs 11 sticks and 40 cm of tape; Plan 2 needs 10 sticks and 40 cm of tape. What are their exact totals, and which plan is affordable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-to-budget-match", title: "Buy only what the bridge needs: sort and match",
     skillId: S_aivoEngineering5BuildToBudget, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-build-to-budget"],
@@ -202,10 +181,8 @@ const activities: Activity[] = [
   }, [
     "Using $2 per stick and $1 per 10 cm of tape on a $30 budget, sort each bridge bill of materials as Within Budget or Over Budget. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Using $2 per stick and $1 per 10 cm of tape on a $30 budget, sort each bridge bill of materials as Within Budget or Over Budget. Tap, slide, or name each matching pair.",
-    "Using $2 per stick and $1 per 10 cm of tape on a $30 budget, sort each bridge bill of materials as Within Budget or Over Budget. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful craft sticks, measured masking tape strips, a unit price list, a budget worksheet, a 25 cm bridge gap, and a 300-gram test mass on the desk, using $2 per stick and $1 per 10 cm of tape on a $30 budget, sort each bridge bill of materials as Within Budget or Over Budget. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-to-budget-check", title: "Buy only what the bridge needs: formative check",
     skillId: S_aivoEngineering5BuildToBudget, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-build-to-budget","rubric-cards"],
@@ -214,10 +191,8 @@ const activities: Activity[] = [
   }, [
     "A team's truss bridge carries 400 g easily, yet its bill comes to $46 against a $40 cap (sticks cost $2 each, 10 cm tape costs $1). How should they revise the plan to save $6 without weakening the main load path? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team's truss bridge carries 400 g easily, yet its bill comes to $46 against a $40 cap (sticks cost $2 each, 10 cm tape costs $1). How should they revise the plan to save $6 without weakening the main load path? Answer with a single key word, number, tap, or card choice.",
-    "A team's truss bridge carries 400 g easily, yet its bill comes to $46 against a $40 cap (sticks cost $2 each, 10 cm tape costs $1). How should they revise the plan to save $6 without weakening the main load path? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful craft sticks, measured masking tape strips, a unit price list, a budget worksheet, a 25 cm bridge gap, and a 300-gram test mass on the desk, a team's truss bridge carries 400 g easily, yet its bill comes to $46 against a $40 cap (sticks cost $2 each, 10 cm tape costs $1). How should they revise the plan to save $6 without weakening the main load path? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-to-budget-reteach", title: "Buy only what the bridge needs: another way in",
     skillId: S_aivoEngineering5BuildToBudget, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-build-to-budget","steps"],
@@ -225,10 +200,8 @@ const activities: Activity[] = [
   }, [
     "Treat a bridge budget like shopping for groceries with a fixed cash envelope. Write two lines for every plan: Line 1 = (Number of sticks) × (Price per stick); Line 2 = (Number of 10 cm tape strips) × (Price per strip); then add Line 1 + Line 2! Compare that total directly against your budget ceiling BEFORE building. If a strong plan runs $4 over budget, look for excess sticks carrying very little force—trimming waste keeps strength high and cost inside the cap. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a bridge budget like shopping for groceries with a fixed cash envelope. Write two lines for every plan: Line 1 = (Number of sticks) × (Price per stick); Line 2 = (Number of 10 cm tape strips) × (Price per strip); then add Line 1 + Line 2! Compare that total directly against your budget ceiling BEFORE building. If a strong plan runs $4 over budget, look for excess sticks carrying very little force—trimming waste keeps strength high and cost inside the cap. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a bridge budget like shopping for groceries with a fixed cash envelope. Write two lines for every plan: Line 1 = (Number of sticks) × (Price per stick); Line 2 = (Number of 10 cm tape strips) × (Price per strip); then add Line 1 + Line 2! Compare that total directly against your budget ceiling BEFORE building. If a strong plan runs $4 over budget, look for excess sticks carrying very little force—trimming waste keeps strength high and cost inside the cap. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful craft sticks, measured masking tape strips, a unit price list, a budget worksheet, a 25 cm bridge gap, and a 300-gram test mass mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a bridge budget like shopping for groceries with a fixed cash envelope. Write two lines for every plan: Line 1 = (Number of sticks) × (Price per stick); Line 2 = (Number of 10 cm tape strips) × (Price per strip); then add Line 1 + Line 2! Compare that total directly against your budget ceiling BEFORE building. If a strong plan runs $4 over budget, look for excess sticks carrying very little force—trimming waste keeps strength high and cost inside the cap.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-to-budget-transfer", title: "Buy only what the bridge needs: budgeting a park boardwalk section",
     skillId: S_aivoEngineering5BuildToBudget, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g5-transfer","band:3-5"],
@@ -238,10 +211,8 @@ const activities: Activity[] = [
   }, [
     "A town trail crew has a $50 supply cap per footbridge panel, paying $5 per cedar plank and $2 per steel bolt. Design X uses 8 planks and 5 bolts; Design Y uses 9 planks and 4 bolts. Which panel design stays within the $50 limit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town trail crew has a $50 supply cap per footbridge panel, paying $5 per cedar plank and $2 per steel bolt. Design X uses 8 planks and 5 bolts; Design Y uses 9 planks and 4 bolts. Which panel design stays within the $50 limit? Answer with a single key word, number, tap, or card choice.",
-    "A town trail crew has a $50 supply cap per footbridge panel, paying $5 per cedar plank and $2 per steel bolt. Design X uses 8 planks and 5 bolts; Design Y uses 9 planks and 4 bolts. Which panel design stays within the $50 limit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful craft sticks, measured masking tape strips, a unit price list, a budget worksheet, a 25 cm bridge gap, and a 300-gram test mass on the desk, a town trail crew has a $50 supply cap per footbridge panel, paying $5 per cedar plank and $2 per steel bolt. Design X uses 8 planks and 5 bolts; Design Y uses 9 planks and 4 bolts. Which panel design stays within the $50 limit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-build-to-budget-show", title: "Buy only what the bridge needs: show what you know",
     skillId: S_aivoEngineering5BuildToBudget, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-build-to-budget","rubric-cards","help-cards"],
@@ -251,10 +222,8 @@ const activities: Activity[] = [
   }, [
     "Challenge rules: $2 per stick, $1 per 10 cm tape, $32 max budget, must carry 300 g across a 25 cm span. Bridge Alpha: 15 sticks + 40 cm tape, holds 350 g. Bridge Beta: 13 sticks + 50 cm tape, holds 300 g. Bridge Gamma: 10 sticks + 30 cm tape, collapses onto tray at 150 g. Which bridge satisfies both the budget and load criteria? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Challenge rules: $2 per stick, $1 per 10 cm tape, $32 max budget, must carry 300 g across a 25 cm span. Bridge Alpha: 15 sticks + 40 cm tape, holds 350 g. Bridge Beta: 13 sticks + 50 cm tape, holds 300 g. Bridge Gamma: 10 sticks + 30 cm tape, collapses onto tray at 150 g. Which bridge satisfies both the budget and load criteria? Answer with a single key word, number, tap, or card choice.",
-    "Challenge rules: $2 per stick, $1 per 10 cm tape, $32 max budget, must carry 300 g across a 25 cm span. Bridge Alpha: 15 sticks + 40 cm tape, holds 350 g. Bridge Beta: 13 sticks + 50 cm tape, holds 300 g. Bridge Gamma: 10 sticks + 30 cm tape, collapses onto tray at 150 g. Which bridge satisfies both the budget and load criteria? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful craft sticks, measured masking tape strips, a unit price list, a budget worksheet, a 25 cm bridge gap, and a 300-gram test mass on the desk, challenge rules: $2 per stick, $1 per 10 cm tape, $32 max budget, must carry 300 g across a 25 cm span. Bridge Alpha: 15 sticks + 40 cm tape, holds 350 g. Bridge Beta: 13 sticks + 50 cm tape, holds 300 g. Bridge Gamma: 10 sticks + 30 cm tape, collapses onto tray at 150 g. Which bridge satisfies both the budget and load criteria? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-compute-ramp-advantage-instruction", title: "Predict a ramp's force reduction: worked example",
     skillId: S_aivoEngineering5ComputeRampAdvantage, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-compute-ramp-advantage","steps"],
@@ -262,10 +231,8 @@ const activities: Activity[] = [
   }, [
     "Engineers predict a ramp's force reduction BEFORE touching the load by computing its Ideal Mechanical Advantage (IMA): divide the ramp's sloped length by its vertical rise (IMA = Length ÷ Rise). A 120-centimeter ramp climbing a 30-centimeter rise has an IMA of 120 ÷ 30 = 4, predicting that a 12-newton block would ideally need only 12 ÷ 4 = 3 newtons of uphill pull. Next, you check reality with a spring scale by computing Actual Mechanical Advantage (AMA = Load Weight ÷ Measured Steady Uphill Pull): if friction raises the measured pull to 4 newtons, AMA = 12 ÷ 4 = 3—slightly lower than the ideal 4 because sliding friction opposes motion. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineers predict a ramp's force reduction BEFORE touching the load by computing its Ideal Mechanical Advantage (IMA): divide the ramp's sloped length by its vertical rise (IMA = Length ÷ Rise). A 120-centimeter ramp climbing a 30-centimeter rise has an IMA of 120 ÷ 30 = 4, predicting that a 12-newton block would ideally need only 12 ÷ 4 = 3 newtons of uphill pull. Next, you check reality with a spring scale by computing Actual Mechanical Advantage (AMA = Load Weight ÷ Measured Steady Uphill Pull): if friction raises the measured pull to 4 newtons, AMA = 12 ÷ 4 = 3—slightly lower than the ideal 4 because sliding friction opposes motion. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineers predict a ramp's force reduction BEFORE touching the load by computing its Ideal Mechanical Advantage (IMA): divide the ramp's sloped length by its vertical rise (IMA = Length ÷ Rise). A 120-centimeter ramp climbing a 30-centimeter rise has an IMA of 120 ÷ 30 = 4, predicting that a 12-newton block would ideally need only 12 ÷ 4 = 3 newtons of uphill pull. Next, you check reality with a spring scale by computing Actual Mechanical Advantage (AMA = Load Weight ÷ Measured Steady Uphill Pull): if friction raises the measured pull to 4 newtons, AMA = 12 ÷ 4 = 3—slightly lower than the ideal 4 because sliding friction opposes motion. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a wooden ramp with metric ruler, a vertical shelf block, a 12 N hooked test load, a calibrated spring scale, and a two-column calculation table mirroring the lesson board while reading aloud; no response is required yet. Say: Engineers predict a ramp's force reduction BEFORE touching the load by computing its Ideal Mechanical Advantage (IMA): divide the ramp's sloped length by its vertical rise (IMA = Length ÷ Rise). A 120-centimeter ramp climbing a 30-centimeter rise has an IMA of 120 ÷ 30 = 4, predicting that a 12-newton block would ideally need only 12 ÷ 4 = 3 newtons of uphill pull. Next, you check reality with a spring scale by computing Actual Mechanical Advantage (AMA = Load Weight ÷ Measured Steady Uphill Pull): if friction raises the measured pull to 4 newtons, AMA = 12 ÷ 4 = 3—slightly lower than the ideal 4 because sliding friction opposes motion.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-compute-ramp-advantage-guided", title: "Predict a ramp's force reduction: guided practice",
     skillId: S_aivoEngineering5ComputeRampAdvantage, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-compute-ramp-advantage","steps"],
@@ -274,10 +241,8 @@ const activities: Activity[] = [
   }, [
     "Before testing a wooden block, you measure a smooth ramp that is 100 centimeters long and climbs to a shelf 25 centimeters high. What is the ramp's Ideal Mechanical Advantage (Length ÷ Rise)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before testing a wooden block, you measure a smooth ramp that is 100 centimeters long and climbs to a shelf 25 centimeters high. What is the ramp's Ideal Mechanical Advantage (Length ÷ Rise)? Answer with a single key word, number, tap, or card choice.",
-    "Before testing a wooden block, you measure a smooth ramp that is 100 centimeters long and climbs to a shelf 25 centimeters high. What is the ramp's Ideal Mechanical Advantage (Length ÷ Rise)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden ramp with metric ruler, a vertical shelf block, a 12 N hooked test load, a calibrated spring scale, and a two-column calculation table on the desk, before testing a wooden block, you measure a smooth ramp that is 100 centimeters long and climbs to a shelf 25 centimeters high. What is the ramp's Ideal Mechanical Advantage (Length ÷ Rise)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-compute-ramp-advantage-independent", title: "Predict a ramp's force reduction: independent check",
     skillId: S_aivoEngineering5ComputeRampAdvantage, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-compute-ramp-advantage"],
@@ -286,10 +251,8 @@ const activities: Activity[] = [
   }, [
     "A ramp is 90 centimeters long and rises 30 centimeters vertically (ideal advantage = 3.0). When your group pulls a 12 N wooden crate steadily up the ramp, the spring scale reads 5 N, giving a measured advantage of 12 ÷ 5 = 2.4. Why is the measured ratio (2.4) smaller than the ideal ratio (3.0)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A ramp is 90 centimeters long and rises 30 centimeters vertically (ideal advantage = 3.0). When your group pulls a 12 N wooden crate steadily up the ramp, the spring scale reads 5 N, giving a measured advantage of 12 ÷ 5 = 2.4. Why is the measured ratio (2.4) smaller than the ideal ratio (3.0)? Answer with a single key word, number, tap, or card choice.",
-    "A ramp is 90 centimeters long and rises 30 centimeters vertically (ideal advantage = 3.0). When your group pulls a 12 N wooden crate steadily up the ramp, the spring scale reads 5 N, giving a measured advantage of 12 ÷ 5 = 2.4. Why is the measured ratio (2.4) smaller than the ideal ratio (3.0)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden ramp with metric ruler, a vertical shelf block, a 12 N hooked test load, a calibrated spring scale, and a two-column calculation table on the desk, a ramp is 90 centimeters long and rises 30 centimeters vertically (ideal advantage = 3.0). When your group pulls a 12 N wooden crate steadily up the ramp, the spring scale reads 5 N, giving a measured advantage of 12 ÷ 5 = 2.4. Why is the measured ratio (2.4) smaller than the ideal ratio (3.0)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-compute-ramp-advantage-match", title: "Predict a ramp's force reduction: sort and match",
     skillId: S_aivoEngineering5ComputeRampAdvantage, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-compute-ramp-advantage"],
@@ -303,10 +266,8 @@ const activities: Activity[] = [
   }, [
     "Match each ramp measurement formula or number to what it represents in a mechanical-advantage check. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each ramp measurement formula or number to what it represents in a mechanical-advantage check. Tap, slide, or name each matching pair.",
-    "Match each ramp measurement formula or number to what it represents in a mechanical-advantage check. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a wooden ramp with metric ruler, a vertical shelf block, a 12 N hooked test load, a calibrated spring scale, and a two-column calculation table on the desk, match each ramp measurement formula or number to what it represents in a mechanical-advantage check. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-compute-ramp-advantage-check", title: "Predict a ramp's force reduction: formative check",
     skillId: S_aivoEngineering5ComputeRampAdvantage, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-compute-ramp-advantage","rubric-cards"],
@@ -315,10 +276,8 @@ const activities: Activity[] = [
   }, [
     "A student computes an ideal ramp advantage of 4 for an 80 cm ramp rising 20 cm, then measures an uphill pull of 6 N on a 12 N wooden sled. What is the ramp's measured (actual) mechanical advantage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student computes an ideal ramp advantage of 4 for an 80 cm ramp rising 20 cm, then measures an uphill pull of 6 N on a 12 N wooden sled. What is the ramp's measured (actual) mechanical advantage? Answer with a single key word, number, tap, or card choice.",
-    "A student computes an ideal ramp advantage of 4 for an 80 cm ramp rising 20 cm, then measures an uphill pull of 6 N on a 12 N wooden sled. What is the ramp's measured (actual) mechanical advantage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden ramp with metric ruler, a vertical shelf block, a 12 N hooked test load, a calibrated spring scale, and a two-column calculation table on the desk, a student computes an ideal ramp advantage of 4 for an 80 cm ramp rising 20 cm, then measures an uphill pull of 6 N on a 12 N wooden sled. What is the ramp's measured (actual) mechanical advantage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-compute-ramp-advantage-reteach", title: "Predict a ramp's force reduction: another way in",
     skillId: S_aivoEngineering5ComputeRampAdvantage, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-compute-ramp-advantage","steps"],
@@ -326,10 +285,8 @@ const activities: Activity[] = [
   }, [
     "Keep two crisp division ratios side by side on your lab card. Geometry prediction first: Ideal Advantage = Ramp Length ÷ Vertical Height (how many times longer the ramp is than the straight climb). Spring-scale test second: Actual Advantage = Load Weight ÷ Steady Uphill Pull (how many times smaller your real pull was than lifting straight up). Because real wood and plastic always create a bit of rubbing friction, your actual spring-scale ratio will sit cleanly below—never above—your ideal geometry prediction! Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep two crisp division ratios side by side on your lab card. Geometry prediction first: Ideal Advantage = Ramp Length ÷ Vertical Height (how many times longer the ramp is than the straight climb). Spring-scale test second: Actual Advantage = Load Weight ÷ Steady Uphill Pull (how many times smaller your real pull was than lifting straight up). Because real wood and plastic always create a bit of rubbing friction, your actual spring-scale ratio will sit cleanly below—never above—your ideal geometry prediction! Listen or read along; use a key word, tap, or card when ready.",
-    "Keep two crisp division ratios side by side on your lab card. Geometry prediction first: Ideal Advantage = Ramp Length ÷ Vertical Height (how many times longer the ramp is than the straight climb). Spring-scale test second: Actual Advantage = Load Weight ÷ Steady Uphill Pull (how many times smaller your real pull was than lifting straight up). Because real wood and plastic always create a bit of rubbing friction, your actual spring-scale ratio will sit cleanly below—never above—your ideal geometry prediction! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a wooden ramp with metric ruler, a vertical shelf block, a 12 N hooked test load, a calibrated spring scale, and a two-column calculation table mirroring the lesson board while reading aloud; no response is required yet. Say: Keep two crisp division ratios side by side on your lab card. Geometry prediction first: Ideal Advantage = Ramp Length ÷ Vertical Height (how many times longer the ramp is than the straight climb). Spring-scale test second: Actual Advantage = Load Weight ÷ Steady Uphill Pull (how many times smaller your real pull was than lifting straight up). Because real wood and plastic always create a bit of rubbing friction, your actual spring-scale ratio will sit cleanly below—never above—your ideal geometry prediction!",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-compute-ramp-advantage-transfer", title: "Predict a ramp's force reduction: loading a heavy sound speaker into a van",
     skillId: S_aivoEngineering5ComputeRampAdvantage, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g5-transfer","band:3-5"],
@@ -339,10 +296,8 @@ const activities: Activity[] = [
   }, [
     "A school audio crew sets a 240-centimeter ramp up to a van floor 60 centimeters off the ground (IMA = 4) to roll up a 200 N wheeled speaker cabinet. What is the ideal uphill push, and what should they expect on a real spring-scale check? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school audio crew sets a 240-centimeter ramp up to a van floor 60 centimeters off the ground (IMA = 4) to roll up a 200 N wheeled speaker cabinet. What is the ideal uphill push, and what should they expect on a real spring-scale check? Answer with a single key word, number, tap, or card choice.",
-    "A school audio crew sets a 240-centimeter ramp up to a van floor 60 centimeters off the ground (IMA = 4) to roll up a 200 N wheeled speaker cabinet. What is the ideal uphill push, and what should they expect on a real spring-scale check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden ramp with metric ruler, a vertical shelf block, a 12 N hooked test load, a calibrated spring scale, and a two-column calculation table on the desk, a school audio crew sets a 240-centimeter ramp up to a van floor 60 centimeters off the ground (IMA = 4) to roll up a 200 N wheeled speaker cabinet. What is the ideal uphill push, and what should they expect on a real spring-scale check? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-compute-ramp-advantage-show", title: "Predict a ramp's force reduction: show what you know",
     skillId: S_aivoEngineering5ComputeRampAdvantage, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-compute-ramp-advantage","rubric-cards","help-cards"],
@@ -352,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "A ramp measures 80 cm long with a 20 cm vertical rise. A 16 N weighted sled takes a steady 5 N pull up the ramp on a spring scale. Which pair gives the exact ideal advantage and measured advantage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A ramp measures 80 cm long with a 20 cm vertical rise. A 16 N weighted sled takes a steady 5 N pull up the ramp on a spring scale. Which pair gives the exact ideal advantage and measured advantage? Answer with a single key word, number, tap, or card choice.",
-    "A ramp measures 80 cm long with a 20 cm vertical rise. A 16 N weighted sled takes a steady 5 N pull up the ramp on a spring scale. Which pair gives the exact ideal advantage and measured advantage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden ramp with metric ruler, a vertical shelf block, a 12 N hooked test load, a calibrated spring scale, and a two-column calculation table on the desk, a ramp measures 80 cm long with a 20 cm vertical rise. A 16 N weighted sled takes a steady 5 N pull up the ramp on a spring scale. Which pair gives the exact ideal advantage and measured advantage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-graph-beam-sag-instruction", title: "Plot a beam's bend as loads rise: worked example",
     skillId: S_aivoEngineering5GraphBeamSag, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-graph-beam-sag","steps"],
@@ -363,10 +316,8 @@ const activities: Activity[] = [
   }, [
     "A single sag reading tells you only one snapshot, whereas graphing deflection across four increasing load steps reveals how a beam responds as forces grow. Start by reading the unloaded center height from a clamped vertical millimeter ruler—say, 100 mm above the desk. Hang four safe equal load steps at that fixed center mark (2 N, 4 N, 6 N, and 8 N), recording the loaded height each time, and subtract (Unloaded Height − Loaded Height) to get true deflection in millimeters. Plotting load in newtons along the horizontal x-axis and deflection in millimeters along the vertical y-axis turns raw numbers into a clear structural response curve. Follow the worked example step by step; replay or pause any part before continuing.",
     "A single sag reading tells you only one snapshot, whereas graphing deflection across four increasing load steps reveals how a beam responds as forces grow. Start by reading the unloaded center height from a clamped vertical millimeter ruler—say, 100 mm above the desk. Hang four safe equal load steps at that fixed center mark (2 N, 4 N, 6 N, and 8 N), recording the loaded height each time, and subtract (Unloaded Height − Loaded Height) to get true deflection in millimeters. Plotting load in newtons along the horizontal x-axis and deflection in millimeters along the vertical y-axis turns raw numbers into a clear structural response curve. Listen or read along; use a key word, tap, or card when ready.",
-    "A single sag reading tells you only one snapshot, whereas graphing deflection across four increasing load steps reveals how a beam responds as forces grow. Start by reading the unloaded center height from a clamped vertical millimeter ruler—say, 100 mm above the desk. Hang four safe equal load steps at that fixed center mark (2 N, 4 N, 6 N, and 8 N), recording the loaded height each time, and subtract (Unloaded Height − Loaded Height) to get true deflection in millimeters. Plotting load in newtons along the horizontal x-axis and deflection in millimeters along the vertical y-axis turns raw numbers into a clear structural response curve. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a wooden test beam across fixed end supports, a clamped vertical millimeter ruler at the center mark, four equal 2 N slotted weights, and millimeter-vs.-newton coordinate graph paper mirroring the lesson board while reading aloud; no response is required yet. Say: A single sag reading tells you only one snapshot, whereas graphing deflection across four increasing load steps reveals how a beam responds as forces grow. Start by reading the unloaded center height from a clamped vertical millimeter ruler—say, 100 mm above the desk. Hang four safe equal load steps at that fixed center mark (2 N, 4 N, 6 N, and 8 N), recording the loaded height each time, and subtract (Unloaded Height − Loaded Height) to get true deflection in millimeters. Plotting load in newtons along the horizontal x-axis and deflection in millimeters along the vertical y-axis turns raw numbers into a clear structural response curve.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-graph-beam-sag-guided", title: "Plot a beam's bend as loads rise: guided practice",
     skillId: S_aivoEngineering5GraphBeamSag, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-graph-beam-sag","steps"],
@@ -375,10 +326,8 @@ const activities: Activity[] = [
   }, [
     "Your wooden beam's unloaded center sits at 120 mm on the clamped vertical ruler. After hanging a 6 N slotted weight at the center mark, the beam drops to 108 mm. What deflection value (in millimeters) should you plot for the 6 N load? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your wooden beam's unloaded center sits at 120 mm on the clamped vertical ruler. After hanging a 6 N slotted weight at the center mark, the beam drops to 108 mm. What deflection value (in millimeters) should you plot for the 6 N load? Answer with a single key word, number, tap, or card choice.",
-    "Your wooden beam's unloaded center sits at 120 mm on the clamped vertical ruler. After hanging a 6 N slotted weight at the center mark, the beam drops to 108 mm. What deflection value (in millimeters) should you plot for the 6 N load? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden test beam across fixed end supports, a clamped vertical millimeter ruler at the center mark, four equal 2 N slotted weights, and millimeter-vs.-newton coordinate graph paper on the desk, your wooden beam's unloaded center sits at 120 mm on the clamped vertical ruler. After hanging a 6 N slotted weight at the center mark, the beam drops to 108 mm. What deflection value (in millimeters) should you plot for the 6 N load? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-graph-beam-sag-independent", title: "Plot a beam's bend as loads rise: independent check",
     skillId: S_aivoEngineering5GraphBeamSag, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-graph-beam-sag"],
@@ -387,10 +336,8 @@ const activities: Activity[] = [
   }, [
     "Look at four points plotted on a beam-response graph with Load (N) on the horizontal axis and Deflection (mm) on the vertical axis: (2 N, 4 mm), (4 N, 8 mm), (6 N, 12 mm), (8 N, 16 mm). What trend does this straight rising line show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at four points plotted on a beam-response graph with Load (N) on the horizontal axis and Deflection (mm) on the vertical axis: (2 N, 4 mm), (4 N, 8 mm), (6 N, 12 mm), (8 N, 16 mm). What trend does this straight rising line show? Answer with a single key word, number, tap, or card choice.",
-    "Look at four points plotted on a beam-response graph with Load (N) on the horizontal axis and Deflection (mm) on the vertical axis: (2 N, 4 mm), (4 N, 8 mm), (6 N, 12 mm), (8 N, 16 mm). What trend does this straight rising line show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden test beam across fixed end supports, a clamped vertical millimeter ruler at the center mark, four equal 2 N slotted weights, and millimeter-vs.-newton coordinate graph paper on the desk, look at four points plotted on a beam-response graph with Load (N) on the horizontal axis and Deflection (mm) on the vertical axis: (2 N, 4 mm), (4 N, 8 mm), (6 N, 12 mm), (8 N, 16 mm). What trend does this straight rising line show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-graph-beam-sag-match", title: "Plot a beam's bend as loads rise: sort and match",
     skillId: S_aivoEngineering5GraphBeamSag, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-graph-beam-sag"],
@@ -404,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "Match each step in graphing a beam's load-deflection curve to its correct graphing action. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step in graphing a beam's load-deflection curve to its correct graphing action. Tap, slide, or name each matching pair.",
-    "Match each step in graphing a beam's load-deflection curve to its correct graphing action. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a wooden test beam across fixed end supports, a clamped vertical millimeter ruler at the center mark, four equal 2 N slotted weights, and millimeter-vs.-newton coordinate graph paper on the desk, match each step in graphing a beam's load-deflection curve to its correct graphing action. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-graph-beam-sag-check", title: "Plot a beam's bend as loads rise: formative check",
     skillId: S_aivoEngineering5GraphBeamSag, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-graph-beam-sag","rubric-cards"],
@@ -416,10 +361,8 @@ const activities: Activity[] = [
   }, [
     "Instead of subtracting from the 100 mm unloaded beam height, a student plots the raw ruler heights directly—(2 N, 97 mm), (4 N, 94 mm), (6 N, 91 mm), (8 N, 88 mm)—and labels the y-axis 'Deflection (mm).' What is inaccurate about that graph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Instead of subtracting from the 100 mm unloaded beam height, a student plots the raw ruler heights directly—(2 N, 97 mm), (4 N, 94 mm), (6 N, 91 mm), (8 N, 88 mm)—and labels the y-axis 'Deflection (mm).' What is inaccurate about that graph? Answer with a single key word, number, tap, or card choice.",
-    "Instead of subtracting from the 100 mm unloaded beam height, a student plots the raw ruler heights directly—(2 N, 97 mm), (4 N, 94 mm), (6 N, 91 mm), (8 N, 88 mm)—and labels the y-axis 'Deflection (mm).' What is inaccurate about that graph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden test beam across fixed end supports, a clamped vertical millimeter ruler at the center mark, four equal 2 N slotted weights, and millimeter-vs.-newton coordinate graph paper on the desk, instead of subtracting from the 100 mm unloaded beam height, a student plots the raw ruler heights directly—(2 N, 97 mm), (4 N, 94 mm), (6 N, 91 mm), (8 N, 88 mm)—and labels the y-axis 'Deflection (mm).' What is inaccurate about that graph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-graph-beam-sag-reteach", title: "Plot a beam's bend as loads rise: another way in",
     skillId: S_aivoEngineering5GraphBeamSag, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-graph-beam-sag","steps"],
@@ -427,10 +370,8 @@ const activities: Activity[] = [
   }, [
     "Think of measuring how deep a trampoline dips when friends step onto the center. If the empty trampoline mat sits 100 cm off the grass and dips to 95 cm with one person, it did NOT dip 95 cm—it dipped 100 − 95 = 5 cm! Always build a three-column table before graphing: Column 1 = Load (N), Column 2 = Loaded Ruler Height (mm), Column 3 = Deflection = Unloaded − Loaded (mm). Then plot (Load, Deflection) starting from (0 N, 0 mm) so your graph cleanly rises as load increases. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of measuring how deep a trampoline dips when friends step onto the center. If the empty trampoline mat sits 100 cm off the grass and dips to 95 cm with one person, it did NOT dip 95 cm—it dipped 100 − 95 = 5 cm! Always build a three-column table before graphing: Column 1 = Load (N), Column 2 = Loaded Ruler Height (mm), Column 3 = Deflection = Unloaded − Loaded (mm). Then plot (Load, Deflection) starting from (0 N, 0 mm) so your graph cleanly rises as load increases. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of measuring how deep a trampoline dips when friends step onto the center. If the empty trampoline mat sits 100 cm off the grass and dips to 95 cm with one person, it did NOT dip 95 cm—it dipped 100 − 95 = 5 cm! Always build a three-column table before graphing: Column 1 = Load (N), Column 2 = Loaded Ruler Height (mm), Column 3 = Deflection = Unloaded − Loaded (mm). Then plot (Load, Deflection) starting from (0 N, 0 mm) so your graph cleanly rises as load increases. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a wooden test beam across fixed end supports, a clamped vertical millimeter ruler at the center mark, four equal 2 N slotted weights, and millimeter-vs.-newton coordinate graph paper mirroring the lesson board while reading aloud; no response is required yet. Say: Think of measuring how deep a trampoline dips when friends step onto the center. If the empty trampoline mat sits 100 cm off the grass and dips to 95 cm with one person, it did NOT dip 95 cm—it dipped 100 − 95 = 5 cm! Always build a three-column table before graphing: Column 1 = Load (N), Column 2 = Loaded Ruler Height (mm), Column 3 = Deflection = Unloaded − Loaded (mm). Then plot (Load, Deflection) starting from (0 N, 0 mm) so your graph cleanly rises as load increases.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-graph-beam-sag-transfer", title: "Plot a beam's bend as loads rise: testing a library shelf bracket",
     skillId: S_aivoEngineering5GraphBeamSag, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g5-transfer","band:3-5"],
@@ -440,10 +381,8 @@ const activities: Activity[] = [
   }, [
     "Engineers test a shelf bracket across four safe load steps and plot (5 N, 3 mm), (10 N, 6 mm), (15 N, 9 mm), and (20 N, 12 mm). If the bracket continues bending steadily at this exact rate, what deflection should they predict at 25 N? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Engineers test a shelf bracket across four safe load steps and plot (5 N, 3 mm), (10 N, 6 mm), (15 N, 9 mm), and (20 N, 12 mm). If the bracket continues bending steadily at this exact rate, what deflection should they predict at 25 N? Answer with a single key word, number, tap, or card choice.",
-    "Engineers test a shelf bracket across four safe load steps and plot (5 N, 3 mm), (10 N, 6 mm), (15 N, 9 mm), and (20 N, 12 mm). If the bracket continues bending steadily at this exact rate, what deflection should they predict at 25 N? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden test beam across fixed end supports, a clamped vertical millimeter ruler at the center mark, four equal 2 N slotted weights, and millimeter-vs.-newton coordinate graph paper on the desk, engineers test a shelf bracket across four safe load steps and plot (5 N, 3 mm), (10 N, 6 mm), (15 N, 9 mm), and (20 N, 12 mm). If the bracket continues bending steadily at this exact rate, what deflection should they predict at 25 N? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-graph-beam-sag-show", title: "Plot a beam's bend as loads rise: show what you know",
     skillId: S_aivoEngineering5GraphBeamSag, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-graph-beam-sag","rubric-cards","help-cards"],
@@ -453,10 +392,8 @@ const activities: Activity[] = [
   }, [
     "A beam's unloaded center height is 90 mm. Loaded center heights at four safe steps are: 1 N → 88 mm; 2 N → 86 mm; 3 N → 84 mm; 4 N → 82 mm. Which list of (Load, Deflection) ordered pairs should be plotted on the graph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A beam's unloaded center height is 90 mm. Loaded center heights at four safe steps are: 1 N → 88 mm; 2 N → 86 mm; 3 N → 84 mm; 4 N → 82 mm. Which list of (Load, Deflection) ordered pairs should be plotted on the graph? Answer with a single key word, number, tap, or card choice.",
-    "A beam's unloaded center height is 90 mm. Loaded center heights at four safe steps are: 1 N → 88 mm; 2 N → 86 mm; 3 N → 84 mm; 4 N → 82 mm. Which list of (Load, Deflection) ordered pairs should be plotted on the graph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a wooden test beam across fixed end supports, a clamped vertical millimeter ruler at the center mark, four equal 2 N slotted weights, and millimeter-vs.-newton coordinate graph paper on the desk, a beam's unloaded center height is 90 mm. Loaded center heights at four safe steps are: 1 N → 88 mm; 2 N → 86 mm; 3 N → 84 mm; 4 N → 82 mm. Which list of (Load, Deflection) ordered pairs should be plotted on the graph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-rank-bridge-types-instruction", title: "Compare bridge performance per gram: worked example",
     skillId: S_aivoEngineering5RankBridgeTypes, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-rank-bridge-types","steps"],
@@ -464,10 +401,8 @@ const activities: Activity[] = [
   }, [
     "A giant bulky bridge that holds 600 grams is not necessarily engineered better than a sleek lightweight bridge that holds 500 grams—structural engineers rank efficiency by strength per gram! Build beam, arch, and truss models across the exact same 30-centimeter span, weigh each bridge's own mass on a digital gram scale, and load each in guarded equal 50-gram steps behind a clear safety shield. Divide each model's greatest supported load by its own mass (g ÷ g); and whenever a sturdy bridge hits the 1,000-gram safe test cap without breaking, stop safely and label its score as a lower bound (at least 1,000 ÷ mass). Follow the worked example step by step; replay or pause any part before continuing.",
     "A giant bulky bridge that holds 600 grams is not necessarily engineered better than a sleek lightweight bridge that holds 500 grams—structural engineers rank efficiency by strength per gram! Build beam, arch, and truss models across the exact same 30-centimeter span, weigh each bridge's own mass on a digital gram scale, and load each in guarded equal 50-gram steps behind a clear safety shield. Divide each model's greatest supported load by its own mass (g ÷ g); and whenever a sturdy bridge hits the 1,000-gram safe test cap without breaking, stop safely and label its score as a lower bound (at least 1,000 ÷ mass). Listen or read along; use a key word, tap, or card when ready.",
-    "A giant bulky bridge that holds 600 grams is not necessarily engineered better than a sleek lightweight bridge that holds 500 grams—structural engineers rank efficiency by strength per gram! Build beam, arch, and truss models across the exact same 30-centimeter span, weigh each bridge's own mass on a digital gram scale, and load each in guarded equal 50-gram steps behind a clear safety shield. Divide each model's greatest supported load by its own mass (g ÷ g); and whenever a sturdy bridge hits the 1,000-gram safe test cap without breaking, stop safely and label its score as a lower bound (at least 1,000 ÷ mass). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful beam, arch, and truss model bridges spanning an identical 30 cm gap, a digital gram scale, a guarded clear test box, equal 50-gram test weights, and a 1,000-gram safe test cap sign mirroring the lesson board while reading aloud; no response is required yet. Say: A giant bulky bridge that holds 600 grams is not necessarily engineered better than a sleek lightweight bridge that holds 500 grams—structural engineers rank efficiency by strength per gram! Build beam, arch, and truss models across the exact same 30-centimeter span, weigh each bridge's own mass on a digital gram scale, and load each in guarded equal 50-gram steps behind a clear safety shield. Divide each model's greatest supported load by its own mass (g ÷ g); and whenever a sturdy bridge hits the 1,000-gram safe test cap without breaking, stop safely and label its score as a lower bound (at least 1,000 ÷ mass).",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-rank-bridge-types-guided", title: "Compare bridge performance per gram: guided practice",
     skillId: S_aivoEngineering5RankBridgeTypes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-rank-bridge-types","steps"],
@@ -476,10 +411,8 @@ const activities: Activity[] = [
   }, [
     "Three bridges built for the same 30 cm span are weighed and tested behind the safety screen: Beam (20 g mass) held 240 g; Arch (30 g mass) held 750 g; Truss (25 g mass) held 900 g. Which ranking orders them from highest to lowest strength per gram? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three bridges built for the same 30 cm span are weighed and tested behind the safety screen: Beam (20 g mass) held 240 g; Arch (30 g mass) held 750 g; Truss (25 g mass) held 900 g. Which ranking orders them from highest to lowest strength per gram? Answer with a single key word, number, tap, or card choice.",
-    "Three bridges built for the same 30 cm span are weighed and tested behind the safety screen: Beam (20 g mass) held 240 g; Arch (30 g mass) held 750 g; Truss (25 g mass) held 900 g. Which ranking orders them from highest to lowest strength per gram? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful beam, arch, and truss model bridges spanning an identical 30 cm gap, a digital gram scale, a guarded clear test box, equal 50-gram test weights, and a 1,000-gram safe test cap sign on the desk, three bridges built for the same 30 cm span are weighed and tested behind the safety screen: Beam (20 g mass) held 240 g; Arch (30 g mass) held 750 g; Truss (25 g mass) held 900 g. Which ranking orders them from highest to lowest strength per gram? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-rank-bridge-types-independent", title: "Compare bridge performance per gram: independent check",
     skillId: S_aivoEngineering5RankBridgeTypes, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-rank-bridge-types"],
@@ -488,10 +421,8 @@ const activities: Activity[] = [
   }, [
     "Two bridges cross the exact same 30 cm span: Heavy Beam weighs 40 g and supports 800 g before snapping; Light Arch weighs 20 g and supports 700 g before snapping. Which bridge achieved the higher strength-to-weight efficiency, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two bridges cross the exact same 30 cm span: Heavy Beam weighs 40 g and supports 800 g before snapping; Light Arch weighs 20 g and supports 700 g before snapping. Which bridge achieved the higher strength-to-weight efficiency, and why? Answer with a single key word, number, tap, or card choice.",
-    "Two bridges cross the exact same 30 cm span: Heavy Beam weighs 40 g and supports 800 g before snapping; Light Arch weighs 20 g and supports 700 g before snapping. Which bridge achieved the higher strength-to-weight efficiency, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful beam, arch, and truss model bridges spanning an identical 30 cm gap, a digital gram scale, a guarded clear test box, equal 50-gram test weights, and a 1,000-gram safe test cap sign on the desk, two bridges cross the exact same 30 cm span: Heavy Beam weighs 40 g and supports 800 g before snapping; Light Arch weighs 20 g and supports 700 g before snapping. Which bridge achieved the higher strength-to-weight efficiency, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-rank-bridge-types-match", title: "Compare bridge performance per gram: sort and match",
     skillId: S_aivoEngineering5RankBridgeTypes, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-rank-bridge-types"],
@@ -505,10 +436,8 @@ const activities: Activity[] = [
   }, [
     "Match each bridge-comparison measurement or testing rule to its engineering meaning. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each bridge-comparison measurement or testing rule to its engineering meaning. Tap, slide, or name each matching pair.",
-    "Match each bridge-comparison measurement or testing rule to its engineering meaning. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful beam, arch, and truss model bridges spanning an identical 30 cm gap, a digital gram scale, a guarded clear test box, equal 50-gram test weights, and a 1,000-gram safe test cap sign on the desk, match each bridge-comparison measurement or testing rule to its engineering meaning. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-rank-bridge-types-check", title: "Compare bridge performance per gram: formative check",
     skillId: S_aivoEngineering5RankBridgeTypes, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-rank-bridge-types","rubric-cards"],
@@ -517,10 +446,8 @@ const activities: Activity[] = [
   }, [
     "During guarded equal-step loading with a 1,000-gram safe test cap, a 25-gram truss bridge holds the entire 1,000 grams cleanly with zero cracking or bending. How should the engineer report its strength per gram? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During guarded equal-step loading with a 1,000-gram safe test cap, a 25-gram truss bridge holds the entire 1,000 grams cleanly with zero cracking or bending. How should the engineer report its strength per gram? Answer with a single key word, number, tap, or card choice.",
-    "During guarded equal-step loading with a 1,000-gram safe test cap, a 25-gram truss bridge holds the entire 1,000 grams cleanly with zero cracking or bending. How should the engineer report its strength per gram? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful beam, arch, and truss model bridges spanning an identical 30 cm gap, a digital gram scale, a guarded clear test box, equal 50-gram test weights, and a 1,000-gram safe test cap sign on the desk, during guarded equal-step loading with a 1,000-gram safe test cap, a 25-gram truss bridge holds the entire 1,000 grams cleanly with zero cracking or bending. How should the engineer report its strength per gram? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-rank-bridge-types-reteach", title: "Compare bridge performance per gram: another way in",
     skillId: S_aivoEngineering5RankBridgeTypes, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-rank-bridge-types","steps"],
@@ -528,10 +455,8 @@ const activities: Activity[] = [
   }, [
     "Imagine two hikers carrying backpacks up a mountain: Hiker A weighs 40 kg and carries 20 kg (half their body weight), while Hiker B weighs 20 kg and carries 18 kg (nearly their full body weight!). Dividing load carried by bridge mass reveals who works hardest per gram of material. Always check three rules for a fair ranking: identical span length, weigh every bridge dry BEFORE testing, and whenever a bridge reaches the classroom's safe weight cap unbroken, write 'at least' (≥) so you report an honest lower bound instead of pretending you saw it break! Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine two hikers carrying backpacks up a mountain: Hiker A weighs 40 kg and carries 20 kg (half their body weight), while Hiker B weighs 20 kg and carries 18 kg (nearly their full body weight!). Dividing load carried by bridge mass reveals who works hardest per gram of material. Always check three rules for a fair ranking: identical span length, weigh every bridge dry BEFORE testing, and whenever a bridge reaches the classroom's safe weight cap unbroken, write 'at least' (≥) so you report an honest lower bound instead of pretending you saw it break! Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine two hikers carrying backpacks up a mountain: Hiker A weighs 40 kg and carries 20 kg (half their body weight), while Hiker B weighs 20 kg and carries 18 kg (nearly their full body weight!). Dividing load carried by bridge mass reveals who works hardest per gram of material. Always check three rules for a fair ranking: identical span length, weigh every bridge dry BEFORE testing, and whenever a bridge reaches the classroom's safe weight cap unbroken, write 'at least' (≥) so you report an honest lower bound instead of pretending you saw it break! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful beam, arch, and truss model bridges spanning an identical 30 cm gap, a digital gram scale, a guarded clear test box, equal 50-gram test weights, and a 1,000-gram safe test cap sign mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine two hikers carrying backpacks up a mountain: Hiker A weighs 40 kg and carries 20 kg (half their body weight), while Hiker B weighs 20 kg and carries 18 kg (nearly their full body weight!). Dividing load carried by bridge mass reveals who works hardest per gram of material. Always check three rules for a fair ranking: identical span length, weigh every bridge dry BEFORE testing, and whenever a bridge reaches the classroom's safe weight cap unbroken, write 'at least' (≥) so you report an honest lower bound instead of pretending you saw it break!",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-rank-bridge-types-transfer", title: "Compare bridge performance per gram: selecting model airplane wing ribs",
     skillId: S_aivoEngineering5RankBridgeTypes, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g5-transfer","band:3-5"],
@@ -541,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "Model aircraft designers test two identical-span wing ribs up to a 1,200 g safe test cap: Solid Rib (mass 60 g) breaks at 900 g (15 g/g); Hollow Truss Rib (mass 30 g) carries the full 1,200 g cap unbroken. How should designers compare them? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Model aircraft designers test two identical-span wing ribs up to a 1,200 g safe test cap: Solid Rib (mass 60 g) breaks at 900 g (15 g/g); Hollow Truss Rib (mass 30 g) carries the full 1,200 g cap unbroken. How should designers compare them? Answer with a single key word, number, tap, or card choice.",
-    "Model aircraft designers test two identical-span wing ribs up to a 1,200 g safe test cap: Solid Rib (mass 60 g) breaks at 900 g (15 g/g); Hollow Truss Rib (mass 30 g) carries the full 1,200 g cap unbroken. How should designers compare them? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful beam, arch, and truss model bridges spanning an identical 30 cm gap, a digital gram scale, a guarded clear test box, equal 50-gram test weights, and a 1,000-gram safe test cap sign on the desk, model aircraft designers test two identical-span wing ribs up to a 1,200 g safe test cap: Solid Rib (mass 60 g) breaks at 900 g (15 g/g); Hollow Truss Rib (mass 30 g) carries the full 1,200 g cap unbroken. How should designers compare them? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-rank-bridge-types-show", title: "Compare bridge performance per gram: show what you know",
     skillId: S_aivoEngineering5RankBridgeTypes, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-rank-bridge-types","rubric-cards","help-cards"],
@@ -554,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "Inspect guarded 30 cm span test data (safe test cap = 1,000 g): Beam = 25 g mass, broke at 300 g; Arch = 40 g mass, broke at 800 g; Truss = 20 g mass, held 1,000 g cap unbroken. Which summary calculates and ranks every bridge accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect guarded 30 cm span test data (safe test cap = 1,000 g): Beam = 25 g mass, broke at 300 g; Arch = 40 g mass, broke at 800 g; Truss = 20 g mass, held 1,000 g cap unbroken. Which summary calculates and ranks every bridge accurately? Answer with a single key word, number, tap, or card choice.",
-    "Inspect guarded 30 cm span test data (safe test cap = 1,000 g): Beam = 25 g mass, broke at 300 g; Arch = 40 g mass, broke at 800 g; Truss = 20 g mass, held 1,000 g cap unbroken. Which summary calculates and ranks every bridge accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful beam, arch, and truss model bridges spanning an identical 30 cm gap, a digital gram scale, a guarded clear test box, equal 50-gram test weights, and a 1,000-gram safe test cap sign on the desk, inspect guarded 30 cm span test data (safe test cap = 1,000 g): Beam = 25 g mass, broke at 300 g; Arch = 40 g mass, broke at 800 g; Truss = 20 g mass, held 1,000 g cap unbroken. Which summary calculates and ranks every bridge accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-show-force-distance-trade-instruction", title: "Measure rope used per rise: worked example",
     skillId: S_aivoEngineering5ShowForceDistanceTrade, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-show-force-distance-trade","steps"],
@@ -565,10 +486,8 @@ const activities: Activity[] = [
   }, [
     "In engineering physics, simple machines never give you energy for free—they trade smaller pulling force for longer pulling distance! When you lift a 12-newton basket 20 centimeters straight up by hand, you pull with 12 newtons across 20 centimeters of rope. When you switch to a movable pulley supported by two vertical rope sections, cutting your steady pull nearly in half (about 6 newtons) requires pulling TWICE as much rope—40 centimeters—to raise the basket that exact same 20 centimeters! Marking both the basket's starting height and a tape flag on the pulled rope lets you measure that exact 2-to-1 trade directly. Follow the worked example step by step; replay or pause any part before continuing.",
     "In engineering physics, simple machines never give you energy for free—they trade smaller pulling force for longer pulling distance! When you lift a 12-newton basket 20 centimeters straight up by hand, you pull with 12 newtons across 20 centimeters of rope. When you switch to a movable pulley supported by two vertical rope sections, cutting your steady pull nearly in half (about 6 newtons) requires pulling TWICE as much rope—40 centimeters—to raise the basket that exact same 20 centimeters! Marking both the basket's starting height and a tape flag on the pulled rope lets you measure that exact 2-to-1 trade directly. Listen or read along; use a key word, tap, or card when ready.",
-    "In engineering physics, simple machines never give you energy for free—they trade smaller pulling force for longer pulling distance! When you lift a 12-newton basket 20 centimeters straight up by hand, you pull with 12 newtons across 20 centimeters of rope. When you switch to a movable pulley supported by two vertical rope sections, cutting your steady pull nearly in half (about 6 newtons) requires pulling TWICE as much rope—40 centimeters—to raise the basket that exact same 20 centimeters! Marking both the basket's starting height and a tape flag on the pulled rope lets you measure that exact 2-to-1 trade directly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a movable pulley rig with two supporting rope sections, a 12 N basket load, clip-on colored rope travel markers, two vertical meter sticks, and a spring scale mirroring the lesson board while reading aloud; no response is required yet. Say: In engineering physics, simple machines never give you energy for free—they trade smaller pulling force for longer pulling distance! When you lift a 12-newton basket 20 centimeters straight up by hand, you pull with 12 newtons across 20 centimeters of rope. When you switch to a movable pulley supported by two vertical rope sections, cutting your steady pull nearly in half (about 6 newtons) requires pulling TWICE as much rope—40 centimeters—to raise the basket that exact same 20 centimeters! Marking both the basket's starting height and a tape flag on the pulled rope lets you measure that exact 2-to-1 trade directly.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-show-force-distance-trade-guided", title: "Measure rope used per rise: guided practice",
     skillId: S_aivoEngineering5ShowForceDistanceTrade, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-show-force-distance-trade","steps"],
@@ -577,10 +496,8 @@ const activities: Activity[] = [
   }, [
     "You clip a bright marker onto the free end of a two-strand movable pulley rope and lift the hanging basket steadily from 10 cm to 25 cm above the desk (a 15 cm vertical rise). How many centimeters of rope must pass upward through your hand? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You clip a bright marker onto the free end of a two-strand movable pulley rope and lift the hanging basket steadily from 10 cm to 25 cm above the desk (a 15 cm vertical rise). How many centimeters of rope must pass upward through your hand? Answer with a single key word, number, tap, or card choice.",
-    "You clip a bright marker onto the free end of a two-strand movable pulley rope and lift the hanging basket steadily from 10 cm to 25 cm above the desk (a 15 cm vertical rise). How many centimeters of rope must pass upward through your hand? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a movable pulley rig with two supporting rope sections, a 12 N basket load, clip-on colored rope travel markers, two vertical meter sticks, and a spring scale on the desk, you clip a bright marker onto the free end of a two-strand movable pulley rope and lift the hanging basket steadily from 10 cm to 25 cm above the desk (a 15 cm vertical rise). How many centimeters of rope must pass upward through your hand? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-show-force-distance-trade-independent", title: "Measure rope used per rise: independent check",
     skillId: S_aivoEngineering5ShowForceDistanceTrade, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-show-force-distance-trade"],
@@ -589,10 +506,8 @@ const activities: Activity[] = [
   }, [
     "Compare raising an 8 N basket by 25 cm two ways: Direct vertical lift uses 8 N of force over 25 cm of rope travel; Two-strand movable pulley uses about 4.2 N of force. How much rope travels through your hand during the movable-pulley lift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare raising an 8 N basket by 25 cm two ways: Direct vertical lift uses 8 N of force over 25 cm of rope travel; Two-strand movable pulley uses about 4.2 N of force. How much rope travels through your hand during the movable-pulley lift? Answer with a single key word, number, tap, or card choice.",
-    "Compare raising an 8 N basket by 25 cm two ways: Direct vertical lift uses 8 N of force over 25 cm of rope travel; Two-strand movable pulley uses about 4.2 N of force. How much rope travels through your hand during the movable-pulley lift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a movable pulley rig with two supporting rope sections, a 12 N basket load, clip-on colored rope travel markers, two vertical meter sticks, and a spring scale on the desk, compare raising an 8 N basket by 25 cm two ways: Direct vertical lift uses 8 N of force over 25 cm of rope travel; Two-strand movable pulley uses about 4.2 N of force. How much rope travels through your hand during the movable-pulley lift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-show-force-distance-trade-match", title: "Measure rope used per rise: sort and match",
     skillId: S_aivoEngineering5ShowForceDistanceTrade, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-show-force-distance-trade"],
@@ -606,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Match each pulley lift comparison (raising a 10 N load by 20 cm) to the correct force or distance measurement. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pulley lift comparison (raising a 10 N load by 20 cm) to the correct force or distance measurement. Tap, slide, or name each matching pair.",
-    "Match each pulley lift comparison (raising a 10 N load by 20 cm) to the correct force or distance measurement. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a movable pulley rig with two supporting rope sections, a 12 N basket load, clip-on colored rope travel markers, two vertical meter sticks, and a spring scale on the desk, match each pulley lift comparison (raising a 10 N load by 20 cm) to the correct force or distance measurement. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-show-force-distance-trade-check", title: "Measure rope used per rise: formative check",
     skillId: S_aivoEngineering5ShowForceDistanceTrade, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-show-force-distance-trade","rubric-cards"],
@@ -618,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "Why does raising a movable-pulley basket by 10 centimeters ALWAYS require pulling 20 centimeters of cord at the free end? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does raising a movable-pulley basket by 10 centimeters ALWAYS require pulling 20 centimeters of cord at the free end? Answer with a single key word, number, tap, or card choice.",
-    "Why does raising a movable-pulley basket by 10 centimeters ALWAYS require pulling 20 centimeters of cord at the free end? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a movable pulley rig with two supporting rope sections, a 12 N basket load, clip-on colored rope travel markers, two vertical meter sticks, and a spring scale on the desk, why does raising a movable-pulley basket by 10 centimeters ALWAYS require pulling 20 centimeters of cord at the free end? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-show-force-distance-trade-reteach", title: "Measure rope used per rise: another way in",
     skillId: S_aivoEngineering5ShowForceDistanceTrade, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-show-force-distance-trade","steps"],
@@ -629,10 +540,8 @@ const activities: Activity[] = [
   }, [
     "Picture a U-shaped jump rope hanging under a heavy bucket: one side is tied to a ceiling hook, and you hold the other side. To raise the bottom of that U-shape—the bucket—up by 10 centimeters, BOTH the left leg and the right leg of the U have to get 10 centimeters shorter! Since the left leg is tied still, all 10 + 10 = 20 centimeters of extra slack come straight into your pulling hand. Smaller force, double the rope distance: that is the golden force-distance trade of every mechanical-advantage machine. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a U-shaped jump rope hanging under a heavy bucket: one side is tied to a ceiling hook, and you hold the other side. To raise the bottom of that U-shape—the bucket—up by 10 centimeters, BOTH the left leg and the right leg of the U have to get 10 centimeters shorter! Since the left leg is tied still, all 10 + 10 = 20 centimeters of extra slack come straight into your pulling hand. Smaller force, double the rope distance: that is the golden force-distance trade of every mechanical-advantage machine. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a U-shaped jump rope hanging under a heavy bucket: one side is tied to a ceiling hook, and you hold the other side. To raise the bottom of that U-shape—the bucket—up by 10 centimeters, BOTH the left leg and the right leg of the U have to get 10 centimeters shorter! Since the left leg is tied still, all 10 + 10 = 20 centimeters of extra slack come straight into your pulling hand. Smaller force, double the rope distance: that is the golden force-distance trade of every mechanical-advantage machine. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a movable pulley rig with two supporting rope sections, a 12 N basket load, clip-on colored rope travel markers, two vertical meter sticks, and a spring scale mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a U-shaped jump rope hanging under a heavy bucket: one side is tied to a ceiling hook, and you hold the other side. To raise the bottom of that U-shape—the bucket—up by 10 centimeters, BOTH the left leg and the right leg of the U have to get 10 centimeters shorter! Since the left leg is tied still, all 10 + 10 = 20 centimeters of extra slack come straight into your pulling hand. Smaller force, double the rope distance: that is the golden force-distance trade of every mechanical-advantage machine.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-show-force-distance-trade-transfer", title: "Measure rope used per rise: operating a garage engine hoist",
     skillId: S_aivoEngineering5ShowForceDistanceTrade, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g5-transfer","band:3-5"],
@@ -642,10 +551,8 @@ const activities: Activity[] = [
   }, [
     "A small-engine mechanic pulls 120 centimeters of chain through a two-supporting-strand movable pulley hoist to lift a heavy mower motor comfortably out of its frame. How many centimeters higher did the motor actually rise? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A small-engine mechanic pulls 120 centimeters of chain through a two-supporting-strand movable pulley hoist to lift a heavy mower motor comfortably out of its frame. How many centimeters higher did the motor actually rise? Answer with a single key word, number, tap, or card choice.",
-    "A small-engine mechanic pulls 120 centimeters of chain through a two-supporting-strand movable pulley hoist to lift a heavy mower motor comfortably out of its frame. How many centimeters higher did the motor actually rise? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a movable pulley rig with two supporting rope sections, a 12 N basket load, clip-on colored rope travel markers, two vertical meter sticks, and a spring scale on the desk, a small-engine mechanic pulls 120 centimeters of chain through a two-supporting-strand movable pulley hoist to lift a heavy mower motor comfortably out of its frame. How many centimeters higher did the motor actually rise? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-show-force-distance-trade-show", title: "Measure rope used per rise: show what you know",
     skillId: S_aivoEngineering5ShowForceDistanceTrade, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-show-force-distance-trade","rubric-cards","help-cards"],
@@ -655,10 +562,8 @@ const activities: Activity[] = [
   }, [
     "Review two recorded lifts raising a 12 N basket 20 cm upward: Direct lift = 12.0 N steady pull, 20 cm rope travel; Two-strand movable pulley = 6.2 N steady pull, 40 cm rope travel. Which explanation accurately captures the force-distance trade? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review two recorded lifts raising a 12 N basket 20 cm upward: Direct lift = 12.0 N steady pull, 20 cm rope travel; Two-strand movable pulley = 6.2 N steady pull, 40 cm rope travel. Which explanation accurately captures the force-distance trade? Answer with a single key word, number, tap, or card choice.",
-    "Review two recorded lifts raising a 12 N basket 20 cm upward: Direct lift = 12.0 N steady pull, 20 cm rope travel; Two-strand movable pulley = 6.2 N steady pull, 40 cm rope travel. Which explanation accurately captures the force-distance trade? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a movable pulley rig with two supporting rope sections, a 12 N basket load, clip-on colored rope travel markers, two vertical meter sticks, and a spring scale on the desk, review two recorded lifts raising a 12 N basket 20 cm upward: Direct lift = 12.0 N steady pull, 20 cm rope travel; Two-strand movable pulley = 6.2 N steady pull, 40 cm rope travel. Which explanation accurately captures the force-distance trade? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-test-polarity-instruction", title: "Reverse leads and inspect the result: worked example",
     skillId: S_aivoEngineering5TestPolarity, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-test-polarity","steps"],
@@ -666,10 +571,8 @@ const activities: Activity[] = [
   }, [
     "Not every electrical component behaves the same when you flip the battery around—some parts care deeply about polarity (which way current flows)! Before swapping positive (+) and negative (−) leads on any circuit, ALWAYS disconnect the current-limited power supply first, and simulate reverse polarity instead of wiring it physically if a component's label warns against reverse voltage. Testing teacher-approved parts one at a time reveals three distinct behaviors: an incandescent filament bulb glows identically both ways, a small DC motor reverses its spin direction, and a polarized buzzer sounds in only one orientation and stays silent when reversed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Not every electrical component behaves the same when you flip the battery around—some parts care deeply about polarity (which way current flows)! Before swapping positive (+) and negative (−) leads on any circuit, ALWAYS disconnect the current-limited power supply first, and simulate reverse polarity instead of wiring it physically if a component's label warns against reverse voltage. Testing teacher-approved parts one at a time reveals three distinct behaviors: an incandescent filament bulb glows identically both ways, a small DC motor reverses its spin direction, and a polarized buzzer sounds in only one orientation and stays silent when reversed. Listen or read along; use a key word, tap, or card when ready.",
-    "Not every electrical component behaves the same when you flip the battery around—some parts care deeply about polarity (which way current flows)! Before swapping positive (+) and negative (−) leads on any circuit, ALWAYS disconnect the current-limited power supply first, and simulate reverse polarity instead of wiring it physically if a component's label warns against reverse voltage. Testing teacher-approved parts one at a time reveals three distinct behaviors: an incandescent filament bulb glows identically both ways, a small DC motor reverses its spin direction, and a polarized buzzer sounds in only one orientation and stays silent when reversed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a teacher-approved current-limited battery holder, a small DC hobby motor with paper direction flag, a polarized piezo buzzer, a miniature filament bulb, reversible clip leads, and a polarity trial chart mirroring the lesson board while reading aloud; no response is required yet. Say: Not every electrical component behaves the same when you flip the battery around—some parts care deeply about polarity (which way current flows)! Before swapping positive (+) and negative (−) leads on any circuit, ALWAYS disconnect the current-limited power supply first, and simulate reverse polarity instead of wiring it physically if a component's label warns against reverse voltage. Testing teacher-approved parts one at a time reveals three distinct behaviors: an incandescent filament bulb glows identically both ways, a small DC motor reverses its spin direction, and a polarized buzzer sounds in only one orientation and stays silent when reversed.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-test-polarity-guided", title: "Reverse leads and inspect the result: guided practice",
     skillId: S_aivoEngineering5TestPolarity, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-test-polarity","steps"],
@@ -678,10 +581,8 @@ const activities: Activity[] = [
   }, [
     "You test a small teacher-approved DC motor with a paper arrow taped to its shaft in a current-limited loop, and it spins clockwise. After disconnecting the power supply, you swap the positive and negative battery leads and reconnect power. What happens to the paper arrow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You test a small teacher-approved DC motor with a paper arrow taped to its shaft in a current-limited loop, and it spins clockwise. After disconnecting the power supply, you swap the positive and negative battery leads and reconnect power. What happens to the paper arrow? Answer with a single key word, number, tap, or card choice.",
-    "You test a small teacher-approved DC motor with a paper arrow taped to its shaft in a current-limited loop, and it spins clockwise. After disconnecting the power supply, you swap the positive and negative battery leads and reconnect power. What happens to the paper arrow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a teacher-approved current-limited battery holder, a small DC hobby motor with paper direction flag, a polarized piezo buzzer, a miniature filament bulb, reversible clip leads, and a polarity trial chart on the desk, you test a small teacher-approved DC motor with a paper arrow taped to its shaft in a current-limited loop, and it spins clockwise. After disconnecting the power supply, you swap the positive and negative battery leads and reconnect power. What happens to the paper arrow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-test-polarity-independent", title: "Reverse leads and inspect the result: independent check",
     skillId: S_aivoEngineering5TestPolarity, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-test-polarity"],
@@ -690,10 +591,8 @@ const activities: Activity[] = [
   }, [
     "A student tests three teacher-approved parts in separate current-limited loops, disconnecting power before reversing battery leads each time: Part 1 glows the same either way; Part 2 chirps loudly forward and stays silent reversed; Part 3 spins right forward and spins left reversed. Which parts care about polarity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student tests three teacher-approved parts in separate current-limited loops, disconnecting power before reversing battery leads each time: Part 1 glows the same either way; Part 2 chirps loudly forward and stays silent reversed; Part 3 spins right forward and spins left reversed. Which parts care about polarity? Answer with a single key word, number, tap, or card choice.",
-    "A student tests three teacher-approved parts in separate current-limited loops, disconnecting power before reversing battery leads each time: Part 1 glows the same either way; Part 2 chirps loudly forward and stays silent reversed; Part 3 spins right forward and spins left reversed. Which parts care about polarity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a teacher-approved current-limited battery holder, a small DC hobby motor with paper direction flag, a polarized piezo buzzer, a miniature filament bulb, reversible clip leads, and a polarity trial chart on the desk, a student tests three teacher-approved parts in separate current-limited loops, disconnecting power before reversing battery leads each time: Part 1 glows the same either way; Part 2 chirps loudly forward and stays silent reversed; Part 3 spins right forward and spins left reversed. Which parts care about polarity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-test-polarity-match", title: "Reverse leads and inspect the result: sort and match",
     skillId: S_aivoEngineering5TestPolarity, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-test-polarity"],
@@ -707,10 +606,8 @@ const activities: Activity[] = [
   }, [
     "Match each low-voltage circuit component to how it responds when battery polarity is safely reversed. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each low-voltage circuit component to how it responds when battery polarity is safely reversed. Tap, slide, or name each matching pair.",
-    "Match each low-voltage circuit component to how it responds when battery polarity is safely reversed. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a teacher-approved current-limited battery holder, a small DC hobby motor with paper direction flag, a polarized piezo buzzer, a miniature filament bulb, reversible clip leads, and a polarity trial chart on the desk, match each low-voltage circuit component to how it responds when battery polarity is safely reversed. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-test-polarity-check", title: "Reverse leads and inspect the result: formative check",
     skillId: S_aivoEngineering5TestPolarity, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-test-polarity","rubric-cards"],
@@ -719,10 +616,8 @@ const activities: Activity[] = [
   }, [
     "Why must you disconnect the power supply BEFORE swapping leads—and simulate reversal if a component cannot safely accept reverse polarity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why must you disconnect the power supply BEFORE swapping leads—and simulate reversal if a component cannot safely accept reverse polarity? Answer with a single key word, number, tap, or card choice.",
-    "Why must you disconnect the power supply BEFORE swapping leads—and simulate reversal if a component cannot safely accept reverse polarity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a teacher-approved current-limited battery holder, a small DC hobby motor with paper direction flag, a polarized piezo buzzer, a miniature filament bulb, reversible clip leads, and a polarity trial chart on the desk, why must you disconnect the power supply BEFORE swapping leads—and simulate reversal if a component cannot safely accept reverse polarity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-test-polarity-reteach", title: "Reverse leads and inspect the result: another way in",
     skillId: S_aivoEngineering5TestPolarity, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-test-polarity","steps"],
@@ -730,10 +625,8 @@ const activities: Activity[] = [
   }, [
     "Think of electrical components like three kinds of doors. A plain miniature filament bulb is a swinging café door—pushing through from either side heats the wire and makes it glow the same. A DC motor is a revolving paddlewheel—pushing water from the opposite side turns the wheel cleanly in reverse! A polarized buzzer or LED is a one-way turnstile—it works smoothly in the forward direction marked (+) to (−), and blocks action in reverse. Always switch power OFF before swapping leads, and log every safe trial with arrows or AAC symbols. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of electrical components like three kinds of doors. A plain miniature filament bulb is a swinging café door—pushing through from either side heats the wire and makes it glow the same. A DC motor is a revolving paddlewheel—pushing water from the opposite side turns the wheel cleanly in reverse! A polarized buzzer or LED is a one-way turnstile—it works smoothly in the forward direction marked (+) to (−), and blocks action in reverse. Always switch power OFF before swapping leads, and log every safe trial with arrows or AAC symbols. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of electrical components like three kinds of doors. A plain miniature filament bulb is a swinging café door—pushing through from either side heats the wire and makes it glow the same. A DC motor is a revolving paddlewheel—pushing water from the opposite side turns the wheel cleanly in reverse! A polarized buzzer or LED is a one-way turnstile—it works smoothly in the forward direction marked (+) to (−), and blocks action in reverse. Always switch power OFF before swapping leads, and log every safe trial with arrows or AAC symbols. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a teacher-approved current-limited battery holder, a small DC hobby motor with paper direction flag, a polarized piezo buzzer, a miniature filament bulb, reversible clip leads, and a polarity trial chart mirroring the lesson board while reading aloud; no response is required yet. Say: Think of electrical components like three kinds of doors. A plain miniature filament bulb is a swinging café door—pushing through from either side heats the wire and makes it glow the same. A DC motor is a revolving paddlewheel—pushing water from the opposite side turns the wheel cleanly in reverse! A polarized buzzer or LED is a one-way turnstile—it works smoothly in the forward direction marked (+) to (−), and blocks action in reverse. Always switch power OFF before swapping leads, and log every safe trial with arrows or AAC symbols.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-test-polarity-transfer", title: "Reverse leads and inspect the result: designing a reversible model drawbridge",
     skillId: S_aivoEngineering5TestPolarity, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g5-transfer","band:3-5"],
@@ -743,10 +636,8 @@ const activities: Activity[] = [
   }, [
     "Your fifth-grade engineering team wires a small DC motor to raise and lower a cardboard drawbridge using a low-voltage battery pack. How can the operator make the exact same motor raise the bridge up and later lower it back down? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your fifth-grade engineering team wires a small DC motor to raise and lower a cardboard drawbridge using a low-voltage battery pack. How can the operator make the exact same motor raise the bridge up and later lower it back down? Answer with a single key word, number, tap, or card choice.",
-    "Your fifth-grade engineering team wires a small DC motor to raise and lower a cardboard drawbridge using a low-voltage battery pack. How can the operator make the exact same motor raise the bridge up and later lower it back down? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a teacher-approved current-limited battery holder, a small DC hobby motor with paper direction flag, a polarized piezo buzzer, a miniature filament bulb, reversible clip leads, and a polarity trial chart on the desk, your fifth-grade engineering team wires a small DC motor to raise and lower a cardboard drawbridge using a low-voltage battery pack. How can the operator make the exact same motor raise the bridge up and later lower it back down? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-test-polarity-show", title: "Reverse leads and inspect the result: show what you know",
     skillId: S_aivoEngineering5TestPolarity, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-test-polarity","rubric-cards","help-cards"],
@@ -756,10 +647,8 @@ const activities: Activity[] = [
   }, [
     "Inspect this polarity test table (power disconnected before every lead swap): Component X → Forward: ON (chirps), Reversed: OFF (silent); Component Y → Forward: Clockwise arrow, Reversed: Counterclockwise arrow; Component Z → Forward: Glows steady, Reversed: Glows steady. Which row identifies X, Y, and Z accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect this polarity test table (power disconnected before every lead swap): Component X → Forward: ON (chirps), Reversed: OFF (silent); Component Y → Forward: Clockwise arrow, Reversed: Counterclockwise arrow; Component Z → Forward: Glows steady, Reversed: Glows steady. Which row identifies X, Y, and Z accurately? Answer with a single key word, number, tap, or card choice.",
-    "Inspect this polarity test table (power disconnected before every lead swap): Component X → Forward: ON (chirps), Reversed: OFF (silent); Component Y → Forward: Clockwise arrow, Reversed: Counterclockwise arrow; Component Z → Forward: Glows steady, Reversed: Glows steady. Which row identifies X, Y, and Z accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a teacher-approved current-limited battery holder, a small DC hobby motor with paper direction flag, a polarized piezo buzzer, a miniature filament bulb, reversible clip leads, and a polarity trial chart on the desk, inspect this polarity test table (power disconnected before every lead swap): Component X → Forward: ON (chirps), Reversed: OFF (silent); Component Y → Forward: Clockwise arrow, Reversed: Counterclockwise arrow; Component Z → Forward: Glows steady, Reversed: Glows steady. Which row identifies X, Y, and Z accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wind-electromagnet-instruction", title: "Test how coil turns affect pickup: worked example",
     skillId: S_aivoEngineering5WindElectromagnet, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-wind-electromagnet","steps"],
@@ -767,10 +656,8 @@ const activities: Activity[] = [
   }, [
     "Wrapping insulated copper wire around an iron nail and sending a safe, brief electric current through the coil turns the nail into an electromagnet—a magnet you can switch on and off! With adult guidance, wind two coils with different turn counts on matching iron nails—for example, 20 neat turns on Nail A and 40 neat turns on Nail B—while keeping the exact same safe current, core material, and matching steel paperclips. Testing each coil briefly (and disconnecting between trials so the cell stays cool) proves that increasing coil turns strengthens the magnetic field and lifts noticeably more paperclips. Follow the worked example step by step; replay or pause any part before continuing.",
     "Wrapping insulated copper wire around an iron nail and sending a safe, brief electric current through the coil turns the nail into an electromagnet—a magnet you can switch on and off! With adult guidance, wind two coils with different turn counts on matching iron nails—for example, 20 neat turns on Nail A and 40 neat turns on Nail B—while keeping the exact same safe current, core material, and matching steel paperclips. Testing each coil briefly (and disconnecting between trials so the cell stays cool) proves that increasing coil turns strengthens the magnetic field and lifts noticeably more paperclips. Listen or read along; use a key word, tap, or card when ready.",
-    "Wrapping insulated copper wire around an iron nail and sending a safe, brief electric current through the coil turns the nail into an electromagnet—a magnet you can switch on and off! With adult guidance, wind two coils with different turn counts on matching iron nails—for example, 20 neat turns on Nail A and 40 neat turns on Nail B—while keeping the exact same safe current, core material, and matching steel paperclips. Testing each coil briefly (and disconnecting between trials so the cell stays cool) proves that increasing coil turns strengthens the magnetic field and lifts noticeably more paperclips. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adult supervision, two matching iron nails, insulated copper magnet wire, a safe current-limited battery holder with momentary switch, matching steel paperclips, and a pickup tally sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Wrapping insulated copper wire around an iron nail and sending a safe, brief electric current through the coil turns the nail into an electromagnet—a magnet you can switch on and off! With adult guidance, wind two coils with different turn counts on matching iron nails—for example, 20 neat turns on Nail A and 40 neat turns on Nail B—while keeping the exact same safe current, core material, and matching steel paperclips. Testing each coil briefly (and disconnecting between trials so the cell stays cool) proves that increasing coil turns strengthens the magnetic field and lifts noticeably more paperclips.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wind-electromagnet-guided", title: "Test how coil turns affect pickup: guided practice",
     skillId: S_aivoEngineering5WindElectromagnet, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-wind-electromagnet","steps"],
@@ -779,10 +666,8 @@ const activities: Activity[] = [
   }, [
     "With adult guidance, you wind 20 neat turns of insulated wire on Iron Nail A and 40 neat turns on an identical Iron Nail B, then test both briefly with the exact same safe battery current over a pile of matching steel paperclips. Which coil should lift more paperclips? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "With adult guidance, you wind 20 neat turns of insulated wire on Iron Nail A and 40 neat turns on an identical Iron Nail B, then test both briefly with the exact same safe battery current over a pile of matching steel paperclips. Which coil should lift more paperclips? Answer with a single key word, number, tap, or card choice.",
-    "With adult guidance, you wind 20 neat turns of insulated wire on Iron Nail A and 40 neat turns on an identical Iron Nail B, then test both briefly with the exact same safe battery current over a pile of matching steel paperclips. Which coil should lift more paperclips? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult supervision, two matching iron nails, insulated copper magnet wire, a safe current-limited battery holder with momentary switch, matching steel paperclips, and a pickup tally sheet on the desk, with adult guidance, you wind 20 neat turns of insulated wire on Iron Nail A and 40 neat turns on an identical Iron Nail B, then test both briefly with the exact same safe battery current over a pile of matching steel paperclips. Which coil should lift more paperclips? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wind-electromagnet-independent", title: "Test how coil turns affect pickup: independent check",
     skillId: S_aivoEngineering5WindElectromagnet, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-wind-electromagnet"],
@@ -791,10 +676,8 @@ const activities: Activity[] = [
   }, [
     "A team wants a fair test of how coil turn count affects electromagnet pickup strength. They wind 15 turns around a small iron nail using one battery and 30 turns around a thick wooden pencil using two batteries. Why is their test NOT fair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team wants a fair test of how coil turn count affects electromagnet pickup strength. They wind 15 turns around a small iron nail using one battery and 30 turns around a thick wooden pencil using two batteries. Why is their test NOT fair? Answer with a single key word, number, tap, or card choice.",
-    "A team wants a fair test of how coil turn count affects electromagnet pickup strength. They wind 15 turns around a small iron nail using one battery and 30 turns around a thick wooden pencil using two batteries. Why is their test NOT fair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult supervision, two matching iron nails, insulated copper magnet wire, a safe current-limited battery holder with momentary switch, matching steel paperclips, and a pickup tally sheet on the desk, a team wants a fair test of how coil turn count affects electromagnet pickup strength. They wind 15 turns around a small iron nail using one battery and 30 turns around a thick wooden pencil using two batteries. Why is their test NOT fair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wind-electromagnet-match", title: "Test how coil turns affect pickup: sort and match",
     skillId: S_aivoEngineering5WindElectromagnet, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-wind-electromagnet"],
@@ -808,10 +691,8 @@ const activities: Activity[] = [
   }, [
     "Sort each electromagnet lab procedure by whether it protects safety and fair testing or causes an unsafe or unfair trial. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each electromagnet lab procedure by whether it protects safety and fair testing or causes an unsafe or unfair trial. Tap, slide, or name each matching pair.",
-    "Sort each electromagnet lab procedure by whether it protects safety and fair testing or causes an unsafe or unfair trial. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful adult supervision, two matching iron nails, insulated copper magnet wire, a safe current-limited battery holder with momentary switch, matching steel paperclips, and a pickup tally sheet on the desk, sort each electromagnet lab procedure by whether it protects safety and fair testing or causes an unsafe or unfair trial. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wind-electromagnet-check", title: "Test how coil turns affect pickup: formative check",
     skillId: S_aivoEngineering5WindElectromagnet, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-wind-electromagnet","rubric-cards"],
@@ -820,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "Why must electromagnet coils be wound with insulated (coated) copper wire rather than bare uninsulated copper wire wrapped directly against an iron nail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why must electromagnet coils be wound with insulated (coated) copper wire rather than bare uninsulated copper wire wrapped directly against an iron nail? Answer with a single key word, number, tap, or card choice.",
-    "Why must electromagnet coils be wound with insulated (coated) copper wire rather than bare uninsulated copper wire wrapped directly against an iron nail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult supervision, two matching iron nails, insulated copper magnet wire, a safe current-limited battery holder with momentary switch, matching steel paperclips, and a pickup tally sheet on the desk, why must electromagnet coils be wound with insulated (coated) copper wire rather than bare uninsulated copper wire wrapped directly against an iron nail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wind-electromagnet-reteach", title: "Test how coil turns affect pickup: another way in",
     skillId: S_aivoEngineering5WindElectromagnet, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-wind-electromagnet","steps"],
@@ -831,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "Think of each insulated loop around the iron nail like one teammate helping push a heavy sled. With 20 loops pushing together under the same safe battery current, the magnetic field is strong enough to pick up maybe 5 matching paperclips. Doubling to 40 neat loops on an identical nail with the exact same safe current puts twice as many loops boosting that iron core, so the pickup tally climbs noticeably—and the instant you release the momentary switch, the current stops and the paperclips drop cleanly back into the tray! Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of each insulated loop around the iron nail like one teammate helping push a heavy sled. With 20 loops pushing together under the same safe battery current, the magnetic field is strong enough to pick up maybe 5 matching paperclips. Doubling to 40 neat loops on an identical nail with the exact same safe current puts twice as many loops boosting that iron core, so the pickup tally climbs noticeably—and the instant you release the momentary switch, the current stops and the paperclips drop cleanly back into the tray! Listen or read along; use a key word, tap, or card when ready.",
-    "Think of each insulated loop around the iron nail like one teammate helping push a heavy sled. With 20 loops pushing together under the same safe battery current, the magnetic field is strong enough to pick up maybe 5 matching paperclips. Doubling to 40 neat loops on an identical nail with the exact same safe current puts twice as many loops boosting that iron core, so the pickup tally climbs noticeably—and the instant you release the momentary switch, the current stops and the paperclips drop cleanly back into the tray! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adult supervision, two matching iron nails, insulated copper magnet wire, a safe current-limited battery holder with momentary switch, matching steel paperclips, and a pickup tally sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Think of each insulated loop around the iron nail like one teammate helping push a heavy sled. With 20 loops pushing together under the same safe battery current, the magnetic field is strong enough to pick up maybe 5 matching paperclips. Doubling to 40 neat loops on an identical nail with the exact same safe current puts twice as many loops boosting that iron core, so the pickup tally climbs noticeably—and the instant you release the momentary switch, the current stops and the paperclips drop cleanly back into the tray!",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wind-electromagnet-transfer", title: "Test how coil turns affect pickup: sorting steel cans at a recycling center",
     skillId: S_aivoEngineering5WindElectromagnet, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g5-transfer","band:3-5"],
@@ -844,10 +721,8 @@ const activities: Activity[] = [
   }, [
     "A recycling yard crane hangs a large electromagnet over a conveyor belt to lift steel food cans off the belt and drop them neatly into a steel-only hopper. How does the crane operator release the lifted steel cans once the crane swings over the hopper? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A recycling yard crane hangs a large electromagnet over a conveyor belt to lift steel food cans off the belt and drop them neatly into a steel-only hopper. How does the crane operator release the lifted steel cans once the crane swings over the hopper? Answer with a single key word, number, tap, or card choice.",
-    "A recycling yard crane hangs a large electromagnet over a conveyor belt to lift steel food cans off the belt and drop them neatly into a steel-only hopper. How does the crane operator release the lifted steel cans once the crane swings over the hopper? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult supervision, two matching iron nails, insulated copper magnet wire, a safe current-limited battery holder with momentary switch, matching steel paperclips, and a pickup tally sheet on the desk, a recycling yard crane hangs a large electromagnet over a conveyor belt to lift steel food cans off the belt and drop them neatly into a steel-only hopper. How does the crane operator release the lifted steel cans once the crane swings over the hopper? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wind-electromagnet-show", title: "Test how coil turns affect pickup: show what you know",
     skillId: S_aivoEngineering5WindElectromagnet, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-wind-electromagnet","rubric-cards","help-cards"],
@@ -857,10 +732,8 @@ const activities: Activity[] = [
   }, [
     "Review this controlled electromagnet tally (matching iron cores, same safe current, brief trials, matching steel clips): Coil 1 (15 turns) lifted 4, 5, and 4 clips; Coil 2 (30 turns) lifted 9, 10, and 9 clips; Coil 3 (45 turns) lifted 14, 15, and 14 clips. Which engineering conclusion matches the data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review this controlled electromagnet tally (matching iron cores, same safe current, brief trials, matching steel clips): Coil 1 (15 turns) lifted 4, 5, and 4 clips; Coil 2 (30 turns) lifted 9, 10, and 9 clips; Coil 3 (45 turns) lifted 14, 15, and 14 clips. Which engineering conclusion matches the data? Answer with a single key word, number, tap, or card choice.",
-    "Review this controlled electromagnet tally (matching iron cores, same safe current, brief trials, matching steel clips): Coil 1 (15 turns) lifted 4, 5, and 4 clips; Coil 2 (30 turns) lifted 9, 10, and 9 clips; Coil 3 (45 turns) lifted 14, 15, and 14 clips. Which engineering conclusion matches the data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adult supervision, two matching iron nails, insulated copper magnet wire, a safe current-limited battery holder with momentary switch, matching steel paperclips, and a pickup tally sheet on the desk, review this controlled electromagnet tally (matching iron cores, same safe current, brief trials, matching steel clips): Coil 1 (15 turns) lifted 4, 5, and 4 clips; Coil 2 (30 turns) lifted 9, 10, and 9 clips; Coil 3 (45 turns) lifted 14, 15, and 14 clips. Which engineering conclusion matches the data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wire-quiz-board-instruction", title: "Use a contact as a signal: worked example",
     skillId: S_aivoEngineering5WireQuizBoard, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-wire-quiz-board","steps"],
@@ -868,10 +741,8 @@ const activities: Activity[] = [
   }, [
     "A battery-powered quiz board—or a tabletop door alarm—uses a hidden contact pair as a smart electrical signal! Start by drawing a clean low-voltage schematic showing two left-side question contacts (Q1, Q2) and two right-side answer contacts (A1, A2), with hidden insulated back-side wires connecting ONLY each true matching pair (such as Q1 wired to A2, and Q2 wired to A1). When a player touches the two open probes of a battery-and-bulb tester to a true matching pair, the hidden wire completes the circuit loop and the lamp glows; touching any distractor pair leaves the loop open so the lamp stays off. Follow the worked example step by step; replay or pause any part before continuing.",
     "A battery-powered quiz board—or a tabletop door alarm—uses a hidden contact pair as a smart electrical signal! Start by drawing a clean low-voltage schematic showing two left-side question contacts (Q1, Q2) and two right-side answer contacts (A1, A2), with hidden insulated back-side wires connecting ONLY each true matching pair (such as Q1 wired to A2, and Q2 wired to A1). When a player touches the two open probes of a battery-and-bulb tester to a true matching pair, the hidden wire completes the circuit loop and the lamp glows; touching any distractor pair leaves the loop open so the lamp stays off. Listen or read along; use a key word, tap, or card when ready.",
-    "A battery-powered quiz board—or a tabletop door alarm—uses a hidden contact pair as a smart electrical signal! Start by drawing a clean low-voltage schematic showing two left-side question contacts (Q1, Q2) and two right-side answer contacts (A1, A2), with hidden insulated back-side wires connecting ONLY each true matching pair (such as Q1 wired to A2, and Q2 wired to A1). When a player touches the two open probes of a battery-and-bulb tester to a true matching pair, the hidden wire completes the circuit loop and the lamp glows; touching any distractor pair leaves the loop open so the lamp stays off. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a stiff cardboard quiz panel, brass contact fasteners, insulated hookup wires, masking tape for back-side insulation, and a 1.5-volt battery-and-bulb probe tester mirroring the lesson board while reading aloud; no response is required yet. Say: A battery-powered quiz board—or a tabletop door alarm—uses a hidden contact pair as a smart electrical signal! Start by drawing a clean low-voltage schematic showing two left-side question contacts (Q1, Q2) and two right-side answer contacts (A1, A2), with hidden insulated back-side wires connecting ONLY each true matching pair (such as Q1 wired to A2, and Q2 wired to A1). When a player touches the two open probes of a battery-and-bulb tester to a true matching pair, the hidden wire completes the circuit loop and the lamp glows; touching any distractor pair leaves the loop open so the lamp stays off.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wire-quiz-board-guided", title: "Use a contact as a signal: guided practice",
     skillId: S_aivoEngineering5WireQuizBoard, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-wire-quiz-board","steps"],
@@ -880,10 +751,8 @@ const activities: Activity[] = [
   }, [
     "Behind your cardboard quiz board, hidden Wire 1 connects Question 1 (Q1) to Answer 2 (A2), and hidden Wire 2 connects Question 2 (Q2) to Answer 1 (A1). When a partner touches the tester probes to Q1 and A1, what should the signal lamp do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Behind your cardboard quiz board, hidden Wire 1 connects Question 1 (Q1) to Answer 2 (A2), and hidden Wire 2 connects Question 2 (Q2) to Answer 1 (A1). When a partner touches the tester probes to Q1 and A1, what should the signal lamp do? Answer with a single key word, number, tap, or card choice.",
-    "Behind your cardboard quiz board, hidden Wire 1 connects Question 1 (Q1) to Answer 2 (A2), and hidden Wire 2 connects Question 2 (Q2) to Answer 1 (A1). When a partner touches the tester probes to Q1 and A1, what should the signal lamp do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a stiff cardboard quiz panel, brass contact fasteners, insulated hookup wires, masking tape for back-side insulation, and a 1.5-volt battery-and-bulb probe tester on the desk, behind your cardboard quiz board, hidden Wire 1 connects Question 1 (Q1) to Answer 2 (A2), and hidden Wire 2 connects Question 2 (Q2) to Answer 1 (A1). When a partner touches the tester probes to Q1 and A1, what should the signal lamp do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wire-quiz-board-independent", title: "Use a contact as a signal: independent check",
     skillId: S_aivoEngineering5WireQuizBoard, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-wire-quiz-board"],
@@ -892,10 +761,8 @@ const activities: Activity[] = [
   }, [
     "During checkout of a two-question quiz board (intended pairs: Q1–A2 and Q2–A1), the student notices the signal lamp lights up for Q1–A2, Q2–A1, AND the distractor pair Q1–A1! Inspecting the cardboard back, what wiring mistake most likely caused the distractor pair to glow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During checkout of a two-question quiz board (intended pairs: Q1–A2 and Q2–A1), the student notices the signal lamp lights up for Q1–A2, Q2–A1, AND the distractor pair Q1–A1! Inspecting the cardboard back, what wiring mistake most likely caused the distractor pair to glow? Answer with a single key word, number, tap, or card choice.",
-    "During checkout of a two-question quiz board (intended pairs: Q1–A2 and Q2–A1), the student notices the signal lamp lights up for Q1–A2, Q2–A1, AND the distractor pair Q1–A1! Inspecting the cardboard back, what wiring mistake most likely caused the distractor pair to glow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a stiff cardboard quiz panel, brass contact fasteners, insulated hookup wires, masking tape for back-side insulation, and a 1.5-volt battery-and-bulb probe tester on the desk, during checkout of a two-question quiz board (intended pairs: Q1–A2 and Q2–A1), the student notices the signal lamp lights up for Q1–A2, Q2–A1, AND the distractor pair Q1–A1! Inspecting the cardboard back, what wiring mistake most likely caused the distractor pair to glow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wire-quiz-board-match", title: "Use a contact as a signal: sort and match",
     skillId: S_aivoEngineering5WireQuizBoard, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-wire-quiz-board"],
@@ -909,10 +776,8 @@ const activities: Activity[] = [
   }, [
     "On a quiz board wired so Q1 connects to A2 and Q2 connects to A1 (with no crossed bare wires), sort each probe test pair by its lamp result. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "On a quiz board wired so Q1 connects to A2 and Q2 connects to A1 (with no crossed bare wires), sort each probe test pair by its lamp result. Tap, slide, or name each matching pair.",
-    "On a quiz board wired so Q1 connects to A2 and Q2 connects to A1 (with no crossed bare wires), sort each probe test pair by its lamp result. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a stiff cardboard quiz panel, brass contact fasteners, insulated hookup wires, masking tape for back-side insulation, and a 1.5-volt battery-and-bulb probe tester on the desk, on a quiz board wired so Q1 connects to A2 and Q2 connects to A1 (with no crossed bare wires), sort each probe test pair by its lamp result. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wire-quiz-board-check", title: "Use a contact as a signal: formative check",
     skillId: S_aivoEngineering5WireQuizBoard, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-wire-quiz-board","rubric-cards"],
@@ -921,10 +786,8 @@ const activities: Activity[] = [
   }, [
     "Why do engineers cover the brass fastener prongs on the back of a cardboard quiz board with masking tape after hooking up each hidden insulated wire? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do engineers cover the brass fastener prongs on the back of a cardboard quiz board with masking tape after hooking up each hidden insulated wire? Answer with a single key word, number, tap, or card choice.",
-    "Why do engineers cover the brass fastener prongs on the back of a cardboard quiz board with masking tape after hooking up each hidden insulated wire? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a stiff cardboard quiz panel, brass contact fasteners, insulated hookup wires, masking tape for back-side insulation, and a 1.5-volt battery-and-bulb probe tester on the desk, why do engineers cover the brass fastener prongs on the back of a cardboard quiz board with masking tape after hooking up each hidden insulated wire? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wire-quiz-board-reteach", title: "Use a contact as a signal: another way in",
     skillId: S_aivoEngineering5WireQuizBoard, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-5-wire-quiz-board","steps"],
@@ -932,10 +795,8 @@ const activities: Activity[] = [
   }, [
     "Imagine your two handheld tester probes as two ends of a jump rope that needs a hidden bridge behind the cardboard to complete the circle. Every correct match (like Q1 ↔ A2) has its own private, taped-off insulated wire bridging those two brass brads behind the board. When the probes land on that matching pair, current walks right across the hidden bridge and switches the signal light ON. When the probes land on a distractor pair (like Q1 ↔ A1), the two probes sit on separate islands with no bridge between them, so the light stays honestly OFF! Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine your two handheld tester probes as two ends of a jump rope that needs a hidden bridge behind the cardboard to complete the circle. Every correct match (like Q1 ↔ A2) has its own private, taped-off insulated wire bridging those two brass brads behind the board. When the probes land on that matching pair, current walks right across the hidden bridge and switches the signal light ON. When the probes land on a distractor pair (like Q1 ↔ A1), the two probes sit on separate islands with no bridge between them, so the light stays honestly OFF! Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine your two handheld tester probes as two ends of a jump rope that needs a hidden bridge behind the cardboard to complete the circle. Every correct match (like Q1 ↔ A2) has its own private, taped-off insulated wire bridging those two brass brads behind the board. When the probes land on that matching pair, current walks right across the hidden bridge and switches the signal light ON. When the probes land on a distractor pair (like Q1 ↔ A1), the two probes sit on separate islands with no bridge between them, so the light stays honestly OFF! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a stiff cardboard quiz panel, brass contact fasteners, insulated hookup wires, masking tape for back-side insulation, and a 1.5-volt battery-and-bulb probe tester mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine your two handheld tester probes as two ends of a jump rope that needs a hidden bridge behind the cardboard to complete the circle. Every correct match (like Q1 ↔ A2) has its own private, taped-off insulated wire bridging those two brass brads behind the board. When the probes land on that matching pair, current walks right across the hidden bridge and switches the signal light ON. When the probes land on a distractor pair (like Q1 ↔ A1), the two probes sit on separate islands with no bridge between them, so the light stays honestly OFF!",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wire-quiz-board-transfer", title: "Use a contact as a signal: building a classroom cabinet door alarm",
     skillId: S_aivoEngineering5WireQuizBoard, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g5-transfer","band:3-5"],
@@ -945,10 +806,8 @@ const activities: Activity[] = [
   }, [
     "Using the same contact-signal design, students tape one aluminum-foil pad to a supply-cabinet door edge and a second foil pad to the cabinet frame, wired into a low-voltage battery-and-lamp loop. When the cabinet door closes tightly so both foil pads press together, what happens? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the same contact-signal design, students tape one aluminum-foil pad to a supply-cabinet door edge and a second foil pad to the cabinet frame, wired into a low-voltage battery-and-lamp loop. When the cabinet door closes tightly so both foil pads press together, what happens? Answer with a single key word, number, tap, or card choice.",
-    "Using the same contact-signal design, students tape one aluminum-foil pad to a supply-cabinet door edge and a second foil pad to the cabinet frame, wired into a low-voltage battery-and-lamp loop. When the cabinet door closes tightly so both foil pads press together, what happens? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a stiff cardboard quiz panel, brass contact fasteners, insulated hookup wires, masking tape for back-side insulation, and a 1.5-volt battery-and-bulb probe tester on the desk, using the same contact-signal design, students tape one aluminum-foil pad to a supply-cabinet door edge and a second foil pad to the cabinet frame, wired into a low-voltage battery-and-lamp loop. When the cabinet door closes tightly so both foil pads press together, what happens? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
-  remActivity({
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g5-aivo-engineering-5-wire-quiz-board-show", title: "Use a contact as a signal: show what you know",
     skillId: S_aivoEngineering5WireQuizBoard, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-5-wire-quiz-board","rubric-cards","help-cards"],
@@ -958,9 +817,7 @@ const activities: Activity[] = [
   }, [
     "A student sketches a low-voltage schematic for a two-path quiz board with intended matches Q1–A2 and Q2–A1, then builds and tests all four combinations. Which test table verifies that the finished quiz board works cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student sketches a low-voltage schematic for a two-path quiz board with intended matches Q1–A2 and Q2–A1, then builds and tests all four combinations. Which test table verifies that the finished quiz board works cleanly? Answer with a single key word, number, tap, or card choice.",
-    "A student sketches a low-voltage schematic for a two-path quiz board with intended matches Q1–A2 and Q2–A1, then builds and tests all four combinations. Which test table verifies that the finished quiz board works cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a stiff cardboard quiz panel, brass contact fasteners, insulated hookup wires, masking tape for back-side insulation, and a 1.5-volt battery-and-bulb probe tester on the desk, a student sketches a low-voltage schematic for a two-path quiz board with intended matches Q1–A2 and Q2–A1, then builds and tests all four combinations. Which test table verifies that the finished quiz board works cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "stem-engineering-g5"),
+  ], "3-5", "stem-engineering-g5", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -980,7 +837,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Grade 5 · Skill Lessons · Fall 2026", "3-5", "a wooden ramp board, a hinged Class 1 lever platform, a tabletop pulley stand with small basket, a 15-centimeter foam barrier wall, and a 100-gram wooden load block; craft sticks, measured masking tape strips, a unit price list, a budget worksheet, a 25 cm bridge gap, and a 300-gram test mass; a wooden ramp with metric ruler, a vertical shelf block, a 12 N hooked test load, a calibrated spring scale, and a two-column calculation table"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Grade 5 · Skill Lessons · Fall 2026", "3-5", "a wooden ramp board, a hinged Class 1 lever platform, a tabletop pulley stand with small basket, a 15-centimeter foam barrier wall, and a 100-gram wooden load block; craft sticks, measured masking tape strips, a unit price list, a budget worksheet, a 25 cm bridge gap, and a 300-gram test mass; a wooden ramp with metric ruler, a vertical shelf block, a 12 N hooked test load, a calibrated spring scale, and a two-column calculation table", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };
