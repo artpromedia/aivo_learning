@@ -50,6 +50,28 @@ test("D15 health is two flags; adult-reported minutes replace the default; unkno
   assert.ok(!JSON.stringify(profile).includes("medication"));
 });
 
+test("instrument regulation and sensory items map to exact slots only; academic stays empty", () => {
+  const { profile, evidence } = buildSupportProfileFromIntake({
+    learnerId: randomUUID(),
+    answers: {
+      additionalResponses: {
+        "attention.REG-01": ["Movement breaks", "Fidget tool", "First–then board"],
+        "home.REG-02": ["Countdown warnings", "Praise & rewards"],
+        "attention.SEN-01": ["Reduced motion & calm animations", "Uncluttered screen (fewer items at once)", "High-contrast visuals"],
+      },
+    },
+    previous: null,
+    source: "test",
+    recordedAt: new Date().toISOString(),
+    recordedByRole: "parent",
+  });
+  assert.deepEqual(profile.regulation.supports, ["movement_break", "first_then", "visual_timer"]);
+  assert.deepEqual(profile.regulation.triggers, ["crowded_screen"]);
+  assert.equal(profile.sensory.lowStimulation, true);
+  assert.deepEqual(profile.academic, {});
+  assert.ok(evidence.every((e) => e.axis === "regulation" || e.axis === "sensory"));
+});
+
 test("intake writes the profile at version 1 then 2, appends evidence, and enqueues the event", { skip: !URL }, async () => {
   const { createDb, closeDb } = await import("@aivo/db");
   const db = createDb(URL);

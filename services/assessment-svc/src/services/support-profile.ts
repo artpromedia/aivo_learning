@@ -64,6 +64,22 @@ const ACCESS_FROM_ANSWER: Record<string, AccessInput> = {
   typing: "keyboard",
 };
 
+const REGULATION_SUPPORT_FROM_OPTION: Record<string, LearnerSupportProfile["regulation"]["supports"][number]> = {
+  "Movement breaks": "movement_break",
+  "Quiet space": "calm_space",
+  "Visual timer": "visual_timer",
+  "Countdown warnings": "visual_timer",
+  "First–then board": "first_then",
+  "A choice between two options": "choice_of_task",
+  "Music or headphones": "music",
+};
+
+const REGULATION_TRIGGER_FROM_SENSORY_OPTION: Record<string, LearnerSupportProfile["regulation"]["triggers"][number]> = {
+  "Lower volume / gentle audio cues": "loud_sound",
+  "Uncluttered screen (fewer items at once)": "crowded_screen",
+  "No timed countdown visuals": "time_pressure",
+};
+
 const bool = (v: unknown): boolean | undefined => (typeof v === "boolean" ? v : undefined);
 
 function emptyProfile(learnerId: string): Omit<LearnerSupportProfile, "provenance"> {
@@ -195,6 +211,38 @@ export function buildSupportProfileFromIntake(input: {
   if (Number.isFinite(minutes) && minutes >= 1 && minutes <= 120) {
     p.regulation.sessionMinutes = { value: Math.round(minutes), source: "adult_report" };
     say("regulation", "sessionMinutes", p.regulation.sessionMinutes);
+  }
+
+  // Regulation and sensory from the prelearner instrument items (crosswalk
+  // keys `${section}.${itemId}`). Only options with an exact profile slot are
+  // mapped; the rest stay in the assessment record, not guessed into a slot.
+  const picked = (key: string): string[] => {
+    const v = extra[key];
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : typeof v === "string" ? [v] : [];
+  };
+  const supports = new Set(p.regulation.supports);
+  for (const label of [...picked("attention.REG-01"), ...picked("home.REG-02"), ...picked("routines.REG-02")]) {
+    const s = REGULATION_SUPPORT_FROM_OPTION[label];
+    if (s) supports.add(s);
+  }
+  if (supports.size !== p.regulation.supports.length) {
+    p.regulation.supports = [...supports];
+    say("regulation", "supports", p.regulation.supports);
+  }
+  const triggers = new Set(p.regulation.triggers);
+  let lowStimulation = false;
+  for (const label of picked("attention.SEN-01")) {
+    const t = REGULATION_TRIGGER_FROM_SENSORY_OPTION[label];
+    if (t) triggers.add(t);
+    if (label === "Reduced motion & calm animations") lowStimulation = true;
+  }
+  if (triggers.size !== p.regulation.triggers.length) {
+    p.regulation.triggers = [...triggers];
+    say("regulation", "triggers", p.regulation.triggers);
+  }
+  if (lowStimulation && !p.sensory.lowStimulation) {
+    p.sensory.lowStimulation = true;
+    say("sensory", "lowStimulation", true);
   }
 
   // Energy and health (D15: two flags only).
