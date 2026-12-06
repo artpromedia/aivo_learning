@@ -39,7 +39,14 @@ import { explanationExtensionPayload } from "./content-review/registry.js";
 import { effectiveReviewStatus } from "./content-review/status.js";
 import { stableDigest } from "../lib/learning-experience.js";
 import { lessonExplainerMode, safeExplainerProfile } from "./lesson-explainer.js";
-import { renderStateForAsset, requestExplainerRender, type RenderRequestOutcome } from "./explainer-render-jobs.js";
+import {
+  renderAttemptLimit,
+  renderRetryDelayMs,
+  renderStateForAsset,
+  requestExplainerRender,
+  scaledRenderJobTimeoutMs,
+  type RenderRequestOutcome,
+} from "./explainer-render-jobs.js";
 
 type EnvSource = Record<string, string | undefined>;
 
@@ -81,13 +88,21 @@ export async function mediaForAsset(
   const state = await renderStateForAsset(db, args.assetId);
   if (!state.job) return { render: { status: "not_requested", pending: false, narration: null }, playbackMode: "storyboard_client_tts" };
   const env = args.env ?? process.env;
-  const timeoutMsRaw = Number(env.EXPLAINER_RENDER_JOB_TIMEOUT_MS);
-  const timeoutMs = Number.isFinite(timeoutMsRaw) && timeoutMsRaw > 0 ? timeoutMsRaw : 300_000;
+  const attemptTimeoutMs = scaledRenderJobTimeoutMs(
+    state.job.durationMs,
+    Number(env.EXPLAINER_RENDER_JOB_TIMEOUT_MS),
+    Number(env.EXPLAINER_RENDER_JOB_TIMEOUT_CAP_MS),
+  );
+  const maxAttempts = renderAttemptLimit(state.job.maxAttempts, Number(env.EXPLAINER_RENDER_MAX_ATTEMPTS));
+  const retries = maxAttempts - 1;
+  // Bound the total pending window while allowing the timed-out job to retry
+  // after backoff. The last possible retry gives an upper bound for each delay.
+  const pendingTimeoutMs = maxAttempts * attemptTimeoutMs + retries * renderRetryDelayMs(retries);
   const nowMs = (args.now ?? new Date()).getTime();
   const isInFlight = ["queued", "running", "quality_check"].includes(state.job.status);
-  const startedOrQueued = state.job.startedAt ?? state.job.queuedAt;
-  const elapsedMs = startedOrQueued ? nowMs - new Date(startedOrQueued).getTime() : 0;
-  const timedOut = isInFlight && elapsedMs > timeoutMs;
+  const queuedOrStarted = state.job.queuedAt ?? state.job.startedAt;
+  const elapsedMs = queuedOrStarted ? nowMs - new Date(queuedOrStarted).getTime() : 0;
+  const timedOut = isInFlight && elapsedMs >= pendingTimeoutMs;
 
   if (timedOut) {
     return {

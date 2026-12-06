@@ -66,6 +66,26 @@ export const EXPLAINER_RENDER_QUEUE_MAX_ENV = "AIVO_EXPLAINER_RENDER_QUEUE_MAX";
 const DAILY_CAP_DEFAULT = 200;
 const QUEUE_MAX_DEFAULT = 500;
 
+export const DEFAULT_JOB_TIMEOUT_MS = 300_000;
+export const DEFAULT_JOB_TIMEOUT_CAP_MS = 1_200_000;
+export const DEFAULT_MAX_ATTEMPTS = 3;
+
+function positiveInt(value: number | undefined, fallback: number): number {
+  return value !== undefined && Number.isSafeInteger(value) && value > 0 ? value : fallback;
+}
+
+export function scaledRenderJobTimeoutMs(durationMs: number | null, baseMs?: number, capMs?: number): number {
+  const base = positiveInt(baseMs, DEFAULT_JOB_TIMEOUT_MS);
+  // Node timers cannot represent a delay above the signed 32-bit limit.
+  const cap = Math.min(positiveInt(capMs, DEFAULT_JOB_TIMEOUT_CAP_MS), 2_147_483_647);
+  return Math.min(cap, Math.max(base, 3 * (durationMs ?? 0)));
+}
+
+export function renderAttemptLimit(persistedMaxAttempts: number, configuredMaxAttempts?: number): number {
+  const persisted = positiveInt(persistedMaxAttempts, DEFAULT_MAX_ATTEMPTS);
+  return Math.min(persisted, positiveInt(configuredMaxAttempts, persisted));
+}
+
 function intEnv(env: EnvSource, key: string, dflt: number): number {
   const n = Number(env[key]);
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : dflt;
@@ -154,7 +174,7 @@ export async function requestExplainerRender(
     // A cancelled job for an asset that is still wanted is re-queued in place.
     const [requeued] = await db
       .update(lessonExplainerRenderJobs)
-      .set({ status: "queued", attempts: 0, leaseOwner: null, leaseExpiresAt: null, nextAttemptAt: new Date(), cancelledAt: null, cancelReason: null, lastError: null, requestedByTenantId: args.tenantId, queuedAt: new Date(), updatedAt: new Date() })
+      .set({ status: "queued", attempts: 0, leaseOwner: null, leaseExpiresAt: null, nextAttemptAt: new Date(), cancelledAt: null, cancelReason: null, lastError: null, requestedByTenantId: args.tenantId, queuedAt: new Date(), startedAt: null, finishedAt: null, updatedAt: new Date() })
       .where(and(eq(lessonExplainerRenderJobs.id, existing.id), eq(lessonExplainerRenderJobs.status, "cancelled")))
       .returning({ id: lessonExplainerRenderJobs.id, status: lessonExplainerRenderJobs.status });
     if (requeued) return { status: "queued", jobId: requeued.id, coalesced: false };
@@ -421,14 +441,25 @@ export async function renderStateForAsset(db: any, assetId: string): Promise<{
     lastError: string | null;
     attempts: number;
     maxAttempts: number;
+    durationMs: number | null;
     queuedAt: Date | null;
     startedAt: Date | null;
   } | null;
   renditions: Array<typeof lessonExplainerRenditions.$inferSelect>;
 }> {
   const [job] = await db
-    .select()
+    .select({
+      id: lessonExplainerRenderJobs.id,
+      status: lessonExplainerRenderJobs.status,
+      lastError: lessonExplainerRenderJobs.lastError,
+      attempts: lessonExplainerRenderJobs.attempts,
+      maxAttempts: lessonExplainerRenderJobs.maxAttempts,
+      durationMs: lessonExplainerAssets.durationMs,
+      queuedAt: lessonExplainerRenderJobs.queuedAt,
+      startedAt: lessonExplainerRenderJobs.startedAt,
+    })
     .from(lessonExplainerRenderJobs)
+    .leftJoin(lessonExplainerAssets, eq(lessonExplainerAssets.id, lessonExplainerRenderJobs.assetId))
     .where(eq(lessonExplainerRenderJobs.idempotencyKey, renderJobKey(assetId)));
   if (!job) return { job: null, renditions: [] };
   const renditions =
@@ -445,6 +476,7 @@ export async function renderStateForAsset(db: any, assetId: string): Promise<{
       lastError: job.lastError ?? null,
       attempts: job.attempts,
       maxAttempts: job.maxAttempts,
+      durationMs: job.durationMs ?? null,
       queuedAt: job.queuedAt ?? null,
       startedAt: job.startedAt ?? null,
     },

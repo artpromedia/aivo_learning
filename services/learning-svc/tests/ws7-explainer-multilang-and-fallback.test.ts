@@ -78,6 +78,9 @@ function makeRenderStateDb(args: {
       return {
         from() {
           return {
+            leftJoin() {
+              return this;
+            },
             where() {
               if (callIndex === 0) return Promise.resolve(args.job ? [args.job] : []);
               if (callIndex === 1) return Promise.resolve(args.renditions ?? []);
@@ -164,23 +167,31 @@ describe("WS7 — multi-language explainer render admission and timeout storyboa
     });
   });
 
-  it("falls back cleanly to storyboard + client TTS when an in-flight render exceeds EXPLAINER_RENDER_JOB_TIMEOUT_MS", async () => {
-    const now = new Date("2026-11-27T12:10:00.000Z");
-    const db = makeRenderStateDb({
-      job: {
-        id: "job-stuck-1",
-        status: "running",
-        startedAt: new Date("2026-11-27T12:00:00.000Z"),
-        queuedAt: new Date("2026-11-27T11:59:50.000Z"),
-        lastError: null,
-      },
-    });
-
-    const result = await mediaForAsset(db, {
+  it("keeps a scaled render pending through its retry budget, then falls back to the storyboard", async () => {
+    const job = {
+      id: "job-stuck-1",
+      status: "running",
+      durationMs: 240_000,
+      maxAttempts: 3,
+      startedAt: new Date("2026-11-27T12:00:00.000Z"),
+      queuedAt: new Date("2026-11-27T11:59:50.000Z"),
+      lastError: "render_timeout:720000ms",
+    };
+    const args = {
       lessonSessionId: "session-1",
       assetId: "asset-1",
-      env: { EXPLAINER_RENDER_JOB_TIMEOUT_MS: "300000" },
-      now,
+      env: { EXPLAINER_RENDER_JOB_TIMEOUT_MS: "300000", EXPLAINER_RENDER_JOB_TIMEOUT_CAP_MS: "1200000" },
+    };
+    const pending = await mediaForAsset(makeRenderStateDb({ job }), {
+      ...args,
+      now: new Date("2026-11-27T12:13:00.000Z"),
+    });
+    assert.equal(pending.render.status, "running");
+    assert.equal(pending.render.pending, true);
+
+    const result = await mediaForAsset(makeRenderStateDb({ job }), {
+      ...args,
+      now: new Date("2026-11-27T12:40:00.000Z"),
     });
     assert.equal(result.render.status, "failed");
     assert.equal(result.render.pending, false);

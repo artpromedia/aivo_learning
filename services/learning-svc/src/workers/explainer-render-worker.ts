@@ -14,11 +14,13 @@
  * the storyboard/transcript path serves meanwhile.
  */
 import { createServer } from "node:http";
+import { once } from "node:events";
 import { hostname } from "node:os";
 import { randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import { eq, inArray, sql } from "drizzle-orm";
 import { lessonExplainerAssets, lessonExplainerRenderJobs } from "@aivo/db";
+import { createCounter, createHistogram, exportMetrics } from "@aivo/observability";
 import {
   composeExplainerScript,
   deriveExplainerProfile,
@@ -31,11 +33,16 @@ import { getTemplateById } from "@aivo/lesson-shell";
 import { renderExplainerVideo, RenderRefusal, type RenderableScript, type RenderOptions, type RenderResult } from "@aivo/lesson-media-render";
 import {
   claimRenderJob,
+  DEFAULT_JOB_TIMEOUT_CAP_MS,
+  DEFAULT_JOB_TIMEOUT_MS,
+  DEFAULT_MAX_ATTEMPTS,
   failRenderJob,
   finalizeRenderJob,
   heartbeatRenderJob,
   retireRenderJob,
   purgeRetiredRenditions,
+  renderAttemptLimit,
+  scaledRenderJobTimeoutMs,
   type ClaimedRenderJob,
 } from "../services/explainer-render-jobs.js";
 import { defaultExplainerMediaStorage, explainerMediaKey, type ExplainerMediaStorage } from "../services/explainer-media-storage.js";
@@ -51,8 +58,6 @@ export type WorkerTickOutcome =
   | "timed_out"
   | "dead_lettered";
 
-export const DEFAULT_JOB_TIMEOUT_MS = 300_000;
-export const DEFAULT_MAX_ATTEMPTS = 3;
 export const DEFAULT_MAX_QUEUE_DEPTH = 200;
 
 export class RenderJobTimeoutError extends Error {
@@ -91,8 +96,10 @@ export interface RenderWorkerOptions {
   workerId: string;
   storage: ExplainerMediaStorage;
   leaseMs: number;
-  /** Hard wall-clock timeout per render job (default: EXPLAINER_RENDER_JOB_TIMEOUT_MS or 300_000). */
+  /** Minimum render attempt deadline in ms. Defaults to 300,000. */
   jobTimeoutMs?: number;
+  /** Maximum render attempt deadline in ms after scaling by script duration. Defaults to 1,200,000. */
+  jobTimeoutCapMs?: number;
   /** Max attempts before dead-lettering (default: EXPLAINER_RENDER_MAX_ATTEMPTS or 3). */
   maxAttempts?: number;
   /** Route exhausted/timed-out jobs to dead_lettered state (default: true). */
@@ -219,7 +226,6 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
   const retire = opts.retireJob ?? retireRenderJob;
   const queryDepth = opts.queryQueueDepth ?? getExplainerQueueDepth;
 
-  const jobTimeoutMs = Math.max(50, opts.jobTimeoutMs ?? DEFAULT_JOB_TIMEOUT_MS);
   const deadLetterEnabled = opts.deadLetterEnabled ?? true;
   const maxQueueDepth = opts.maxQueueDepth ?? DEFAULT_MAX_QUEUE_DEPTH;
 
@@ -235,7 +241,7 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
   const job: ClaimedRenderJob | null = await claim(db, { workerId: opts.workerId, leaseMs: opts.leaseMs });
   if (!job) return "idle";
   const log = opts.log;
-  const effectiveMaxAttempts = Math.max(1, opts.maxAttempts ?? job.maxAttempts ?? DEFAULT_MAX_ATTEMPTS);
+  const effectiveMaxAttempts = renderAttemptLimit(job.maxAttempts, opts.maxAttempts);
 
   const asset = await loadAsset(db, job.assetId);
   if (!asset || asset.status !== "active") {
@@ -247,6 +253,7 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
     await fail(db, { jobId: job.id, workerId: opts.workerId, error: "storyboard_schema_invalid", retryable: false });
     return "failed";
   }
+  const jobTimeoutMs = scaledRenderJobTimeoutMs(script.totalDurationMs, opts.jobTimeoutMs, opts.jobTimeoutCapMs);
 
   const abort = new AbortController();
   let stillOurs = true;
@@ -289,7 +296,10 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
 
       const isTimeout = timedOut || err instanceof RenderJobTimeoutError;
       const attemptsExhausted = job.attempts >= effectiveMaxAttempts;
-      const shouldDeadLetter = deadLetterEnabled && (attemptsExhausted || isTimeout);
+      // The re-queued row carries the timeout into the next worker lease.
+      const timeoutRetryExhausted = isTimeout && job.lastError?.startsWith("render_timeout:");
+      const retryable = !attemptsExhausted && !timeoutRetryExhausted;
+      const shouldDeadLetter = deadLetterEnabled && !retryable;
       const errorTag = isTimeout
         ? shouldDeadLetter
           ? `dead_letter:render_timeout:${jobTimeoutMs}ms`
@@ -302,7 +312,7 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
         jobId: job.id,
         workerId: opts.workerId,
         error: errorTag,
-        retryable: !shouldDeadLetter && !attemptsExhausted,
+        retryable,
       });
 
       if (outcome === "superseded") return "superseded";
@@ -329,6 +339,8 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
 
       log?.warn({ event: "explainer_render.requeued", jobId: job.id, attempts: job.attempts, isTimeout, err: String(err) }, "render attempt failed; requeued");
       return "requeued";
+    } finally {
+      if (timeoutTimer) clearTimeout(timeoutTimer);
     }
     if (!(await heartbeat(db, { jobId: job.id, workerId: opts.workerId, leaseMs: opts.leaseMs, status: "quality_check" }))) {
       return "superseded";
@@ -365,20 +377,26 @@ export async function runRenderWorkerOnce(db: any, opts: RenderWorkerOptions): P
     return "ready";
   } finally {
     clearInterval(beat);
-    if (timeoutTimer) clearTimeout(timeoutTimer);
     if (result?.outDir) await rm(result.outDir, { recursive: true, force: true }).catch(() => undefined);
   }
 }
 
-/** Long-running loop + a /health endpoint for the worker's own deployment. */
-export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions, "workerId"> & { pollMs?: number; port?: number }): Promise<{ stop: () => Promise<void> }> {
+/** Long-running loop with /health and /metrics for the worker's deployment. */
+export async function startRenderWorker(
+  db: any,
+  opts: Omit<RenderWorkerOptions, "workerId"> & { pollMs?: number; port?: number },
+): Promise<{ port: number | null; stop: () => Promise<void> }> {
   const workerId = `${hostname()}:${process.pid}:${randomUUID().slice(0, 8)}`;
   let running = true;
   let lastTick: { at: string; outcome: WorkerTickOutcome | "error" } | null = null;
   let lastQueueDepth: ExplainerQueueDepthSnapshot | null = null;
   let deadLetteredCount = 0;
+  const renders = createCounter("renders_total", ["outcome"]);
+  const renderSeconds = createHistogram("render_seconds", [1, 5, 10, 30, 60, 120, 300, 600, 1200]);
+  const deadLetters = createCounter("learning_svc_explainer_render_dead_letter_total");
+  deadLetters.increment(0);
 
-  const server = opts.port
+  const server = opts.port !== undefined
     ? createServer((req, res) => {
         if (req.url === "/health" || req.url === "/healthz") {
           res.writeHead(200, { "content-type": "application/json" });
@@ -393,11 +411,19 @@ export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions,
           );
           return;
         }
+        if (req.url === "/metrics") {
+          res.writeHead(200, { "content-type": "text/plain; version=0.0.4; charset=utf-8" });
+          res.end(exportMetrics() + "\n");
+          return;
+        }
         res.writeHead(404).end();
       }).listen(opts.port)
     : null;
+  if (server) await once(server, "listening");
+  const address = server?.address();
   const loop = (async () => {
     while (running) {
+      const started = performance.now();
       let outcome: WorkerTickOutcome | "error" = "idle";
       try {
         outcome = await runRenderWorkerOnce(db, {
@@ -409,12 +435,17 @@ export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions,
           },
           onDeadLetter: async (entry) => {
             deadLetteredCount += 1;
+            deadLetters.increment();
             await opts.onDeadLetter?.(entry);
           },
         });
       } catch (err) {
         outcome = "error";
         opts.log?.warn({ event: "explainer_render.tick_error", err: String(err) }, "worker tick failed");
+      }
+      if (outcome !== "idle") {
+        renders.increment(1, { outcome });
+        renderSeconds.record((performance.now() - started) / 1000);
       }
       lastTick = { at: new Date().toISOString(), outcome };
       if (outcome === "idle") {
@@ -430,6 +461,7 @@ export async function startRenderWorker(db: any, opts: Omit<RenderWorkerOptions,
     }
   })();
   return {
+    port: address && typeof address === "object" ? address.port : null,
     stop: async () => {
       running = false;
       await loop;
@@ -494,6 +526,7 @@ if (isMain && process.argv.includes("--self-check")) {
     storage: defaultExplainerMediaStorage(),
     leaseMs,
     jobTimeoutMs: Number(process.env.EXPLAINER_RENDER_JOB_TIMEOUT_MS ?? DEFAULT_JOB_TIMEOUT_MS),
+    jobTimeoutCapMs: Number(process.env.EXPLAINER_RENDER_JOB_TIMEOUT_CAP_MS ?? DEFAULT_JOB_TIMEOUT_CAP_MS),
     maxAttempts: Number(process.env.EXPLAINER_RENDER_MAX_ATTEMPTS ?? DEFAULT_MAX_ATTEMPTS),
     deadLetterEnabled: process.env.EXPLAINER_RENDER_DEAD_LETTER_ENABLED !== "false",
     maxQueueDepth: Number(process.env.EXPLAINER_RENDER_MAX_QUEUE_DEPTH ?? DEFAULT_MAX_QUEUE_DEPTH),
