@@ -26,21 +26,28 @@ if (process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1" && (!url || !retentionDb))
   throw new Error("AIVO_DELETION_TEST_DB and DATABASE_URL are required for family deletion certification");
 }
 
-test("an approved-to-process family deletion dates the kept safety record before erasure", { skip: !retentionDb }, async () => {
+test("a processing family deletion erases the profile but keeps the safety record and minimal identity", { skip: !retentionDb }, async () => {
   const db = createDb(retentionDb!);
   const rollback = new Error("rollback test fixture");
   const { sql } = await import("drizzle-orm");
   try {
     await assert.rejects(db.transaction(async (tx) => {
-      const tenant = randomUUID(), parent = randomUUID(), child = randomUUID(), login = randomUUID(), request = randomUUID();
+      const tenant = randomUUID(), parent = randomUUID(), request = randomUUID();
       await tx.execute(sql`INSERT INTO tenants(id,name,type) VALUES(${tenant},'Safety closure fixture','B2C_FAMILY')`);
       await tx.execute(sql`INSERT INTO users(id,tenant_id,name,role,email_verified,email)
         VALUES(${parent},${tenant},'Parent','PARENT',true,${parent + "@example.test"})`);
-      await tx.execute(sql`INSERT INTO users(id,tenant_id,name,role) VALUES(${login},${tenant},'Child','LEARNER')`);
-      await tx.execute(sql`INSERT INTO learners(id,tenant_id,parent_id,user_id,name) VALUES(${child},${tenant},${parent},${login},'Child')`);
-      const [alert] = await tx.execute(sql`INSERT INTO learner_adult_alerts
-        (tenant_id,learner_id,request_key,reason,urgency,context,safety_category,source_service,service_context)
-        VALUES(${tenant},${child},'safety-fixture','safety_concern','immediate','home','distress','comms-svc','family') RETURNING id`);
+      const seed = async (context: "family" | "school" | null) => {
+        const child = randomUUID(), login = randomUUID();
+        await tx.execute(sql`INSERT INTO users(id,tenant_id,name,role) VALUES(${login},${tenant},'Child','LEARNER')`);
+        await tx.execute(sql`INSERT INTO learners(id,tenant_id,parent_id,user_id,name,date_of_birth,region)
+          VALUES(${child},${tenant},${parent},${login},'Child','2015-03-04','Utah')`);
+        const [alert] = await tx.execute(sql`INSERT INTO learner_adult_alerts
+          (tenant_id,learner_id,request_key,reason,urgency,context,safety_category,source_service,service_context)
+          VALUES(${tenant},${child},'safety-fixture','safety_concern','immediate','home','distress','comms-svc',${context})
+          RETURNING id`);
+        return { child, alertId: alert!.id };
+      };
+      const { child, alertId } = await seed("family");
       await tx.execute(sql`INSERT INTO account_deletion_requests(id,tenant_id,user_id,learner_id,scope,status,requested_at,next_check_at)
         VALUES(${request},${tenant},${parent},${child},'learner','pending','2000-01-01','2000-01-01')`);
       await tx.execute(sql`INSERT INTO family_deletion_subjects(request_id,subject_id,subject_type,disposition)
@@ -48,11 +55,24 @@ test("an approved-to-process family deletion dates the kept safety record before
       const billing = async () => ({ requestId: request, status: "no_subscription" as const, stores: [] });
       assert.equal(await advanceFamilyDeletion(tx, billing), true);
       const [state] = await tx.execute(sql`SELECT q.status,a.account_closed_at IS NOT NULL AS dated FROM account_deletion_requests q
-        JOIN learner_adult_alerts a ON a.id=${alert!.id}::uuid WHERE q.id=${request}::uuid`);
+        JOIN learner_adult_alerts a ON a.id=${alertId}::uuid WHERE q.id=${request}::uuid`);
       assert.equal(state?.status, "processing");
       assert.equal(state?.dated, true);
-      await assert.rejects(tx.transaction((savepoint) => savepoint.execute(sql`DELETE FROM learners WHERE id=${child}::uuid`)),
-        (err: any) => err.cause?.code === "23503" && err.cause?.table_name === "learner_adult_alerts");
+      assert.equal((await tx.execute(sql`DELETE FROM learners WHERE id=${child}::uuid RETURNING id`))[0]?.id, child);
+      const [kept] = await tx.execute(sql`SELECT reason, learner_id FROM learner_adult_alerts WHERE id=${alertId}::uuid`);
+      assert.deepEqual(kept, { reason: "safety_concern", learner_id: child });
+      const [identity] = await tx.execute(sql`SELECT to_jsonb(s) - 'tenant_id' - 'learner_id' - 'kept_at' AS identity
+        FROM safety_record_subjects s WHERE s.tenant_id=${tenant}::uuid AND s.learner_id=${child}::uuid`);
+      assert.deepEqual(identity?.identity, { name: "Child", date_of_birth: "2015-03-04" });
+
+      for (const context of ["school", null, "family"] as const) {
+        const { child: blocked } = await seed(context);
+        await assert.rejects(
+          tx.transaction((savepoint) => savepoint.execute(sql`DELETE FROM learners WHERE id=${blocked}::uuid`)),
+          (err: any) => err.cause?.code === "23503" && err.cause?.message.includes("safety_record_retained"),
+          `deleting a learner with a ${context ?? "unknown-context"} record must be refused before closure`,
+        );
+      }
       throw rollback;
     }), (err) => err === rollback);
   } finally {
