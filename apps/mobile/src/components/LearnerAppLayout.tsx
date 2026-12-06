@@ -12,6 +12,8 @@ import { StageLayoutContext } from "@mobile/components/learner-stage/StageLayout
 import { VoiceUnavailableNotice } from "@mobile/components/VoiceUnavailableNotice";
 import { subscribeMissingVoice } from "@mobile/speak";
 import { useLocale } from "@mobile/i18n";
+import { useLearnerProfile } from "@mobile/learnerProfile";
+import { C } from "@mobile/theme";
 
 export function LearnerAppLayout({
   tablet,
@@ -32,6 +34,7 @@ export function LearnerAppLayout({
 }) {
   const { setScreen } = useApp();
   const { nativeName } = useLocale();
+  const { lowStimulation } = useLearnerProfile();
   const [stageOnly, setStageOnly] = React.useState(false);
   const [missingVoiceLang, setMissingVoiceLang] = React.useState<string | null>(null);
   React.useEffect(() => subscribeMissingVoice(setMissingVoiceLang), []);
@@ -66,7 +69,7 @@ export function LearnerAppLayout({
       style={{
         flex: 1,
         flexDirection: tablet && showNav ? "row" : "column",
-        backgroundColor: theme.bg,
+        backgroundColor: lowStimulation ? C.lowstimPage : theme.bg,
       }}
       testID="auth-signed-in-shell"
     >

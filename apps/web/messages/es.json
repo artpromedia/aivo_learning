@@ -2938,10 +2938,10 @@
       },
       "lowStim": {
         "title": "Modo tranquilo",
-        "body": "Esto baja la luz del Espacio de Calma y detiene el movimiento.",
+        "body": "Esto atenúa toda la aplicación y detiene el movimiento hasta que lo apagues.",
         "on": "Modo tranquilo activado",
         "off": "Modo tranquilo desactivado",
-        "scope": "Esto cambia solo el Espacio de Calma. Para cambiar todas las pantallas, ve a Mi configuración de aprendizaje."
+        "scope": "Sigue activado en Hoy, las lecciones y el Estudio hasta que lo apagues aquí o en Mi configuración de aprendizaje."
       },
       "aac": {
         "title": "Necesito…",

@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "Modo tranquilo",
-        "body": "Isto deixa o Espaço da Calma mais suave e para o que se mexe.",
+        "body": "Isso diminui o brilho de todo o aplicativo e para os movimentos até você desligar.",
         "on": "Modo tranquilo ligado",
         "off": "Modo tranquilo desligado",
-        "scope": "Isto muda só o Espaço da Calma. Para mudar todas as telas, vá em Meu Jeito de Aprender."
+        "scope": "Fica ligado em Hoje, nas lições e no Estúdio até você desligar aqui ou em Minhas configurações de aprendizagem."
       },
       "aac": {
         "title": "Eu preciso…",

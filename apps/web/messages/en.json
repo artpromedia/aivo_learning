@@ -6926,10 +6926,10 @@
       },
       "lowStim": {
         "title": "Low-stim mode",
-        "body": "This dims the Calm Space and stops things from moving.",
+        "body": "This dims the whole app and stops things from moving until you turn it off.",
         "on": "Low-stimulation on",
         "off": "Low-stimulation off",
-        "scope": "This changes the Calm Space only. To change every screen, go to My Learning Setup."
+        "scope": "Stays on across Today, lessons, and Studio until you switch it off here or in My Learning Setup."
       },
       "aac": {
         "title": "I need…",

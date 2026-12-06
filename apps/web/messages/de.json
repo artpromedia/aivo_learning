@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "Reizarm-Modus",
-        "body": "Das dimmt den Ruheraum und hält alles still.",
+        "body": "Das dimmt die gesamte App und stoppt Bewegungen, bis du es wieder ausschaltest.",
         "on": "Reizarm an",
         "off": "Reizarm aus",
-        "scope": "Das ändert nur den Ruheraum. Für alle Bildschirme geh zu Meine Lerneinstellungen."
+        "scope": "Bleibt in Heute, den Lektionen und im Studio aktiv, bis du es hier oder in Meinen Lerneinstellungen ausschaltest."
       },
       "aac": {
         "title": "Ich brauche…",

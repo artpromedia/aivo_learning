@@ -66,7 +66,10 @@ function Beat({ submitLabel }: { submitLabel: string }) {
   const { ctx, variant, size, t } = useWhole();
   const { beats, bpm } = ctx.step.domainTask!.payload as { beats: number; bpm?: number };
   const [taps, setTaps] = React.useState<number[]>([]);
-  const [haptic, setHaptic] = React.useState(false);
+  const [haptic, setHaptic] = React.useState(() => Boolean(ctx.hapticsEnabled));
+  React.useEffect(() => {
+    if (ctx.hapticsEnabled) setHaptic(true);
+  }, [ctx.hapticsEnabled]);
   const reduced = useReducedMotion();
   const canHaptic = reduced === false && !ctx.reducedMotion && !ctx.lowStimulation && variant.level === "STANDARD" && (Platform.OS === "ios" || Platform.OS === "android") && typeof Vibration.vibrate === "function";
   const tr = useTranslations("domain.cadence");

@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "Mode apaisé",
-        "body": "Ça tamise l'Espace calme et arrête ce qui bouge.",
+        "body": "Cela tamise toute l’application et arrête les mouvements jusqu’à ce que tu le désactives.",
         "on": "Mode apaisé activé",
         "off": "Mode apaisé désactivé",
-        "scope": "Ça change seulement l'Espace calme. Pour changer tous les écrans, va dans Mes réglages d'apprentissage."
+        "scope": "Reste activé dans Aujourd’hui, les leçons et le Studio jusqu’à ce que tu le désactives ici ou dans Mon espace d’apprentissage."
       },
       "aac": {
         "title": "J'ai besoin…",
