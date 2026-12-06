@@ -50,7 +50,7 @@ export {
   variantAuthorship,
   variantScoring,
 } from "./types.js";
-export type { ContentTopic, VariantAuthorship, VariantScoring } from "./types.js";
+export type { AgentReview, ContentTopic, VariantAuthorship, VariantScoring } from "./types.js";
 
 export {
   SEMVER_RE,
