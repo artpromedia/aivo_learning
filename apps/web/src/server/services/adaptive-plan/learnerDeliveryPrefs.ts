@@ -19,6 +19,7 @@ import {
   mergeLearnerPreferences,
   type AccessibilityProfile,
   type RequiredSupportFloor,
+  type StoredSensoryProfile,
 } from "@aivo/accessibility-contract";
 import type { ResponseMode } from "@aivo/adaptive-states";
 import { CAPABILITY_MATRIX, type PlayerSurface } from "@aivo/stage-runtime/learner";
@@ -165,6 +166,10 @@ function resolvePreferredResponseMode(profile: AccessibilityProfile): TodayRespo
 
 export interface ResolvedLearnerDeliveryContext {
   profile: AccessibilityProfile;
+  /** Raw stored prefs blob (may include AccessSupportSettings & legacy keys for CC2 learnerRenderSettings). */
+  rawPrefs: Record<string, unknown> | null;
+  /** Stored sensory profile row (visual/auditory/mode) for CC2 learnerRenderSettings. */
+  sensoryProfile: StoredSensoryProfile | null;
   version: number;
   floor: RequiredSupportFloor;
   source: TodayTaskAccess["source"];
@@ -364,6 +369,8 @@ export async function resolveLearnerDeliveryContext(
 
   return {
     profile,
+    rawPrefs: (storedRow?.prefs as Record<string, unknown> | null) ?? null,
+    sensoryProfile: (brainRow?.sensoryProfile as StoredSensoryProfile | null) ?? null,
     version: preferenceVersion,
     floor,
     source,

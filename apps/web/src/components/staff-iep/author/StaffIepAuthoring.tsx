@@ -54,25 +54,54 @@ import {
   StaffSection,
   StaffStateBlock,
 } from "@/components/staff-iep/ui/StaffPage";
-import { getVersion, type CanonicalVersionDetailWire } from "@/lib/api/iepCanonical";
+import {
+  createGoalObjective,
+  getVersion,
+  listGoalObjectives,
+  type CanonicalVersionDetailWire,
+  type GoalObjectiveWire,
+} from "@/lib/api/iepCanonical";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { LifecycleStateChip } from "@/components/iep-canonical/LifecycleStateChip";
+import { Pill } from "@/components/iep-canonical/Pill";
+import { PLAN_TYPE_META } from "@/components/iep-canonical/tokens";
+import {
+  isCanonicalPlanType,
+  PLAN_TYPE_DESCRIPTIONS,
+  type CanonicalPlanType,
+} from "@/lib/iep/accommodationMapping";
 import { usePlanVersions } from "../decide/usePlanVersions";
 import { StaffIepPermissionDenied } from "../decide/StaffIepPermissionDenied";
 import {
   createPresentLevel,
   createVersionGoal,
+  listVersionAccommodations,
   listVersionGoals,
+  listVersionPlacements,
   listVersionPresentLevels,
+  listVersionServicePrescriptions,
+  listVersionTransitionPlans,
   transitionPlan,
   updatePresentLevel,
   updateVersionGoal,
+  type AccommodationWire,
+  type GoalSkillRefWire,
+  type GoalStandardRefWire,
+  type PlacementWire,
   type PresentLevelWire,
+  type ServicePrescriptionRowWire,
+  type TransitionPlanRowWire,
   type VersionGoalWire,
 } from "../decide/canonicalWire";
+import {
+  AccommodationsSection,
+  PlacementSection,
+  ServicesSection,
+  TransitionSection,
+} from "./StaffIepDraftSections";
 
 type SectionId =
   | "learnerTeam"
@@ -113,11 +142,11 @@ const AUTHORING_REFUSAL_KEYS: Readonly<Record<string, string>> = {
   plan_in_force: "refusal.planInForce",
   draft_under_review: "refusal.underReview",
   IEP_CAPABILITY_REQUIRED: "refusal.notAuthorized",
+  no_goals_on_504_plan: "refusal.noGoalsOn504",
 };
 
 export function StaffIepAuthoring({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.author.edit");
-  const tCommon = useTranslations("common");
   const { state, reload } = usePlanVersions(learnerId);
 
   if (state.status === "loading") return <StaffPage><StaffPageHeader title={t("loading")} /><StaffStateBlock kind="loading" title={t("loading")} /></StaffPage>;
@@ -129,10 +158,13 @@ export function StaffIepAuthoring({ learnerId }: { learnerId: string }) {
   const version = state.versions[0];
   if (!version) return <StaffPage><StaffPageHeader title={t("noVersion")} /><StaffStateBlock kind="empty" title={t("noVersion")} body={t("noVersionBody")} /></StaffPage>;
 
+  const planType: CanonicalPlanType = isCanonicalPlanType(state.plan.planType) ? state.plan.planType : "iep";
+
   return (
     <AuthoringBody
       learnerId={learnerId}
       planId={state.plan.id}
+      planType={planType}
       lifecycleState={state.plan.lifecycleState}
       versionId={version.id}
       versionNumber={version.versionNumber}
@@ -145,6 +177,7 @@ export function StaffIepAuthoring({ learnerId }: { learnerId: string }) {
 function AuthoringBody({
   learnerId,
   planId,
+  planType,
   lifecycleState,
   versionId,
   versionNumber,
@@ -153,6 +186,7 @@ function AuthoringBody({
 }: {
   learnerId: string;
   planId: string;
+  planType: CanonicalPlanType;
   lifecycleState: string;
   versionId: string;
   versionNumber: number;
@@ -160,12 +194,15 @@ function AuthoringBody({
   onPlanChanged: () => void;
 }) {
   const t = useTranslations("staffIep.author.edit");
-  const tCommon = useTranslations("common");
   const errorText = useErrorText();
   const [section, setSection] = React.useState<SectionId>("presentLevels");
   const [detail, setDetail] = React.useState<CanonicalVersionDetailWire | null>(null);
   const [presentLevels, setPresentLevels] = React.useState<PresentLevelWire[] | null>(null);
   const [goals, setGoals] = React.useState<VersionGoalWire[] | null>(null);
+  const [accommodations, setAccommodations] = React.useState<AccommodationWire[]>([]);
+  const [services, setServices] = React.useState<ServicePrescriptionRowWire[]>([]);
+  const [placements, setPlacements] = React.useState<PlacementWire[]>([]);
+  const [transitionPlans, setTransitionPlans] = React.useState<TransitionPlanRowWire[]>([]);
   const [loadState, setLoadState] = React.useState<"loading" | "ready" | "error">("loading");
   const [loadMessage, setLoadMessage] = React.useState<string | null>(null);
   const [chip, setChip] = React.useState<SaveChip>({ state: "idle" });
@@ -178,10 +215,14 @@ function AuthoringBody({
     let alive = true;
     setLoadState("loading");
     void (async () => {
-      const [detailResult, plResult, goalsResult] = await Promise.all([
+      const [detailResult, plResult, goalsResult, accomResult, svcResult, plcResult, transResult] = await Promise.all([
         getVersion(versionId),
         listVersionPresentLevels(versionId),
         listVersionGoals(versionId),
+        listVersionAccommodations(versionId),
+        listVersionServicePrescriptions(versionId),
+        listVersionPlacements(versionId),
+        listVersionTransitionPlans(versionId),
       ]);
       if (!alive) return;
       if (detailResult.status !== "success" || !detailResult.data) {
@@ -189,9 +230,15 @@ function AuthoringBody({
         setLoadState("error");
         return;
       }
+      const rawContent = (detailResult.data.content ?? {}) as Record<string, unknown>;
+      const fallback = <T,>(key: string): T[] => (Array.isArray(rawContent[key]) ? (rawContent[key] as T[]) : []);
       setDetail(detailResult.data);
       setPresentLevels(plResult.status === "success" ? (plResult.data ?? []) : null);
       setGoals(goalsResult.status === "success" ? (goalsResult.data ?? []) : null);
+      setAccommodations(accomResult.status === "success" ? (accomResult.data ?? []) : fallback<AccommodationWire>("accommodations"));
+      setServices(svcResult.status === "success" ? (svcResult.data ?? []) : fallback<ServicePrescriptionRowWire>("servicePrescriptions"));
+      setPlacements(plcResult.status === "success" ? (plcResult.data ?? []) : fallback<PlacementWire>("placements"));
+      setTransitionPlans(transResult.status === "success" ? (transResult.data ?? []) : fallback<TransitionPlanRowWire>("transitionPlans"));
       setLoadState("ready");
     })();
     return () => {
@@ -236,10 +283,10 @@ function AuthoringBody({
     learnerTeam: true,
     presentLevels: (presentLevels ?? sectionRows("presentLevels")).length > 0,
     goals: (goals ?? []).length > 0,
-    accommodations: sectionRows("accommodations").length > 0,
-    services: sectionRows("servicePrescriptions").length > 0,
-    placement: sectionRows("placements").length > 0,
-    transition: sectionRows("transitionPlans").length > 0,
+    accommodations: accommodations.length > 0,
+    services: services.length > 0,
+    placement: placements.length > 0,
+    transition: transitionPlans.length > 0,
     review: true,
   };
   const filledCount = SECTIONS.filter((s) => s !== "learnerTeam" && s !== "review" && sectionHasContent[s]).length;
@@ -249,7 +296,12 @@ function AuthoringBody({
       <StaffPageHeader
         title={t("title", { version: versionNumber })}
         purpose={t("versionState", { state: versionState })}
-        meta={<LifecycleStateChip state={lifecycleState} />}
+        meta={
+          <div className="flex flex-wrap items-center gap-2">
+            <Pill visual={PLAN_TYPE_META[planType]} />
+            <LifecycleStateChip state={lifecycleState} />
+          </div>
+        }
         actions={
         <div role="status" aria-live="polite">
           {readOnly ? (
@@ -316,7 +368,9 @@ function AuthoringBody({
         </nav>
 
         <main className="min-w-0">
-          {section === "learnerTeam" && <LearnerTeamSection learnerId={learnerId} lifecycleState={lifecycleState} />}
+          {section === "learnerTeam" && (
+            <LearnerTeamSection learnerId={learnerId} planType={planType} lifecycleState={lifecycleState} />
+          )}
           {section === "presentLevels" && (
             <PresentLevelsSection
               versionId={versionId}
@@ -330,6 +384,7 @@ function AuthoringBody({
             <GoalsSection
               learnerId={learnerId}
               versionId={versionId}
+              planType={planType}
               rows={goals}
               readOnly={readOnly}
               runSave={runSave}
@@ -337,16 +392,40 @@ function AuthoringBody({
             />
           )}
           {section === "accommodations" && (
-            <ReadOnlySection titleKey="accommodations" rows={sectionRows("accommodations")} noteKey="noWriteRoute" />
+            <AccommodationsSection
+              versionId={versionId}
+              rows={accommodations}
+              readOnly={readOnly}
+              runSave={runSave}
+              onSaved={(next) => setAccommodations(next)}
+            />
           )}
           {section === "services" && (
-            <ReadOnlySection titleKey="services" rows={sectionRows("servicePrescriptions")} noteKey="noWriteRoute" />
+            <ServicesSection
+              versionId={versionId}
+              rows={services}
+              readOnly={readOnly}
+              runSave={runSave}
+              onSaved={(next) => setServices(next)}
+            />
           )}
           {section === "placement" && (
-            <ReadOnlySection titleKey="placement" rows={sectionRows("placements")} noteKey="noWriteRoute" />
+            <PlacementSection
+              versionId={versionId}
+              rows={placements}
+              readOnly={readOnly}
+              runSave={runSave}
+              onSaved={(next) => setPlacements(next)}
+            />
           )}
           {section === "transition" && (
-            <ReadOnlySection titleKey="transition" rows={sectionRows("transitionPlans")} noteKey="transitionReadOnly" />
+            <TransitionSection
+              versionId={versionId}
+              rows={transitionPlans}
+              readOnly={readOnly}
+              runSave={runSave}
+              onSaved={(next) => setTransitionPlans(next)}
+            />
           )}
           {section === "review" && (
             <ReviewSubmitSection
@@ -365,15 +444,25 @@ function AuthoringBody({
 
 /* ------------------------------ Learner & team ----------------------------- */
 
-function LearnerTeamSection({ learnerId, lifecycleState }: { learnerId: string; lifecycleState: string }) {
+function LearnerTeamSection({
+  learnerId,
+  planType,
+  lifecycleState,
+}: {
+  learnerId: string;
+  planType: CanonicalPlanType;
+  lifecycleState: string;
+}) {
   const t = useTranslations("staffIep.author.edit");
   return (
     <div className="rounded-lg border border-default bg-card p-4">
       <h2 className="text-sm font-extrabold text-ink">{t("sections.learnerTeam")}</h2>
       <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{t("learnerTeamBody")}</p>
-      <div className="mt-2 flex items-center gap-2 text-xs text-muted">
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
+        <Pill visual={PLAN_TYPE_META[planType]} />
         <LifecycleStateChip state={lifecycleState} />
       </div>
+      <p className="mt-2 text-xs text-ink-2">{PLAN_TYPE_DESCRIPTIONS[planType]}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep`}
@@ -532,6 +621,7 @@ function PresentLevelsSection({
 function GoalsSection({
   learnerId,
   versionId,
+  planType,
   rows,
   readOnly,
   runSave,
@@ -539,25 +629,105 @@ function GoalsSection({
 }: {
   learnerId: string;
   versionId: string;
+  planType: CanonicalPlanType;
   rows: VersionGoalWire[] | null;
   readOnly: boolean;
   runSave: <T,>(op: () => Promise<{ status: string; data?: T; error?: { code: string; message: string } }>) => Promise<T | null>;
   onSaved: (rows: VersionGoalWire[]) => void;
 }) {
   const t = useTranslations("staffIep.author.edit.goals");
-  type GoalDraft = { statement: string; domain: string; baselineStatement: string; targetStatement: string };
+  type GoalDraft = {
+    statement: string;
+    domain: string;
+    baselineStatement: string;
+    targetStatement: string;
+    standardRefs: GoalStandardRefWire[];
+    skillRefs: GoalSkillRefWire[];
+    objectivesRequired: boolean;
+  };
+  const emptyGoalDraft = (): GoalDraft => ({
+    statement: "",
+    domain: "",
+    baselineStatement: "",
+    targetStatement: "",
+    standardRefs: [],
+    skillRefs: [],
+    objectivesRequired: false,
+  });
+
   const [drafts, setDrafts] = React.useState<Record<string, GoalDraft>>({});
   const [adding, setAdding] = React.useState(false);
-  const [newGoal, setNewGoal] = React.useState<GoalDraft>({ statement: "", domain: "", baselineStatement: "", targetStatement: "" });
+  const [newGoal, setNewGoal] = React.useState<GoalDraft>(emptyGoalDraft);
+  const [objectivesByGoal, setObjectivesByGoal] = React.useState<Record<string, GoalObjectiveWire[]>>({});
+  const [addingObjectiveFor, setAddingObjectiveFor] = React.useState<string | null>(null);
+  const [objDraft, setObjDraft] = React.useState({ statement: "", criterion: "", targetDate: "" });
+
+  React.useEffect(() => {
+    if (!rows || rows.length === 0) return;
+    let alive = true;
+    void (async () => {
+      const entries = await Promise.all(
+        rows.map(async (g) => {
+          const r = await listGoalObjectives(g.id);
+          return [g.id, r.status === "success" ? (r.data ?? []) : []] as const;
+        }),
+      );
+      if (!alive) return;
+      setObjectivesByGoal(Object.fromEntries(entries));
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [rows]);
+
+  if (planType === "section_504") {
+    return (
+      <StaffNotice role="status" tone="neutral">
+        {t("section504Notice")}
+      </StaffNotice>
+    );
+  }
 
   if (rows === null) return <ErrorState title={t("listFailed")} />;
 
   const draftFor = (g: VersionGoalWire): GoalDraft =>
-    drafts[g.id] ?? { statement: g.statement, domain: g.domain, baselineStatement: g.baselineStatement, targetStatement: g.targetStatement };
+    drafts[g.id] ?? {
+      statement: g.statement,
+      domain: g.domain,
+      baselineStatement: g.baselineStatement,
+      targetStatement: g.targetStatement,
+      standardRefs: g.standardRefs ?? [],
+      skillRefs: g.skillRefs ?? [],
+      objectivesRequired: g.objectivesRequired ?? false,
+    };
+
+  const cleanStandards = (refs: GoalStandardRefWire[]) =>
+    refs
+      .filter((r) => r.framework.trim() && r.code.trim())
+      .map((r) => ({
+        framework: r.framework.trim(),
+        code: r.code.trim(),
+        ...(r.description?.trim() ? { description: r.description.trim() } : {}),
+      }));
+
+  const cleanSkills = (refs: GoalSkillRefWire[]) =>
+    refs
+      .filter((r) => r.skillGraphId.trim() && r.skillId.trim())
+      .map((r) => ({ skillGraphId: r.skillGraphId.trim(), skillId: r.skillId.trim() }));
 
   const save = async (g: VersionGoalWire) => {
     const draft = draftFor(g);
-    const updated = await runSave(() => updateVersionGoal(g.id, draft));
+    const updated = await runSave(() =>
+      updateVersionGoal(g.id, {
+        statement: draft.statement,
+        domain: draft.domain,
+        baselineStatement: draft.baselineStatement,
+        targetStatement: draft.targetStatement,
+        standardRefs: cleanStandards(draft.standardRefs),
+        skillRefs: cleanSkills(draft.skillRefs),
+        objectivesRequired: draft.objectivesRequired,
+      }),
+    );
     if (updated) {
       onSaved(rows.map((r) => (r.id === g.id ? (updated as VersionGoalWire) : r)));
       setDrafts((d) => {
@@ -570,11 +740,43 @@ function GoalsSection({
 
   const add = async () => {
     if (!newGoal.statement.trim() || !newGoal.domain.trim() || !newGoal.baselineStatement.trim() || !newGoal.targetStatement.trim()) return;
-    const created = await runSave(() => createVersionGoal(versionId, newGoal));
+    const created = await runSave(() =>
+      createVersionGoal(versionId, {
+        statement: newGoal.statement,
+        domain: newGoal.domain,
+        baselineStatement: newGoal.baselineStatement,
+        targetStatement: newGoal.targetStatement,
+        standardRefs: cleanStandards(newGoal.standardRefs),
+        skillRefs: cleanSkills(newGoal.skillRefs),
+        objectivesRequired: newGoal.objectivesRequired,
+      }),
+    );
     if (created) {
       onSaved([...rows, created as VersionGoalWire]);
       setAdding(false);
-      setNewGoal({ statement: "", domain: "", baselineStatement: "", targetStatement: "" });
+      setNewGoal(emptyGoalDraft());
+    }
+  };
+
+  const addObjective = async (goalId: string) => {
+    if (!objDraft.statement.trim() || !objDraft.criterion.trim()) return;
+    const existing = objectivesByGoal[goalId] ?? [];
+    const nextSequence = existing.reduce((maxSeq, o) => Math.max(maxSeq, o.sequence), 0) + 1;
+    const created = await runSave(() =>
+      createGoalObjective(goalId, {
+        statement: objDraft.statement.trim(),
+        sequence: nextSequence,
+        criterion: objDraft.criterion.trim(),
+        targetDate: objDraft.targetDate || undefined,
+      }),
+    );
+    if (created) {
+      setObjectivesByGoal((prev) => ({
+        ...prev,
+        [goalId]: [...(prev[goalId] ?? []), created as GoalObjectiveWire],
+      }));
+      setAddingObjectiveFor(null);
+      setObjDraft({ statement: "", criterion: "", targetDate: "" });
     }
   };
 
@@ -604,6 +806,146 @@ function GoalsSection({
           <input readOnly={disabled} value={draft.targetStatement} onChange={(e) => update({ targetStatement: e.target.value })} className={inputCls} />
         </label>
       </div>
+
+      {/* Linked standards (AG8) */}
+      <div className="mt-3 rounded-md border border-default bg-surface/60 p-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-bold text-muted">{t("standardsLabel")}</span>
+          {!disabled && (
+            <button
+              type="button"
+              onClick={() => update({ standardRefs: [...draft.standardRefs, { framework: "CCSS", code: "" }] })}
+              className="text-xs font-bold text-action underline underline-offset-2"
+            >
+              {t("addStandard")}
+            </button>
+          )}
+        </div>
+        {draft.standardRefs.length === 0 ? (
+          <p className="mt-1 text-xs text-muted">{t("noStandards")}</p>
+        ) : (
+          <div className="mt-2 flex flex-col gap-2">
+            {draft.standardRefs.map((ref, idx) => (
+              <div key={idx} className="grid gap-2 sm:grid-cols-[120px_160px_1fr_auto]">
+                <input
+                  readOnly={disabled}
+                  aria-label={t("standardFrameworkLabel")}
+                  placeholder={t("standardFrameworkLabel")}
+                  value={ref.framework}
+                  onChange={(e) => {
+                    const next = [...draft.standardRefs];
+                    next[idx] = { ...next[idx]!, framework: e.target.value };
+                    update({ standardRefs: next });
+                  }}
+                  className={inputCls}
+                />
+                <input
+                  readOnly={disabled}
+                  aria-label={t("standardCodeLabel")}
+                  placeholder={t("standardCodeLabel")}
+                  value={ref.code}
+                  onChange={(e) => {
+                    const next = [...draft.standardRefs];
+                    next[idx] = { ...next[idx]!, code: e.target.value };
+                    update({ standardRefs: next });
+                  }}
+                  className={inputCls}
+                />
+                <input
+                  readOnly={disabled}
+                  aria-label={t("standardDescLabel")}
+                  placeholder={t("standardDescLabel")}
+                  value={ref.description ?? ""}
+                  onChange={(e) => {
+                    const next = [...draft.standardRefs];
+                    next[idx] = { ...next[idx]!, description: e.target.value };
+                    update({ standardRefs: next });
+                  }}
+                  className={inputCls}
+                />
+                {!disabled && (
+                  <button
+                    type="button"
+                    onClick={() => update({ standardRefs: draft.standardRefs.filter((_, i) => i !== idx) })}
+                    className="text-xs font-bold text-muted underline"
+                  >
+                    {t("removeLink")}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Linked skills (AG8) */}
+      <div className="mt-2.5 rounded-md border border-default bg-surface/60 p-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-bold text-muted">{t("skillsLabel")}</span>
+          {!disabled && (
+            <button
+              type="button"
+              onClick={() => update({ skillRefs: [...draft.skillRefs, { skillGraphId: "aivo-core", skillId: "" }] })}
+              className="text-xs font-bold text-action underline underline-offset-2"
+            >
+              {t("addSkill")}
+            </button>
+          )}
+        </div>
+        {draft.skillRefs.length === 0 ? (
+          <p className="mt-1 text-xs text-muted">{t("noSkills")}</p>
+        ) : (
+          <div className="mt-2 flex flex-col gap-2">
+            {draft.skillRefs.map((ref, idx) => (
+              <div key={idx} className="grid gap-2 sm:grid-cols-[180px_1fr_auto]">
+                <input
+                  readOnly={disabled}
+                  aria-label={t("skillGraphLabel")}
+                  placeholder={t("skillGraphLabel")}
+                  value={ref.skillGraphId}
+                  onChange={(e) => {
+                    const next = [...draft.skillRefs];
+                    next[idx] = { ...next[idx]!, skillGraphId: e.target.value };
+                    update({ skillRefs: next });
+                  }}
+                  className={inputCls}
+                />
+                <input
+                  readOnly={disabled}
+                  aria-label={t("skillIdLabel")}
+                  placeholder={t("skillIdLabel")}
+                  value={ref.skillId}
+                  onChange={(e) => {
+                    const next = [...draft.skillRefs];
+                    next[idx] = { ...next[idx]!, skillId: e.target.value };
+                    update({ skillRefs: next });
+                  }}
+                  className={inputCls}
+                />
+                {!disabled && (
+                  <button
+                    type="button"
+                    onClick={() => update({ skillRefs: draft.skillRefs.filter((_, i) => i !== idx) })}
+                    className="text-xs font-bold text-muted underline"
+                  >
+                    {t("removeLink")}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <label className="mt-2.5 flex items-center gap-2 text-xs font-semibold text-ink-2">
+        <input
+          type="checkbox"
+          disabled={disabled}
+          checked={draft.objectivesRequired}
+          onChange={(e) => update({ objectivesRequired: e.target.checked })}
+        />
+        {t("objectivesRequiredLabel")}
+      </label>
     </>
   );
 
@@ -612,11 +954,15 @@ function GoalsSection({
       {rows.length === 0 && !adding && <EmptyState title={t("empty")} body={readOnly ? t("emptyReadOnly") : t("emptyBody")} variant="compact" />}
       {rows.map((g, i) => {
         const draft = draftFor(g);
+        const goalObjectives = objectivesByGoal[g.id] ?? [];
         const dirty =
           draft.statement !== g.statement ||
           draft.domain !== g.domain ||
           draft.baselineStatement !== g.baselineStatement ||
-          draft.targetStatement !== g.targetStatement;
+          draft.targetStatement !== g.targetStatement ||
+          draft.objectivesRequired !== (g.objectivesRequired ?? false) ||
+          JSON.stringify(draft.standardRefs) !== JSON.stringify(g.standardRefs ?? []) ||
+          JSON.stringify(draft.skillRefs) !== JSON.stringify(g.skillRefs ?? []);
         return (
           <div key={g.id} className="rounded-lg border border-default bg-card p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -646,6 +992,86 @@ function GoalsSection({
                 {t("save")}
               </button>
             )}
+
+            {/* Short-term objectives (AG8) */}
+            <div className="mt-4 border-t border-default pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-xs font-bold uppercase tracking-wide text-muted">{t("objectivesHeading")}</h4>
+                {!readOnly && addingObjectiveFor !== g.id && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddingObjectiveFor(g.id);
+                      setObjDraft({ statement: "", criterion: "", targetDate: "" });
+                    }}
+                    className="text-xs font-bold text-action underline underline-offset-2"
+                  >
+                    {t("addObjective")}
+                  </button>
+                )}
+              </div>
+              {goalObjectives.length === 0 ? (
+                <p className="mt-1 text-xs text-muted">{t("noObjectives")}</p>
+              ) : (
+                <ol className="mt-2 flex flex-col gap-1.5">
+                  {goalObjectives.map((obj) => (
+                    <li key={obj.id} className="rounded-md bg-surface px-3 py-2 text-xs text-ink-2">
+                      <span className="font-bold text-ink">{obj.sequence}. {obj.statement}</span>
+                      <span className="ml-2 text-muted">— {obj.criterion}</span>
+                      {obj.targetDate && <span className="ml-2 text-muted">({obj.targetDate})</span>}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {!readOnly && addingObjectiveFor === g.id && (
+                <div className="mt-2.5 flex flex-col gap-2 rounded-md border border-dashed border-subtle bg-surface p-3">
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-bold text-muted">{t("objectiveStatementLabel")}</span>
+                    <input
+                      value={objDraft.statement}
+                      onChange={(e) => setObjDraft((o) => ({ ...o, statement: e.target.value }))}
+                      className={inputCls}
+                    />
+                  </label>
+                  <div className="grid gap-2 sm:grid-cols-[1fr_180px]">
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-bold text-muted">{t("objectiveCriterionLabel")}</span>
+                      <input
+                        value={objDraft.criterion}
+                        onChange={(e) => setObjDraft((o) => ({ ...o, criterion: e.target.value }))}
+                        className={inputCls}
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-bold text-muted">{t("objectiveTargetDateLabel")}</span>
+                      <input
+                        type="date"
+                        value={objDraft.targetDate}
+                        onChange={(e) => setObjDraft((o) => ({ ...o, targetDate: e.target.value }))}
+                        className={inputCls}
+                      />
+                    </label>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={!objDraft.statement.trim() || !objDraft.criterion.trim()}
+                      onClick={() => void addObjective(g.id)}
+                      className={`${STAFF_PRIMARY_BUTTON} text-xs`}
+                    >
+                      {t("createObjective")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAddingObjectiveFor(null)}
+                      className={STAFF_SECONDARY_BUTTON}
+                    >
+                      {t("cancel")}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         );
       })}
@@ -680,45 +1106,6 @@ function GoalsSection({
             </button>
           </div>
         </div>
-      )}
-    </div>
-  );
-}
-
-/* ---------------------------- Read-only sections --------------------------- */
-
-function ReadOnlySection({
-  titleKey,
-  rows,
-  noteKey,
-}: {
-  titleKey: string;
-  rows: Record<string, unknown>[];
-  noteKey: "noWriteRoute" | "transitionReadOnly";
-}) {
-  const t = useTranslations("staffIep.author.edit");
-  return (
-    <div className="rounded-lg border border-default bg-card p-4">
-      <h2 className="text-sm font-extrabold text-ink">{t(`sections.${titleKey}`)}</h2>
-      <p className="mt-1 text-xs font-semibold text-muted">{t(noteKey)}</p>
-      {rows.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">{t("readOnlyEmpty")}</p>
-      ) : (
-        <ul className="mt-3 flex flex-col gap-2">
-          {rows.map((row, i) => {
-            const text =
-              (typeof row.description === "string" && row.description) ||
-              (typeof row.placementDescription === "string" && row.placementDescription) ||
-              (typeof row.serviceType === "string" && row.serviceType) ||
-              (typeof row.statement === "string" && row.statement) ||
-              null;
-            return (
-              <li key={typeof row.id === "string" ? row.id : i} className="rounded-md bg-surface px-3 py-2 text-xs leading-relaxed text-ink-2">
-                {text ?? t("readOnlyRow", { n: i + 1 })}
-              </li>
-            );
-          })}
-        </ul>
       )}
     </div>
   );

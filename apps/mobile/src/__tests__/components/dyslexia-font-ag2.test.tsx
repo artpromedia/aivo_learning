@@ -113,3 +113,28 @@ describe("AG2 — ApprovedType + LearnerProfileProvider dyslexia typography", ()
     expect(style.fontFamily).toBe(DYSLEXIA_FONT.regular);
   });
 });
+
+describe("AG2 / CC2 parity — mobile learnerRenderSettings matches render-settings-parity.json", () => {
+  const { learnerRenderSettings } = require("@aivo/accessibility-contract") as typeof import("@aivo/accessibility-contract");
+  const fixturePath = path.resolve(
+    MOBILE_ROOT,
+    "../../packages/accessibility-contract/fixtures/render-settings-parity.json",
+  );
+  const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8")) as {
+    cases: Array<{
+      name: string;
+      prefs: Record<string, unknown> | null;
+      sensory: { visual?: string | null; auditory?: string | null; mode?: string | null } | null;
+      expected: {
+        dyslexiaFont: boolean;
+        lowStimulation: boolean;
+        hapticsEnabled: boolean;
+        extraHints: boolean;
+      };
+    }>;
+  };
+
+  it.each(fixture.cases)("case: $name", ({ prefs, sensory, expected }) => {
+    expect(learnerRenderSettings(prefs, sensory)).toEqual(expected);
+  });
+});

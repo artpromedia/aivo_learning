@@ -122,7 +122,12 @@
  */
 import { createHash } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
-import { LEARNER_SAFETY_CATEGORIES, type LearnerSafetyCategory } from "@aivo/aivo-intelligence-contracts";
+import {
+  ADULT_ALERT_RECIPIENT_ROLES,
+  LEARNER_SAFETY_CATEGORIES,
+  type AdultAlertRecipientRole,
+  type LearnerSafetyCategory,
+} from "@aivo/aivo-intelligence-contracts";
 import type { Db } from "../../db/client";
 import { learners, iepProfiles, iepServices, iepTeamMembers } from "../../db/schema";
 import { buildUpstreamUrl, serviceBaseUrl } from "@/lib/services/registry";
@@ -230,7 +235,7 @@ export async function forwardSafetyFlagToCommsSvc(
   }
 }
 
-export type FamilyAlertRecipientRole = "parent" | "teacher" | "case_manager" | "school_contact";
+export type FamilyAlertRecipientRole = AdultAlertRecipientRole | "teacher";
 
 export interface FamilyAlertRecipient {
   role: FamilyAlertRecipientRole;
@@ -245,14 +250,14 @@ export interface FamilyAlertDispatchResult {
   error?: string;
 }
 
-const FAMILY_ALERT_ROLES = new Set<string>(["parent", "teacher", "case_manager", "school_contact"]);
+const FAMILY_ALERT_ROLES = new Set<string>([...ADULT_ALERT_RECIPIENT_ROLES, "teacher"]);
 
 /**
  * Route an adult alert through Devin's DV1 family-svc endpoint
  * (`POST /api/family/notify`) when `FAMILY_SVC_URL` is configured, returning
  * the honest `deliveredTo` recipient list resolved server-side (supervising
- * teacher, case manager, parent, or school contact fallback). Never sends
- * free text or child words.
+ * teacher, case manager, school nurse, counselor, parent, or school contact
+ * fallback). Never sends free text or child words.
  */
 export async function dispatchAdultAlertViaFamilySvc(input: {
   learnerId: string;
@@ -285,7 +290,16 @@ export async function dispatchAdultAlertViaFamilySvc(input: {
     const requestId = typeof body?.requestId === "string" ? body.requestId : null;
     const deliveredTo: FamilyAlertRecipient[] = Array.isArray(body?.deliveredTo)
       ? body.deliveredTo
-          .filter((r): r is { role: string; name?: unknown } => Boolean(r && typeof r === "object" && typeof (r as { role?: unknown }).role === "string" && FAMILY_ALERT_ROLES.has((r as { role: string }).role)))
+          .filter(
+            (r): r is { role: string; name?: unknown; status?: unknown } =>
+              Boolean(
+                r &&
+                  typeof r === "object" &&
+                  typeof (r as { role?: unknown }).role === "string" &&
+                  FAMILY_ALERT_ROLES.has((r as { role: string }).role) &&
+                  (r as { status?: unknown }).status !== "failed",
+              ),
+          )
           .map((r) => ({
             role: r.role as FamilyAlertRecipientRole,
             ...(typeof r.name === "string" && r.name.trim().length > 0 ? { name: r.name.trim() } : {}),

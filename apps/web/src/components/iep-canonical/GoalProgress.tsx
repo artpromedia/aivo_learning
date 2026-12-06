@@ -1,7 +1,9 @@
 import * as React from "react";
 import Link from "next/link";
+import { isDecisionRuleKind } from "@aivo/iep-contracts";
 import { Pill } from "./Pill";
-import { GOAL_PROGRESS_META } from "./tokens";
+import { DECISION_RULE_LABELS, GOAL_PROGRESS_META } from "./tokens";
+import { extractDecisionRuleChoiceRequired } from "@/lib/iep/accommodationMapping";
 import type { GoalProgressSnapshotWire } from "@/lib/api/iepCanonical";
 
 /**
@@ -30,6 +32,7 @@ export function GoalProgressStatusCard({
 }) {
   const meta = progress ? (GOAL_PROGRESS_META[progress.status] ?? GOAL_PROGRESS_META.insufficient_data) : GOAL_PROGRESS_META.insufficient_data;
   const insufficient = !progress || progress.status === "insufficient_data";
+  const choiceNeeded = extractDecisionRuleChoiceRequired(progress);
 
   return (
     <div className="rounded-input border border-default bg-card p-3.5">
@@ -41,7 +44,21 @@ export function GoalProgressStatusCard({
         <Pill visual={meta} />
       </div>
 
-      {insufficient ? (
+      {choiceNeeded ? (
+        <div
+          role="alert"
+          className="mt-2.5 rounded-md border border-dashed px-3 py-2.5 text-xs font-semibold"
+          style={{ color: GOAL_PROGRESS_META.measurement_plan_invalid.text, backgroundColor: GOAL_PROGRESS_META.measurement_plan_invalid.bg, borderColor: `${GOAL_PROGRESS_META.measurement_plan_invalid.text}40` }}
+        >
+          <p className="font-bold">Choose a canonical decision rule</p>
+          <p className="mt-1">
+            {progress?.sufficiency ||
+              `This plan uses the legacy decision rule "${choiceNeeded.legacyKind}". Choose one of: ${choiceNeeded.options
+                .map((opt) => (isDecisionRuleKind(opt) ? DECISION_RULE_LABELS[opt] : opt))
+                .join(", ")}.`}
+          </p>
+        </div>
+      ) : insufficient ? (
         <div
           role="note"
           className="mt-2.5 rounded-md border border-dashed px-3 py-2.5 text-xs font-semibold"
@@ -86,7 +103,7 @@ export function GoalProgressStatusCard({
             href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
             className="inline-flex min-h-[24px] items-center rounded-md text-xs font-bold text-ink-2 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
-            Measurement plan
+            {choiceNeeded ? "Choose a canonical rule" : "Measurement plan"}
           </Link>
         </div>
       )}
