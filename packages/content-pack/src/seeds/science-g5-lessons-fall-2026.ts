@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 15 skill(s) in `k12w1-science-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -63,8 +62,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-5-ps3-1", "Sunlight on your plate", "Science · Grade 5 · Skill Lessons · Fall 2026 · Grade 5", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Sunlight on your plate: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a specific observation, model or experiment. This pack has no separately authored concrete investigation and observation criteria for those concepts."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "science-g5-aivo-science-5-average-repeated-trials-instruction", title: "Average your trials: worked example",
     skillId: S_aivoScience5AverageRepeatedTrials, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-average-repeated-trials","steps"],
@@ -72,10 +73,8 @@ const activities: Activity[] = [
   }, [
     "Even when scientists follow a procedure carefully, tiny measurement differences creep into single trials—a slight release wiggle, a puff of air, or reading between ruler ticks. Running three or more repeated trials for each condition and computing the average (mean) smooths out those small ups and downs. To find the average of three trials—say 21 cm, 24 cm, and 27 cm—add all three measurements (72 cm) and divide by the number of trials (3) to get 24 cm. Plotting those averages on a graph gives a far more trustworthy comparison than trusting one lucky or unlucky run. Follow the worked example step by step; replay or pause any part before continuing.",
     "Even when scientists follow a procedure carefully, tiny measurement differences creep into single trials—a slight release wiggle, a puff of air, or reading between ruler ticks. Running three or more repeated trials for each condition and computing the average (mean) smooths out those small ups and downs. To find the average of three trials—say 21 cm, 24 cm, and 27 cm—add all three measurements (72 cm) and divide by the number of trials (3) to get 24 cm. Plotting those averages on a graph gives a far more trustworthy comparison than trusting one lucky or unlucky run. Listen or read along; use a key word, tap, or card when ready.",
-    "Even when scientists follow a procedure carefully, tiny measurement differences creep into single trials—a slight release wiggle, a puff of air, or reading between ruler ticks. Running three or more repeated trials for each condition and computing the average (mean) smooths out those small ups and downs. To find the average of three trials—say 21 cm, 24 cm, and 27 cm—add all three measurements (72 cm) and divide by the number of trials (3) to get 24 cm. Plotting those averages on a graph gives a far more trustworthy comparison than trusting one lucky or unlucky run. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-trial data sheets, calculators, graph paper, and marble-ramp setups mirroring the lesson board while reading aloud; no response is required yet. Say: Even when scientists follow a procedure carefully, tiny measurement differences creep into single trials—a slight release wiggle, a puff of air, or reading between ruler ticks. Running three or more repeated trials for each condition and computing the average (mean) smooths out those small ups and downs. To find the average of three trials—say 21 cm, 24 cm, and 27 cm—add all three measurements (72 cm) and divide by the number of trials (3) to get 24 cm. Plotting those averages on a graph gives a far more trustworthy comparison than trusting one lucky or unlucky run.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-average-repeated-trials-guided", title: "Average your trials: guided practice",
     skillId: S_aivoScience5AverageRepeatedTrials, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-average-repeated-trials","steps"],
@@ -84,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "A team measured how far a toy car rolled off a 15-degree ramp across three identical trials: Trial 1 = 42 cm, Trial 2 = 46 cm, Trial 3 = 44 cm. What average value should they plot for the 15-degree condition? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team measured how far a toy car rolled off a 15-degree ramp across three identical trials: Trial 1 = 42 cm, Trial 2 = 46 cm, Trial 3 = 44 cm. What average value should they plot for the 15-degree condition? Answer with a single key word, number, tap, or card choice.",
-    "A team measured how far a toy car rolled off a 15-degree ramp across three identical trials: Trial 1 = 42 cm, Trial 2 = 46 cm, Trial 3 = 44 cm. What average value should they plot for the 15-degree condition? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-trial data sheets, calculators, graph paper, and marble-ramp setups on the desk, a team measured how far a toy car rolled off a 15-degree ramp across three identical trials: Trial 1 = 42 cm, Trial 2 = 46 cm, Trial 3 = 44 cm. What average value should they plot for the 15-degree condition? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-average-repeated-trials-independent", title: "Average your trials: independent check",
     skillId: S_aivoScience5AverageRepeatedTrials, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-5-average-repeated-trials"],
@@ -96,10 +93,8 @@ const activities: Activity[] = [
   }, [
     "Students timed a paper rotor falling from a 3-meter height across three identical drops: Trial 1 = 3.2 s, Trial 2 = 3.5 s, Trial 3 = 3.8 s. Which mean descent time belongs on their bar graph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students timed a paper rotor falling from a 3-meter height across three identical drops: Trial 1 = 3.2 s, Trial 2 = 3.5 s, Trial 3 = 3.8 s. Which mean descent time belongs on their bar graph? Answer with a single key word, number, tap, or card choice.",
-    "Students timed a paper rotor falling from a 3-meter height across three identical drops: Trial 1 = 3.2 s, Trial 2 = 3.5 s, Trial 3 = 3.8 s. Which mean descent time belongs on their bar graph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-trial data sheets, calculators, graph paper, and marble-ramp setups on the desk, students timed a paper rotor falling from a 3-meter height across three identical drops: Trial 1 = 3.2 s, Trial 2 = 3.5 s, Trial 3 = 3.8 s. Which mean descent time belongs on their bar graph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-average-repeated-trials-match", title: "Average your trials: sort and match",
     skillId: S_aivoScience5AverageRepeatedTrials, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-5-average-repeated-trials"],
@@ -113,10 +108,8 @@ const activities: Activity[] = [
   }, [
     "Compute the mean of each three-trial measurement set and match it to its accurate average. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Compute the mean of each three-trial measurement set and match it to its accurate average. Tap, slide, or name each matching pair.",
-    "Compute the mean of each three-trial measurement set and match it to its accurate average. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-trial data sheets, calculators, graph paper, and marble-ramp setups on the desk, compute the mean of each three-trial measurement set and match it to its accurate average. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-average-repeated-trials-check", title: "Average your trials: formative check",
     skillId: S_aivoScience5AverageRepeatedTrials, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-5-average-repeated-trials","rubric-cards"],
@@ -125,10 +118,8 @@ const activities: Activity[] = [
   }, [
     "Rubber-band launch distances were tested three times per brand. Brand A: 30 cm, 32 cm, 34 cm (mean 32 cm). Brand B: 26 cm, 29 cm, 35 cm (mean 30 cm). Why does averaging beat picking the single highest trial here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rubber-band launch distances were tested three times per brand. Brand A: 30 cm, 32 cm, 34 cm (mean 32 cm). Brand B: 26 cm, 29 cm, 35 cm (mean 30 cm). Why does averaging beat picking the single highest trial here? Answer with a single key word, number, tap, or card choice.",
-    "Rubber-band launch distances were tested three times per brand. Brand A: 30 cm, 32 cm, 34 cm (mean 32 cm). Brand B: 26 cm, 29 cm, 35 cm (mean 30 cm). Why does averaging beat picking the single highest trial here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-trial data sheets, calculators, graph paper, and marble-ramp setups on the desk, rubber-band launch distances were tested three times per brand. Brand A: 30 cm, 32 cm, 34 cm (mean 32 cm). Brand B: 26 cm, 29 cm, 35 cm (mean 30 cm). Why does averaging beat picking the single highest trial here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-average-repeated-trials-reteach", title: "Average your trials: another way in",
     skillId: S_aivoScience5AverageRepeatedTrials, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-average-repeated-trials","steps"],
@@ -136,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "Think of averaging repeated trials in three steady steps: Sum, Count, Divide. First add up every trial recorded for that one test condition. Second count how many trials you ran (usually 3 or 4). Third divide the sum by the trial count—and always check that your answer sits sensibly between the lowest and highest trials! Plotting one clean bar or point for each condition's average shows the true pattern without letting one shaky trial mislead your graph. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of averaging repeated trials in three steady steps: Sum, Count, Divide. First add up every trial recorded for that one test condition. Second count how many trials you ran (usually 3 or 4). Third divide the sum by the trial count—and always check that your answer sits sensibly between the lowest and highest trials! Plotting one clean bar or point for each condition's average shows the true pattern without letting one shaky trial mislead your graph. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of averaging repeated trials in three steady steps: Sum, Count, Divide. First add up every trial recorded for that one test condition. Second count how many trials you ran (usually 3 or 4). Third divide the sum by the trial count—and always check that your answer sits sensibly between the lowest and highest trials! Plotting one clean bar or point for each condition's average shows the true pattern without letting one shaky trial mislead your graph. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-trial data sheets, calculators, graph paper, and marble-ramp setups mirroring the lesson board while reading aloud; no response is required yet. Say: Think of averaging repeated trials in three steady steps: Sum, Count, Divide. First add up every trial recorded for that one test condition. Second count how many trials you ran (usually 3 or 4). Third divide the sum by the trial count—and always check that your answer sits sensibly between the lowest and highest trials! Plotting one clean bar or point for each condition's average shows the true pattern without letting one shaky trial mislead your graph.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-average-repeated-trials-transfer", title: "Average your trials: backyard bird-feeder daily count",
     skillId: S_aivoScience5AverageRepeatedTrials, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -149,10 +138,8 @@ const activities: Activity[] = [
   }, [
     "Over four mornings with sunflower seeds, Maya counted 8, 12, 10, and 14 chickadees visiting the feeder. What average daily count should she plot on her neighborhood wildlife chart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over four mornings with sunflower seeds, Maya counted 8, 12, 10, and 14 chickadees visiting the feeder. What average daily count should she plot on her neighborhood wildlife chart? Answer with a single key word, number, tap, or card choice.",
-    "Over four mornings with sunflower seeds, Maya counted 8, 12, 10, and 14 chickadees visiting the feeder. What average daily count should she plot on her neighborhood wildlife chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-trial data sheets, calculators, graph paper, and marble-ramp setups on the desk, over four mornings with sunflower seeds, Maya counted 8, 12, 10, and 14 chickadees visiting the feeder. What average daily count should she plot on her neighborhood wildlife chart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-average-repeated-trials-show", title: "Average your trials: show what you know",
     skillId: S_aivoScience5AverageRepeatedTrials, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-5-average-repeated-trials","rubric-cards","help-cards"],
@@ -162,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "A lab table records paper clips lifted across three trials for two stacks: One-Magnet Stack = 9, 11, 10 clips; Two-Magnet Stack = 17, 19, 18 clips. Which plotted averages and explanation are accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A lab table records paper clips lifted across three trials for two stacks: One-Magnet Stack = 9, 11, 10 clips; Two-Magnet Stack = 17, 19, 18 clips. Which plotted averages and explanation are accurate? Answer with a single key word, number, tap, or card choice.",
-    "A lab table records paper clips lifted across three trials for two stacks: One-Magnet Stack = 9, 11, 10 clips; Two-Magnet Stack = 17, 19, 18 clips. Which plotted averages and explanation are accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-trial data sheets, calculators, graph paper, and marble-ramp setups on the desk, a lab table records paper clips lifted across three trials for two stacks: One-Magnet Stack = 9, 11, 10 clips; Two-Magnet Stack = 17, 19, 18 clips. Which plotted averages and explanation are accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-claim-evidence-reasoning-instruction", title: "Claim, evidence, reasoning: worked example",
     skillId: S_aivoScience5ClaimEvidenceReasoning, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-claim-evidence-reasoning","steps"],
@@ -173,10 +158,8 @@ const activities: Activity[] = [
   }, [
     "A complete fifth-grade science explanation follows the Claim–Evidence–Reasoning (CER) structure. Your Claim directly answers the investigation question. Your Evidence supplies specific, quantitative observations from your lab table or graph. Your Reasoning supplies the underlying science idea—such as heat conduction, gravity, or matter conservation—that explains WHY your evidence proves your claim. Without reasoning, a reader sees the numbers but never learns the scientific principle linking those numbers to your conclusion. Follow the worked example step by step; replay or pause any part before continuing.",
     "A complete fifth-grade science explanation follows the Claim–Evidence–Reasoning (CER) structure. Your Claim directly answers the investigation question. Your Evidence supplies specific, quantitative observations from your lab table or graph. Your Reasoning supplies the underlying science idea—such as heat conduction, gravity, or matter conservation—that explains WHY your evidence proves your claim. Without reasoning, a reader sees the numbers but never learns the scientific principle linking those numbers to your conclusion. Listen or read along; use a key word, tap, or card when ready.",
-    "A complete fifth-grade science explanation follows the Claim–Evidence–Reasoning (CER) structure. Your Claim directly answers the investigation question. Your Evidence supplies specific, quantitative observations from your lab table or graph. Your Reasoning supplies the underlying science idea—such as heat conduction, gravity, or matter conservation—that explains WHY your evidence proves your claim. Without reasoning, a reader sees the numbers but never learns the scientific principle linking those numbers to your conclusion. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful CER color-coded organizer strips (claim, evidence, reasoning), lab data tables, and model science paragraphs mirroring the lesson board while reading aloud; no response is required yet. Say: A complete fifth-grade science explanation follows the Claim–Evidence–Reasoning (CER) structure. Your Claim directly answers the investigation question. Your Evidence supplies specific, quantitative observations from your lab table or graph. Your Reasoning supplies the underlying science idea—such as heat conduction, gravity, or matter conservation—that explains WHY your evidence proves your claim. Without reasoning, a reader sees the numbers but never learns the scientific principle linking those numbers to your conclusion.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-claim-evidence-reasoning-guided", title: "Claim, evidence, reasoning: guided practice",
     skillId: S_aivoScience5ClaimEvidenceReasoning, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-claim-evidence-reasoning","steps"],
@@ -185,10 +168,8 @@ const activities: Activity[] = [
   }, [
     "Read this student paragraph: 'Metal spoons transfer heat more readily than wooden spoons. After 5 minutes in 70 °C water, the metal handle climbed to 41 °C while the wooden handle stayed at 23 °C. Metals are strong thermal conductors whose closely packed particles pass heat energy rapidly from the hot water up the handle, whereas wood is an insulator.' Which sentence is the REASONING? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this student paragraph: 'Metal spoons transfer heat more readily than wooden spoons. After 5 minutes in 70 °C water, the metal handle climbed to 41 °C while the wooden handle stayed at 23 °C. Metals are strong thermal conductors whose closely packed particles pass heat energy rapidly from the hot water up the handle, whereas wood is an insulator.' Which sentence is the REASONING? Answer with a single key word, number, tap, or card choice.",
-    "Read this student paragraph: 'Metal spoons transfer heat more readily than wooden spoons. After 5 minutes in 70 °C water, the metal handle climbed to 41 °C while the wooden handle stayed at 23 °C. Metals are strong thermal conductors whose closely packed particles pass heat energy rapidly from the hot water up the handle, whereas wood is an insulator.' Which sentence is the REASONING? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CER color-coded organizer strips (claim, evidence, reasoning), lab data tables, and model science paragraphs on the desk, read this student paragraph: 'Metal spoons transfer heat more readily than wooden spoons. After 5 minutes in 70 °C water, the metal handle climbed to 41 °C while the wooden handle stayed at 23 °C. Metals are strong thermal conductors whose closely packed particles pass heat energy rapidly from the hot water up the handle, whereas wood is an insulator.' Which sentence is the REASONING? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-claim-evidence-reasoning-independent", title: "Claim, evidence, reasoning: independent check",
     skillId: S_aivoScience5ClaimEvidenceReasoning, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-5-claim-evidence-reasoning"],
@@ -197,10 +178,8 @@ const activities: Activity[] = [
   }, [
     "A student writes: 'Claim: Adding salt makes an egg float higher in water. Evidence: In plain water the egg sank to the bottom (0 cm), whereas in water with 45 g of dissolved salt the egg floated with its top 1 cm above the surface.' Which sentence adds scientific REASONING to complete the CER paragraph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes: 'Claim: Adding salt makes an egg float higher in water. Evidence: In plain water the egg sank to the bottom (0 cm), whereas in water with 45 g of dissolved salt the egg floated with its top 1 cm above the surface.' Which sentence adds scientific REASONING to complete the CER paragraph? Answer with a single key word, number, tap, or card choice.",
-    "A student writes: 'Claim: Adding salt makes an egg float higher in water. Evidence: In plain water the egg sank to the bottom (0 cm), whereas in water with 45 g of dissolved salt the egg floated with its top 1 cm above the surface.' Which sentence adds scientific REASONING to complete the CER paragraph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CER color-coded organizer strips (claim, evidence, reasoning), lab data tables, and model science paragraphs on the desk, a student writes: 'Claim: Adding salt makes an egg float higher in water. Evidence: In plain water the egg sank to the bottom (0 cm), whereas in water with 45 g of dissolved salt the egg floated with its top 1 cm above the surface.' Which sentence adds scientific REASONING to complete the CER paragraph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-claim-evidence-reasoning-match", title: "Claim, evidence, reasoning: sort and match",
     skillId: S_aivoScience5ClaimEvidenceReasoning, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-5-claim-evidence-reasoning"],
@@ -214,10 +193,8 @@ const activities: Activity[] = [
   }, [
     "Read four sentences from a fifth-grade CER paragraph about why wet puddles vanish on sunny days. Match each sentence to its CER role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Read four sentences from a fifth-grade CER paragraph about why wet puddles vanish on sunny days. Match each sentence to its CER role. Tap, slide, or name each matching pair.",
-    "Read four sentences from a fifth-grade CER paragraph about why wet puddles vanish on sunny days. Match each sentence to its CER role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful CER color-coded organizer strips (claim, evidence, reasoning), lab data tables, and model science paragraphs on the desk, read four sentences from a fifth-grade CER paragraph about why wet puddles vanish on sunny days. Match each sentence to its CER role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-claim-evidence-reasoning-check", title: "Claim, evidence, reasoning: formative check",
     skillId: S_aivoScience5ClaimEvidenceReasoning, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-5-claim-evidence-reasoning","rubric-cards"],
@@ -226,10 +203,8 @@ const activities: Activity[] = [
   }, [
     "Look at a peer's paragraph: 'Dark asphalt gets hotter than light concrete in sunlight. At 2:00 PM our thermometer read 49 °C on black asphalt and 34 °C on light concrete.' Which essential CER component is missing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a peer's paragraph: 'Dark asphalt gets hotter than light concrete in sunlight. At 2:00 PM our thermometer read 49 °C on black asphalt and 34 °C on light concrete.' Which essential CER component is missing? Answer with a single key word, number, tap, or card choice.",
-    "Look at a peer's paragraph: 'Dark asphalt gets hotter than light concrete in sunlight. At 2:00 PM our thermometer read 49 °C on black asphalt and 34 °C on light concrete.' Which essential CER component is missing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CER color-coded organizer strips (claim, evidence, reasoning), lab data tables, and model science paragraphs on the desk, look at a peer's paragraph: 'Dark asphalt gets hotter than light concrete in sunlight. At 2:00 PM our thermometer read 49 °C on black asphalt and 34 °C on light concrete.' Which essential CER component is missing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-claim-evidence-reasoning-reteach", title: "Claim, evidence, reasoning: another way in",
     skillId: S_aivoScience5ClaimEvidenceReasoning, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-claim-evidence-reasoning","steps"],
@@ -237,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "Color-check any science explanation with three quick markers: Claim = What is my answer? Evidence = What exact measurements did we observe? Reasoning = What science rule explains WHY that data proves my answer? If a paragraph only repeats the numbers a second time, it still lacks reasoning—step back and ask which bigger concept from class (friction, reflection, evaporation, density, or energy transfer) ties the evidence tightly to the claim. Follow the worked example step by step; replay or pause any part before continuing.",
     "Color-check any science explanation with three quick markers: Claim = What is my answer? Evidence = What exact measurements did we observe? Reasoning = What science rule explains WHY that data proves my answer? If a paragraph only repeats the numbers a second time, it still lacks reasoning—step back and ask which bigger concept from class (friction, reflection, evaporation, density, or energy transfer) ties the evidence tightly to the claim. Listen or read along; use a key word, tap, or card when ready.",
-    "Color-check any science explanation with three quick markers: Claim = What is my answer? Evidence = What exact measurements did we observe? Reasoning = What science rule explains WHY that data proves my answer? If a paragraph only repeats the numbers a second time, it still lacks reasoning—step back and ask which bigger concept from class (friction, reflection, evaporation, density, or energy transfer) ties the evidence tightly to the claim. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful CER color-coded organizer strips (claim, evidence, reasoning), lab data tables, and model science paragraphs mirroring the lesson board while reading aloud; no response is required yet. Say: Color-check any science explanation with three quick markers: Claim = What is my answer? Evidence = What exact measurements did we observe? Reasoning = What science rule explains WHY that data proves my answer? If a paragraph only repeats the numbers a second time, it still lacks reasoning—step back and ask which bigger concept from class (friction, reflection, evaporation, density, or energy transfer) ties the evidence tightly to the claim.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-claim-evidence-reasoning-transfer", title: "Claim, evidence, reasoning: school garden frost-blanket report",
     skillId: S_aivoScience5ClaimEvidenceReasoning, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -250,10 +223,8 @@ const activities: Activity[] = [
   }, [
     "Garden club reports: 'Covering tomato beds with fabric protects soil warmth overnight. Covered soil stayed at 11 °C while uncovered soil dropped to 4 °C.' Which sentence adds accurate scientific reasoning to finish their report? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Garden club reports: 'Covering tomato beds with fabric protects soil warmth overnight. Covered soil stayed at 11 °C while uncovered soil dropped to 4 °C.' Which sentence adds accurate scientific reasoning to finish their report? Answer with a single key word, number, tap, or card choice.",
-    "Garden club reports: 'Covering tomato beds with fabric protects soil warmth overnight. Covered soil stayed at 11 °C while uncovered soil dropped to 4 °C.' Which sentence adds accurate scientific reasoning to finish their report? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CER color-coded organizer strips (claim, evidence, reasoning), lab data tables, and model science paragraphs on the desk, garden club reports: 'Covering tomato beds with fabric protects soil warmth overnight. Covered soil stayed at 11 °C while uncovered soil dropped to 4 °C.' Which sentence adds accurate scientific reasoning to finish their report? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-claim-evidence-reasoning-show", title: "Claim, evidence, reasoning: show what you know",
     skillId: S_aivoScience5ClaimEvidenceReasoning, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-5-claim-evidence-reasoning","rubric-cards","help-cards"],
@@ -263,10 +234,8 @@ const activities: Activity[] = [
   }, [
     "Lab data on dropping identical coffee filters: 1 stacked filter fell in 2.4 s; 4 stacked filters fell in 1.1 s (same shape and width). Which complete CER paragraph links claim, evidence, and science reasoning accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Lab data on dropping identical coffee filters: 1 stacked filter fell in 2.4 s; 4 stacked filters fell in 1.1 s (same shape and width). Which complete CER paragraph links claim, evidence, and science reasoning accurately? Answer with a single key word, number, tap, or card choice.",
-    "Lab data on dropping identical coffee filters: 1 stacked filter fell in 2.4 s; 4 stacked filters fell in 1.1 s (same shape and width). Which complete CER paragraph links claim, evidence, and science reasoning accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful CER color-coded organizer strips (claim, evidence, reasoning), lab data tables, and model science paragraphs on the desk, lab data on dropping identical coffee filters: 1 stacked filter fell in 2.4 s; 4 stacked filters fell in 1.1 s (same shape and width). Which complete CER paragraph links claim, evidence, and science reasoning accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-model-unseen-process-instruction", title: "Model what you cannot watch: worked example",
     skillId: S_aivoScience5ModelUnseenProcess, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-model-unseen-process","steps"],
@@ -274,10 +243,8 @@ const activities: Activity[] = [
   }, [
     "Many critical processes in nature happen out of sight—either too tiny to see with bare eyes (like invisible water-vapor molecules rising into air or sugar particles spreading through water) or too vast and slow to watch all at once (like water cycling between oceans, clouds, aquifers, and rivers). Scientists build labeled cycle and particle models to make these unseen processes visible, then trace a single drop or particle completely around the pathway step by step to check that no matter mysteriously vanishes or appears. Follow the worked example step by step; replay or pause any part before continuing.",
     "Many critical processes in nature happen out of sight—either too tiny to see with bare eyes (like invisible water-vapor molecules rising into air or sugar particles spreading through water) or too vast and slow to watch all at once (like water cycling between oceans, clouds, aquifers, and rivers). Scientists build labeled cycle and particle models to make these unseen processes visible, then trace a single drop or particle completely around the pathway step by step to check that no matter mysteriously vanishes or appears. Listen or read along; use a key word, tap, or card when ready.",
-    "Many critical processes in nature happen out of sight—either too tiny to see with bare eyes (like invisible water-vapor molecules rising into air or sugar particles spreading through water) or too vast and slow to watch all at once (like water cycling between oceans, clouds, aquifers, and rivers). Scientists build labeled cycle and particle models to make these unseen processes visible, then trace a single drop or particle completely around the pathway step by step to check that no matter mysteriously vanishes or appears. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent terrarium water-cycle jars, particle-motion diagram boards, and numbered process-arrow chips mirroring the lesson board while reading aloud; no response is required yet. Say: Many critical processes in nature happen out of sight—either too tiny to see with bare eyes (like invisible water-vapor molecules rising into air or sugar particles spreading through water) or too vast and slow to watch all at once (like water cycling between oceans, clouds, aquifers, and rivers). Scientists build labeled cycle and particle models to make these unseen processes visible, then trace a single drop or particle completely around the pathway step by step to check that no matter mysteriously vanishes or appears.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-model-unseen-process-guided", title: "Model what you cannot watch: guided practice",
     skillId: S_aivoScience5ModelUnseenProcess, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-model-unseen-process","steps"],
@@ -286,10 +253,8 @@ const activities: Activity[] = [
   }, [
     "In a labeled water-cycle model, follow one tiny parcel of water starting in a warm sunlit ocean. Which complete ordered path traces it all the way around back to the ocean? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a labeled water-cycle model, follow one tiny parcel of water starting in a warm sunlit ocean. Which complete ordered path traces it all the way around back to the ocean? Answer with a single key word, number, tap, or card choice.",
-    "In a labeled water-cycle model, follow one tiny parcel of water starting in a warm sunlit ocean. Which complete ordered path traces it all the way around back to the ocean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent terrarium water-cycle jars, particle-motion diagram boards, and numbered process-arrow chips on the desk, in a labeled water-cycle model, follow one tiny parcel of water starting in a warm sunlit ocean. Which complete ordered path traces it all the way around back to the ocean? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-model-unseen-process-independent", title: "Model what you cannot watch: independent check",
     skillId: S_aivoScience5ModelUnseenProcess, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-5-model-unseen-process"],
@@ -298,10 +263,8 @@ const activities: Activity[] = [
   }, [
     "You drop a spoonful of clear salt crystals into warm water and stir until you can no longer see any grains. Tasting a safe test drop shows it is salty throughout. Which unseen-process model best explains what happened? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You drop a spoonful of clear salt crystals into warm water and stir until you can no longer see any grains. Tasting a safe test drop shows it is salty throughout. Which unseen-process model best explains what happened? Answer with a single key word, number, tap, or card choice.",
-    "You drop a spoonful of clear salt crystals into warm water and stir until you can no longer see any grains. Tasting a safe test drop shows it is salty throughout. Which unseen-process model best explains what happened? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent terrarium water-cycle jars, particle-motion diagram boards, and numbered process-arrow chips on the desk, you drop a spoonful of clear salt crystals into warm water and stir until you can no longer see any grains. Tasting a safe test drop shows it is salty throughout. Which unseen-process model best explains what happened? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-model-unseen-process-match", title: "Model what you cannot watch: sort and match",
     skillId: S_aivoScience5ModelUnseenProcess, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-5-model-unseen-process"],
@@ -315,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "Trace one complete path of water through Earth's unseen water cycle. Match each step in order to what happens to the water. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Trace one complete path of water through Earth's unseen water cycle. Match each step in order to what happens to the water. Tap, slide, or name each matching pair.",
-    "Trace one complete path of water through Earth's unseen water cycle. Match each step in order to what happens to the water. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful transparent terrarium water-cycle jars, particle-motion diagram boards, and numbered process-arrow chips on the desk, trace one complete path of water through Earth's unseen water cycle. Match each step in order to what happens to the water. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-model-unseen-process-check", title: "Model what you cannot watch: formative check",
     skillId: S_aivoScience5ModelUnseenProcess, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-5-model-unseen-process","rubric-cards"],
@@ -327,10 +288,8 @@ const activities: Activity[] = [
   }, [
     "Someone opens a bottle of peppermint extract in the front corner of a still classroom, and two minutes later students in the back row smell peppermint even though they see nothing moving through the air. Which unseen-process model explains this? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Someone opens a bottle of peppermint extract in the front corner of a still classroom, and two minutes later students in the back row smell peppermint even though they see nothing moving through the air. Which unseen-process model explains this? Answer with a single key word, number, tap, or card choice.",
-    "Someone opens a bottle of peppermint extract in the front corner of a still classroom, and two minutes later students in the back row smell peppermint even though they see nothing moving through the air. Which unseen-process model explains this? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent terrarium water-cycle jars, particle-motion diagram boards, and numbered process-arrow chips on the desk, someone opens a bottle of peppermint extract in the front corner of a still classroom, and two minutes later students in the back row smell peppermint even though they see nothing moving through the air. Which unseen-process model explains this? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-model-unseen-process-reteach", title: "Model what you cannot watch: another way in",
     skillId: S_aivoScience5ModelUnseenProcess, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-model-unseen-process","steps"],
@@ -338,10 +297,8 @@ const activities: Activity[] = [
   }, [
     "When modeling something you cannot watch directly, pretend you are wearing 'microscope goggles' and following ONE tiny traveler from start to finish. Ask at every arrow: Where is my traveler now? What form is it in (solid, liquid, or invisible gas)? What pushed or changed it to the next step? Checking that every arrow connects cleanly—with no gaps or disappearing matter—makes an unseen process crystal clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "When modeling something you cannot watch directly, pretend you are wearing 'microscope goggles' and following ONE tiny traveler from start to finish. Ask at every arrow: Where is my traveler now? What form is it in (solid, liquid, or invisible gas)? What pushed or changed it to the next step? Checking that every arrow connects cleanly—with no gaps or disappearing matter—makes an unseen process crystal clear. Listen or read along; use a key word, tap, or card when ready.",
-    "When modeling something you cannot watch directly, pretend you are wearing 'microscope goggles' and following ONE tiny traveler from start to finish. Ask at every arrow: Where is my traveler now? What form is it in (solid, liquid, or invisible gas)? What pushed or changed it to the next step? Checking that every arrow connects cleanly—with no gaps or disappearing matter—makes an unseen process crystal clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful transparent terrarium water-cycle jars, particle-motion diagram boards, and numbered process-arrow chips mirroring the lesson board while reading aloud; no response is required yet. Say: When modeling something you cannot watch directly, pretend you are wearing 'microscope goggles' and following ONE tiny traveler from start to finish. Ask at every arrow: Where is my traveler now? What form is it in (solid, liquid, or invisible gas)? What pushed or changed it to the next step? Checking that every arrow connects cleanly—with no gaps or disappearing matter—makes an unseen process crystal clear.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-model-unseen-process-transfer", title: "Model what you cannot watch: home bathroom mirror mist",
     skillId: S_aivoScience5ModelUnseenProcess, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -351,10 +308,8 @@ const activities: Activity[] = [
   }, [
     "After a hot shower in a closed bathroom, clear air turns foggy and tiny water beads coat the cool glass mirror, eventually trickling down to the sink. Which ordered trace models this unseen process? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a hot shower in a closed bathroom, clear air turns foggy and tiny water beads coat the cool glass mirror, eventually trickling down to the sink. Which ordered trace models this unseen process? Answer with a single key word, number, tap, or card choice.",
-    "After a hot shower in a closed bathroom, clear air turns foggy and tiny water beads coat the cool glass mirror, eventually trickling down to the sink. Which ordered trace models this unseen process? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent terrarium water-cycle jars, particle-motion diagram boards, and numbered process-arrow chips on the desk, after a hot shower in a closed bathroom, clear air turns foggy and tiny water beads coat the cool glass mirror, eventually trickling down to the sink. Which ordered trace models this unseen process? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-model-unseen-process-show", title: "Model what you cannot watch: show what you know",
     skillId: S_aivoScience5ModelUnseenProcess, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-5-model-unseen-process","rubric-cards","help-cards"],
@@ -364,10 +319,8 @@ const activities: Activity[] = [
   }, [
     "A sealed glass terrarium sits by a sunny window with damp soil and ferns inside; no one waters it for a month, yet the plants stay green and drops form inside the lid every evening. Which traced cycle accurately models the unseen water pathway inside the jar? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sealed glass terrarium sits by a sunny window with damp soil and ferns inside; no one waters it for a month, yet the plants stay green and drops form inside the lid every evening. Which traced cycle accurately models the unseen water pathway inside the jar? Answer with a single key word, number, tap, or card choice.",
-    "A sealed glass terrarium sits by a sunny window with damp soil and ferns inside; no one waters it for a month, yet the plants stay green and drops form inside the lid every evening. Which traced cycle accurately models the unseen water pathway inside the jar? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful transparent terrarium water-cycle jars, particle-motion diagram boards, and numbered process-arrow chips on the desk, a sealed glass terrarium sits by a sunny window with damp soil and ferns inside; no one waters it for a month, yet the plants stay green and drops form inside the lid every evening. Which traced cycle accurately models the unseen water pathway inside the jar? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-name-the-variables-instruction", title: "Name the variables: worked example",
     skillId: S_aivoScience5NameTheVariables, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-name-the-variables","steps"],
@@ -375,10 +328,8 @@ const activities: Activity[] = [
   }, [
     "Fifth-grade scientists use precise vocabulary to name the three parts of any controlled investigation. The independent variable is the ONE factor the experimenter purposefully changes (the cause). The dependent variable is the factor measured or observed to see the result (the effect). Constants (controlled variables) are all the other conditions held strictly identical across every trial so they cannot sneak in and distort the results. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fifth-grade scientists use precise vocabulary to name the three parts of any controlled investigation. The independent variable is the ONE factor the experimenter purposefully changes (the cause). The dependent variable is the factor measured or observed to see the result (the effect). Constants (controlled variables) are all the other conditions held strictly identical across every trial so they cannot sneak in and distort the results. Listen or read along; use a key word, tap, or card when ready.",
-    "Fifth-grade scientists use precise vocabulary to name the three parts of any controlled investigation. The independent variable is the ONE factor the experimenter purposefully changes (the cause). The dependent variable is the factor measured or observed to see the result (the effect). Constants (controlled variables) are all the other conditions held strictly identical across every trial so they cannot sneak in and distort the results. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful independent/dependent/constant variable sorting mats, color-coded lab highlighters, and experiment blueprints mirroring the lesson board while reading aloud; no response is required yet. Say: Fifth-grade scientists use precise vocabulary to name the three parts of any controlled investigation. The independent variable is the ONE factor the experimenter purposefully changes (the cause). The dependent variable is the factor measured or observed to see the result (the effect). Constants (controlled variables) are all the other conditions held strictly identical across every trial so they cannot sneak in and distort the results.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-name-the-variables-guided", title: "Name the variables: guided practice",
     skillId: S_aivoScience5NameTheVariables, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-name-the-variables","steps"],
@@ -387,10 +338,8 @@ const activities: Activity[] = [
   }, [
     "Investigation plan: 'How does the amount of baking soda (5 g, 10 g, 15 g) mixed into 50 mL of room-temperature vinegar inside identical bottles change the circumference of an attached balloon?' Which assignment names all three variable types accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Investigation plan: 'How does the amount of baking soda (5 g, 10 g, 15 g) mixed into 50 mL of room-temperature vinegar inside identical bottles change the circumference of an attached balloon?' Which assignment names all three variable types accurately? Answer with a single key word, number, tap, or card choice.",
-    "Investigation plan: 'How does the amount of baking soda (5 g, 10 g, 15 g) mixed into 50 mL of room-temperature vinegar inside identical bottles change the circumference of an attached balloon?' Which assignment names all three variable types accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent/dependent/constant variable sorting mats, color-coded lab highlighters, and experiment blueprints on the desk, investigation plan: 'How does the amount of baking soda (5 g, 10 g, 15 g) mixed into 50 mL of room-temperature vinegar inside identical bottles change the circumference of an attached balloon?' Which assignment names all three variable types accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-name-the-variables-independent", title: "Name the variables: independent check",
     skillId: S_aivoScience5NameTheVariables, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-5-name-the-variables"],
@@ -399,10 +348,8 @@ const activities: Activity[] = [
   }, [
     "A team tests how parachute canopy diameter (15 cm, 25 cm, 35 cm) affects drop time from a 4-meter stairwell, using identical plastic bag material, 30 cm strings, and a 20 g clay weight. Which factor is the DEPENDENT variable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team tests how parachute canopy diameter (15 cm, 25 cm, 35 cm) affects drop time from a 4-meter stairwell, using identical plastic bag material, 30 cm strings, and a 20 g clay weight. Which factor is the DEPENDENT variable? Answer with a single key word, number, tap, or card choice.",
-    "A team tests how parachute canopy diameter (15 cm, 25 cm, 35 cm) affects drop time from a 4-meter stairwell, using identical plastic bag material, 30 cm strings, and a 20 g clay weight. Which factor is the DEPENDENT variable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent/dependent/constant variable sorting mats, color-coded lab highlighters, and experiment blueprints on the desk, a team tests how parachute canopy diameter (15 cm, 25 cm, 35 cm) affects drop time from a 4-meter stairwell, using identical plastic bag material, 30 cm strings, and a 20 g clay weight. Which factor is the DEPENDENT variable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-name-the-variables-match", title: "Name the variables: sort and match",
     skillId: S_aivoScience5NameTheVariables, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-5-name-the-variables"],
@@ -416,10 +363,8 @@ const activities: Activity[] = [
   }, [
     "Read this lab plan: 'A student tests whether water temperature (10 °C, 25 °C, 50 °C) changes how many seconds an effervescent tablet takes to finish fizzing inside 150 mL of water in identical glass beakers.' Sort each factor into its variable role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Read this lab plan: 'A student tests whether water temperature (10 °C, 25 °C, 50 °C) changes how many seconds an effervescent tablet takes to finish fizzing inside 150 mL of water in identical glass beakers.' Sort each factor into its variable role. Tap, slide, or name each matching pair.",
-    "Read this lab plan: 'A student tests whether water temperature (10 °C, 25 °C, 50 °C) changes how many seconds an effervescent tablet takes to finish fizzing inside 150 mL of water in identical glass beakers.' Sort each factor into its variable role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful independent/dependent/constant variable sorting mats, color-coded lab highlighters, and experiment blueprints on the desk, read this lab plan: 'A student tests whether water temperature (10 °C, 25 °C, 50 °C) changes how many seconds an effervescent tablet takes to finish fizzing inside 150 mL of water in identical glass beakers.' Sort each factor into its variable role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-name-the-variables-check", title: "Name the variables: formative check",
     skillId: S_aivoScience5NameTheVariables, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-5-name-the-variables","rubric-cards"],
@@ -428,10 +373,8 @@ const activities: Activity[] = [
   }, [
     "In a magnet-ramp lab testing how ramp height (10 cm, 20 cm, 30 cm) changes a marble's rolling distance across the floor, why does holding the marble's mass and floor surface constant matter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a magnet-ramp lab testing how ramp height (10 cm, 20 cm, 30 cm) changes a marble's rolling distance across the floor, why does holding the marble's mass and floor surface constant matter? Answer with a single key word, number, tap, or card choice.",
-    "In a magnet-ramp lab testing how ramp height (10 cm, 20 cm, 30 cm) changes a marble's rolling distance across the floor, why does holding the marble's mass and floor surface constant matter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent/dependent/constant variable sorting mats, color-coded lab highlighters, and experiment blueprints on the desk, in a magnet-ramp lab testing how ramp height (10 cm, 20 cm, 30 cm) changes a marble's rolling distance across the floor, why does holding the marble's mass and floor surface constant matter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-name-the-variables-reteach", title: "Name the variables: another way in",
     skillId: S_aivoScience5NameTheVariables, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-5-name-the-variables","steps"],
@@ -439,10 +382,8 @@ const activities: Activity[] = [
   }, [
     "Use the handy memory trick 'I Change -> Independent, Data Measured -> Dependent, Same Always -> Constants.' Put any lab question into an arrow: [Independent Variable] ---> affects ---> [Dependent Variable]. Everything else needed to run the lab—container size, starting mass, room temperature, release spot—goes into the Constants box, and every constant matters because letting it drift would confuse the cause and effect. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the handy memory trick 'I Change -> Independent, Data Measured -> Dependent, Same Always -> Constants.' Put any lab question into an arrow: [Independent Variable] ---> affects ---> [Dependent Variable]. Everything else needed to run the lab—container size, starting mass, room temperature, release spot—goes into the Constants box, and every constant matters because letting it drift would confuse the cause and effect. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the handy memory trick 'I Change -> Independent, Data Measured -> Dependent, Same Always -> Constants.' Put any lab question into an arrow: [Independent Variable] ---> affects ---> [Dependent Variable]. Everything else needed to run the lab—container size, starting mass, room temperature, release spot—goes into the Constants box, and every constant matters because letting it drift would confuse the cause and effect. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful independent/dependent/constant variable sorting mats, color-coded lab highlighters, and experiment blueprints mirroring the lesson board while reading aloud; no response is required yet. Say: Use the handy memory trick 'I Change -> Independent, Data Measured -> Dependent, Same Always -> Constants.' Put any lab question into an arrow: [Independent Variable] ---> affects ---> [Dependent Variable]. Everything else needed to run the lab—container size, starting mass, room temperature, release spot—goes into the Constants box, and every constant matters because letting it drift would confuse the cause and effect.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-name-the-variables-transfer", title: "Name the variables: home sourdough-bread oven test",
     skillId: S_aivoScience5NameTheVariables, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -452,10 +393,8 @@ const activities: Activity[] = [
   }, [
     "A baker tests how oven temperature (180 °C vs 210 °C) affects crust browning score after 25 minutes, using identical loaf weights, flour recipe, and baking pans. Which statement identifies the independent variable and explains why keeping loaf weight constant matters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A baker tests how oven temperature (180 °C vs 210 °C) affects crust browning score after 25 minutes, using identical loaf weights, flour recipe, and baking pans. Which statement identifies the independent variable and explains why keeping loaf weight constant matters? Answer with a single key word, number, tap, or card choice.",
-    "A baker tests how oven temperature (180 °C vs 210 °C) affects crust browning score after 25 minutes, using identical loaf weights, flour recipe, and baking pans. Which statement identifies the independent variable and explains why keeping loaf weight constant matters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent/dependent/constant variable sorting mats, color-coded lab highlighters, and experiment blueprints on the desk, a baker tests how oven temperature (180 °C vs 210 °C) affects crust browning score after 25 minutes, using identical loaf weights, flour recipe, and baking pans. Which statement identifies the independent variable and explains why keeping loaf weight constant matters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-aivo-science-5-name-the-variables-show", title: "Name the variables: show what you know",
     skillId: S_aivoScience5NameTheVariables, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-5-name-the-variables","rubric-cards","help-cards"],
@@ -465,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "A group investigates how the number of wire coils (10, 20, 30 turns) wrapped around an iron nail affects how many steel paper clips an electromagnet picks up, using the same fresh D-cell battery and same iron nail. Which breakdown accurately labels every variable and justifies a constant? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A group investigates how the number of wire coils (10, 20, 30 turns) wrapped around an iron nail affects how many steel paper clips an electromagnet picks up, using the same fresh D-cell battery and same iron nail. Which breakdown accurately labels every variable and justifies a constant? Answer with a single key word, number, tap, or card choice.",
-    "A group investigates how the number of wire coils (10, 20, 30 turns) wrapped around an iron nail affects how many steel paper clips an electromagnet picks up, using the same fresh D-cell battery and same iron nail. Which breakdown accurately labels every variable and justifies a constant? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent/dependent/constant variable sorting mats, color-coded lab highlighters, and experiment blueprints on the desk, a group investigates how the number of wire coils (10, 20, 30 turns) wrapped around an iron nail affects how many steel paper clips an electromagnet picks up, using the same fresh D-cell battery and same iron nail. Which breakdown accurately labels every variable and justifies a constant? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess1-2-instruction", title: "Graph the sky's patterns: worked example",
     skillId: S_ngss5Ess12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess1-2","steps"],
@@ -476,10 +413,8 @@ const activities: Activity[] = [
   }, [
     "Graphing sky observations over days and months reveals clockwork patterns caused by Earth's motions in space. Each day, Earth's rotation makes the Sun appear to cross the sky from east to west, causing shadows to start long pointing west in the morning, shrink shortest near solar noon, and stretch long pointing east by late afternoon. Over a full year, Earth's orbit around the Sun and tilted axis produce longer summer days, shorter winter days, and different constellations visible in the nighttime sky each season. Follow the worked example step by step; replay or pause any part before continuing.",
     "Graphing sky observations over days and months reveals clockwork patterns caused by Earth's motions in space. Each day, Earth's rotation makes the Sun appear to cross the sky from east to west, causing shadows to start long pointing west in the morning, shrink shortest near solar noon, and stretch long pointing east by late afternoon. Over a full year, Earth's orbit around the Sun and tilted axis produce longer summer days, shorter winter days, and different constellations visible in the nighttime sky each season. Listen or read along; use a key word, tap, or card when ready.",
-    "Graphing sky observations over days and months reveals clockwork patterns caused by Earth's motions in space. Each day, Earth's rotation makes the Sun appear to cross the sky from east to west, causing shadows to start long pointing west in the morning, shrink shortest near solar noon, and stretch long pointing east by late afternoon. Over a full year, Earth's orbit around the Sun and tilted axis produce longer summer days, shorter winter days, and different constellations visible in the nighttime sky each season. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful yardstick shadow-length logs, compass roses, daylight-hours graphs, and seasonal constellation wheels mirroring the lesson board while reading aloud; no response is required yet. Say: Graphing sky observations over days and months reveals clockwork patterns caused by Earth's motions in space. Each day, Earth's rotation makes the Sun appear to cross the sky from east to west, causing shadows to start long pointing west in the morning, shrink shortest near solar noon, and stretch long pointing east by late afternoon. Over a full year, Earth's orbit around the Sun and tilted axis produce longer summer days, shorter winter days, and different constellations visible in the nighttime sky each season.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess1-2-guided", title: "Graph the sky's patterns: guided practice",
     skillId: S_ngss5Ess12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess1-2","steps"],
@@ -488,10 +423,8 @@ const activities: Activity[] = [
   }, [
     "Students in Ohio graphed a 1-meter vertical pole's shadow length across a sunny May day: 8:00 AM = 220 cm (west), 10:00 AM = 105 cm (northwest), 12:30 PM = 38 cm (north), 3:00 PM = 98 cm (northeast), 5:00 PM = 215 cm (east). What pattern does the graph reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students in Ohio graphed a 1-meter vertical pole's shadow length across a sunny May day: 8:00 AM = 220 cm (west), 10:00 AM = 105 cm (northwest), 12:30 PM = 38 cm (north), 3:00 PM = 98 cm (northeast), 5:00 PM = 215 cm (east). What pattern does the graph reveal? Answer with a single key word, number, tap, or card choice.",
-    "Students in Ohio graphed a 1-meter vertical pole's shadow length across a sunny May day: 8:00 AM = 220 cm (west), 10:00 AM = 105 cm (northwest), 12:30 PM = 38 cm (north), 3:00 PM = 98 cm (northeast), 5:00 PM = 215 cm (east). What pattern does the graph reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful yardstick shadow-length logs, compass roses, daylight-hours graphs, and seasonal constellation wheels on the desk, students in Ohio graphed a 1-meter vertical pole's shadow length across a sunny May day: 8:00 AM = 220 cm (west), 10:00 AM = 105 cm (northwest), 12:30 PM = 38 cm (north), 3:00 PM = 98 cm (northeast), 5:00 PM = 215 cm (east). What pattern does the graph reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess1-2-independent", title: "Graph the sky's patterns: independent check",
     skillId: S_ngss5Ess12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ess1-2"],
@@ -500,10 +433,8 @@ const activities: Activity[] = [
   }, [
     "A star chart shows the constellation Orion shining high in the southern sky at 9:00 PM in January, yet invisible in the night sky in July while Scorpius shines brightly instead. What causes different constellations to appear in different seasons? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A star chart shows the constellation Orion shining high in the southern sky at 9:00 PM in January, yet invisible in the night sky in July while Scorpius shines brightly instead. What causes different constellations to appear in different seasons? Answer with a single key word, number, tap, or card choice.",
-    "A star chart shows the constellation Orion shining high in the southern sky at 9:00 PM in January, yet invisible in the night sky in July while Scorpius shines brightly instead. What causes different constellations to appear in different seasons? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful yardstick shadow-length logs, compass roses, daylight-hours graphs, and seasonal constellation wheels on the desk, a star chart shows the constellation Orion shining high in the southern sky at 9:00 PM in January, yet invisible in the night sky in July while Scorpius shines brightly instead. What causes different constellations to appear in different seasons? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess1-2-match", title: "Graph the sky's patterns: sort and match",
     skillId: S_ngss5Ess12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ess1-2"],
@@ -517,10 +448,8 @@ const activities: Activity[] = [
   }, [
     "Match each graphed or charted sky pattern to the Earth motion or timing pattern it reveals. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each graphed or charted sky pattern to the Earth motion or timing pattern it reveals. Tap, slide, or name each matching pair.",
-    "Match each graphed or charted sky pattern to the Earth motion or timing pattern it reveals. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful yardstick shadow-length logs, compass roses, daylight-hours graphs, and seasonal constellation wheels on the desk, match each graphed or charted sky pattern to the Earth motion or timing pattern it reveals. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess1-2-check", title: "Graph the sky's patterns: formative check",
     skillId: S_ngss5Ess12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-5-ess1-2","rubric-cards"],
@@ -529,10 +458,8 @@ const activities: Activity[] = [
   }, [
     "A daylight-hours line graph for Chicago plots: March = 12.0 hr, June = 15.2 hr, September = 12.1 hr, December = 9.1 hr. Based on this repeating seasonal pattern, what daylight length should you predict for the following June? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A daylight-hours line graph for Chicago plots: March = 12.0 hr, June = 15.2 hr, September = 12.1 hr, December = 9.1 hr. Based on this repeating seasonal pattern, what daylight length should you predict for the following June? Answer with a single key word, number, tap, or card choice.",
-    "A daylight-hours line graph for Chicago plots: March = 12.0 hr, June = 15.2 hr, September = 12.1 hr, December = 9.1 hr. Based on this repeating seasonal pattern, what daylight length should you predict for the following June? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful yardstick shadow-length logs, compass roses, daylight-hours graphs, and seasonal constellation wheels on the desk, a daylight-hours line graph for Chicago plots: March = 12.0 hr, June = 15.2 hr, September = 12.1 hr, December = 9.1 hr. Based on this repeating seasonal pattern, what daylight length should you predict for the following June? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess1-2-reteach", title: "Graph the sky's patterns: another way in",
     skillId: S_ngss5Ess12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess1-2","steps"],
@@ -540,10 +467,8 @@ const activities: Activity[] = [
   }, [
     "Separate daily sky patterns from yearly sky patterns cleanly. DAILY patterns (every 24 hours) come from Earth spinning on its axis: day and night, plus shadows shortening toward noon and stretching west-to-east. YEARLY patterns (every 365 days) come from Earth orbiting the Sun: daylight length lengthening in summer and shrinking in winter, plus nighttime skies looking outward at different seasonal constellations. Graphing the numbers makes both cycles jump right off the page. Follow the worked example step by step; replay or pause any part before continuing.",
     "Separate daily sky patterns from yearly sky patterns cleanly. DAILY patterns (every 24 hours) come from Earth spinning on its axis: day and night, plus shadows shortening toward noon and stretching west-to-east. YEARLY patterns (every 365 days) come from Earth orbiting the Sun: daylight length lengthening in summer and shrinking in winter, plus nighttime skies looking outward at different seasonal constellations. Graphing the numbers makes both cycles jump right off the page. Listen or read along; use a key word, tap, or card when ready.",
-    "Separate daily sky patterns from yearly sky patterns cleanly. DAILY patterns (every 24 hours) come from Earth spinning on its axis: day and night, plus shadows shortening toward noon and stretching west-to-east. YEARLY patterns (every 365 days) come from Earth orbiting the Sun: daylight length lengthening in summer and shrinking in winter, plus nighttime skies looking outward at different seasonal constellations. Graphing the numbers makes both cycles jump right off the page. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful yardstick shadow-length logs, compass roses, daylight-hours graphs, and seasonal constellation wheels mirroring the lesson board while reading aloud; no response is required yet. Say: Separate daily sky patterns from yearly sky patterns cleanly. DAILY patterns (every 24 hours) come from Earth spinning on its axis: day and night, plus shadows shortening toward noon and stretching west-to-east. YEARLY patterns (every 365 days) come from Earth orbiting the Sun: daylight length lengthening in summer and shrinking in winter, plus nighttime skies looking outward at different seasonal constellations. Graphing the numbers makes both cycles jump right off the page.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess1-2-transfer", title: "Graph the sky's patterns: schoolyard flagpole sundial check",
     skillId: S_ngss5Ess12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -553,10 +478,8 @@ const activities: Activity[] = [
   }, [
     "On a clear October morning at 8:30 AM, a flagpole's shadow measures 14 meters stretching west across the grass. Without moving the flagpole, how will its shadow look four hours later at 12:30 PM? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a clear October morning at 8:30 AM, a flagpole's shadow measures 14 meters stretching west across the grass. Without moving the flagpole, how will its shadow look four hours later at 12:30 PM? Answer with a single key word, number, tap, or card choice.",
-    "On a clear October morning at 8:30 AM, a flagpole's shadow measures 14 meters stretching west across the grass. Without moving the flagpole, how will its shadow look four hours later at 12:30 PM? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful yardstick shadow-length logs, compass roses, daylight-hours graphs, and seasonal constellation wheels on the desk, on a clear October morning at 8:30 AM, a flagpole's shadow measures 14 meters stretching west across the grass. Without moving the flagpole, how will its shadow look four hours later at 12:30 PM? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess1-2-show", title: "Graph the sky's patterns: show what you know",
     skillId: S_ngss5Ess12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-5-ess1-2","rubric-cards","help-cards"],
@@ -566,10 +489,8 @@ const activities: Activity[] = [
   }, [
     "A graph tracks shadow length every 2 hours on a clear equinox day: 8 AM = 180 cm, 10 AM = 90 cm, Noon = 55 cm, 2 PM = 92 cm, 4 PM = 185 cm. A second chart shows daylight lasting 14.5 hours in June and 9.5 hours in December. Which summary interprets both graphs accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A graph tracks shadow length every 2 hours on a clear equinox day: 8 AM = 180 cm, 10 AM = 90 cm, Noon = 55 cm, 2 PM = 92 cm, 4 PM = 185 cm. A second chart shows daylight lasting 14.5 hours in June and 9.5 hours in December. Which summary interprets both graphs accurately? Answer with a single key word, number, tap, or card choice.",
-    "A graph tracks shadow length every 2 hours on a clear equinox day: 8 AM = 180 cm, 10 AM = 90 cm, Noon = 55 cm, 2 PM = 92 cm, 4 PM = 185 cm. A second chart shows daylight lasting 14.5 hours in June and 9.5 hours in December. Which summary interprets both graphs accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful yardstick shadow-length logs, compass roses, daylight-hours graphs, and seasonal constellation wheels on the desk, a graph tracks shadow length every 2 hours on a clear equinox day: 8 AM = 180 cm, 10 AM = 90 cm, Noon = 55 cm, 2 PM = 92 cm, 4 PM = 185 cm. A second chart shows daylight lasting 14.5 hours in June and 9.5 hours in December. Which summary interprets both graphs accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-1-instruction", title: "Earth's systems talk to each other: worked example",
     skillId: S_ngss5Ess21, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess2-1","steps"],
@@ -577,10 +498,8 @@ const activities: Activity[] = [
   }, [
     "Earth functions as four tightly connected systems—called spheres—that constantly exchange matter and energy. The geosphere includes all solid rock, soil, mountains, and landforms; the hydrosphere includes all liquid and frozen water on Earth; the atmosphere is the envelope of air, wind, and weather gases; and the biosphere encompasses every living organism from redwood forests to tiny ocean plankton. Modeling how two spheres interact—like river water carving canyon rock or tree roots anchoring hillside soil—shows how a change in one sphere ripples directly into another. Follow the worked example step by step; replay or pause any part before continuing.",
     "Earth functions as four tightly connected systems—called spheres—that constantly exchange matter and energy. The geosphere includes all solid rock, soil, mountains, and landforms; the hydrosphere includes all liquid and frozen water on Earth; the atmosphere is the envelope of air, wind, and weather gases; and the biosphere encompasses every living organism from redwood forests to tiny ocean plankton. Modeling how two spheres interact—like river water carving canyon rock or tree roots anchoring hillside soil—shows how a change in one sphere ripples directly into another. Listen or read along; use a key word, tap, or card when ready.",
-    "Earth functions as four tightly connected systems—called spheres—that constantly exchange matter and energy. The geosphere includes all solid rock, soil, mountains, and landforms; the hydrosphere includes all liquid and frozen water on Earth; the atmosphere is the envelope of air, wind, and weather gases; and the biosphere encompasses every living organism from redwood forests to tiny ocean plankton. Modeling how two spheres interact—like river water carving canyon rock or tree roots anchoring hillside soil—shows how a change in one sphere ripples directly into another. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-sphere Earth system cards (geosphere, hydrosphere, atmosphere, biosphere) and interaction-loop boards mirroring the lesson board while reading aloud; no response is required yet. Say: Earth functions as four tightly connected systems—called spheres—that constantly exchange matter and energy. The geosphere includes all solid rock, soil, mountains, and landforms; the hydrosphere includes all liquid and frozen water on Earth; the atmosphere is the envelope of air, wind, and weather gases; and the biosphere encompasses every living organism from redwood forests to tiny ocean plankton. Modeling how two spheres interact—like river water carving canyon rock or tree roots anchoring hillside soil—shows how a change in one sphere ripples directly into another.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-1-guided", title: "Earth's systems talk to each other: guided practice",
     skillId: S_ngss5Ess21, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess2-1","steps"],
@@ -589,10 +508,8 @@ const activities: Activity[] = [
   }, [
     "A rushing mountain river wears away granite boulders over thousands of years and carries sandy sediment downstream to build a delta. Which two Earth spheres are directly interacting in this model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rushing mountain river wears away granite boulders over thousands of years and carries sandy sediment downstream to build a delta. Which two Earth spheres are directly interacting in this model? Answer with a single key word, number, tap, or card choice.",
-    "A rushing mountain river wears away granite boulders over thousands of years and carries sandy sediment downstream to build a delta. Which two Earth spheres are directly interacting in this model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-sphere Earth system cards (geosphere, hydrosphere, atmosphere, biosphere) and interaction-loop boards on the desk, a rushing mountain river wears away granite boulders over thousands of years and carries sandy sediment downstream to build a delta. Which two Earth spheres are directly interacting in this model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-1-independent", title: "Earth's systems talk to each other: independent check",
     skillId: S_ngss5Ess21, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ess2-1"],
@@ -601,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "During a summer afternoon, dense Amazon rainforest trees pull water through their roots and release massive plumes of invisible water vapor from their leaves into the air, fueling afternoon rain clouds. Which sphere labels accurately model this interaction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a summer afternoon, dense Amazon rainforest trees pull water through their roots and release massive plumes of invisible water vapor from their leaves into the air, fueling afternoon rain clouds. Which sphere labels accurately model this interaction? Answer with a single key word, number, tap, or card choice.",
-    "During a summer afternoon, dense Amazon rainforest trees pull water through their roots and release massive plumes of invisible water vapor from their leaves into the air, fueling afternoon rain clouds. Which sphere labels accurately model this interaction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-sphere Earth system cards (geosphere, hydrosphere, atmosphere, biosphere) and interaction-loop boards on the desk, during a summer afternoon, dense Amazon rainforest trees pull water through their roots and release massive plumes of invisible water vapor from their leaves into the air, fueling afternoon rain clouds. Which sphere labels accurately model this interaction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-1-match", title: "Earth's systems talk to each other: sort and match",
     skillId: S_ngss5Ess21, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ess2-1"],
@@ -618,10 +533,8 @@ const activities: Activity[] = [
   }, [
     "Label each real-world Earth interaction with the exact pair of Earth spheres shown interacting. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Label each real-world Earth interaction with the exact pair of Earth spheres shown interacting. Tap, slide, or name each matching pair.",
-    "Label each real-world Earth interaction with the exact pair of Earth spheres shown interacting. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-sphere Earth system cards (geosphere, hydrosphere, atmosphere, biosphere) and interaction-loop boards on the desk, label each real-world Earth interaction with the exact pair of Earth spheres shown interacting. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-1-check", title: "Earth's systems talk to each other: formative check",
     skillId: S_ngss5Ess21, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-5-ess2-1","rubric-cards"],
@@ -630,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "A student models a rain shadow: moist ocean air rises up a tall coastal mountain range, cools, drops heavy rain on the ocean-facing slope where lush conifers grow, and leaves dry desert air behind the peaks. Which statement accurately tags all four spheres present in this single model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student models a rain shadow: moist ocean air rises up a tall coastal mountain range, cools, drops heavy rain on the ocean-facing slope where lush conifers grow, and leaves dry desert air behind the peaks. Which statement accurately tags all four spheres present in this single model? Answer with a single key word, number, tap, or card choice.",
-    "A student models a rain shadow: moist ocean air rises up a tall coastal mountain range, cools, drops heavy rain on the ocean-facing slope where lush conifers grow, and leaves dry desert air behind the peaks. Which statement accurately tags all four spheres present in this single model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-sphere Earth system cards (geosphere, hydrosphere, atmosphere, biosphere) and interaction-loop boards on the desk, a student models a rain shadow: moist ocean air rises up a tall coastal mountain range, cools, drops heavy rain on the ocean-facing slope where lush conifers grow, and leaves dry desert air behind the peaks. Which statement accurately tags all four spheres present in this single model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-1-reteach", title: "Earth's systems talk to each other: another way in",
     skillId: S_ngss5Ess21, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess2-1","steps"],
@@ -641,10 +552,8 @@ const activities: Activity[] = [
   }, [
     "Break the four sphere roots down so you never mix them up: GEO = ground and rock; HYDRO = water and ice; ATMO = air and gases; BIO = living things. Whenever you model an event—like a wildfire, a hurricane, or coral building a reef—circle the two main actors, tag each with its sphere name, and draw an arrow telling exactly HOW the first sphere changes the second sphere. Follow the worked example step by step; replay or pause any part before continuing.",
     "Break the four sphere roots down so you never mix them up: GEO = ground and rock; HYDRO = water and ice; ATMO = air and gases; BIO = living things. Whenever you model an event—like a wildfire, a hurricane, or coral building a reef—circle the two main actors, tag each with its sphere name, and draw an arrow telling exactly HOW the first sphere changes the second sphere. Listen or read along; use a key word, tap, or card when ready.",
-    "Break the four sphere roots down so you never mix them up: GEO = ground and rock; HYDRO = water and ice; ATMO = air and gases; BIO = living things. Whenever you model an event—like a wildfire, a hurricane, or coral building a reef—circle the two main actors, tag each with its sphere name, and draw an arrow telling exactly HOW the first sphere changes the second sphere. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-sphere Earth system cards (geosphere, hydrosphere, atmosphere, biosphere) and interaction-loop boards mirroring the lesson board while reading aloud; no response is required yet. Say: Break the four sphere roots down so you never mix them up: GEO = ground and rock; HYDRO = water and ice; ATMO = air and gases; BIO = living things. Whenever you model an event—like a wildfire, a hurricane, or coral building a reef—circle the two main actors, tag each with its sphere name, and draw an arrow telling exactly HOW the first sphere changes the second sphere.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-1-transfer", title: "Earth's systems talk to each other: neighborhood park stream bank",
     skillId: S_ngss5Ess21, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -654,10 +563,8 @@ const activities: Activity[] = [
   }, [
     "After volunteers plant willow shrubs along a muddy creek bank, tangled willow roots lock the soil tightly in place so spring floods no longer wash mud into the creek. Which sphere interaction did the volunteers strengthen? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After volunteers plant willow shrubs along a muddy creek bank, tangled willow roots lock the soil tightly in place so spring floods no longer wash mud into the creek. Which sphere interaction did the volunteers strengthen? Answer with a single key word, number, tap, or card choice.",
-    "After volunteers plant willow shrubs along a muddy creek bank, tangled willow roots lock the soil tightly in place so spring floods no longer wash mud into the creek. Which sphere interaction did the volunteers strengthen? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-sphere Earth system cards (geosphere, hydrosphere, atmosphere, biosphere) and interaction-loop boards on the desk, after volunteers plant willow shrubs along a muddy creek bank, tangled willow roots lock the soil tightly in place so spring floods no longer wash mud into the creek. Which sphere interaction did the volunteers strengthen? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-1-show", title: "Earth's systems talk to each other: show what you know",
     skillId: S_ngss5Ess21, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-5-ess2-1","rubric-cards","help-cards"],
@@ -667,10 +574,8 @@ const activities: Activity[] = [
   }, [
     "A labeled diagram shows cold winter winds blowing across the warm, unfrozen Great Lakes, picking up water vapor and dropping heavy lake-effect snowstorms onto lakeside towns and snowy hills. Which sphere explanation matches this model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A labeled diagram shows cold winter winds blowing across the warm, unfrozen Great Lakes, picking up water vapor and dropping heavy lake-effect snowstorms onto lakeside towns and snowy hills. Which sphere explanation matches this model? Answer with a single key word, number, tap, or card choice.",
-    "A labeled diagram shows cold winter winds blowing across the warm, unfrozen Great Lakes, picking up water vapor and dropping heavy lake-effect snowstorms onto lakeside towns and snowy hills. Which sphere explanation matches this model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-sphere Earth system cards (geosphere, hydrosphere, atmosphere, biosphere) and interaction-loop boards on the desk, a labeled diagram shows cold winter winds blowing across the warm, unfrozen Great Lakes, picking up water vapor and dropping heavy lake-effect snowstorms onto lakeside towns and snowy hills. Which sphere explanation matches this model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-2-instruction", title: "Earth's water budget: worked example",
     skillId: S_ngss5Ess22, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess2-2","steps"],
@@ -678,10 +583,8 @@ const activities: Activity[] = [
   }, [
     "From space Earth looks like a blue water planet, yet graphing where all that water actually sits reveals a striking reality. Roughly 97% of all water on Earth is salty ocean water unusable for drinking or most crops without costly desalination. Only about 3% of Earth's water is fresh water—and roughly two-thirds of that fresh water (about 2% of Earth's total) is locked up as solid ice in glaciers and polar ice caps. That leaves only about 1% as liquid fresh water—mostly underground in aquifers, with surface lakes and rivers holding well under 1% (a tiny fraction) of Earth's total water. Follow the worked example step by step; replay or pause any part before continuing.",
     "From space Earth looks like a blue water planet, yet graphing where all that water actually sits reveals a striking reality. Roughly 97% of all water on Earth is salty ocean water unusable for drinking or most crops without costly desalination. Only about 3% of Earth's water is fresh water—and roughly two-thirds of that fresh water (about 2% of Earth's total) is locked up as solid ice in glaciers and polar ice caps. That leaves only about 1% as liquid fresh water—mostly underground in aquifers, with surface lakes and rivers holding well under 1% (a tiny fraction) of Earth's total water. Listen or read along; use a key word, tap, or card when ready.",
-    "From space Earth looks like a blue water planet, yet graphing where all that water actually sits reveals a striking reality. Roughly 97% of all water on Earth is salty ocean water unusable for drinking or most crops without costly desalination. Only about 3% of Earth's water is fresh water—and roughly two-thirds of that fresh water (about 2% of Earth's total) is locked up as solid ice in glaciers and polar ice caps. That leaves only about 1% as liquid fresh water—mostly underground in aquifers, with surface lakes and rivers holding well under 1% (a tiny fraction) of Earth's total water. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1,000 mL demonstration beakers, eyedroppers, 100-square water-budget grids, and Earth-reservoir graphs mirroring the lesson board while reading aloud; no response is required yet. Say: From space Earth looks like a blue water planet, yet graphing where all that water actually sits reveals a striking reality. Roughly 97% of all water on Earth is salty ocean water unusable for drinking or most crops without costly desalination. Only about 3% of Earth's water is fresh water—and roughly two-thirds of that fresh water (about 2% of Earth's total) is locked up as solid ice in glaciers and polar ice caps. That leaves only about 1% as liquid fresh water—mostly underground in aquifers, with surface lakes and rivers holding well under 1% (a tiny fraction) of Earth's total water.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-2-guided", title: "Earth's water budget: guided practice",
     skillId: S_ngss5Ess22, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess2-2","steps"],
@@ -690,10 +593,8 @@ const activities: Activity[] = [
   }, [
     "A class models all of Earth's water on a 100-square grid (each square = 1%). How should students shade the grid to match Earth's real water budget? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A class models all of Earth's water on a 100-square grid (each square = 1%). How should students shade the grid to match Earth's real water budget? Answer with a single key word, number, tap, or card choice.",
-    "A class models all of Earth's water on a 100-square grid (each square = 1%). How should students shade the grid to match Earth's real water budget? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1,000 mL demonstration beakers, eyedroppers, 100-square water-budget grids, and Earth-reservoir graphs on the desk, a class models all of Earth's water on a 100-square grid (each square = 1%). How should students shade the grid to match Earth's real water budget? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-2-independent", title: "Earth's water budget: independent check",
     skillId: S_ngss5Ess22, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ess2-2"],
@@ -702,10 +603,8 @@ const activities: Activity[] = [
   }, [
     "A bar graph compares Earth's reservoirs out of 1,000 mL representing all planetary water: Oceans = 970 mL; Glaciers & Ice Caps = 21 mL; Groundwater = 8.5 mL; Surface Lakes, Rivers & Soil Moisture = 0.5 mL. What claim does this graph strongly support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bar graph compares Earth's reservoirs out of 1,000 mL representing all planetary water: Oceans = 970 mL; Glaciers & Ice Caps = 21 mL; Groundwater = 8.5 mL; Surface Lakes, Rivers & Soil Moisture = 0.5 mL. What claim does this graph strongly support? Answer with a single key word, number, tap, or card choice.",
-    "A bar graph compares Earth's reservoirs out of 1,000 mL representing all planetary water: Oceans = 970 mL; Glaciers & Ice Caps = 21 mL; Groundwater = 8.5 mL; Surface Lakes, Rivers & Soil Moisture = 0.5 mL. What claim does this graph strongly support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1,000 mL demonstration beakers, eyedroppers, 100-square water-budget grids, and Earth-reservoir graphs on the desk, a bar graph compares Earth's reservoirs out of 1,000 mL representing all planetary water: Oceans = 970 mL; Glaciers & Ice Caps = 21 mL; Groundwater = 8.5 mL; Surface Lakes, Rivers & Soil Moisture = 0.5 mL. What claim does this graph strongly support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-2-match", title: "Earth's water budget: sort and match",
     skillId: S_ngss5Ess22, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ess2-2"],
@@ -719,10 +618,8 @@ const activities: Activity[] = [
   }, [
     "Order Earth's water reservoirs from largest share to smallest share by matching each reservoir to its rank and description. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Order Earth's water reservoirs from largest share to smallest share by matching each reservoir to its rank and description. Tap, slide, or name each matching pair.",
-    "Order Earth's water reservoirs from largest share to smallest share by matching each reservoir to its rank and description. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1,000 mL demonstration beakers, eyedroppers, 100-square water-budget grids, and Earth-reservoir graphs on the desk, order Earth's water reservoirs from largest share to smallest share by matching each reservoir to its rank and description. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-2-check", title: "Earth's water budget: formative check",
     skillId: S_ngss5Ess22, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-5-ess2-2","rubric-cards"],
@@ -731,10 +628,8 @@ const activities: Activity[] = [
   }, [
     "Looking at a pie graph of ONLY Earth's fresh water (ignoring oceans), which reservoir holds the largest portion of Earth's fresh water? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking at a pie graph of ONLY Earth's fresh water (ignoring oceans), which reservoir holds the largest portion of Earth's fresh water? Answer with a single key word, number, tap, or card choice.",
-    "Looking at a pie graph of ONLY Earth's fresh water (ignoring oceans), which reservoir holds the largest portion of Earth's fresh water? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1,000 mL demonstration beakers, eyedroppers, 100-square water-budget grids, and Earth-reservoir graphs on the desk, looking at a pie graph of ONLY Earth's fresh water (ignoring oceans), which reservoir holds the largest portion of Earth's fresh water? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-2-reteach", title: "Earth's water budget: another way in",
     skillId: S_ngss5Ess22, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess2-2","steps"],
@@ -742,10 +637,8 @@ const activities: Activity[] = [
   }, [
     "Picture a full 1-liter (1,000 mL) jug holding every drop of water on Earth. Pour 970 mL into the salty Ocean bowl—you cannot drink it. Take the remaining 30 mL of fresh water: freeze 20 mL into a solid Ice Cap cube, tuck about 9 mL deep underground as Groundwater, and use an eyedropper to put just a few tiny drops (~1 mL or less) into the Surface Lakes & Rivers dish. Seeing those few drops explains instantly why fresh liquid water is so precious. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a full 1-liter (1,000 mL) jug holding every drop of water on Earth. Pour 970 mL into the salty Ocean bowl—you cannot drink it. Take the remaining 30 mL of fresh water: freeze 20 mL into a solid Ice Cap cube, tuck about 9 mL deep underground as Groundwater, and use an eyedropper to put just a few tiny drops (~1 mL or less) into the Surface Lakes & Rivers dish. Seeing those few drops explains instantly why fresh liquid water is so precious. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a full 1-liter (1,000 mL) jug holding every drop of water on Earth. Pour 970 mL into the salty Ocean bowl—you cannot drink it. Take the remaining 30 mL of fresh water: freeze 20 mL into a solid Ice Cap cube, tuck about 9 mL deep underground as Groundwater, and use an eyedropper to put just a few tiny drops (~1 mL or less) into the Surface Lakes & Rivers dish. Seeing those few drops explains instantly why fresh liquid water is so precious. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1,000 mL demonstration beakers, eyedroppers, 100-square water-budget grids, and Earth-reservoir graphs mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a full 1-liter (1,000 mL) jug holding every drop of water on Earth. Pour 970 mL into the salty Ocean bowl—you cannot drink it. Take the remaining 30 mL of fresh water: freeze 20 mL into a solid Ice Cap cube, tuck about 9 mL deep underground as Groundwater, and use an eyedropper to put just a few tiny drops (~1 mL or less) into the Surface Lakes & Rivers dish. Seeing those few drops explains instantly why fresh liquid water is so precious.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-2-transfer", title: "Earth's water budget: town water-conservation poster",
     skillId: S_ngss5Ess22, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -755,10 +648,8 @@ const activities: Activity[] = [
   }, [
     "A neighbor asks why the town cares about fixing leaky pipes when oceans cover 71% of Earth's surface. Which graph-based explanation answers accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A neighbor asks why the town cares about fixing leaky pipes when oceans cover 71% of Earth's surface. Which graph-based explanation answers accurately? Answer with a single key word, number, tap, or card choice.",
-    "A neighbor asks why the town cares about fixing leaky pipes when oceans cover 71% of Earth's surface. Which graph-based explanation answers accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1,000 mL demonstration beakers, eyedroppers, 100-square water-budget grids, and Earth-reservoir graphs on the desk, a neighbor asks why the town cares about fixing leaky pipes when oceans cover 71% of Earth's surface. Which graph-based explanation answers accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess2-2-show", title: "Earth's water budget: show what you know",
     skillId: S_ngss5Ess22, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-5-ess2-2","rubric-cards","help-cards"],
@@ -768,10 +659,8 @@ const activities: Activity[] = [
   }, [
     "A proportional water-budget chart lists: Saltwater Oceans 97.2%, Glaciers/Ice 2.1%, Groundwater 0.6%, Freshwater Lakes & Rivers 0.02%, Atmosphere/Soil ~0.08%. Which statement uses this chart accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A proportional water-budget chart lists: Saltwater Oceans 97.2%, Glaciers/Ice 2.1%, Groundwater 0.6%, Freshwater Lakes & Rivers 0.02%, Atmosphere/Soil ~0.08%. Which statement uses this chart accurately? Answer with a single key word, number, tap, or card choice.",
-    "A proportional water-budget chart lists: Saltwater Oceans 97.2%, Glaciers/Ice 2.1%, Groundwater 0.6%, Freshwater Lakes & Rivers 0.02%, Atmosphere/Soil ~0.08%. Which statement uses this chart accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1,000 mL demonstration beakers, eyedroppers, 100-square water-budget grids, and Earth-reservoir graphs on the desk, a proportional water-budget chart lists: Saltwater Oceans 97.2%, Glaciers/Ice 2.1%, Groundwater 0.6%, Freshwater Lakes & Rivers 0.02%, Atmosphere/Soil ~0.08%. Which statement uses this chart accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess3-1-instruction", title: "Science protecting Earth at home: worked example",
     skillId: S_ngss5Ess31, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess3-1","steps"],
@@ -779,10 +668,8 @@ const activities: Activity[] = [
   }, [
     "Across the world, real communities put science ideas directly to work protecting local soil, water, air, and wildlife habitats. For example, farming towns plant wide strips of deep-rooted native grass along creek edges (riparian buffers) because ecological research shows roots trap fertilizer runoff before it causes algae blooms downstream. Coastal cities rebuild oyster reefs because biologists documented that a single adult oyster filters tens of gallons of murky bay water daily. Researching credible sources lets us explain HOW a community practice protects a specific resource and cite where the evidence came from. Follow the worked example step by step; replay or pause any part before continuing.",
     "Across the world, real communities put science ideas directly to work protecting local soil, water, air, and wildlife habitats. For example, farming towns plant wide strips of deep-rooted native grass along creek edges (riparian buffers) because ecological research shows roots trap fertilizer runoff before it causes algae blooms downstream. Coastal cities rebuild oyster reefs because biologists documented that a single adult oyster filters tens of gallons of murky bay water daily. Researching credible sources lets us explain HOW a community practice protects a specific resource and cite where the evidence came from. Listen or read along; use a key word, tap, or card when ready.",
-    "Across the world, real communities put science ideas directly to work protecting local soil, water, air, and wildlife habitats. For example, farming towns plant wide strips of deep-rooted native grass along creek edges (riparian buffers) because ecological research shows roots trap fertilizer runoff before it causes algae blooms downstream. Coastal cities rebuild oyster reefs because biologists documented that a single adult oyster filters tens of gallons of murky bay water daily. Researching credible sources lets us explain HOW a community practice protects a specific resource and cite where the evidence came from. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful community conservation case-study briefs, watershed protection articles, and source-citation charts mirroring the lesson board while reading aloud; no response is required yet. Say: Across the world, real communities put science ideas directly to work protecting local soil, water, air, and wildlife habitats. For example, farming towns plant wide strips of deep-rooted native grass along creek edges (riparian buffers) because ecological research shows roots trap fertilizer runoff before it causes algae blooms downstream. Coastal cities rebuild oyster reefs because biologists documented that a single adult oyster filters tens of gallons of murky bay water daily. Researching credible sources lets us explain HOW a community practice protects a specific resource and cite where the evidence came from.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess3-1-guided", title: "Science protecting Earth at home: guided practice",
     skillId: S_ngss5Ess31, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess3-1","steps"],
@@ -791,10 +678,8 @@ const activities: Activity[] = [
   }, [
     "According to a Chesapeake Bay Foundation report, towns along the bay are restoring crushed-shell oyster reefs and planting marsh grasses along shorelines. How does this science-based practice protect Earth's resources? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to a Chesapeake Bay Foundation report, towns along the bay are restoring crushed-shell oyster reefs and planting marsh grasses along shorelines. How does this science-based practice protect Earth's resources? Answer with a single key word, number, tap, or card choice.",
-    "According to a Chesapeake Bay Foundation report, towns along the bay are restoring crushed-shell oyster reefs and planting marsh grasses along shorelines. How does this science-based practice protect Earth's resources? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community conservation case-study briefs, watershed protection articles, and source-citation charts on the desk, according to a Chesapeake Bay Foundation report, towns along the bay are restoring crushed-shell oyster reefs and planting marsh grasses along shorelines. How does this science-based practice protect Earth's resources? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess3-1-independent", title: "Science protecting Earth at home: independent check",
     skillId: S_ngss5Ess31, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ess3-1"],
@@ -803,10 +688,8 @@ const activities: Activity[] = [
   }, [
     "A city Public Works fact sheet reports that starting curbside food-scrap composting diverted 14,000 tons of organic waste from landfills last year, turning it into nutrient-rich soil for community parks and reducing landfill methane gas. Which summary reports the practice and cites the source accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city Public Works fact sheet reports that starting curbside food-scrap composting diverted 14,000 tons of organic waste from landfills last year, turning it into nutrient-rich soil for community parks and reducing landfill methane gas. Which summary reports the practice and cites the source accurately? Answer with a single key word, number, tap, or card choice.",
-    "A city Public Works fact sheet reports that starting curbside food-scrap composting diverted 14,000 tons of organic waste from landfills last year, turning it into nutrient-rich soil for community parks and reducing landfill methane gas. Which summary reports the practice and cites the source accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community conservation case-study briefs, watershed protection articles, and source-citation charts on the desk, a city Public Works fact sheet reports that starting curbside food-scrap composting diverted 14,000 tons of organic waste from landfills last year, turning it into nutrient-rich soil for community parks and reducing landfill methane gas. Which summary reports the practice and cites the source accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess3-1-match", title: "Science protecting Earth at home: sort and match",
     skillId: S_ngss5Ess31, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ess3-1"],
@@ -820,10 +703,8 @@ const activities: Activity[] = [
   }, [
     "Match each real community conservation program to the Earth resource it primarily protects using science ideas. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real community conservation program to the Earth resource it primarily protects using science ideas. Tap, slide, or name each matching pair.",
-    "Match each real community conservation program to the Earth resource it primarily protects using science ideas. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful community conservation case-study briefs, watershed protection articles, and source-citation charts on the desk, match each real community conservation program to the Earth resource it primarily protects using science ideas. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess3-1-check", title: "Science protecting Earth at home: formative check",
     skillId: S_ngss5Ess31, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-5-ess3-1","rubric-cards"],
@@ -832,10 +713,8 @@ const activities: Activity[] = [
   }, [
     "A student researches how her town's watershed district prevents muddy construction runoff from entering Trout Creek. Which pair shows BOTH a science-based explanation AND proper source citation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student researches how her town's watershed district prevents muddy construction runoff from entering Trout Creek. Which pair shows BOTH a science-based explanation AND proper source citation? Answer with a single key word, number, tap, or card choice.",
-    "A student researches how her town's watershed district prevents muddy construction runoff from entering Trout Creek. Which pair shows BOTH a science-based explanation AND proper source citation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community conservation case-study briefs, watershed protection articles, and source-citation charts on the desk, a student researches how her town's watershed district prevents muddy construction runoff from entering Trout Creek. Which pair shows BOTH a science-based explanation AND proper source citation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess3-1-reteach", title: "Science protecting Earth at home: another way in",
     skillId: S_ngss5Ess31, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-5-ess3-1","steps"],
@@ -843,10 +722,8 @@ const activities: Activity[] = [
   }, [
     "When reporting on community Earth-protection practices, include four clean pieces: (1) WHO—which community or town acted; (2) WHAT—the specific practice (watershed buffers, recycling, solar microgrid, composting); (3) SCIENCE HOW—the scientific mechanism showing how it guards air, water, soil, or living things; and (4) SOURCE—the article, agency sheet, or museum report where you gathered the facts. Follow the worked example step by step; replay or pause any part before continuing.",
     "When reporting on community Earth-protection practices, include four clean pieces: (1) WHO—which community or town acted; (2) WHAT—the specific practice (watershed buffers, recycling, solar microgrid, composting); (3) SCIENCE HOW—the scientific mechanism showing how it guards air, water, soil, or living things; and (4) SOURCE—the article, agency sheet, or museum report where you gathered the facts. Listen or read along; use a key word, tap, or card when ready.",
-    "When reporting on community Earth-protection practices, include four clean pieces: (1) WHO—which community or town acted; (2) WHAT—the specific practice (watershed buffers, recycling, solar microgrid, composting); (3) SCIENCE HOW—the scientific mechanism showing how it guards air, water, soil, or living things; and (4) SOURCE—the article, agency sheet, or museum report where you gathered the facts. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful community conservation case-study briefs, watershed protection articles, and source-citation charts mirroring the lesson board while reading aloud; no response is required yet. Say: When reporting on community Earth-protection practices, include four clean pieces: (1) WHO—which community or town acted; (2) WHAT—the specific practice (watershed buffers, recycling, solar microgrid, composting); (3) SCIENCE HOW—the scientific mechanism showing how it guards air, water, soil, or living things; and (4) SOURCE—the article, agency sheet, or museum report where you gathered the facts.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess3-1-transfer", title: "Science protecting Earth at home: school green-team proposal",
     skillId: S_ngss5Ess31, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -856,10 +733,8 @@ const activities: Activity[] = [
   }, [
     "Using an Environmental Protection Agency (EPA) school-waste guide showing that aluminum recycling uses 95% less energy than making new aluminum from mined ore, your school sets up clearly labeled aluminum-can bins in the cafeteria. Which argument cites the science accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using an Environmental Protection Agency (EPA) school-waste guide showing that aluminum recycling uses 95% less energy than making new aluminum from mined ore, your school sets up clearly labeled aluminum-can bins in the cafeteria. Which argument cites the science accurately? Answer with a single key word, number, tap, or card choice.",
-    "Using an Environmental Protection Agency (EPA) school-waste guide showing that aluminum recycling uses 95% less energy than making new aluminum from mined ore, your school sets up clearly labeled aluminum-can bins in the cafeteria. Which argument cites the science accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community conservation case-study briefs, watershed protection articles, and source-citation charts on the desk, using an Environmental Protection Agency (EPA) school-waste guide showing that aluminum recycling uses 95% less energy than making new aluminum from mined ore, your school sets up clearly labeled aluminum-can bins in the cafeteria. Which argument cites the science accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ess3-1-show", title: "Science protecting Earth at home: show what you know",
     skillId: S_ngss5Ess31, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-5-ess3-1","rubric-cards","help-cards"],
@@ -869,10 +744,8 @@ const activities: Activity[] = [
   }, [
     "From two provided sources—a State Forestry Bulletin and a City Water Report—you learn that planting 2,000 street trees lowered neighborhood summer asphalt temperatures by 3 °C, captured 18 million liters of stormwater through roots and canopies, and sheltered urban songbirds. Which report accurately synthesizes these sources? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "From two provided sources—a State Forestry Bulletin and a City Water Report—you learn that planting 2,000 street trees lowered neighborhood summer asphalt temperatures by 3 °C, captured 18 million liters of stormwater through roots and canopies, and sheltered urban songbirds. Which report accurately synthesizes these sources? Answer with a single key word, number, tap, or card choice.",
-    "From two provided sources—a State Forestry Bulletin and a City Water Report—you learn that planting 2,000 street trees lowered neighborhood summer asphalt temperatures by 3 °C, captured 18 million liters of stormwater through roots and canopies, and sheltered urban songbirds. Which report accurately synthesizes these sources? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful community conservation case-study briefs, watershed protection articles, and source-citation charts on the desk, from two provided sources—a State Forestry Bulletin and a City Water Report—you learn that planting 2,000 street trees lowered neighborhood summer asphalt temperatures by 3 °C, captured 18 million liters of stormwater through roots and canopies, and sheltered urban songbirds. Which report accurately synthesizes these sources? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls1-1-instruction", title: "What plants are made from: worked example",
     skillId: S_ngss5Ls11, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-5-ls1-1","steps"],
@@ -880,10 +753,8 @@ const activities: Activity[] = [
   }, [
     "Most people first assume a towering oak tree built its heavy wooden trunk by eating soil through its roots—yet careful mass experiments prove otherwise! In a classic investigation, a willow sapling gained 74 kilograms over five years while the dry soil in its tub lost less than 60 grams (0.06 kg). Modern hydroponic farms even grow full heads of lettuce in plain water plus a tiny pinch of dissolved minerals with zero soil at all. Plants build the vast majority of their new matter from carbon dioxide gas taken in from the AIR and liquid WATER pulled up by roots, using sunlight as the ENERGY (not weight) to combine them. Follow the worked example step by step; replay or pause any part before continuing.",
     "Most people first assume a towering oak tree built its heavy wooden trunk by eating soil through its roots—yet careful mass experiments prove otherwise! In a classic investigation, a willow sapling gained 74 kilograms over five years while the dry soil in its tub lost less than 60 grams (0.06 kg). Modern hydroponic farms even grow full heads of lettuce in plain water plus a tiny pinch of dissolved minerals with zero soil at all. Plants build the vast majority of their new matter from carbon dioxide gas taken in from the AIR and liquid WATER pulled up by roots, using sunlight as the ENERGY (not weight) to combine them. Listen or read along; use a key word, tap, or card when ready.",
-    "Most people first assume a towering oak tree built its heavy wooden trunk by eating soil through its roots—yet careful mass experiments prove otherwise! In a classic investigation, a willow sapling gained 74 kilograms over five years while the dry soil in its tub lost less than 60 grams (0.06 kg). Modern hydroponic farms even grow full heads of lettuce in plain water plus a tiny pinch of dissolved minerals with zero soil at all. Plants build the vast majority of their new matter from carbon dioxide gas taken in from the AIR and liquid WATER pulled up by roots, using sunlight as the ENERGY (not weight) to combine them. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful hydroponic bean-jar stations, potted-plant vs soil-mass balance tables, and photosynthesis matter diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Most people first assume a towering oak tree built its heavy wooden trunk by eating soil through its roots—yet careful mass experiments prove otherwise! In a classic investigation, a willow sapling gained 74 kilograms over five years while the dry soil in its tub lost less than 60 grams (0.06 kg). Modern hydroponic farms even grow full heads of lettuce in plain water plus a tiny pinch of dissolved minerals with zero soil at all. Plants build the vast majority of their new matter from carbon dioxide gas taken in from the AIR and liquid WATER pulled up by roots, using sunlight as the ENERGY (not weight) to combine them.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls1-1-guided", title: "What plants are made from: guided practice",
     skillId: S_ngss5Ls11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-5-ls1-1","steps"],
@@ -892,10 +763,8 @@ const activities: Activity[] = [
   }, [
     "A fifth-grade class grows a bean plant in a sealed-bottom pot for 6 weeks, adding only pure water. Start: dry soil mass = 500 g, seedling mass = 4 g. End: dry soil mass = 499 g, full plant mass = 62 g. What does this data prove about where the plant's 58 g of new body mass came from? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fifth-grade class grows a bean plant in a sealed-bottom pot for 6 weeks, adding only pure water. Start: dry soil mass = 500 g, seedling mass = 4 g. End: dry soil mass = 499 g, full plant mass = 62 g. What does this data prove about where the plant's 58 g of new body mass came from? Answer with a single key word, number, tap, or card choice.",
-    "A fifth-grade class grows a bean plant in a sealed-bottom pot for 6 weeks, adding only pure water. Start: dry soil mass = 500 g, seedling mass = 4 g. End: dry soil mass = 499 g, full plant mass = 62 g. What does this data prove about where the plant's 58 g of new body mass came from? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hydroponic bean-jar stations, potted-plant vs soil-mass balance tables, and photosynthesis matter diagrams on the desk, a fifth-grade class grows a bean plant in a sealed-bottom pot for 6 weeks, adding only pure water. Start: dry soil mass = 500 g, seedling mass = 4 g. End: dry soil mass = 499 g, full plant mass = 62 g. What does this data prove about where the plant's 58 g of new body mass came from? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls1-1-independent", title: "What plants are made from: independent check",
     skillId: S_ngss5Ls11, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ls1-1"],
@@ -904,10 +773,8 @@ const activities: Activity[] = [
   }, [
     "A classmate challenges you: 'Doesn't a pumpkin vine get all its heavy material straight out of garden dirt?' Which recorded observation best answers that challenge? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate challenges you: 'Doesn't a pumpkin vine get all its heavy material straight out of garden dirt?' Which recorded observation best answers that challenge? Answer with a single key word, number, tap, or card choice.",
-    "A classmate challenges you: 'Doesn't a pumpkin vine get all its heavy material straight out of garden dirt?' Which recorded observation best answers that challenge? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hydroponic bean-jar stations, potted-plant vs soil-mass balance tables, and photosynthesis matter diagrams on the desk, a classmate challenges you: 'Doesn't a pumpkin vine get all its heavy material straight out of garden dirt?' Which recorded observation best answers that challenge? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls1-1-match", title: "What plants are made from: sort and match",
     skillId: S_ngss5Ls11, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ls1-1"],
@@ -921,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "Sort each item involved in plant growth by its exact scientific role in building a plant. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each item involved in plant growth by its exact scientific role in building a plant. Tap, slide, or name each matching pair.",
-    "Sort each item involved in plant growth by its exact scientific role in building a plant. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful hydroponic bean-jar stations, potted-plant vs soil-mass balance tables, and photosynthesis matter diagrams on the desk, sort each item involved in plant growth by its exact scientific role in building a plant. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls1-1-check", title: "What plants are made from: formative check",
     skillId: S_ngss5Ls11, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-5-ls1-1","rubric-cards"],
@@ -933,10 +798,8 @@ const activities: Activity[] = [
   }, [
     "A student sprouts 10 radish seeds on a damp folded paper towel inside a clear dish (zero soil) and waters them daily. After 12 days, the dry mass of the leafy sprouts is triple the original dry seed mass. Where did that extra solid plant material come from? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student sprouts 10 radish seeds on a damp folded paper towel inside a clear dish (zero soil) and waters them daily. After 12 days, the dry mass of the leafy sprouts is triple the original dry seed mass. Where did that extra solid plant material come from? Answer with a single key word, number, tap, or card choice.",
-    "A student sprouts 10 radish seeds on a damp folded paper towel inside a clear dish (zero soil) and waters them daily. After 12 days, the dry mass of the leafy sprouts is triple the original dry seed mass. Where did that extra solid plant material come from? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hydroponic bean-jar stations, potted-plant vs soil-mass balance tables, and photosynthesis matter diagrams on the desk, a student sprouts 10 radish seeds on a damp folded paper towel inside a clear dish (zero soil) and waters them daily. After 12 days, the dry mass of the leafy sprouts is triple the original dry seed mass. Where did that extra solid plant material come from? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls1-1-reteach", title: "What plants are made from: another way in",
     skillId: S_ngss5Ls11, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-5-ls1-1","steps"],
@@ -944,10 +807,8 @@ const activities: Activity[] = [
   }, [
     "Keep MATTER and ENERGY cleanly separated when thinking about plants. Ask: 'What physical stuff has mass that enters the plant?' Two huge inputs: invisible carbon dioxide gas from the air and liquid water from the roots—together they supply nearly all of a plant's mass. Sunlight is energy (like electricity running a mixer—it powers the recipe without adding grams to the bowl), and soil mainly anchors roots and lends a tiny pinch of minerals. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep MATTER and ENERGY cleanly separated when thinking about plants. Ask: 'What physical stuff has mass that enters the plant?' Two huge inputs: invisible carbon dioxide gas from the air and liquid water from the roots—together they supply nearly all of a plant's mass. Sunlight is energy (like electricity running a mixer—it powers the recipe without adding grams to the bowl), and soil mainly anchors roots and lends a tiny pinch of minerals. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep MATTER and ENERGY cleanly separated when thinking about plants. Ask: 'What physical stuff has mass that enters the plant?' Two huge inputs: invisible carbon dioxide gas from the air and liquid water from the roots—together they supply nearly all of a plant's mass. Sunlight is energy (like electricity running a mixer—it powers the recipe without adding grams to the bowl), and soil mainly anchors roots and lends a tiny pinch of minerals. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful hydroponic bean-jar stations, potted-plant vs soil-mass balance tables, and photosynthesis matter diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Keep MATTER and ENERGY cleanly separated when thinking about plants. Ask: 'What physical stuff has mass that enters the plant?' Two huge inputs: invisible carbon dioxide gas from the air and liquid water from the roots—together they supply nearly all of a plant's mass. Sunlight is energy (like electricity running a mixer—it powers the recipe without adding grams to the bowl), and soil mainly anchors roots and lends a tiny pinch of minerals.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls1-1-transfer", title: "What plants are made from: greenhouse hydroponic basil tower",
     skillId: S_ngss5Ls11, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -957,10 +818,8 @@ const activities: Activity[] = [
   }, [
     "At a local urban farm, lush basil plants grow in vertical water tubes with zero soil, bathed in circulating water, fresh indoor air, and grow lights. A visitor wonders how thick woody basil stems form with no dirt. What explanation fits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a local urban farm, lush basil plants grow in vertical water tubes with zero soil, bathed in circulating water, fresh indoor air, and grow lights. A visitor wonders how thick woody basil stems form with no dirt. What explanation fits? Answer with a single key word, number, tap, or card choice.",
-    "At a local urban farm, lush basil plants grow in vertical water tubes with zero soil, bathed in circulating water, fresh indoor air, and grow lights. A visitor wonders how thick woody basil stems form with no dirt. What explanation fits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hydroponic bean-jar stations, potted-plant vs soil-mass balance tables, and photosynthesis matter diagrams on the desk, at a local urban farm, lush basil plants grow in vertical water tubes with zero soil, bathed in circulating water, fresh indoor air, and grow lights. A visitor wonders how thick woody basil stems form with no dirt. What explanation fits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls1-1-show", title: "What plants are made from: show what you know",
     skillId: S_ngss5Ls11, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-5-ls1-1","rubric-cards","help-cards"],
@@ -970,10 +829,8 @@ const activities: Activity[] = [
   }, [
     "Table from a 10-week potted-tomato investigation: Starting plant dry mass = 5 g, Ending plant dry mass = 125 g (+120 g gain); Starting dry soil mass = 2,000 g, Ending dry soil mass = 1,998 g (-2 g loss). Which argument answers 'didn't the plant come from the soil?' accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Table from a 10-week potted-tomato investigation: Starting plant dry mass = 5 g, Ending plant dry mass = 125 g (+120 g gain); Starting dry soil mass = 2,000 g, Ending dry soil mass = 1,998 g (-2 g loss). Which argument answers 'didn't the plant come from the soil?' accurately? Answer with a single key word, number, tap, or card choice.",
-    "Table from a 10-week potted-tomato investigation: Starting plant dry mass = 5 g, Ending plant dry mass = 125 g (+120 g gain); Starting dry soil mass = 2,000 g, Ending dry soil mass = 1,998 g (-2 g loss). Which argument answers 'didn't the plant come from the soil?' accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hydroponic bean-jar stations, potted-plant vs soil-mass balance tables, and photosynthesis matter diagrams on the desk, table from a 10-week potted-tomato investigation: Starting plant dry mass = 5 g, Ending plant dry mass = 125 g (+120 g gain); Starting dry soil mass = 2,000 g, Ending dry soil mass = 1,998 g (-2 g loss). Which argument answers 'didn't the plant come from the soil?' accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls2-1-instruction", title: "Matter moves through the food web: worked example",
     skillId: S_ngss5Ls21, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-5-ls2-1","steps"],
@@ -981,10 +838,8 @@ const activities: Activity[] = [
   }, [
     "Inside every healthy ecosystem, matter never piles up endlessly as dead waste and never vanishes into nothing—it cycles continuously among plants, animals, decomposers, and the nonliving environment. Plants (producers) take matter from air, water, and soil to build leaves and seeds. Animals (consumers) eat plants or other animals to build their bodies. When leaves drop or organisms die, decomposers—fungi, bacteria, and earthworms—break that dead matter back down into soil minerals, water, and carbon dioxide gas, returning the exact building blocks that new plants absorb all over again. Follow the worked example step by step; replay or pause any part before continuing.",
     "Inside every healthy ecosystem, matter never piles up endlessly as dead waste and never vanishes into nothing—it cycles continuously among plants, animals, decomposers, and the nonliving environment. Plants (producers) take matter from air, water, and soil to build leaves and seeds. Animals (consumers) eat plants or other animals to build their bodies. When leaves drop or organisms die, decomposers—fungi, bacteria, and earthworms—break that dead matter back down into soil minerals, water, and carbon dioxide gas, returning the exact building blocks that new plants absorb all over again. Listen or read along; use a key word, tap, or card when ready.",
-    "Inside every healthy ecosystem, matter never piles up endlessly as dead waste and never vanishes into nothing—it cycles continuously among plants, animals, decomposers, and the nonliving environment. Plants (producers) take matter from air, water, and soil to build leaves and seeds. Animals (consumers) eat plants or other animals to build their bodies. When leaves drop or organisms die, decomposers—fungi, bacteria, and earthworms—break that dead matter back down into soil minerals, water, and carbon dioxide gas, returning the exact building blocks that new plants absorb all over again. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ecosystem food-web cards (producers, consumers, decomposers, air, water, soil) and matter-cycle yarn arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Inside every healthy ecosystem, matter never piles up endlessly as dead waste and never vanishes into nothing—it cycles continuously among plants, animals, decomposers, and the nonliving environment. Plants (producers) take matter from air, water, and soil to build leaves and seeds. Animals (consumers) eat plants or other animals to build their bodies. When leaves drop or organisms die, decomposers—fungi, bacteria, and earthworms—break that dead matter back down into soil minerals, water, and carbon dioxide gas, returning the exact building blocks that new plants absorb all over again.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls2-1-guided", title: "Matter moves through the food web: guided practice",
     skillId: S_ngss5Ls21, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-5-ls2-1","steps"],
@@ -993,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "A fallen maple log decays over three years on a forest floor covered with bracket fungi, beetles, and soil bacteria until rich dark humus remains and young ferns sprout right beside it. Which arrow sequence accurately traces matter through this model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fallen maple log decays over three years on a forest floor covered with bracket fungi, beetles, and soil bacteria until rich dark humus remains and young ferns sprout right beside it. Which arrow sequence accurately traces matter through this model? Answer with a single key word, number, tap, or card choice.",
-    "A fallen maple log decays over three years on a forest floor covered with bracket fungi, beetles, and soil bacteria until rich dark humus remains and young ferns sprout right beside it. Which arrow sequence accurately traces matter through this model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ecosystem food-web cards (producers, consumers, decomposers, air, water, soil) and matter-cycle yarn arrows on the desk, a fallen maple log decays over three years on a forest floor covered with bracket fungi, beetles, and soil bacteria until rich dark humus remains and young ferns sprout right beside it. Which arrow sequence accurately traces matter through this model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls2-1-independent", title: "Matter moves through the food web: independent check",
     skillId: S_ngss5Ls21, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ls2-1"],
@@ -1005,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "In a prairie food-web model containing clover, grasshoppers, meadowlarks, hawks, soil bacteria, air, water, and soil, what would happen to matter cycling if ALL decomposers (fungi and bacteria) suddenly vanished? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a prairie food-web model containing clover, grasshoppers, meadowlarks, hawks, soil bacteria, air, water, and soil, what would happen to matter cycling if ALL decomposers (fungi and bacteria) suddenly vanished? Answer with a single key word, number, tap, or card choice.",
-    "In a prairie food-web model containing clover, grasshoppers, meadowlarks, hawks, soil bacteria, air, water, and soil, what would happen to matter cycling if ALL decomposers (fungi and bacteria) suddenly vanished? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ecosystem food-web cards (producers, consumers, decomposers, air, water, soil) and matter-cycle yarn arrows on the desk, in a prairie food-web model containing clover, grasshoppers, meadowlarks, hawks, soil bacteria, air, water, and soil, what would happen to matter cycling if ALL decomposers (fungi and bacteria) suddenly vanished? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls2-1-match", title: "Matter moves through the food web: sort and match",
     skillId: S_ngss5Ls21, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ls2-1"],
@@ -1022,10 +873,8 @@ const activities: Activity[] = [
   }, [
     "Match each group in a woodland matter-cycle model to its role moving matter through the ecosystem. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each group in a woodland matter-cycle model to its role moving matter through the ecosystem. Tap, slide, or name each matching pair.",
-    "Match each group in a woodland matter-cycle model to its role moving matter through the ecosystem. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful ecosystem food-web cards (producers, consumers, decomposers, air, water, soil) and matter-cycle yarn arrows on the desk, match each group in a woodland matter-cycle model to its role moving matter through the ecosystem. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls2-1-check", title: "Matter moves through the food web: formative check",
     skillId: S_ngss5Ls21, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-5-ls2-1","rubric-cards"],
@@ -1034,10 +883,8 @@ const activities: Activity[] = [
   }, [
     "In a pond food-web diagram, arrows show the direction MATTER moves (from what is eaten/broken down toward what takes it in). Which arrow chain is drawn in the scientifically accurate direction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a pond food-web diagram, arrows show the direction MATTER moves (from what is eaten/broken down toward what takes it in). Which arrow chain is drawn in the scientifically accurate direction? Answer with a single key word, number, tap, or card choice.",
-    "In a pond food-web diagram, arrows show the direction MATTER moves (from what is eaten/broken down toward what takes it in). Which arrow chain is drawn in the scientifically accurate direction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ecosystem food-web cards (producers, consumers, decomposers, air, water, soil) and matter-cycle yarn arrows on the desk, in a pond food-web diagram, arrows show the direction MATTER moves (from what is eaten/broken down toward what takes it in). Which arrow chain is drawn in the scientifically accurate direction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls2-1-reteach", title: "Matter moves through the food web: another way in",
     skillId: S_ngss5Ls21, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-5-ls2-1","steps"],
@@ -1045,10 +892,8 @@ const activities: Activity[] = [
   }, [
     "Picture a food web as a giant closed recycling loop rather than a dead-end street. Producers pull matter IN from air, water, and soil. Consumers pass that matter ALONG when they eat plants or prey. Decomposers—the cleanup crew of mushrooms, bacteria, and worms—close the circle by returning matter from dead leaves, logs, and animals BACK to soil, air, and water so producers can reuse it. Check every model for those return arrows! Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a food web as a giant closed recycling loop rather than a dead-end street. Producers pull matter IN from air, water, and soil. Consumers pass that matter ALONG when they eat plants or prey. Decomposers—the cleanup crew of mushrooms, bacteria, and worms—close the circle by returning matter from dead leaves, logs, and animals BACK to soil, air, and water so producers can reuse it. Check every model for those return arrows! Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a food web as a giant closed recycling loop rather than a dead-end street. Producers pull matter IN from air, water, and soil. Consumers pass that matter ALONG when they eat plants or prey. Decomposers—the cleanup crew of mushrooms, bacteria, and worms—close the circle by returning matter from dead leaves, logs, and animals BACK to soil, air, and water so producers can reuse it. Check every model for those return arrows! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ecosystem food-web cards (producers, consumers, decomposers, air, water, soil) and matter-cycle yarn arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a food web as a giant closed recycling loop rather than a dead-end street. Producers pull matter IN from air, water, and soil. Consumers pass that matter ALONG when they eat plants or prey. Decomposers—the cleanup crew of mushrooms, bacteria, and worms—close the circle by returning matter from dead leaves, logs, and animals BACK to soil, air, and water so producers can reuse it. Check every model for those return arrows!",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls2-1-transfer", title: "Matter moves through the food web: schoolyard autumn compost bin",
     skillId: S_ngss5Ls21, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -1058,10 +903,8 @@ const activities: Activity[] = [
   }, [
     "Students layer fallen autumn leaves and apple cores into an outdoor compost bin; by spring, worms, fungi, and bacteria have turned the scraps into crumbly dark compost that students mix into tomato beds. How does this bin model matter cycling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students layer fallen autumn leaves and apple cores into an outdoor compost bin; by spring, worms, fungi, and bacteria have turned the scraps into crumbly dark compost that students mix into tomato beds. How does this bin model matter cycling? Answer with a single key word, number, tap, or card choice.",
-    "Students layer fallen autumn leaves and apple cores into an outdoor compost bin; by spring, worms, fungi, and bacteria have turned the scraps into crumbly dark compost that students mix into tomato beds. How does this bin model matter cycling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ecosystem food-web cards (producers, consumers, decomposers, air, water, soil) and matter-cycle yarn arrows on the desk, students layer fallen autumn leaves and apple cores into an outdoor compost bin; by spring, worms, fungi, and bacteria have turned the scraps into crumbly dark compost that students mix into tomato beds. How does this bin model matter cycling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ls2-1-show", title: "Matter moves through the food web: show what you know",
     skillId: S_ngss5Ls21, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-5-ls2-1","rubric-cards","help-cards"],
@@ -1071,10 +914,8 @@ const activities: Activity[] = [
   }, [
     "A student's meadow model draws arrows: Air & Water -> Grass -> Mouse -> Owl. Which missing link must be added to complete how matter moves from the dead owl back into the meadow environment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student's meadow model draws arrows: Air & Water -> Grass -> Mouse -> Owl. Which missing link must be added to complete how matter moves from the dead owl back into the meadow environment? Answer with a single key word, number, tap, or card choice.",
-    "A student's meadow model draws arrows: Air & Water -> Grass -> Mouse -> Owl. Which missing link must be added to complete how matter moves from the dead owl back into the meadow environment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ecosystem food-web cards (producers, consumers, decomposers, air, water, soil) and matter-cycle yarn arrows on the desk, a student's meadow model draws arrows: Air & Water -> Grass -> Mouse -> Owl. Which missing link must be added to complete how matter moves from the dead owl back into the meadow environment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-2-instruction", title: "Weight doesn't vanish: worked example",
     skillId: S_ngss5Ps12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps1-2","steps"],
@@ -1082,10 +923,8 @@ const activities: Activity[] = [
   }, [
     "Whether matter melts, freezes, dissolves out of sight, or even reacts to form fizzing gas inside a sealed container, the total weight of all the matter stays exactly the same—a fundamental rule called conservation of matter. Suppose you weigh 150 g of water, 20 g of sugar, and a 15 g cup for a total of 185 g. Even after you stir until every sugar crystal disappears into clear liquid, the digital scale still reads 185 g because every sugar particle is still inside the cup. Weight only appears to drop if a gas escapes out of an unsealed container. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whether matter melts, freezes, dissolves out of sight, or even reacts to form fizzing gas inside a sealed container, the total weight of all the matter stays exactly the same—a fundamental rule called conservation of matter. Suppose you weigh 150 g of water, 20 g of sugar, and a 15 g cup for a total of 185 g. Even after you stir until every sugar crystal disappears into clear liquid, the digital scale still reads 185 g because every sugar particle is still inside the cup. Weight only appears to drop if a gas escapes out of an unsealed container. Listen or read along; use a key word, tap, or card when ready.",
-    "Whether matter melts, freezes, dissolves out of sight, or even reacts to form fizzing gas inside a sealed container, the total weight of all the matter stays exactly the same—a fundamental rule called conservation of matter. Suppose you weigh 150 g of water, 20 g of sugar, and a 15 g cup for a total of 185 g. Even after you stir until every sugar crystal disappears into clear liquid, the digital scale still reads 185 g because every sugar particle is still inside the cup. Weight only appears to drop if a gas escapes out of an unsealed container. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital gram scales (0.1 g precision), sealed zipper bags, ice cubes, sugar, vinegar, baking soda, and before/after weight graphs mirroring the lesson board while reading aloud; no response is required yet. Say: Whether matter melts, freezes, dissolves out of sight, or even reacts to form fizzing gas inside a sealed container, the total weight of all the matter stays exactly the same—a fundamental rule called conservation of matter. Suppose you weigh 150 g of water, 20 g of sugar, and a 15 g cup for a total of 185 g. Even after you stir until every sugar crystal disappears into clear liquid, the digital scale still reads 185 g because every sugar particle is still inside the cup. Weight only appears to drop if a gas escapes out of an unsealed container.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-2-guided", title: "Weight doesn't vanish: guided practice",
     skillId: S_ngss5Ps12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps1-2","steps"],
@@ -1094,10 +933,8 @@ const activities: Activity[] = [
   }, [
     "A sealed glass jar weighs 25 g empty. A student puts 85 g of solid ice cubes inside, screws the lid tight, and records a total starting weight of 110 g. After sitting in a warm room until all ice melts into liquid water, what will the sealed jar weigh? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sealed glass jar weighs 25 g empty. A student puts 85 g of solid ice cubes inside, screws the lid tight, and records a total starting weight of 110 g. After sitting in a warm room until all ice melts into liquid water, what will the sealed jar weigh? Answer with a single key word, number, tap, or card choice.",
-    "A sealed glass jar weighs 25 g empty. A student puts 85 g of solid ice cubes inside, screws the lid tight, and records a total starting weight of 110 g. After sitting in a warm room until all ice melts into liquid water, what will the sealed jar weigh? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital gram scales (0.1 g precision), sealed zipper bags, ice cubes, sugar, vinegar, baking soda, and before/after weight graphs on the desk, a sealed glass jar weighs 25 g empty. A student puts 85 g of solid ice cubes inside, screws the lid tight, and records a total starting weight of 110 g. After sitting in a warm room until all ice melts into liquid water, what will the sealed jar weigh? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-2-independent", title: "Weight doesn't vanish: independent check",
     skillId: S_ngss5Ps12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-2"],
@@ -1106,10 +943,8 @@ const activities: Activity[] = [
   }, [
     "Nadia pours 120 g of cold milk and 30 g of chocolate syrup into a 40 g lidded shaker cup (total before mixing = 190 g) and shakes vigorously until completely blended. What bar height belongs on her 'After Mixing' graph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nadia pours 120 g of cold milk and 30 g of chocolate syrup into a 40 g lidded shaker cup (total before mixing = 190 g) and shakes vigorously until completely blended. What bar height belongs on her 'After Mixing' graph? Answer with a single key word, number, tap, or card choice.",
-    "Nadia pours 120 g of cold milk and 30 g of chocolate syrup into a 40 g lidded shaker cup (total before mixing = 190 g) and shakes vigorously until completely blended. What bar height belongs on her 'After Mixing' graph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital gram scales (0.1 g precision), sealed zipper bags, ice cubes, sugar, vinegar, baking soda, and before/after weight graphs on the desk, nadia pours 120 g of cold milk and 30 g of chocolate syrup into a 40 g lidded shaker cup (total before mixing = 190 g) and shakes vigorously until completely blended. What bar height belongs on her 'After Mixing' graph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-2-match", title: "Weight doesn't vanish: sort and match",
     skillId: S_ngss5Ps12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-2"],
@@ -1123,10 +958,8 @@ const activities: Activity[] = [
   }, [
     "Each change happens inside a tightly sealed container on a digital scale. Sort each predicted before-and-after total weight comparison into Weight stays identical (conserved) or Apparent scale drop only if unsealed. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Each change happens inside a tightly sealed container on a digital scale. Sort each predicted before-and-after total weight comparison into Weight stays identical (conserved) or Apparent scale drop only if unsealed. Tap, slide, or name each matching pair.",
-    "Each change happens inside a tightly sealed container on a digital scale. Sort each predicted before-and-after total weight comparison into Weight stays identical (conserved) or Apparent scale drop only if unsealed. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful digital gram scales (0.1 g precision), sealed zipper bags, ice cubes, sugar, vinegar, baking soda, and before/after weight graphs on the desk, each change happens inside a tightly sealed container on a digital scale. Sort each predicted before-and-after total weight comparison into Weight stays identical (conserved) or Apparent scale drop only if unsealed. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-2-check", title: "Weight doesn't vanish: formative check",
     skillId: S_ngss5Ps12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-2","rubric-cards"],
@@ -1135,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "A team seals 60 g of vinegar and 10 g of baking soda inside a 20 g zipper bag (total = 90 g), then tips the soda into the vinegar without opening the seal. The mixture fizzes vigorously and puffs the bag full of gas. What will the scale read now? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team seals 60 g of vinegar and 10 g of baking soda inside a 20 g zipper bag (total = 90 g), then tips the soda into the vinegar without opening the seal. The mixture fizzes vigorously and puffs the bag full of gas. What will the scale read now? Answer with a single key word, number, tap, or card choice.",
-    "A team seals 60 g of vinegar and 10 g of baking soda inside a 20 g zipper bag (total = 90 g), then tips the soda into the vinegar without opening the seal. The mixture fizzes vigorously and puffs the bag full of gas. What will the scale read now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital gram scales (0.1 g precision), sealed zipper bags, ice cubes, sugar, vinegar, baking soda, and before/after weight graphs on the desk, a team seals 60 g of vinegar and 10 g of baking soda inside a 20 g zipper bag (total = 90 g), then tips the soda into the vinegar without opening the seal. The mixture fizzes vigorously and puffs the bag full of gas. What will the scale read now? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-2-reteach", title: "Weight doesn't vanish: another way in",
     skillId: S_ngss5Ps12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps1-2","steps"],
@@ -1146,10 +977,8 @@ const activities: Activity[] = [
   }, [
     "Remember the Closed-Container Conservation Rule: Before Weight = After Weight, ALWAYS—no matter whether you freeze, melt, crush, dissolve, or mix! If a number looks smaller after an experiment, check the lid immediately: an invisible gas (like water vapor or carbon dioxide bubbles) floated out into the room. Close the seal to trap every particle, and your before-and-after graph bars will always match to the exact gram. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the Closed-Container Conservation Rule: Before Weight = After Weight, ALWAYS—no matter whether you freeze, melt, crush, dissolve, or mix! If a number looks smaller after an experiment, check the lid immediately: an invisible gas (like water vapor or carbon dioxide bubbles) floated out into the room. Close the seal to trap every particle, and your before-and-after graph bars will always match to the exact gram. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the Closed-Container Conservation Rule: Before Weight = After Weight, ALWAYS—no matter whether you freeze, melt, crush, dissolve, or mix! If a number looks smaller after an experiment, check the lid immediately: an invisible gas (like water vapor or carbon dioxide bubbles) floated out into the room. Close the seal to trap every particle, and your before-and-after graph bars will always match to the exact gram. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital gram scales (0.1 g precision), sealed zipper bags, ice cubes, sugar, vinegar, baking soda, and before/after weight graphs mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the Closed-Container Conservation Rule: Before Weight = After Weight, ALWAYS—no matter whether you freeze, melt, crush, dissolve, or mix! If a number looks smaller after an experiment, check the lid immediately: an invisible gas (like water vapor or carbon dioxide bubbles) floated out into the room. Close the seal to trap every particle, and your before-and-after graph bars will always match to the exact gram.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-2-transfer", title: "Weight doesn't vanish: home kitchen baking prep",
     skillId: S_ngss5Ps12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -1159,10 +988,8 @@ const activities: Activity[] = [
   }, [
     "At home, Carlos places 200 g of solid butter and 100 g of chocolate chips into a covered 150 g microwave-safe bowl (total 450 g) and gently melts them into a smooth liquid glaze with the lid kept tight. What should the kitchen scale read right after melting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, Carlos places 200 g of solid butter and 100 g of chocolate chips into a covered 150 g microwave-safe bowl (total 450 g) and gently melts them into a smooth liquid glaze with the lid kept tight. What should the kitchen scale read right after melting? Answer with a single key word, number, tap, or card choice.",
-    "At home, Carlos places 200 g of solid butter and 100 g of chocolate chips into a covered 150 g microwave-safe bowl (total 450 g) and gently melts them into a smooth liquid glaze with the lid kept tight. What should the kitchen scale read right after melting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital gram scales (0.1 g precision), sealed zipper bags, ice cubes, sugar, vinegar, baking soda, and before/after weight graphs on the desk, at home, Carlos places 200 g of solid butter and 100 g of chocolate chips into a covered 150 g microwave-safe bowl (total 450 g) and gently melts them into a smooth liquid glaze with the lid kept tight. What should the kitchen scale read right after melting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-2-show", title: "Weight doesn't vanish: show what you know",
     skillId: S_ngss5Ps12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-2","rubric-cards","help-cards"],
@@ -1172,10 +999,8 @@ const activities: Activity[] = [
   }, [
     "A student weighs a capped bottle containing 95 g of water and 15 g of dry salt resting in a dry cap pouch (bottle + contents = 145 g). After shaking until every salt grain vanishes into clear saltwater, the scale reads 145 g. Which statement explains the before-and-after graph accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student weighs a capped bottle containing 95 g of water and 15 g of dry salt resting in a dry cap pouch (bottle + contents = 145 g). After shaking until every salt grain vanishes into clear saltwater, the scale reads 145 g. Which statement explains the before-and-after graph accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student weighs a capped bottle containing 95 g of water and 15 g of dry salt resting in a dry cap pouch (bottle + contents = 145 g). After shaking until every salt grain vanishes into clear saltwater, the scale reads 145 g. Which statement explains the before-and-after graph accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital gram scales (0.1 g precision), sealed zipper bags, ice cubes, sugar, vinegar, baking soda, and before/after weight graphs on the desk, a student weighs a capped bottle containing 95 g of water and 15 g of dry salt resting in a dry cap pouch (bottle + contents = 145 g). After shaking until every salt grain vanishes into clear saltwater, the scale reads 145 g. Which statement explains the before-and-after graph accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-3-instruction", title: "Identify the mystery material: worked example",
     skillId: S_ngss5Ps13, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps1-3","steps"],
@@ -1183,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Every pure material has a distinctive fingerprint of observable and measurable properties—such as color, hardness, reflectivity (luster), electrical conductivity, magnetic attraction, solubility in water, and reaction with vinegar. Because two different substances can easily share ONE property (both table salt and baking soda are white powders), scientists test at least TWO or three properties and compare the results against a reference table to identify an unknown material reliably. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every pure material has a distinctive fingerprint of observable and measurable properties—such as color, hardness, reflectivity (luster), electrical conductivity, magnetic attraction, solubility in water, and reaction with vinegar. Because two different substances can easily share ONE property (both table salt and baking soda are white powders), scientists test at least TWO or three properties and compare the results against a reference table to identify an unknown material reliably. Listen or read along; use a key word, tap, or card when ready.",
-    "Every pure material has a distinctive fingerprint of observable and measurable properties—such as color, hardness, reflectivity (luster), electrical conductivity, magnetic attraction, solubility in water, and reaction with vinegar. Because two different substances can easily share ONE property (both table salt and baking soda are white powders), scientists test at least TWO or three properties and compare the results against a reference table to identify an unknown material reliably. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mystery powder trays (salt, baking soda, cornstarch, fine sand), metal strips (iron, copper, aluminum), bar magnets, conductivity testers, and vinegar droppers mirroring the lesson board while reading aloud; no response is required yet. Say: Every pure material has a distinctive fingerprint of observable and measurable properties—such as color, hardness, reflectivity (luster), electrical conductivity, magnetic attraction, solubility in water, and reaction with vinegar. Because two different substances can easily share ONE property (both table salt and baking soda are white powders), scientists test at least TWO or three properties and compare the results against a reference table to identify an unknown material reliably.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-3-guided", title: "Identify the mystery material: guided practice",
     skillId: S_ngss5Ps13, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps1-3","steps"],
@@ -1195,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "Reference table of three shiny metal strips: Iron = silver-gray, conducts electricity, attracted to a magnet; Aluminum = silver-gray, conducts electricity, NOT magnetic; Copper = reddish-brown, conducts electricity, NOT magnetic. Unknown Strip X is silver-gray, lights a conductivity bulb, and does NOT stick to a magnet. Which material is Strip X? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Reference table of three shiny metal strips: Iron = silver-gray, conducts electricity, attracted to a magnet; Aluminum = silver-gray, conducts electricity, NOT magnetic; Copper = reddish-brown, conducts electricity, NOT magnetic. Unknown Strip X is silver-gray, lights a conductivity bulb, and does NOT stick to a magnet. Which material is Strip X? Answer with a single key word, number, tap, or card choice.",
-    "Reference table of three shiny metal strips: Iron = silver-gray, conducts electricity, attracted to a magnet; Aluminum = silver-gray, conducts electricity, NOT magnetic; Copper = reddish-brown, conducts electricity, NOT magnetic. Unknown Strip X is silver-gray, lights a conductivity bulb, and does NOT stick to a magnet. Which material is Strip X? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mystery powder trays (salt, baking soda, cornstarch, fine sand), metal strips (iron, copper, aluminum), bar magnets, conductivity testers, and vinegar droppers on the desk, reference table of three shiny metal strips: Iron = silver-gray, conducts electricity, attracted to a magnet; Aluminum = silver-gray, conducts electricity, NOT magnetic; Copper = reddish-brown, conducts electricity, NOT magnetic. Unknown Strip X is silver-gray, lights a conductivity bulb, and does NOT stick to a magnet. Which material is Strip X? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-3-independent", title: "Identify the mystery material: independent check",
     skillId: S_ngss5Ps13, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-3"],
@@ -1207,10 +1028,8 @@ const activities: Activity[] = [
   }, [
     "Mystery Powder Reference Table: Salt = crystalline grains, dissolves completely in water, no fizz in vinegar; Baking Soda = fine powder, dissolves in water, fizzes strongly in vinegar; Cornstarch = silky powder, stays cloudy/does not dissolve cleanly, no fizz; Fine Sand = gritty grains, sinks without dissolving, no fizz. Unknown Powder Q dissolves completely in water AND fizzes briskly when vinegar is added. What is Powder Q? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Mystery Powder Reference Table: Salt = crystalline grains, dissolves completely in water, no fizz in vinegar; Baking Soda = fine powder, dissolves in water, fizzes strongly in vinegar; Cornstarch = silky powder, stays cloudy/does not dissolve cleanly, no fizz; Fine Sand = gritty grains, sinks without dissolving, no fizz. Unknown Powder Q dissolves completely in water AND fizzes briskly when vinegar is added. What is Powder Q? Answer with a single key word, number, tap, or card choice.",
-    "Mystery Powder Reference Table: Salt = crystalline grains, dissolves completely in water, no fizz in vinegar; Baking Soda = fine powder, dissolves in water, fizzes strongly in vinegar; Cornstarch = silky powder, stays cloudy/does not dissolve cleanly, no fizz; Fine Sand = gritty grains, sinks without dissolving, no fizz. Unknown Powder Q dissolves completely in water AND fizzes briskly when vinegar is added. What is Powder Q? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mystery powder trays (salt, baking soda, cornstarch, fine sand), metal strips (iron, copper, aluminum), bar magnets, conductivity testers, and vinegar droppers on the desk, mystery Powder Reference Table: Salt = crystalline grains, dissolves completely in water, no fizz in vinegar; Baking Soda = fine powder, dissolves in water, fizzes strongly in vinegar; Cornstarch = silky powder, stays cloudy/does not dissolve cleanly, no fizz; Fine Sand = gritty grains, sinks without dissolving, no fizz. Unknown Powder Q dissolves completely in water AND fizzes briskly when vinegar is added. What is Powder Q? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-3-match", title: "Identify the mystery material: sort and match",
     skillId: S_ngss5Ps13, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-3"],
@@ -1224,10 +1043,8 @@ const activities: Activity[] = [
   }, [
     "Match each laboratory property test to the measurable property it checks on an unknown sample. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each laboratory property test to the measurable property it checks on an unknown sample. Tap, slide, or name each matching pair.",
-    "Match each laboratory property test to the measurable property it checks on an unknown sample. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful mystery powder trays (salt, baking soda, cornstarch, fine sand), metal strips (iron, copper, aluminum), bar magnets, conductivity testers, and vinegar droppers on the desk, match each laboratory property test to the measurable property it checks on an unknown sample. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-3-check", title: "Identify the mystery material: formative check",
     skillId: S_ngss5Ps13, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-3","rubric-cards"],
@@ -1236,10 +1053,8 @@ const activities: Activity[] = [
   }, [
     "A student looks at Unknown White Powder Z and says, 'It is white and powdery, so it must be sugar!' Why is a single property not enough to identify Powder Z safely or accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student looks at Unknown White Powder Z and says, 'It is white and powdery, so it must be sugar!' Why is a single property not enough to identify Powder Z safely or accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student looks at Unknown White Powder Z and says, 'It is white and powdery, so it must be sugar!' Why is a single property not enough to identify Powder Z safely or accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mystery powder trays (salt, baking soda, cornstarch, fine sand), metal strips (iron, copper, aluminum), bar magnets, conductivity testers, and vinegar droppers on the desk, a student looks at Unknown White Powder Z and says, 'It is white and powdery, so it must be sugar!' Why is a single property not enough to identify Powder Z safely or accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-3-reteach", title: "Identify the mystery material: another way in",
     skillId: S_ngss5Ps13, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps1-3","steps"],
@@ -1247,10 +1062,8 @@ const activities: Activity[] = [
   }, [
     "Identifying a mystery material works just like a game of 'Guess Who?' with lab tools. Never guess after just one clue like color! Run two or three clean tests—such as solubility in water, magnetic pull, hardness scratch, or conductivity—and cross off every known substance in your reference table that disagrees with even one result. The single material matching EVERY recorded property is your winner. Follow the worked example step by step; replay or pause any part before continuing.",
     "Identifying a mystery material works just like a game of 'Guess Who?' with lab tools. Never guess after just one clue like color! Run two or three clean tests—such as solubility in water, magnetic pull, hardness scratch, or conductivity—and cross off every known substance in your reference table that disagrees with even one result. The single material matching EVERY recorded property is your winner. Listen or read along; use a key word, tap, or card when ready.",
-    "Identifying a mystery material works just like a game of 'Guess Who?' with lab tools. Never guess after just one clue like color! Run two or three clean tests—such as solubility in water, magnetic pull, hardness scratch, or conductivity—and cross off every known substance in your reference table that disagrees with even one result. The single material matching EVERY recorded property is your winner. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mystery powder trays (salt, baking soda, cornstarch, fine sand), metal strips (iron, copper, aluminum), bar magnets, conductivity testers, and vinegar droppers mirroring the lesson board while reading aloud; no response is required yet. Say: Identifying a mystery material works just like a game of 'Guess Who?' with lab tools. Never guess after just one clue like color! Run two or three clean tests—such as solubility in water, magnetic pull, hardness scratch, or conductivity—and cross off every known substance in your reference table that disagrees with even one result. The single material matching EVERY recorded property is your winner.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-3-transfer", title: "Identify the mystery material: community recycling sorting line",
     skillId: S_ngss5Ps13, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -1260,10 +1073,8 @@ const activities: Activity[] = [
   }, [
     "A recycling center receives a mixed bin of crushed silver-colored soda cans (aluminum) and soup cans (tin-coated steel). Both are silver-gray and shiny. Which measurable property separates them cleanly without reading labels? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A recycling center receives a mixed bin of crushed silver-colored soda cans (aluminum) and soup cans (tin-coated steel). Both are silver-gray and shiny. Which measurable property separates them cleanly without reading labels? Answer with a single key word, number, tap, or card choice.",
-    "A recycling center receives a mixed bin of crushed silver-colored soda cans (aluminum) and soup cans (tin-coated steel). Both are silver-gray and shiny. Which measurable property separates them cleanly without reading labels? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mystery powder trays (salt, baking soda, cornstarch, fine sand), metal strips (iron, copper, aluminum), bar magnets, conductivity testers, and vinegar droppers on the desk, a recycling center receives a mixed bin of crushed silver-colored soda cans (aluminum) and soup cans (tin-coated steel). Both are silver-gray and shiny. Which measurable property separates them cleanly without reading labels? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-3-show", title: "Identify the mystery material: show what you know",
     skillId: S_ngss5Ps13, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-3","rubric-cards","help-cards"],
@@ -1273,10 +1084,8 @@ const activities: Activity[] = [
   }, [
     "Mineral Reference Table: Quartz = glassy luster, scratches steel nail (hard), no fizz in vinegar; Calcite = pearly luster, scratched by steel nail (softer), fizzes in vinegar; Pyrite = metallic brassy yellow, scratches glass, no fizz. Unknown Rock M is glassy clear, scratches a steel nail cleanly, and shows zero fizz with vinegar. Which identification cites two recorded properties accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Mineral Reference Table: Quartz = glassy luster, scratches steel nail (hard), no fizz in vinegar; Calcite = pearly luster, scratched by steel nail (softer), fizzes in vinegar; Pyrite = metallic brassy yellow, scratches glass, no fizz. Unknown Rock M is glassy clear, scratches a steel nail cleanly, and shows zero fizz with vinegar. Which identification cites two recorded properties accurately? Answer with a single key word, number, tap, or card choice.",
-    "Mineral Reference Table: Quartz = glassy luster, scratches steel nail (hard), no fizz in vinegar; Calcite = pearly luster, scratched by steel nail (softer), fizzes in vinegar; Pyrite = metallic brassy yellow, scratches glass, no fizz. Unknown Rock M is glassy clear, scratches a steel nail cleanly, and shows zero fizz with vinegar. Which identification cites two recorded properties accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mystery powder trays (salt, baking soda, cornstarch, fine sand), metal strips (iron, copper, aluminum), bar magnets, conductivity testers, and vinegar droppers on the desk, mineral Reference Table: Quartz = glassy luster, scratches steel nail (hard), no fizz in vinegar; Calcite = pearly luster, scratched by steel nail (softer), fizzes in vinegar; Pyrite = metallic brassy yellow, scratches glass, no fizz. Unknown Rock M is glassy clear, scratches a steel nail cleanly, and shows zero fizz with vinegar. Which identification cites two recorded properties accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-4-instruction", title: "Did mixing make something new?: worked example",
     skillId: S_ngss5Ps14, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps1-4","steps"],
@@ -1284,10 +1093,8 @@ const activities: Activity[] = [
   }, [
     "When you mix two substances together, one of two very different things happens. Sometimes they simply form a physical mixture—no new substance is created, as when sand and pebbles mingle or sugar dissolves in water (evaporating the water gives your exact sugar crystals back). Other times, mixing triggers a chemical reaction that forms one or more BRAND-NEW substances with completely new properties. Scientists watch for telltale evidence of a new substance: unexpected gas bubbles (fizzing), a sudden temperature change without a heater or ice, a surprising color change, or a new solid settling out of two clear liquids. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you mix two substances together, one of two very different things happens. Sometimes they simply form a physical mixture—no new substance is created, as when sand and pebbles mingle or sugar dissolves in water (evaporating the water gives your exact sugar crystals back). Other times, mixing triggers a chemical reaction that forms one or more BRAND-NEW substances with completely new properties. Scientists watch for telltale evidence of a new substance: unexpected gas bubbles (fizzing), a sudden temperature change without a heater or ice, a surprising color change, or a new solid settling out of two clear liquids. Listen or read along; use a key word, tap, or card when ready.",
-    "When you mix two substances together, one of two very different things happens. Sometimes they simply form a physical mixture—no new substance is created, as when sand and pebbles mingle or sugar dissolves in water (evaporating the water gives your exact sugar crystals back). Other times, mixing triggers a chemical reaction that forms one or more BRAND-NEW substances with completely new properties. Scientists watch for telltale evidence of a new substance: unexpected gas bubbles (fizzing), a sudden temperature change without a heater or ice, a surprising color change, or a new solid settling out of two clear liquids. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mixing cups, thermometers, baking soda, vinegar, calcium chloride, steel wool, sand, sugar, and evidence sorting charts mirroring the lesson board while reading aloud; no response is required yet. Say: When you mix two substances together, one of two very different things happens. Sometimes they simply form a physical mixture—no new substance is created, as when sand and pebbles mingle or sugar dissolves in water (evaporating the water gives your exact sugar crystals back). Other times, mixing triggers a chemical reaction that forms one or more BRAND-NEW substances with completely new properties. Scientists watch for telltale evidence of a new substance: unexpected gas bubbles (fizzing), a sudden temperature change without a heater or ice, a surprising color change, or a new solid settling out of two clear liquids.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-4-guided", title: "Did mixing make something new?: guided practice",
     skillId: S_ngss5Ps14, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps1-4","steps"],
@@ -1296,10 +1103,8 @@ const activities: Activity[] = [
   }, [
     "A student mixes two clear, room-temperature liquids (21 °C): vinegar and baking-soda solution. Instantly, foam erupts with gas bubbles and the thermometer drops to 17 °C. What does this evidence indicate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student mixes two clear, room-temperature liquids (21 °C): vinegar and baking-soda solution. Instantly, foam erupts with gas bubbles and the thermometer drops to 17 °C. What does this evidence indicate? Answer with a single key word, number, tap, or card choice.",
-    "A student mixes two clear, room-temperature liquids (21 °C): vinegar and baking-soda solution. Instantly, foam erupts with gas bubbles and the thermometer drops to 17 °C. What does this evidence indicate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mixing cups, thermometers, baking soda, vinegar, calcium chloride, steel wool, sand, sugar, and evidence sorting charts on the desk, a student mixes two clear, room-temperature liquids (21 °C): vinegar and baking-soda solution. Instantly, foam erupts with gas bubbles and the thermometer drops to 17 °C. What does this evidence indicate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-4-independent", title: "Did mixing make something new?: independent check",
     skillId: S_ngss5Ps14, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-4"],
@@ -1308,10 +1113,8 @@ const activities: Activity[] = [
   }, [
     "Elena mixes 10 g of white sand into 100 mL of warm water and stirs for a minute. The water stays 24 °C, no bubbles form, no color change occurs, and when she stops stirring the unchanged sand settles cleanly to the bottom where she filters it right back out. How should she classify this mix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena mixes 10 g of white sand into 100 mL of warm water and stirs for a minute. The water stays 24 °C, no bubbles form, no color change occurs, and when she stops stirring the unchanged sand settles cleanly to the bottom where she filters it right back out. How should she classify this mix? Answer with a single key word, number, tap, or card choice.",
-    "Elena mixes 10 g of white sand into 100 mL of warm water and stirs for a minute. The water stays 24 °C, no bubbles form, no color change occurs, and when she stops stirring the unchanged sand settles cleanly to the bottom where she filters it right back out. How should she classify this mix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mixing cups, thermometers, baking soda, vinegar, calcium chloride, steel wool, sand, sugar, and evidence sorting charts on the desk, elena mixes 10 g of white sand into 100 mL of warm water and stirs for a minute. The water stays 24 °C, no bubbles form, no color change occurs, and when she stops stirring the unchanged sand settles cleanly to the bottom where she filters it right back out. How should she classify this mix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-4-match", title: "Did mixing make something new?: sort and match",
     skillId: S_ngss5Ps14, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-4"],
@@ -1325,10 +1128,8 @@ const activities: Activity[] = [
   }, [
     "Students tested four pairings and recorded careful observations. Sort each test into New substance formed or No new substance (physical mixture). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Students tested four pairings and recorded careful observations. Sort each test into New substance formed or No new substance (physical mixture). Tap, slide, or name each matching pair.",
-    "Students tested four pairings and recorded careful observations. Sort each test into New substance formed or No new substance (physical mixture). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful mixing cups, thermometers, baking soda, vinegar, calcium chloride, steel wool, sand, sugar, and evidence sorting charts on the desk, students tested four pairings and recorded careful observations. Sort each test into New substance formed or No new substance (physical mixture). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-4-check", title: "Did mixing make something new?: formative check",
     skillId: S_ngss5Ps14, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-4","rubric-cards"],
@@ -1337,10 +1138,8 @@ const activities: Activity[] = [
   }, [
     "Marco adds a drop of blue food coloring to plain water and sees the water turn pale blue, with no bubbles, no temperature shift, and no new solid. Does diluted food coloring prove a brand-new chemical substance formed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Marco adds a drop of blue food coloring to plain water and sees the water turn pale blue, with no bubbles, no temperature shift, and no new solid. Does diluted food coloring prove a brand-new chemical substance formed? Answer with a single key word, number, tap, or card choice.",
-    "Marco adds a drop of blue food coloring to plain water and sees the water turn pale blue, with no bubbles, no temperature shift, and no new solid. Does diluted food coloring prove a brand-new chemical substance formed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mixing cups, thermometers, baking soda, vinegar, calcium chloride, steel wool, sand, sugar, and evidence sorting charts on the desk, marco adds a drop of blue food coloring to plain water and sees the water turn pale blue, with no bubbles, no temperature shift, and no new solid. Does diluted food coloring prove a brand-new chemical substance formed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-4-reteach", title: "Did mixing make something new?: another way in",
     skillId: S_ngss5Ps14, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps1-4","steps"],
@@ -1348,10 +1147,8 @@ const activities: Activity[] = [
   }, [
     "To decide whether mixing created something genuinely NEW, run the 'Four-Sign Chemical Check': (1) Did new gas bubbles fizz out? (2) Did temperature jump up or drop down on its own? (3) Did an UNEXPECTED new color or new odor appear (not just diluting paint)? (4) Did a solid clump suddenly form from two clear liquids? If the substances simply sit together, dissolve, or separate cleanly with a filter or magnet, no new substance formed. Follow the worked example step by step; replay or pause any part before continuing.",
     "To decide whether mixing created something genuinely NEW, run the 'Four-Sign Chemical Check': (1) Did new gas bubbles fizz out? (2) Did temperature jump up or drop down on its own? (3) Did an UNEXPECTED new color or new odor appear (not just diluting paint)? (4) Did a solid clump suddenly form from two clear liquids? If the substances simply sit together, dissolve, or separate cleanly with a filter or magnet, no new substance formed. Listen or read along; use a key word, tap, or card when ready.",
-    "To decide whether mixing created something genuinely NEW, run the 'Four-Sign Chemical Check': (1) Did new gas bubbles fizz out? (2) Did temperature jump up or drop down on its own? (3) Did an UNEXPECTED new color or new odor appear (not just diluting paint)? (4) Did a solid clump suddenly form from two clear liquids? If the substances simply sit together, dissolve, or separate cleanly with a filter or magnet, no new substance formed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mixing cups, thermometers, baking soda, vinegar, calcium chloride, steel wool, sand, sugar, and evidence sorting charts mirroring the lesson board while reading aloud; no response is required yet. Say: To decide whether mixing created something genuinely NEW, run the 'Four-Sign Chemical Check': (1) Did new gas bubbles fizz out? (2) Did temperature jump up or drop down on its own? (3) Did an UNEXPECTED new color or new odor appear (not just diluting paint)? (4) Did a solid clump suddenly form from two clear liquids? If the substances simply sit together, dissolve, or separate cleanly with a filter or magnet, no new substance formed.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-4-transfer", title: "Did mixing make something new?: home kitchen pancake griddle",
     skillId: S_ngss5Ps14, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -1361,10 +1158,8 @@ const activities: Activity[] = [
   }, [
     "Mixing dry flour, baking powder, and milk forms runny batter, and heating it on a griddle produces fluffy gas pockets, browned crust, a toasted smell, and a firm pancake that cannot be turned back into runny milk and flour. Did a new substance form? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Mixing dry flour, baking powder, and milk forms runny batter, and heating it on a griddle produces fluffy gas pockets, browned crust, a toasted smell, and a firm pancake that cannot be turned back into runny milk and flour. Did a new substance form? Answer with a single key word, number, tap, or card choice.",
-    "Mixing dry flour, baking powder, and milk forms runny batter, and heating it on a griddle produces fluffy gas pockets, browned crust, a toasted smell, and a firm pancake that cannot be turned back into runny milk and flour. Did a new substance form? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mixing cups, thermometers, baking soda, vinegar, calcium chloride, steel wool, sand, sugar, and evidence sorting charts on the desk, mixing dry flour, baking powder, and milk forms runny batter, and heating it on a griddle produces fluffy gas pockets, browned crust, a toasted smell, and a firm pancake that cannot be turned back into runny milk and flour. Did a new substance form? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps1-4-show", title: "Did mixing make something new?: show what you know",
     skillId: S_ngss5Ps14, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-5-ps1-4","rubric-cards","help-cards"],
@@ -1374,10 +1169,8 @@ const activities: Activity[] = [
   }, [
     "Lab table of two tests: Mix 1 (calcium chloride powder + water + baking soda -> cup warms from 21 °C to 34 °C, fizzes strongly, and white chalky solid forms); Mix 2 (sugar + warm water -> stays clear, no fizz, tastes sweet, sugar crystals return when water evaporates). Which sorting and explanation are accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Lab table of two tests: Mix 1 (calcium chloride powder + water + baking soda -> cup warms from 21 °C to 34 °C, fizzes strongly, and white chalky solid forms); Mix 2 (sugar + warm water -> stays clear, no fizz, tastes sweet, sugar crystals return when water evaporates). Which sorting and explanation are accurate? Answer with a single key word, number, tap, or card choice.",
-    "Lab table of two tests: Mix 1 (calcium chloride powder + water + baking soda -> cup warms from 21 °C to 34 °C, fizzes strongly, and white chalky solid forms); Mix 2 (sugar + warm water -> stays clear, no fizz, tastes sweet, sugar crystals return when water evaporates). Which sorting and explanation are accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mixing cups, thermometers, baking soda, vinegar, calcium chloride, steel wool, sand, sugar, and evidence sorting charts on the desk, lab table of two tests: Mix 1 (calcium chloride powder + water + baking soda -> cup warms from 21 °C to 34 °C, fizzes strongly, and white chalky solid forms); Mix 2 (sugar + warm water -> stays clear, no fizz, tastes sweet, sugar crystals return when water evaporates). Which sorting and explanation are accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps2-1-instruction", title: "Gravity pulls toward Earth's center: worked example",
     skillId: S_ngss5Ps21, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps2-1","steps"],
@@ -1385,10 +1178,8 @@ const activities: Activity[] = [
   }, [
     "Every time you drop a pencil, toss a ball upward, or watch rain fall, Earth's gravitational force pulls the object straight down toward the ground. Because Earth is a nearly spherical planet floating in space, 'down' does NOT mean toward the bottom of a classroom map or toward the South Pole—'down' everywhere on Earth means straight toward Earth's CENTER! If you place tiny clay figures on Alaska, Brazil, Kenya, and Australia around a globe and draw arrows showing where each person's dropped ball falls, every single arrow points inward toward the center of the globe. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every time you drop a pencil, toss a ball upward, or watch rain fall, Earth's gravitational force pulls the object straight down toward the ground. Because Earth is a nearly spherical planet floating in space, 'down' does NOT mean toward the bottom of a classroom map or toward the South Pole—'down' everywhere on Earth means straight toward Earth's CENTER! If you place tiny clay figures on Alaska, Brazil, Kenya, and Australia around a globe and draw arrows showing where each person's dropped ball falls, every single arrow points inward toward the center of the globe. Listen or read along; use a key word, tap, or card when ready.",
-    "Every time you drop a pencil, toss a ball upward, or watch rain fall, Earth's gravitational force pulls the object straight down toward the ground. Because Earth is a nearly spherical planet floating in space, 'down' does NOT mean toward the bottom of a classroom map or toward the South Pole—'down' everywhere on Earth means straight toward Earth's CENTER! If you place tiny clay figures on Alaska, Brazil, Kenya, and Australia around a globe and draw arrows showing where each person's dropped ball falls, every single arrow points inward toward the center of the globe. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom Earth globes, small clay figures with sticky dots, plumb-line strings, and drop-direction diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Every time you drop a pencil, toss a ball upward, or watch rain fall, Earth's gravitational force pulls the object straight down toward the ground. Because Earth is a nearly spherical planet floating in space, 'down' does NOT mean toward the bottom of a classroom map or toward the South Pole—'down' everywhere on Earth means straight toward Earth's CENTER! If you place tiny clay figures on Alaska, Brazil, Kenya, and Australia around a globe and draw arrows showing where each person's dropped ball falls, every single arrow points inward toward the center of the globe.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps2-1-guided", title: "Gravity pulls toward Earth's center: guided practice",
     skillId: S_ngss5Ps21, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps2-1","steps"],
@@ -1397,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "On a classroom globe, Priya sticks a small figure standing in the United States (Northern Hemisphere) and a second figure standing directly opposite in Australia (Southern Hemisphere). Both drop an apple. Which direction does Earth's gravity pull each apple? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a classroom globe, Priya sticks a small figure standing in the United States (Northern Hemisphere) and a second figure standing directly opposite in Australia (Southern Hemisphere). Both drop an apple. Which direction does Earth's gravity pull each apple? Answer with a single key word, number, tap, or card choice.",
-    "On a classroom globe, Priya sticks a small figure standing in the United States (Northern Hemisphere) and a second figure standing directly opposite in Australia (Southern Hemisphere). Both drop an apple. Which direction does Earth's gravity pull each apple? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom Earth globes, small clay figures with sticky dots, plumb-line strings, and drop-direction diagrams on the desk, on a classroom globe, Priya sticks a small figure standing in the United States (Northern Hemisphere) and a second figure standing directly opposite in Australia (Southern Hemisphere). Both drop an apple. Which direction does Earth's gravity pull each apple? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps2-1-independent", title: "Gravity pulls toward Earth's center: independent check",
     skillId: S_ngss5Ps21, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ps2-1"],
@@ -1409,10 +1198,8 @@ const activities: Activity[] = [
   }, [
     "A classmate looks at a globe standing on a desk and asks, 'Why don't penguins standing near the South Pole fall off the bottom of Earth?' Which scientific argument uses the globe model accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate looks at a globe standing on a desk and asks, 'Why don't penguins standing near the South Pole fall off the bottom of Earth?' Which scientific argument uses the globe model accurately? Answer with a single key word, number, tap, or card choice.",
-    "A classmate looks at a globe standing on a desk and asks, 'Why don't penguins standing near the South Pole fall off the bottom of Earth?' Which scientific argument uses the globe model accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom Earth globes, small clay figures with sticky dots, plumb-line strings, and drop-direction diagrams on the desk, a classmate looks at a globe standing on a desk and asks, 'Why don't penguins standing near the South Pole fall off the bottom of Earth?' Which scientific argument uses the globe model accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps2-1-match", title: "Gravity pulls toward Earth's center: sort and match",
     skillId: S_ngss5Ps21, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ps2-1"],
@@ -1426,10 +1213,8 @@ const activities: Activity[] = [
   }, [
     "Using a spherical globe model of Earth, match each observer's dropped-ball path to how it looks on the globe diagram. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Using a spherical globe model of Earth, match each observer's dropped-ball path to how it looks on the globe diagram. Tap, slide, or name each matching pair.",
-    "Using a spherical globe model of Earth, match each observer's dropped-ball path to how it looks on the globe diagram. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful classroom Earth globes, small clay figures with sticky dots, plumb-line strings, and drop-direction diagrams on the desk, using a spherical globe model of Earth, match each observer's dropped-ball path to how it looks on the globe diagram. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps2-1-check", title: "Gravity pulls toward Earth's center: formative check",
     skillId: S_ngss5Ps21, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-5-ps2-1","rubric-cards"],
@@ -1438,10 +1223,8 @@ const activities: Activity[] = [
   }, [
     "Two pen pals—one in Spain and one on the opposite side of Earth in New Zealand—both hold a weighted string (plumb line) motionless outdoors. How do the directions of their two hanging strings compare in space? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two pen pals—one in Spain and one on the opposite side of Earth in New Zealand—both hold a weighted string (plumb line) motionless outdoors. How do the directions of their two hanging strings compare in space? Answer with a single key word, number, tap, or card choice.",
-    "Two pen pals—one in Spain and one on the opposite side of Earth in New Zealand—both hold a weighted string (plumb line) motionless outdoors. How do the directions of their two hanging strings compare in space? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom Earth globes, small clay figures with sticky dots, plumb-line strings, and drop-direction diagrams on the desk, two pen pals—one in Spain and one on the opposite side of Earth in New Zealand—both hold a weighted string (plumb line) motionless outdoors. How do the directions of their two hanging strings compare in space? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps2-1-reteach", title: "Gravity pulls toward Earth's center: another way in",
     skillId: S_ngss5Ps21, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps2-1","steps"],
@@ -1449,10 +1232,8 @@ const activities: Activity[] = [
   }, [
     "Picture Earth as a giant magnet-like sphere pulling every object toward its very middle dot (its center). Draw a circle for Earth and put a dot right in the center. Now draw tiny stick figures standing all around the outside rim—top, bottom, left, and right—with their feet touching the circle and heads pointing out to space. For EVERY figure, draw an arrow from their hand toward the center dot: every arrow points to their feet, proving 'down' always means toward Earth's center! Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture Earth as a giant magnet-like sphere pulling every object toward its very middle dot (its center). Draw a circle for Earth and put a dot right in the center. Now draw tiny stick figures standing all around the outside rim—top, bottom, left, and right—with their feet touching the circle and heads pointing out to space. For EVERY figure, draw an arrow from their hand toward the center dot: every arrow points to their feet, proving 'down' always means toward Earth's center! Listen or read along; use a key word, tap, or card when ready.",
-    "Picture Earth as a giant magnet-like sphere pulling every object toward its very middle dot (its center). Draw a circle for Earth and put a dot right in the center. Now draw tiny stick figures standing all around the outside rim—top, bottom, left, and right—with their feet touching the circle and heads pointing out to space. For EVERY figure, draw an arrow from their hand toward the center dot: every arrow points to their feet, proving 'down' always means toward Earth's center! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom Earth globes, small clay figures with sticky dots, plumb-line strings, and drop-direction diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Picture Earth as a giant magnet-like sphere pulling every object toward its very middle dot (its center). Draw a circle for Earth and put a dot right in the center. Now draw tiny stick figures standing all around the outside rim—top, bottom, left, and right—with their feet touching the circle and heads pointing out to space. For EVERY figure, draw an arrow from their hand toward the center dot: every arrow points to their feet, proving 'down' always means toward Earth's center!",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps2-1-transfer", title: "Gravity pulls toward Earth's center: international soccer broadcast",
     skillId: S_ngss5Ps21, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -1462,10 +1243,8 @@ const activities: Activity[] = [
   }, [
     "During a televised match played in Argentina (Southern Hemisphere), a goalkeeper punts a soccer ball high above the pitch and it arcs right back down onto the grass. Why did the ball curve back to the Argentine grass instead of drifting away from Earth? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a televised match played in Argentina (Southern Hemisphere), a goalkeeper punts a soccer ball high above the pitch and it arcs right back down onto the grass. Why did the ball curve back to the Argentine grass instead of drifting away from Earth? Answer with a single key word, number, tap, or card choice.",
-    "During a televised match played in Argentina (Southern Hemisphere), a goalkeeper punts a soccer ball high above the pitch and it arcs right back down onto the grass. Why did the ball curve back to the Argentine grass instead of drifting away from Earth? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom Earth globes, small clay figures with sticky dots, plumb-line strings, and drop-direction diagrams on the desk, during a televised match played in Argentina (Southern Hemisphere), a goalkeeper punts a soccer ball high above the pitch and it arcs right back down onto the grass. Why did the ball curve back to the Argentine grass instead of drifting away from Earth? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps2-1-show", title: "Gravity pulls toward Earth's center: show what you know",
     skillId: S_ngss5Ps21, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-5-ps2-1","rubric-cards","help-cards"],
@@ -1475,10 +1254,8 @@ const activities: Activity[] = [
   }, [
     "A student draws a round Earth with four dropped stones positioned at North, South, East, and West around the planet. In Diagram A, all four arrows point toward the bottom edge of the page; in Diagram B, all four arrows point inward toward Earth's center; in Diagram C, all four arrows point outward away from Earth. Which diagram and argument are scientifically sound? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student draws a round Earth with four dropped stones positioned at North, South, East, and West around the planet. In Diagram A, all four arrows point toward the bottom edge of the page; in Diagram B, all four arrows point inward toward Earth's center; in Diagram C, all four arrows point outward away from Earth. Which diagram and argument are scientifically sound? Answer with a single key word, number, tap, or card choice.",
-    "A student draws a round Earth with four dropped stones positioned at North, South, East, and West around the planet. In Diagram A, all four arrows point toward the bottom edge of the page; in Diagram B, all four arrows point inward toward Earth's center; in Diagram C, all four arrows point outward away from Earth. Which diagram and argument are scientifically sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom Earth globes, small clay figures with sticky dots, plumb-line strings, and drop-direction diagrams on the desk, a student draws a round Earth with four dropped stones positioned at North, South, East, and West around the planet. In Diagram A, all four arrows point toward the bottom edge of the page; in Diagram B, all four arrows point inward toward Earth's center; in Diagram C, all four arrows point outward away from Earth. Which diagram and argument are scientifically sound? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps3-1-instruction", title: "Sunlight on your plate: worked example",
     skillId: S_ngss5Ps31, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps3-1","steps"],
@@ -1486,10 +1263,8 @@ const activities: Activity[] = [
   }, [
     "Every time an animal runs across a field, heals a scraped paw, grows taller, or keeps its body warm in winter, it spends chemical energy released from the food it ate. Trace any animal's food far enough back—whether an herbivore's crisp apple or a hawk's field mouse—and that energy ALWAYS traces back to sunlight! Green plants capture sunlight energy during photosynthesis and store it inside food molecules. Animals eat plants (or eat other animals that ate plants), transferring that original solar energy straight onto their plates and into motion, growth, body repair, and warmth. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every time an animal runs across a field, heals a scraped paw, grows taller, or keeps its body warm in winter, it spends chemical energy released from the food it ate. Trace any animal's food far enough back—whether an herbivore's crisp apple or a hawk's field mouse—and that energy ALWAYS traces back to sunlight! Green plants capture sunlight energy during photosynthesis and store it inside food molecules. Animals eat plants (or eat other animals that ate plants), transferring that original solar energy straight onto their plates and into motion, growth, body repair, and warmth. Listen or read along; use a key word, tap, or card when ready.",
-    "Every time an animal runs across a field, heals a scraped paw, grows taller, or keeps its body warm in winter, it spends chemical energy released from the food it ate. Trace any animal's food far enough back—whether an herbivore's crisp apple or a hawk's field mouse—and that energy ALWAYS traces back to sunlight! Green plants capture sunlight energy during photosynthesis and store it inside food molecules. Animals eat plants (or eat other animals that ate plants), transferring that original solar energy straight onto their plates and into motion, growth, body repair, and warmth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sun-to-plate energy flow cards, food-chain arrow boards, and animal energy-use charts mirroring the lesson board while reading aloud; no response is required yet. Say: Every time an animal runs across a field, heals a scraped paw, grows taller, or keeps its body warm in winter, it spends chemical energy released from the food it ate. Trace any animal's food far enough back—whether an herbivore's crisp apple or a hawk's field mouse—and that energy ALWAYS traces back to sunlight! Green plants capture sunlight energy during photosynthesis and store it inside food molecules. Animals eat plants (or eat other animals that ate plants), transferring that original solar energy straight onto their plates and into motion, growth, body repair, and warmth.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps3-1-guided", title: "Sunlight on your plate: guided practice",
     skillId: S_ngss5Ps31, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps3-1","steps"],
@@ -1498,10 +1273,8 @@ const activities: Activity[] = [
   }, [
     "Trace the original source of the energy inside a grilled cheese sandwich (wheat bread plus cheddar cheese made from cow's milk). Which model diagram traces the energy accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace the original source of the energy inside a grilled cheese sandwich (wheat bread plus cheddar cheese made from cow's milk). Which model diagram traces the energy accurately? Answer with a single key word, number, tap, or card choice.",
-    "Trace the original source of the energy inside a grilled cheese sandwich (wheat bread plus cheddar cheese made from cow's milk). Which model diagram traces the energy accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sun-to-plate energy flow cards, food-chain arrow boards, and animal energy-use charts on the desk, trace the original source of the energy inside a grilled cheese sandwich (wheat bread plus cheddar cheese made from cow's milk). Which model diagram traces the energy accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps3-1-independent", title: "Sunlight on your plate: independent check",
     skillId: S_ngss5Ps31, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ps3-1"],
@@ -1510,10 +1283,8 @@ const activities: Activity[] = [
   }, [
     "A grizzly bear catches a wild salmon that fed on tiny ocean shrimp, which ate microscopic marine algae. Where did the energy the bear uses to stay warm and climb a rocky trail originally come from? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A grizzly bear catches a wild salmon that fed on tiny ocean shrimp, which ate microscopic marine algae. Where did the energy the bear uses to stay warm and climb a rocky trail originally come from? Answer with a single key word, number, tap, or card choice.",
-    "A grizzly bear catches a wild salmon that fed on tiny ocean shrimp, which ate microscopic marine algae. Where did the energy the bear uses to stay warm and climb a rocky trail originally come from? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sun-to-plate energy flow cards, food-chain arrow boards, and animal energy-use charts on the desk, a grizzly bear catches a wild salmon that fed on tiny ocean shrimp, which ate microscopic marine algae. Where did the energy the bear uses to stay warm and climb a rocky trail originally come from? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps3-1-match", title: "Sunlight on your plate: sort and match",
     skillId: S_ngss5Ps31, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-5-ps3-1"],
@@ -1527,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Animals use food energy (originally from sunlight) for four major life jobs. Match each real animal observation to the energy job it shows. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Animals use food energy (originally from sunlight) for four major life jobs. Match each real animal observation to the energy job it shows. Tap, slide, or name each matching pair.",
-    "Animals use food energy (originally from sunlight) for four major life jobs. Match each real animal observation to the energy job it shows. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful sun-to-plate energy flow cards, food-chain arrow boards, and animal energy-use charts on the desk, animals use food energy (originally from sunlight) for four major life jobs. Match each real animal observation to the energy job it shows. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps3-1-check", title: "Sunlight on your plate: formative check",
     skillId: S_ngss5Ps31, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-5-ps3-1","rubric-cards"],
@@ -1539,10 +1308,8 @@ const activities: Activity[] = [
   }, [
     "A student says, 'My turkey sandwich has meat, not vegetables, so its food energy did NOT start as sunlight.' Which diagram-based reply corrects this misconception? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student says, 'My turkey sandwich has meat, not vegetables, so its food energy did NOT start as sunlight.' Which diagram-based reply corrects this misconception? Answer with a single key word, number, tap, or card choice.",
-    "A student says, 'My turkey sandwich has meat, not vegetables, so its food energy did NOT start as sunlight.' Which diagram-based reply corrects this misconception? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sun-to-plate energy flow cards, food-chain arrow boards, and animal energy-use charts on the desk, a student says, 'My turkey sandwich has meat, not vegetables, so its food energy did NOT start as sunlight.' Which diagram-based reply corrects this misconception? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps3-1-reteach", title: "Sunlight on your plate: another way in",
     skillId: S_ngss5Ps31, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-5-ps3-1","steps"],
@@ -1550,10 +1317,8 @@ const activities: Activity[] = [
   }, [
     "Play 'Trace Back to the Sun' with ANY meal on your plate. Pick an item—oatmeal, scrambled eggs, or tuna salad. Ask: 'What did this come from?' If it is a plant (oats), the plant captured sunlight directly. If it is an animal food (eggs from chickens, tuna from ocean fish), ask 'What did that animal eat?' Follow the chain back two or three links and you ALWAYS land on a photosynthetic plant or algae capturing sunlight—fueling your growth, repair, movement, and warmth. Follow the worked example step by step; replay or pause any part before continuing.",
     "Play 'Trace Back to the Sun' with ANY meal on your plate. Pick an item—oatmeal, scrambled eggs, or tuna salad. Ask: 'What did this come from?' If it is a plant (oats), the plant captured sunlight directly. If it is an animal food (eggs from chickens, tuna from ocean fish), ask 'What did that animal eat?' Follow the chain back two or three links and you ALWAYS land on a photosynthetic plant or algae capturing sunlight—fueling your growth, repair, movement, and warmth. Listen or read along; use a key word, tap, or card when ready.",
-    "Play 'Trace Back to the Sun' with ANY meal on your plate. Pick an item—oatmeal, scrambled eggs, or tuna salad. Ask: 'What did this come from?' If it is a plant (oats), the plant captured sunlight directly. If it is an animal food (eggs from chickens, tuna from ocean fish), ask 'What did that animal eat?' Follow the chain back two or three links and you ALWAYS land on a photosynthetic plant or algae capturing sunlight—fueling your growth, repair, movement, and warmth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sun-to-plate energy flow cards, food-chain arrow boards, and animal energy-use charts mirroring the lesson board while reading aloud; no response is required yet. Say: Play 'Trace Back to the Sun' with ANY meal on your plate. Pick an item—oatmeal, scrambled eggs, or tuna salad. Ask: 'What did this come from?' If it is a plant (oats), the plant captured sunlight directly. If it is an animal food (eggs from chickens, tuna from ocean fish), ask 'What did that animal eat?' Follow the chain back two or three links and you ALWAYS land on a photosynthetic plant or algae capturing sunlight—fueling your growth, repair, movement, and warmth.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps3-1-transfer", title: "Sunlight on your plate: school cafeteria lunch tray",
     skillId: S_ngss5Ps31, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g5-transfer","band:3-5"],
@@ -1563,10 +1328,8 @@ const activities: Activity[] = [
   }, [
     "Looking at a lunch tray with whole-grain pasta, tomato sauce, and a glass of milk, how does an energy-flow diagram connect your afternoon soccer practice back to the Sun? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking at a lunch tray with whole-grain pasta, tomato sauce, and a glass of milk, how does an energy-flow diagram connect your afternoon soccer practice back to the Sun? Answer with a single key word, number, tap, or card choice.",
-    "Looking at a lunch tray with whole-grain pasta, tomato sauce, and a glass of milk, how does an energy-flow diagram connect your afternoon soccer practice back to the Sun? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sun-to-plate energy flow cards, food-chain arrow boards, and animal energy-use charts on the desk, looking at a lunch tray with whole-grain pasta, tomato sauce, and a glass of milk, how does an energy-flow diagram connect your afternoon soccer practice back to the Sun? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
-  remActivity({
+  ], "3-5", "science-g5", unclaimedLevels),
+  remWaveActivity({
     id: "science-g5-ngss-5-ps3-1-show", title: "Sunlight on your plate: show what you know",
     skillId: S_ngss5Ps31, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-5-ps3-1","rubric-cards","help-cards"],
@@ -1576,9 +1339,7 @@ const activities: Activity[] = [
   }, [
     "A student models an Arctic fox chasing a lemming that grazed on tundra moss, noting the fox stays warm at -20 °C and heals a torn ear. Which complete explanation uses the energy-flow model accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student models an Arctic fox chasing a lemming that grazed on tundra moss, noting the fox stays warm at -20 °C and heals a torn ear. Which complete explanation uses the energy-flow model accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student models an Arctic fox chasing a lemming that grazed on tundra moss, noting the fox stays warm at -20 °C and heals a torn ear. Which complete explanation uses the energy-flow model accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sun-to-plate energy flow cards, food-chain arrow boards, and animal energy-use charts on the desk, a student models an Arctic fox chasing a lemming that grazed on tundra moss, noting the fox stays warm at -20 °C and heals a torn ear. Which complete explanation uses the energy-flow model accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g5"),
+  ], "3-5", "science-g5", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1598,7 +1359,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Science · Grade 5 · Skill Lessons · Fall 2026", "3-5", "multi-trial data sheets, calculators, graph paper, and marble-ramp setups; CER color-coded organizer strips (claim, evidence, reasoning), lab data tables, and model science paragraphs; transparent terrarium water-cycle jars, particle-motion diagram boards, and numbered process-arrow chips"),
+  levelAdaptations: remWaveLevelAdaptations("Science · Grade 5 · Skill Lessons · Fall 2026", "3-5", "multi-trial data sheets, calculators, graph paper, and marble-ramp setups; CER color-coded organizer strips (claim, evidence, reasoning), lab data tables, and model science paragraphs; transparent terrarium water-cycle jars, particle-motion diagram boards, and numbered process-arrow chips", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

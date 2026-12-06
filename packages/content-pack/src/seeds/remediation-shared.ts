@@ -20,7 +20,7 @@
  *     in either.
  */
 import { sealSeedPack } from "./seal-seed.js";
-import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
+import type { Activity, Asset, ContentPack, LevelVariant, PackLevelAdaptation, Rubric } from "../types.js";
 
 export const REMEDIATION_DATE = "2026-11-16T00:00:00Z";
 
@@ -322,11 +322,39 @@ export function remActivity(
   };
 }
 
+type WaveAdaptedLevel = "NON_VERBAL" | "PRE_SYMBOLIC";
+type WaveAdaptedVariants = Partial<Record<WaveAdaptedLevel, LevelVariant>>;
+
+/** K12-9 only. A placeholder carries no grade-level task and cannot be served. */
+export function remWaveActivity(
+  activity: Activity,
+  [supported, lowVerbal]: [supported: string, lowVerbal: string],
+  bandGroup: BandGroupKey,
+  contextTag: string,
+  unclaimedLevels: ContentPack["unclaimedLevels"],
+  authored: WaveAdaptedVariants = {},
+): Activity {
+  const lowerLevels = REM_ALL_LEVELS.filter((level): level is WaveAdaptedLevel =>
+    (level === "NON_VERBAL" || level === "PRE_SYMBOLIC") && !unclaimedLevels?.[level]);
+  const placeholder = "This activity has no adapted version for this level yet.";
+  const built = remActivity(activity, [supported, lowVerbal, placeholder, placeholder], bandGroup, contextTag, [
+    "STANDARD", "SUPPORTED", "LOW_VERBAL", ...lowerLevels,
+  ]);
+  const adaptations = built.adaptations!;
+  const variants = adaptations.variants!;
+  for (const level of lowerLevels) {
+    variants[level] = authored[level] ?? {
+      ...variants[level]!, prompt: placeholder, choices: [], assetRefs: [], authoredBy: "template",
+    };
+  }
+  return built;
+}
+
 export function remLevelAdaptations(
   subjectTitle: string,
   bandGroup: BandGroupKey,
   materials: string,
-): NonNullable<ContentPack["levelAdaptations"]> {
+): Record<RemLevel, PackLevelAdaptation> {
   const ageDesc: Record<BandGroupKey, string> = {
     K: "kindergarten",
     "1-2": "early-elementary (grades 1–2)",
@@ -363,6 +391,26 @@ export function remLevelAdaptations(
       description: `Facilitator-mediated, age-respectful ${bandLabel} concrete routines using ${materials} that mirror the screen board. The facilitator records independent reach, gaze, placement, or switch selection before modeling, with consent and a pass option always honored.`,
       supports: BAND_SUPPORTS[bandGroup].PRE_SYMBOLIC,
       responseModes: ["manipulation", "gesture", "eye_gaze", "switch_scan"],
+    },
+  };
+}
+
+export function remWaveLevelAdaptations(
+  subjectTitle: string,
+  bandGroup: BandGroupKey,
+  materials: string,
+  unclaimedLevels: ContentPack["unclaimedLevels"],
+): Record<RemLevel, PackLevelAdaptation> {
+  const adaptations = remLevelAdaptations(subjectTitle, bandGroup, materials);
+  return {
+    ...adaptations,
+    NON_VERBAL: {
+      ...adaptations.NON_VERBAL,
+      description: unclaimedLevels?.NON_VERBAL ?? "Only individually adapted activities are available. Those tasks use short choices and allow ways to respond without speech.",
+    },
+    PRE_SYMBOLIC: {
+      ...adaptations.PRE_SYMBOLIC,
+      description: unclaimedLevels?.PRE_SYMBOLIC ?? "Only individually adapted activities are available. The adult offers a concrete routine and observes the learner’s participation.",
     },
   };
 }

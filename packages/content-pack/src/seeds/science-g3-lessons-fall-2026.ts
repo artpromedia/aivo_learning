@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 20 skill(s) in `k12w1-science-k-8`, `ngss-science-3-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -73,8 +72,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-3-ps2-4", "A problem magnets could solve", "Science · Grade 3 · Skill Lessons · Fall 2026 · Grade 3", ["Learn", "Try", "Apply", "Show"], "Visual routine board for A problem magnets could solve: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a specific observation, model or experiment. This pack has no separately authored concrete investigation and observation criteria for those concepts."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "science-g3-aivo-science-3-claim-because-evidence-instruction", title: "Say it with 'because': worked example",
     skillId: S_aivoScience3ClaimBecauseEvidence, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-claim-because-evidence","steps"],
@@ -82,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "In science, a claim is your answer to an investigation question, and evidence is the recorded data that backs it up. Joining them with the word 'because' lets another scientist check whether your numbers truly support your conclusion. Suppose our class tested three paper towel brands by counting how many milliliters of water each soaked up: Brand A held 18 mL, Brand B held 31 mL, and Brand C held 22 mL. A strong statement says: Brand B absorbed the most water because it held 31 mL, which is more than Brand A's 18 mL and Brand C's 22 mL. Follow the worked example step by step; replay or pause any part before continuing.",
     "In science, a claim is your answer to an investigation question, and evidence is the recorded data that backs it up. Joining them with the word 'because' lets another scientist check whether your numbers truly support your conclusion. Suppose our class tested three paper towel brands by counting how many milliliters of water each soaked up: Brand A held 18 mL, Brand B held 31 mL, and Brand C held 22 mL. A strong statement says: Brand B absorbed the most water because it held 31 mL, which is more than Brand A's 18 mL and Brand C's 22 mL. Listen or read along; use a key word, tap, or card when ready.",
-    "In science, a claim is your answer to an investigation question, and evidence is the recorded data that backs it up. Joining them with the word 'because' lets another scientist check whether your numbers truly support your conclusion. Suppose our class tested three paper towel brands by counting how many milliliters of water each soaked up: Brand A held 18 mL, Brand B held 31 mL, and Brand C held 22 mL. A strong statement says: Brand B absorbed the most water because it held 31 mL, which is more than Brand A's 18 mL and Brand C's 22 mL. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful investigation data-table cards, highlight strips, and claim-evidence sentence frames mirroring the lesson board while reading aloud; no response is required yet. Say: In science, a claim is your answer to an investigation question, and evidence is the recorded data that backs it up. Joining them with the word 'because' lets another scientist check whether your numbers truly support your conclusion. Suppose our class tested three paper towel brands by counting how many milliliters of water each soaked up: Brand A held 18 mL, Brand B held 31 mL, and Brand C held 22 mL. A strong statement says: Brand B absorbed the most water because it held 31 mL, which is more than Brand A's 18 mL and Brand C's 22 mL.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-claim-because-evidence-guided", title: "Say it with 'because': guided practice",
     skillId: S_aivoScience3ClaimBecauseEvidence, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-claim-because-evidence","steps"],
@@ -94,10 +93,8 @@ const activities: Activity[] = [
   }, [
     "A table shows how far a toy cart rolled on three surfaces: tile 92 cm, sandpaper 28 cm, and hallway carpet 46 cm. Which statement joins a clear claim with recorded evidence using 'because'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A table shows how far a toy cart rolled on three surfaces: tile 92 cm, sandpaper 28 cm, and hallway carpet 46 cm. Which statement joins a clear claim with recorded evidence using 'because'? Answer with a single key word, number, tap, or card choice.",
-    "A table shows how far a toy cart rolled on three surfaces: tile 92 cm, sandpaper 28 cm, and hallway carpet 46 cm. Which statement joins a clear claim with recorded evidence using 'because'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful investigation data-table cards, highlight strips, and claim-evidence sentence frames on the desk, a table shows how far a toy cart rolled on three surfaces: tile 92 cm, sandpaper 28 cm, and hallway carpet 46 cm. Which statement joins a clear claim with recorded evidence using 'because'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-claim-because-evidence-independent", title: "Say it with 'because': independent check",
     skillId: S_aivoScience3ClaimBecauseEvidence, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-3-claim-because-evidence"],
@@ -106,10 +103,8 @@ const activities: Activity[] = [
   }, [
     "Devon grew three radish trays under different amounts of light for 14 days. Data table: Full Sun = 11 cm tall, Partial Shade = 7 cm tall, Closet Dark = 2 cm tall. Which conclusion uses table data accurately to back the claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon grew three radish trays under different amounts of light for 14 days. Data table: Full Sun = 11 cm tall, Partial Shade = 7 cm tall, Closet Dark = 2 cm tall. Which conclusion uses table data accurately to back the claim? Answer with a single key word, number, tap, or card choice.",
-    "Devon grew three radish trays under different amounts of light for 14 days. Data table: Full Sun = 11 cm tall, Partial Shade = 7 cm tall, Closet Dark = 2 cm tall. Which conclusion uses table data accurately to back the claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful investigation data-table cards, highlight strips, and claim-evidence sentence frames on the desk, devon grew three radish trays under different amounts of light for 14 days. Data table: Full Sun = 11 cm tall, Partial Shade = 7 cm tall, Closet Dark = 2 cm tall. Which conclusion uses table data accurately to back the claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-claim-because-evidence-match", title: "Say it with 'because': sort and match",
     skillId: S_aivoScience3ClaimBecauseEvidence, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-3-claim-because-evidence"],
@@ -123,10 +118,8 @@ const activities: Activity[] = [
   }, [
     "A group tested ice-cube melting times on four trays: Aluminum 6 min, Ceramic 14 min, Wood 21 min, Foam 29 min. Sort each sentence by whether it is a data-backed claim or an unsupported opinion. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A group tested ice-cube melting times on four trays: Aluminum 6 min, Ceramic 14 min, Wood 21 min, Foam 29 min. Sort each sentence by whether it is a data-backed claim or an unsupported opinion. Tap, slide, or name each matching pair.",
-    "A group tested ice-cube melting times on four trays: Aluminum 6 min, Ceramic 14 min, Wood 21 min, Foam 29 min. Sort each sentence by whether it is a data-backed claim or an unsupported opinion. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful investigation data-table cards, highlight strips, and claim-evidence sentence frames on the desk, a group tested ice-cube melting times on four trays: Aluminum 6 min, Ceramic 14 min, Wood 21 min, Foam 29 min. Sort each sentence by whether it is a data-backed claim or an unsupported opinion. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-claim-because-evidence-check", title: "Say it with 'because': formative check",
     skillId: S_aivoScience3ClaimBecauseEvidence, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-3-claim-because-evidence","rubric-cards"],
@@ -135,10 +128,8 @@ const activities: Activity[] = [
   }, [
     "Look at the magnet strength table: Bar Magnet lifted 14 paper clips, Horseshoe Magnet lifted 23 paper clips, Ring Magnet lifted 9 paper clips. Claim: The horseshoe magnet had the strongest pull. Which table row best supports that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the magnet strength table: Bar Magnet lifted 14 paper clips, Horseshoe Magnet lifted 23 paper clips, Ring Magnet lifted 9 paper clips. Claim: The horseshoe magnet had the strongest pull. Which table row best supports that claim? Answer with a single key word, number, tap, or card choice.",
-    "Look at the magnet strength table: Bar Magnet lifted 14 paper clips, Horseshoe Magnet lifted 23 paper clips, Ring Magnet lifted 9 paper clips. Claim: The horseshoe magnet had the strongest pull. Which table row best supports that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful investigation data-table cards, highlight strips, and claim-evidence sentence frames on the desk, look at the magnet strength table: Bar Magnet lifted 14 paper clips, Horseshoe Magnet lifted 23 paper clips, Ring Magnet lifted 9 paper clips. Claim: The horseshoe magnet had the strongest pull. Which table row best supports that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-claim-because-evidence-reteach", title: "Say it with 'because': another way in",
     skillId: S_aivoScience3ClaimBecauseEvidence, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-claim-because-evidence","steps"],
@@ -146,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "Think of a 'because' statement like a two-part bridge: the claim stands on the left bank, the data stands on the right bank, and 'because' connects them. First read the table and circle the exact measurement that proves your point, such as 42 grams or 19 drops. Next say your answer, add 'because', and read that circled measurement out loud. If your reason only shares a guess or a preference without a recorded number or observation, go back to the table and pull in the actual evidence. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a 'because' statement like a two-part bridge: the claim stands on the left bank, the data stands on the right bank, and 'because' connects them. First read the table and circle the exact measurement that proves your point, such as 42 grams or 19 drops. Next say your answer, add 'because', and read that circled measurement out loud. If your reason only shares a guess or a preference without a recorded number or observation, go back to the table and pull in the actual evidence. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a 'because' statement like a two-part bridge: the claim stands on the left bank, the data stands on the right bank, and 'because' connects them. First read the table and circle the exact measurement that proves your point, such as 42 grams or 19 drops. Next say your answer, add 'because', and read that circled measurement out loud. If your reason only shares a guess or a preference without a recorded number or observation, go back to the table and pull in the actual evidence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful investigation data-table cards, highlight strips, and claim-evidence sentence frames mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a 'because' statement like a two-part bridge: the claim stands on the left bank, the data stands on the right bank, and 'because' connects them. First read the table and circle the exact measurement that proves your point, such as 42 grams or 19 drops. Next say your answer, add 'because', and read that circled measurement out loud. If your reason only shares a guess or a preference without a recorded number or observation, go back to the table and pull in the actual evidence.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-claim-because-evidence-transfer", title: "Say it with 'because': school cafeteria compost log",
     skillId: S_aivoScience3ClaimBecauseEvidence, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -159,10 +148,8 @@ const activities: Activity[] = [
   }, [
     "Students weighed leftover fruit peels in three lunch periods: Period 1 = 420 g, Period 2 = 680 g, Period 3 = 310 g. Which report statement uses the cafeteria log to back a claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students weighed leftover fruit peels in three lunch periods: Period 1 = 420 g, Period 2 = 680 g, Period 3 = 310 g. Which report statement uses the cafeteria log to back a claim? Answer with a single key word, number, tap, or card choice.",
-    "Students weighed leftover fruit peels in three lunch periods: Period 1 = 420 g, Period 2 = 680 g, Period 3 = 310 g. Which report statement uses the cafeteria log to back a claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful investigation data-table cards, highlight strips, and claim-evidence sentence frames on the desk, students weighed leftover fruit peels in three lunch periods: Period 1 = 420 g, Period 2 = 680 g, Period 3 = 310 g. Which report statement uses the cafeteria log to back a claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-claim-because-evidence-show", title: "Say it with 'because': show what you know",
     skillId: S_aivoScience3ClaimBecauseEvidence, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-3-claim-because-evidence","rubric-cards","help-cards"],
@@ -172,10 +159,8 @@ const activities: Activity[] = [
   }, [
     "A rain-gauge chart records rainfall across four weeks: Week 1 = 12 mm, Week 2 = 34 mm, Week 3 = 8 mm, Week 4 = 19 mm. Which statement makes an accurate claim backed by recorded evidence from the chart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rain-gauge chart records rainfall across four weeks: Week 1 = 12 mm, Week 2 = 34 mm, Week 3 = 8 mm, Week 4 = 19 mm. Which statement makes an accurate claim backed by recorded evidence from the chart? Answer with a single key word, number, tap, or card choice.",
-    "A rain-gauge chart records rainfall across four weeks: Week 1 = 12 mm, Week 2 = 34 mm, Week 3 = 8 mm, Week 4 = 19 mm. Which statement makes an accurate claim backed by recorded evidence from the chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful investigation data-table cards, highlight strips, and claim-evidence sentence frames on the desk, a rain-gauge chart records rainfall across four weeks: Week 1 = 12 mm, Week 2 = 34 mm, Week 3 = 8 mm, Week 4 = 19 mm. Which statement makes an accurate claim backed by recorded evidence from the chart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-frame-testable-question-instruction", title: "Turn a wondering into a test: worked example",
     skillId: S_aivoScience3FrameTestableQuestion, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-frame-testable-question","steps"],
@@ -183,10 +168,8 @@ const activities: Activity[] = [
   }, [
     "Scientists often begin with an open wondering, such as 'I wonder about paper airplanes.' To turn a wondering into a testable question, you name exactly one thing you will purposefully change and one thing you will observe or measure. For example, 'How does folding the wingtip up or flat change how many meters a paper glider flies?' names wingtip fold as the one change and flight distance in meters as the one observation. Questions about favorites, opinions, or unmeasurable feelings cannot be answered by a fair classroom test. Follow the worked example step by step; replay or pause any part before continuing.",
     "Scientists often begin with an open wondering, such as 'I wonder about paper airplanes.' To turn a wondering into a testable question, you name exactly one thing you will purposefully change and one thing you will observe or measure. For example, 'How does folding the wingtip up or flat change how many meters a paper glider flies?' names wingtip fold as the one change and flight distance in meters as the one observation. Questions about favorites, opinions, or unmeasurable feelings cannot be answered by a fair classroom test. Listen or read along; use a key word, tap, or card when ready.",
-    "Scientists often begin with an open wondering, such as 'I wonder about paper airplanes.' To turn a wondering into a testable question, you name exactly one thing you will purposefully change and one thing you will observe or measure. For example, 'How does folding the wingtip up or flat change how many meters a paper glider flies?' names wingtip fold as the one change and flight distance in meters as the one observation. Questions about favorites, opinions, or unmeasurable feelings cannot be answered by a fair classroom test. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful question-sorting cards, two-color dry-erase frames, and classroom investigation trays mirroring the lesson board while reading aloud; no response is required yet. Say: Scientists often begin with an open wondering, such as 'I wonder about paper airplanes.' To turn a wondering into a testable question, you name exactly one thing you will purposefully change and one thing you will observe or measure. For example, 'How does folding the wingtip up or flat change how many meters a paper glider flies?' names wingtip fold as the one change and flight distance in meters as the one observation. Questions about favorites, opinions, or unmeasurable feelings cannot be answered by a fair classroom test.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-frame-testable-question-guided", title: "Turn a wondering into a test: guided practice",
     skillId: S_aivoScience3FrameTestableQuestion, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-frame-testable-question","steps"],
@@ -195,10 +178,8 @@ const activities: Activity[] = [
   }, [
     "Jada wonders whether warm water dissolves drink powder differently than cold water. Which question turns her wondering into a testable question naming one change and one observation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Jada wonders whether warm water dissolves drink powder differently than cold water. Which question turns her wondering into a testable question naming one change and one observation? Answer with a single key word, number, tap, or card choice.",
-    "Jada wonders whether warm water dissolves drink powder differently than cold water. Which question turns her wondering into a testable question naming one change and one observation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful question-sorting cards, two-color dry-erase frames, and classroom investigation trays on the desk, jada wonders whether warm water dissolves drink powder differently than cold water. Which question turns her wondering into a testable question naming one change and one observation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-frame-testable-question-independent", title: "Turn a wondering into a test: independent check",
     skillId: S_aivoScience3FrameTestableQuestion, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-3-frame-testable-question"],
@@ -207,10 +188,8 @@ const activities: Activity[] = [
   }, [
     "Marco is curious about bouncing rubber balls on playground surfaces. Which question is structured so his group can actually test it with a meter stick? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Marco is curious about bouncing rubber balls on playground surfaces. Which question is structured so his group can actually test it with a meter stick? Answer with a single key word, number, tap, or card choice.",
-    "Marco is curious about bouncing rubber balls on playground surfaces. Which question is structured so his group can actually test it with a meter stick? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful question-sorting cards, two-color dry-erase frames, and classroom investigation trays on the desk, marco is curious about bouncing rubber balls on playground surfaces. Which question is structured so his group can actually test it with a meter stick? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-frame-testable-question-match", title: "Turn a wondering into a test: sort and match",
     skillId: S_aivoScience3FrameTestableQuestion, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-3-frame-testable-question"],
@@ -224,10 +203,8 @@ const activities: Activity[] = [
   }, [
     "A science team wrote four questions about plant growth. Sort each question into Testable question or Not testable in a fair lab. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A science team wrote four questions about plant growth. Sort each question into Testable question or Not testable in a fair lab. Tap, slide, or name each matching pair.",
-    "A science team wrote four questions about plant growth. Sort each question into Testable question or Not testable in a fair lab. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful question-sorting cards, two-color dry-erase frames, and classroom investigation trays on the desk, a science team wrote four questions about plant growth. Sort each question into Testable question or Not testable in a fair lab. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-frame-testable-question-check", title: "Turn a wondering into a test: formative check",
     skillId: S_aivoScience3FrameTestableQuestion, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-3-frame-testable-question","rubric-cards"],
@@ -236,10 +213,8 @@ const activities: Activity[] = [
   }, [
     "Which pair names the one thing changed and the one thing observed in this question: 'How does the number of rubber bands wrapped around a wooden block change the spring-scale pull needed to slide it?' Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pair names the one thing changed and the one thing observed in this question: 'How does the number of rubber bands wrapped around a wooden block change the spring-scale pull needed to slide it?' Answer with a single key word, number, tap, or card choice.",
-    "Which pair names the one thing changed and the one thing observed in this question: 'How does the number of rubber bands wrapped around a wooden block change the spring-scale pull needed to slide it?' Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful question-sorting cards, two-color dry-erase frames, and classroom investigation trays on the desk, which pair names the one thing changed and the one thing observed in this question: 'How does the number of rubber bands wrapped around a wooden block change the spring-scale pull needed to slide it?' Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-frame-testable-question-reteach", title: "Turn a wondering into a test: another way in",
     skillId: S_aivoScience3FrameTestableQuestion, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-frame-testable-question","steps"],
@@ -247,10 +222,8 @@ const activities: Activity[] = [
   }, [
     "Use this two-slot recipe to test any question: 'How does changing [ONE THING] affect [ONE MEASURED RESULT]?' Check the first slot: can we purposely set two or more versions, like smooth ramp versus rough ramp? Check the second slot: can we measure or count it with a ruler, balance, thermometer, or tally sheet? If either slot is missing or asks what someone likes best, rewrite it until both slots hold something concrete. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use this two-slot recipe to test any question: 'How does changing [ONE THING] affect [ONE MEASURED RESULT]?' Check the first slot: can we purposely set two or more versions, like smooth ramp versus rough ramp? Check the second slot: can we measure or count it with a ruler, balance, thermometer, or tally sheet? If either slot is missing or asks what someone likes best, rewrite it until both slots hold something concrete. Listen or read along; use a key word, tap, or card when ready.",
-    "Use this two-slot recipe to test any question: 'How does changing [ONE THING] affect [ONE MEASURED RESULT]?' Check the first slot: can we purposely set two or more versions, like smooth ramp versus rough ramp? Check the second slot: can we measure or count it with a ruler, balance, thermometer, or tally sheet? If either slot is missing or asks what someone likes best, rewrite it until both slots hold something concrete. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful question-sorting cards, two-color dry-erase frames, and classroom investigation trays mirroring the lesson board while reading aloud; no response is required yet. Say: Use this two-slot recipe to test any question: 'How does changing [ONE THING] affect [ONE MEASURED RESULT]?' Check the first slot: can we purposely set two or more versions, like smooth ramp versus rough ramp? Check the second slot: can we measure or count it with a ruler, balance, thermometer, or tally sheet? If either slot is missing or asks what someone likes best, rewrite it until both slots hold something concrete.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-frame-testable-question-transfer", title: "Turn a wondering into a test: home kitchen baking experiment",
     skillId: S_aivoScience3FrameTestableQuestion, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -260,10 +233,8 @@ const activities: Activity[] = [
   }, [
     "At home, Sam wonders if chilling cookie dough makes cookies spread less in the oven. Which testable question names what Sam should change and measure? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, Sam wonders if chilling cookie dough makes cookies spread less in the oven. Which testable question names what Sam should change and measure? Answer with a single key word, number, tap, or card choice.",
-    "At home, Sam wonders if chilling cookie dough makes cookies spread less in the oven. Which testable question names what Sam should change and measure? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful question-sorting cards, two-color dry-erase frames, and classroom investigation trays on the desk, at home, Sam wonders if chilling cookie dough makes cookies spread less in the oven. Which testable question names what Sam should change and measure? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-frame-testable-question-show", title: "Turn a wondering into a test: show what you know",
     skillId: S_aivoScience3FrameTestableQuestion, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-3-frame-testable-question","rubric-cards","help-cards"],
@@ -273,10 +244,8 @@ const activities: Activity[] = [
   }, [
     "Your lab group wonders whether salt changes how quickly ice melts on winter sidewalks. Which question names one clear change and one clear observation you can test at your desk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your lab group wonders whether salt changes how quickly ice melts on winter sidewalks. Which question names one clear change and one clear observation you can test at your desk? Answer with a single key word, number, tap, or card choice.",
-    "Your lab group wonders whether salt changes how quickly ice melts on winter sidewalks. Which question names one clear change and one clear observation you can test at your desk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful question-sorting cards, two-color dry-erase frames, and classroom investigation trays on the desk, your lab group wonders whether salt changes how quickly ice melts on winter sidewalks. Which question names one clear change and one clear observation you can test at your desk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-graph-collected-data-instruction", title: "Table it, then graph it: worked example",
     skillId: S_aivoScience3GraphCollectedData, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-graph-collected-data","steps"],
@@ -284,10 +253,8 @@ const activities: Activity[] = [
   }, [
     "When scientists collect repeated measurements, they organize the numbers in a labeled data table first so nothing gets mixed up. Next, turning that table into a bar graph makes comparisons visible at a glance. Every accurate bar graph needs a clear title, labels on both axes with measurement units, evenly spaced scale numbers starting at zero, and bars whose heights match the exact values in the table. Checking each bar's top against the table row prevents off-by-one plotting slips. Follow the worked example step by step; replay or pause any part before continuing.",
     "When scientists collect repeated measurements, they organize the numbers in a labeled data table first so nothing gets mixed up. Next, turning that table into a bar graph makes comparisons visible at a glance. Every accurate bar graph needs a clear title, labels on both axes with measurement units, evenly spaced scale numbers starting at zero, and bars whose heights match the exact values in the table. Checking each bar's top against the table row prevents off-by-one plotting slips. Listen or read along; use a key word, tap, or card when ready.",
-    "When scientists collect repeated measurements, they organize the numbers in a labeled data table first so nothing gets mixed up. Next, turning that table into a bar graph makes comparisons visible at a glance. Every accurate bar graph needs a clear title, labels on both axes with measurement units, evenly spaced scale numbers starting at zero, and bars whose heights match the exact values in the table. Checking each bar's top against the table row prevents off-by-one plotting slips. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful centimeter grid paper, labeled data tables, rulers, and colored bar-graph strips mirroring the lesson board while reading aloud; no response is required yet. Say: When scientists collect repeated measurements, they organize the numbers in a labeled data table first so nothing gets mixed up. Next, turning that table into a bar graph makes comparisons visible at a glance. Every accurate bar graph needs a clear title, labels on both axes with measurement units, evenly spaced scale numbers starting at zero, and bars whose heights match the exact values in the table. Checking each bar's top against the table row prevents off-by-one plotting slips.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-graph-collected-data-guided", title: "Table it, then graph it: guided practice",
     skillId: S_aivoScience3GraphCollectedData, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-graph-collected-data","steps"],
@@ -296,10 +263,8 @@ const activities: Activity[] = [
   }, [
     "A table lists average rolling distances for three toy cars: Red Car = 45 cm, Blue Car = 60 cm, Green Car = 30 cm. On a bar graph whose vertical scale counts by 10 cm from 0 to 70, where should the top of the Red Car bar stop? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A table lists average rolling distances for three toy cars: Red Car = 45 cm, Blue Car = 60 cm, Green Car = 30 cm. On a bar graph whose vertical scale counts by 10 cm from 0 to 70, where should the top of the Red Car bar stop? Answer with a single key word, number, tap, or card choice.",
-    "A table lists average rolling distances for three toy cars: Red Car = 45 cm, Blue Car = 60 cm, Green Car = 30 cm. On a bar graph whose vertical scale counts by 10 cm from 0 to 70, where should the top of the Red Car bar stop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful centimeter grid paper, labeled data tables, rulers, and colored bar-graph strips on the desk, a table lists average rolling distances for three toy cars: Red Car = 45 cm, Blue Car = 60 cm, Green Car = 30 cm. On a bar graph whose vertical scale counts by 10 cm from 0 to 70, where should the top of the Red Car bar stop? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-graph-collected-data-independent", title: "Table it, then graph it: independent check",
     skillId: S_aivoScience3GraphCollectedData, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-3-graph-collected-data"],
@@ -308,10 +273,8 @@ const activities: Activity[] = [
   }, [
     "A class recorded how many drops of water fit on three coins before spilling: Penny = 24 drops, Nickel = 32 drops, Quarter = 40 drops. Which bar graph feature is essential so a reader understands what the bars represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A class recorded how many drops of water fit on three coins before spilling: Penny = 24 drops, Nickel = 32 drops, Quarter = 40 drops. Which bar graph feature is essential so a reader understands what the bars represent? Answer with a single key word, number, tap, or card choice.",
-    "A class recorded how many drops of water fit on three coins before spilling: Penny = 24 drops, Nickel = 32 drops, Quarter = 40 drops. Which bar graph feature is essential so a reader understands what the bars represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful centimeter grid paper, labeled data tables, rulers, and colored bar-graph strips on the desk, a class recorded how many drops of water fit on three coins before spilling: Penny = 24 drops, Nickel = 32 drops, Quarter = 40 drops. Which bar graph feature is essential so a reader understands what the bars represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-graph-collected-data-match", title: "Table it, then graph it: sort and match",
     skillId: S_aivoScience3GraphCollectedData, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-3-graph-collected-data"],
@@ -325,10 +288,8 @@ const activities: Activity[] = [
   }, [
     "Four students checked their bar graphs made from a seedling-height table (Day 5: 4 cm, Day 10: 9 cm, Day 15: 15 cm). Sort each graph detail into Accurate graph practice or Needs fixing. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Four students checked their bar graphs made from a seedling-height table (Day 5: 4 cm, Day 10: 9 cm, Day 15: 15 cm). Sort each graph detail into Accurate graph practice or Needs fixing. Tap, slide, or name each matching pair.",
-    "Four students checked their bar graphs made from a seedling-height table (Day 5: 4 cm, Day 10: 9 cm, Day 15: 15 cm). Sort each graph detail into Accurate graph practice or Needs fixing. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful centimeter grid paper, labeled data tables, rulers, and colored bar-graph strips on the desk, four students checked their bar graphs made from a seedling-height table (Day 5: 4 cm, Day 10: 9 cm, Day 15: 15 cm). Sort each graph detail into Accurate graph practice or Needs fixing. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-graph-collected-data-check", title: "Table it, then graph it: formative check",
     skillId: S_aivoScience3GraphCollectedData, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-3-graph-collected-data","rubric-cards"],
@@ -337,10 +298,8 @@ const activities: Activity[] = [
   }, [
     "Table of paper-clip counts held by three magnets: Magnet 1 = 12, Magnet 2 = 18, Magnet 3 = 6. A student draws bars stopping at 12, 16, and 6 on a scale counting by 2s. Which single correction makes the graph match the table? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Table of paper-clip counts held by three magnets: Magnet 1 = 12, Magnet 2 = 18, Magnet 3 = 6. A student draws bars stopping at 12, 16, and 6 on a scale counting by 2s. Which single correction makes the graph match the table? Answer with a single key word, number, tap, or card choice.",
-    "Table of paper-clip counts held by three magnets: Magnet 1 = 12, Magnet 2 = 18, Magnet 3 = 6. A student draws bars stopping at 12, 16, and 6 on a scale counting by 2s. Which single correction makes the graph match the table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful centimeter grid paper, labeled data tables, rulers, and colored bar-graph strips on the desk, table of paper-clip counts held by three magnets: Magnet 1 = 12, Magnet 2 = 18, Magnet 3 = 6. A student draws bars stopping at 12, 16, and 6 on a scale counting by 2s. Which single correction makes the graph match the table? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-graph-collected-data-reteach", title: "Table it, then graph it: another way in",
     skillId: S_aivoScience3GraphCollectedData, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-graph-collected-data","steps"],
@@ -348,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "Think of a bar graph as a picture copy of your data table, built in four steady checks. Check 1: Does every column in the table have a matching named bar? Check 2: Does the number axis start at zero and jump by equal steps, like 0, 5, 10, 15? Check 3: Are both axes labeled with what was tested and the unit, such as centimeters or milliliters? Check 4: Lay a ruler flat across each bar top to confirm it hits the exact number written in your table. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a bar graph as a picture copy of your data table, built in four steady checks. Check 1: Does every column in the table have a matching named bar? Check 2: Does the number axis start at zero and jump by equal steps, like 0, 5, 10, 15? Check 3: Are both axes labeled with what was tested and the unit, such as centimeters or milliliters? Check 4: Lay a ruler flat across each bar top to confirm it hits the exact number written in your table. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a bar graph as a picture copy of your data table, built in four steady checks. Check 1: Does every column in the table have a matching named bar? Check 2: Does the number axis start at zero and jump by equal steps, like 0, 5, 10, 15? Check 3: Are both axes labeled with what was tested and the unit, such as centimeters or milliliters? Check 4: Lay a ruler flat across each bar top to confirm it hits the exact number written in your table. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful centimeter grid paper, labeled data tables, rulers, and colored bar-graph strips mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a bar graph as a picture copy of your data table, built in four steady checks. Check 1: Does every column in the table have a matching named bar? Check 2: Does the number axis start at zero and jump by equal steps, like 0, 5, 10, 15? Check 3: Are both axes labeled with what was tested and the unit, such as centimeters or milliliters? Check 4: Lay a ruler flat across each bar top to confirm it hits the exact number written in your table.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-graph-collected-data-transfer", title: "Table it, then graph it: school garden rain barrel log",
     skillId: S_aivoScience3GraphCollectedData, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -361,10 +318,8 @@ const activities: Activity[] = [
   }, [
     "Garden club measured rainwater collected across three storms: Storm A = 15 L, Storm B = 25 L, Storm C = 10 L. On a bar graph scaled by 5 L per grid line, how many grid squares tall should the Storm B bar be? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Garden club measured rainwater collected across three storms: Storm A = 15 L, Storm B = 25 L, Storm C = 10 L. On a bar graph scaled by 5 L per grid line, how many grid squares tall should the Storm B bar be? Answer with a single key word, number, tap, or card choice.",
-    "Garden club measured rainwater collected across three storms: Storm A = 15 L, Storm B = 25 L, Storm C = 10 L. On a bar graph scaled by 5 L per grid line, how many grid squares tall should the Storm B bar be? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful centimeter grid paper, labeled data tables, rulers, and colored bar-graph strips on the desk, garden club measured rainwater collected across three storms: Storm A = 15 L, Storm B = 25 L, Storm C = 10 L. On a bar graph scaled by 5 L per grid line, how many grid squares tall should the Storm B bar be? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-graph-collected-data-show", title: "Table it, then graph it: show what you know",
     skillId: S_aivoScience3GraphCollectedData, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-3-graph-collected-data","rubric-cards","help-cards"],
@@ -374,10 +329,8 @@ const activities: Activity[] = [
   }, [
     "Your lab table records how many washers three foil boats held before sinking: Flat Boat = 16 washers, High-Wall Boat = 28 washers, Narrow Boat = 12 washers. Which description matches a complete, accurate bar graph of this table? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your lab table records how many washers three foil boats held before sinking: Flat Boat = 16 washers, High-Wall Boat = 28 washers, Narrow Boat = 12 washers. Which description matches a complete, accurate bar graph of this table? Answer with a single key word, number, tap, or card choice.",
-    "Your lab table records how many washers three foil boats held before sinking: Flat Boat = 16 washers, High-Wall Boat = 28 washers, Narrow Boat = 12 washers. Which description matches a complete, accurate bar graph of this table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful centimeter grid paper, labeled data tables, rulers, and colored bar-graph strips on the desk, your lab table records how many washers three foil boats held before sinking: Flat Boat = 16 washers, High-Wall Boat = 28 washers, Narrow Boat = 12 washers. Which description matches a complete, accurate bar graph of this table? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-predict-with-model-instruction", title: "Predict with a model, then check: worked example",
     skillId: S_aivoScience3PredictWithModel, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-predict-with-model","steps"],
@@ -385,10 +338,8 @@ const activities: Activity[] = [
   }, [
     "Scientists build diagrams and physical models to represent how parts of a system work together. Before running a test, you inspect the model to predict what will happen next—not as a wild guess, but based on how the model's parts connect. Then you run the real test, record what actually occurred, and mark whether your prediction held or needed revision. Even when a test surprises you, comparing the outcome against the model reveals which detail matters most. Follow the worked example step by step; replay or pause any part before continuing.",
     "Scientists build diagrams and physical models to represent how parts of a system work together. Before running a test, you inspect the model to predict what will happen next—not as a wild guess, but based on how the model's parts connect. Then you run the real test, record what actually occurred, and mark whether your prediction held or needed revision. Even when a test surprises you, comparing the outcome against the model reveals which detail matters most. Listen or read along; use a key word, tap, or card when ready.",
-    "Scientists build diagrams and physical models to represent how parts of a system work together. Before running a test, you inspect the model to predict what will happen next—not as a wild guess, but based on how the model's parts connect. Then you run the real test, record what actually occurred, and mark whether your prediction held or needed revision. Even when a test surprises you, comparing the outcome against the model reveals which detail matters most. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful hinged cardboard ramp models, marble tracks, stream-table diagrams, and prediction-check logs mirroring the lesson board while reading aloud; no response is required yet. Say: Scientists build diagrams and physical models to represent how parts of a system work together. Before running a test, you inspect the model to predict what will happen next—not as a wild guess, but based on how the model's parts connect. Then you run the real test, record what actually occurred, and mark whether your prediction held or needed revision. Even when a test surprises you, comparing the outcome against the model reveals which detail matters most.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-predict-with-model-guided", title: "Predict with a model, then check: guided practice",
     skillId: S_aivoScience3PredictWithModel, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-predict-with-model","steps"],
@@ -397,10 +348,8 @@ const activities: Activity[] = [
   }, [
     "A ramp diagram shows a wooden ramp tilted onto 1 book (low angle) and then onto 3 books (steep angle). Using the model, Priya predicts a marble rolled from the steep ramp will push a paper cup farther than from the low ramp. In the test, the low-ramp marble moved the cup 8 cm and the steep-ramp marble moved it 24 cm. How should Priya record the check? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A ramp diagram shows a wooden ramp tilted onto 1 book (low angle) and then onto 3 books (steep angle). Using the model, Priya predicts a marble rolled from the steep ramp will push a paper cup farther than from the low ramp. In the test, the low-ramp marble moved the cup 8 cm and the steep-ramp marble moved it 24 cm. How should Priya record the check? Answer with a single key word, number, tap, or card choice.",
-    "A ramp diagram shows a wooden ramp tilted onto 1 book (low angle) and then onto 3 books (steep angle). Using the model, Priya predicts a marble rolled from the steep ramp will push a paper cup farther than from the low ramp. In the test, the low-ramp marble moved the cup 8 cm and the steep-ramp marble moved it 24 cm. How should Priya record the check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hinged cardboard ramp models, marble tracks, stream-table diagrams, and prediction-check logs on the desk, a ramp diagram shows a wooden ramp tilted onto 1 book (low angle) and then onto 3 books (steep angle). Using the model, Priya predicts a marble rolled from the steep ramp will push a paper cup farther than from the low ramp. In the test, the low-ramp marble moved the cup 8 cm and the steep-ramp marble moved it 24 cm. How should Priya record the check? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-predict-with-model-independent", title: "Predict with a model, then check: independent check",
     skillId: S_aivoScience3PredictWithModel, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-3-predict-with-model"],
@@ -409,10 +358,8 @@ const activities: Activity[] = [
   }, [
     "A cardboard shadow model places a wooden stick 15 cm in front of a flashlight. Carlos uses the diagram to predict that moving the flashlight closer to the stick will make the shadow on the screen taller. When he tests it, the shadow grows from 12 cm to 21 cm. Which conclusion matches his model check? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cardboard shadow model places a wooden stick 15 cm in front of a flashlight. Carlos uses the diagram to predict that moving the flashlight closer to the stick will make the shadow on the screen taller. When he tests it, the shadow grows from 12 cm to 21 cm. Which conclusion matches his model check? Answer with a single key word, number, tap, or card choice.",
-    "A cardboard shadow model places a wooden stick 15 cm in front of a flashlight. Carlos uses the diagram to predict that moving the flashlight closer to the stick will make the shadow on the screen taller. When he tests it, the shadow grows from 12 cm to 21 cm. Which conclusion matches his model check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hinged cardboard ramp models, marble tracks, stream-table diagrams, and prediction-check logs on the desk, a cardboard shadow model places a wooden stick 15 cm in front of a flashlight. Carlos uses the diagram to predict that moving the flashlight closer to the stick will make the shadow on the screen taller. When he tests it, the shadow grows from 12 cm to 21 cm. Which conclusion matches his model check? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-predict-with-model-match", title: "Predict with a model, then check: sort and match",
     skillId: S_aivoScience3PredictWithModel, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-3-predict-with-model"],
@@ -426,10 +373,8 @@ const activities: Activity[] = [
   }, [
     "A class used a circuit diagram (battery, switch, wires, bulb) to make four predictions, then tested each setup. Sort each outcome into Prediction held or Prediction did not hold. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A class used a circuit diagram (battery, switch, wires, bulb) to make four predictions, then tested each setup. Sort each outcome into Prediction held or Prediction did not hold. Tap, slide, or name each matching pair.",
-    "A class used a circuit diagram (battery, switch, wires, bulb) to make four predictions, then tested each setup. Sort each outcome into Prediction held or Prediction did not hold. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful hinged cardboard ramp models, marble tracks, stream-table diagrams, and prediction-check logs on the desk, a class used a circuit diagram (battery, switch, wires, bulb) to make four predictions, then tested each setup. Sort each outcome into Prediction held or Prediction did not hold. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-predict-with-model-check", title: "Predict with a model, then check: formative check",
     skillId: S_aivoScience3PredictWithModel, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-3-predict-with-model","rubric-cards"],
@@ -438,10 +383,8 @@ const activities: Activity[] = [
   }, [
     "In a water-table sand model, Eli predicts pouring water down a steep slope will carve a narrower, deeper channel than pouring the same cup down a flat slope. After testing, the steep slope cut a 3 cm deep groove while the flat slope spread a 0.5 cm puddle. Which check note explains why his prediction held? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a water-table sand model, Eli predicts pouring water down a steep slope will carve a narrower, deeper channel than pouring the same cup down a flat slope. After testing, the steep slope cut a 3 cm deep groove while the flat slope spread a 0.5 cm puddle. Which check note explains why his prediction held? Answer with a single key word, number, tap, or card choice.",
-    "In a water-table sand model, Eli predicts pouring water down a steep slope will carve a narrower, deeper channel than pouring the same cup down a flat slope. After testing, the steep slope cut a 3 cm deep groove while the flat slope spread a 0.5 cm puddle. Which check note explains why his prediction held? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hinged cardboard ramp models, marble tracks, stream-table diagrams, and prediction-check logs on the desk, in a water-table sand model, Eli predicts pouring water down a steep slope will carve a narrower, deeper channel than pouring the same cup down a flat slope. After testing, the steep slope cut a 3 cm deep groove while the flat slope spread a 0.5 cm puddle. Which check note explains why his prediction held? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-predict-with-model-reteach", title: "Predict with a model, then check: another way in",
     skillId: S_aivoScience3PredictWithModel, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-3-predict-with-model","steps"],
@@ -449,10 +392,8 @@ const activities: Activity[] = [
   }, [
     "Using a model follows three steady steps: Study, Predict, Check. First, study what changes in the diagram or tabletop setup—such as raising a ramp or blocking a path. Second, state what the model leads you to expect next. Third, run the test and place your result right beside your prediction. Mark 'Held' if the real observation matches what you predicted, or 'Did not hold' if the test turned out differently, and name the one observation that proves it. Follow the worked example step by step; replay or pause any part before continuing.",
     "Using a model follows three steady steps: Study, Predict, Check. First, study what changes in the diagram or tabletop setup—such as raising a ramp or blocking a path. Second, state what the model leads you to expect next. Third, run the test and place your result right beside your prediction. Mark 'Held' if the real observation matches what you predicted, or 'Did not hold' if the test turned out differently, and name the one observation that proves it. Listen or read along; use a key word, tap, or card when ready.",
-    "Using a model follows three steady steps: Study, Predict, Check. First, study what changes in the diagram or tabletop setup—such as raising a ramp or blocking a path. Second, state what the model leads you to expect next. Third, run the test and place your result right beside your prediction. Mark 'Held' if the real observation matches what you predicted, or 'Did not hold' if the test turned out differently, and name the one observation that proves it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful hinged cardboard ramp models, marble tracks, stream-table diagrams, and prediction-check logs mirroring the lesson board while reading aloud; no response is required yet. Say: Using a model follows three steady steps: Study, Predict, Check. First, study what changes in the diagram or tabletop setup—such as raising a ramp or blocking a path. Second, state what the model leads you to expect next. Third, run the test and place your result right beside your prediction. Mark 'Held' if the real observation matches what you predicted, or 'Did not hold' if the test turned out differently, and name the one observation that proves it.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-predict-with-model-transfer", title: "Predict with a model, then check: backyard birdhouse shade sketch",
     skillId: S_aivoScience3PredictWithModel, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -462,10 +403,8 @@ const activities: Activity[] = [
   }, [
     "Nora sketches the afternoon sun and a maple tree beside a birdhouse, predicting the tree's shadow will cover the birdhouse at 3:00 PM. At 3:00 PM she checks outside and sees the tree's shadow stops two meters short, leaving the birdhouse in bright sun. How should Nora log her model check? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nora sketches the afternoon sun and a maple tree beside a birdhouse, predicting the tree's shadow will cover the birdhouse at 3:00 PM. At 3:00 PM she checks outside and sees the tree's shadow stops two meters short, leaving the birdhouse in bright sun. How should Nora log her model check? Answer with a single key word, number, tap, or card choice.",
-    "Nora sketches the afternoon sun and a maple tree beside a birdhouse, predicting the tree's shadow will cover the birdhouse at 3:00 PM. At 3:00 PM she checks outside and sees the tree's shadow stops two meters short, leaving the birdhouse in bright sun. How should Nora log her model check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hinged cardboard ramp models, marble tracks, stream-table diagrams, and prediction-check logs on the desk, nora sketches the afternoon sun and a maple tree beside a birdhouse, predicting the tree's shadow will cover the birdhouse at 3:00 PM. At 3:00 PM she checks outside and sees the tree's shadow stops two meters short, leaving the birdhouse in bright sun. How should Nora log her model check? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-aivo-science-3-predict-with-model-show", title: "Predict with a model, then check: show what you know",
     skillId: S_aivoScience3PredictWithModel, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-3-predict-with-model","rubric-cards","help-cards"],
@@ -475,10 +414,8 @@ const activities: Activity[] = [
   }, [
     "A tabletop pulley model shows a string looped over a wheel holding a 200 g block. Based on the model, you predict pulling the free end downward will lift the block straight upward. When you pull downward 15 cm, the block rises 15 cm. Which summary completes the model-prediction check? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tabletop pulley model shows a string looped over a wheel holding a 200 g block. Based on the model, you predict pulling the free end downward will lift the block straight upward. When you pull downward 15 cm, the block rises 15 cm. Which summary completes the model-prediction check? Answer with a single key word, number, tap, or card choice.",
-    "A tabletop pulley model shows a string looped over a wheel holding a 200 g block. Based on the model, you predict pulling the free end downward will lift the block straight upward. When you pull downward 15 cm, the block rises 15 cm. Which summary completes the model-prediction check? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful hinged cardboard ramp models, marble tracks, stream-table diagrams, and prediction-check logs on the desk, a tabletop pulley model shows a string looped over a wheel holding a 200 g block. Based on the model, you predict pulling the free end downward will lift the block straight upward. When you pull downward 15 cm, the block rises 15 cm. Which summary completes the model-prediction check? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-1-instruction", title: "Define a problem with criteria and limits: worked example",
     skillId: S_ngss35Ets11, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-5-ets1-1","steps"],
@@ -486,10 +423,8 @@ const activities: Activity[] = [
   }, [
     "Engineers start by defining a problem clearly before building anything. A solid problem statement names the real need, the success criteria, and the constraints. Success criteria describe what the finished design must do to count as working—for example, holding at least 500 grams without tipping and keeping dry inside. Constraints are the limits you must work inside, such as spending no more than 5 dollars, using only cardboard and tape, or finishing inside two class periods. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineers start by defining a problem clearly before building anything. A solid problem statement names the real need, the success criteria, and the constraints. Success criteria describe what the finished design must do to count as working—for example, holding at least 500 grams without tipping and keeping dry inside. Constraints are the limits you must work inside, such as spending no more than 5 dollars, using only cardboard and tape, or finishing inside two class periods. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineers start by defining a problem clearly before building anything. A solid problem statement names the real need, the success criteria, and the constraints. Success criteria describe what the finished design must do to count as working—for example, holding at least 500 grams without tipping and keeping dry inside. Constraints are the limits you must work inside, such as spending no more than 5 dollars, using only cardboard and tape, or finishing inside two class periods. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful engineering design-brief charts, criteria-versus-constraint sorting cards, and craft-supply price lists mirroring the lesson board while reading aloud; no response is required yet. Say: Engineers start by defining a problem clearly before building anything. A solid problem statement names the real need, the success criteria, and the constraints. Success criteria describe what the finished design must do to count as working—for example, holding at least 500 grams without tipping and keeping dry inside. Constraints are the limits you must work inside, such as spending no more than 5 dollars, using only cardboard and tape, or finishing inside two class periods.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-1-guided", title: "Define a problem with criteria and limits: guided practice",
     skillId: S_ngss35Ets11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-5-ets1-1","steps"],
@@ -498,10 +433,8 @@ const activities: Activity[] = [
   }, [
     "Students need a desktop organizer that holds 12 markers upright and keeps scissors out of reach of a loose sleeve, using only 2 cereal boxes and 1 meter of tape. Which item is a constraint (limit) rather than a success criterion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students need a desktop organizer that holds 12 markers upright and keeps scissors out of reach of a loose sleeve, using only 2 cereal boxes and 1 meter of tape. Which item is a constraint (limit) rather than a success criterion? Answer with a single key word, number, tap, or card choice.",
-    "Students need a desktop organizer that holds 12 markers upright and keeps scissors out of reach of a loose sleeve, using only 2 cereal boxes and 1 meter of tape. Which item is a constraint (limit) rather than a success criterion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design-brief charts, criteria-versus-constraint sorting cards, and craft-supply price lists on the desk, students need a desktop organizer that holds 12 markers upright and keeps scissors out of reach of a loose sleeve, using only 2 cereal boxes and 1 meter of tape. Which item is a constraint (limit) rather than a success criterion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-1-independent", title: "Define a problem with criteria and limits: independent check",
     skillId: S_ngss35Ets11, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-1"],
@@ -510,10 +443,8 @@ const activities: Activity[] = [
   }, [
     "A school garden needs a rain cover for delicate seedlings during hailstorms. Which design brief spells out both clear success criteria and clear limits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school garden needs a rain cover for delicate seedlings during hailstorms. Which design brief spells out both clear success criteria and clear limits? Answer with a single key word, number, tap, or card choice.",
-    "A school garden needs a rain cover for delicate seedlings during hailstorms. Which design brief spells out both clear success criteria and clear limits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design-brief charts, criteria-versus-constraint sorting cards, and craft-supply price lists on the desk, a school garden needs a rain cover for delicate seedlings during hailstorms. Which design brief spells out both clear success criteria and clear limits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-1-match", title: "Define a problem with criteria and limits: sort and match",
     skillId: S_ngss35Ets11, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-1"],
@@ -527,10 +458,8 @@ const activities: Activity[] = [
   }, [
     "A team is designing a solar-heated lunch box warmer for a field trip. Sort each statement into Success criterion or Constraint (limit). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A team is designing a solar-heated lunch box warmer for a field trip. Sort each statement into Success criterion or Constraint (limit). Tap, slide, or name each matching pair.",
-    "A team is designing a solar-heated lunch box warmer for a field trip. Sort each statement into Success criterion or Constraint (limit). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful engineering design-brief charts, criteria-versus-constraint sorting cards, and craft-supply price lists on the desk, a team is designing a solar-heated lunch box warmer for a field trip. Sort each statement into Success criterion or Constraint (limit). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-1-check", title: "Define a problem with criteria and limits: formative check",
     skillId: S_ngss35Ets11, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-1","rubric-cards"],
@@ -539,10 +468,8 @@ const activities: Activity[] = [
   }, [
     "A teacher asks teams to solve a library problem: heavy picture books keep sliding off a slick metal shelf. Which pair lists two measurable success criteria for the fix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A teacher asks teams to solve a library problem: heavy picture books keep sliding off a slick metal shelf. Which pair lists two measurable success criteria for the fix? Answer with a single key word, number, tap, or card choice.",
-    "A teacher asks teams to solve a library problem: heavy picture books keep sliding off a slick metal shelf. Which pair lists two measurable success criteria for the fix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design-brief charts, criteria-versus-constraint sorting cards, and craft-supply price lists on the desk, a teacher asks teams to solve a library problem: heavy picture books keep sliding off a slick metal shelf. Which pair lists two measurable success criteria for the fix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-1-reteach", title: "Define a problem with criteria and limits: another way in",
     skillId: S_ngss35Ets11, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-5-ets1-1","steps"],
@@ -550,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "Keep criteria and constraints separate with two quick questions. Ask 'How will we know our design worked?'—those answers are your success criteria, like carrying a 300-gram load or blocking wind. Then ask 'What rules hold us back?'—those answers are your constraints, like allowed supplies, money limits, weight caps, or class time. A complete engineering problem statement always lists the need plus both lists before anyone cuts a single piece of tape. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep criteria and constraints separate with two quick questions. Ask 'How will we know our design worked?'—those answers are your success criteria, like carrying a 300-gram load or blocking wind. Then ask 'What rules hold us back?'—those answers are your constraints, like allowed supplies, money limits, weight caps, or class time. A complete engineering problem statement always lists the need plus both lists before anyone cuts a single piece of tape. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep criteria and constraints separate with two quick questions. Ask 'How will we know our design worked?'—those answers are your success criteria, like carrying a 300-gram load or blocking wind. Then ask 'What rules hold us back?'—those answers are your constraints, like allowed supplies, money limits, weight caps, or class time. A complete engineering problem statement always lists the need plus both lists before anyone cuts a single piece of tape. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful engineering design-brief charts, criteria-versus-constraint sorting cards, and craft-supply price lists mirroring the lesson board while reading aloud; no response is required yet. Say: Keep criteria and constraints separate with two quick questions. Ask 'How will we know our design worked?'—those answers are your success criteria, like carrying a 300-gram load or blocking wind. Then ask 'What rules hold us back?'—those answers are your constraints, like allowed supplies, money limits, weight caps, or class time. A complete engineering problem statement always lists the need plus both lists before anyone cuts a single piece of tape.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-1-transfer", title: "Define a problem with criteria and limits: neighborhood pet-shelter water station",
     skillId: S_ngss35Ets11, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -563,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "Volunteers want a shade canopy over outdoor dog bowls so water stays cool, with a maximum budget of 15 dollars and no power tools allowed. Which statement identifies the constraints of this problem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Volunteers want a shade canopy over outdoor dog bowls so water stays cool, with a maximum budget of 15 dollars and no power tools allowed. Which statement identifies the constraints of this problem? Answer with a single key word, number, tap, or card choice.",
-    "Volunteers want a shade canopy over outdoor dog bowls so water stays cool, with a maximum budget of 15 dollars and no power tools allowed. Which statement identifies the constraints of this problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design-brief charts, criteria-versus-constraint sorting cards, and craft-supply price lists on the desk, volunteers want a shade canopy over outdoor dog bowls so water stays cool, with a maximum budget of 15 dollars and no power tools allowed. Which statement identifies the constraints of this problem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-1-show", title: "Define a problem with criteria and limits: show what you know",
     skillId: S_ngss35Ets11, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-1","rubric-cards","help-cards"],
@@ -576,10 +499,8 @@ const activities: Activity[] = [
   }, [
     "Your school hallway needs a quiet doorstopper so classroom doors stay propped open during pack-up without scratching wood floors. The principal sets a 1-dollar limit and allows only classroom recycled items. Which option states two success criteria AND one constraint accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your school hallway needs a quiet doorstopper so classroom doors stay propped open during pack-up without scratching wood floors. The principal sets a 1-dollar limit and allows only classroom recycled items. Which option states two success criteria AND one constraint accurately? Answer with a single key word, number, tap, or card choice.",
-    "Your school hallway needs a quiet doorstopper so classroom doors stay propped open during pack-up without scratching wood floors. The principal sets a 1-dollar limit and allows only classroom recycled items. Which option states two success criteria AND one constraint accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful engineering design-brief charts, criteria-versus-constraint sorting cards, and craft-supply price lists on the desk, your school hallway needs a quiet doorstopper so classroom doors stay propped open during pack-up without scratching wood floors. The principal sets a 1-dollar limit and allows only classroom recycled items. Which option states two success criteria AND one constraint accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-2-instruction", title: "Compare possible solutions fairly: worked example",
     skillId: S_ngss35Ets12, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-5-ets1-2","steps"],
@@ -587,10 +508,8 @@ const activities: Activity[] = [
   }, [
     "Rarely does an engineer stop at the very first idea. Brainstorming two or three distinct solutions and scoring every idea against the exact same criteria and constraints reveals trade-offs fairly. Suppose a team needs a bridge across a 20 cm gap that holds 400 g and costs under 3 dollars. By putting Sketch A (folded beam) and Sketch B (arch truss) side by side in a scoring matrix, the team can see which design meets every limit rather than picking whichever drawing looks fancier. Follow the worked example step by step; replay or pause any part before continuing.",
     "Rarely does an engineer stop at the very first idea. Brainstorming two or three distinct solutions and scoring every idea against the exact same criteria and constraints reveals trade-offs fairly. Suppose a team needs a bridge across a 20 cm gap that holds 400 g and costs under 3 dollars. By putting Sketch A (folded beam) and Sketch B (arch truss) side by side in a scoring matrix, the team can see which design meets every limit rather than picking whichever drawing looks fancier. Listen or read along; use a key word, tap, or card when ready.",
-    "Rarely does an engineer stop at the very first idea. Brainstorming two or three distinct solutions and scoring every idea against the exact same criteria and constraints reveals trade-offs fairly. Suppose a team needs a bridge across a 20 cm gap that holds 400 g and costs under 3 dollars. By putting Sketch A (folded beam) and Sketch B (arch truss) side by side in a scoring matrix, the team can see which design meets every limit rather than picking whichever drawing looks fancier. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful solution-comparison scoring matrices, prototype sketch cards, and shared criteria checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Rarely does an engineer stop at the very first idea. Brainstorming two or three distinct solutions and scoring every idea against the exact same criteria and constraints reveals trade-offs fairly. Suppose a team needs a bridge across a 20 cm gap that holds 400 g and costs under 3 dollars. By putting Sketch A (folded beam) and Sketch B (arch truss) side by side in a scoring matrix, the team can see which design meets every limit rather than picking whichever drawing looks fancier.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-2-guided", title: "Compare possible solutions fairly: guided practice",
     skillId: S_ngss35Ets12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-5-ets1-2","steps"],
@@ -599,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "A team needs a book-return drop pad that cushions falling hardcovers, fits inside a 30 cm bin, and costs under 5 dollars. Solution A (foam tiles) costs 4 dollars, fits 28 cm, and cushions well. Solution B (pillow stack) costs 8 dollars, fits 35 cm, and cushions well. Comparing both against the shared limits, which solution meets all requirements? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team needs a book-return drop pad that cushions falling hardcovers, fits inside a 30 cm bin, and costs under 5 dollars. Solution A (foam tiles) costs 4 dollars, fits 28 cm, and cushions well. Solution B (pillow stack) costs 8 dollars, fits 35 cm, and cushions well. Comparing both against the shared limits, which solution meets all requirements? Answer with a single key word, number, tap, or card choice.",
-    "A team needs a book-return drop pad that cushions falling hardcovers, fits inside a 30 cm bin, and costs under 5 dollars. Solution A (foam tiles) costs 4 dollars, fits 28 cm, and cushions well. Solution B (pillow stack) costs 8 dollars, fits 35 cm, and cushions well. Comparing both against the shared limits, which solution meets all requirements? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solution-comparison scoring matrices, prototype sketch cards, and shared criteria checklists on the desk, a team needs a book-return drop pad that cushions falling hardcovers, fits inside a 30 cm bin, and costs under 5 dollars. Solution A (foam tiles) costs 4 dollars, fits 28 cm, and cushions well. Solution B (pillow stack) costs 8 dollars, fits 35 cm, and cushions well. Comparing both against the shared limits, which solution meets all requirements? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-2-independent", title: "Compare possible solutions fairly: independent check",
     skillId: S_ngss35Ets12, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-2"],
@@ -611,10 +528,8 @@ const activities: Activity[] = [
   }, [
     "Students brainstormed three bird-feeder shields to keep squirrels away while staying under 4 dollars and letting sparrows perch. Matrix results: Cone Shield = blocks squirrels, sparrows perch, $3; Full Wire Cage = blocks squirrels, sparrows blocked too, $3; Tall Pole = squirrels climb it, sparrows perch, $2. Which choice applies the comparison table fairly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students brainstormed three bird-feeder shields to keep squirrels away while staying under 4 dollars and letting sparrows perch. Matrix results: Cone Shield = blocks squirrels, sparrows perch, $3; Full Wire Cage = blocks squirrels, sparrows blocked too, $3; Tall Pole = squirrels climb it, sparrows perch, $2. Which choice applies the comparison table fairly? Answer with a single key word, number, tap, or card choice.",
-    "Students brainstormed three bird-feeder shields to keep squirrels away while staying under 4 dollars and letting sparrows perch. Matrix results: Cone Shield = blocks squirrels, sparrows perch, $3; Full Wire Cage = blocks squirrels, sparrows blocked too, $3; Tall Pole = squirrels climb it, sparrows perch, $2. Which choice applies the comparison table fairly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solution-comparison scoring matrices, prototype sketch cards, and shared criteria checklists on the desk, students brainstormed three bird-feeder shields to keep squirrels away while staying under 4 dollars and letting sparrows perch. Matrix results: Cone Shield = blocks squirrels, sparrows perch, $3; Full Wire Cage = blocks squirrels, sparrows blocked too, $3; Tall Pole = squirrels climb it, sparrows perch, $2. Which choice applies the comparison table fairly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-2-match", title: "Compare possible solutions fairly: sort and match",
     skillId: S_ngss35Ets12, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-2"],
@@ -628,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "Teams are comparing two paper-bridge designs (Design X and Design Y) against the criteria: spans 25 cm, holds 15 washers, uses at most 3 index cards. Sort each comparison step into Fair engineering comparison or Unfair comparison. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Teams are comparing two paper-bridge designs (Design X and Design Y) against the criteria: spans 25 cm, holds 15 washers, uses at most 3 index cards. Sort each comparison step into Fair engineering comparison or Unfair comparison. Tap, slide, or name each matching pair.",
-    "Teams are comparing two paper-bridge designs (Design X and Design Y) against the criteria: spans 25 cm, holds 15 washers, uses at most 3 index cards. Sort each comparison step into Fair engineering comparison or Unfair comparison. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful solution-comparison scoring matrices, prototype sketch cards, and shared criteria checklists on the desk, teams are comparing two paper-bridge designs (Design X and Design Y) against the criteria: spans 25 cm, holds 15 washers, uses at most 3 index cards. Sort each comparison step into Fair engineering comparison or Unfair comparison. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-2-check", title: "Compare possible solutions fairly: formative check",
     skillId: S_ngss35Ets12, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-2","rubric-cards"],
@@ -640,10 +553,8 @@ const activities: Activity[] = [
   }, [
     "Criteria for a classroom seed-watering dripper: drips steadily for 3 days, uses zero electricity, costs under $2. Plan 1 (cotton wick from jar): runs 4 days, no electricity, $1. Plan 2 (small battery pump): runs 5 days, uses AA batteries, $6. Plan 3 (pinhole cup): empties in 4 hours, no electricity, $1. Why does Plan 1 rank highest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Criteria for a classroom seed-watering dripper: drips steadily for 3 days, uses zero electricity, costs under $2. Plan 1 (cotton wick from jar): runs 4 days, no electricity, $1. Plan 2 (small battery pump): runs 5 days, uses AA batteries, $6. Plan 3 (pinhole cup): empties in 4 hours, no electricity, $1. Why does Plan 1 rank highest? Answer with a single key word, number, tap, or card choice.",
-    "Criteria for a classroom seed-watering dripper: drips steadily for 3 days, uses zero electricity, costs under $2. Plan 1 (cotton wick from jar): runs 4 days, no electricity, $1. Plan 2 (small battery pump): runs 5 days, uses AA batteries, $6. Plan 3 (pinhole cup): empties in 4 hours, no electricity, $1. Why does Plan 1 rank highest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solution-comparison scoring matrices, prototype sketch cards, and shared criteria checklists on the desk, criteria for a classroom seed-watering dripper: drips steadily for 3 days, uses zero electricity, costs under $2. Plan 1 (cotton wick from jar): runs 4 days, no electricity, $1. Plan 2 (small battery pump): runs 5 days, uses AA batteries, $6. Plan 3 (pinhole cup): empties in 4 hours, no electricity, $1. Why does Plan 1 rank highest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-2-reteach", title: "Compare possible solutions fairly: another way in",
     skillId: S_ngss35Ets12, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-5-ets1-2","steps"],
@@ -651,10 +562,8 @@ const activities: Activity[] = [
   }, [
     "A fair comparison chart works like a scoreboard with the same rules for every player. Write each criterion and limit across the top row, and list each different design idea down the left side. Check 'Yes' or 'No'—or give a clear score—for every box using the exact same test. A solution that wins one category while breaking a required budget or safety limit cannot beat a solution that satisfies every rule. Follow the worked example step by step; replay or pause any part before continuing.",
     "A fair comparison chart works like a scoreboard with the same rules for every player. Write each criterion and limit across the top row, and list each different design idea down the left side. Check 'Yes' or 'No'—or give a clear score—for every box using the exact same test. A solution that wins one category while breaking a required budget or safety limit cannot beat a solution that satisfies every rule. Listen or read along; use a key word, tap, or card when ready.",
-    "A fair comparison chart works like a scoreboard with the same rules for every player. Write each criterion and limit across the top row, and list each different design idea down the left side. Check 'Yes' or 'No'—or give a clear score—for every box using the exact same test. A solution that wins one category while breaking a required budget or safety limit cannot beat a solution that satisfies every rule. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful solution-comparison scoring matrices, prototype sketch cards, and shared criteria checklists mirroring the lesson board while reading aloud; no response is required yet. Say: A fair comparison chart works like a scoreboard with the same rules for every player. Write each criterion and limit across the top row, and list each different design idea down the left side. Check 'Yes' or 'No'—or give a clear score—for every box using the exact same test. A solution that wins one category while breaking a required budget or safety limit cannot beat a solution that satisfies every rule.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-2-transfer", title: "Compare possible solutions fairly: community bike-rack rain shelter",
     skillId: S_ngss35Ets12, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -664,10 +573,8 @@ const activities: Activity[] = [
   }, [
     "A town council compares two bike-rack covers that must shade 10 bikes, survive strong winds, and cost under $800. Option 1 (canvas tent) shades 10 bikes, tears in strong gusts, costs $450. Option 2 (sloped metal roof) shades 10 bikes, resists strong gusts, costs $750. Which decision is backed by the shared criteria? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town council compares two bike-rack covers that must shade 10 bikes, survive strong winds, and cost under $800. Option 1 (canvas tent) shades 10 bikes, tears in strong gusts, costs $450. Option 2 (sloped metal roof) shades 10 bikes, resists strong gusts, costs $750. Which decision is backed by the shared criteria? Answer with a single key word, number, tap, or card choice.",
-    "A town council compares two bike-rack covers that must shade 10 bikes, survive strong winds, and cost under $800. Option 1 (canvas tent) shades 10 bikes, tears in strong gusts, costs $450. Option 2 (sloped metal roof) shades 10 bikes, resists strong gusts, costs $750. Which decision is backed by the shared criteria? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solution-comparison scoring matrices, prototype sketch cards, and shared criteria checklists on the desk, a town council compares two bike-rack covers that must shade 10 bikes, survive strong winds, and cost under $800. Option 1 (canvas tent) shades 10 bikes, tears in strong gusts, costs $450. Option 2 (sloped metal roof) shades 10 bikes, resists strong gusts, costs $750. Which decision is backed by the shared criteria? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-2-show", title: "Compare possible solutions fairly: show what you know",
     skillId: S_ngss35Ets12, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-2","rubric-cards","help-cards"],
@@ -677,10 +584,8 @@ const activities: Activity[] = [
   }, [
     "You generated two pencil-case latch ideas that must keep 10 pencils inside when shaken, open with one hand, and use only craft supplies on hand. Velcro Flap passes the shake test, opens one-handed, and uses classroom tape and Velcro. Rubber-Band Wrap passes the shake test, needs two hands to stretch, and uses a rubber band. Which comparison conclusion is sound? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You generated two pencil-case latch ideas that must keep 10 pencils inside when shaken, open with one hand, and use only craft supplies on hand. Velcro Flap passes the shake test, opens one-handed, and uses classroom tape and Velcro. Rubber-Band Wrap passes the shake test, needs two hands to stretch, and uses a rubber band. Which comparison conclusion is sound? Answer with a single key word, number, tap, or card choice.",
-    "You generated two pencil-case latch ideas that must keep 10 pencils inside when shaken, open with one hand, and use only craft supplies on hand. Velcro Flap passes the shake test, opens one-handed, and uses classroom tape and Velcro. Rubber-Band Wrap passes the shake test, needs two hands to stretch, and uses a rubber band. Which comparison conclusion is sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solution-comparison scoring matrices, prototype sketch cards, and shared criteria checklists on the desk, you generated two pencil-case latch ideas that must keep 10 pencils inside when shaken, open with one hand, and use only craft supplies on hand. Velcro Flap passes the shake test, opens one-handed, and uses classroom tape and Velcro. Rubber-Band Wrap passes the shake test, needs two hands to stretch, and uses a rubber band. Which comparison conclusion is sound? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-3-instruction", title: "Test a model to find weak points: worked example",
     skillId: S_ngss35Ets13, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-5-ets1-3","steps"],
@@ -688,10 +593,8 @@ const activities: Activity[] = [
   }, [
     "Building a first prototype is only halfway through engineering; running fair tests reveals exact failure points you can fix. In a fair prototype test, you change one design feature at a time while keeping the test load, drop height, or wind source identical. Watching closely where a model bends, slips, or tears tells you specifically what to strengthen in the next version instead of rebuilding randomly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Building a first prototype is only halfway through engineering; running fair tests reveals exact failure points you can fix. In a fair prototype test, you change one design feature at a time while keeping the test load, drop height, or wind source identical. Watching closely where a model bends, slips, or tears tells you specifically what to strengthen in the next version instead of rebuilding randomly. Listen or read along; use a key word, tap, or card when ready.",
-    "Building a first prototype is only halfway through engineering; running fair tests reveals exact failure points you can fix. In a fair prototype test, you change one design feature at a time while keeping the test load, drop height, or wind source identical. Watching closely where a model bends, slips, or tears tells you specifically what to strengthen in the next version instead of rebuilding randomly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful prototype testing logs, washers or pennies for load tests, masking tape, and craft sticks mirroring the lesson board while reading aloud; no response is required yet. Say: Building a first prototype is only halfway through engineering; running fair tests reveals exact failure points you can fix. In a fair prototype test, you change one design feature at a time while keeping the test load, drop height, or wind source identical. Watching closely where a model bends, slips, or tears tells you specifically what to strengthen in the next version instead of rebuilding randomly.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-3-guided", title: "Test a model to find weak points: guided practice",
     skillId: S_ngss35Ets13, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-5-ets1-3","steps"],
@@ -700,10 +603,8 @@ const activities: Activity[] = [
   }, [
     "A team tests a craft-stick bridge by stacking steel washers in the center until it collapses at 14 washers. Every time it breaks, the middle tape joint peels open while the wooden sticks stay unbroken. Which single improvement targets the observed failure point? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team tests a craft-stick bridge by stacking steel washers in the center until it collapses at 14 washers. Every time it breaks, the middle tape joint peels open while the wooden sticks stay unbroken. Which single improvement targets the observed failure point? Answer with a single key word, number, tap, or card choice.",
-    "A team tests a craft-stick bridge by stacking steel washers in the center until it collapses at 14 washers. Every time it breaks, the middle tape joint peels open while the wooden sticks stay unbroken. Which single improvement targets the observed failure point? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful prototype testing logs, washers or pennies for load tests, masking tape, and craft sticks on the desk, a team tests a craft-stick bridge by stacking steel washers in the center until it collapses at 14 washers. Every time it breaks, the middle tape joint peels open while the wooden sticks stay unbroken. Which single improvement targets the observed failure point? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-3-independent", title: "Test a model to find weak points: independent check",
     skillId: S_ngss35Ets13, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-3"],
@@ -712,10 +613,8 @@ const activities: Activity[] = [
   }, [
     "Nadia tests a paper parachute carrying a 30 g clay figure from a 2-meter balcony. On Trial 1, two strings snap right where they tie through punched holes in the tissue canopy. Which plan runs a fair redesign test? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nadia tests a paper parachute carrying a 30 g clay figure from a 2-meter balcony. On Trial 1, two strings snap right where they tie through punched holes in the tissue canopy. Which plan runs a fair redesign test? Answer with a single key word, number, tap, or card choice.",
-    "Nadia tests a paper parachute carrying a 30 g clay figure from a 2-meter balcony. On Trial 1, two strings snap right where they tie through punched holes in the tissue canopy. Which plan runs a fair redesign test? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful prototype testing logs, washers or pennies for load tests, masking tape, and craft sticks on the desk, nadia tests a paper parachute carrying a 30 g clay figure from a 2-meter balcony. On Trial 1, two strings snap right where they tie through punched holes in the tissue canopy. Which plan runs a fair redesign test? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-3-match", title: "Test a model to find weak points: sort and match",
     skillId: S_ngss35Ets13, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-3"],
@@ -729,10 +628,8 @@ const activities: Activity[] = [
   }, [
     "Four groups tested homemade wind-powered sail cars in front of a classroom fan. Sort each test action into Fair test targeting a weak point or Unfair or unfocused change. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Four groups tested homemade wind-powered sail cars in front of a classroom fan. Sort each test action into Fair test targeting a weak point or Unfair or unfocused change. Tap, slide, or name each matching pair.",
-    "Four groups tested homemade wind-powered sail cars in front of a classroom fan. Sort each test action into Fair test targeting a weak point or Unfair or unfocused change. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful prototype testing logs, washers or pennies for load tests, masking tape, and craft sticks on the desk, four groups tested homemade wind-powered sail cars in front of a classroom fan. Sort each test action into Fair test targeting a weak point or Unfair or unfocused change. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-3-check", title: "Test a model to find weak points: formative check",
     skillId: S_ngss35Ets13, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-3","rubric-cards"],
@@ -741,10 +638,8 @@ const activities: Activity[] = [
   }, [
     "An egg-drop padded box cracked an egg from a 1.5-meter drop because the foam slid to one corner on impact, leaving the egg touching bare cardboard. What should the next test record? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An egg-drop padded box cracked an egg from a 1.5-meter drop because the foam slid to one corner on impact, leaving the egg touching bare cardboard. What should the next test record? Answer with a single key word, number, tap, or card choice.",
-    "An egg-drop padded box cracked an egg from a 1.5-meter drop because the foam slid to one corner on impact, leaving the egg touching bare cardboard. What should the next test record? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful prototype testing logs, washers or pennies for load tests, masking tape, and craft sticks on the desk, an egg-drop padded box cracked an egg from a 1.5-meter drop because the foam slid to one corner on impact, leaving the egg touching bare cardboard. What should the next test record? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-3-reteach", title: "Test a model to find weak points: another way in",
     skillId: S_ngss35Ets13, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-5-ets1-3","steps"],
@@ -752,10 +647,8 @@ const activities: Activity[] = [
   }, [
     "Think like a doctor checking a prototype: first keep the test conditions steady so you can spot the exact weak point, such as a tipping base or a leaking seam. Second, write down where the breakdown happened. Third, fix just that one part and run the exact same test again. If you change three things AND change the test load at once, you will never know which change actually solved the problem. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think like a doctor checking a prototype: first keep the test conditions steady so you can spot the exact weak point, such as a tipping base or a leaking seam. Second, write down where the breakdown happened. Third, fix just that one part and run the exact same test again. If you change three things AND change the test load at once, you will never know which change actually solved the problem. Listen or read along; use a key word, tap, or card when ready.",
-    "Think like a doctor checking a prototype: first keep the test conditions steady so you can spot the exact weak point, such as a tipping base or a leaking seam. Second, write down where the breakdown happened. Third, fix just that one part and run the exact same test again. If you change three things AND change the test load at once, you will never know which change actually solved the problem. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful prototype testing logs, washers or pennies for load tests, masking tape, and craft sticks mirroring the lesson board while reading aloud; no response is required yet. Say: Think like a doctor checking a prototype: first keep the test conditions steady so you can spot the exact weak point, such as a tipping base or a leaking seam. Second, write down where the breakdown happened. Third, fix just that one part and run the exact same test again. If you change three things AND change the test load at once, you will never know which change actually solved the problem.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-3-transfer", title: "Test a model to find weak points: home cardboard phone stand",
     skillId: S_ngss35Ets13, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -765,10 +658,8 @@ const activities: Activity[] = [
   }, [
     "Luis folds a cardboard tablet stand for video calls, and it tips backward whenever he taps the top of the screen. Which single redesign keeps his test fair and fixes the failure point? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Luis folds a cardboard tablet stand for video calls, and it tips backward whenever he taps the top of the screen. Which single redesign keeps his test fair and fixes the failure point? Answer with a single key word, number, tap, or card choice.",
-    "Luis folds a cardboard tablet stand for video calls, and it tips backward whenever he taps the top of the screen. Which single redesign keeps his test fair and fixes the failure point? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful prototype testing logs, washers or pennies for load tests, masking tape, and craft sticks on the desk, luis folds a cardboard tablet stand for video calls, and it tips backward whenever he taps the top of the screen. Which single redesign keeps his test fair and fixes the failure point? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-5-ets1-3-show", title: "Test a model to find weak points: show what you know",
     skillId: S_ngss35Ets13, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-5-ets1-3","rubric-cards","help-cards"],
@@ -778,10 +669,8 @@ const activities: Activity[] = [
   }, [
     "A foil-boat prototype holds 18 pennies before water pours over its low front bow while the back stays high and dry. Which redesign and retest plan follows fair engineering practice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A foil-boat prototype holds 18 pennies before water pours over its low front bow while the back stays high and dry. Which redesign and retest plan follows fair engineering practice? Answer with a single key word, number, tap, or card choice.",
-    "A foil-boat prototype holds 18 pennies before water pours over its low front bow while the back stays high and dry. Which redesign and retest plan follows fair engineering practice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful prototype testing logs, washers or pennies for load tests, masking tape, and craft sticks on the desk, a foil-boat prototype holds 18 pennies before water pours over its low front bow while the back stays high and dry. Which redesign and retest plan follows fair engineering practice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess2-2-instruction", title: "Climates around the world: worked example",
     skillId: S_ngss3Ess22, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ess2-2","steps"],
@@ -789,10 +678,8 @@ const activities: Activity[] = [
   }, [
     "Weather tells you what the air feels like today, while climate describes the typical temperature and precipitation pattern a world region experiences over many decades. Geographers and scientists read climate maps, rainfall charts, and regional texts to compare zones around Earth. Near the equator, tropical rainforest regions stay warm year-round with heavy rain, while arid desert regions stay very dry with wide swings between hot days and cool nights, and polar regions stay freezing most of the year with little precipitation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Weather tells you what the air feels like today, while climate describes the typical temperature and precipitation pattern a world region experiences over many decades. Geographers and scientists read climate maps, rainfall charts, and regional texts to compare zones around Earth. Near the equator, tropical rainforest regions stay warm year-round with heavy rain, while arid desert regions stay very dry with wide swings between hot days and cool nights, and polar regions stay freezing most of the year with little precipitation. Listen or read along; use a key word, tap, or card when ready.",
-    "Weather tells you what the air feels like today, while climate describes the typical temperature and precipitation pattern a world region experiences over many decades. Geographers and scientists read climate maps, rainfall charts, and regional texts to compare zones around Earth. Near the equator, tropical rainforest regions stay warm year-round with heavy rain, while arid desert regions stay very dry with wide swings between hot days and cool nights, and polar regions stay freezing most of the year with little precipitation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world climate-zone maps, regional temperature and rainfall tables, and nonfiction climate cards mirroring the lesson board while reading aloud; no response is required yet. Say: Weather tells you what the air feels like today, while climate describes the typical temperature and precipitation pattern a world region experiences over many decades. Geographers and scientists read climate maps, rainfall charts, and regional texts to compare zones around Earth. Near the equator, tropical rainforest regions stay warm year-round with heavy rain, while arid desert regions stay very dry with wide swings between hot days and cool nights, and polar regions stay freezing most of the year with little precipitation.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess2-2-guided", title: "Climates around the world: guided practice",
     skillId: S_ngss3Ess22, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ess2-2","steps"],
@@ -801,10 +688,8 @@ const activities: Activity[] = [
   }, [
     "A world climate table compares two cities over 30 years: Manaus, Brazil averages 27 degrees C year-round with 2,300 mm of rain per year; Cairo, Egypt averages 22 degrees C with only 25 mm of rain per year. Which conclusion accurately combines this climate evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A world climate table compares two cities over 30 years: Manaus, Brazil averages 27 degrees C year-round with 2,300 mm of rain per year; Cairo, Egypt averages 22 degrees C with only 25 mm of rain per year. Which conclusion accurately combines this climate evidence? Answer with a single key word, number, tap, or card choice.",
-    "A world climate table compares two cities over 30 years: Manaus, Brazil averages 27 degrees C year-round with 2,300 mm of rain per year; Cairo, Egypt averages 22 degrees C with only 25 mm of rain per year. Which conclusion accurately combines this climate evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world climate-zone maps, regional temperature and rainfall tables, and nonfiction climate cards on the desk, a world climate table compares two cities over 30 years: Manaus, Brazil averages 27 degrees C year-round with 2,300 mm of rain per year; Cairo, Egypt averages 22 degrees C with only 25 mm of rain per year. Which conclusion accurately combines this climate evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess2-2-independent", title: "Climates around the world: independent check",
     skillId: S_ngss3Ess22, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ess2-2"],
@@ -813,10 +698,8 @@ const activities: Activity[] = [
   }, [
     "A climate atlas shows Barrow, Alaska averages below 0 degrees C for nine months a year and gets about 115 mm of yearly precipitation, mostly as snow. Miami, Florida averages above 20 degrees C every month and receives about 1,570 mm of rain. How do these two regions' climates differ? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A climate atlas shows Barrow, Alaska averages below 0 degrees C for nine months a year and gets about 115 mm of yearly precipitation, mostly as snow. Miami, Florida averages above 20 degrees C every month and receives about 1,570 mm of rain. How do these two regions' climates differ? Answer with a single key word, number, tap, or card choice.",
-    "A climate atlas shows Barrow, Alaska averages below 0 degrees C for nine months a year and gets about 115 mm of yearly precipitation, mostly as snow. Miami, Florida averages above 20 degrees C every month and receives about 1,570 mm of rain. How do these two regions' climates differ? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world climate-zone maps, regional temperature and rainfall tables, and nonfiction climate cards on the desk, a climate atlas shows Barrow, Alaska averages below 0 degrees C for nine months a year and gets about 115 mm of yearly precipitation, mostly as snow. Miami, Florida averages above 20 degrees C every month and receives about 1,570 mm of rain. How do these two regions' climates differ? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess2-2-match", title: "Climates around the world: sort and match",
     skillId: S_ngss3Ess22, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ess2-2"],
@@ -830,10 +713,8 @@ const activities: Activity[] = [
   }, [
     "Read four regional climate summaries taken from a 30-year world atlas. Sort each summary into its matching climate region. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Read four regional climate summaries taken from a 30-year world atlas. Sort each summary into its matching climate region. Tap, slide, or name each matching pair.",
-    "Read four regional climate summaries taken from a 30-year world atlas. Sort each summary into its matching climate region. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful world climate-zone maps, regional temperature and rainfall tables, and nonfiction climate cards on the desk, read four regional climate summaries taken from a 30-year world atlas. Sort each summary into its matching climate region. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess2-2-check", title: "Climates around the world: formative check",
     skillId: S_ngss3Ess22, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ess2-2","rubric-cards"],
@@ -842,10 +723,8 @@ const activities: Activity[] = [
   }, [
     "A student says, 'It rained hard in Phoenix, Arizona today, so Phoenix must have a rainy rainforest climate.' Which correction uses climate data accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student says, 'It rained hard in Phoenix, Arizona today, so Phoenix must have a rainy rainforest climate.' Which correction uses climate data accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student says, 'It rained hard in Phoenix, Arizona today, so Phoenix must have a rainy rainforest climate.' Which correction uses climate data accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world climate-zone maps, regional temperature and rainfall tables, and nonfiction climate cards on the desk, a student says, 'It rained hard in Phoenix, Arizona today, so Phoenix must have a rainy rainforest climate.' Which correction uses climate data accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess2-2-reteach", title: "Climates around the world: another way in",
     skillId: S_ngss3Ess22, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ess2-2","steps"],
@@ -853,10 +732,8 @@ const activities: Activity[] = [
   }, [
     "When comparing climates from maps and tables, always check two clues together: typical temperature across the whole year and typical yearly precipitation (rain plus snow). Do not trust a single day's forecast. Putting both clues side by side—warm and wet, warm and dry, four-season moderate, or cold and dry—lets you describe how any two world regions differ and point straight to the map or chart that backs you up. Follow the worked example step by step; replay or pause any part before continuing.",
     "When comparing climates from maps and tables, always check two clues together: typical temperature across the whole year and typical yearly precipitation (rain plus snow). Do not trust a single day's forecast. Putting both clues side by side—warm and wet, warm and dry, four-season moderate, or cold and dry—lets you describe how any two world regions differ and point straight to the map or chart that backs you up. Listen or read along; use a key word, tap, or card when ready.",
-    "When comparing climates from maps and tables, always check two clues together: typical temperature across the whole year and typical yearly precipitation (rain plus snow). Do not trust a single day's forecast. Putting both clues side by side—warm and wet, warm and dry, four-season moderate, or cold and dry—lets you describe how any two world regions differ and point straight to the map or chart that backs you up. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world climate-zone maps, regional temperature and rainfall tables, and nonfiction climate cards mirroring the lesson board while reading aloud; no response is required yet. Say: When comparing climates from maps and tables, always check two clues together: typical temperature across the whole year and typical yearly precipitation (rain plus snow). Do not trust a single day's forecast. Putting both clues side by side—warm and wet, warm and dry, four-season moderate, or cold and dry—lets you describe how any two world regions differ and point straight to the map or chart that backs you up.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess2-2-transfer", title: "Climates around the world: pen-pal packing guide",
     skillId: S_ngss3Ess22, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -866,10 +743,8 @@ const activities: Activity[] = [
   }, [
     "Your class is writing packing advice for a pen pal moving from a temperate town (four seasons, 950 mm yearly rain) to a tropical coastal city (28 degrees C every month, 2,400 mm yearly rain). Using the climate charts, what comparison helps most? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class is writing packing advice for a pen pal moving from a temperate town (four seasons, 950 mm yearly rain) to a tropical coastal city (28 degrees C every month, 2,400 mm yearly rain). Using the climate charts, what comparison helps most? Answer with a single key word, number, tap, or card choice.",
-    "Your class is writing packing advice for a pen pal moving from a temperate town (four seasons, 950 mm yearly rain) to a tropical coastal city (28 degrees C every month, 2,400 mm yearly rain). Using the climate charts, what comparison helps most? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world climate-zone maps, regional temperature and rainfall tables, and nonfiction climate cards on the desk, your class is writing packing advice for a pen pal moving from a temperate town (four seasons, 950 mm yearly rain) to a tropical coastal city (28 degrees C every month, 2,400 mm yearly rain). Using the climate charts, what comparison helps most? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess2-2-show", title: "Climates around the world: show what you know",
     skillId: S_ngss3Ess22, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ess2-2","rubric-cards","help-cards"],
@@ -879,10 +754,8 @@ const activities: Activity[] = [
   }, [
     "An atlas table gives 30-year averages: Region X = 26 degrees C all year, 2,600 mm rain; Region Y = -12 degrees C winter and 5 degrees C summer, 180 mm precipitation. Which statement compares the two world regions accurately using the table? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An atlas table gives 30-year averages: Region X = 26 degrees C all year, 2,600 mm rain; Region Y = -12 degrees C winter and 5 degrees C summer, 180 mm precipitation. Which statement compares the two world regions accurately using the table? Answer with a single key word, number, tap, or card choice.",
-    "An atlas table gives 30-year averages: Region X = 26 degrees C all year, 2,600 mm rain; Region Y = -12 degrees C winter and 5 degrees C summer, 180 mm precipitation. Which statement compares the two world regions accurately using the table? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world climate-zone maps, regional temperature and rainfall tables, and nonfiction climate cards on the desk, an atlas table gives 30-year averages: Region X = 26 degrees C all year, 2,600 mm rain; Region Y = -12 degrees C winter and 5 degrees C summer, 180 mm precipitation. Which statement compares the two world regions accurately using the table? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess3-1-instruction", title: "Does this hazard plan hold up?: worked example",
     skillId: S_ngss3Ess31, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ess3-1","steps"],
@@ -890,10 +763,8 @@ const activities: Activity[] = [
   }, [
     "People cannot stop hurricanes, floods, lightning, or blizzards from happening, but engineers design structures that lessen the damage those weather hazards cause. To judge whether a hazard plan holds up, make a clear claim about how well it protects people or buildings and back it up with evidence of how the design works. For instance, a lightning rod protects a barn because its metal pole and thick copper cable carry electrical charge safely into the ground instead of through the wooden roof. Follow the worked example step by step; replay or pause any part before continuing.",
     "People cannot stop hurricanes, floods, lightning, or blizzards from happening, but engineers design structures that lessen the damage those weather hazards cause. To judge whether a hazard plan holds up, make a clear claim about how well it protects people or buildings and back it up with evidence of how the design works. For instance, a lightning rod protects a barn because its metal pole and thick copper cable carry electrical charge safely into the ground instead of through the wooden roof. Listen or read along; use a key word, tap, or card when ready.",
-    "People cannot stop hurricanes, floods, lightning, or blizzards from happening, but engineers design structures that lessen the damage those weather hazards cause. To judge whether a hazard plan holds up, make a clear claim about how well it protects people or buildings and back it up with evidence of how the design works. For instance, a lightning rod protects a barn because its metal pole and thick copper cable carry electrical charge safely into the ground instead of through the wooden roof. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful weather-hazard design cards, flood-wall and roof-tie diagrams, and claim-evidence checklists mirroring the lesson board while reading aloud; no response is required yet. Say: People cannot stop hurricanes, floods, lightning, or blizzards from happening, but engineers design structures that lessen the damage those weather hazards cause. To judge whether a hazard plan holds up, make a clear claim about how well it protects people or buildings and back it up with evidence of how the design works. For instance, a lightning rod protects a barn because its metal pole and thick copper cable carry electrical charge safely into the ground instead of through the wooden roof.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess3-1-guided", title: "Does this hazard plan hold up?: guided practice",
     skillId: S_ngss3Ess31, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ess3-1","steps"],
@@ -902,10 +773,8 @@ const activities: Activity[] = [
   }, [
     "A river town builds earthen levees and floodgates along its low riverbank before spring snowmelt. Which claim-and-evidence statement best evaluates this weather-hazard design? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A river town builds earthen levees and floodgates along its low riverbank before spring snowmelt. Which claim-and-evidence statement best evaluates this weather-hazard design? Answer with a single key word, number, tap, or card choice.",
-    "A river town builds earthen levees and floodgates along its low riverbank before spring snowmelt. Which claim-and-evidence statement best evaluates this weather-hazard design? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weather-hazard design cards, flood-wall and roof-tie diagrams, and claim-evidence checklists on the desk, a river town builds earthen levees and floodgates along its low riverbank before spring snowmelt. Which claim-and-evidence statement best evaluates this weather-hazard design? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess3-1-independent", title: "Does this hazard plan hold up?: independent check",
     skillId: S_ngss3Ess31, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ess3-1"],
@@ -914,10 +783,8 @@ const activities: Activity[] = [
   }, [
     "Coastal builders install metal hurricane straps linking roof rafters tightly to wall studs. A wind-tunnel test shows roofs with straps stayed attached during 180 km/h gusts while unstrapped roofs lifted off. Which claim is supported by this evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Coastal builders install metal hurricane straps linking roof rafters tightly to wall studs. A wind-tunnel test shows roofs with straps stayed attached during 180 km/h gusts while unstrapped roofs lifted off. Which claim is supported by this evidence? Answer with a single key word, number, tap, or card choice.",
-    "Coastal builders install metal hurricane straps linking roof rafters tightly to wall studs. A wind-tunnel test shows roofs with straps stayed attached during 180 km/h gusts while unstrapped roofs lifted off. Which claim is supported by this evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weather-hazard design cards, flood-wall and roof-tie diagrams, and claim-evidence checklists on the desk, coastal builders install metal hurricane straps linking roof rafters tightly to wall studs. A wind-tunnel test shows roofs with straps stayed attached during 180 km/h gusts while unstrapped roofs lifted off. Which claim is supported by this evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess3-1-match", title: "Does this hazard plan hold up?: sort and match",
     skillId: S_ngss3Ess31, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ess3-1"],
@@ -931,10 +798,8 @@ const activities: Activity[] = [
   }, [
     "Match each weather-hazard engineering design to the specific way it lessens damage. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each weather-hazard engineering design to the specific way it lessens damage. Tap, slide, or name each matching pair.",
-    "Match each weather-hazard engineering design to the specific way it lessens damage. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful weather-hazard design cards, flood-wall and roof-tie diagrams, and claim-evidence checklists on the desk, match each weather-hazard engineering design to the specific way it lessens damage. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess3-1-check", title: "Does this hazard plan hold up?: formative check",
     skillId: S_ngss3Ess31, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ess3-1","rubric-cards"],
@@ -943,10 +808,8 @@ const activities: Activity[] = [
   }, [
     "A neighborhood proposes painting wooden fences bright blue to protect homes from flash floods. Why does this proposal fail to hold up under scientific evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A neighborhood proposes painting wooden fences bright blue to protect homes from flash floods. Why does this proposal fail to hold up under scientific evidence? Answer with a single key word, number, tap, or card choice.",
-    "A neighborhood proposes painting wooden fences bright blue to protect homes from flash floods. Why does this proposal fail to hold up under scientific evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weather-hazard design cards, flood-wall and roof-tie diagrams, and claim-evidence checklists on the desk, a neighborhood proposes painting wooden fences bright blue to protect homes from flash floods. Why does this proposal fail to hold up under scientific evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess3-1-reteach", title: "Does this hazard plan hold up?: another way in",
     skillId: S_ngss3Ess31, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ess3-1","steps"],
@@ -954,10 +817,8 @@ const activities: Activity[] = [
   }, [
     "When evaluating a weather-hazard design, ask two practical questions: First, what exact danger does this hazard bring—rising water, flying debris, lightning charge, or heavy snow weight? Second, how does the design's shape or material reduce that danger? A strong claim states whether the design helps AND names the mechanism or test evidence proving it, such as raised piers keeping water beneath the floor. Follow the worked example step by step; replay or pause any part before continuing.",
     "When evaluating a weather-hazard design, ask two practical questions: First, what exact danger does this hazard bring—rising water, flying debris, lightning charge, or heavy snow weight? Second, how does the design's shape or material reduce that danger? A strong claim states whether the design helps AND names the mechanism or test evidence proving it, such as raised piers keeping water beneath the floor. Listen or read along; use a key word, tap, or card when ready.",
-    "When evaluating a weather-hazard design, ask two practical questions: First, what exact danger does this hazard bring—rising water, flying debris, lightning charge, or heavy snow weight? Second, how does the design's shape or material reduce that danger? A strong claim states whether the design helps AND names the mechanism or test evidence proving it, such as raised piers keeping water beneath the floor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful weather-hazard design cards, flood-wall and roof-tie diagrams, and claim-evidence checklists mirroring the lesson board while reading aloud; no response is required yet. Say: When evaluating a weather-hazard design, ask two practical questions: First, what exact danger does this hazard bring—rising water, flying debris, lightning charge, or heavy snow weight? Second, how does the design's shape or material reduce that danger? A strong claim states whether the design helps AND names the mechanism or test evidence proving it, such as raised piers keeping water beneath the floor.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess3-1-transfer", title: "Does this hazard plan hold up?: schoolyard storm-drain check",
     skillId: S_ngss3Ess31, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -967,10 +828,8 @@ const activities: Activity[] = [
   }, [
     "After heavy storms flooded the school soccer field, engineers planted a deep rain garden filled with gravel and thirsty native grasses beside the field. After the next two storms, standing water drained in 20 minutes instead of lasting two days. Which statement evaluates this solution with evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After heavy storms flooded the school soccer field, engineers planted a deep rain garden filled with gravel and thirsty native grasses beside the field. After the next two storms, standing water drained in 20 minutes instead of lasting two days. Which statement evaluates this solution with evidence? Answer with a single key word, number, tap, or card choice.",
-    "After heavy storms flooded the school soccer field, engineers planted a deep rain garden filled with gravel and thirsty native grasses beside the field. After the next two storms, standing water drained in 20 minutes instead of lasting two days. Which statement evaluates this solution with evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weather-hazard design cards, flood-wall and roof-tie diagrams, and claim-evidence checklists on the desk, after heavy storms flooded the school soccer field, engineers planted a deep rain garden filled with gravel and thirsty native grasses beside the field. After the next two storms, standing water drained in 20 minutes instead of lasting two days. Which statement evaluates this solution with evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ess3-1-show", title: "Does this hazard plan hold up?: show what you know",
     skillId: S_ngss3Ess31, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ess3-1","rubric-cards","help-cards"],
@@ -980,10 +839,8 @@ const activities: Activity[] = [
   }, [
     "A mountain school sits where heavy winter snow piles on flat roofs. One plan adds steel roof braces and a sloped metal cover so snow slides safely into a fenced yard; a second plan puts space heaters on classroom desks. Which claim about the first plan is supported by evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mountain school sits where heavy winter snow piles on flat roofs. One plan adds steel roof braces and a sloped metal cover so snow slides safely into a fenced yard; a second plan puts space heaters on classroom desks. Which claim about the first plan is supported by evidence? Answer with a single key word, number, tap, or card choice.",
-    "A mountain school sits where heavy winter snow piles on flat roofs. One plan adds steel roof braces and a sloped metal cover so snow slides safely into a fenced yard; a second plan puts space heaters on classroom desks. Which claim about the first plan is supported by evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weather-hazard design cards, flood-wall and roof-tie diagrams, and claim-evidence checklists on the desk, a mountain school sits where heavy winter snow piles on flat roofs. One plan adds steel roof braces and a sloped metal cover so snow slides safely into a fenced yard; a second plan puts space heaters on classroom desks. Which claim about the first plan is supported by evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls2-1-instruction", title: "Why animals form groups: worked example",
     skillId: S_ngss3Ls21, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls2-1","steps"],
@@ -991,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "While some animals live alone, many species form groups—such as wolf packs, honeybee hives, musk-ox herds, and meerkat clans—because living together improves their odds of surviving. Group members can spot predators sooner, defend young in a circle, hunt prey larger than one animal could catch alone, or huddle tightly to conserve body warmth in bitter cold. A strong science argument names a specific animal group and links its group behavior directly to a survival advantage. Follow the worked example step by step; replay or pause any part before continuing.",
     "While some animals live alone, many species form groups—such as wolf packs, honeybee hives, musk-ox herds, and meerkat clans—because living together improves their odds of surviving. Group members can spot predators sooner, defend young in a circle, hunt prey larger than one animal could catch alone, or huddle tightly to conserve body warmth in bitter cold. A strong science argument names a specific animal group and links its group behavior directly to a survival advantage. Listen or read along; use a key word, tap, or card when ready.",
-    "While some animals live alone, many species form groups—such as wolf packs, honeybee hives, musk-ox herds, and meerkat clans—because living together improves their odds of surviving. Group members can spot predators sooner, defend young in a circle, hunt prey larger than one animal could catch alone, or huddle tightly to conserve body warmth in bitter cold. A strong science argument names a specific animal group and links its group behavior directly to a survival advantage. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful animal-group field cards, survival-benefit sorting mats, and observation charts mirroring the lesson board while reading aloud; no response is required yet. Say: While some animals live alone, many species form groups—such as wolf packs, honeybee hives, musk-ox herds, and meerkat clans—because living together improves their odds of surviving. Group members can spot predators sooner, defend young in a circle, hunt prey larger than one animal could catch alone, or huddle tightly to conserve body warmth in bitter cold. A strong science argument names a specific animal group and links its group behavior directly to a survival advantage.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls2-1-guided", title: "Why animals form groups: guided practice",
     skillId: S_ngss3Ls21, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls2-1","steps"],
@@ -1003,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "Emperor penguins stand pressed tightly together in large huddles during Antarctic blizzards, taking turns rotating from the windy outer rim into the warmer center. Which argument best explains how this group behavior helps them survive? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Emperor penguins stand pressed tightly together in large huddles during Antarctic blizzards, taking turns rotating from the windy outer rim into the warmer center. Which argument best explains how this group behavior helps them survive? Answer with a single key word, number, tap, or card choice.",
-    "Emperor penguins stand pressed tightly together in large huddles during Antarctic blizzards, taking turns rotating from the windy outer rim into the warmer center. Which argument best explains how this group behavior helps them survive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful animal-group field cards, survival-benefit sorting mats, and observation charts on the desk, emperor penguins stand pressed tightly together in large huddles during Antarctic blizzards, taking turns rotating from the windy outer rim into the warmer center. Which argument best explains how this group behavior helps them survive? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls2-1-independent", title: "Why animals form groups: independent check",
     skillId: S_ngss3Ls21, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls2-1"],
@@ -1015,10 +868,8 @@ const activities: Activity[] = [
   }, [
     "Biologists observed that a single wolf rarely catches a healthy adult elk, whereas a coordinated pack of six wolves can track and bring down an elk that feeds the whole pack. What does this observation support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Biologists observed that a single wolf rarely catches a healthy adult elk, whereas a coordinated pack of six wolves can track and bring down an elk that feeds the whole pack. What does this observation support? Answer with a single key word, number, tap, or card choice.",
-    "Biologists observed that a single wolf rarely catches a healthy adult elk, whereas a coordinated pack of six wolves can track and bring down an elk that feeds the whole pack. What does this observation support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful animal-group field cards, survival-benefit sorting mats, and observation charts on the desk, biologists observed that a single wolf rarely catches a healthy adult elk, whereas a coordinated pack of six wolves can track and bring down an elk that feeds the whole pack. What does this observation support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls2-1-match", title: "Why animals form groups: sort and match",
     skillId: S_ngss3Ls21, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls2-1"],
@@ -1032,10 +883,8 @@ const activities: Activity[] = [
   }, [
     "Match each animal group behavior to the survival benefit it provides. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each animal group behavior to the survival benefit it provides. Tap, slide, or name each matching pair.",
-    "Match each animal group behavior to the survival benefit it provides. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful animal-group field cards, survival-benefit sorting mats, and observation charts on the desk, match each animal group behavior to the survival benefit it provides. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls2-1-check", title: "Why animals form groups: formative check",
     skillId: S_ngss3Ls21, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ls2-1","rubric-cards"],
@@ -1044,10 +893,8 @@ const activities: Activity[] = [
   }, [
     "Fish data show that a lone minnow in open water is caught by a heron 60% of the time, while a minnow inside a tight school of 40 fish is caught only 12% of the time. Which argument does this data support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Fish data show that a lone minnow in open water is caught by a heron 60% of the time, while a minnow inside a tight school of 40 fish is caught only 12% of the time. Which argument does this data support? Answer with a single key word, number, tap, or card choice.",
-    "Fish data show that a lone minnow in open water is caught by a heron 60% of the time, while a minnow inside a tight school of 40 fish is caught only 12% of the time. Which argument does this data support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful animal-group field cards, survival-benefit sorting mats, and observation charts on the desk, fish data show that a lone minnow in open water is caught by a heron 60% of the time, while a minnow inside a tight school of 40 fish is caught only 12% of the time. Which argument does this data support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls2-1-reteach", title: "Why animals form groups: another way in",
     skillId: S_ngss3Ls21, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls2-1","steps"],
@@ -1055,10 +902,8 @@ const activities: Activity[] = [
   }, [
     "To build an argument about animal groups, connect two concrete pieces: what the group DOES together and how that action solves a real survival challenge. Ask yourself: Does the group help them stay warm, find food, protect babies, or watch for danger? Pointing to a real behavior—like adult elephants surrounding a calf or geese flying in a V to save energy—turns a general idea into solid scientific evidence. Follow the worked example step by step; replay or pause any part before continuing.",
     "To build an argument about animal groups, connect two concrete pieces: what the group DOES together and how that action solves a real survival challenge. Ask yourself: Does the group help them stay warm, find food, protect babies, or watch for danger? Pointing to a real behavior—like adult elephants surrounding a calf or geese flying in a V to save energy—turns a general idea into solid scientific evidence. Listen or read along; use a key word, tap, or card when ready.",
-    "To build an argument about animal groups, connect two concrete pieces: what the group DOES together and how that action solves a real survival challenge. Ask yourself: Does the group help them stay warm, find food, protect babies, or watch for danger? Pointing to a real behavior—like adult elephants surrounding a calf or geese flying in a V to save energy—turns a general idea into solid scientific evidence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful animal-group field cards, survival-benefit sorting mats, and observation charts mirroring the lesson board while reading aloud; no response is required yet. Say: To build an argument about animal groups, connect two concrete pieces: what the group DOES together and how that action solves a real survival challenge. Ask yourself: Does the group help them stay warm, find food, protect babies, or watch for danger? Pointing to a real behavior—like adult elephants surrounding a calf or geese flying in a V to save energy—turns a general idea into solid scientific evidence.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls2-1-transfer", title: "Why animals form groups: nature-center pond observation",
     skillId: S_ngss3Ls21, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -1068,10 +913,8 @@ const activities: Activity[] = [
   }, [
     "At a wetland overlook, you watch twenty red-winged blackbirds swoop and call loudly together until a raccoon retreats from their reed nests. Which survival argument fits what you observed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a wetland overlook, you watch twenty red-winged blackbirds swoop and call loudly together until a raccoon retreats from their reed nests. Which survival argument fits what you observed? Answer with a single key word, number, tap, or card choice.",
-    "At a wetland overlook, you watch twenty red-winged blackbirds swoop and call loudly together until a raccoon retreats from their reed nests. Which survival argument fits what you observed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful animal-group field cards, survival-benefit sorting mats, and observation charts on the desk, at a wetland overlook, you watch twenty red-winged blackbirds swoop and call loudly together until a raccoon retreats from their reed nests. Which survival argument fits what you observed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls2-1-show", title: "Why animals form groups: show what you know",
     skillId: S_ngss3Ls21, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ls2-1","rubric-cards","help-cards"],
@@ -1081,10 +924,8 @@ const activities: Activity[] = [
   }, [
     "Leafcutter ants live in colonies where some ants slice leaves, others carry pieces underground, others tend fungus gardens for food, and larger soldiers guard the trails. Which argument best uses this evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Leafcutter ants live in colonies where some ants slice leaves, others carry pieces underground, others tend fungus gardens for food, and larger soldiers guard the trails. Which argument best uses this evidence? Answer with a single key word, number, tap, or card choice.",
-    "Leafcutter ants live in colonies where some ants slice leaves, others carry pieces underground, others tend fungus gardens for food, and larger soldiers guard the trails. Which argument best uses this evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful animal-group field cards, survival-benefit sorting mats, and observation charts on the desk, leafcutter ants live in colonies where some ants slice leaves, others carry pieces underground, others tend fungus gardens for food, and larger soldiers guard the trails. Which argument best uses this evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-1-instruction", title: "Traits run in families: worked example",
     skillId: S_ngss3Ls31, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls3-1","steps"],
@@ -1092,10 +933,8 @@ const activities: Activity[] = [
   }, [
     "Plants and animals pass inherited traits—such as leaf shape, flower color, beak form, or fur markings—from parents to their offspring. That is why ducklings look like ducks and tomato seeds grow into tomato plants rather than sunflowers. Yet even among brothers and sisters from the exact same parents, traits show natural variation: one puppy may have wider white paws or a slightly shorter tail than its littermates. Studying family trait tables reveals both resemblance to parents and variation among siblings. Follow the worked example step by step; replay or pause any part before continuing.",
     "Plants and animals pass inherited traits—such as leaf shape, flower color, beak form, or fur markings—from parents to their offspring. That is why ducklings look like ducks and tomato seeds grow into tomato plants rather than sunflowers. Yet even among brothers and sisters from the exact same parents, traits show natural variation: one puppy may have wider white paws or a slightly shorter tail than its littermates. Studying family trait tables reveals both resemblance to parents and variation among siblings. Listen or read along; use a key word, tap, or card when ready.",
-    "Plants and animals pass inherited traits—such as leaf shape, flower color, beak form, or fur markings—from parents to their offspring. That is why ducklings look like ducks and tomato seeds grow into tomato plants rather than sunflowers. Yet even among brothers and sisters from the exact same parents, traits show natural variation: one puppy may have wider white paws or a slightly shorter tail than its littermates. Studying family trait tables reveals both resemblance to parents and variation among siblings. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful plant and animal family-trait cards, pea-pod and litter data tables, and Venn-comparison boards mirroring the lesson board while reading aloud; no response is required yet. Say: Plants and animals pass inherited traits—such as leaf shape, flower color, beak form, or fur markings—from parents to their offspring. That is why ducklings look like ducks and tomato seeds grow into tomato plants rather than sunflowers. Yet even among brothers and sisters from the exact same parents, traits show natural variation: one puppy may have wider white paws or a slightly shorter tail than its littermates. Studying family trait tables reveals both resemblance to parents and variation among siblings.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-1-guided", title: "Traits run in families: guided practice",
     skillId: S_ngss3Ls31, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls3-1","steps"],
@@ -1104,10 +943,8 @@ const activities: Activity[] = [
   }, [
     "Two spotted border collie parents have a litter of four puppies. All four have floppy ears and black-and-white fur like their parents, yet Puppy 1 has a white face stripe, Puppy 2 has one black eye patch, Puppy 3 has speckled legs, and Puppy 4 has a mostly black chest. What two ideas does this litter table demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two spotted border collie parents have a litter of four puppies. All four have floppy ears and black-and-white fur like their parents, yet Puppy 1 has a white face stripe, Puppy 2 has one black eye patch, Puppy 3 has speckled legs, and Puppy 4 has a mostly black chest. What two ideas does this litter table demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "Two spotted border collie parents have a litter of four puppies. All four have floppy ears and black-and-white fur like their parents, yet Puppy 1 has a white face stripe, Puppy 2 has one black eye patch, Puppy 3 has speckled legs, and Puppy 4 has a mostly black chest. What two ideas does this litter table demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant and animal family-trait cards, pea-pod and litter data tables, and Venn-comparison boards on the desk, two spotted border collie parents have a litter of four puppies. All four have floppy ears and black-and-white fur like their parents, yet Puppy 1 has a white face stripe, Puppy 2 has one black eye patch, Puppy 3 has speckled legs, and Puppy 4 has a mostly black chest. What two ideas does this litter table demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-1-independent", title: "Traits run in families: independent check",
     skillId: S_ngss3Ls31, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls3-1"],
@@ -1116,10 +953,8 @@ const activities: Activity[] = [
   }, [
     "A gardener collects seeds from a tall purple-flowered pea plant and grows six offspring plants in identical pots. All six grow climbing tendrils and purple blooms, while their petal widths measure 14 mm, 16 mm, 15 mm, 18 mm, 15 mm, and 17 mm. Which statement matches the data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A gardener collects seeds from a tall purple-flowered pea plant and grows six offspring plants in identical pots. All six grow climbing tendrils and purple blooms, while their petal widths measure 14 mm, 16 mm, 15 mm, 18 mm, 15 mm, and 17 mm. Which statement matches the data? Answer with a single key word, number, tap, or card choice.",
-    "A gardener collects seeds from a tall purple-flowered pea plant and grows six offspring plants in identical pots. All six grow climbing tendrils and purple blooms, while their petal widths measure 14 mm, 16 mm, 15 mm, 18 mm, 15 mm, and 17 mm. Which statement matches the data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant and animal family-trait cards, pea-pod and litter data tables, and Venn-comparison boards on the desk, a gardener collects seeds from a tall purple-flowered pea plant and grows six offspring plants in identical pots. All six grow climbing tendrils and purple blooms, while their petal widths measure 14 mm, 16 mm, 15 mm, 18 mm, 15 mm, and 17 mm. Which statement matches the data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-1-match", title: "Traits run in families: sort and match",
     skillId: S_ngss3Ls31, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls3-1"],
@@ -1133,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "A class studied five bean seedlings sprouted from the same parent pod, plus a parent sunflower card. Sort each observation into Evidence of inherited trait or Evidence of sibling variation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "A class studied five bean seedlings sprouted from the same parent pod, plus a parent sunflower card. Sort each observation into Evidence of inherited trait or Evidence of sibling variation. Tap, slide, or name each matching pair.",
-    "A class studied five bean seedlings sprouted from the same parent pod, plus a parent sunflower card. Sort each observation into Evidence of inherited trait or Evidence of sibling variation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful plant and animal family-trait cards, pea-pod and litter data tables, and Venn-comparison boards on the desk, a class studied five bean seedlings sprouted from the same parent pod, plus a parent sunflower card. Sort each observation into Evidence of inherited trait or Evidence of sibling variation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-1-check", title: "Traits run in families: formative check",
     skillId: S_ngss3Ls31, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ls3-1","rubric-cards"],
@@ -1145,10 +978,8 @@ const activities: Activity[] = [
   }, [
     "Look at a farm table of four lambs from two curly-wooled sheep: Lamb 1 has curly cream wool (3.8 kg), Lamb 2 has curly cream wool with brown ears (4.2 kg), Lamb 3 has curly cream wool (4.0 kg), Lamb 4 has curly tan wool (3.6 kg). Which detail gives evidence of variation within this sibling group? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a farm table of four lambs from two curly-wooled sheep: Lamb 1 has curly cream wool (3.8 kg), Lamb 2 has curly cream wool with brown ears (4.2 kg), Lamb 3 has curly cream wool (4.0 kg), Lamb 4 has curly tan wool (3.6 kg). Which detail gives evidence of variation within this sibling group? Answer with a single key word, number, tap, or card choice.",
-    "Look at a farm table of four lambs from two curly-wooled sheep: Lamb 1 has curly cream wool (3.8 kg), Lamb 2 has curly cream wool with brown ears (4.2 kg), Lamb 3 has curly cream wool (4.0 kg), Lamb 4 has curly tan wool (3.6 kg). Which detail gives evidence of variation within this sibling group? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant and animal family-trait cards, pea-pod and litter data tables, and Venn-comparison boards on the desk, look at a farm table of four lambs from two curly-wooled sheep: Lamb 1 has curly cream wool (3.8 kg), Lamb 2 has curly cream wool with brown ears (4.2 kg), Lamb 3 has curly cream wool (4.0 kg), Lamb 4 has curly tan wool (3.6 kg). Which detail gives evidence of variation within this sibling group? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-1-reteach", title: "Traits run in families: another way in",
     skillId: S_ngss3Ls31, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls3-1","steps"],
@@ -1156,10 +987,8 @@ const activities: Activity[] = [
   }, [
     "When reading a family trait table, look with two lenses: first scan for what stays the same between parents and offspring—that is inheritance, like maple seeds growing jagged maple leaves. Second, scan across the row of brothers and sisters for small differences in size, pattern, or shade—that is variation within a group. Both patterns always appear together in real living populations. Follow the worked example step by step; replay or pause any part before continuing.",
     "When reading a family trait table, look with two lenses: first scan for what stays the same between parents and offspring—that is inheritance, like maple seeds growing jagged maple leaves. Second, scan across the row of brothers and sisters for small differences in size, pattern, or shade—that is variation within a group. Both patterns always appear together in real living populations. Listen or read along; use a key word, tap, or card when ready.",
-    "When reading a family trait table, look with two lenses: first scan for what stays the same between parents and offspring—that is inheritance, like maple seeds growing jagged maple leaves. Second, scan across the row of brothers and sisters for small differences in size, pattern, or shade—that is variation within a group. Both patterns always appear together in real living populations. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful plant and animal family-trait cards, pea-pod and litter data tables, and Venn-comparison boards mirroring the lesson board while reading aloud; no response is required yet. Say: When reading a family trait table, look with two lenses: first scan for what stays the same between parents and offspring—that is inheritance, like maple seeds growing jagged maple leaves. Second, scan across the row of brothers and sisters for small differences in size, pattern, or shade—that is variation within a group. Both patterns always appear together in real living populations.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-1-transfer", title: "Traits run in families: botanical garden seed bed",
     skillId: S_ngss3Ls31, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -1169,10 +998,8 @@ const activities: Activity[] = [
   }, [
     "In a greenhouse bed planted from one red-spotted lily parent, all twelve new lilies bloom with six curved petals and dark spots, yet spot counts per petal range from 9 to 17. What conclusion does this garden bed support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a greenhouse bed planted from one red-spotted lily parent, all twelve new lilies bloom with six curved petals and dark spots, yet spot counts per petal range from 9 to 17. What conclusion does this garden bed support? Answer with a single key word, number, tap, or card choice.",
-    "In a greenhouse bed planted from one red-spotted lily parent, all twelve new lilies bloom with six curved petals and dark spots, yet spot counts per petal range from 9 to 17. What conclusion does this garden bed support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant and animal family-trait cards, pea-pod and litter data tables, and Venn-comparison boards on the desk, in a greenhouse bed planted from one red-spotted lily parent, all twelve new lilies bloom with six curved petals and dark spots, yet spot counts per petal range from 9 to 17. What conclusion does this garden bed support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-1-show", title: "Traits run in families: show what you know",
     skillId: S_ngss3Ls31, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ls3-1","rubric-cards","help-cards"],
@@ -1182,10 +1009,8 @@ const activities: Activity[] = [
   }, [
     "A bird-banding table records four hatchlings from two barn swallows with forked tails and rusty throats. All four grow forked tails and rusty throats, while their wing lengths at fledging measure 112 mm, 116 mm, 114 mm, and 119 mm. Which conclusion uses the data accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bird-banding table records four hatchlings from two barn swallows with forked tails and rusty throats. All four grow forked tails and rusty throats, while their wing lengths at fledging measure 112 mm, 116 mm, 114 mm, and 119 mm. Which conclusion uses the data accurately? Answer with a single key word, number, tap, or card choice.",
-    "A bird-banding table records four hatchlings from two barn swallows with forked tails and rusty throats. All four grow forked tails and rusty throats, while their wing lengths at fledging measure 112 mm, 116 mm, 114 mm, and 119 mm. Which conclusion uses the data accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful plant and animal family-trait cards, pea-pod and litter data tables, and Venn-comparison boards on the desk, a bird-banding table records four hatchlings from two barn swallows with forked tails and rusty throats. All four grow forked tails and rusty throats, while their wing lengths at fledging measure 112 mm, 116 mm, 114 mm, and 119 mm. Which conclusion uses the data accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-2-instruction", title: "The environment shapes traits: worked example",
     skillId: S_ngss3Ls32, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls3-2","steps"],
@@ -1193,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "Not every trait comes strictly from parents; an organism's environment can also shape how its traits develop. Identical plant cuttings placed in full sun grow thick green stems, whereas cuttings from the very same parent grown in dim light stretch pale and spindly. Similarly, a flamingo's bright pink feathers come from pigments in the shrimp and algae it eats, and a tree battered by steady coastal winds leans inland. Comparing genetically similar organisms raised in different surroundings proves when the environment caused the trait difference. Follow the worked example step by step; replay or pause any part before continuing.",
     "Not every trait comes strictly from parents; an organism's environment can also shape how its traits develop. Identical plant cuttings placed in full sun grow thick green stems, whereas cuttings from the very same parent grown in dim light stretch pale and spindly. Similarly, a flamingo's bright pink feathers come from pigments in the shrimp and algae it eats, and a tree battered by steady coastal winds leans inland. Comparing genetically similar organisms raised in different surroundings proves when the environment caused the trait difference. Listen or read along; use a key word, tap, or card when ready.",
-    "Not every trait comes strictly from parents; an organism's environment can also shape how its traits develop. Identical plant cuttings placed in full sun grow thick green stems, whereas cuttings from the very same parent grown in dim light stretch pale and spindly. Similarly, a flamingo's bright pink feathers come from pigments in the shrimp and algae it eats, and a tree battered by steady coastal winds leans inland. Comparing genetically similar organisms raised in different surroundings proves when the environment caused the trait difference. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful twin-plant comparison photos, environmental-factor cards, and cause-and-effect tables mirroring the lesson board while reading aloud; no response is required yet. Say: Not every trait comes strictly from parents; an organism's environment can also shape how its traits develop. Identical plant cuttings placed in full sun grow thick green stems, whereas cuttings from the very same parent grown in dim light stretch pale and spindly. Similarly, a flamingo's bright pink feathers come from pigments in the shrimp and algae it eats, and a tree battered by steady coastal winds leans inland. Comparing genetically similar organisms raised in different surroundings proves when the environment caused the trait difference.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-2-guided", title: "The environment shapes traits: guided practice",
     skillId: S_ngss3Ls32, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls3-2","steps"],
@@ -1205,10 +1028,8 @@ const activities: Activity[] = [
   }, [
     "Two genetically identical hydrangea cuttings are planted in different garden beds. Cutting A grows in acidic soil and blooms bright blue; Cutting B grows in alkaline soil and blooms soft pink. What does this evidence show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two genetically identical hydrangea cuttings are planted in different garden beds. Cutting A grows in acidic soil and blooms bright blue; Cutting B grows in alkaline soil and blooms soft pink. What does this evidence show? Answer with a single key word, number, tap, or card choice.",
-    "Two genetically identical hydrangea cuttings are planted in different garden beds. Cutting A grows in acidic soil and blooms bright blue; Cutting B grows in alkaline soil and blooms soft pink. What does this evidence show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful twin-plant comparison photos, environmental-factor cards, and cause-and-effect tables on the desk, two genetically identical hydrangea cuttings are planted in different garden beds. Cutting A grows in acidic soil and blooms bright blue; Cutting B grows in alkaline soil and blooms soft pink. What does this evidence show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-2-independent", title: "The environment shapes traits: independent check",
     skillId: S_ngss3Ls32, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls3-2"],
@@ -1217,10 +1038,8 @@ const activities: Activity[] = [
   }, [
     "Two littermate Labrador retrievers weigh the same at one year old. Over the next two years, Dog A gets daily walks and measured meals and stays lean (29 kg), while Dog B gets little exercise and frequent table scraps and becomes heavy (39 kg). What caused this weight difference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two littermate Labrador retrievers weigh the same at one year old. Over the next two years, Dog A gets daily walks and measured meals and stays lean (29 kg), while Dog B gets little exercise and frequent table scraps and becomes heavy (39 kg). What caused this weight difference? Answer with a single key word, number, tap, or card choice.",
-    "Two littermate Labrador retrievers weigh the same at one year old. Over the next two years, Dog A gets daily walks and measured meals and stays lean (29 kg), while Dog B gets little exercise and frequent table scraps and becomes heavy (39 kg). What caused this weight difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful twin-plant comparison photos, environmental-factor cards, and cause-and-effect tables on the desk, two littermate Labrador retrievers weigh the same at one year old. Over the next two years, Dog A gets daily walks and measured meals and stays lean (29 kg), while Dog B gets little exercise and frequent table scraps and becomes heavy (39 kg). What caused this weight difference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-2-match", title: "The environment shapes traits: sort and match",
     skillId: S_ngss3Ls32, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls3-2"],
@@ -1234,10 +1053,8 @@ const activities: Activity[] = [
   }, [
     "Sort each observed trait difference into Shaped by the environment or Strictly inherited from parents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each observed trait difference into Shaped by the environment or Strictly inherited from parents. Tap, slide, or name each matching pair.",
-    "Sort each observed trait difference into Shaped by the environment or Strictly inherited from parents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful twin-plant comparison photos, environmental-factor cards, and cause-and-effect tables on the desk, sort each observed trait difference into Shaped by the environment or Strictly inherited from parents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-2-check", title: "The environment shapes traits: formative check",
     skillId: S_ngss3Ls32, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ls3-2","rubric-cards"],
@@ -1246,10 +1063,8 @@ const activities: Activity[] = [
   }, [
     "A student grows two trays of identical grass seeds. Tray 1 gets 50 mL of water every other day and grows 14 cm tall; Tray 2 gets 10 mL of water once a week and grows 4 cm tall. Why does this prove environment shaped stem height? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student grows two trays of identical grass seeds. Tray 1 gets 50 mL of water every other day and grows 14 cm tall; Tray 2 gets 10 mL of water once a week and grows 4 cm tall. Why does this prove environment shaped stem height? Answer with a single key word, number, tap, or card choice.",
-    "A student grows two trays of identical grass seeds. Tray 1 gets 50 mL of water every other day and grows 14 cm tall; Tray 2 gets 10 mL of water once a week and grows 4 cm tall. Why does this prove environment shaped stem height? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful twin-plant comparison photos, environmental-factor cards, and cause-and-effect tables on the desk, a student grows two trays of identical grass seeds. Tray 1 gets 50 mL of water every other day and grows 14 cm tall; Tray 2 gets 10 mL of water once a week and grows 4 cm tall. Why does this prove environment shaped stem height? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-2-reteach", title: "The environment shapes traits: another way in",
     skillId: S_ngss3Ls32, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls3-2","steps"],
@@ -1257,10 +1072,8 @@ const activities: Activity[] = [
   }, [
     "How can you tell an environmental trait apart from an inherited one? Look for a 'same start, different surroundings' clue. When two seeds from the same pod, two cuttings from the same bush, or two siblings live in different light, water, food, or wind conditions and turn out differently, the environment caused that difference. Always name the exact outside factor—like drought, soil minerals, or diet—in your explanation. Follow the worked example step by step; replay or pause any part before continuing.",
     "How can you tell an environmental trait apart from an inherited one? Look for a 'same start, different surroundings' clue. When two seeds from the same pod, two cuttings from the same bush, or two siblings live in different light, water, food, or wind conditions and turn out differently, the environment caused that difference. Always name the exact outside factor—like drought, soil minerals, or diet—in your explanation. Listen or read along; use a key word, tap, or card when ready.",
-    "How can you tell an environmental trait apart from an inherited one? Look for a 'same start, different surroundings' clue. When two seeds from the same pod, two cuttings from the same bush, or two siblings live in different light, water, food, or wind conditions and turn out differently, the environment caused that difference. Always name the exact outside factor—like drought, soil minerals, or diet—in your explanation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful twin-plant comparison photos, environmental-factor cards, and cause-and-effect tables mirroring the lesson board while reading aloud; no response is required yet. Say: How can you tell an environmental trait apart from an inherited one? Look for a 'same start, different surroundings' clue. When two seeds from the same pod, two cuttings from the same bush, or two siblings live in different light, water, food, or wind conditions and turn out differently, the environment caused that difference. Always name the exact outside factor—like drought, soil minerals, or diet—in your explanation.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-2-transfer", title: "The environment shapes traits: backyard vegetable patch",
     skillId: S_ngss3Ls32, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -1270,10 +1083,8 @@ const activities: Activity[] = [
   }, [
     "A gardener plants seeds from one zucchini packet in two beds. Bed 1 has rich compost and produces 1.2 kg zucchinis; Bed 2 has packed clay soil and produces 0.4 kg zucchinis. How should the gardener explain the size gap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A gardener plants seeds from one zucchini packet in two beds. Bed 1 has rich compost and produces 1.2 kg zucchinis; Bed 2 has packed clay soil and produces 0.4 kg zucchinis. How should the gardener explain the size gap? Answer with a single key word, number, tap, or card choice.",
-    "A gardener plants seeds from one zucchini packet in two beds. Bed 1 has rich compost and produces 1.2 kg zucchinis; Bed 2 has packed clay soil and produces 0.4 kg zucchinis. How should the gardener explain the size gap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful twin-plant comparison photos, environmental-factor cards, and cause-and-effect tables on the desk, a gardener plants seeds from one zucchini packet in two beds. Bed 1 has rich compost and produces 1.2 kg zucchinis; Bed 2 has packed clay soil and produces 0.4 kg zucchinis. How should the gardener explain the size gap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls3-2-show", title: "The environment shapes traits: show what you know",
     skillId: S_ngss3Ls32, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ls3-2","rubric-cards","help-cards"],
@@ -1283,10 +1094,8 @@ const activities: Activity[] = [
   }, [
     "Two young goldfish from the same hatch are placed in separate tanks. Fish 1 lives in a spacious filtered tank with balanced food and grows 11 cm long; Fish 2 lives in a tiny crowded bowl with scarce food and stays 5 cm long. Which explanation uses this evidence accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two young goldfish from the same hatch are placed in separate tanks. Fish 1 lives in a spacious filtered tank with balanced food and grows 11 cm long; Fish 2 lives in a tiny crowded bowl with scarce food and stays 5 cm long. Which explanation uses this evidence accurately? Answer with a single key word, number, tap, or card choice.",
-    "Two young goldfish from the same hatch are placed in separate tanks. Fish 1 lives in a spacious filtered tank with balanced food and grows 11 cm long; Fish 2 lives in a tiny crowded bowl with scarce food and stays 5 cm long. Which explanation uses this evidence accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful twin-plant comparison photos, environmental-factor cards, and cause-and-effect tables on the desk, two young goldfish from the same hatch are placed in separate tanks. Fish 1 lives in a spacious filtered tank with balanced food and grows 11 cm long; Fish 2 lives in a tiny crowded bowl with scarce food and stays 5 cm long. Which explanation uses this evidence accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-1-instruction", title: "What fossils tell us: worked example",
     skillId: S_ngss3Ls41, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-1","steps"],
@@ -1294,10 +1103,8 @@ const activities: Activity[] = [
   }, [
     "Fossils are preserved remains or traces—like shells, bones, leaf prints, and footprints—of organisms that lived long ago. By comparing a fossil's body structures to living plants and animals, paleontologists identify what kind of organism it was: fins and gill plates point to fish, while broad flat fronds point to woodland ferns. Even better, the location of fossils reveals ancient environments. Finding marine clam shells and coral fossils inside dry desert limestone is strong evidence that an ancient ocean once covered that land. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fossils are preserved remains or traces—like shells, bones, leaf prints, and footprints—of organisms that lived long ago. By comparing a fossil's body structures to living plants and animals, paleontologists identify what kind of organism it was: fins and gill plates point to fish, while broad flat fronds point to woodland ferns. Even better, the location of fossils reveals ancient environments. Finding marine clam shells and coral fossils inside dry desert limestone is strong evidence that an ancient ocean once covered that land. Listen or read along; use a key word, tap, or card when ready.",
-    "Fossils are preserved remains or traces—like shells, bones, leaf prints, and footprints—of organisms that lived long ago. By comparing a fossil's body structures to living plants and animals, paleontologists identify what kind of organism it was: fins and gill plates point to fish, while broad flat fronds point to woodland ferns. Even better, the location of fossils reveals ancient environments. Finding marine clam shells and coral fossils inside dry desert limestone is strong evidence that an ancient ocean once covered that land. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fossil cast replicas (ammonite, fern, shark tooth, trilobite), magnifying lenses, and habitat clue charts mirroring the lesson board while reading aloud; no response is required yet. Say: Fossils are preserved remains or traces—like shells, bones, leaf prints, and footprints—of organisms that lived long ago. By comparing a fossil's body structures to living plants and animals, paleontologists identify what kind of organism it was: fins and gill plates point to fish, while broad flat fronds point to woodland ferns. Even better, the location of fossils reveals ancient environments. Finding marine clam shells and coral fossils inside dry desert limestone is strong evidence that an ancient ocean once covered that land.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-1-guided", title: "What fossils tell us: guided practice",
     skillId: S_ngss3Ls41, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-1","steps"],
@@ -1306,10 +1113,8 @@ const activities: Activity[] = [
   }, [
     "Geologists hiking high on a dry, rocky hillside in Utah uncover layers of sandstone packed with fossilized oyster shells and coiled sea-snail shells. What is the best inference about that area long ago? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Geologists hiking high on a dry, rocky hillside in Utah uncover layers of sandstone packed with fossilized oyster shells and coiled sea-snail shells. What is the best inference about that area long ago? Answer with a single key word, number, tap, or card choice.",
-    "Geologists hiking high on a dry, rocky hillside in Utah uncover layers of sandstone packed with fossilized oyster shells and coiled sea-snail shells. What is the best inference about that area long ago? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fossil cast replicas (ammonite, fern, shark tooth, trilobite), magnifying lenses, and habitat clue charts on the desk, geologists hiking high on a dry, rocky hillside in Utah uncover layers of sandstone packed with fossilized oyster shells and coiled sea-snail shells. What is the best inference about that area long ago? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-1-independent", title: "What fossils tell us: independent check",
     skillId: S_ngss3Ls41, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-1"],
@@ -1318,10 +1123,8 @@ const activities: Activity[] = [
   }, [
     "Scientists digging in icy Antarctica unearth fossilized tree trunks and wide leafy fern impressions preserved in dark stone. What does this fossil evidence indicate about Antarctica's distant past? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Scientists digging in icy Antarctica unearth fossilized tree trunks and wide leafy fern impressions preserved in dark stone. What does this fossil evidence indicate about Antarctica's distant past? Answer with a single key word, number, tap, or card choice.",
-    "Scientists digging in icy Antarctica unearth fossilized tree trunks and wide leafy fern impressions preserved in dark stone. What does this fossil evidence indicate about Antarctica's distant past? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fossil cast replicas (ammonite, fern, shark tooth, trilobite), magnifying lenses, and habitat clue charts on the desk, scientists digging in icy Antarctica unearth fossilized tree trunks and wide leafy fern impressions preserved in dark stone. What does this fossil evidence indicate about Antarctica's distant past? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-1-match", title: "What fossils tell us: sort and match",
     skillId: S_ngss3Ls41, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-1"],
@@ -1335,10 +1138,8 @@ const activities: Activity[] = [
   }, [
     "Examine four fossil finds and match each fossil clue to the ancient environment it indicates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Examine four fossil finds and match each fossil clue to the ancient environment it indicates. Tap, slide, or name each matching pair.",
-    "Examine four fossil finds and match each fossil clue to the ancient environment it indicates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fossil cast replicas (ammonite, fern, shark tooth, trilobite), magnifying lenses, and habitat clue charts on the desk, examine four fossil finds and match each fossil clue to the ancient environment it indicates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-1-check", title: "What fossils tell us: formative check",
     skillId: S_ngss3Ls41, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-1","rubric-cards"],
@@ -1347,10 +1148,8 @@ const activities: Activity[] = [
   }, [
     "A museum displays a fossil cast showing sharp, jagged triangular teeth and a fin outline, beside a second cast showing flat grinding molars and hooves. What can you infer about the two organisms? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum displays a fossil cast showing sharp, jagged triangular teeth and a fin outline, beside a second cast showing flat grinding molars and hooves. What can you infer about the two organisms? Answer with a single key word, number, tap, or card choice.",
-    "A museum displays a fossil cast showing sharp, jagged triangular teeth and a fin outline, beside a second cast showing flat grinding molars and hooves. What can you infer about the two organisms? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fossil cast replicas (ammonite, fern, shark tooth, trilobite), magnifying lenses, and habitat clue charts on the desk, a museum displays a fossil cast showing sharp, jagged triangular teeth and a fin outline, beside a second cast showing flat grinding molars and hooves. What can you infer about the two organisms? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-1-reteach", title: "What fossils tell us: another way in",
     skillId: S_ngss3Ls41, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-1","steps"],
@@ -1358,10 +1157,8 @@ const activities: Activity[] = [
   }, [
     "Read every fossil like a two-part detective clue. Clue 1 (Body Parts): Look at teeth, fins, wings, shells, or leaves to tell what type of organism left the print. Clue 2 (Habitat Match): Ask where an organism with those parts needed to live—salt water, fresh river, humid forest, or dry plain. When that ancient habitat looks totally different from the rocks you see today, the fossil proves the environment changed dramatically over deep time. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read every fossil like a two-part detective clue. Clue 1 (Body Parts): Look at teeth, fins, wings, shells, or leaves to tell what type of organism left the print. Clue 2 (Habitat Match): Ask where an organism with those parts needed to live—salt water, fresh river, humid forest, or dry plain. When that ancient habitat looks totally different from the rocks you see today, the fossil proves the environment changed dramatically over deep time. Listen or read along; use a key word, tap, or card when ready.",
-    "Read every fossil like a two-part detective clue. Clue 1 (Body Parts): Look at teeth, fins, wings, shells, or leaves to tell what type of organism left the print. Clue 2 (Habitat Match): Ask where an organism with those parts needed to live—salt water, fresh river, humid forest, or dry plain. When that ancient habitat looks totally different from the rocks you see today, the fossil proves the environment changed dramatically over deep time. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fossil cast replicas (ammonite, fern, shark tooth, trilobite), magnifying lenses, and habitat clue charts mirroring the lesson board while reading aloud; no response is required yet. Say: Read every fossil like a two-part detective clue. Clue 1 (Body Parts): Look at teeth, fins, wings, shells, or leaves to tell what type of organism left the print. Clue 2 (Habitat Match): Ask where an organism with those parts needed to live—salt water, fresh river, humid forest, or dry plain. When that ancient habitat looks totally different from the rocks you see today, the fossil proves the environment changed dramatically over deep time.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-1-transfer", title: "What fossils tell us: state-park canyon quarry",
     skillId: S_ngss3Ls41, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -1371,10 +1168,8 @@ const activities: Activity[] = [
   }, [
     "During a field trip to a dry canyon wall, students spot three-toed dinosaur footprints beside ripple marks hardened in stone. What ancient setting does this combination of fossils suggest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a field trip to a dry canyon wall, students spot three-toed dinosaur footprints beside ripple marks hardened in stone. What ancient setting does this combination of fossils suggest? Answer with a single key word, number, tap, or card choice.",
-    "During a field trip to a dry canyon wall, students spot three-toed dinosaur footprints beside ripple marks hardened in stone. What ancient setting does this combination of fossils suggest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fossil cast replicas (ammonite, fern, shark tooth, trilobite), magnifying lenses, and habitat clue charts on the desk, during a field trip to a dry canyon wall, students spot three-toed dinosaur footprints beside ripple marks hardened in stone. What ancient setting does this combination of fossils suggest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-1-show", title: "What fossils tell us: show what you know",
     skillId: S_ngss3Ls41, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-1","rubric-cards","help-cards"],
@@ -1384,10 +1179,8 @@ const activities: Activity[] = [
   }, [
     "A rock slab collected from a grassy Kansas meadow contains fossilized fish skeletons and sea-lily stems. Which statement accurately uses this fossil evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rock slab collected from a grassy Kansas meadow contains fossilized fish skeletons and sea-lily stems. Which statement accurately uses this fossil evidence? Answer with a single key word, number, tap, or card choice.",
-    "A rock slab collected from a grassy Kansas meadow contains fossilized fish skeletons and sea-lily stems. Which statement accurately uses this fossil evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fossil cast replicas (ammonite, fern, shark tooth, trilobite), magnifying lenses, and habitat clue charts on the desk, a rock slab collected from a grassy Kansas meadow contains fossilized fish skeletons and sea-lily stems. Which statement accurately uses this fossil evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-2-instruction", title: "Small differences, big advantages: worked example",
     skillId: S_ngss3Ls42, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-2","steps"],
@@ -1395,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Even within the exact same species, individuals vary in traits like spine thickness, coat shade, running stamina, or flower scent. When an environmental pressure hits—such as hungry predators, drought, or cold snaps—one version of a trait can give certain individuals a survival or reproduction edge. Those better-suited individuals live longer, find mates more often, and pass their helpful traits to offspring. Using comparison data lets us explain specifically why one individual has an advantage over another of the same species. Follow the worked example step by step; replay or pause any part before continuing.",
     "Even within the exact same species, individuals vary in traits like spine thickness, coat shade, running stamina, or flower scent. When an environmental pressure hits—such as hungry predators, drought, or cold snaps—one version of a trait can give certain individuals a survival or reproduction edge. Those better-suited individuals live longer, find mates more often, and pass their helpful traits to offspring. Using comparison data lets us explain specifically why one individual has an advantage over another of the same species. Listen or read along; use a key word, tap, or card when ready.",
-    "Even within the exact same species, individuals vary in traits like spine thickness, coat shade, running stamina, or flower scent. When an environmental pressure hits—such as hungry predators, drought, or cold snaps—one version of a trait can give certain individuals a survival or reproduction edge. Those better-suited individuals live longer, find mates more often, and pass their helpful traits to offspring. Using comparison data lets us explain specifically why one individual has an advantage over another of the same species. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful species variation-card decks, habitat-pressure scenario strips, and survival tally charts mirroring the lesson board while reading aloud; no response is required yet. Say: Even within the exact same species, individuals vary in traits like spine thickness, coat shade, running stamina, or flower scent. When an environmental pressure hits—such as hungry predators, drought, or cold snaps—one version of a trait can give certain individuals a survival or reproduction edge. Those better-suited individuals live longer, find mates more often, and pass their helpful traits to offspring. Using comparison data lets us explain specifically why one individual has an advantage over another of the same species.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-2-guided", title: "Small differences, big advantages: guided practice",
     skillId: S_ngss3Ls42, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-2","steps"],
@@ -1407,10 +1198,8 @@ const activities: Activity[] = [
   }, [
     "On a pale sandy beach, two beach mice of the same species live side by side: Mouse A has light tan fur and Mouse B has dark brown fur. Owls hunt the beach every night. Field counts show 18 of 20 light mice survived the month compared to 5 of 20 dark mice. Which explanation uses the evidence accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a pale sandy beach, two beach mice of the same species live side by side: Mouse A has light tan fur and Mouse B has dark brown fur. Owls hunt the beach every night. Field counts show 18 of 20 light mice survived the month compared to 5 of 20 dark mice. Which explanation uses the evidence accurately? Answer with a single key word, number, tap, or card choice.",
-    "On a pale sandy beach, two beach mice of the same species live side by side: Mouse A has light tan fur and Mouse B has dark brown fur. Owls hunt the beach every night. Field counts show 18 of 20 light mice survived the month compared to 5 of 20 dark mice. Which explanation uses the evidence accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful species variation-card decks, habitat-pressure scenario strips, and survival tally charts on the desk, on a pale sandy beach, two beach mice of the same species live side by side: Mouse A has light tan fur and Mouse B has dark brown fur. Owls hunt the beach every night. Field counts show 18 of 20 light mice survived the month compared to 5 of 20 dark mice. Which explanation uses the evidence accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-2-independent", title: "Small differences, big advantages: independent check",
     skillId: S_ngss3Ls42, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-2"],
@@ -1419,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "Two desert cacti of the same species grow near hungry jackrabbits. Cactus 1 has sparse short spines (4 per cm); Cactus 2 has dense long spines (14 per cm). Over a dry summer, rabbits chewed 80% of sparse-spined cacti but only 15% of dense-spined cacti. Which individual is more likely to survive and produce seeds? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two desert cacti of the same species grow near hungry jackrabbits. Cactus 1 has sparse short spines (4 per cm); Cactus 2 has dense long spines (14 per cm). Over a dry summer, rabbits chewed 80% of sparse-spined cacti but only 15% of dense-spined cacti. Which individual is more likely to survive and produce seeds? Answer with a single key word, number, tap, or card choice.",
-    "Two desert cacti of the same species grow near hungry jackrabbits. Cactus 1 has sparse short spines (4 per cm); Cactus 2 has dense long spines (14 per cm). Over a dry summer, rabbits chewed 80% of sparse-spined cacti but only 15% of dense-spined cacti. Which individual is more likely to survive and produce seeds? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful species variation-card decks, habitat-pressure scenario strips, and survival tally charts on the desk, two desert cacti of the same species grow near hungry jackrabbits. Cactus 1 has sparse short spines (4 per cm); Cactus 2 has dense long spines (14 per cm). Over a dry summer, rabbits chewed 80% of sparse-spined cacti but only 15% of dense-spined cacti. Which individual is more likely to survive and produce seeds? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-2-match", title: "Small differences, big advantages: sort and match",
     skillId: S_ngss3Ls42, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-2"],
@@ -1436,10 +1223,8 @@ const activities: Activity[] = [
   }, [
     "Match each trait variation within a species to the specific survival or reproduction advantage it provides. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each trait variation within a species to the specific survival or reproduction advantage it provides. Tap, slide, or name each matching pair.",
-    "Match each trait variation within a species to the specific survival or reproduction advantage it provides. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful species variation-card decks, habitat-pressure scenario strips, and survival tally charts on the desk, match each trait variation within a species to the specific survival or reproduction advantage it provides. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-2-check", title: "Small differences, big advantages: formative check",
     skillId: S_ngss3Ls42, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-2","rubric-cards"],
@@ -1448,10 +1233,8 @@ const activities: Activity[] = [
   }, [
     "In a forest of dark-barked trees, a species of moth appears in light gray and charcoal-black forms. Bird-feeding data: birds ate 34 light moths and 9 charcoal moths in one week. What explains the difference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a forest of dark-barked trees, a species of moth appears in light gray and charcoal-black forms. Bird-feeding data: birds ate 34 light moths and 9 charcoal moths in one week. What explains the difference? Answer with a single key word, number, tap, or card choice.",
-    "In a forest of dark-barked trees, a species of moth appears in light gray and charcoal-black forms. Bird-feeding data: birds ate 34 light moths and 9 charcoal moths in one week. What explains the difference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful species variation-card decks, habitat-pressure scenario strips, and survival tally charts on the desk, in a forest of dark-barked trees, a species of moth appears in light gray and charcoal-black forms. Bird-feeding data: birds ate 34 light moths and 9 charcoal moths in one week. What explains the difference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-2-reteach", title: "Small differences, big advantages: another way in",
     skillId: S_ngss3Ls42, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-2","steps"],
@@ -1459,10 +1242,8 @@ const activities: Activity[] = [
   }, [
     "Always link three pieces when explaining a trait advantage: the variation between two individuals of the SAME species, the real pressure they face (like predators, drought, or attracting pollinators), and the data showing who did better. A trait is not 'good' everywhere—thick fur helps in an Arctic freeze, whereas thin fur helps in a desert heat wave. Naming both the pressure and the data makes your explanation airtight. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always link three pieces when explaining a trait advantage: the variation between two individuals of the SAME species, the real pressure they face (like predators, drought, or attracting pollinators), and the data showing who did better. A trait is not 'good' everywhere—thick fur helps in an Arctic freeze, whereas thin fur helps in a desert heat wave. Naming both the pressure and the data makes your explanation airtight. Listen or read along; use a key word, tap, or card when ready.",
-    "Always link three pieces when explaining a trait advantage: the variation between two individuals of the SAME species, the real pressure they face (like predators, drought, or attracting pollinators), and the data showing who did better. A trait is not 'good' everywhere—thick fur helps in an Arctic freeze, whereas thin fur helps in a desert heat wave. Naming both the pressure and the data makes your explanation airtight. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful species variation-card decks, habitat-pressure scenario strips, and survival tally charts mirroring the lesson board while reading aloud; no response is required yet. Say: Always link three pieces when explaining a trait advantage: the variation between two individuals of the SAME species, the real pressure they face (like predators, drought, or attracting pollinators), and the data showing who did better. A trait is not 'good' everywhere—thick fur helps in an Arctic freeze, whereas thin fur helps in a desert heat wave. Naming both the pressure and the data makes your explanation airtight.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-2-transfer", title: "Small differences, big advantages: school meadow pollinator count",
     skillId: S_ngss3Ls42, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -1472,10 +1253,8 @@ const activities: Activity[] = [
   }, [
     "In a clover patch of one species, wide-petaled blossoms received 42 bee visits in an hour while narrow-petaled blossoms received 16 visits. Which reproduction edge does this count reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a clover patch of one species, wide-petaled blossoms received 42 bee visits in an hour while narrow-petaled blossoms received 16 visits. Which reproduction edge does this count reveal? Answer with a single key word, number, tap, or card choice.",
-    "In a clover patch of one species, wide-petaled blossoms received 42 bee visits in an hour while narrow-petaled blossoms received 16 visits. Which reproduction edge does this count reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful species variation-card decks, habitat-pressure scenario strips, and survival tally charts on the desk, in a clover patch of one species, wide-petaled blossoms received 42 bee visits in an hour while narrow-petaled blossoms received 16 visits. Which reproduction edge does this count reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-2-show", title: "Small differences, big advantages: show what you know",
     skillId: S_ngss3Ls42, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-2","rubric-cards","help-cards"],
@@ -1485,10 +1264,8 @@ const activities: Activity[] = [
   }, [
     "A table compares two individuals of the same finch species during a drought when only hard, thick-shelled seeds remain: Finch A has a thin 7 mm beak (cracked 2 seeds in 5 minutes); Finch B has a stout 12 mm beak (cracked 19 seeds in 5 minutes). Which explanation is backed by the data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A table compares two individuals of the same finch species during a drought when only hard, thick-shelled seeds remain: Finch A has a thin 7 mm beak (cracked 2 seeds in 5 minutes); Finch B has a stout 12 mm beak (cracked 19 seeds in 5 minutes). Which explanation is backed by the data? Answer with a single key word, number, tap, or card choice.",
-    "A table compares two individuals of the same finch species during a drought when only hard, thick-shelled seeds remain: Finch A has a thin 7 mm beak (cracked 2 seeds in 5 minutes); Finch B has a stout 12 mm beak (cracked 19 seeds in 5 minutes). Which explanation is backed by the data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful species variation-card decks, habitat-pressure scenario strips, and survival tally charts on the desk, a table compares two individuals of the same finch species during a drought when only hard, thick-shelled seeds remain: Finch A has a thin 7 mm beak (cracked 2 seeds in 5 minutes); Finch B has a stout 12 mm beak (cracked 19 seeds in 5 minutes). Which explanation is backed by the data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-3-instruction", title: "Who survives where?: worked example",
     skillId: S_ngss3Ls43, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-3","steps"],
@@ -1496,10 +1273,8 @@ const activities: Activity[] = [
   }, [
     "Every habitat supplies a distinct mix of temperature, water, shelter, and food. Because organisms have specialized body structures and needs, any single habitat lets some organisms thrive, lets others barely get by, and leaves others unable to survive at all. In a hot, dry desert, a kangaroo rat thrives without drinking liquid water, a visiting hawk gets by while hunting along the edge, and a freshwater trout cannot survive because it needs cool flowing water for its gills. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every habitat supplies a distinct mix of temperature, water, shelter, and food. Because organisms have specialized body structures and needs, any single habitat lets some organisms thrive, lets others barely get by, and leaves others unable to survive at all. In a hot, dry desert, a kangaroo rat thrives without drinking liquid water, a visiting hawk gets by while hunting along the edge, and a freshwater trout cannot survive because it needs cool flowing water for its gills. Listen or read along; use a key word, tap, or card when ready.",
-    "Every habitat supplies a distinct mix of temperature, water, shelter, and food. Because organisms have specialized body structures and needs, any single habitat lets some organisms thrive, lets others barely get by, and leaves others unable to survive at all. In a hot, dry desert, a kangaroo rat thrives without drinking liquid water, a visiting hawk gets by while hunting along the edge, and a freshwater trout cannot survive because it needs cool flowing water for its gills. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful habitat profile boards (desert, wetland, coral reef, arctic tundra) and organism-need cards mirroring the lesson board while reading aloud; no response is required yet. Say: Every habitat supplies a distinct mix of temperature, water, shelter, and food. Because organisms have specialized body structures and needs, any single habitat lets some organisms thrive, lets others barely get by, and leaves others unable to survive at all. In a hot, dry desert, a kangaroo rat thrives without drinking liquid water, a visiting hawk gets by while hunting along the edge, and a freshwater trout cannot survive because it needs cool flowing water for its gills.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-3-guided", title: "Who survives where?: guided practice",
     skillId: S_ngss3Ls43, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-3","steps"],
@@ -1508,10 +1283,8 @@ const activities: Activity[] = [
   }, [
     "A freshwater marsh has warm shallow water, muddy banks, reeds, and plenty of insects, but freezes solid only briefly in mild winters. Which set accurately sorts a bullfrog, a visiting deer, and a saltwater clownfish for this marsh? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A freshwater marsh has warm shallow water, muddy banks, reeds, and plenty of insects, but freezes solid only briefly in mild winters. Which set accurately sorts a bullfrog, a visiting deer, and a saltwater clownfish for this marsh? Answer with a single key word, number, tap, or card choice.",
-    "A freshwater marsh has warm shallow water, muddy banks, reeds, and plenty of insects, but freezes solid only briefly in mild winters. Which set accurately sorts a bullfrog, a visiting deer, and a saltwater clownfish for this marsh? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful habitat profile boards (desert, wetland, coral reef, arctic tundra) and organism-need cards on the desk, a freshwater marsh has warm shallow water, muddy banks, reeds, and plenty of insects, but freezes solid only briefly in mild winters. Which set accurately sorts a bullfrog, a visiting deer, and a saltwater clownfish for this marsh? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-3-independent", title: "Who survives where?: independent check",
     skillId: S_ngss3Ls43, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-3"],
@@ -1520,10 +1293,8 @@ const activities: Activity[] = [
   }, [
     "An Arctic tundra habitat has frozen ground, icy winds, low mosses, and temperatures below freezing for most of the year. Using organism-need evidence, why can a tropical banana tree NOT survive there? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An Arctic tundra habitat has frozen ground, icy winds, low mosses, and temperatures below freezing for most of the year. Using organism-need evidence, why can a tropical banana tree NOT survive there? Answer with a single key word, number, tap, or card choice.",
-    "An Arctic tundra habitat has frozen ground, icy winds, low mosses, and temperatures below freezing for most of the year. Using organism-need evidence, why can a tropical banana tree NOT survive there? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful habitat profile boards (desert, wetland, coral reef, arctic tundra) and organism-need cards on the desk, an Arctic tundra habitat has frozen ground, icy winds, low mosses, and temperatures below freezing for most of the year. Using organism-need evidence, why can a tropical banana tree NOT survive there? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-3-match", title: "Who survives where?: sort and match",
     skillId: S_ngss3Ls43, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-3"],
@@ -1537,10 +1308,8 @@ const activities: Activity[] = [
   }, [
     "Consider a hot, arid Sonoran Desert habitat (less than 200 mm yearly rain, scorching summer sun, sandy soil). Sort each organism into Thrives well, Barely gets by, or Cannot survive. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Consider a hot, arid Sonoran Desert habitat (less than 200 mm yearly rain, scorching summer sun, sandy soil). Sort each organism into Thrives well, Barely gets by, or Cannot survive. Tap, slide, or name each matching pair.",
-    "Consider a hot, arid Sonoran Desert habitat (less than 200 mm yearly rain, scorching summer sun, sandy soil). Sort each organism into Thrives well, Barely gets by, or Cannot survive. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful habitat profile boards (desert, wetland, coral reef, arctic tundra) and organism-need cards on the desk, consider a hot, arid Sonoran Desert habitat (less than 200 mm yearly rain, scorching summer sun, sandy soil). Sort each organism into Thrives well, Barely gets by, or Cannot survive. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-3-check", title: "Who survives where?: formative check",
     skillId: S_ngss3Ls43, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-3","rubric-cards"],
@@ -1549,10 +1318,8 @@ const activities: Activity[] = [
   }, [
     "A shady northern spruce forest has cool temperatures, acidic pine-needle soil, and dim light on the forest floor. Which plant will thrive best there and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A shady northern spruce forest has cool temperatures, acidic pine-needle soil, and dim light on the forest floor. Which plant will thrive best there and why? Answer with a single key word, number, tap, or card choice.",
-    "A shady northern spruce forest has cool temperatures, acidic pine-needle soil, and dim light on the forest floor. Which plant will thrive best there and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful habitat profile boards (desert, wetland, coral reef, arctic tundra) and organism-need cards on the desk, a shady northern spruce forest has cool temperatures, acidic pine-needle soil, and dim light on the forest floor. Which plant will thrive best there and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-3-reteach", title: "Who survives where?: another way in",
     skillId: S_ngss3Ls43, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-3","steps"],
@@ -1560,10 +1327,8 @@ const activities: Activity[] = [
   }, [
     "To judge who survives where, put the habitat's conditions on one side and the organism's non-negotiable needs on the other. Check four needs: water type and amount, temperature range, food source, and shelter. If all four needs match closely, the organism thrives. If one or two needs are scarce, it struggles. If an essential need—like salt water for a sea star or unfrozen water for a lily pad—is missing completely, it cannot survive there. Follow the worked example step by step; replay or pause any part before continuing.",
     "To judge who survives where, put the habitat's conditions on one side and the organism's non-negotiable needs on the other. Check four needs: water type and amount, temperature range, food source, and shelter. If all four needs match closely, the organism thrives. If one or two needs are scarce, it struggles. If an essential need—like salt water for a sea star or unfrozen water for a lily pad—is missing completely, it cannot survive there. Listen or read along; use a key word, tap, or card when ready.",
-    "To judge who survives where, put the habitat's conditions on one side and the organism's non-negotiable needs on the other. Check four needs: water type and amount, temperature range, food source, and shelter. If all four needs match closely, the organism thrives. If one or two needs are scarce, it struggles. If an essential need—like salt water for a sea star or unfrozen water for a lily pad—is missing completely, it cannot survive there. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful habitat profile boards (desert, wetland, coral reef, arctic tundra) and organism-need cards mirroring the lesson board while reading aloud; no response is required yet. Say: To judge who survives where, put the habitat's conditions on one side and the organism's non-negotiable needs on the other. Check four needs: water type and amount, temperature range, food source, and shelter. If all four needs match closely, the organism thrives. If one or two needs are scarce, it struggles. If an essential need—like salt water for a sea star or unfrozen water for a lily pad—is missing completely, it cannot survive there.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-3-transfer", title: "Who survives where?: classroom terrarium planning",
     skillId: S_ngss3Ls43, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -1573,10 +1338,8 @@ const activities: Activity[] = [
   }, [
     "Students design a sealed, misted glass terrarium filled with damp moss and low indirect light. Which organism should NOT be placed inside because its habitat needs clash with damp shade? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students design a sealed, misted glass terrarium filled with damp moss and low indirect light. Which organism should NOT be placed inside because its habitat needs clash with damp shade? Answer with a single key word, number, tap, or card choice.",
-    "Students design a sealed, misted glass terrarium filled with damp moss and low indirect light. Which organism should NOT be placed inside because its habitat needs clash with damp shade? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful habitat profile boards (desert, wetland, coral reef, arctic tundra) and organism-need cards on the desk, students design a sealed, misted glass terrarium filled with damp moss and low indirect light. Which organism should NOT be placed inside because its habitat needs clash with damp shade? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-3-show", title: "Who survives where?: show what you know",
     skillId: S_ngss3Ls43, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-3","rubric-cards","help-cards"],
@@ -1586,10 +1349,8 @@ const activities: Activity[] = [
   }, [
     "A fast-flowing, icy mountain stream stays near 8 degrees C with rocky rapids and abundant aquatic insects. Which argument accurately predicts who thrives and who cannot survive there? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fast-flowing, icy mountain stream stays near 8 degrees C with rocky rapids and abundant aquatic insects. Which argument accurately predicts who thrives and who cannot survive there? Answer with a single key word, number, tap, or card choice.",
-    "A fast-flowing, icy mountain stream stays near 8 degrees C with rocky rapids and abundant aquatic insects. Which argument accurately predicts who thrives and who cannot survive there? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful habitat profile boards (desert, wetland, coral reef, arctic tundra) and organism-need cards on the desk, a fast-flowing, icy mountain stream stays near 8 degrees C with rocky rapids and abundant aquatic insects. Which argument accurately predicts who thrives and who cannot survive there? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-4-instruction", title: "When a habitat changes: worked example",
     skillId: S_ngss3Ls44, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-4","steps"],
@@ -1597,10 +1358,8 @@ const activities: Activity[] = [
   }, [
     "When an environment changes—such as a wetland being drained for parking, a highway splitting a forest, or a wildfire clearing shrubs—the plants and animals living there are affected too. Some move away, some decline, and different species may move in. Scientists and engineers design solutions to help wildlife adapt or recover, then evaluate each plan with evidence. A worthwhile solution directly addresses the survival need that the environmental change disrupted. Follow the worked example step by step; replay or pause any part before continuing.",
     "When an environment changes—such as a wetland being drained for parking, a highway splitting a forest, or a wildfire clearing shrubs—the plants and animals living there are affected too. Some move away, some decline, and different species may move in. Scientists and engineers design solutions to help wildlife adapt or recover, then evaluate each plan with evidence. A worthwhile solution directly addresses the survival need that the environmental change disrupted. Listen or read along; use a key word, tap, or card when ready.",
-    "When an environment changes—such as a wetland being drained for parking, a highway splitting a forest, or a wildfire clearing shrubs—the plants and animals living there are affected too. Some move away, some decline, and different species may move in. Scientists and engineers design solutions to help wildlife adapt or recover, then evaluate each plan with evidence. A worthwhile solution directly addresses the survival need that the environmental change disrupted. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful habitat-change case cards, mitigation-plan scorecards, and ecosystem-impact diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: When an environment changes—such as a wetland being drained for parking, a highway splitting a forest, or a wildfire clearing shrubs—the plants and animals living there are affected too. Some move away, some decline, and different species may move in. Scientists and engineers design solutions to help wildlife adapt or recover, then evaluate each plan with evidence. A worthwhile solution directly addresses the survival need that the environmental change disrupted.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-4-guided", title: "When a habitat changes: guided practice",
     skillId: S_ngss3Ls44, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-4","steps"],
@@ -1609,10 +1368,8 @@ const activities: Activity[] = [
   }, [
     "A four-lane highway cuts straight through a forest where spotted salamanders migrate each spring from wooded hills to vernal ponds to lay eggs. Road counts show 70% fewer salamanders reaching the ponds safely. Town engineers build damp underground wildlife tunnels under the road lined with guide fences. How well does this solution address the problem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A four-lane highway cuts straight through a forest where spotted salamanders migrate each spring from wooded hills to vernal ponds to lay eggs. Road counts show 70% fewer salamanders reaching the ponds safely. Town engineers build damp underground wildlife tunnels under the road lined with guide fences. How well does this solution address the problem? Answer with a single key word, number, tap, or card choice.",
-    "A four-lane highway cuts straight through a forest where spotted salamanders migrate each spring from wooded hills to vernal ponds to lay eggs. Road counts show 70% fewer salamanders reaching the ponds safely. Town engineers build damp underground wildlife tunnels under the road lined with guide fences. How well does this solution address the problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful habitat-change case cards, mitigation-plan scorecards, and ecosystem-impact diagrams on the desk, a four-lane highway cuts straight through a forest where spotted salamanders migrate each spring from wooded hills to vernal ponds to lay eggs. Road counts show 70% fewer salamanders reaching the ponds safely. Town engineers build damp underground wildlife tunnels under the road lined with guide fences. How well does this solution address the problem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-4-independent", title: "When a habitat changes: independent check",
     skillId: S_ngss3Ls44, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-4"],
@@ -1621,10 +1378,8 @@ const activities: Activity[] = [
   }, [
     "Farmers drained half of a prairie marsh to plant corn, leaving migrating ducks with little shallow water and few marsh reeds for nesting. Two plans are proposed: Plan A builds wooden birdhouses on dry telephone poles; Plan B restores a 4-acre shallow wetland pond beside the field planted with native cattails. Which evaluation uses evidence accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Farmers drained half of a prairie marsh to plant corn, leaving migrating ducks with little shallow water and few marsh reeds for nesting. Two plans are proposed: Plan A builds wooden birdhouses on dry telephone poles; Plan B restores a 4-acre shallow wetland pond beside the field planted with native cattails. Which evaluation uses evidence accurately? Answer with a single key word, number, tap, or card choice.",
-    "Farmers drained half of a prairie marsh to plant corn, leaving migrating ducks with little shallow water and few marsh reeds for nesting. Two plans are proposed: Plan A builds wooden birdhouses on dry telephone poles; Plan B restores a 4-acre shallow wetland pond beside the field planted with native cattails. Which evaluation uses evidence accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful habitat-change case cards, mitigation-plan scorecards, and ecosystem-impact diagrams on the desk, farmers drained half of a prairie marsh to plant corn, leaving migrating ducks with little shallow water and few marsh reeds for nesting. Two plans are proposed: Plan A builds wooden birdhouses on dry telephone poles; Plan B restores a 4-acre shallow wetland pond beside the field planted with native cattails. Which evaluation uses evidence accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-4-match", title: "When a habitat changes: sort and match",
     skillId: S_ngss3Ls44, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-4"],
@@ -1638,10 +1393,8 @@ const activities: Activity[] = [
   }, [
     "Match each environmental change to the solution that directly helps the affected living things. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each environmental change to the solution that directly helps the affected living things. Tap, slide, or name each matching pair.",
-    "Match each environmental change to the solution that directly helps the affected living things. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful habitat-change case cards, mitigation-plan scorecards, and ecosystem-impact diagrams on the desk, match each environmental change to the solution that directly helps the affected living things. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-4-check", title: "When a habitat changes: formative check",
     skillId: S_ngss3Ls44, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-4","rubric-cards"],
@@ -1650,10 +1403,8 @@ const activities: Activity[] = [
   }, [
     "A wildfire burns mature pine trees across a hillside, leaving bare ash soil that washes mud into a trout creek whenever it rains. One volunteer suggests spreading straw mulch and native grass seed on the slopes; another suggests hanging plastic wind chimes. Which judgment is supported by science? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A wildfire burns mature pine trees across a hillside, leaving bare ash soil that washes mud into a trout creek whenever it rains. One volunteer suggests spreading straw mulch and native grass seed on the slopes; another suggests hanging plastic wind chimes. Which judgment is supported by science? Answer with a single key word, number, tap, or card choice.",
-    "A wildfire burns mature pine trees across a hillside, leaving bare ash soil that washes mud into a trout creek whenever it rains. One volunteer suggests spreading straw mulch and native grass seed on the slopes; another suggests hanging plastic wind chimes. Which judgment is supported by science? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful habitat-change case cards, mitigation-plan scorecards, and ecosystem-impact diagrams on the desk, a wildfire burns mature pine trees across a hillside, leaving bare ash soil that washes mud into a trout creek whenever it rains. One volunteer suggests spreading straw mulch and native grass seed on the slopes; another suggests hanging plastic wind chimes. Which judgment is supported by science? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-4-reteach", title: "When a habitat changes: another way in",
     skillId: S_ngss3Ls44, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ls4-4","steps"],
@@ -1661,10 +1412,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate any habitat-change solution in two steps. Step 1: Pinpoint exactly WHICH organisms were harmed and WHAT essential need vanished—breeding ground, safe travel path, shade, clean water, or host plant. Step 2: Check whether the proposed solution actually restores that exact need. A flashy fix that ignores what the affected animals or plants actually require earns a low score. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluate any habitat-change solution in two steps. Step 1: Pinpoint exactly WHICH organisms were harmed and WHAT essential need vanished—breeding ground, safe travel path, shade, clean water, or host plant. Step 2: Check whether the proposed solution actually restores that exact need. A flashy fix that ignores what the affected animals or plants actually require earns a low score. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluate any habitat-change solution in two steps. Step 1: Pinpoint exactly WHICH organisms were harmed and WHAT essential need vanished—breeding ground, safe travel path, shade, clean water, or host plant. Step 2: Check whether the proposed solution actually restores that exact need. A flashy fix that ignores what the affected animals or plants actually require earns a low score. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful habitat-change case cards, mitigation-plan scorecards, and ecosystem-impact diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluate any habitat-change solution in two steps. Step 1: Pinpoint exactly WHICH organisms were harmed and WHAT essential need vanished—breeding ground, safe travel path, shade, clean water, or host plant. Step 2: Check whether the proposed solution actually restores that exact need. A flashy fix that ignores what the affected animals or plants actually require earns a low score.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-4-transfer", title: "When a habitat changes: town creek culvert upgrade",
     skillId: S_ngss3Ls44, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -1674,10 +1423,8 @@ const activities: Activity[] = [
   }, [
     "A narrow raised metal pipe under a park trail blocked creek minnows and frogs from swimming upstream during dry summers. The town replaces it with a wide arched bridge whose bottom is natural creek gravel and flowing water. Why does this solution merit a high rating? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A narrow raised metal pipe under a park trail blocked creek minnows and frogs from swimming upstream during dry summers. The town replaces it with a wide arched bridge whose bottom is natural creek gravel and flowing water. Why does this solution merit a high rating? Answer with a single key word, number, tap, or card choice.",
-    "A narrow raised metal pipe under a park trail blocked creek minnows and frogs from swimming upstream during dry summers. The town replaces it with a wide arched bridge whose bottom is natural creek gravel and flowing water. Why does this solution merit a high rating? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful habitat-change case cards, mitigation-plan scorecards, and ecosystem-impact diagrams on the desk, a narrow raised metal pipe under a park trail blocked creek minnows and frogs from swimming upstream during dry summers. The town replaces it with a wide arched bridge whose bottom is natural creek gravel and flowing water. Why does this solution merit a high rating? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ls4-4-show", title: "When a habitat changes: show what you know",
     skillId: S_ngss3Ls44, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ls4-4","rubric-cards","help-cards"],
@@ -1687,10 +1434,8 @@ const activities: Activity[] = [
   }, [
     "After a neighborhood clears wild berry thickets for a soccer complex, local songbird counts drop from 45 birds per morning to 11. Plan 1 plants a dense border of native berry bushes and shade trees around the field edges; Plan 2 sprays the soccer grass greener each week. Which judgment is best backed by evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a neighborhood clears wild berry thickets for a soccer complex, local songbird counts drop from 45 birds per morning to 11. Plan 1 plants a dense border of native berry bushes and shade trees around the field edges; Plan 2 sprays the soccer grass greener each week. Which judgment is best backed by evidence? Answer with a single key word, number, tap, or card choice.",
-    "After a neighborhood clears wild berry thickets for a soccer complex, local songbird counts drop from 45 birds per morning to 11. Plan 1 plants a dense border of native berry bushes and shade trees around the field edges; Plan 2 sprays the soccer grass greener each week. Which judgment is best backed by evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful habitat-change case cards, mitigation-plan scorecards, and ecosystem-impact diagrams on the desk, after a neighborhood clears wild berry thickets for a soccer complex, local songbird counts drop from 45 birds per morning to 11. Plan 1 plants a dense border of native berry bushes and shade trees around the field edges; Plan 2 sprays the soccer grass greener each week. Which judgment is best backed by evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-1-instruction", title: "Balanced and unbalanced forces on motion: worked example",
     skillId: S_ngss3Ps21, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-1","steps"],
@@ -1698,10 +1443,8 @@ const activities: Activity[] = [
   }, [
     "A force is a push or a pull with both a strength and a direction. When forces acting on an object are equal in strength and point in opposite directions, they are balanced—so a stationary object stays still, and a moving object keeps moving steadily without changing direction or speed. When forces are unequal or act in the same direction, they are unbalanced, which changes the object's motion: starting it moving, speeding it up, slowing it down, or turning it. Spring scales let us measure pulls directly to tell balanced trials from unbalanced ones. Follow the worked example step by step; replay or pause any part before continuing.",
     "A force is a push or a pull with both a strength and a direction. When forces acting on an object are equal in strength and point in opposite directions, they are balanced—so a stationary object stays still, and a moving object keeps moving steadily without changing direction or speed. When forces are unequal or act in the same direction, they are unbalanced, which changes the object's motion: starting it moving, speeding it up, slowing it down, or turning it. Spring scales let us measure pulls directly to tell balanced trials from unbalanced ones. Listen or read along; use a key word, tap, or card when ready.",
-    "A force is a push or a pull with both a strength and a direction. When forces acting on an object are equal in strength and point in opposite directions, they are balanced—so a stationary object stays still, and a moving object keeps moving steadily without changing direction or speed. When forces are unequal or act in the same direction, they are unbalanced, which changes the object's motion: starting it moving, speeding it up, slowing it down, or turning it. Spring scales let us measure pulls directly to tell balanced trials from unbalanced ones. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dual spring scales, wooden tug-of-war carts, metric weights, and force-arrow diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: A force is a push or a pull with both a strength and a direction. When forces acting on an object are equal in strength and point in opposite directions, they are balanced—so a stationary object stays still, and a moving object keeps moving steadily without changing direction or speed. When forces are unequal or act in the same direction, they are unbalanced, which changes the object's motion: starting it moving, speeding it up, slowing it down, or turning it. Spring scales let us measure pulls directly to tell balanced trials from unbalanced ones.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-1-guided", title: "Balanced and unbalanced forces on motion: guided practice",
     skillId: S_ngss3Ps21, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-1","steps"],
@@ -1710,10 +1453,8 @@ const activities: Activity[] = [
   }, [
     "Two students hook spring scales to opposite ends of a wooden cart resting on a smooth table. Trial 1: Left pulls 5 N, Right pulls 5 N -> cart stays motionless. Trial 2: Left pulls 5 N, Right pulls 9 N -> cart rolls right. Which trial had unbalanced forces? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two students hook spring scales to opposite ends of a wooden cart resting on a smooth table. Trial 1: Left pulls 5 N, Right pulls 5 N -> cart stays motionless. Trial 2: Left pulls 5 N, Right pulls 9 N -> cart rolls right. Which trial had unbalanced forces? Answer with a single key word, number, tap, or card choice.",
-    "Two students hook spring scales to opposite ends of a wooden cart resting on a smooth table. Trial 1: Left pulls 5 N, Right pulls 5 N -> cart stays motionless. Trial 2: Left pulls 5 N, Right pulls 9 N -> cart rolls right. Which trial had unbalanced forces? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual spring scales, wooden tug-of-war carts, metric weights, and force-arrow diagrams on the desk, two students hook spring scales to opposite ends of a wooden cart resting on a smooth table. Trial 1: Left pulls 5 N, Right pulls 5 N -> cart stays motionless. Trial 2: Left pulls 5 N, Right pulls 9 N -> cart rolls right. Which trial had unbalanced forces? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-1-independent", title: "Balanced and unbalanced forces on motion: independent check",
     skillId: S_ngss3Ps21, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-1"],
@@ -1722,10 +1463,8 @@ const activities: Activity[] = [
   }, [
     "A heavy supply crate sits still in the hallway. Mia pushes east with 20 N while friction from the floor pushes west with 20 N. What happens to the crate's motion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A heavy supply crate sits still in the hallway. Mia pushes east with 20 N while friction from the floor pushes west with 20 N. What happens to the crate's motion? Answer with a single key word, number, tap, or card choice.",
-    "A heavy supply crate sits still in the hallway. Mia pushes east with 20 N while friction from the floor pushes west with 20 N. What happens to the crate's motion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual spring scales, wooden tug-of-war carts, metric weights, and force-arrow diagrams on the desk, a heavy supply crate sits still in the hallway. Mia pushes east with 20 N while friction from the floor pushes west with 20 N. What happens to the crate's motion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-1-match", title: "Balanced and unbalanced forces on motion: sort and match",
     skillId: S_ngss3Ps21, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-1"],
@@ -1739,10 +1478,8 @@ const activities: Activity[] = [
   }, [
     "Review four recorded tug-of-war trials on a rolling cart. Sort each trial into Balanced forces or Unbalanced forces. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Review four recorded tug-of-war trials on a rolling cart. Sort each trial into Balanced forces or Unbalanced forces. Tap, slide, or name each matching pair.",
-    "Review four recorded tug-of-war trials on a rolling cart. Sort each trial into Balanced forces or Unbalanced forces. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dual spring scales, wooden tug-of-war carts, metric weights, and force-arrow diagrams on the desk, review four recorded tug-of-war trials on a rolling cart. Sort each trial into Balanced forces or Unbalanced forces. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-1-check", title: "Balanced and unbalanced forces on motion: formative check",
     skillId: S_ngss3Ps21, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-1","rubric-cards"],
@@ -1751,10 +1488,8 @@ const activities: Activity[] = [
   }, [
     "During a cart investigation, a student wants to show that balanced forces keep a resting cart motionless while unbalanced forces make it roll left. Which two trials should the student run? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a cart investigation, a student wants to show that balanced forces keep a resting cart motionless while unbalanced forces make it roll left. Which two trials should the student run? Answer with a single key word, number, tap, or card choice.",
-    "During a cart investigation, a student wants to show that balanced forces keep a resting cart motionless while unbalanced forces make it roll left. Which two trials should the student run? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual spring scales, wooden tug-of-war carts, metric weights, and force-arrow diagrams on the desk, during a cart investigation, a student wants to show that balanced forces keep a resting cart motionless while unbalanced forces make it roll left. Which two trials should the student run? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-1-reteach", title: "Balanced and unbalanced forces on motion: another way in",
     skillId: S_ngss3Ps21, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-1","steps"],
@@ -1762,10 +1497,8 @@ const activities: Activity[] = [
   }, [
     "Picture force arrows on opposite sides of a block like numbers on a balance scale. If the left arrow says 6 N and the right arrow says 6 N, they cancel to zero—balanced forces, so motion does not change. If one arrow grows bigger, say 10 N left versus 6 N right, there is an extra 4 N pushing left—unbalanced forces, so the block changes motion toward the stronger pull. Checking both arrow sizes and directions tells you immediately whether motion will change. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture force arrows on opposite sides of a block like numbers on a balance scale. If the left arrow says 6 N and the right arrow says 6 N, they cancel to zero—balanced forces, so motion does not change. If one arrow grows bigger, say 10 N left versus 6 N right, there is an extra 4 N pushing left—unbalanced forces, so the block changes motion toward the stronger pull. Checking both arrow sizes and directions tells you immediately whether motion will change. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture force arrows on opposite sides of a block like numbers on a balance scale. If the left arrow says 6 N and the right arrow says 6 N, they cancel to zero—balanced forces, so motion does not change. If one arrow grows bigger, say 10 N left versus 6 N right, there is an extra 4 N pushing left—unbalanced forces, so the block changes motion toward the stronger pull. Checking both arrow sizes and directions tells you immediately whether motion will change. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dual spring scales, wooden tug-of-war carts, metric weights, and force-arrow diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Picture force arrows on opposite sides of a block like numbers on a balance scale. If the left arrow says 6 N and the right arrow says 6 N, they cancel to zero—balanced forces, so motion does not change. If one arrow grows bigger, say 10 N left versus 6 N right, there is an extra 4 N pushing left—unbalanced forces, so the block changes motion toward the stronger pull. Checking both arrow sizes and directions tells you immediately whether motion will change.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-1-transfer", title: "Balanced and unbalanced forces on motion: grocery cart aisle push",
     skillId: S_ngss3Ps21, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -1775,10 +1508,8 @@ const activities: Activity[] = [
   }, [
     "While rolling a heavy grocery cart down a flat aisle, you let go of the handle and floor friction pushes backward against the wheels with no forward push to match it. Why does the cart slow down and stop? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While rolling a heavy grocery cart down a flat aisle, you let go of the handle and floor friction pushes backward against the wheels with no forward push to match it. Why does the cart slow down and stop? Answer with a single key word, number, tap, or card choice.",
-    "While rolling a heavy grocery cart down a flat aisle, you let go of the handle and floor friction pushes backward against the wheels with no forward push to match it. Why does the cart slow down and stop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual spring scales, wooden tug-of-war carts, metric weights, and force-arrow diagrams on the desk, while rolling a heavy grocery cart down a flat aisle, you let go of the handle and floor friction pushes backward against the wheels with no forward push to match it. Why does the cart slow down and stop? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-1-show", title: "Balanced and unbalanced forces on motion: show what you know",
     skillId: S_ngss3Ps21, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-1","rubric-cards","help-cards"],
@@ -1788,10 +1519,8 @@ const activities: Activity[] = [
   }, [
     "Lab table of a wooden block pulled by two opposing spring scales: Trial 1 (Left 6 N, Right 6 N -> stayed still), Trial 2 (Left 12 N, Right 6 N -> slid left), Trial 3 (Left 4 N, Right 9 N -> slid right). Which summary identifies the unbalanced trials accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Lab table of a wooden block pulled by two opposing spring scales: Trial 1 (Left 6 N, Right 6 N -> stayed still), Trial 2 (Left 12 N, Right 6 N -> slid left), Trial 3 (Left 4 N, Right 9 N -> slid right). Which summary identifies the unbalanced trials accurately? Answer with a single key word, number, tap, or card choice.",
-    "Lab table of a wooden block pulled by two opposing spring scales: Trial 1 (Left 6 N, Right 6 N -> stayed still), Trial 2 (Left 12 N, Right 6 N -> slid left), Trial 3 (Left 4 N, Right 9 N -> slid right). Which summary identifies the unbalanced trials accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual spring scales, wooden tug-of-war carts, metric weights, and force-arrow diagrams on the desk, lab table of a wooden block pulled by two opposing spring scales: Trial 1 (Left 6 N, Right 6 N -> stayed still), Trial 2 (Left 12 N, Right 6 N -> slid left), Trial 3 (Left 4 N, Right 9 N -> slid right). Which summary identifies the unbalanced trials accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-2-instruction", title: "Motion you can count on: worked example",
     skillId: S_ngss3Ps22, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-2","steps"],
@@ -1799,10 +1528,8 @@ const activities: Activity[] = [
   }, [
     "Many objects move in regular, repeating patterns—such as a playground swing gliding back and forth, a string pendulum ticking side to side, or a dropped rubber ball bouncing lower by a steady fraction each bounce. When scientists measure and record the first few cycles of a repeating motion, they uncover a reliable rule. That pattern lets them predict exactly where the object will move next or how high its next bounce will reach, and then test the prediction. Follow the worked example step by step; replay or pause any part before continuing.",
     "Many objects move in regular, repeating patterns—such as a playground swing gliding back and forth, a string pendulum ticking side to side, or a dropped rubber ball bouncing lower by a steady fraction each bounce. When scientists measure and record the first few cycles of a repeating motion, they uncover a reliable rule. That pattern lets them predict exactly where the object will move next or how high its next bounce will reach, and then test the prediction. Listen or read along; use a key word, tap, or card when ready.",
-    "Many objects move in regular, repeating patterns—such as a playground swing gliding back and forth, a string pendulum ticking side to side, or a dropped rubber ball bouncing lower by a steady fraction each bounce. When scientists measure and record the first few cycles of a repeating motion, they uncover a reliable rule. That pattern lets them predict exactly where the object will move next or how high its next bounce will reach, and then test the prediction. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful string-and-washer pendulums, meter sticks, bouncy rubber balls, and repeating-motion pattern charts mirroring the lesson board while reading aloud; no response is required yet. Say: Many objects move in regular, repeating patterns—such as a playground swing gliding back and forth, a string pendulum ticking side to side, or a dropped rubber ball bouncing lower by a steady fraction each bounce. When scientists measure and record the first few cycles of a repeating motion, they uncover a reliable rule. That pattern lets them predict exactly where the object will move next or how high its next bounce will reach, and then test the prediction.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-2-guided", title: "Motion you can count on: guided practice",
     skillId: S_ngss3Ps22, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-2","steps"],
@@ -1811,10 +1538,8 @@ const activities: Activity[] = [
   }, [
     "A classroom washer pendulum is released from the 20 cm mark on the left side of a ruler. Its path records: Left 20 cm -> Center 0 cm -> Right 20 cm -> Center 0 cm -> Left 20 cm. Based on this repeating pattern, where will the washer pass next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classroom washer pendulum is released from the 20 cm mark on the left side of a ruler. Its path records: Left 20 cm -> Center 0 cm -> Right 20 cm -> Center 0 cm -> Left 20 cm. Based on this repeating pattern, where will the washer pass next? Answer with a single key word, number, tap, or card choice.",
-    "A classroom washer pendulum is released from the 20 cm mark on the left side of a ruler. Its path records: Left 20 cm -> Center 0 cm -> Right 20 cm -> Center 0 cm -> Left 20 cm. Based on this repeating pattern, where will the washer pass next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful string-and-washer pendulums, meter sticks, bouncy rubber balls, and repeating-motion pattern charts on the desk, a classroom washer pendulum is released from the 20 cm mark on the left side of a ruler. Its path records: Left 20 cm -> Center 0 cm -> Right 20 cm -> Center 0 cm -> Left 20 cm. Based on this repeating pattern, where will the washer pass next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-2-independent", title: "Motion you can count on: independent check",
     skillId: S_ngss3Ps22, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-2"],
@@ -1823,10 +1548,8 @@ const activities: Activity[] = [
   }, [
     "Tessa drops a tennis ball from 100 cm and records each bounce peak: Bounce 1 = 60 cm, Bounce 2 = 36 cm, Bounce 3 = 22 cm. Using this steady decreasing pattern, which prediction for Bounce 4 is most reasonable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tessa drops a tennis ball from 100 cm and records each bounce peak: Bounce 1 = 60 cm, Bounce 2 = 36 cm, Bounce 3 = 22 cm. Using this steady decreasing pattern, which prediction for Bounce 4 is most reasonable? Answer with a single key word, number, tap, or card choice.",
-    "Tessa drops a tennis ball from 100 cm and records each bounce peak: Bounce 1 = 60 cm, Bounce 2 = 36 cm, Bounce 3 = 22 cm. Using this steady decreasing pattern, which prediction for Bounce 4 is most reasonable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful string-and-washer pendulums, meter sticks, bouncy rubber balls, and repeating-motion pattern charts on the desk, tessa drops a tennis ball from 100 cm and records each bounce peak: Bounce 1 = 60 cm, Bounce 2 = 36 cm, Bounce 3 = 22 cm. Using this steady decreasing pattern, which prediction for Bounce 4 is most reasonable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-2-match", title: "Motion you can count on: sort and match",
     skillId: S_ngss3Ps22, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-2"],
@@ -1840,10 +1563,8 @@ const activities: Activity[] = [
   }, [
     "Sort each moving object into Predictable repeating pattern or Irregular motion hard to predict. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each moving object into Predictable repeating pattern or Irregular motion hard to predict. Tap, slide, or name each matching pair.",
-    "Sort each moving object into Predictable repeating pattern or Irregular motion hard to predict. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful string-and-washer pendulums, meter sticks, bouncy rubber balls, and repeating-motion pattern charts on the desk, sort each moving object into Predictable repeating pattern or Irregular motion hard to predict. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-2-check", title: "Motion you can count on: formative check",
     skillId: S_ngss3Ps22, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-2","rubric-cards"],
@@ -1852,10 +1573,8 @@ const activities: Activity[] = [
   }, [
     "A toy windmill spins 6 full turns every 5 seconds in front of a steady desk fan: 5 s -> 6 turns, 10 s -> 12 turns, 15 s -> 18 turns. What total number of turns does this pattern predict at 25 seconds? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A toy windmill spins 6 full turns every 5 seconds in front of a steady desk fan: 5 s -> 6 turns, 10 s -> 12 turns, 15 s -> 18 turns. What total number of turns does this pattern predict at 25 seconds? Answer with a single key word, number, tap, or card choice.",
-    "A toy windmill spins 6 full turns every 5 seconds in front of a steady desk fan: 5 s -> 6 turns, 10 s -> 12 turns, 15 s -> 18 turns. What total number of turns does this pattern predict at 25 seconds? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful string-and-washer pendulums, meter sticks, bouncy rubber balls, and repeating-motion pattern charts on the desk, a toy windmill spins 6 full turns every 5 seconds in front of a steady desk fan: 5 s -> 6 turns, 10 s -> 12 turns, 15 s -> 18 turns. What total number of turns does this pattern predict at 25 seconds? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-2-reteach", title: "Motion you can count on: another way in",
     skillId: S_ngss3Ps22, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-2","steps"],
@@ -1863,10 +1582,8 @@ const activities: Activity[] = [
   }, [
     "Finding a motion pattern is just like spotting a number rule in math, except you read it from movement. Record at least three steps in order—positions like Left, Center, Right, Center, or measurements like 80 cm, 40 cm, 20 cm. Ask: 'What repeats or changes by the same rule every single turn?' Apply that exact rule one step further to make your prediction, then watch the next cycle to verify it. Follow the worked example step by step; replay or pause any part before continuing.",
     "Finding a motion pattern is just like spotting a number rule in math, except you read it from movement. Record at least three steps in order—positions like Left, Center, Right, Center, or measurements like 80 cm, 40 cm, 20 cm. Ask: 'What repeats or changes by the same rule every single turn?' Apply that exact rule one step further to make your prediction, then watch the next cycle to verify it. Listen or read along; use a key word, tap, or card when ready.",
-    "Finding a motion pattern is just like spotting a number rule in math, except you read it from movement. Record at least three steps in order—positions like Left, Center, Right, Center, or measurements like 80 cm, 40 cm, 20 cm. Ask: 'What repeats or changes by the same rule every single turn?' Apply that exact rule one step further to make your prediction, then watch the next cycle to verify it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful string-and-washer pendulums, meter sticks, bouncy rubber balls, and repeating-motion pattern charts mirroring the lesson board while reading aloud; no response is required yet. Say: Finding a motion pattern is just like spotting a number rule in math, except you read it from movement. Record at least three steps in order—positions like Left, Center, Right, Center, or measurements like 80 cm, 40 cm, 20 cm. Ask: 'What repeats or changes by the same rule every single turn?' Apply that exact rule one step further to make your prediction, then watch the next cycle to verify it.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-2-transfer", title: "Motion you can count on: park carousel turn count",
     skillId: S_ngss3Ps22, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -1876,10 +1593,8 @@ const activities: Activity[] = [
   }, [
     "At a park, a painted horse on a steady carousel rises to its highest point every 4 seconds: Peak at 0 s, 4 s, 8 s, and 12 s. Using this recorded pattern, when should you expect the horse to reach its next peak? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a park, a painted horse on a steady carousel rises to its highest point every 4 seconds: Peak at 0 s, 4 s, 8 s, and 12 s. Using this recorded pattern, when should you expect the horse to reach its next peak? Answer with a single key word, number, tap, or card choice.",
-    "At a park, a painted horse on a steady carousel rises to its highest point every 4 seconds: Peak at 0 s, 4 s, 8 s, and 12 s. Using this recorded pattern, when should you expect the horse to reach its next peak? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful string-and-washer pendulums, meter sticks, bouncy rubber balls, and repeating-motion pattern charts on the desk, at a park, a painted horse on a steady carousel rises to its highest point every 4 seconds: Peak at 0 s, 4 s, 8 s, and 12 s. Using this recorded pattern, when should you expect the horse to reach its next peak? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-2-show", title: "Motion you can count on: show what you know",
     skillId: S_ngss3Ps22, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-2","rubric-cards","help-cards"],
@@ -1889,10 +1604,8 @@ const activities: Activity[] = [
   }, [
     "A marble rolls back and forth inside a smooth curved bowl. Its highest marks are recorded in order: Left 12 cm -> Right 11 cm -> Left 10 cm -> Right 9 cm. What prediction does this pattern support for the marble's very next peak? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A marble rolls back and forth inside a smooth curved bowl. Its highest marks are recorded in order: Left 12 cm -> Right 11 cm -> Left 10 cm -> Right 9 cm. What prediction does this pattern support for the marble's very next peak? Answer with a single key word, number, tap, or card choice.",
-    "A marble rolls back and forth inside a smooth curved bowl. Its highest marks are recorded in order: Left 12 cm -> Right 11 cm -> Left 10 cm -> Right 9 cm. What prediction does this pattern support for the marble's very next peak? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful string-and-washer pendulums, meter sticks, bouncy rubber balls, and repeating-motion pattern charts on the desk, a marble rolls back and forth inside a smooth curved bowl. Its highest marks are recorded in order: Left 12 cm -> Right 11 cm -> Left 10 cm -> Right 9 cm. What prediction does this pattern support for the marble's very next peak? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-3-instruction", title: "Ask how magnets and static act at a distance: worked example",
     skillId: S_ngss3Ps23, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-3","steps"],
@@ -1900,10 +1613,8 @@ const activities: Activity[] = [
   }, [
     "Some pushes and pulls happen even when two objects never touch—these are non-contact forces. Magnets pull iron and steel across empty air, and their poles attract opposites (north to south) while repelling matching poles (north to north). Static electricity also acts at a distance: rubbing a balloon on wool transfers electrical charge so the balloon pulls tissue scraps upward across a gap. Good science questions about these phenomena ask how changing one cause—like distance, pole orientation, or rub count—changes the effect across the gap. Follow the worked example step by step; replay or pause any part before continuing.",
     "Some pushes and pulls happen even when two objects never touch—these are non-contact forces. Magnets pull iron and steel across empty air, and their poles attract opposites (north to south) while repelling matching poles (north to north). Static electricity also acts at a distance: rubbing a balloon on wool transfers electrical charge so the balloon pulls tissue scraps upward across a gap. Good science questions about these phenomena ask how changing one cause—like distance, pole orientation, or rub count—changes the effect across the gap. Listen or read along; use a key word, tap, or card when ready.",
-    "Some pushes and pulls happen even when two objects never touch—these are non-contact forces. Magnets pull iron and steel across empty air, and their poles attract opposites (north to south) while repelling matching poles (north to north). Static electricity also acts at a distance: rubbing a balloon on wool transfers electrical charge so the balloon pulls tissue scraps upward across a gap. Good science questions about these phenomena ask how changing one cause—like distance, pole orientation, or rub count—changes the effect across the gap. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bar and ring magnets, steel paper clips, inflated latex balloons, wool cloth, and tiny tissue bits mirroring the lesson board while reading aloud; no response is required yet. Say: Some pushes and pulls happen even when two objects never touch—these are non-contact forces. Magnets pull iron and steel across empty air, and their poles attract opposites (north to south) while repelling matching poles (north to north). Static electricity also acts at a distance: rubbing a balloon on wool transfers electrical charge so the balloon pulls tissue scraps upward across a gap. Good science questions about these phenomena ask how changing one cause—like distance, pole orientation, or rub count—changes the effect across the gap.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-3-guided", title: "Ask how magnets and static act at a distance: guided practice",
     skillId: S_ngss3Ps23, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-3","steps"],
@@ -1912,10 +1623,8 @@ const activities: Activity[] = [
   }, [
     "After noticing a rubbed balloon lifts tiny confetti pieces without touching them, Jamal wants to ask a cause-and-effect question his lab group can investigate with balloons, wool cloth, and a ruler. Which question fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After noticing a rubbed balloon lifts tiny confetti pieces without touching them, Jamal wants to ask a cause-and-effect question his lab group can investigate with balloons, wool cloth, and a ruler. Which question fits best? Answer with a single key word, number, tap, or card choice.",
-    "After noticing a rubbed balloon lifts tiny confetti pieces without touching them, Jamal wants to ask a cause-and-effect question his lab group can investigate with balloons, wool cloth, and a ruler. Which question fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar and ring magnets, steel paper clips, inflated latex balloons, wool cloth, and tiny tissue bits on the desk, after noticing a rubbed balloon lifts tiny confetti pieces without touching them, Jamal wants to ask a cause-and-effect question his lab group can investigate with balloons, wool cloth, and a ruler. Which question fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-3-independent", title: "Ask how magnets and static act at a distance: independent check",
     skillId: S_ngss3Ps23, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-3"],
@@ -1924,10 +1633,8 @@ const activities: Activity[] = [
   }, [
     "A student pushes two bar magnets slowly toward each other with both north poles facing forward, and the second magnet slides away before they ever touch. Which cause-and-effect question can be answered by testing magnets on the desk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student pushes two bar magnets slowly toward each other with both north poles facing forward, and the second magnet slides away before they ever touch. Which cause-and-effect question can be answered by testing magnets on the desk? Answer with a single key word, number, tap, or card choice.",
-    "A student pushes two bar magnets slowly toward each other with both north poles facing forward, and the second magnet slides away before they ever touch. Which cause-and-effect question can be answered by testing magnets on the desk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar and ring magnets, steel paper clips, inflated latex balloons, wool cloth, and tiny tissue bits on the desk, a student pushes two bar magnets slowly toward each other with both north poles facing forward, and the second magnet slides away before they ever touch. Which cause-and-effect question can be answered by testing magnets on the desk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-3-match", title: "Ask how magnets and static act at a distance: sort and match",
     skillId: S_ngss3Ps23, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-3"],
@@ -1941,10 +1648,8 @@ const activities: Activity[] = [
   }, [
     "Students wrote four questions after exploring magnets and charged balloons. Sort each question into Testable with classroom magnets or balloons or Cannot be answered by this lab. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Students wrote four questions after exploring magnets and charged balloons. Sort each question into Testable with classroom magnets or balloons or Cannot be answered by this lab. Tap, slide, or name each matching pair.",
-    "Students wrote four questions after exploring magnets and charged balloons. Sort each question into Testable with classroom magnets or balloons or Cannot be answered by this lab. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful bar and ring magnets, steel paper clips, inflated latex balloons, wool cloth, and tiny tissue bits on the desk, students wrote four questions after exploring magnets and charged balloons. Sort each question into Testable with classroom magnets or balloons or Cannot be answered by this lab. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-3-check", title: "Ask how magnets and static act at a distance: formative check",
     skillId: S_ngss3Ps23, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-3","rubric-cards"],
@@ -1953,10 +1658,8 @@ const activities: Activity[] = [
   }, [
     "In a desk lab, two balloons are rubbed with wool and hung side by side from threads; they swing away from each other without touching. Which question focuses directly on the cause-and-effect relationship here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a desk lab, two balloons are rubbed with wool and hung side by side from threads; they swing away from each other without touching. Which question focuses directly on the cause-and-effect relationship here? Answer with a single key word, number, tap, or card choice.",
-    "In a desk lab, two balloons are rubbed with wool and hung side by side from threads; they swing away from each other without touching. Which question focuses directly on the cause-and-effect relationship here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar and ring magnets, steel paper clips, inflated latex balloons, wool cloth, and tiny tissue bits on the desk, in a desk lab, two balloons are rubbed with wool and hung side by side from threads; they swing away from each other without touching. Which question focuses directly on the cause-and-effect relationship here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-3-reteach", title: "Ask how magnets and static act at a distance: another way in",
     skillId: S_ngss3Ps23, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-3","steps"],
@@ -1964,10 +1667,8 @@ const activities: Activity[] = [
   }, [
     "Non-contact questions always spot an invisible push or pull across empty space—magnetic pull, magnetic repulsion, or static cling. To make your question strong and testable, name the two non-touching objects, pick one cause you can change (like distance, number of magnets, pole direction, or wool rubs), and ask what effect happens across the gap. Also check your supply tray: if your tools cannot test it—like asking about lightning inside thunderclouds—sort it as a research question instead of a desk lab. Follow the worked example step by step; replay or pause any part before continuing.",
     "Non-contact questions always spot an invisible push or pull across empty space—magnetic pull, magnetic repulsion, or static cling. To make your question strong and testable, name the two non-touching objects, pick one cause you can change (like distance, number of magnets, pole direction, or wool rubs), and ask what effect happens across the gap. Also check your supply tray: if your tools cannot test it—like asking about lightning inside thunderclouds—sort it as a research question instead of a desk lab. Listen or read along; use a key word, tap, or card when ready.",
-    "Non-contact questions always spot an invisible push or pull across empty space—magnetic pull, magnetic repulsion, or static cling. To make your question strong and testable, name the two non-touching objects, pick one cause you can change (like distance, number of magnets, pole direction, or wool rubs), and ask what effect happens across the gap. Also check your supply tray: if your tools cannot test it—like asking about lightning inside thunderclouds—sort it as a research question instead of a desk lab. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bar and ring magnets, steel paper clips, inflated latex balloons, wool cloth, and tiny tissue bits mirroring the lesson board while reading aloud; no response is required yet. Say: Non-contact questions always spot an invisible push or pull across empty space—magnetic pull, magnetic repulsion, or static cling. To make your question strong and testable, name the two non-touching objects, pick one cause you can change (like distance, number of magnets, pole direction, or wool rubs), and ask what effect happens across the gap. Also check your supply tray: if your tools cannot test it—like asking about lightning inside thunderclouds—sort it as a research question instead of a desk lab.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-3-transfer", title: "Ask how magnets and static act at a distance: home laundry dryer-sheet check",
     skillId: S_ngss3Ps23, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -1977,10 +1678,8 @@ const activities: Activity[] = [
   }, [
     "Pulling warm clothes from a home dryer, Maya notices two dry socks clinging together and crackling before touching her hand. Which cause-and-effect question could Maya investigate safely at home? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Pulling warm clothes from a home dryer, Maya notices two dry socks clinging together and crackling before touching her hand. Which cause-and-effect question could Maya investigate safely at home? Answer with a single key word, number, tap, or card choice.",
-    "Pulling warm clothes from a home dryer, Maya notices two dry socks clinging together and crackling before touching her hand. Which cause-and-effect question could Maya investigate safely at home? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar and ring magnets, steel paper clips, inflated latex balloons, wool cloth, and tiny tissue bits on the desk, pulling warm clothes from a home dryer, Maya notices two dry socks clinging together and crackling before touching her hand. Which cause-and-effect question could Maya investigate safely at home? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-3-show", title: "Ask how magnets and static act at a distance: show what you know",
     skillId: S_ngss3Ps23, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-3","rubric-cards","help-cards"],
@@ -1990,10 +1689,8 @@ const activities: Activity[] = [
   }, [
     "You hold a strong magnet beneath a wooden tabletop and move a steel paper clip on top without the magnet touching the clip. Which cause-and-effect question can your group test using magnets, rulers, and layered note cards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You hold a strong magnet beneath a wooden tabletop and move a steel paper clip on top without the magnet touching the clip. Which cause-and-effect question can your group test using magnets, rulers, and layered note cards? Answer with a single key word, number, tap, or card choice.",
-    "You hold a strong magnet beneath a wooden tabletop and move a steel paper clip on top without the magnet touching the clip. Which cause-and-effect question can your group test using magnets, rulers, and layered note cards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bar and ring magnets, steel paper clips, inflated latex balloons, wool cloth, and tiny tissue bits on the desk, you hold a strong magnet beneath a wooden tabletop and move a steel paper clip on top without the magnet touching the clip. Which cause-and-effect question can your group test using magnets, rulers, and layered note cards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-4-instruction", title: "A problem magnets could solve: worked example",
     skillId: S_ngss3Ps24, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-4","steps"],
@@ -2001,10 +1698,8 @@ const activities: Activity[] = [
   }, [
     "Understanding how magnets attract iron and steel—and how like poles repel—lets engineers solve everyday problems cleanly without complex gears or batteries. For example, a kitchen cabinet door that keeps swinging open can be solved by mounting a small magnet on the frame and a steel plate on the door so magnetic pull holds it shut until someone tugs it open. When defining a magnet design problem, clearly state the need, explain which magnetic property solves it, and set at least one testable success criterion. Follow the worked example step by step; replay or pause any part before continuing.",
     "Understanding how magnets attract iron and steel—and how like poles repel—lets engineers solve everyday problems cleanly without complex gears or batteries. For example, a kitchen cabinet door that keeps swinging open can be solved by mounting a small magnet on the frame and a steel plate on the door so magnetic pull holds it shut until someone tugs it open. When defining a magnet design problem, clearly state the need, explain which magnetic property solves it, and set at least one testable success criterion. Listen or read along; use a key word, tap, or card when ready.",
-    "Understanding how magnets attract iron and steel—and how like poles repel—lets engineers solve everyday problems cleanly without complex gears or batteries. For example, a kitchen cabinet door that keeps swinging open can be solved by mounting a small magnet on the frame and a steel plate on the door so magnetic pull holds it shut until someone tugs it open. When defining a magnet design problem, clearly state the need, explain which magnetic property solves it, and set at least one testable success criterion. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ceramic and neodymium magnets, steel washers, cardboard cabinet models, and design-criteria cards mirroring the lesson board while reading aloud; no response is required yet. Say: Understanding how magnets attract iron and steel—and how like poles repel—lets engineers solve everyday problems cleanly without complex gears or batteries. For example, a kitchen cabinet door that keeps swinging open can be solved by mounting a small magnet on the frame and a steel plate on the door so magnetic pull holds it shut until someone tugs it open. When defining a magnet design problem, clearly state the need, explain which magnetic property solves it, and set at least one testable success criterion.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-4-guided", title: "A problem magnets could solve: guided practice",
     skillId: S_ngss3Ps24, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-4","steps"],
@@ -2013,10 +1708,8 @@ const activities: Activity[] = [
   }, [
     "A classroom supply closet door keeps drifting slightly ajar whenever students walk past. Which statement best defines how a magnet can solve this problem along with a success criterion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classroom supply closet door keeps drifting slightly ajar whenever students walk past. Which statement best defines how a magnet can solve this problem along with a success criterion? Answer with a single key word, number, tap, or card choice.",
-    "A classroom supply closet door keeps drifting slightly ajar whenever students walk past. Which statement best defines how a magnet can solve this problem along with a success criterion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ceramic and neodymium magnets, steel washers, cardboard cabinet models, and design-criteria cards on the desk, a classroom supply closet door keeps drifting slightly ajar whenever students walk past. Which statement best defines how a magnet can solve this problem along with a success criterion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-4-independent", title: "A problem magnets could solve: independent check",
     skillId: S_ngss3Ps24, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-4"],
@@ -2025,10 +1718,8 @@ const activities: Activity[] = [
   }, [
     "A woodshop teacher drops small steel screws into sawdust on the floor and wants a safe pickup tool that avoids touching sharp points by hand. Which magnetic property solves this problem, and what is a clear success criterion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A woodshop teacher drops small steel screws into sawdust on the floor and wants a safe pickup tool that avoids touching sharp points by hand. Which magnetic property solves this problem, and what is a clear success criterion? Answer with a single key word, number, tap, or card choice.",
-    "A woodshop teacher drops small steel screws into sawdust on the floor and wants a safe pickup tool that avoids touching sharp points by hand. Which magnetic property solves this problem, and what is a clear success criterion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ceramic and neodymium magnets, steel washers, cardboard cabinet models, and design-criteria cards on the desk, a woodshop teacher drops small steel screws into sawdust on the floor and wants a safe pickup tool that avoids touching sharp points by hand. Which magnetic property solves this problem, and what is a clear success criterion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-4-match", title: "A problem magnets could solve: sort and match",
     skillId: S_ngss3Ps24, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-4"],
@@ -2042,10 +1733,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday design problem to the magnetic property that solves it best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each everyday design problem to the magnetic property that solves it best. Tap, slide, or name each matching pair.",
-    "Match each everyday design problem to the magnetic property that solves it best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful ceramic and neodymium magnets, steel washers, cardboard cabinet models, and design-criteria cards on the desk, match each everyday design problem to the magnetic property that solves it best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-4-check", title: "A problem magnets could solve: formative check",
     skillId: S_ngss3Ps24, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-4","rubric-cards"],
@@ -2054,10 +1743,8 @@ const activities: Activity[] = [
   }, [
     "A student proposes using a bar magnet to sort broken glass marbles out of clean beach sand. Why will magnets NOT solve this particular problem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student proposes using a bar magnet to sort broken glass marbles out of clean beach sand. Why will magnets NOT solve this particular problem? Answer with a single key word, number, tap, or card choice.",
-    "A student proposes using a bar magnet to sort broken glass marbles out of clean beach sand. Why will magnets NOT solve this particular problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ceramic and neodymium magnets, steel washers, cardboard cabinet models, and design-criteria cards on the desk, a student proposes using a bar magnet to sort broken glass marbles out of clean beach sand. Why will magnets NOT solve this particular problem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-4-reteach", title: "A problem magnets could solve: another way in",
     skillId: S_ngss3Ps24, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-3-ps2-4","steps"],
@@ -2065,10 +1752,8 @@ const activities: Activity[] = [
   }, [
     "Before promising a magnet can solve a problem, check two science rules. Rule 1: Is at least one part made of magnetic material (iron, steel, nickel, cobalt) or a second magnet? Magnets ignore plastic, wood, glass, copper, and aluminum. Rule 2: Do you want pull (attraction to hold or sort) or push (repulsion to lift or keep apart)? Finish by writing one clear test—like holding a 200 g clipboard steady—to prove your magnetic fix succeeded. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before promising a magnet can solve a problem, check two science rules. Rule 1: Is at least one part made of magnetic material (iron, steel, nickel, cobalt) or a second magnet? Magnets ignore plastic, wood, glass, copper, and aluminum. Rule 2: Do you want pull (attraction to hold or sort) or push (repulsion to lift or keep apart)? Finish by writing one clear test—like holding a 200 g clipboard steady—to prove your magnetic fix succeeded. Listen or read along; use a key word, tap, or card when ready.",
-    "Before promising a magnet can solve a problem, check two science rules. Rule 1: Is at least one part made of magnetic material (iron, steel, nickel, cobalt) or a second magnet? Magnets ignore plastic, wood, glass, copper, and aluminum. Rule 2: Do you want pull (attraction to hold or sort) or push (repulsion to lift or keep apart)? Finish by writing one clear test—like holding a 200 g clipboard steady—to prove your magnetic fix succeeded. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ceramic and neodymium magnets, steel washers, cardboard cabinet models, and design-criteria cards mirroring the lesson board while reading aloud; no response is required yet. Say: Before promising a magnet can solve a problem, check two science rules. Rule 1: Is at least one part made of magnetic material (iron, steel, nickel, cobalt) or a second magnet? Magnets ignore plastic, wood, glass, copper, and aluminum. Rule 2: Do you want pull (attraction to hold or sort) or push (repulsion to lift or keep apart)? Finish by writing one clear test—like holding a 200 g clipboard steady—to prove your magnetic fix succeeded.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-4-transfer", title: "A problem magnets could solve: home refrigerator reminder board",
     skillId: S_ngss3Ps24, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g3-transfer","band:3-5"],
@@ -2078,10 +1763,8 @@ const activities: Activity[] = [
   }, [
     "At home, family permission slips keep slipping off the steel refrigerator door whenever the door swings shut. Which problem definition and criterion fits a magnetic solution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, family permission slips keep slipping off the steel refrigerator door whenever the door swings shut. Which problem definition and criterion fits a magnetic solution? Answer with a single key word, number, tap, or card choice.",
-    "At home, family permission slips keep slipping off the steel refrigerator door whenever the door swings shut. Which problem definition and criterion fits a magnetic solution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ceramic and neodymium magnets, steel washers, cardboard cabinet models, and design-criteria cards on the desk, at home, family permission slips keep slipping off the steel refrigerator door whenever the door swings shut. Which problem definition and criterion fits a magnetic solution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
-  remActivity({
+  ], "3-5", "science-g3", unclaimedLevels),
+  remWaveActivity({
     id: "science-g3-ngss-3-ps2-4-show", title: "A problem magnets could solve: show what you know",
     skillId: S_ngss3Ps24, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-3-ps2-4","rubric-cards","help-cards"],
@@ -2091,9 +1774,7 @@ const activities: Activity[] = [
   }, [
     "A school nurse wants a desktop bin that keeps steel safety pins neatly gathered in one spot even if the tray gets bumped, while still letting her pick up one pin easily. Which problem statement uses magnetic science and a success criterion accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school nurse wants a desktop bin that keeps steel safety pins neatly gathered in one spot even if the tray gets bumped, while still letting her pick up one pin easily. Which problem statement uses magnetic science and a success criterion accurately? Answer with a single key word, number, tap, or card choice.",
-    "A school nurse wants a desktop bin that keeps steel safety pins neatly gathered in one spot even if the tray gets bumped, while still letting her pick up one pin easily. Which problem statement uses magnetic science and a success criterion accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ceramic and neodymium magnets, steel washers, cardboard cabinet models, and design-criteria cards on the desk, a school nurse wants a desktop bin that keeps steel safety pins neatly gathered in one spot even if the tray gets bumped, while still letting her pick up one pin easily. Which problem statement uses magnetic science and a success criterion accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "science-g3"),
+  ], "3-5", "science-g3", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -2113,7 +1794,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Science · Grade 3 · Skill Lessons · Fall 2026", "3-5", "investigation data-table cards, highlight strips, and claim-evidence sentence frames; question-sorting cards, two-color dry-erase frames, and classroom investigation trays; centimeter grid paper, labeled data tables, rulers, and colored bar-graph strips"),
+  levelAdaptations: remWaveLevelAdaptations("Science · Grade 3 · Skill Lessons · Fall 2026", "3-5", "investigation data-table cards, highlight strips, and claim-evidence sentence frames; question-sorting cards, two-color dry-erase frames, and classroom investigation trays; centimeter grid paper, labeled data tables, rulers, and colored bar-graph strips", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 17 skill(s) in `k12w2-geography-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -67,8 +66,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-geography-4-trace-watershed-drainage", "Find which water drains to the same outlet", "Geography · Grade 4 · Skill Lessons · Fall 2026 · Grade 4", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Find which water drains to the same outlet: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities ask for responses about features or spatial relationships from maps and descriptions. No separately authored object-based spatial task aligns with the evidence in this pack."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-compare-past-present-maps-instruction", title: "Test a likely cause of a map change: worked example",
     skillId: S_aivoGeography4ComparePastPresentMaps, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-compare-past-present-maps","steps"],
@@ -76,10 +77,8 @@ const activities: Activity[] = [
   }, [
     "When comparing a historical map with a current map of the same town, geographers first align both maps using stable anchor landmarks that did not move—such as a river bend, a stone courthouse square, or a mountain ridge. Once both maps line up, scan systematically to spot genuine changes, not just different printing colors. For example, lining up a 1925 and a 2024 map of Bayview at the Old Stone Bridge reveals two real changes: a wooden ferry slip became a four-lane highway bridge, and marshland on the south shore became a shipping container port. Finally, checking a dated 1962 harbor engineering notice tests a likely cause instead of making an unsupported guess. Follow the worked example step by step; replay or pause any part before continuing.",
     "When comparing a historical map with a current map of the same town, geographers first align both maps using stable anchor landmarks that did not move—such as a river bend, a stone courthouse square, or a mountain ridge. Once both maps line up, scan systematically to spot genuine changes, not just different printing colors. For example, lining up a 1925 and a 2024 map of Bayview at the Old Stone Bridge reveals two real changes: a wooden ferry slip became a four-lane highway bridge, and marshland on the south shore became a shipping container port. Finally, checking a dated 1962 harbor engineering notice tests a likely cause instead of making an unsupported guess. Listen or read along; use a key word, tap, or card when ready.",
-    "When comparing a historical map with a current map of the same town, geographers first align both maps using stable anchor landmarks that did not move—such as a river bend, a stone courthouse square, or a mountain ridge. Once both maps line up, scan systematically to spot genuine changes, not just different printing colors. For example, lining up a 1925 and a 2024 map of Bayview at the Old Stone Bridge reveals two real changes: a wooden ferry slip became a four-lane highway bridge, and marshland on the south shore became a shipping container port. Finally, checking a dated 1962 harbor engineering notice tests a likely cause instead of making an unsupported guess. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired historical and current community maps, transparent alignment grids, and dated archive notes mirroring the lesson board while reading aloud; no response is required yet. Say: When comparing a historical map with a current map of the same town, geographers first align both maps using stable anchor landmarks that did not move—such as a river bend, a stone courthouse square, or a mountain ridge. Once both maps line up, scan systematically to spot genuine changes, not just different printing colors. For example, lining up a 1925 and a 2024 map of Bayview at the Old Stone Bridge reveals two real changes: a wooden ferry slip became a four-lane highway bridge, and marshland on the south shore became a shipping container port. Finally, checking a dated 1962 harbor engineering notice tests a likely cause instead of making an unsupported guess.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-compare-past-present-maps-guided", title: "Test a likely cause of a map change: guided practice",
     skillId: S_aivoGeography4ComparePastPresentMaps, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-compare-past-present-maps","steps"],
@@ -88,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "You align a 1910 map and a 2024 map of Milltown at the Main Street river crossing. Two changes appear: the 1910 textile factory beside the waterfall is now a city science museum, and a new commuter rail line runs along the eastern ridge. A 1988 city planning note records that the factory closed and residents voted to build a museum and transit line for growing suburbs. Which statement connects a genuine map change to a documented likely cause? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You align a 1910 map and a 2024 map of Milltown at the Main Street river crossing. Two changes appear: the 1910 textile factory beside the waterfall is now a city science museum, and a new commuter rail line runs along the eastern ridge. A 1988 city planning note records that the factory closed and residents voted to build a museum and transit line for growing suburbs. Which statement connects a genuine map change to a documented likely cause? Answer with a single key word, number, tap, or card choice.",
-    "You align a 1910 map and a 2024 map of Milltown at the Main Street river crossing. Two changes appear: the 1910 textile factory beside the waterfall is now a city science museum, and a new commuter rail line runs along the eastern ridge. A 1988 city planning note records that the factory closed and residents voted to build a museum and transit line for growing suburbs. Which statement connects a genuine map change to a documented likely cause? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical and current community maps, transparent alignment grids, and dated archive notes on the desk, you align a 1910 map and a 2024 map of Milltown at the Main Street river crossing. Two changes appear: the 1910 textile factory beside the waterfall is now a city science museum, and a new commuter rail line runs along the eastern ridge. A 1988 city planning note records that the factory closed and residents voted to build a museum and transit line for growing suburbs. Which statement connects a genuine map change to a documented likely cause? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-compare-past-present-maps-independent", title: "Test a likely cause of a map change: independent check",
     skillId: S_aivoGeography4ComparePastPresentMaps, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-compare-past-present-maps"],
@@ -100,10 +97,8 @@ const activities: Activity[] = [
   }, [
     "A 1950 map of Pine Valley shows a winding creek and narrow two-lane road across open meadows. A 2024 map of the exact same valley aligned at Oak Hill shows a wide reservoir lake covering the lower meadow and a rerouted highway curving higher along the hillside. A 1974 newspaper photo shows workers pouring concrete for Pine Valley Dam. What is the strongest explanation of the two map changes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 1950 map of Pine Valley shows a winding creek and narrow two-lane road across open meadows. A 2024 map of the exact same valley aligned at Oak Hill shows a wide reservoir lake covering the lower meadow and a rerouted highway curving higher along the hillside. A 1974 newspaper photo shows workers pouring concrete for Pine Valley Dam. What is the strongest explanation of the two map changes? Answer with a single key word, number, tap, or card choice.",
-    "A 1950 map of Pine Valley shows a winding creek and narrow two-lane road across open meadows. A 2024 map of the exact same valley aligned at Oak Hill shows a wide reservoir lake covering the lower meadow and a rerouted highway curving higher along the hillside. A 1974 newspaper photo shows workers pouring concrete for Pine Valley Dam. What is the strongest explanation of the two map changes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical and current community maps, transparent alignment grids, and dated archive notes on the desk, a 1950 map of Pine Valley shows a winding creek and narrow two-lane road across open meadows. A 2024 map of the exact same valley aligned at Oak Hill shows a wide reservoir lake covering the lower meadow and a rerouted highway curving higher along the hillside. A 1974 newspaper photo shows workers pouring concrete for Pine Valley Dam. What is the strongest explanation of the two map changes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-compare-past-present-maps-match", title: "Test a likely cause of a map change: sort and match",
     skillId: S_aivoGeography4ComparePastPresentMaps, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-compare-past-present-maps"],
@@ -117,10 +112,8 @@ const activities: Activity[] = [
   }, [
     "Match each map-comparison step to why geographers use it when comparing historical and current maps. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each map-comparison step to why geographers use it when comparing historical and current maps. Tap, slide, or name each matching pair.",
-    "Match each map-comparison step to why geographers use it when comparing historical and current maps. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired historical and current community maps, transparent alignment grids, and dated archive notes on the desk, match each map-comparison step to why geographers use it when comparing historical and current maps. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-compare-past-present-maps-check", title: "Test a likely cause of a map change: formative check",
     skillId: S_aivoGeography4ComparePastPresentMaps, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-compare-past-present-maps","rubric-cards"],
@@ -129,10 +122,8 @@ const activities: Activity[] = [
   }, [
     "A student compares a 1930 map and a 2024 map of Cedar Harbor. The 1930 map uses dotted lines for dirt roads; the 2024 map uses solid red lines for paved highways and adds an airport on the west edge. Which list names TWO genuine geographic changes rather than print-style differences? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student compares a 1930 map and a 2024 map of Cedar Harbor. The 1930 map uses dotted lines for dirt roads; the 2024 map uses solid red lines for paved highways and adds an airport on the west edge. Which list names TWO genuine geographic changes rather than print-style differences? Answer with a single key word, number, tap, or card choice.",
-    "A student compares a 1930 map and a 2024 map of Cedar Harbor. The 1930 map uses dotted lines for dirt roads; the 2024 map uses solid red lines for paved highways and adds an airport on the west edge. Which list names TWO genuine geographic changes rather than print-style differences? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical and current community maps, transparent alignment grids, and dated archive notes on the desk, a student compares a 1930 map and a 2024 map of Cedar Harbor. The 1930 map uses dotted lines for dirt roads; the 2024 map uses solid red lines for paved highways and adds an airport on the west edge. Which list names TWO genuine geographic changes rather than print-style differences? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-compare-past-present-maps-reteach", title: "Test a likely cause of a map change: another way in",
     skillId: S_aivoGeography4ComparePastPresentMaps, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-compare-past-present-maps","steps"],
@@ -140,10 +131,8 @@ const activities: Activity[] = [
   }, [
     "Follow a simple three-step routine whenever you compare an old map and a new map. Step 1 (Lock the Anchors): find two landmarks that stayed put—like a river junction or downtown square—and orient north the same way on both pages. Step 2 (Spot Real Changes): circle two physical or human features that were built, removed, or reshaped, ignoring paper color or font changes. Step 3 (Test the Why): check a dated photograph, timeline entry, or town record to see whether your likely cause matches the dates on the maps. Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow a simple three-step routine whenever you compare an old map and a new map. Step 1 (Lock the Anchors): find two landmarks that stayed put—like a river junction or downtown square—and orient north the same way on both pages. Step 2 (Spot Real Changes): circle two physical or human features that were built, removed, or reshaped, ignoring paper color or font changes. Step 3 (Test the Why): check a dated photograph, timeline entry, or town record to see whether your likely cause matches the dates on the maps. Listen or read along; use a key word, tap, or card when ready.",
-    "Follow a simple three-step routine whenever you compare an old map and a new map. Step 1 (Lock the Anchors): find two landmarks that stayed put—like a river junction or downtown square—and orient north the same way on both pages. Step 2 (Spot Real Changes): circle two physical or human features that were built, removed, or reshaped, ignoring paper color or font changes. Step 3 (Test the Why): check a dated photograph, timeline entry, or town record to see whether your likely cause matches the dates on the maps. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired historical and current community maps, transparent alignment grids, and dated archive notes mirroring the lesson board while reading aloud; no response is required yet. Say: Follow a simple three-step routine whenever you compare an old map and a new map. Step 1 (Lock the Anchors): find two landmarks that stayed put—like a river junction or downtown square—and orient north the same way on both pages. Step 2 (Spot Real Changes): circle two physical or human features that were built, removed, or reshaped, ignoring paper color or font changes. Step 3 (Test the Why): check a dated photograph, timeline entry, or town record to see whether your likely cause matches the dates on the maps.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-compare-past-present-maps-transfer", title: "Test a likely cause of a map change: researching a coastal wildlife refuge",
     skillId: S_aivoGeography4ComparePastPresentMaps, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -153,10 +142,8 @@ const activities: Activity[] = [
   }, [
     "Comparing a 1940 coastal survey map and a 2024 satellite map aligned at Pelican Lighthouse shows two changes: a narrow sandy barrier island split into two smaller islands, and beachfront cottages disappeared from the east tip. A 1995 hurricane report documents a storm surge that cut an inlet across the sandbar. What explains these changes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing a 1940 coastal survey map and a 2024 satellite map aligned at Pelican Lighthouse shows two changes: a narrow sandy barrier island split into two smaller islands, and beachfront cottages disappeared from the east tip. A 1995 hurricane report documents a storm surge that cut an inlet across the sandbar. What explains these changes? Answer with a single key word, number, tap, or card choice.",
-    "Comparing a 1940 coastal survey map and a 2024 satellite map aligned at Pelican Lighthouse shows two changes: a narrow sandy barrier island split into two smaller islands, and beachfront cottages disappeared from the east tip. A 1995 hurricane report documents a storm surge that cut an inlet across the sandbar. What explains these changes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical and current community maps, transparent alignment grids, and dated archive notes on the desk, comparing a 1940 coastal survey map and a 2024 satellite map aligned at Pelican Lighthouse shows two changes: a narrow sandy barrier island split into two smaller islands, and beachfront cottages disappeared from the east tip. A 1995 hurricane report documents a storm surge that cut an inlet across the sandbar. What explains these changes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-compare-past-present-maps-show", title: "Test a likely cause of a map change: show what you know",
     skillId: S_aivoGeography4ComparePastPresentMaps, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-compare-past-present-maps","rubric-cards","help-cards"],
@@ -166,10 +153,8 @@ const activities: Activity[] = [
   }, [
     "You align an 1890 town map and a 2024 map of Riverbend at the stone canal lock. Two genuine changes stand out: the 1890 steamboat wharf is gone while a highway bridge crosses the river, and former orchards north of town are now an industrial park. A 1952 town ledger records the bridge opening and rail spur construction. Which summary meets all map-comparison standards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You align an 1890 town map and a 2024 map of Riverbend at the stone canal lock. Two genuine changes stand out: the 1890 steamboat wharf is gone while a highway bridge crosses the river, and former orchards north of town are now an industrial park. A 1952 town ledger records the bridge opening and rail spur construction. Which summary meets all map-comparison standards? Answer with a single key word, number, tap, or card choice.",
-    "You align an 1890 town map and a 2024 map of Riverbend at the stone canal lock. Two genuine changes stand out: the 1890 steamboat wharf is gone while a highway bridge crosses the river, and former orchards north of town are now an industrial park. A 1952 town ledger records the bridge opening and rail spur construction. Which summary meets all map-comparison standards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical and current community maps, transparent alignment grids, and dated archive notes on the desk, you align an 1890 town map and a 2024 map of Riverbend at the stone canal lock. Two genuine changes stand out: the 1890 steamboat wharf is gone while a highway bridge crosses the river, and former orchards north of town are now an industrial park. A 1952 town ledger records the bridge opening and rail spur construction. Which summary meets all map-comparison standards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-contrast-place-views-instruction", title: "Compare what people notice in one place: worked example",
     skillId: S_aivoGeography4ContrastPlaceViews, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-contrast-place-views","steps"],
@@ -177,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "The exact same landscape can look completely different depending on a person's goals, work, and daily needs. Imagine a broad, sunny Sonoran Desert valley: a desert botanist may focus on rare saguaro cacti and seasonal wildflower blooms; a solar-farm engineer may notice clear skies and open flat acreage for generating clean electricity; and an alfalfa farmer may worry immediately about scarce irrigation water and high evaporation. Geographers remember one vital caution too: no group thinks identically! Two different tourists or two different farmers can still notice and value different details in the same place. Follow the worked example step by step; replay or pause any part before continuing.",
     "The exact same landscape can look completely different depending on a person's goals, work, and daily needs. Imagine a broad, sunny Sonoran Desert valley: a desert botanist may focus on rare saguaro cacti and seasonal wildflower blooms; a solar-farm engineer may notice clear skies and open flat acreage for generating clean electricity; and an alfalfa farmer may worry immediately about scarce irrigation water and high evaporation. Geographers remember one vital caution too: no group thinks identically! Two different tourists or two different farmers can still notice and value different details in the same place. Listen or read along; use a key word, tap, or card when ready.",
-    "The exact same landscape can look completely different depending on a person's goals, work, and daily needs. Imagine a broad, sunny Sonoran Desert valley: a desert botanist may focus on rare saguaro cacti and seasonal wildflower blooms; a solar-farm engineer may notice clear skies and open flat acreage for generating clean electricity; and an alfalfa farmer may worry immediately about scarce irrigation water and high evaporation. Geographers remember one vital caution too: no group thinks identically! Two different tourists or two different farmers can still notice and value different details in the same place. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful place perspective cards (desert, wetland, mountain pass, coastline), visitor goal strips, and Venn charts mirroring the lesson board while reading aloud; no response is required yet. Say: The exact same landscape can look completely different depending on a person's goals, work, and daily needs. Imagine a broad, sunny Sonoran Desert valley: a desert botanist may focus on rare saguaro cacti and seasonal wildflower blooms; a solar-farm engineer may notice clear skies and open flat acreage for generating clean electricity; and an alfalfa farmer may worry immediately about scarce irrigation water and high evaporation. Geographers remember one vital caution too: no group thinks identically! Two different tourists or two different farmers can still notice and value different details in the same place.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-contrast-place-views-guided", title: "Compare what people notice in one place: guided practice",
     skillId: S_aivoGeography4ContrastPlaceViews, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-contrast-place-views","steps"],
@@ -189,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "Consider a foggy, wave-pounded coastal bay. Visitor A is a commercial oyster grower planning shellfish beds; Visitor B is a landscape photographer arriving for a weekend gallery shoot. Which pair accurately links each person's specific goal to a local feature they would value? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Consider a foggy, wave-pounded coastal bay. Visitor A is a commercial oyster grower planning shellfish beds; Visitor B is a landscape photographer arriving for a weekend gallery shoot. Which pair accurately links each person's specific goal to a local feature they would value? Answer with a single key word, number, tap, or card choice.",
-    "Consider a foggy, wave-pounded coastal bay. Visitor A is a commercial oyster grower planning shellfish beds; Visitor B is a landscape photographer arriving for a weekend gallery shoot. Which pair accurately links each person's specific goal to a local feature they would value? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place perspective cards (desert, wetland, mountain pass, coastline), visitor goal strips, and Venn charts on the desk, consider a foggy, wave-pounded coastal bay. Visitor A is a commercial oyster grower planning shellfish beds; Visitor B is a landscape photographer arriving for a weekend gallery shoot. Which pair accurately links each person's specific goal to a local feature they would value? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-contrast-place-views-independent", title: "Compare what people notice in one place: independent check",
     skillId: S_aivoGeography4ContrastPlaceViews, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-contrast-place-views"],
@@ -201,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "A wide forested mountain pass connects two valleys. Read two viewpoints: Elena drives a freight truck hauling groceries across the pass in winter; Marcus is a wildlife biologist studying elk migration. Which contrast best captures what each notices without stereotyping whole groups? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A wide forested mountain pass connects two valleys. Read two viewpoints: Elena drives a freight truck hauling groceries across the pass in winter; Marcus is a wildlife biologist studying elk migration. Which contrast best captures what each notices without stereotyping whole groups? Answer with a single key word, number, tap, or card choice.",
-    "A wide forested mountain pass connects two valleys. Read two viewpoints: Elena drives a freight truck hauling groceries across the pass in winter; Marcus is a wildlife biologist studying elk migration. Which contrast best captures what each notices without stereotyping whole groups? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place perspective cards (desert, wetland, mountain pass, coastline), visitor goal strips, and Venn charts on the desk, a wide forested mountain pass connects two valleys. Read two viewpoints: Elena drives a freight truck hauling groceries across the pass in winter; Marcus is a wildlife biologist studying elk migration. Which contrast best captures what each notices without stereotyping whole groups? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-contrast-place-views-match", title: "Compare what people notice in one place: sort and match",
     skillId: S_aivoGeography4ContrastPlaceViews, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-contrast-place-views"],
@@ -218,10 +197,8 @@ const activities: Activity[] = [
   }, [
     "Match each person's specific goal in a river valley to the geographic feature they are most likely to prioritize first. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each person's specific goal in a river valley to the geographic feature they are most likely to prioritize first. Tap, slide, or name each matching pair.",
-    "Match each person's specific goal in a river valley to the geographic feature they are most likely to prioritize first. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful place perspective cards (desert, wetland, mountain pass, coastline), visitor goal strips, and Venn charts on the desk, match each person's specific goal in a river valley to the geographic feature they are most likely to prioritize first. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-contrast-place-views-check", title: "Compare what people notice in one place: formative check",
     skillId: S_aivoGeography4ContrastPlaceViews, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-contrast-place-views","rubric-cards"],
@@ -230,10 +207,8 @@ const activities: Activity[] = [
   }, [
     "A student writes: 'All tourists love snowy mountains for skiing, and all local residents hate snow because they have to shovel.' Why does a careful geographer revise that sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes: 'All tourists love snowy mountains for skiing, and all local residents hate snow because they have to shovel.' Why does a careful geographer revise that sentence? Answer with a single key word, number, tap, or card choice.",
-    "A student writes: 'All tourists love snowy mountains for skiing, and all local residents hate snow because they have to shovel.' Why does a careful geographer revise that sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place perspective cards (desert, wetland, mountain pass, coastline), visitor goal strips, and Venn charts on the desk, a student writes: 'All tourists love snowy mountains for skiing, and all local residents hate snow because they have to shovel.' Why does a careful geographer revise that sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-contrast-place-views-reteach", title: "Compare what people notice in one place: another way in",
     skillId: S_aivoGeography4ContrastPlaceViews, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-contrast-place-views","steps"],
@@ -241,10 +216,8 @@ const activities: Activity[] = [
   }, [
     "Think of perspective like putting on two different pairs of tinted glasses while standing at the same scenic overlook. First, read Person 1's exact goal—what are they trying to DO in this place? Match that job or goal to one real physical feature on the map or photo. Next, read Person 2's goal and match it to a different feature of the exact same place. Finally, check your wording: say 'this farmer' or 'a hiker looking for shade' instead of claiming every member of a group always feels one single way. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of perspective like putting on two different pairs of tinted glasses while standing at the same scenic overlook. First, read Person 1's exact goal—what are they trying to DO in this place? Match that job or goal to one real physical feature on the map or photo. Next, read Person 2's goal and match it to a different feature of the exact same place. Finally, check your wording: say 'this farmer' or 'a hiker looking for shade' instead of claiming every member of a group always feels one single way. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of perspective like putting on two different pairs of tinted glasses while standing at the same scenic overlook. First, read Person 1's exact goal—what are they trying to DO in this place? Match that job or goal to one real physical feature on the map or photo. Next, read Person 2's goal and match it to a different feature of the exact same place. Finally, check your wording: say 'this farmer' or 'a hiker looking for shade' instead of claiming every member of a group always feels one single way. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful place perspective cards (desert, wetland, mountain pass, coastline), visitor goal strips, and Venn charts mirroring the lesson board while reading aloud; no response is required yet. Say: Think of perspective like putting on two different pairs of tinted glasses while standing at the same scenic overlook. First, read Person 1's exact goal—what are they trying to DO in this place? Match that job or goal to one real physical feature on the map or photo. Next, read Person 2's goal and match it to a different feature of the exact same place. Finally, check your wording: say 'this farmer' or 'a hiker looking for shade' instead of claiming every member of a group always feels one single way.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-contrast-place-views-transfer", title: "Compare what people notice in one place: at a city wetland park hearing",
     skillId: S_aivoGeography4ContrastPlaceViews, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -254,10 +227,8 @@ const activities: Activity[] = [
   }, [
     "Two residents speak at a neighborhood meeting about a grassy marsh beside Oak Creek. Maya, a flood-insurance planner, highlights how marsh soil absorbs heavy storm runoff before it reaches nearby basements. Sam, a parent pushing a stroller, asks for an elevated boardwalk so families can cross without sinking in mud. What does their discussion show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two residents speak at a neighborhood meeting about a grassy marsh beside Oak Creek. Maya, a flood-insurance planner, highlights how marsh soil absorbs heavy storm runoff before it reaches nearby basements. Sam, a parent pushing a stroller, asks for an elevated boardwalk so families can cross without sinking in mud. What does their discussion show? Answer with a single key word, number, tap, or card choice.",
-    "Two residents speak at a neighborhood meeting about a grassy marsh beside Oak Creek. Maya, a flood-insurance planner, highlights how marsh soil absorbs heavy storm runoff before it reaches nearby basements. Sam, a parent pushing a stroller, asks for an elevated boardwalk so families can cross without sinking in mud. What does their discussion show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place perspective cards (desert, wetland, mountain pass, coastline), visitor goal strips, and Venn charts on the desk, two residents speak at a neighborhood meeting about a grassy marsh beside Oak Creek. Maya, a flood-insurance planner, highlights how marsh soil absorbs heavy storm runoff before it reaches nearby basements. Sam, a parent pushing a stroller, asks for an elevated boardwalk so families can cross without sinking in mud. What does their discussion show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-contrast-place-views-show", title: "Compare what people notice in one place: show what you know",
     skillId: S_aivoGeography4ContrastPlaceViews, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-contrast-place-views","rubric-cards","help-cards"],
@@ -267,10 +238,8 @@ const activities: Activity[] = [
   }, [
     "Look at an arid red-rock canyon with a winding desert river. Goal 1: A hydrologist measuring seasonal drinking-water supply for downstream towns. Goal 2: A geologist mapping layered sandstone cliffs. Which explanation best contrasts their perspectives accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at an arid red-rock canyon with a winding desert river. Goal 1: A hydrologist measuring seasonal drinking-water supply for downstream towns. Goal 2: A geologist mapping layered sandstone cliffs. Which explanation best contrasts their perspectives accurately? Answer with a single key word, number, tap, or card choice.",
-    "Look at an arid red-rock canyon with a winding desert river. Goal 1: A hydrologist measuring seasonal drinking-water supply for downstream towns. Goal 2: A geologist mapping layered sandstone cliffs. Which explanation best contrasts their perspectives accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place perspective cards (desert, wetland, mountain pass, coastline), visitor goal strips, and Venn charts on the desk, look at an arid red-rock canyon with a winding desert river. Goal 1: A hydrologist measuring seasonal drinking-water supply for downstream towns. Goal 2: A geologist mapping layered sandstone cliffs. Which explanation best contrasts their perspectives accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-describe-cultural-region-instruction", title: "Describe a cultural pattern without drawing a hard line: worked example",
     skillId: S_aivoGeography4DescribeCulturalRegion, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-describe-cultural-region","steps"],
@@ -278,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "A cultural region is an area where many communities share connected patterns in language, food traditions, architecture, or celebrations—yet cultural regions never stop at a razor-sharp fence! Consider the American Southwest: dated 1800s town records and 2020s restaurant menus both highlight Spanish and Indigenous place names, adobe earth construction, and dishes built around roasted chiles, corn, and beans. At the same time, cultural traits vary within the region—Pueblo, Navajo, Apache, Hispanic, and newer immigrant neighbors each keep distinct traditions—and Southwest foodways and bilingual signage overlap seamlessly into Colorado, Texas, and Southern California. Follow the worked example step by step; replay or pause any part before continuing.",
     "A cultural region is an area where many communities share connected patterns in language, food traditions, architecture, or celebrations—yet cultural regions never stop at a razor-sharp fence! Consider the American Southwest: dated 1800s town records and 2020s restaurant menus both highlight Spanish and Indigenous place names, adobe earth construction, and dishes built around roasted chiles, corn, and beans. At the same time, cultural traits vary within the region—Pueblo, Navajo, Apache, Hispanic, and newer immigrant neighbors each keep distinct traditions—and Southwest foodways and bilingual signage overlap seamlessly into Colorado, Texas, and Southern California. Listen or read along; use a key word, tap, or card when ready.",
-    "A cultural region is an area where many communities share connected patterns in language, food traditions, architecture, or celebrations—yet cultural regions never stop at a razor-sharp fence! Consider the American Southwest: dated 1800s town records and 2020s restaurant menus both highlight Spanish and Indigenous place names, adobe earth construction, and dishes built around roasted chiles, corn, and beans. At the same time, cultural traits vary within the region—Pueblo, Navajo, Apache, Hispanic, and newer immigrant neighbors each keep distinct traditions—and Southwest foodways and bilingual signage overlap seamlessly into Colorado, Texas, and Southern California. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cultural region source packets (dated recipes, signage photos, festival calendars), overlap maps, and comparison tables mirroring the lesson board while reading aloud; no response is required yet. Say: A cultural region is an area where many communities share connected patterns in language, food traditions, architecture, or celebrations—yet cultural regions never stop at a razor-sharp fence! Consider the American Southwest: dated 1800s town records and 2020s restaurant menus both highlight Spanish and Indigenous place names, adobe earth construction, and dishes built around roasted chiles, corn, and beans. At the same time, cultural traits vary within the region—Pueblo, Navajo, Apache, Hispanic, and newer immigrant neighbors each keep distinct traditions—and Southwest foodways and bilingual signage overlap seamlessly into Colorado, Texas, and Southern California.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-describe-cultural-region-guided", title: "Describe a cultural pattern without drawing a hard line: guided practice",
     skillId: S_aivoGeography4DescribeCulturalRegion, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-describe-cultural-region","steps"],
@@ -290,10 +257,8 @@ const activities: Activity[] = [
   }, [
     "Read two dated sources from southern Louisiana's Acadiana cultural region: a 1938 festival poster announcing Cajun French ballads and crawfish boils, and a 2023 parish map showing French-English street signs alongside Creole zydeco concerts. A third note mentions zydeco festivals held across the border in Beaumont, Texas. What do these three sources show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read two dated sources from southern Louisiana's Acadiana cultural region: a 1938 festival poster announcing Cajun French ballads and crawfish boils, and a 2023 parish map showing French-English street signs alongside Creole zydeco concerts. A third note mentions zydeco festivals held across the border in Beaumont, Texas. What do these three sources show? Answer with a single key word, number, tap, or card choice.",
-    "Read two dated sources from southern Louisiana's Acadiana cultural region: a 1938 festival poster announcing Cajun French ballads and crawfish boils, and a 2023 parish map showing French-English street signs alongside Creole zydeco concerts. A third note mentions zydeco festivals held across the border in Beaumont, Texas. What do these three sources show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cultural region source packets (dated recipes, signage photos, festival calendars), overlap maps, and comparison tables on the desk, read two dated sources from southern Louisiana's Acadiana cultural region: a 1938 festival poster announcing Cajun French ballads and crawfish boils, and a 2023 parish map showing French-English street signs alongside Creole zydeco concerts. A third note mentions zydeco festivals held across the border in Beaumont, Texas. What do these three sources show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-describe-cultural-region-independent", title: "Describe a cultural pattern without drawing a hard line: independent check",
     skillId: S_aivoGeography4DescribeCulturalRegion, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-describe-cultural-region"],
@@ -302,10 +267,8 @@ const activities: Activity[] = [
   }, [
     "A student describes the New England cultural region using a 1912 town-hall charter (annual town-meeting voting) and a 2022 state harvest guide (maple syrup sugarhouses and clam chowder stands). To avoid drawing a hard cultural wall around New England, which overlapping detail should the student add from the provided sources? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student describes the New England cultural region using a 1912 town-hall charter (annual town-meeting voting) and a 2022 state harvest guide (maple syrup sugarhouses and clam chowder stands). To avoid drawing a hard cultural wall around New England, which overlapping detail should the student add from the provided sources? Answer with a single key word, number, tap, or card choice.",
-    "A student describes the New England cultural region using a 1912 town-hall charter (annual town-meeting voting) and a 2022 state harvest guide (maple syrup sugarhouses and clam chowder stands). To avoid drawing a hard cultural wall around New England, which overlapping detail should the student add from the provided sources? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cultural region source packets (dated recipes, signage photos, festival calendars), overlap maps, and comparison tables on the desk, a student describes the New England cultural region using a 1912 town-hall charter (annual town-meeting voting) and a 2022 state harvest guide (maple syrup sugarhouses and clam chowder stands). To avoid drawing a hard cultural wall around New England, which overlapping detail should the student add from the provided sources? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-describe-cultural-region-match", title: "Describe a cultural pattern without drawing a hard line: sort and match",
     skillId: S_aivoGeography4DescribeCulturalRegion, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-describe-cultural-region"],
@@ -319,10 +282,8 @@ const activities: Activity[] = [
   }, [
     "Match each source detail about a cultural region to the geographic idea it illustrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each source detail about a cultural region to the geographic idea it illustrates. Tap, slide, or name each matching pair.",
-    "Match each source detail about a cultural region to the geographic idea it illustrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful cultural region source packets (dated recipes, signage photos, festival calendars), overlap maps, and comparison tables on the desk, match each source detail about a cultural region to the geographic idea it illustrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-describe-cultural-region-check", title: "Describe a cultural pattern without drawing a hard line: formative check",
     skillId: S_aivoGeography4DescribeCulturalRegion, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-describe-cultural-region","rubric-cards"],
@@ -331,10 +292,8 @@ const activities: Activity[] = [
   }, [
     "Why do geographers prefer shaded, blended zones rather than thick solid walls when sketching cultural regions on a map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do geographers prefer shaded, blended zones rather than thick solid walls when sketching cultural regions on a map? Answer with a single key word, number, tap, or card choice.",
-    "Why do geographers prefer shaded, blended zones rather than thick solid walls when sketching cultural regions on a map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cultural region source packets (dated recipes, signage photos, festival calendars), overlap maps, and comparison tables on the desk, why do geographers prefer shaded, blended zones rather than thick solid walls when sketching cultural regions on a map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-describe-cultural-region-reteach", title: "Describe a cultural pattern without drawing a hard line: another way in",
     skillId: S_aivoGeography4DescribeCulturalRegion, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-describe-cultural-region","steps"],
@@ -342,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "Think of a cultural region like watercolor paint spreading across wet paper instead of rigid plastic tiles snapped together. First, gather at least two real dated examples of a shared pattern—such as traditional foods, music, architecture, or languages spoken in that area. Second, zoom in and look for variation inside the region so you remember multiple communities live there. Third, look just beyond the region's edge to find one overlapping example where that same food, language, or festival appears in a neighboring area. That proves why cultural lines stay flexible. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a cultural region like watercolor paint spreading across wet paper instead of rigid plastic tiles snapped together. First, gather at least two real dated examples of a shared pattern—such as traditional foods, music, architecture, or languages spoken in that area. Second, zoom in and look for variation inside the region so you remember multiple communities live there. Third, look just beyond the region's edge to find one overlapping example where that same food, language, or festival appears in a neighboring area. That proves why cultural lines stay flexible. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a cultural region like watercolor paint spreading across wet paper instead of rigid plastic tiles snapped together. First, gather at least two real dated examples of a shared pattern—such as traditional foods, music, architecture, or languages spoken in that area. Second, zoom in and look for variation inside the region so you remember multiple communities live there. Third, look just beyond the region's edge to find one overlapping example where that same food, language, or festival appears in a neighboring area. That proves why cultural lines stay flexible. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cultural region source packets (dated recipes, signage photos, festival calendars), overlap maps, and comparison tables mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a cultural region like watercolor paint spreading across wet paper instead of rigid plastic tiles snapped together. First, gather at least two real dated examples of a shared pattern—such as traditional foods, music, architecture, or languages spoken in that area. Second, zoom in and look for variation inside the region so you remember multiple communities live there. Third, look just beyond the region's edge to find one overlapping example where that same food, language, or festival appears in a neighboring area. That proves why cultural lines stay flexible.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-describe-cultural-region-transfer", title: "Describe a cultural pattern without drawing a hard line: curating a regional folklife display",
     skillId: S_aivoGeography4DescribeCulturalRegion, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -355,10 +312,8 @@ const activities: Activity[] = [
   }, [
     "Museum curators document the Appalachian cultural region with a 1927 recording of banjo and fiddle ballads, a 2021 craft-fair brochure showcasing white-oak basket weaving, and a note that similar string-band traditions also thrive in the Ozark Mountains farther west. Which display caption is geographically accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Museum curators document the Appalachian cultural region with a 1927 recording of banjo and fiddle ballads, a 2021 craft-fair brochure showcasing white-oak basket weaving, and a note that similar string-band traditions also thrive in the Ozark Mountains farther west. Which display caption is geographically accurate? Answer with a single key word, number, tap, or card choice.",
-    "Museum curators document the Appalachian cultural region with a 1927 recording of banjo and fiddle ballads, a 2021 craft-fair brochure showcasing white-oak basket weaving, and a note that similar string-band traditions also thrive in the Ozark Mountains farther west. Which display caption is geographically accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cultural region source packets (dated recipes, signage photos, festival calendars), overlap maps, and comparison tables on the desk, museum curators document the Appalachian cultural region with a 1927 recording of banjo and fiddle ballads, a 2021 craft-fair brochure showcasing white-oak basket weaving, and a note that similar string-band traditions also thrive in the Ozark Mountains farther west. Which display caption is geographically accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-describe-cultural-region-show", title: "Describe a cultural pattern without drawing a hard line: show what you know",
     skillId: S_aivoGeography4DescribeCulturalRegion, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-describe-cultural-region","rubric-cards","help-cards"],
@@ -368,10 +323,8 @@ const activities: Activity[] = [
   }, [
     "Using provided sources on the Upper Midwest cultural region—a 1905 Norwegian-American newspaper from Minnesota, a 2023 county fair list featuring lutefisk, Hmong egg rolls, and Somali sambusas, and a Wisconsin-Michigan pasty-bakery map—which description accurately characterizes the region without drawing a hard line? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using provided sources on the Upper Midwest cultural region—a 1905 Norwegian-American newspaper from Minnesota, a 2023 county fair list featuring lutefisk, Hmong egg rolls, and Somali sambusas, and a Wisconsin-Michigan pasty-bakery map—which description accurately characterizes the region without drawing a hard line? Answer with a single key word, number, tap, or card choice.",
-    "Using provided sources on the Upper Midwest cultural region—a 1905 Norwegian-American newspaper from Minnesota, a 2023 county fair list featuring lutefisk, Hmong egg rolls, and Somali sambusas, and a Wisconsin-Michigan pasty-bakery map—which description accurately characterizes the region without drawing a hard line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cultural region source packets (dated recipes, signage photos, festival calendars), overlap maps, and comparison tables on the desk, using provided sources on the Upper Midwest cultural region—a 1905 Norwegian-American newspaper from Minnesota, a 2023 county fair list featuring lutefisk, Hmong egg rolls, and Somali sambusas, and a Wisconsin-Michigan pasty-bakery map—which description accurately characterizes the region without drawing a hard line? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-estimate-distance-scale-instruction", title: "Turn a measured map line into real distance: worked example",
     skillId: S_aivoGeography4EstimateDistanceScale, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-estimate-distance-scale","steps"],
@@ -379,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "A scale bar turns a tiny ruler measurement on paper into real-world miles or kilometers using a simple ratio. First, measure the scale bar and the straight line between two cities using the EXACT SAME ruler unit—never mix inches and centimeters! Suppose a map's scale bar measures 2 centimeters long and is labeled 100 kilometers. Dividing tells us each 1 centimeter represents 50 kilometers. Next, measure the straight line from Riverport to Hilltop: it measures 5 centimeters. Multiply 5 centimeters by 50 kilometers per centimeter to estimate 250 kilometers—and always include the unit 'kilometers' so no one mistakes it for 250 miles. Follow the worked example step by step; replay or pause any part before continuing.",
     "A scale bar turns a tiny ruler measurement on paper into real-world miles or kilometers using a simple ratio. First, measure the scale bar and the straight line between two cities using the EXACT SAME ruler unit—never mix inches and centimeters! Suppose a map's scale bar measures 2 centimeters long and is labeled 100 kilometers. Dividing tells us each 1 centimeter represents 50 kilometers. Next, measure the straight line from Riverport to Hilltop: it measures 5 centimeters. Multiply 5 centimeters by 50 kilometers per centimeter to estimate 250 kilometers—and always include the unit 'kilometers' so no one mistakes it for 250 miles. Listen or read along; use a key word, tap, or card when ready.",
-    "A scale bar turns a tiny ruler measurement on paper into real-world miles or kilometers using a simple ratio. First, measure the scale bar and the straight line between two cities using the EXACT SAME ruler unit—never mix inches and centimeters! Suppose a map's scale bar measures 2 centimeters long and is labeled 100 kilometers. Dividing tells us each 1 centimeter represents 50 kilometers. Next, measure the straight line from Riverport to Hilltop: it measures 5 centimeters. Multiply 5 centimeters by 50 kilometers per centimeter to estimate 250 kilometers—and always include the unit 'kilometers' so no one mistakes it for 250 miles. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful state road maps with bar scales, metric and inch rulers, paper straightedges, and ratio workmats mirroring the lesson board while reading aloud; no response is required yet. Say: A scale bar turns a tiny ruler measurement on paper into real-world miles or kilometers using a simple ratio. First, measure the scale bar and the straight line between two cities using the EXACT SAME ruler unit—never mix inches and centimeters! Suppose a map's scale bar measures 2 centimeters long and is labeled 100 kilometers. Dividing tells us each 1 centimeter represents 50 kilometers. Next, measure the straight line from Riverport to Hilltop: it measures 5 centimeters. Multiply 5 centimeters by 50 kilometers per centimeter to estimate 250 kilometers—and always include the unit 'kilometers' so no one mistakes it for 250 miles.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-estimate-distance-scale-guided", title: "Turn a measured map line into real distance: guided practice",
     skillId: S_aivoGeography4EstimateDistanceScale, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-estimate-distance-scale","steps"],
@@ -391,10 +342,8 @@ const activities: Activity[] = [
   }, [
     "On an Oregon highway map, the scale bar shows that 1 inch equals 40 miles. Using an inch ruler, you measure a straight line of 3.5 inches from Portland to Bend. What is the estimated real-world distance between the two cities? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On an Oregon highway map, the scale bar shows that 1 inch equals 40 miles. Using an inch ruler, you measure a straight line of 3.5 inches from Portland to Bend. What is the estimated real-world distance between the two cities? Answer with a single key word, number, tap, or card choice.",
-    "On an Oregon highway map, the scale bar shows that 1 inch equals 40 miles. Using an inch ruler, you measure a straight line of 3.5 inches from Portland to Bend. What is the estimated real-world distance between the two cities? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state road maps with bar scales, metric and inch rulers, paper straightedges, and ratio workmats on the desk, on an Oregon highway map, the scale bar shows that 1 inch equals 40 miles. Using an inch ruler, you measure a straight line of 3.5 inches from Portland to Bend. What is the estimated real-world distance between the two cities? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-estimate-distance-scale-independent", title: "Turn a measured map line into real distance: independent check",
     skillId: S_aivoGeography4EstimateDistanceScale, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-estimate-distance-scale"],
@@ -403,10 +352,8 @@ const activities: Activity[] = [
   }, [
     "On a regional atlas map, the scale bar is 2 centimeters long and represents 60 kilometers. You measure a straight line of 7 centimeters between Northbay and Ridgefield. What is the estimated distance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a regional atlas map, the scale bar is 2 centimeters long and represents 60 kilometers. You measure a straight line of 7 centimeters between Northbay and Ridgefield. What is the estimated distance? Answer with a single key word, number, tap, or card choice.",
-    "On a regional atlas map, the scale bar is 2 centimeters long and represents 60 kilometers. You measure a straight line of 7 centimeters between Northbay and Ridgefield. What is the estimated distance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state road maps with bar scales, metric and inch rulers, paper straightedges, and ratio workmats on the desk, on a regional atlas map, the scale bar is 2 centimeters long and represents 60 kilometers. You measure a straight line of 7 centimeters between Northbay and Ridgefield. What is the estimated distance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-estimate-distance-scale-match", title: "Turn a measured map line into real distance: sort and match",
     skillId: S_aivoGeography4EstimateDistanceScale, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-estimate-distance-scale"],
@@ -420,10 +367,8 @@ const activities: Activity[] = [
   }, [
     "On a map with a scale bar where 1 centimeter equals 25 miles, match each measured straight line to its real-world distance. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "On a map with a scale bar where 1 centimeter equals 25 miles, match each measured straight line to its real-world distance. Tap, slide, or name each matching pair.",
-    "On a map with a scale bar where 1 centimeter equals 25 miles, match each measured straight line to its real-world distance. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful state road maps with bar scales, metric and inch rulers, paper straightedges, and ratio workmats on the desk, on a map with a scale bar where 1 centimeter equals 25 miles, match each measured straight line to its real-world distance. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-estimate-distance-scale-check", title: "Turn a measured map line into real distance: formative check",
     skillId: S_aivoGeography4EstimateDistanceScale, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-estimate-distance-scale","rubric-cards"],
@@ -432,10 +377,8 @@ const activities: Activity[] = [
   }, [
     "Devon measures a map's scale bar with the inch side of his ruler (1 inch = 50 miles), then accidentally flips the ruler and measures the distance between two cities as 4 centimeters, reporting '200 miles.' What mistake did Devon make? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon measures a map's scale bar with the inch side of his ruler (1 inch = 50 miles), then accidentally flips the ruler and measures the distance between two cities as 4 centimeters, reporting '200 miles.' What mistake did Devon make? Answer with a single key word, number, tap, or card choice.",
-    "Devon measures a map's scale bar with the inch side of his ruler (1 inch = 50 miles), then accidentally flips the ruler and measures the distance between two cities as 4 centimeters, reporting '200 miles.' What mistake did Devon make? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state road maps with bar scales, metric and inch rulers, paper straightedges, and ratio workmats on the desk, devon measures a map's scale bar with the inch side of his ruler (1 inch = 50 miles), then accidentally flips the ruler and measures the distance between two cities as 4 centimeters, reporting '200 miles.' What mistake did Devon make? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-estimate-distance-scale-reteach", title: "Turn a measured map line into real distance: another way in",
     skillId: S_aivoGeography4EstimateDistanceScale, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-estimate-distance-scale","steps"],
@@ -443,10 +386,8 @@ const activities: Activity[] = [
   }, [
     "Use a three-box ratio mat to turn any map line into real distance cleanly. Box 1 (One Unit Value): measure the scale bar and find what ONE centimeter or ONE inch equals—for instance, if 2 cm = 80 km, divide 80 by 2 so 1 cm = 40 km. Box 2 (Map Length): using that exact same side of the ruler, measure straight from city dot to city dot. Box 3 (Multiply + Label): multiply your map length by Box 1's value and copy the exact unit word—miles or kilometers—straight off the scale bar. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a three-box ratio mat to turn any map line into real distance cleanly. Box 1 (One Unit Value): measure the scale bar and find what ONE centimeter or ONE inch equals—for instance, if 2 cm = 80 km, divide 80 by 2 so 1 cm = 40 km. Box 2 (Map Length): using that exact same side of the ruler, measure straight from city dot to city dot. Box 3 (Multiply + Label): multiply your map length by Box 1's value and copy the exact unit word—miles or kilometers—straight off the scale bar. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a three-box ratio mat to turn any map line into real distance cleanly. Box 1 (One Unit Value): measure the scale bar and find what ONE centimeter or ONE inch equals—for instance, if 2 cm = 80 km, divide 80 by 2 so 1 cm = 40 km. Box 2 (Map Length): using that exact same side of the ruler, measure straight from city dot to city dot. Box 3 (Multiply + Label): multiply your map length by Box 1's value and copy the exact unit word—miles or kilometers—straight off the scale bar. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful state road maps with bar scales, metric and inch rulers, paper straightedges, and ratio workmats mirroring the lesson board while reading aloud; no response is required yet. Say: Use a three-box ratio mat to turn any map line into real distance cleanly. Box 1 (One Unit Value): measure the scale bar and find what ONE centimeter or ONE inch equals—for instance, if 2 cm = 80 km, divide 80 by 2 so 1 cm = 40 km. Box 2 (Map Length): using that exact same side of the ruler, measure straight from city dot to city dot. Box 3 (Multiply + Label): multiply your map length by Box 1's value and copy the exact unit word—miles or kilometers—straight off the scale bar.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-estimate-distance-scale-transfer", title: "Turn a measured map line into real distance: estimating a wildlife migration flight",
     skillId: S_aivoGeography4EstimateDistanceScale, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -456,10 +397,8 @@ const activities: Activity[] = [
   }, [
     "On a bird-tracking map, the scale bar shows that 1 inch represents 80 kilometers. A banded hawk flies straight from Harbor Marsh to Canyon Lookout, which measures 2.5 inches on the map. What estimated distance did the hawk cover? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a bird-tracking map, the scale bar shows that 1 inch represents 80 kilometers. A banded hawk flies straight from Harbor Marsh to Canyon Lookout, which measures 2.5 inches on the map. What estimated distance did the hawk cover? Answer with a single key word, number, tap, or card choice.",
-    "On a bird-tracking map, the scale bar shows that 1 inch represents 80 kilometers. A banded hawk flies straight from Harbor Marsh to Canyon Lookout, which measures 2.5 inches on the map. What estimated distance did the hawk cover? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state road maps with bar scales, metric and inch rulers, paper straightedges, and ratio workmats on the desk, on a bird-tracking map, the scale bar shows that 1 inch represents 80 kilometers. A banded hawk flies straight from Harbor Marsh to Canyon Lookout, which measures 2.5 inches on the map. What estimated distance did the hawk cover? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-estimate-distance-scale-show", title: "Turn a measured map line into real distance: show what you know",
     skillId: S_aivoGeography4EstimateDistanceScale, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-estimate-distance-scale","rubric-cards","help-cards"],
@@ -469,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "On a state map, the scale bar measures 2 inches long and is labeled 150 miles. Using the same inch ruler, you measure a straight line of 4 inches from Riverbend to Summit City. Which estimate and explanation are accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a state map, the scale bar measures 2 inches long and is labeled 150 miles. Using the same inch ruler, you measure a straight line of 4 inches from Riverbend to Summit City. Which estimate and explanation are accurate? Answer with a single key word, number, tap, or card choice.",
-    "On a state map, the scale bar measures 2 inches long and is labeled 150 miles. Using the same inch ruler, you measure a straight line of 4 inches from Riverbend to Summit City. Which estimate and explanation are accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state road maps with bar scales, metric and inch rulers, paper straightedges, and ratio workmats on the desk, on a state map, the scale bar measures 2 inches long and is labeled 150 miles. Using the same inch ruler, you measure a straight line of 4 inches from Riverbend to Summit City. Which estimate and explanation are accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-explain-settlement-sites-instruction", title: "Explain why people chose settlement sites: worked example",
     skillId: S_aivoGeography4ExplainSettlementSites, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-explain-settlement-sites","steps"],
@@ -480,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "Early towns and Indigenous settlements rarely sprang up by random luck—people chose sites where physical geography made daily survival, farming, and travel workable. Look at maps of early American settlements: Cahokia grew near the meeting of the Mississippi and Missouri Rivers around 1050 CE, where rich floodplain soil nourished maize crops and canoe highways met; centuries later, 1764 French records show St. Louis founded right across the same river junction for fur trade. Along the Atlantic coast, 1600s and 1700s towns like Richmond and Philadelphia grew along the Fall Line—where waterfalls powered grain mills and marked the farthest inland point ocean ships could sail. Linking a settlement dot to water, soil, or route evidence plus a dated source explains why it thrived. Follow the worked example step by step; replay or pause any part before continuing.",
     "Early towns and Indigenous settlements rarely sprang up by random luck—people chose sites where physical geography made daily survival, farming, and travel workable. Look at maps of early American settlements: Cahokia grew near the meeting of the Mississippi and Missouri Rivers around 1050 CE, where rich floodplain soil nourished maize crops and canoe highways met; centuries later, 1764 French records show St. Louis founded right across the same river junction for fur trade. Along the Atlantic coast, 1600s and 1700s towns like Richmond and Philadelphia grew along the Fall Line—where waterfalls powered grain mills and marked the farthest inland point ocean ships could sail. Linking a settlement dot to water, soil, or route evidence plus a dated source explains why it thrived. Listen or read along; use a key word, tap, or card when ready.",
-    "Early towns and Indigenous settlements rarely sprang up by random luck—people chose sites where physical geography made daily survival, farming, and travel workable. Look at maps of early American settlements: Cahokia grew near the meeting of the Mississippi and Missouri Rivers around 1050 CE, where rich floodplain soil nourished maize crops and canoe highways met; centuries later, 1764 French records show St. Louis founded right across the same river junction for fur trade. Along the Atlantic coast, 1600s and 1700s towns like Richmond and Philadelphia grew along the Fall Line—where waterfalls powered grain mills and marked the farthest inland point ocean ships could sail. Linking a settlement dot to water, soil, or route evidence plus a dated source explains why it thrived. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful early regional settlement maps, river-and-soil overlays, dated charter excerpts, and site feature charts mirroring the lesson board while reading aloud; no response is required yet. Say: Early towns and Indigenous settlements rarely sprang up by random luck—people chose sites where physical geography made daily survival, farming, and travel workable. Look at maps of early American settlements: Cahokia grew near the meeting of the Mississippi and Missouri Rivers around 1050 CE, where rich floodplain soil nourished maize crops and canoe highways met; centuries later, 1764 French records show St. Louis founded right across the same river junction for fur trade. Along the Atlantic coast, 1600s and 1700s towns like Richmond and Philadelphia grew along the Fall Line—where waterfalls powered grain mills and marked the farthest inland point ocean ships could sail. Linking a settlement dot to water, soil, or route evidence plus a dated source explains why it thrived.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-explain-settlement-sites-guided", title: "Explain why people chose settlement sites: guided practice",
     skillId: S_aivoGeography4ExplainSettlementSites, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-explain-settlement-sites","steps"],
@@ -492,10 +427,8 @@ const activities: Activity[] = [
   }, [
     "Look at an 1825 regional map of upstate New York showing rapid town growth at Rochester and Buffalo. A 1826 canal ledger notes that the Erie Canal linked Lake Erie to the Hudson River, and Rochester's Genesee River waterfalls spun dozens of flour mills. Which geographic explanation fits the map and 1826 ledger? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at an 1825 regional map of upstate New York showing rapid town growth at Rochester and Buffalo. A 1826 canal ledger notes that the Erie Canal linked Lake Erie to the Hudson River, and Rochester's Genesee River waterfalls spun dozens of flour mills. Which geographic explanation fits the map and 1826 ledger? Answer with a single key word, number, tap, or card choice.",
-    "Look at an 1825 regional map of upstate New York showing rapid town growth at Rochester and Buffalo. A 1826 canal ledger notes that the Erie Canal linked Lake Erie to the Hudson River, and Rochester's Genesee River waterfalls spun dozens of flour mills. Which geographic explanation fits the map and 1826 ledger? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful early regional settlement maps, river-and-soil overlays, dated charter excerpts, and site feature charts on the desk, look at an 1825 regional map of upstate New York showing rapid town growth at Rochester and Buffalo. A 1826 canal ledger notes that the Erie Canal linked Lake Erie to the Hudson River, and Rochester's Genesee River waterfalls spun dozens of flour mills. Which geographic explanation fits the map and 1826 ledger? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-explain-settlement-sites-independent", title: "Explain why people chose settlement sites: independent check",
     skillId: S_aivoGeography4ExplainSettlementSites, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-explain-settlement-sites"],
@@ -504,10 +437,8 @@ const activities: Activity[] = [
   }, [
     "An archaeological map and a 1790 surveyor's journal describe two early Ohio Valley settlements. Site 1 sat on dry rocky ridge-tops ten miles from water. Site 2 sat on level river-bottom terraces where two navigable rivers merged and rich silt covered the valley floor. Why did Site 2 grow into a much larger trading town? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An archaeological map and a 1790 surveyor's journal describe two early Ohio Valley settlements. Site 1 sat on dry rocky ridge-tops ten miles from water. Site 2 sat on level river-bottom terraces where two navigable rivers merged and rich silt covered the valley floor. Why did Site 2 grow into a much larger trading town? Answer with a single key word, number, tap, or card choice.",
-    "An archaeological map and a 1790 surveyor's journal describe two early Ohio Valley settlements. Site 1 sat on dry rocky ridge-tops ten miles from water. Site 2 sat on level river-bottom terraces where two navigable rivers merged and rich silt covered the valley floor. Why did Site 2 grow into a much larger trading town? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful early regional settlement maps, river-and-soil overlays, dated charter excerpts, and site feature charts on the desk, an archaeological map and a 1790 surveyor's journal describe two early Ohio Valley settlements. Site 1 sat on dry rocky ridge-tops ten miles from water. Site 2 sat on level river-bottom terraces where two navigable rivers merged and rich silt covered the valley floor. Why did Site 2 grow into a much larger trading town? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-explain-settlement-sites-match", title: "Explain why people chose settlement sites: sort and match",
     skillId: S_aivoGeography4ExplainSettlementSites, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-explain-settlement-sites"],
@@ -521,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "Match each physical site feature to the practical advantage it offered early regional settlements. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each physical site feature to the practical advantage it offered early regional settlements. Tap, slide, or name each matching pair.",
-    "Match each physical site feature to the practical advantage it offered early regional settlements. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful early regional settlement maps, river-and-soil overlays, dated charter excerpts, and site feature charts on the desk, match each physical site feature to the practical advantage it offered early regional settlements. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-explain-settlement-sites-check", title: "Explain why people chose settlement sites: formative check",
     skillId: S_aivoGeography4ExplainSettlementSites, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-explain-settlement-sites","rubric-cards"],
@@ -533,10 +462,8 @@ const activities: Activity[] = [
   }, [
     "A student looks at a map of early Virginia settlements and notices Jamestown, Williamsburg, and Richmond clustered near tidal rivers rather than deep inside roadless mountain swamps. Which dated-source detail best confirms why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student looks at a map of early Virginia settlements and notices Jamestown, Williamsburg, and Richmond clustered near tidal rivers rather than deep inside roadless mountain swamps. Which dated-source detail best confirms why? Answer with a single key word, number, tap, or card choice.",
-    "A student looks at a map of early Virginia settlements and notices Jamestown, Williamsburg, and Richmond clustered near tidal rivers rather than deep inside roadless mountain swamps. Which dated-source detail best confirms why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful early regional settlement maps, river-and-soil overlays, dated charter excerpts, and site feature charts on the desk, a student looks at a map of early Virginia settlements and notices Jamestown, Williamsburg, and Richmond clustered near tidal rivers rather than deep inside roadless mountain swamps. Which dated-source detail best confirms why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-explain-settlement-sites-reteach", title: "Explain why people chose settlement sites: another way in",
     skillId: S_aivoGeography4ExplainSettlementSites, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-explain-settlement-sites","steps"],
@@ -544,10 +471,8 @@ const activities: Activity[] = [
   }, [
     "When examining an early settlement map, ask the 'Three Big Needs' test at each town dot: Water, Food, and Movement. First, trace a blue line—is there a river, spring, or sheltered bay for drinking water and boats? Second, check the land—is there flat fertile soil, timber, or hunting and fishing grounds nearby? Third, trace routes—does a mountain pass, river confluence, or trail cross right here? Then pair your map clue with one dated record (such as an old trade ledger, journal, or archaeology report) to complete your explanation. Follow the worked example step by step; replay or pause any part before continuing.",
     "When examining an early settlement map, ask the 'Three Big Needs' test at each town dot: Water, Food, and Movement. First, trace a blue line—is there a river, spring, or sheltered bay for drinking water and boats? Second, check the land—is there flat fertile soil, timber, or hunting and fishing grounds nearby? Third, trace routes—does a mountain pass, river confluence, or trail cross right here? Then pair your map clue with one dated record (such as an old trade ledger, journal, or archaeology report) to complete your explanation. Listen or read along; use a key word, tap, or card when ready.",
-    "When examining an early settlement map, ask the 'Three Big Needs' test at each town dot: Water, Food, and Movement. First, trace a blue line—is there a river, spring, or sheltered bay for drinking water and boats? Second, check the land—is there flat fertile soil, timber, or hunting and fishing grounds nearby? Third, trace routes—does a mountain pass, river confluence, or trail cross right here? Then pair your map clue with one dated record (such as an old trade ledger, journal, or archaeology report) to complete your explanation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful early regional settlement maps, river-and-soil overlays, dated charter excerpts, and site feature charts mirroring the lesson board while reading aloud; no response is required yet. Say: When examining an early settlement map, ask the 'Three Big Needs' test at each town dot: Water, Food, and Movement. First, trace a blue line—is there a river, spring, or sheltered bay for drinking water and boats? Second, check the land—is there flat fertile soil, timber, or hunting and fishing grounds nearby? Third, trace routes—does a mountain pass, river confluence, or trail cross right here? Then pair your map clue with one dated record (such as an old trade ledger, journal, or archaeology report) to complete your explanation.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-explain-settlement-sites-transfer", title: "Explain why people chose settlement sites: exploring a historic state park map",
     skillId: S_aivoGeography4ExplainSettlementSites, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -557,10 +482,8 @@ const activities: Activity[] = [
   }, [
     "A historic marker at Fort Vancouver along the Columbia River displays an 1825 trading-post map. It shows deep river water where ocean-going supply ships could anchor, open grassy meadows for gardens and pastures, and Indigenous Chinookan trade routes meeting along the riverbanks. Which factor pair explains this site's selection? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A historic marker at Fort Vancouver along the Columbia River displays an 1825 trading-post map. It shows deep river water where ocean-going supply ships could anchor, open grassy meadows for gardens and pastures, and Indigenous Chinookan trade routes meeting along the riverbanks. Which factor pair explains this site's selection? Answer with a single key word, number, tap, or card choice.",
-    "A historic marker at Fort Vancouver along the Columbia River displays an 1825 trading-post map. It shows deep river water where ocean-going supply ships could anchor, open grassy meadows for gardens and pastures, and Indigenous Chinookan trade routes meeting along the riverbanks. Which factor pair explains this site's selection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful early regional settlement maps, river-and-soil overlays, dated charter excerpts, and site feature charts on the desk, a historic marker at Fort Vancouver along the Columbia River displays an 1825 trading-post map. It shows deep river water where ocean-going supply ships could anchor, open grassy meadows for gardens and pastures, and Indigenous Chinookan trade routes meeting along the riverbanks. Which factor pair explains this site's selection? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-explain-settlement-sites-show", title: "Explain why people chose settlement sites: show what you know",
     skillId: S_aivoGeography4ExplainSettlementSites, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-explain-settlement-sites","rubric-cards","help-cards"],
@@ -570,10 +493,8 @@ const activities: Activity[] = [
   }, [
     "Review two documented settlements on a regional map: Settlement A (established 1764 at the Mississippi-Missouri river confluence; dated trade journals note keelboats hauling furs from both rivers) and Settlement B (established 1733 on a high river bluff overlooking a deep Atlantic harbor; colonial port logs list coastal ships). Which explanation accurately connects both sites to geographic evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review two documented settlements on a regional map: Settlement A (established 1764 at the Mississippi-Missouri river confluence; dated trade journals note keelboats hauling furs from both rivers) and Settlement B (established 1733 on a high river bluff overlooking a deep Atlantic harbor; colonial port logs list coastal ships). Which explanation accurately connects both sites to geographic evidence? Answer with a single key word, number, tap, or card choice.",
-    "Review two documented settlements on a regional map: Settlement A (established 1764 at the Mississippi-Missouri river confluence; dated trade journals note keelboats hauling furs from both rivers) and Settlement B (established 1733 on a high river bluff overlooking a deep Atlantic harbor; colonial port logs list coastal ships). Which explanation accurately connects both sites to geographic evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful early regional settlement maps, river-and-soil overlays, dated charter excerpts, and site feature charts on the desk, review two documented settlements on a regional map: Settlement A (established 1764 at the Mississippi-Missouri river confluence; dated trade journals note keelboats hauling furs from both rivers) and Settlement B (established 1733 on a high river bluff overlooking a deep Atlantic harbor; colonial port logs list coastal ships). Which explanation accurately connects both sites to geographic evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-identify-country-regions-instruction", title: "Map a country's regions using a consistent scheme: worked example",
     skillId: S_aivoGeography4IdentifyCountryRegions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-identify-country-regions","steps"],
@@ -581,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "Geographers divide large countries like the United States into major regions so people can study patterns across states with shared land, climate, or history. In a common five-region school map, the US is grouped into the Northeast (dense historic ports and Appalachian hills), Southeast (warm humid plains and Gulf/Atlantic coasts), Midwest (flat fertile interior plains and Great Lakes), Southwest (arid deserts, mesas, and canyons), and West (tall Pacific/Rocky mountain ranges and varied coasts). Yet regional boundaries are human organizing tools, not brick walls! For instance, the US Census Bureau uses a four-region scheme (Northeast, Midwest, South, West) that places Texas and Oklahoma in the South instead of creating a separate Southwest region. Follow the worked example step by step; replay or pause any part before continuing.",
     "Geographers divide large countries like the United States into major regions so people can study patterns across states with shared land, climate, or history. In a common five-region school map, the US is grouped into the Northeast (dense historic ports and Appalachian hills), Southeast (warm humid plains and Gulf/Atlantic coasts), Midwest (flat fertile interior plains and Great Lakes), Southwest (arid deserts, mesas, and canyons), and West (tall Pacific/Rocky mountain ranges and varied coasts). Yet regional boundaries are human organizing tools, not brick walls! For instance, the US Census Bureau uses a four-region scheme (Northeast, Midwest, South, West) that places Texas and Oklahoma in the South instead of creating a separate Southwest region. Listen or read along; use a key word, tap, or card when ready.",
-    "Geographers divide large countries like the United States into major regions so people can study patterns across states with shared land, climate, or history. In a common five-region school map, the US is grouped into the Northeast (dense historic ports and Appalachian hills), Southeast (warm humid plains and Gulf/Atlantic coasts), Midwest (flat fertile interior plains and Great Lakes), Southwest (arid deserts, mesas, and canyons), and West (tall Pacific/Rocky mountain ranges and varied coasts). Yet regional boundaries are human organizing tools, not brick walls! For instance, the US Census Bureau uses a four-region scheme (Northeast, Midwest, South, West) that places Texas and Oklahoma in the South instead of creating a separate Southwest region. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-region and four-region US maps, regional trait cards, and boundary-comparison overlays mirroring the lesson board while reading aloud; no response is required yet. Say: Geographers divide large countries like the United States into major regions so people can study patterns across states with shared land, climate, or history. In a common five-region school map, the US is grouped into the Northeast (dense historic ports and Appalachian hills), Southeast (warm humid plains and Gulf/Atlantic coasts), Midwest (flat fertile interior plains and Great Lakes), Southwest (arid deserts, mesas, and canyons), and West (tall Pacific/Rocky mountain ranges and varied coasts). Yet regional boundaries are human organizing tools, not brick walls! For instance, the US Census Bureau uses a four-region scheme (Northeast, Midwest, South, West) that places Texas and Oklahoma in the South instead of creating a separate Southwest region.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-identify-country-regions-guided", title: "Map a country's regions using a consistent scheme: guided practice",
     skillId: S_aivoGeography4IdentifyCountryRegions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-identify-country-regions","steps"],
@@ -593,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "Using the standard five-region US map (Northeast, Southeast, Midwest, Southwest, West), you examine Kansas, Iowa, Illinois, and Michigan—states known for broad interior plains, rich farmland, and Great Lakes access. Which region do these states belong to? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the standard five-region US map (Northeast, Southeast, Midwest, Southwest, West), you examine Kansas, Iowa, Illinois, and Michigan—states known for broad interior plains, rich farmland, and Great Lakes access. Which region do these states belong to? Answer with a single key word, number, tap, or card choice.",
-    "Using the standard five-region US map (Northeast, Southeast, Midwest, Southwest, West), you examine Kansas, Iowa, Illinois, and Michigan—states known for broad interior plains, rich farmland, and Great Lakes access. Which region do these states belong to? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-region and four-region US maps, regional trait cards, and boundary-comparison overlays on the desk, using the standard five-region US map (Northeast, Southeast, Midwest, Southwest, West), you examine Kansas, Iowa, Illinois, and Michigan—states known for broad interior plains, rich farmland, and Great Lakes access. Which region do these states belong to? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-identify-country-regions-independent", title: "Map a country's regions using a consistent scheme: independent check",
     skillId: S_aivoGeography4IdentifyCountryRegions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-identify-country-regions"],
@@ -605,10 +522,8 @@ const activities: Activity[] = [
   }, [
     "Compare two valid US regional maps side by side. Map 1 (a 5-region textbook scheme) places Arizona, New Mexico, Oklahoma, and Texas in the Southwest. Map 2 (the 4-region US Census scheme) places Arizona and New Mexico in the West and Texas and Oklahoma in the South. What does this comparison teach about country regions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two valid US regional maps side by side. Map 1 (a 5-region textbook scheme) places Arizona, New Mexico, Oklahoma, and Texas in the Southwest. Map 2 (the 4-region US Census scheme) places Arizona and New Mexico in the West and Texas and Oklahoma in the South. What does this comparison teach about country regions? Answer with a single key word, number, tap, or card choice.",
-    "Compare two valid US regional maps side by side. Map 1 (a 5-region textbook scheme) places Arizona, New Mexico, Oklahoma, and Texas in the Southwest. Map 2 (the 4-region US Census scheme) places Arizona and New Mexico in the West and Texas and Oklahoma in the South. What does this comparison teach about country regions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-region and four-region US maps, regional trait cards, and boundary-comparison overlays on the desk, compare two valid US regional maps side by side. Map 1 (a 5-region textbook scheme) places Arizona, New Mexico, Oklahoma, and Texas in the Southwest. Map 2 (the 4-region US Census scheme) places Arizona and New Mexico in the West and Texas and Oklahoma in the South. What does this comparison teach about country regions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-identify-country-regions-match", title: "Map a country's regions using a consistent scheme: sort and match",
     skillId: S_aivoGeography4IdentifyCountryRegions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-identify-country-regions"],
@@ -622,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "Using the five-region US map scheme, match each region to one defining physical or human trait. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Using the five-region US map scheme, match each region to one defining physical or human trait. Tap, slide, or name each matching pair.",
-    "Using the five-region US map scheme, match each region to one defining physical or human trait. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful five-region and four-region US maps, regional trait cards, and boundary-comparison overlays on the desk, using the five-region US map scheme, match each region to one defining physical or human trait. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-identify-country-regions-check", title: "Map a country's regions using a consistent scheme: formative check",
     skillId: S_aivoGeography4IdentifyCountryRegions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-identify-country-regions","rubric-cards"],
@@ -634,10 +547,8 @@ const activities: Activity[] = [
   }, [
     "A student locates California, Oregon, Washington, Colorado, and Alaska on a five-region US map and pairs them with the trait 'flat, dry desert basins everywhere.' How should that regional description be revised? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student locates California, Oregon, Washington, Colorado, and Alaska on a five-region US map and pairs them with the trait 'flat, dry desert basins everywhere.' How should that regional description be revised? Answer with a single key word, number, tap, or card choice.",
-    "A student locates California, Oregon, Washington, Colorado, and Alaska on a five-region US map and pairs them with the trait 'flat, dry desert basins everywhere.' How should that regional description be revised? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-region and four-region US maps, regional trait cards, and boundary-comparison overlays on the desk, a student locates California, Oregon, Washington, Colorado, and Alaska on a five-region US map and pairs them with the trait 'flat, dry desert basins everywhere.' How should that regional description be revised? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-identify-country-regions-reteach", title: "Map a country's regions using a consistent scheme: another way in",
     skillId: S_aivoGeography4IdentifyCountryRegions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-identify-country-regions","steps"],
@@ -645,10 +556,8 @@ const activities: Activity[] = [
   }, [
     "To master country regions cleanly, always check the map title first so you know WHICH regional scheme you are reading—such as the 5-region school map or the 4-region Census map. Point to each colored block, say its region name aloud, and link it to one unmistakable anchor trait: Northeast = historic Atlantic bays & hills; Southeast = warm humid coastal lowlands; Midwest = Great Lakes & prairie farmland; Southwest = dry deserts & mesas; West = towering Rockies, Cascades, & Pacific rim. Remember: changing the scheme can shift border states like Maryland or Texas without changing the real land underneath! Follow the worked example step by step; replay or pause any part before continuing.",
     "To master country regions cleanly, always check the map title first so you know WHICH regional scheme you are reading—such as the 5-region school map or the 4-region Census map. Point to each colored block, say its region name aloud, and link it to one unmistakable anchor trait: Northeast = historic Atlantic bays & hills; Southeast = warm humid coastal lowlands; Midwest = Great Lakes & prairie farmland; Southwest = dry deserts & mesas; West = towering Rockies, Cascades, & Pacific rim. Remember: changing the scheme can shift border states like Maryland or Texas without changing the real land underneath! Listen or read along; use a key word, tap, or card when ready.",
-    "To master country regions cleanly, always check the map title first so you know WHICH regional scheme you are reading—such as the 5-region school map or the 4-region Census map. Point to each colored block, say its region name aloud, and link it to one unmistakable anchor trait: Northeast = historic Atlantic bays & hills; Southeast = warm humid coastal lowlands; Midwest = Great Lakes & prairie farmland; Southwest = dry deserts & mesas; West = towering Rockies, Cascades, & Pacific rim. Remember: changing the scheme can shift border states like Maryland or Texas without changing the real land underneath! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-region and four-region US maps, regional trait cards, and boundary-comparison overlays mirroring the lesson board while reading aloud; no response is required yet. Say: To master country regions cleanly, always check the map title first so you know WHICH regional scheme you are reading—such as the 5-region school map or the 4-region Census map. Point to each colored block, say its region name aloud, and link it to one unmistakable anchor trait: Northeast = historic Atlantic bays & hills; Southeast = warm humid coastal lowlands; Midwest = Great Lakes & prairie farmland; Southwest = dry deserts & mesas; West = towering Rockies, Cascades, & Pacific rim. Remember: changing the scheme can shift border states like Maryland or Texas without changing the real land underneath!",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-identify-country-regions-transfer", title: "Map a country's regions using a consistent scheme: planning a national weather broadcast",
     skillId: S_aivoGeography4IdentifyCountryRegions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -658,10 +567,8 @@ const activities: Activity[] = [
   }, [
     "A television meteorologist uses the four-region US Census map (Northeast, Midwest, South, West) rather than a five-region map. Where will viewers find Georgia, Florida, and Texas grouped on tonight's forecast map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A television meteorologist uses the four-region US Census map (Northeast, Midwest, South, West) rather than a five-region map. Where will viewers find Georgia, Florida, and Texas grouped on tonight's forecast map? Answer with a single key word, number, tap, or card choice.",
-    "A television meteorologist uses the four-region US Census map (Northeast, Midwest, South, West) rather than a five-region map. Where will viewers find Georgia, Florida, and Texas grouped on tonight's forecast map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-region and four-region US maps, regional trait cards, and boundary-comparison overlays on the desk, a television meteorologist uses the four-region US Census map (Northeast, Midwest, South, West) rather than a five-region map. Where will viewers find Georgia, Florida, and Texas grouped on tonight's forecast map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-identify-country-regions-show", title: "Map a country's regions using a consistent scheme: show what you know",
     skillId: S_aivoGeography4IdentifyCountryRegions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-identify-country-regions","rubric-cards","help-cards"],
@@ -671,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "Look at a five-region US map showing Northeast, Southeast, Midwest, Southwest, and West. Which statement correctly matches regions to traits AND recognizes how schemes differ? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a five-region US map showing Northeast, Southeast, Midwest, Southwest, and West. Which statement correctly matches regions to traits AND recognizes how schemes differ? Answer with a single key word, number, tap, or card choice.",
-    "Look at a five-region US map showing Northeast, Southeast, Midwest, Southwest, and West. Which statement correctly matches regions to traits AND recognizes how schemes differ? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-region and four-region US maps, regional trait cards, and boundary-comparison overlays on the desk, look at a five-region US map showing Northeast, Southeast, Midwest, Southwest, and West. Which statement correctly matches regions to traits AND recognizes how schemes differ? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-climate-foodweb-instruction", title: "Trace two food-web effects of less rain: worked example",
     skillId: S_aivoGeography4LinkClimateFoodweb, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-link-climate-foodweb","steps"],
@@ -682,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "A biome's climate sets the water and warmth available for plants at the very base of its food web—so when rainfall drops sharply, effects ripple upward from species to species. Look at a temperate grassland food web: prairie grasses need regular spring rain to grow thick leaves and seeds; prairie dogs eat those grasses; and ferruginous hawks hunt prairie dogs. If a multi-year drought cuts rainfall in half, grass growth shrinks first, leaving prairie dogs with less food and smaller populations, which in turn reduces prey for hawks. Still, real food webs have extra links that can alter the outcome—for example, if hawks can switch to hunting insects or snakes that tolerate dry weather better, hawk numbers may drop less sharply. Follow the worked example step by step; replay or pause any part before continuing.",
     "A biome's climate sets the water and warmth available for plants at the very base of its food web—so when rainfall drops sharply, effects ripple upward from species to species. Look at a temperate grassland food web: prairie grasses need regular spring rain to grow thick leaves and seeds; prairie dogs eat those grasses; and ferruginous hawks hunt prairie dogs. If a multi-year drought cuts rainfall in half, grass growth shrinks first, leaving prairie dogs with less food and smaller populations, which in turn reduces prey for hawks. Still, real food webs have extra links that can alter the outcome—for example, if hawks can switch to hunting insects or snakes that tolerate dry weather better, hawk numbers may drop less sharply. Listen or read along; use a key word, tap, or card when ready.",
-    "A biome's climate sets the water and warmth available for plants at the very base of its food web—so when rainfall drops sharply, effects ripple upward from species to species. Look at a temperate grassland food web: prairie grasses need regular spring rain to grow thick leaves and seeds; prairie dogs eat those grasses; and ferruginous hawks hunt prairie dogs. If a multi-year drought cuts rainfall in half, grass growth shrinks first, leaving prairie dogs with less food and smaller populations, which in turn reduces prey for hawks. Still, real food webs have extra links that can alter the outcome—for example, if hawks can switch to hunting insects or snakes that tolerate dry weather better, hawk numbers may drop less sharply. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful biome food-web arrow charts, moisture-drop scenario cards, and species dependency trackers mirroring the lesson board while reading aloud; no response is required yet. Say: A biome's climate sets the water and warmth available for plants at the very base of its food web—so when rainfall drops sharply, effects ripple upward from species to species. Look at a temperate grassland food web: prairie grasses need regular spring rain to grow thick leaves and seeds; prairie dogs eat those grasses; and ferruginous hawks hunt prairie dogs. If a multi-year drought cuts rainfall in half, grass growth shrinks first, leaving prairie dogs with less food and smaller populations, which in turn reduces prey for hawks. Still, real food webs have extra links that can alter the outcome—for example, if hawks can switch to hunting insects or snakes that tolerate dry weather better, hawk numbers may drop less sharply.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-climate-foodweb-guided", title: "Trace two food-web effects of less rain: guided practice",
     skillId: S_aivoGeography4LinkClimateFoodweb, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-link-climate-foodweb","steps"],
@@ -694,10 +597,8 @@ const activities: Activity[] = [
   }, [
     "Trace this wetland biome food web when spring rainfall drops well below normal: marsh sedges dry out -> marsh snails lose wet stems to graze -> snowy egrets lose snail prey. What happens first, and how does the drought reach both animal species? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace this wetland biome food web when spring rainfall drops well below normal: marsh sedges dry out -> marsh snails lose wet stems to graze -> snowy egrets lose snail prey. What happens first, and how does the drought reach both animal species? Answer with a single key word, number, tap, or card choice.",
-    "Trace this wetland biome food web when spring rainfall drops well below normal: marsh sedges dry out -> marsh snails lose wet stems to graze -> snowy egrets lose snail prey. What happens first, and how does the drought reach both animal species? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biome food-web arrow charts, moisture-drop scenario cards, and species dependency trackers on the desk, trace this wetland biome food web when spring rainfall drops well below normal: marsh sedges dry out -> marsh snails lose wet stems to graze -> snowy egrets lose snail prey. What happens first, and how does the drought reach both animal species? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-climate-foodweb-independent", title: "Trace two food-web effects of less rain: independent check",
     skillId: S_aivoGeography4LinkClimateFoodweb, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-link-climate-foodweb"],
@@ -706,10 +607,8 @@ const activities: Activity[] = [
   }, [
     "In a deciduous forest food web, oak trees need adequate summer rain to produce heavy acorn crops; gray squirrels rely heavily on acorns for winter survival; and red foxes prey on squirrels. Suppose a severe drought cuts acorn production drastically. Which extra relationship in the food web could soften the impact on red foxes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a deciduous forest food web, oak trees need adequate summer rain to produce heavy acorn crops; gray squirrels rely heavily on acorns for winter survival; and red foxes prey on squirrels. Suppose a severe drought cuts acorn production drastically. Which extra relationship in the food web could soften the impact on red foxes? Answer with a single key word, number, tap, or card choice.",
-    "In a deciduous forest food web, oak trees need adequate summer rain to produce heavy acorn crops; gray squirrels rely heavily on acorns for winter survival; and red foxes prey on squirrels. Suppose a severe drought cuts acorn production drastically. Which extra relationship in the food web could soften the impact on red foxes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biome food-web arrow charts, moisture-drop scenario cards, and species dependency trackers on the desk, in a deciduous forest food web, oak trees need adequate summer rain to produce heavy acorn crops; gray squirrels rely heavily on acorns for winter survival; and red foxes prey on squirrels. Suppose a severe drought cuts acorn production drastically. Which extra relationship in the food web could soften the impact on red foxes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-climate-foodweb-match", title: "Trace two food-web effects of less rain: sort and match",
     skillId: S_aivoGeography4LinkClimateFoodweb, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-link-climate-foodweb"],
@@ -723,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "Match each step in a drought food-web trace to its ecological role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step in a drought food-web trace to its ecological role. Tap, slide, or name each matching pair.",
-    "Match each step in a drought food-web trace to its ecological role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful biome food-web arrow charts, moisture-drop scenario cards, and species dependency trackers on the desk, match each step in a drought food-web trace to its ecological role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-climate-foodweb-check", title: "Trace two food-web effects of less rain: formative check",
     skillId: S_aivoGeography4LinkClimateFoodweb, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-link-climate-foodweb","rubric-cards"],
@@ -735,10 +632,8 @@ const activities: Activity[] = [
   }, [
     "In a desert-scrub food web, desert wildflowers bloom after winter rain, harvester ants collect wildflower seeds, and horned lizards eat harvester ants. If winter rain fails for two years in a row, which chain of effects follows the food-web arrows accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a desert-scrub food web, desert wildflowers bloom after winter rain, harvester ants collect wildflower seeds, and horned lizards eat harvester ants. If winter rain fails for two years in a row, which chain of effects follows the food-web arrows accurately? Answer with a single key word, number, tap, or card choice.",
-    "In a desert-scrub food web, desert wildflowers bloom after winter rain, harvester ants collect wildflower seeds, and horned lizards eat harvester ants. If winter rain fails for two years in a row, which chain of effects follows the food-web arrows accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biome food-web arrow charts, moisture-drop scenario cards, and species dependency trackers on the desk, in a desert-scrub food web, desert wildflowers bloom after winter rain, harvester ants collect wildflower seeds, and horned lizards eat harvester ants. If winter rain fails for two years in a row, which chain of effects follows the food-web arrows accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-climate-foodweb-reteach", title: "Trace two food-web effects of less rain: another way in",
     skillId: S_aivoGeography4LinkClimateFoodweb, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-link-climate-foodweb","steps"],
@@ -746,10 +641,8 @@ const activities: Activity[] = [
   }, [
     "Think of a biome food web during a drought like a row of dominoes—with one helpful side path. Domino 1 is Climate (less rain). Domino 2 is Plants (less moisture slows grass, leaf, or seed growth). Domino 3 is Plant-Eaters (herbivores find less food). Domino 4 is Predators (meat-eaters find fewer herbivores). Once you trace those dominoes in order, look sideways at the web arrows: does Domino 3 or Domino 4 have a second food arrow to a drought-hardy plant or alternate prey? Spotting that side link shows how real ecosystems can partially buffer a dry spell. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a biome food web during a drought like a row of dominoes—with one helpful side path. Domino 1 is Climate (less rain). Domino 2 is Plants (less moisture slows grass, leaf, or seed growth). Domino 3 is Plant-Eaters (herbivores find less food). Domino 4 is Predators (meat-eaters find fewer herbivores). Once you trace those dominoes in order, look sideways at the web arrows: does Domino 3 or Domino 4 have a second food arrow to a drought-hardy plant or alternate prey? Spotting that side link shows how real ecosystems can partially buffer a dry spell. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a biome food web during a drought like a row of dominoes—with one helpful side path. Domino 1 is Climate (less rain). Domino 2 is Plants (less moisture slows grass, leaf, or seed growth). Domino 3 is Plant-Eaters (herbivores find less food). Domino 4 is Predators (meat-eaters find fewer herbivores). Once you trace those dominoes in order, look sideways at the web arrows: does Domino 3 or Domino 4 have a second food arrow to a drought-hardy plant or alternate prey? Spotting that side link shows how real ecosystems can partially buffer a dry spell. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful biome food-web arrow charts, moisture-drop scenario cards, and species dependency trackers mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a biome food web during a drought like a row of dominoes—with one helpful side path. Domino 1 is Climate (less rain). Domino 2 is Plants (less moisture slows grass, leaf, or seed growth). Domino 3 is Plant-Eaters (herbivores find less food). Domino 4 is Predators (meat-eaters find fewer herbivores). Once you trace those dominoes in order, look sideways at the web arrows: does Domino 3 or Domino 4 have a second food arrow to a drought-hardy plant or alternate prey? Spotting that side link shows how real ecosystems can partially buffer a dry spell.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-climate-foodweb-transfer", title: "Trace two food-web effects of less rain: analyzing a mountain meadow study",
     skillId: S_aivoGeography4LinkClimateFoodweb, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -759,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "Ranger data from an alpine meadow shows that warm, dry summers shrink snowmelt streams. Meadow clover declines first, followed by a drop in nectar-feeding bumblebees, and then fewer cliff swallows catching bees. However, swallows along the eastern lake stayed steady because lakeside midges still hatched. What explains the difference at the eastern lake? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ranger data from an alpine meadow shows that warm, dry summers shrink snowmelt streams. Meadow clover declines first, followed by a drop in nectar-feeding bumblebees, and then fewer cliff swallows catching bees. However, swallows along the eastern lake stayed steady because lakeside midges still hatched. What explains the difference at the eastern lake? Answer with a single key word, number, tap, or card choice.",
-    "Ranger data from an alpine meadow shows that warm, dry summers shrink snowmelt streams. Meadow clover declines first, followed by a drop in nectar-feeding bumblebees, and then fewer cliff swallows catching bees. However, swallows along the eastern lake stayed steady because lakeside midges still hatched. What explains the difference at the eastern lake? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biome food-web arrow charts, moisture-drop scenario cards, and species dependency trackers on the desk, ranger data from an alpine meadow shows that warm, dry summers shrink snowmelt streams. Meadow clover declines first, followed by a drop in nectar-feeding bumblebees, and then fewer cliff swallows catching bees. However, swallows along the eastern lake stayed steady because lakeside midges still hatched. What explains the difference at the eastern lake? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-climate-foodweb-show", title: "Trace two food-web effects of less rain: show what you know",
     skillId: S_aivoGeography4LinkClimateFoodweb, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-link-climate-foodweb","rubric-cards","help-cards"],
@@ -772,10 +663,8 @@ const activities: Activity[] = [
   }, [
     "Examine a prairie food web with feeding notes: Prairie bluestem grass (needs spring rain) -> grasshoppers (eat grass) -> meadowlarks (eat grasshoppers and also wild sunflower seeds; wild sunflowers have deep taproots that survive moderate drought). If spring rainfall drops sharply, which analysis traces all required parts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a prairie food web with feeding notes: Prairie bluestem grass (needs spring rain) -> grasshoppers (eat grass) -> meadowlarks (eat grasshoppers and also wild sunflower seeds; wild sunflowers have deep taproots that survive moderate drought). If spring rainfall drops sharply, which analysis traces all required parts? Answer with a single key word, number, tap, or card choice.",
-    "Examine a prairie food web with feeding notes: Prairie bluestem grass (needs spring rain) -> grasshoppers (eat grass) -> meadowlarks (eat grasshoppers and also wild sunflower seeds; wild sunflowers have deep taproots that survive moderate drought). If spring rainfall drops sharply, which analysis traces all required parts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful biome food-web arrow charts, moisture-drop scenario cards, and species dependency trackers on the desk, examine a prairie food web with feeding notes: Prairie bluestem grass (needs spring rain) -> grasshoppers (eat grass) -> meadowlarks (eat grasshoppers and also wild sunflower seeds; wild sunflowers have deep taproots that survive moderate drought). If spring rainfall drops sharply, which analysis traces all required parts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-regions-trade-instruction", title: "Show why two regions exchange goods: worked example",
     skillId: S_aivoGeography4LinkRegionsTrade, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-link-regions-trade","steps"],
@@ -783,10 +672,8 @@ const activities: Activity[] = [
   }, [
     "Regions trade with one another because no single place has every climate, natural resource, or specialized industry needed to make everything on its own. Look at two real regional profiles: the Pacific Northwest has cool, wet slopes suited for dense evergreen timber and crisp apples, while Florida has a warm, nearly frost-free peninsula suited for citrus orchards and winter tomatoes. Drawing two opposite arrows shows mutual trade—lumber and apples travel southeast from the Pacific Northwest, while oranges and winter produce travel northwest from Florida. Linking each arrow to a specific resource, climate, or skilled production condition explains why both regions benefit. Follow the worked example step by step; replay or pause any part before continuing.",
     "Regions trade with one another because no single place has every climate, natural resource, or specialized industry needed to make everything on its own. Look at two real regional profiles: the Pacific Northwest has cool, wet slopes suited for dense evergreen timber and crisp apples, while Florida has a warm, nearly frost-free peninsula suited for citrus orchards and winter tomatoes. Drawing two opposite arrows shows mutual trade—lumber and apples travel southeast from the Pacific Northwest, while oranges and winter produce travel northwest from Florida. Linking each arrow to a specific resource, climate, or skilled production condition explains why both regions benefit. Listen or read along; use a key word, tap, or card when ready.",
-    "Regions trade with one another because no single place has every climate, natural resource, or specialized industry needed to make everything on its own. Look at two real regional profiles: the Pacific Northwest has cool, wet slopes suited for dense evergreen timber and crisp apples, while Florida has a warm, nearly frost-free peninsula suited for citrus orchards and winter tomatoes. Drawing two opposite arrows shows mutual trade—lumber and apples travel southeast from the Pacific Northwest, while oranges and winter produce travel northwest from Florida. Linking each arrow to a specific resource, climate, or skilled production condition explains why both regions benefit. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired regional production profile cards, two-way trade flow arrows, and climate/resource comparison mats mirroring the lesson board while reading aloud; no response is required yet. Say: Regions trade with one another because no single place has every climate, natural resource, or specialized industry needed to make everything on its own. Look at two real regional profiles: the Pacific Northwest has cool, wet slopes suited for dense evergreen timber and crisp apples, while Florida has a warm, nearly frost-free peninsula suited for citrus orchards and winter tomatoes. Drawing two opposite arrows shows mutual trade—lumber and apples travel southeast from the Pacific Northwest, while oranges and winter produce travel northwest from Florida. Linking each arrow to a specific resource, climate, or skilled production condition explains why both regions benefit.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-regions-trade-guided", title: "Show why two regions exchange goods: guided practice",
     skillId: S_aivoGeography4LinkRegionsTrade, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-link-regions-trade","steps"],
@@ -795,10 +682,8 @@ const activities: Activity[] = [
   }, [
     "Compare two production profiles: Region A (Great Plains) has vast flat grasslands and deep topsoil producing surplus wheat; Region B (Great Lakes industrial belt) has steel mills, ports, and skilled machinery factories building combine harvesters. Which two-way trade arrows match their profiles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two production profiles: Region A (Great Plains) has vast flat grasslands and deep topsoil producing surplus wheat; Region B (Great Lakes industrial belt) has steel mills, ports, and skilled machinery factories building combine harvesters. Which two-way trade arrows match their profiles? Answer with a single key word, number, tap, or card choice.",
-    "Compare two production profiles: Region A (Great Plains) has vast flat grasslands and deep topsoil producing surplus wheat; Region B (Great Lakes industrial belt) has steel mills, ports, and skilled machinery factories building combine harvesters. Which two-way trade arrows match their profiles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired regional production profile cards, two-way trade flow arrows, and climate/resource comparison mats on the desk, compare two production profiles: Region A (Great Plains) has vast flat grasslands and deep topsoil producing surplus wheat; Region B (Great Lakes industrial belt) has steel mills, ports, and skilled machinery factories building combine harvesters. Which two-way trade arrows match their profiles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-regions-trade-independent", title: "Show why two regions exchange goods: independent check",
     skillId: S_aivoGeography4LinkRegionsTrade, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-link-regions-trade"],
@@ -807,10 +692,8 @@ const activities: Activity[] = [
   }, [
     "Coastal Maine's cold, nutrient-rich ocean waters support a large lobster and scallop fishery, while Iowa's warm summers and deep prairie soils support massive corn and soybean harvests. Why do Maine and Iowa exchange these goods? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Coastal Maine's cold, nutrient-rich ocean waters support a large lobster and scallop fishery, while Iowa's warm summers and deep prairie soils support massive corn and soybean harvests. Why do Maine and Iowa exchange these goods? Answer with a single key word, number, tap, or card choice.",
-    "Coastal Maine's cold, nutrient-rich ocean waters support a large lobster and scallop fishery, while Iowa's warm summers and deep prairie soils support massive corn and soybean harvests. Why do Maine and Iowa exchange these goods? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired regional production profile cards, two-way trade flow arrows, and climate/resource comparison mats on the desk, coastal Maine's cold, nutrient-rich ocean waters support a large lobster and scallop fishery, while Iowa's warm summers and deep prairie soils support massive corn and soybean harvests. Why do Maine and Iowa exchange these goods? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-regions-trade-match", title: "Show why two regions exchange goods: sort and match",
     skillId: S_aivoGeography4LinkRegionsTrade, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-link-regions-trade"],
@@ -824,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "Match each traded product flow to the regional resource, climate, or production condition that supports it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each traded product flow to the regional resource, climate, or production condition that supports it. Tap, slide, or name each matching pair.",
-    "Match each traded product flow to the regional resource, climate, or production condition that supports it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired regional production profile cards, two-way trade flow arrows, and climate/resource comparison mats on the desk, match each traded product flow to the regional resource, climate, or production condition that supports it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-regions-trade-check", title: "Show why two regions exchange goods: formative check",
     skillId: S_aivoGeography4LinkRegionsTrade, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-link-regions-trade","rubric-cards"],
@@ -836,10 +717,8 @@ const activities: Activity[] = [
   }, [
     "A student draws two trade arrows between Alaska and California: 'Alaska ships fresh avocados to California; California ships frozen wild salmon to Alaska.' Check the production profiles (Alaska: cold subarctic fisheries; California: sunny mild avocado valleys). What needs correcting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student draws two trade arrows between Alaska and California: 'Alaska ships fresh avocados to California; California ships frozen wild salmon to Alaska.' Check the production profiles (Alaska: cold subarctic fisheries; California: sunny mild avocado valleys). What needs correcting? Answer with a single key word, number, tap, or card choice.",
-    "A student draws two trade arrows between Alaska and California: 'Alaska ships fresh avocados to California; California ships frozen wild salmon to Alaska.' Check the production profiles (Alaska: cold subarctic fisheries; California: sunny mild avocado valleys). What needs correcting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired regional production profile cards, two-way trade flow arrows, and climate/resource comparison mats on the desk, a student draws two trade arrows between Alaska and California: 'Alaska ships fresh avocados to California; California ships frozen wild salmon to Alaska.' Check the production profiles (Alaska: cold subarctic fisheries; California: sunny mild avocado valleys). What needs correcting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-regions-trade-reteach", title: "Show why two regions exchange goods: another way in",
     skillId: S_aivoGeography4LinkRegionsTrade, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-link-regions-trade","steps"],
@@ -847,10 +726,8 @@ const activities: Activity[] = [
   }, [
     "Think of regional trade like two neighbors with different backyards swapping garden extras over the fence. Step 1: read Region 1's card and underline its special strength—climate, mineral, water, or skilled workshop. Draw an arrow AWAY from Region 1 carrying that product. Step 2: read Region 2's card, underline its different strength, and draw a second arrow pointing BACK from Region 2 carrying its product. Step 3: finish the sentence 'Region 1 sells ___ because it has ___.' That links every trade arrow straight to real geography. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of regional trade like two neighbors with different backyards swapping garden extras over the fence. Step 1: read Region 1's card and underline its special strength—climate, mineral, water, or skilled workshop. Draw an arrow AWAY from Region 1 carrying that product. Step 2: read Region 2's card, underline its different strength, and draw a second arrow pointing BACK from Region 2 carrying its product. Step 3: finish the sentence 'Region 1 sells ___ because it has ___.' That links every trade arrow straight to real geography. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of regional trade like two neighbors with different backyards swapping garden extras over the fence. Step 1: read Region 1's card and underline its special strength—climate, mineral, water, or skilled workshop. Draw an arrow AWAY from Region 1 carrying that product. Step 2: read Region 2's card, underline its different strength, and draw a second arrow pointing BACK from Region 2 carrying its product. Step 3: finish the sentence 'Region 1 sells ___ because it has ___.' That links every trade arrow straight to real geography. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired regional production profile cards, two-way trade flow arrows, and climate/resource comparison mats mirroring the lesson board while reading aloud; no response is required yet. Say: Think of regional trade like two neighbors with different backyards swapping garden extras over the fence. Step 1: read Region 1's card and underline its special strength—climate, mineral, water, or skilled workshop. Draw an arrow AWAY from Region 1 carrying that product. Step 2: read Region 2's card, underline its different strength, and draw a second arrow pointing BACK from Region 2 carrying its product. Step 3: finish the sentence 'Region 1 sells ___ because it has ___.' That links every trade arrow straight to real geography.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-regions-trade-transfer", title: "Show why two regions exchange goods: tracking school cafeteria supplies",
     skillId: S_aivoGeography4LinkRegionsTrade, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -860,10 +737,8 @@ const activities: Activity[] = [
   }, [
     "A school lunch map traces two shipments arriving in Colorado: Idaho sends russet potatoes grown in volcanic river-valley soil, while Washington sends apples grown in irrigated orchard valleys; meanwhile, Colorado ships high-plains beef and wheat outward. What geographic principle does this lunch map demonstrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school lunch map traces two shipments arriving in Colorado: Idaho sends russet potatoes grown in volcanic river-valley soil, while Washington sends apples grown in irrigated orchard valleys; meanwhile, Colorado ships high-plains beef and wheat outward. What geographic principle does this lunch map demonstrate? Answer with a single key word, number, tap, or card choice.",
-    "A school lunch map traces two shipments arriving in Colorado: Idaho sends russet potatoes grown in volcanic river-valley soil, while Washington sends apples grown in irrigated orchard valleys; meanwhile, Colorado ships high-plains beef and wheat outward. What geographic principle does this lunch map demonstrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired regional production profile cards, two-way trade flow arrows, and climate/resource comparison mats on the desk, a school lunch map traces two shipments arriving in Colorado: Idaho sends russet potatoes grown in volcanic river-valley soil, while Washington sends apples grown in irrigated orchard valleys; meanwhile, Colorado ships high-plains beef and wheat outward. What geographic principle does this lunch map demonstrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-link-regions-trade-show", title: "Show why two regions exchange goods: show what you know",
     skillId: S_aivoGeography4LinkRegionsTrade, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-link-regions-trade","rubric-cards","help-cards"],
@@ -873,10 +748,8 @@ const activities: Activity[] = [
   }, [
     "Examine matched production profiles for Coastal Washington (rainy forests, hydroelectricity, deep Pacific ports producing timber and commercial aircraft) and Central Texas (warm sun, limestone quarries, cattle ranches, and tech labs producing beef and computer microchips). Which trade summary accurately places goods on arrows with reasons? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine matched production profiles for Coastal Washington (rainy forests, hydroelectricity, deep Pacific ports producing timber and commercial aircraft) and Central Texas (warm sun, limestone quarries, cattle ranches, and tech labs producing beef and computer microchips). Which trade summary accurately places goods on arrows with reasons? Answer with a single key word, number, tap, or card choice.",
-    "Examine matched production profiles for Coastal Washington (rainy forests, hydroelectricity, deep Pacific ports producing timber and commercial aircraft) and Central Texas (warm sun, limestone quarries, cattle ranches, and tech labs producing beef and computer microchips). Which trade summary accurately places goods on arrows with reasons? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired regional production profile cards, two-way trade flow arrows, and climate/resource comparison mats on the desk, examine matched production profiles for Coastal Washington (rainy forests, hydroelectricity, deep Pacific ports producing timber and commercial aircraft) and Central Texas (warm sun, limestone quarries, cattle ranches, and tech labs producing beef and computer microchips). Which trade summary accurately places goods on arrows with reasons? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-make-hazard-plan-instruction", title: "Make a local hazard plan: worked example",
     skillId: S_aivoGeography4MakeHazardPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-make-hazard-plan","steps"],
@@ -884,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "Natural hazards like earthquakes, tornadoes, flash floods, and wildfires affect different geographic regions, so smart communities build clear preparedness plans long before an emergency happens. Every effective family or class hazard plan follows official local guidance and contains three concrete parts: a hazard-specific safe action (such as Drop, Cover, and Hold On during an earthquake, or moving to an interior lowest-level room away from windows during a tornado), two practical emergency supplies (like bottled water, a flashlight with spare batteries, a whistle, or a battery weather radio), and an agreed meeting place plus out-of-area check-in contact so everyone reunites safely. Follow the worked example step by step; replay or pause any part before continuing.",
     "Natural hazards like earthquakes, tornadoes, flash floods, and wildfires affect different geographic regions, so smart communities build clear preparedness plans long before an emergency happens. Every effective family or class hazard plan follows official local guidance and contains three concrete parts: a hazard-specific safe action (such as Drop, Cover, and Hold On during an earthquake, or moving to an interior lowest-level room away from windows during a tornado), two practical emergency supplies (like bottled water, a flashlight with spare batteries, a whistle, or a battery weather radio), and an agreed meeting place plus out-of-area check-in contact so everyone reunites safely. Listen or read along; use a key word, tap, or card when ready.",
-    "Natural hazards like earthquakes, tornadoes, flash floods, and wildfires affect different geographic regions, so smart communities build clear preparedness plans long before an emergency happens. Every effective family or class hazard plan follows official local guidance and contains three concrete parts: a hazard-specific safe action (such as Drop, Cover, and Hold On during an earthquake, or moving to an interior lowest-level room away from windows during a tornado), two practical emergency supplies (like bottled water, a flashlight with spare batteries, a whistle, or a battery weather radio), and an agreed meeting place plus out-of-area check-in contact so everyone reunites safely. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful official local hazard guidance cards (earthquake, tornado, flood, wildfire), supply checklists, and meeting-point maps mirroring the lesson board while reading aloud; no response is required yet. Say: Natural hazards like earthquakes, tornadoes, flash floods, and wildfires affect different geographic regions, so smart communities build clear preparedness plans long before an emergency happens. Every effective family or class hazard plan follows official local guidance and contains three concrete parts: a hazard-specific safe action (such as Drop, Cover, and Hold On during an earthquake, or moving to an interior lowest-level room away from windows during a tornado), two practical emergency supplies (like bottled water, a flashlight with spare batteries, a whistle, or a battery weather radio), and an agreed meeting place plus out-of-area check-in contact so everyone reunites safely.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-make-hazard-plan-guided", title: "Make a local hazard plan: guided practice",
     skillId: S_aivoGeography4MakeHazardPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-make-hazard-plan","steps"],
@@ -896,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "Your school sits in an earthquake-prone coastal valley. Following official school guidance, you draft a class earthquake plan. Which combination correctly pairs a safe action, two appropriate supplies, and a meeting point? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your school sits in an earthquake-prone coastal valley. Following official school guidance, you draft a class earthquake plan. Which combination correctly pairs a safe action, two appropriate supplies, and a meeting point? Answer with a single key word, number, tap, or card choice.",
-    "Your school sits in an earthquake-prone coastal valley. Following official school guidance, you draft a class earthquake plan. Which combination correctly pairs a safe action, two appropriate supplies, and a meeting point? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful official local hazard guidance cards (earthquake, tornado, flood, wildfire), supply checklists, and meeting-point maps on the desk, your school sits in an earthquake-prone coastal valley. Following official school guidance, you draft a class earthquake plan. Which combination correctly pairs a safe action, two appropriate supplies, and a meeting point? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-make-hazard-plan-independent", title: "Make a local hazard plan: independent check",
     skillId: S_aivoGeography4MakeHazardPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-make-hazard-plan"],
@@ -908,10 +777,8 @@ const activities: Activity[] = [
   }, [
     "A Midwestern family lives in a region with spring tornado warnings. Their official county checklist recommends sheltering on the lowest floor in an interior hallway or basement away from windows. Which pair of supplies and contact plan best completes their tornado plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A Midwestern family lives in a region with spring tornado warnings. Their official county checklist recommends sheltering on the lowest floor in an interior hallway or basement away from windows. Which pair of supplies and contact plan best completes their tornado plan? Answer with a single key word, number, tap, or card choice.",
-    "A Midwestern family lives in a region with spring tornado warnings. Their official county checklist recommends sheltering on the lowest floor in an interior hallway or basement away from windows. Which pair of supplies and contact plan best completes their tornado plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful official local hazard guidance cards (earthquake, tornado, flood, wildfire), supply checklists, and meeting-point maps on the desk, a Midwestern family lives in a region with spring tornado warnings. Their official county checklist recommends sheltering on the lowest floor in an interior hallway or basement away from windows. Which pair of supplies and contact plan best completes their tornado plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-make-hazard-plan-match", title: "Make a local hazard plan: sort and match",
     skillId: S_aivoGeography4MakeHazardPlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-make-hazard-plan"],
@@ -925,10 +792,8 @@ const activities: Activity[] = [
   }, [
     "Match each regional natural hazard to the official safe action that belongs in a preparedness plan. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each regional natural hazard to the official safe action that belongs in a preparedness plan. Tap, slide, or name each matching pair.",
-    "Match each regional natural hazard to the official safe action that belongs in a preparedness plan. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful official local hazard guidance cards (earthquake, tornado, flood, wildfire), supply checklists, and meeting-point maps on the desk, match each regional natural hazard to the official safe action that belongs in a preparedness plan. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-make-hazard-plan-check", title: "Make a local hazard plan: formative check",
     skillId: S_aivoGeography4MakeHazardPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-make-hazard-plan","rubric-cards"],
@@ -937,10 +802,8 @@ const activities: Activity[] = [
   }, [
     "Why do official emergency plans recommend choosing BOTH a nearby neighborhood meeting spot AND an out-of-area phone contact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do official emergency plans recommend choosing BOTH a nearby neighborhood meeting spot AND an out-of-area phone contact? Answer with a single key word, number, tap, or card choice.",
-    "Why do official emergency plans recommend choosing BOTH a nearby neighborhood meeting spot AND an out-of-area phone contact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful official local hazard guidance cards (earthquake, tornado, flood, wildfire), supply checklists, and meeting-point maps on the desk, why do official emergency plans recommend choosing BOTH a nearby neighborhood meeting spot AND an out-of-area phone contact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-make-hazard-plan-reteach", title: "Make a local hazard plan: another way in",
     skillId: S_aivoGeography4MakeHazardPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-make-hazard-plan","steps"],
@@ -948,10 +811,8 @@ const activities: Activity[] = [
   }, [
     "Build any hazard plan with a quick three-part pocket card: Action, Kit, and Reunion. Part 1 (Action): check official local guidance for THAT exact hazard—tornadoes mean going low and inside away from windows; floods mean going to higher ground; earthquakes mean Drop, Cover, and Hold On. Part 2 (Kit): pick two simple, no-plug supplies that work if power goes out, like bottled water, a flashlight, a whistle, or a battery radio. Part 3 (Reunion): write down one exact safe meeting spot and one trusted contact number so nobody has to guess where to go. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build any hazard plan with a quick three-part pocket card: Action, Kit, and Reunion. Part 1 (Action): check official local guidance for THAT exact hazard—tornadoes mean going low and inside away from windows; floods mean going to higher ground; earthquakes mean Drop, Cover, and Hold On. Part 2 (Kit): pick two simple, no-plug supplies that work if power goes out, like bottled water, a flashlight, a whistle, or a battery radio. Part 3 (Reunion): write down one exact safe meeting spot and one trusted contact number so nobody has to guess where to go. Listen or read along; use a key word, tap, or card when ready.",
-    "Build any hazard plan with a quick three-part pocket card: Action, Kit, and Reunion. Part 1 (Action): check official local guidance for THAT exact hazard—tornadoes mean going low and inside away from windows; floods mean going to higher ground; earthquakes mean Drop, Cover, and Hold On. Part 2 (Kit): pick two simple, no-plug supplies that work if power goes out, like bottled water, a flashlight, a whistle, or a battery radio. Part 3 (Reunion): write down one exact safe meeting spot and one trusted contact number so nobody has to guess where to go. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful official local hazard guidance cards (earthquake, tornado, flood, wildfire), supply checklists, and meeting-point maps mirroring the lesson board while reading aloud; no response is required yet. Say: Build any hazard plan with a quick three-part pocket card: Action, Kit, and Reunion. Part 1 (Action): check official local guidance for THAT exact hazard—tornadoes mean going low and inside away from windows; floods mean going to higher ground; earthquakes mean Drop, Cover, and Hold On. Part 2 (Kit): pick two simple, no-plug supplies that work if power goes out, like bottled water, a flashlight, a whistle, or a battery radio. Part 3 (Reunion): write down one exact safe meeting spot and one trusted contact number so nobody has to guess where to go.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-make-hazard-plan-transfer", title: "Make a local hazard plan: preparing for coastal hurricane season",
     skillId: S_aivoGeography4MakeHazardPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -961,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "A class in a Gulf Coast town uses county emergency guidance to create a hurricane-readiness sheet for families. Which plan covers safe action, two useful supplies, and a clear meeting/contact arrangement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A class in a Gulf Coast town uses county emergency guidance to create a hurricane-readiness sheet for families. Which plan covers safe action, two useful supplies, and a clear meeting/contact arrangement? Answer with a single key word, number, tap, or card choice.",
-    "A class in a Gulf Coast town uses county emergency guidance to create a hurricane-readiness sheet for families. Which plan covers safe action, two useful supplies, and a clear meeting/contact arrangement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful official local hazard guidance cards (earthquake, tornado, flood, wildfire), supply checklists, and meeting-point maps on the desk, a class in a Gulf Coast town uses county emergency guidance to create a hurricane-readiness sheet for families. Which plan covers safe action, two useful supplies, and a clear meeting/contact arrangement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-make-hazard-plan-show", title: "Make a local hazard plan: show what you know",
     skillId: S_aivoGeography4MakeHazardPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-make-hazard-plan","rubric-cards","help-cards"],
@@ -974,10 +833,8 @@ const activities: Activity[] = [
   }, [
     "Your town sits in a canyon prone to seasonal wildfires and summer flash floods. Using official school safety guidance for a wildfire evacuation warning, which student plan includes every required element? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your town sits in a canyon prone to seasonal wildfires and summer flash floods. Using official school safety guidance for a wildfire evacuation warning, which student plan includes every required element? Answer with a single key word, number, tap, or card choice.",
-    "Your town sits in a canyon prone to seasonal wildfires and summer flash floods. Using official school safety guidance for a wildfire evacuation warning, which student plan includes every required element? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful official local hazard guidance cards (earthquake, tornado, flood, wildfire), supply checklists, and meeting-point maps on the desk, your town sits in a canyon prone to seasonal wildfires and summer flash floods. Using official school safety guidance for a wildfire evacuation warning, which student plan includes every required element? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-quake-volcano-pattern-instruction", title: "Map where quakes and volcanoes cluster: worked example",
     skillId: S_aivoGeography4MapQuakeVolcanoPattern, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-map-quake-volcano-pattern","steps"],
@@ -985,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "When you plot dozens of major earthquakes and active volcanoes onto one world map, they do not scatter evenly like confetti across every continent. Instead, most form a dramatic horseshoe-shaped arc curving all the way around the edges of the Pacific Ocean—from Chile and Peru up through Mexico, California, and Alaska, then sweeping across Japan, the Philippines, Indonesia, and New Zealand. Geographers call this huge belt the Pacific Ring of Fire because shifting slabs of Earth's crust meet along its edges. At the same time, careful map readers always check for exceptions outside the belt—such as Hawaii's volcanic islands rising over a hotspot right in the middle of the Pacific, or rare inland quakes like New Madrid, Missouri. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you plot dozens of major earthquakes and active volcanoes onto one world map, they do not scatter evenly like confetti across every continent. Instead, most form a dramatic horseshoe-shaped arc curving all the way around the edges of the Pacific Ocean—from Chile and Peru up through Mexico, California, and Alaska, then sweeping across Japan, the Philippines, Indonesia, and New Zealand. Geographers call this huge belt the Pacific Ring of Fire because shifting slabs of Earth's crust meet along its edges. At the same time, careful map readers always check for exceptions outside the belt—such as Hawaii's volcanic islands rising over a hotspot right in the middle of the Pacific, or rare inland quakes like New Madrid, Missouri. Listen or read along; use a key word, tap, or card when ready.",
-    "When you plot dozens of major earthquakes and active volcanoes onto one world map, they do not scatter evenly like confetti across every continent. Instead, most form a dramatic horseshoe-shaped arc curving all the way around the edges of the Pacific Ocean—from Chile and Peru up through Mexico, California, and Alaska, then sweeping across Japan, the Philippines, Indonesia, and New Zealand. Geographers call this huge belt the Pacific Ring of Fire because shifting slabs of Earth's crust meet along its edges. At the same time, careful map readers always check for exceptions outside the belt—such as Hawaii's volcanic islands rising over a hotspot right in the middle of the Pacific, or rare inland quakes like New Madrid, Missouri. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Pacific-centered world outline maps, earthquake/volcano coordinate lists, colored dot stickers, and plate-rim overlays mirroring the lesson board while reading aloud; no response is required yet. Say: When you plot dozens of major earthquakes and active volcanoes onto one world map, they do not scatter evenly like confetti across every continent. Instead, most form a dramatic horseshoe-shaped arc curving all the way around the edges of the Pacific Ocean—from Chile and Peru up through Mexico, California, and Alaska, then sweeping across Japan, the Philippines, Indonesia, and New Zealand. Geographers call this huge belt the Pacific Ring of Fire because shifting slabs of Earth's crust meet along its edges. At the same time, careful map readers always check for exceptions outside the belt—such as Hawaii's volcanic islands rising over a hotspot right in the middle of the Pacific, or rare inland quakes like New Madrid, Missouri.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-quake-volcano-pattern-guided", title: "Map where quakes and volcanoes cluster: guided practice",
     skillId: S_aivoGeography4MapQuakeVolcanoPattern, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-map-quake-volcano-pattern","steps"],
@@ -997,10 +852,8 @@ const activities: Activity[] = [
   }, [
     "You plot eight active volcanoes from a data list onto a Pacific-centered map: Mount St. Helens (Washington), Mount Fuji (Japan), Mount Rainier (Washington), Cotopaxi (Ecuador), Mount Pinatubo (Philippines), Mount Ruapehu (New Zealand), Mount Redoubt (Alaska), and Kilauea (Hawaii). Which pattern appears, and which event lies outside the rim belt? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You plot eight active volcanoes from a data list onto a Pacific-centered map: Mount St. Helens (Washington), Mount Fuji (Japan), Mount Rainier (Washington), Cotopaxi (Ecuador), Mount Pinatubo (Philippines), Mount Ruapehu (New Zealand), Mount Redoubt (Alaska), and Kilauea (Hawaii). Which pattern appears, and which event lies outside the rim belt? Answer with a single key word, number, tap, or card choice.",
-    "You plot eight active volcanoes from a data list onto a Pacific-centered map: Mount St. Helens (Washington), Mount Fuji (Japan), Mount Rainier (Washington), Cotopaxi (Ecuador), Mount Pinatubo (Philippines), Mount Ruapehu (New Zealand), Mount Redoubt (Alaska), and Kilauea (Hawaii). Which pattern appears, and which event lies outside the rim belt? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pacific-centered world outline maps, earthquake/volcano coordinate lists, colored dot stickers, and plate-rim overlays on the desk, you plot eight active volcanoes from a data list onto a Pacific-centered map: Mount St. Helens (Washington), Mount Fuji (Japan), Mount Rainier (Washington), Cotopaxi (Ecuador), Mount Pinatubo (Philippines), Mount Ruapehu (New Zealand), Mount Redoubt (Alaska), and Kilauea (Hawaii). Which pattern appears, and which event lies outside the rim belt? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-quake-volcano-pattern-independent", title: "Map where quakes and volcanoes cluster: independent check",
     skillId: S_aivoGeography4MapQuakeVolcanoPattern, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-map-quake-volcano-pattern"],
@@ -1009,10 +862,8 @@ const activities: Activity[] = [
   }, [
     "A data table lists ten strong earthquakes: seven occurred along coastal Chile, Alaska, Japan, Sumatra, and California; two occurred along the Mid-Atlantic Ridge near Iceland; and one occurred inland near New Madrid, Missouri. What accurate conclusion does plotting this data support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A data table lists ten strong earthquakes: seven occurred along coastal Chile, Alaska, Japan, Sumatra, and California; two occurred along the Mid-Atlantic Ridge near Iceland; and one occurred inland near New Madrid, Missouri. What accurate conclusion does plotting this data support? Answer with a single key word, number, tap, or card choice.",
-    "A data table lists ten strong earthquakes: seven occurred along coastal Chile, Alaska, Japan, Sumatra, and California; two occurred along the Mid-Atlantic Ridge near Iceland; and one occurred inland near New Madrid, Missouri. What accurate conclusion does plotting this data support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pacific-centered world outline maps, earthquake/volcano coordinate lists, colored dot stickers, and plate-rim overlays on the desk, a data table lists ten strong earthquakes: seven occurred along coastal Chile, Alaska, Japan, Sumatra, and California; two occurred along the Mid-Atlantic Ridge near Iceland; and one occurred inland near New Madrid, Missouri. What accurate conclusion does plotting this data support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-quake-volcano-pattern-match", title: "Map where quakes and volcanoes cluster: sort and match",
     skillId: S_aivoGeography4MapQuakeVolcanoPattern, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-map-quake-volcano-pattern"],
@@ -1026,10 +877,8 @@ const activities: Activity[] = [
   }, [
     "Match each plotted volcano or earthquake location to whether it lies along the Pacific Ring of Fire belt or outside that rim. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each plotted volcano or earthquake location to whether it lies along the Pacific Ring of Fire belt or outside that rim. Tap, slide, or name each matching pair.",
-    "Match each plotted volcano or earthquake location to whether it lies along the Pacific Ring of Fire belt or outside that rim. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Pacific-centered world outline maps, earthquake/volcano coordinate lists, colored dot stickers, and plate-rim overlays on the desk, match each plotted volcano or earthquake location to whether it lies along the Pacific Ring of Fire belt or outside that rim. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-quake-volcano-pattern-check", title: "Map where quakes and volcanoes cluster: formative check",
     skillId: S_aivoGeography4MapQuakeVolcanoPattern, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-map-quake-volcano-pattern","rubric-cards"],
@@ -1038,10 +887,8 @@ const activities: Activity[] = [
   }, [
     "A classmate traces the Pacific Ring of Fire on a map and concludes, 'Since Kansas and Hawaii are not on the Pacific rim, neither place can ever experience a volcano or earthquake.' How does real plotted data answer that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate traces the Pacific Ring of Fire on a map and concludes, 'Since Kansas and Hawaii are not on the Pacific rim, neither place can ever experience a volcano or earthquake.' How does real plotted data answer that claim? Answer with a single key word, number, tap, or card choice.",
-    "A classmate traces the Pacific Ring of Fire on a map and concludes, 'Since Kansas and Hawaii are not on the Pacific rim, neither place can ever experience a volcano or earthquake.' How does real plotted data answer that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pacific-centered world outline maps, earthquake/volcano coordinate lists, colored dot stickers, and plate-rim overlays on the desk, a classmate traces the Pacific Ring of Fire on a map and concludes, 'Since Kansas and Hawaii are not on the Pacific rim, neither place can ever experience a volcano or earthquake.' How does real plotted data answer that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-quake-volcano-pattern-reteach", title: "Map where quakes and volcanoes cluster: another way in",
     skillId: S_aivoGeography4MapQuakeVolcanoPattern, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-map-quake-volcano-pattern","steps"],
@@ -1049,10 +896,8 @@ const activities: Activity[] = [
   }, [
     "Picture a giant horseshoe magnet laid around the borders of the Pacific Ocean. Put one sticker dot on each event from your data list: red dots for volcanoes, yellow dots for earthquakes. Step back and trace your finger along the crowded arc hugging the western coasts of South and North America and the eastern islands of Asia down to New Zealand—that crowded curve is the Pacific Ring of Fire. Next, look across the rest of the map and circle one sticker sitting away from that horseshoe, like Hawaii in mid-Pacific or Iceland in the Atlantic. Describing BOTH the main belt and an off-belt exception makes you a sharp map analyst. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a giant horseshoe magnet laid around the borders of the Pacific Ocean. Put one sticker dot on each event from your data list: red dots for volcanoes, yellow dots for earthquakes. Step back and trace your finger along the crowded arc hugging the western coasts of South and North America and the eastern islands of Asia down to New Zealand—that crowded curve is the Pacific Ring of Fire. Next, look across the rest of the map and circle one sticker sitting away from that horseshoe, like Hawaii in mid-Pacific or Iceland in the Atlantic. Describing BOTH the main belt and an off-belt exception makes you a sharp map analyst. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a giant horseshoe magnet laid around the borders of the Pacific Ocean. Put one sticker dot on each event from your data list: red dots for volcanoes, yellow dots for earthquakes. Step back and trace your finger along the crowded arc hugging the western coasts of South and North America and the eastern islands of Asia down to New Zealand—that crowded curve is the Pacific Ring of Fire. Next, look across the rest of the map and circle one sticker sitting away from that horseshoe, like Hawaii in mid-Pacific or Iceland in the Atlantic. Describing BOTH the main belt and an off-belt exception makes you a sharp map analyst. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Pacific-centered world outline maps, earthquake/volcano coordinate lists, colored dot stickers, and plate-rim overlays mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a giant horseshoe magnet laid around the borders of the Pacific Ocean. Put one sticker dot on each event from your data list: red dots for volcanoes, yellow dots for earthquakes. Step back and trace your finger along the crowded arc hugging the western coasts of South and North America and the eastern islands of Asia down to New Zealand—that crowded curve is the Pacific Ring of Fire. Next, look across the rest of the map and circle one sticker sitting away from that horseshoe, like Hawaii in mid-Pacific or Iceland in the Atlantic. Describing BOTH the main belt and an off-belt exception makes you a sharp map analyst.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-quake-volcano-pattern-transfer", title: "Map where quakes and volcanoes cluster: reviewing a science museum seismic globe",
     skillId: S_aivoGeography4MapQuakeVolcanoPattern, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -1062,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "At a museum exhibit, glowing pins light up the last 100 major quakes and eruptions. Thick bands glow along Peru, Mexico, Kamchatka, Japan, and Indonesia, while a bright single cluster glows in mid-Pacific Hawaii and a line runs down the center of the Atlantic Ocean through Iceland. Which caption accurately describes the globe? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a museum exhibit, glowing pins light up the last 100 major quakes and eruptions. Thick bands glow along Peru, Mexico, Kamchatka, Japan, and Indonesia, while a bright single cluster glows in mid-Pacific Hawaii and a line runs down the center of the Atlantic Ocean through Iceland. Which caption accurately describes the globe? Answer with a single key word, number, tap, or card choice.",
-    "At a museum exhibit, glowing pins light up the last 100 major quakes and eruptions. Thick bands glow along Peru, Mexico, Kamchatka, Japan, and Indonesia, while a bright single cluster glows in mid-Pacific Hawaii and a line runs down the center of the Atlantic Ocean through Iceland. Which caption accurately describes the globe? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pacific-centered world outline maps, earthquake/volcano coordinate lists, colored dot stickers, and plate-rim overlays on the desk, at a museum exhibit, glowing pins light up the last 100 major quakes and eruptions. Thick bands glow along Peru, Mexico, Kamchatka, Japan, and Indonesia, while a bright single cluster glows in mid-Pacific Hawaii and a line runs down the center of the Atlantic Ocean through Iceland. Which caption accurately describes the globe? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-quake-volcano-pattern-show", title: "Map where quakes and volcanoes cluster: show what you know",
     skillId: S_aivoGeography4MapQuakeVolcanoPattern, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-map-quake-volcano-pattern","rubric-cards","help-cards"],
@@ -1075,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "You plot nine supplied events on a Pacific-centered map: quakes in Chile, California, Alaska, Japan, and New Zealand; eruptions in Mexico, the Philippines, and Indonesia; plus an eruption at Mauna Loa in central-Pacific Hawaii. Which summary accurately reports the pattern? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You plot nine supplied events on a Pacific-centered map: quakes in Chile, California, Alaska, Japan, and New Zealand; eruptions in Mexico, the Philippines, and Indonesia; plus an eruption at Mauna Loa in central-Pacific Hawaii. Which summary accurately reports the pattern? Answer with a single key word, number, tap, or card choice.",
-    "You plot nine supplied events on a Pacific-centered map: quakes in Chile, California, Alaska, Japan, and New Zealand; eruptions in Mexico, the Philippines, and Indonesia; plus an eruption at Mauna Loa in central-Pacific Hawaii. Which summary accurately reports the pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pacific-centered world outline maps, earthquake/volcano coordinate lists, colored dot stickers, and plate-rim overlays on the desk, you plot nine supplied events on a Pacific-centered map: quakes in Chile, California, Alaska, Japan, and New Zealand; eruptions in Mexico, the Philippines, and Indonesia; plus an eruption at Mauna Loa in central-Pacific Hawaii. Which summary accurately reports the pattern? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-settlement-growth-instruction", title: "Track settlement as a place changes: worked example",
     skillId: S_aivoGeography4MapSettlementGrowth, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-map-settlement-growth","steps"],
@@ -1086,10 +927,8 @@ const activities: Activity[] = [
   }, [
     "Settlement history in any region unfolds in layers over time—starting long before later newcomers arrived. For example, a dated sequence of Oregon's Willamette Valley begins with Kalapuya Indigenous communities who managed prairie oak savannas, harvested camas bulbs, and fished salmon rivers for millennia. A second map from the 1840s–1850s shows thousands of wagon-train settlers arriving over the Oregon Trail, drawn by documented reports of fertile valley soil, mild rainy winters, and federal Donation Land Claims, which displaced Indigenous residents. Mapping earlier Indigenous homelands alongside later migration waves and tying each stop to a dated source gives an honest, complete geographic timeline. Follow the worked example step by step; replay or pause any part before continuing.",
     "Settlement history in any region unfolds in layers over time—starting long before later newcomers arrived. For example, a dated sequence of Oregon's Willamette Valley begins with Kalapuya Indigenous communities who managed prairie oak savannas, harvested camas bulbs, and fished salmon rivers for millennia. A second map from the 1840s–1850s shows thousands of wagon-train settlers arriving over the Oregon Trail, drawn by documented reports of fertile valley soil, mild rainy winters, and federal Donation Land Claims, which displaced Indigenous residents. Mapping earlier Indigenous homelands alongside later migration waves and tying each stop to a dated source gives an honest, complete geographic timeline. Listen or read along; use a key word, tap, or card when ready.",
-    "Settlement history in any region unfolds in layers over time—starting long before later newcomers arrived. For example, a dated sequence of Oregon's Willamette Valley begins with Kalapuya Indigenous communities who managed prairie oak savannas, harvested camas bulbs, and fished salmon rivers for millennia. A second map from the 1840s–1850s shows thousands of wagon-train settlers arriving over the Oregon Trail, drawn by documented reports of fertile valley soil, mild rainy winters, and federal Donation Land Claims, which displaced Indigenous residents. Mapping earlier Indigenous homelands alongside later migration waves and tying each stop to a dated source gives an honest, complete geographic timeline. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dated regional settlement sequence maps, Indigenous homeland overlays, primary-source migration excerpts, and timeline strips mirroring the lesson board while reading aloud; no response is required yet. Say: Settlement history in any region unfolds in layers over time—starting long before later newcomers arrived. For example, a dated sequence of Oregon's Willamette Valley begins with Kalapuya Indigenous communities who managed prairie oak savannas, harvested camas bulbs, and fished salmon rivers for millennia. A second map from the 1840s–1850s shows thousands of wagon-train settlers arriving over the Oregon Trail, drawn by documented reports of fertile valley soil, mild rainy winters, and federal Donation Land Claims, which displaced Indigenous residents. Mapping earlier Indigenous homelands alongside later migration waves and tying each stop to a dated source gives an honest, complete geographic timeline.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-settlement-growth-guided", title: "Track settlement as a place changes: guided practice",
     skillId: S_aivoGeography4MapSettlementGrowth, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-map-settlement-growth","steps"],
@@ -1098,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "Look at a three-stage map sequence of Colorado's Front Range: Map 1 (pre-1850) marks Arapaho, Cheyenne, and Ute homelands and seasonal mountain-and-plains camp corridors; Map 2 (1859) marks new mining camps where Cherry Creek meets the South Platte River after documented gold discoveries; Map 3 (1870) shows rail lines linking Denver to transcontinental trade. What does this sequence reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a three-stage map sequence of Colorado's Front Range: Map 1 (pre-1850) marks Arapaho, Cheyenne, and Ute homelands and seasonal mountain-and-plains camp corridors; Map 2 (1859) marks new mining camps where Cherry Creek meets the South Platte River after documented gold discoveries; Map 3 (1870) shows rail lines linking Denver to transcontinental trade. What does this sequence reveal? Answer with a single key word, number, tap, or card choice.",
-    "Look at a three-stage map sequence of Colorado's Front Range: Map 1 (pre-1850) marks Arapaho, Cheyenne, and Ute homelands and seasonal mountain-and-plains camp corridors; Map 2 (1859) marks new mining camps where Cherry Creek meets the South Platte River after documented gold discoveries; Map 3 (1870) shows rail lines linking Denver to transcontinental trade. What does this sequence reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated regional settlement sequence maps, Indigenous homeland overlays, primary-source migration excerpts, and timeline strips on the desk, look at a three-stage map sequence of Colorado's Front Range: Map 1 (pre-1850) marks Arapaho, Cheyenne, and Ute homelands and seasonal mountain-and-plains camp corridors; Map 2 (1859) marks new mining camps where Cherry Creek meets the South Platte River after documented gold discoveries; Map 3 (1870) shows rail lines linking Denver to transcontinental trade. What does this sequence reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-settlement-growth-independent", title: "Track settlement as a place changes: independent check",
     skillId: S_aivoGeography4MapSettlementGrowth, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-map-settlement-growth"],
@@ -1110,10 +947,8 @@ const activities: Activity[] = [
   }, [
     "A dated map sequence of the Ohio River Valley shows: (1750) Shawnee, Miami, and Haudenosaunee towns and river-trade paths; (1788) Marietta founded by eastern settlers traveling flatboats down the Ohio River; (1832) the Ohio and Erie Canal linking Lake Erie to the Ohio River, tripling inland town populations. Which documented reason best explains the 1832 growth wave? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A dated map sequence of the Ohio River Valley shows: (1750) Shawnee, Miami, and Haudenosaunee towns and river-trade paths; (1788) Marietta founded by eastern settlers traveling flatboats down the Ohio River; (1832) the Ohio and Erie Canal linking Lake Erie to the Ohio River, tripling inland town populations. Which documented reason best explains the 1832 growth wave? Answer with a single key word, number, tap, or card choice.",
-    "A dated map sequence of the Ohio River Valley shows: (1750) Shawnee, Miami, and Haudenosaunee towns and river-trade paths; (1788) Marietta founded by eastern settlers traveling flatboats down the Ohio River; (1832) the Ohio and Erie Canal linking Lake Erie to the Ohio River, tripling inland town populations. Which documented reason best explains the 1832 growth wave? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated regional settlement sequence maps, Indigenous homeland overlays, primary-source migration excerpts, and timeline strips on the desk, a dated map sequence of the Ohio River Valley shows: (1750) Shawnee, Miami, and Haudenosaunee towns and river-trade paths; (1788) Marietta founded by eastern settlers traveling flatboats down the Ohio River; (1832) the Ohio and Erie Canal linking Lake Erie to the Ohio River, tripling inland town populations. Which documented reason best explains the 1832 growth wave? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-settlement-growth-match", title: "Track settlement as a place changes: sort and match",
     skillId: S_aivoGeography4MapSettlementGrowth, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-map-settlement-growth"],
@@ -1127,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "Match each dated regional source in a settlement sequence to the stage or factor it documents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each dated regional source in a settlement sequence to the stage or factor it documents. Tap, slide, or name each matching pair.",
-    "Match each dated regional source in a settlement sequence to the stage or factor it documents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dated regional settlement sequence maps, Indigenous homeland overlays, primary-source migration excerpts, and timeline strips on the desk, match each dated regional source in a settlement sequence to the stage or factor it documents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-settlement-growth-check", title: "Track settlement as a place changes: formative check",
     skillId: S_aivoGeography4MapSettlementGrowth, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-map-settlement-growth","rubric-cards"],
@@ -1139,10 +972,8 @@ const activities: Activity[] = [
   }, [
     "A student starts a state settlement timeline in 1848 with the label 'First people arrive in California for the Gold Rush.' Using regional historical sources, what vital correction does the timeline need? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student starts a state settlement timeline in 1848 with the label 'First people arrive in California for the Gold Rush.' Using regional historical sources, what vital correction does the timeline need? Answer with a single key word, number, tap, or card choice.",
-    "A student starts a state settlement timeline in 1848 with the label 'First people arrive in California for the Gold Rush.' Using regional historical sources, what vital correction does the timeline need? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated regional settlement sequence maps, Indigenous homeland overlays, primary-source migration excerpts, and timeline strips on the desk, a student starts a state settlement timeline in 1848 with the label 'First people arrive in California for the Gold Rush.' Using regional historical sources, what vital correction does the timeline need? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-settlement-growth-reteach", title: "Track settlement as a place changes: another way in",
     skillId: S_aivoGeography4MapSettlementGrowth, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-map-settlement-growth","steps"],
@@ -1150,10 +981,8 @@ const activities: Activity[] = [
   }, [
     "Build a settlement-growth map sequence like a three-chapter flipbook so no chapter gets skipped. Chapter 1 shows who lived on and cared for the land earlier—naming Indigenous communities and how they used local rivers, coasts, or prairies. Chapter 2 marks a later dated wave of settlers and traces the actual route they traveled (river, trail, canal, or railroad). Chapter 3 attaches one sticky-note source card—a dated diary, land law, or shipping ledger—proving what drew newcomers to that exact town or valley. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a settlement-growth map sequence like a three-chapter flipbook so no chapter gets skipped. Chapter 1 shows who lived on and cared for the land earlier—naming Indigenous communities and how they used local rivers, coasts, or prairies. Chapter 2 marks a later dated wave of settlers and traces the actual route they traveled (river, trail, canal, or railroad). Chapter 3 attaches one sticky-note source card—a dated diary, land law, or shipping ledger—proving what drew newcomers to that exact town or valley. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a settlement-growth map sequence like a three-chapter flipbook so no chapter gets skipped. Chapter 1 shows who lived on and cared for the land earlier—naming Indigenous communities and how they used local rivers, coasts, or prairies. Chapter 2 marks a later dated wave of settlers and traces the actual route they traveled (river, trail, canal, or railroad). Chapter 3 attaches one sticky-note source card—a dated diary, land law, or shipping ledger—proving what drew newcomers to that exact town or valley. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dated regional settlement sequence maps, Indigenous homeland overlays, primary-source migration excerpts, and timeline strips mirroring the lesson board while reading aloud; no response is required yet. Say: Build a settlement-growth map sequence like a three-chapter flipbook so no chapter gets skipped. Chapter 1 shows who lived on and cared for the land earlier—naming Indigenous communities and how they used local rivers, coasts, or prairies. Chapter 2 marks a later dated wave of settlers and traces the actual route they traveled (river, trail, canal, or railroad). Chapter 3 attaches one sticky-note source card—a dated diary, land law, or shipping ledger—proving what drew newcomers to that exact town or valley.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-settlement-growth-transfer", title: "Track settlement as a place changes: designing a state history hall exhibit",
     skillId: S_aivoGeography4MapSettlementGrowth, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -1163,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "Exhibit designers plan three sequential maps of Minnesota: Map 1 marks Dakota and Ojibwe villages, wild-rice lakes, and Mississippi river trade routes; Map 2 (1850s) shows lumber mills and flour mills expanding at St. Anthony Falls; Map 3 (1880s) shows rail spokes carrying prairie wheat to Minneapolis mills. Which summary connects the sequence to evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Exhibit designers plan three sequential maps of Minnesota: Map 1 marks Dakota and Ojibwe villages, wild-rice lakes, and Mississippi river trade routes; Map 2 (1850s) shows lumber mills and flour mills expanding at St. Anthony Falls; Map 3 (1880s) shows rail spokes carrying prairie wheat to Minneapolis mills. Which summary connects the sequence to evidence? Answer with a single key word, number, tap, or card choice.",
-    "Exhibit designers plan three sequential maps of Minnesota: Map 1 marks Dakota and Ojibwe villages, wild-rice lakes, and Mississippi river trade routes; Map 2 (1850s) shows lumber mills and flour mills expanding at St. Anthony Falls; Map 3 (1880s) shows rail spokes carrying prairie wheat to Minneapolis mills. Which summary connects the sequence to evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated regional settlement sequence maps, Indigenous homeland overlays, primary-source migration excerpts, and timeline strips on the desk, exhibit designers plan three sequential maps of Minnesota: Map 1 marks Dakota and Ojibwe villages, wild-rice lakes, and Mississippi river trade routes; Map 2 (1850s) shows lumber mills and flour mills expanding at St. Anthony Falls; Map 3 (1880s) shows rail spokes carrying prairie wheat to Minneapolis mills. Which summary connects the sequence to evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-map-settlement-growth-show", title: "Track settlement as a place changes: show what you know",
     skillId: S_aivoGeography4MapSettlementGrowth, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-map-settlement-growth","rubric-cards","help-cards"],
@@ -1176,10 +1003,8 @@ const activities: Activity[] = [
   }, [
     "Review a three-panel regional map set for the Hudson Valley: Panel 1 (pre-1609) maps Lenape and Mohican river villages and planting fields; Panel 2 (1624–1664) maps Dutch fur-trading posts at New Amsterdam and Fort Orange backed by company trade logs; Panel 3 (1825) shows booming canal towns after the Erie Canal opens. Which analysis accurately reads this sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review a three-panel regional map set for the Hudson Valley: Panel 1 (pre-1609) maps Lenape and Mohican river villages and planting fields; Panel 2 (1624–1664) maps Dutch fur-trading posts at New Amsterdam and Fort Orange backed by company trade logs; Panel 3 (1825) shows booming canal towns after the Erie Canal opens. Which analysis accurately reads this sequence? Answer with a single key word, number, tap, or card choice.",
-    "Review a three-panel regional map set for the Hudson Valley: Panel 1 (pre-1609) maps Lenape and Mohican river villages and planting fields; Panel 2 (1624–1664) maps Dutch fur-trading posts at New Amsterdam and Fort Orange backed by company trade logs; Panel 3 (1825) shows booming canal towns after the Erie Canal opens. Which analysis accurately reads this sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dated regional settlement sequence maps, Indigenous homeland overlays, primary-source migration excerpts, and timeline strips on the desk, review a three-panel regional map set for the Hudson Valley: Panel 1 (pre-1609) maps Lenape and Mohican river villages and planting fields; Panel 2 (1624–1664) maps Dutch fur-trading posts at New Amsterdam and Fort Orange backed by company trade logs; Panel 3 (1825) shows booming canal towns after the Erie Canal opens. Which analysis accurately reads this sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-name-hemispheres-instruction", title: "Locate a continent on Earth's halves: worked example",
     skillId: S_aivoGeography4NameHemispheres, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-name-hemispheres","steps"],
@@ -1187,10 +1012,8 @@ const activities: Activity[] = [
   }, [
     "Geographers divide Earth's sphere into halves called hemispheres using two great reference circles. The Equator (0° latitude) splits Earth into the Northern Hemisphere (north of 0°) and Southern Hemisphere (south of 0°). The Prime Meridian (0° longitude, passing through Greenwich, London) together with the Antimeridian (180° longitude in the Pacific) splits Earth into the Eastern Hemisphere (east of 0° to 180°) and Western Hemisphere (west of 0° to 180°). Every place sits in TWO hemispheres at once—and large continents that cross a dividing line sit in THREE or even ALL FOUR! For example, Australia sits strictly in the Southern and Eastern Hemispheres, South America crosses the Equator into Northern, Southern, and Western, and Africa crosses BOTH lines—putting Africa in all four hemispheres. Follow the worked example step by step; replay or pause any part before continuing.",
     "Geographers divide Earth's sphere into halves called hemispheres using two great reference circles. The Equator (0° latitude) splits Earth into the Northern Hemisphere (north of 0°) and Southern Hemisphere (south of 0°). The Prime Meridian (0° longitude, passing through Greenwich, London) together with the Antimeridian (180° longitude in the Pacific) splits Earth into the Eastern Hemisphere (east of 0° to 180°) and Western Hemisphere (west of 0° to 180°). Every place sits in TWO hemispheres at once—and large continents that cross a dividing line sit in THREE or even ALL FOUR! For example, Australia sits strictly in the Southern and Eastern Hemispheres, South America crosses the Equator into Northern, Southern, and Western, and Africa crosses BOTH lines—putting Africa in all four hemispheres. Listen or read along; use a key word, tap, or card when ready.",
-    "Geographers divide Earth's sphere into halves called hemispheres using two great reference circles. The Equator (0° latitude) splits Earth into the Northern Hemisphere (north of 0°) and Southern Hemisphere (south of 0°). The Prime Meridian (0° longitude, passing through Greenwich, London) together with the Antimeridian (180° longitude in the Pacific) splits Earth into the Eastern Hemisphere (east of 0° to 180°) and Western Hemisphere (west of 0° to 180°). Every place sits in TWO hemispheres at once—and large continents that cross a dividing line sit in THREE or even ALL FOUR! For example, Australia sits strictly in the Southern and Eastern Hemispheres, South America crosses the Equator into Northern, Southern, and Western, and Africa crosses BOTH lines—putting Africa in all four hemispheres. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful globes with highlighted Equator and Prime Meridian/Antimeridian rings, hemisphere quadrants, and continent cutouts mirroring the lesson board while reading aloud; no response is required yet. Say: Geographers divide Earth's sphere into halves called hemispheres using two great reference circles. The Equator (0° latitude) splits Earth into the Northern Hemisphere (north of 0°) and Southern Hemisphere (south of 0°). The Prime Meridian (0° longitude, passing through Greenwich, London) together with the Antimeridian (180° longitude in the Pacific) splits Earth into the Eastern Hemisphere (east of 0° to 180°) and Western Hemisphere (west of 0° to 180°). Every place sits in TWO hemispheres at once—and large continents that cross a dividing line sit in THREE or even ALL FOUR! For example, Australia sits strictly in the Southern and Eastern Hemispheres, South America crosses the Equator into Northern, Southern, and Western, and Africa crosses BOTH lines—putting Africa in all four hemispheres.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-name-hemispheres-guided", title: "Locate a continent on Earth's halves: guided practice",
     skillId: S_aivoGeography4NameHemispheres, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-name-hemispheres","steps"],
@@ -1199,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "Locate Australia on a globe marked with the Equator (0° latitude) and Prime Meridian/Antimeridian (0°/180° longitude). Australia lies entirely south of the Equator and east of the Prime Meridian (well west of 180°). Which hemispheres contain Australia? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Locate Australia on a globe marked with the Equator (0° latitude) and Prime Meridian/Antimeridian (0°/180° longitude). Australia lies entirely south of the Equator and east of the Prime Meridian (well west of 180°). Which hemispheres contain Australia? Answer with a single key word, number, tap, or card choice.",
-    "Locate Australia on a globe marked with the Equator (0° latitude) and Prime Meridian/Antimeridian (0°/180° longitude). Australia lies entirely south of the Equator and east of the Prime Meridian (well west of 180°). Which hemispheres contain Australia? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful globes with highlighted Equator and Prime Meridian/Antimeridian rings, hemisphere quadrants, and continent cutouts on the desk, locate Australia on a globe marked with the Equator (0° latitude) and Prime Meridian/Antimeridian (0°/180° longitude). Australia lies entirely south of the Equator and east of the Prime Meridian (well west of 180°). Which hemispheres contain Australia? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-name-hemispheres-independent", title: "Locate a continent on Earth's halves: independent check",
     skillId: S_aivoGeography4NameHemispheres, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-name-hemispheres"],
@@ -1211,10 +1032,8 @@ const activities: Activity[] = [
   }, [
     "Trace the Equator (0° latitude) and the Prime Meridian (0° longitude) across Africa on a world map. The Equator cuts across central Africa (Kenya, Uganda, Gabon), and the Prime Meridian runs down western Africa (Algeria, Mali, Ghana). Which hemispheres does Africa lie in? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace the Equator (0° latitude) and the Prime Meridian (0° longitude) across Africa on a world map. The Equator cuts across central Africa (Kenya, Uganda, Gabon), and the Prime Meridian runs down western Africa (Algeria, Mali, Ghana). Which hemispheres does Africa lie in? Answer with a single key word, number, tap, or card choice.",
-    "Trace the Equator (0° latitude) and the Prime Meridian (0° longitude) across Africa on a world map. The Equator cuts across central Africa (Kenya, Uganda, Gabon), and the Prime Meridian runs down western Africa (Algeria, Mali, Ghana). Which hemispheres does Africa lie in? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful globes with highlighted Equator and Prime Meridian/Antimeridian rings, hemisphere quadrants, and continent cutouts on the desk, trace the Equator (0° latitude) and the Prime Meridian (0° longitude) across Africa on a world map. The Equator cuts across central Africa (Kenya, Uganda, Gabon), and the Prime Meridian runs down western Africa (Algeria, Mali, Ghana). Which hemispheres does Africa lie in? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-name-hemispheres-match", title: "Locate a continent on Earth's halves: sort and match",
     skillId: S_aivoGeography4NameHemispheres, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-name-hemispheres"],
@@ -1228,10 +1047,8 @@ const activities: Activity[] = [
   }, [
     "Match each continent to the exact set of hemispheres it occupies relative to the Equator and Prime Meridian/Antimeridian split. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each continent to the exact set of hemispheres it occupies relative to the Equator and Prime Meridian/Antimeridian split. Tap, slide, or name each matching pair.",
-    "Match each continent to the exact set of hemispheres it occupies relative to the Equator and Prime Meridian/Antimeridian split. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful globes with highlighted Equator and Prime Meridian/Antimeridian rings, hemisphere quadrants, and continent cutouts on the desk, match each continent to the exact set of hemispheres it occupies relative to the Equator and Prime Meridian/Antimeridian split. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-name-hemispheres-check", title: "Locate a continent on Earth's halves: formative check",
     skillId: S_aivoGeography4NameHemispheres, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-name-hemispheres","rubric-cards"],
@@ -1240,10 +1057,8 @@ const activities: Activity[] = [
   }, [
     "A student looks at Europe on a map and says, 'Europe is entirely in the Northern and Eastern Hemispheres.' Trace the Prime Meridian (0° longitude) through London, France, and Spain. Why is the student's answer incomplete? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student looks at Europe on a map and says, 'Europe is entirely in the Northern and Eastern Hemispheres.' Trace the Prime Meridian (0° longitude) through London, France, and Spain. Why is the student's answer incomplete? Answer with a single key word, number, tap, or card choice.",
-    "A student looks at Europe on a map and says, 'Europe is entirely in the Northern and Eastern Hemispheres.' Trace the Prime Meridian (0° longitude) through London, France, and Spain. Why is the student's answer incomplete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful globes with highlighted Equator and Prime Meridian/Antimeridian rings, hemisphere quadrants, and continent cutouts on the desk, a student looks at Europe on a map and says, 'Europe is entirely in the Northern and Eastern Hemispheres.' Trace the Prime Meridian (0° longitude) through London, France, and Spain. Why is the student's answer incomplete? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-name-hemispheres-reteach", title: "Locate a continent on Earth's halves: another way in",
     skillId: S_aivoGeography4NameHemispheres, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-name-hemispheres","steps"],
@@ -1251,10 +1066,8 @@ const activities: Activity[] = [
   }, [
     "Check hemispheres with two crisp ribbon cuts on a globe—one horizontal, one vertical! Cut 1 (Horizontal Equator): does the continent sit only above the Equator (Northern), only below (Southern), or cross right over it (BOTH Northern and Southern)? Cut 2 (Vertical Prime Meridian 0° and back-side Antimeridian 180°): does the continent sit east of 0° (Eastern), west of 0° (Western), or cross one of those vertical lines (BOTH Eastern and Western)? Checking both cuts separately ensures you never miss a hemisphere when a continent straddles a line. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check hemispheres with two crisp ribbon cuts on a globe—one horizontal, one vertical! Cut 1 (Horizontal Equator): does the continent sit only above the Equator (Northern), only below (Southern), or cross right over it (BOTH Northern and Southern)? Cut 2 (Vertical Prime Meridian 0° and back-side Antimeridian 180°): does the continent sit east of 0° (Eastern), west of 0° (Western), or cross one of those vertical lines (BOTH Eastern and Western)? Checking both cuts separately ensures you never miss a hemisphere when a continent straddles a line. Listen or read along; use a key word, tap, or card when ready.",
-    "Check hemispheres with two crisp ribbon cuts on a globe—one horizontal, one vertical! Cut 1 (Horizontal Equator): does the continent sit only above the Equator (Northern), only below (Southern), or cross right over it (BOTH Northern and Southern)? Cut 2 (Vertical Prime Meridian 0° and back-side Antimeridian 180°): does the continent sit east of 0° (Eastern), west of 0° (Western), or cross one of those vertical lines (BOTH Eastern and Western)? Checking both cuts separately ensures you never miss a hemisphere when a continent straddles a line. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful globes with highlighted Equator and Prime Meridian/Antimeridian rings, hemisphere quadrants, and continent cutouts mirroring the lesson board while reading aloud; no response is required yet. Say: Check hemispheres with two crisp ribbon cuts on a globe—one horizontal, one vertical! Cut 1 (Horizontal Equator): does the continent sit only above the Equator (Northern), only below (Southern), or cross right over it (BOTH Northern and Southern)? Cut 2 (Vertical Prime Meridian 0° and back-side Antimeridian 180°): does the continent sit east of 0° (Eastern), west of 0° (Western), or cross one of those vertical lines (BOTH Eastern and Western)? Checking both cuts separately ensures you never miss a hemisphere when a continent straddles a line.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-name-hemispheres-transfer", title: "Locate a continent on Earth's halves: plotting a global sailboat race map",
     skillId: S_aivoGeography4NameHemispheres, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -1264,10 +1077,8 @@ const activities: Activity[] = [
   }, [
     "A round-the-world sailboat tracking map shows vessels rounding Cape Horn at the southern tip of South America and later sailing north past Colombia and Ecuador. Because South America crosses the Equator while remaining west of the Prime Meridian, which three hemispheres does South America span? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A round-the-world sailboat tracking map shows vessels rounding Cape Horn at the southern tip of South America and later sailing north past Colombia and Ecuador. Because South America crosses the Equator while remaining west of the Prime Meridian, which three hemispheres does South America span? Answer with a single key word, number, tap, or card choice.",
-    "A round-the-world sailboat tracking map shows vessels rounding Cape Horn at the southern tip of South America and later sailing north past Colombia and Ecuador. Because South America crosses the Equator while remaining west of the Prime Meridian, which three hemispheres does South America span? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful globes with highlighted Equator and Prime Meridian/Antimeridian rings, hemisphere quadrants, and continent cutouts on the desk, a round-the-world sailboat tracking map shows vessels rounding Cape Horn at the southern tip of South America and later sailing north past Colombia and Ecuador. Because South America crosses the Equator while remaining west of the Prime Meridian, which three hemispheres does South America span? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-name-hemispheres-show", title: "Locate a continent on Earth's halves: show what you know",
     skillId: S_aivoGeography4NameHemispheres, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-name-hemispheres","rubric-cards","help-cards"],
@@ -1277,10 +1088,8 @@ const activities: Activity[] = [
   }, [
     "Using a globe with the Equator, Prime Meridian, and 180° Antimeridian highlighted, compare Antarctica and Africa. Which hemisphere classification is completely accurate for both? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using a globe with the Equator, Prime Meridian, and 180° Antimeridian highlighted, compare Antarctica and Africa. Which hemisphere classification is completely accurate for both? Answer with a single key word, number, tap, or card choice.",
-    "Using a globe with the Equator, Prime Meridian, and 180° Antimeridian highlighted, compare Antarctica and Africa. Which hemisphere classification is completely accurate for both? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful globes with highlighted Equator and Prime Meridian/Antimeridian rings, hemisphere quadrants, and continent cutouts on the desk, using a globe with the Equator, Prime Meridian, and 180° Antimeridian highlighted, compare Antarctica and Africa. Which hemisphere classification is completely accurate for both? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-pick-right-map-instruction", title: "Choose a map that answers a question: worked example",
     skillId: S_aivoGeography4PickRightMap, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-pick-right-map","steps"],
@@ -1288,10 +1097,8 @@ const activities: Activity[] = [
   }, [
     "Geographers do not crowd every detail onto one messy page; instead, they create specialized map types—each designed to answer different questions cleanly. A political map uses clear boundary lines, distinct country or state colors, and star symbols to show borders, capitals, and cities. A physical map uses elevation colors, shading, and blue river lines to show landforms like mountain ranges, valleys, plateaus, and basins. A road map highlights numbered highways, interstates, exits, bridges, and town-to-town mileage. Checking the question first—and verifying the map legend—guarantees you grab the exact tool you need. Follow the worked example step by step; replay or pause any part before continuing.",
     "Geographers do not crowd every detail onto one messy page; instead, they create specialized map types—each designed to answer different questions cleanly. A political map uses clear boundary lines, distinct country or state colors, and star symbols to show borders, capitals, and cities. A physical map uses elevation colors, shading, and blue river lines to show landforms like mountain ranges, valleys, plateaus, and basins. A road map highlights numbered highways, interstates, exits, bridges, and town-to-town mileage. Checking the question first—and verifying the map legend—guarantees you grab the exact tool you need. Listen or read along; use a key word, tap, or card when ready.",
-    "Geographers do not crowd every detail onto one messy page; instead, they create specialized map types—each designed to answer different questions cleanly. A political map uses clear boundary lines, distinct country or state colors, and star symbols to show borders, capitals, and cities. A physical map uses elevation colors, shading, and blue river lines to show landforms like mountain ranges, valleys, plateaus, and basins. A road map highlights numbered highways, interstates, exits, bridges, and town-to-town mileage. Checking the question first—and verifying the map legend—guarantees you grab the exact tool you need. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful matched road, physical, and political map trios of the same state, legend highlight strips, and inquiry cards mirroring the lesson board while reading aloud; no response is required yet. Say: Geographers do not crowd every detail onto one messy page; instead, they create specialized map types—each designed to answer different questions cleanly. A political map uses clear boundary lines, distinct country or state colors, and star symbols to show borders, capitals, and cities. A physical map uses elevation colors, shading, and blue river lines to show landforms like mountain ranges, valleys, plateaus, and basins. A road map highlights numbered highways, interstates, exits, bridges, and town-to-town mileage. Checking the question first—and verifying the map legend—guarantees you grab the exact tool you need.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-pick-right-map-guided", title: "Choose a map that answers a question: guided practice",
     skillId: S_aivoGeography4PickRightMap, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-pick-right-map","steps"],
@@ -1300,10 +1107,8 @@ const activities: Activity[] = [
   }, [
     "A traveler asks: 'Which interstate highway connects Denver to Salt Lake City, and which towns have rest stops along the drive?' You have three maps of the region: a physical map, a political map, and a road map. Which map answers this question, and what legend feature proves it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A traveler asks: 'Which interstate highway connects Denver to Salt Lake City, and which towns have rest stops along the drive?' You have three maps of the region: a physical map, a political map, and a road map. Which map answers this question, and what legend feature proves it? Answer with a single key word, number, tap, or card choice.",
-    "A traveler asks: 'Which interstate highway connects Denver to Salt Lake City, and which towns have rest stops along the drive?' You have three maps of the region: a physical map, a political map, and a road map. Which map answers this question, and what legend feature proves it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched road, physical, and political map trios of the same state, legend highlight strips, and inquiry cards on the desk, a traveler asks: 'Which interstate highway connects Denver to Salt Lake City, and which towns have rest stops along the drive?' You have three maps of the region: a physical map, a political map, and a road map. Which map answers this question, and what legend feature proves it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-pick-right-map-independent", title: "Choose a map that answers a question: independent check",
     skillId: S_aivoGeography4PickRightMap, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-pick-right-map"],
@@ -1312,10 +1117,8 @@ const activities: Activity[] = [
   }, [
     "Your science group needs to answer this question: 'Where are the highest mountain ridges and lowest river valleys located inside Montana?' Which map should your group select? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your science group needs to answer this question: 'Where are the highest mountain ridges and lowest river valleys located inside Montana?' Which map should your group select? Answer with a single key word, number, tap, or card choice.",
-    "Your science group needs to answer this question: 'Where are the highest mountain ridges and lowest river valleys located inside Montana?' Which map should your group select? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched road, physical, and political map trios of the same state, legend highlight strips, and inquiry cards on the desk, your science group needs to answer this question: 'Where are the highest mountain ridges and lowest river valleys located inside Montana?' Which map should your group select? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-pick-right-map-match", title: "Choose a map that answers a question: sort and match",
     skillId: S_aivoGeography4PickRightMap, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-pick-right-map"],
@@ -1329,10 +1132,8 @@ const activities: Activity[] = [
   }, [
     "Match each geographic question to the specific map type designed to answer it best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each geographic question to the specific map type designed to answer it best. Tap, slide, or name each matching pair.",
-    "Match each geographic question to the specific map type designed to answer it best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful matched road, physical, and political map trios of the same state, legend highlight strips, and inquiry cards on the desk, match each geographic question to the specific map type designed to answer it best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-pick-right-map-check", title: "Choose a map that answers a question: formative check",
     skillId: S_aivoGeography4PickRightMap, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-pick-right-map","rubric-cards"],
@@ -1341,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "A student needs to find which US states touch Lake Michigan and name each state's capital city. The student grabs a physical elevation map with no state borders or capital symbols. Why is a political map a better choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student needs to find which US states touch Lake Michigan and name each state's capital city. The student grabs a physical elevation map with no state borders or capital symbols. Why is a political map a better choice? Answer with a single key word, number, tap, or card choice.",
-    "A student needs to find which US states touch Lake Michigan and name each state's capital city. The student grabs a physical elevation map with no state borders or capital symbols. Why is a political map a better choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched road, physical, and political map trios of the same state, legend highlight strips, and inquiry cards on the desk, a student needs to find which US states touch Lake Michigan and name each state's capital city. The student grabs a physical elevation map with no state borders or capital symbols. Why is a political map a better choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-pick-right-map-reteach", title: "Choose a map that answers a question: another way in",
     skillId: S_aivoGeography4PickRightMap, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-pick-right-map","steps"],
@@ -1352,10 +1151,8 @@ const activities: Activity[] = [
   }, [
     "Remember the three map jobs with three quick keywords: Borders = Political, Landforms = Physical, Routes = Road. Read your question and underline the main clue word: words like 'capital,' 'border,' 'state,' or 'county' send you to the Political map; words like 'elevation,' 'mountains,' 'plain,' 'valley,' or 'basin' send you to the Physical map; words like 'interstate,' 'highway,' 'exit,' or 'bridge route' send you to the Road map. Always peek at the map key to confirm that exact symbol is on the page! Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the three map jobs with three quick keywords: Borders = Political, Landforms = Physical, Routes = Road. Read your question and underline the main clue word: words like 'capital,' 'border,' 'state,' or 'county' send you to the Political map; words like 'elevation,' 'mountains,' 'plain,' 'valley,' or 'basin' send you to the Physical map; words like 'interstate,' 'highway,' 'exit,' or 'bridge route' send you to the Road map. Always peek at the map key to confirm that exact symbol is on the page! Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the three map jobs with three quick keywords: Borders = Political, Landforms = Physical, Routes = Road. Read your question and underline the main clue word: words like 'capital,' 'border,' 'state,' or 'county' send you to the Political map; words like 'elevation,' 'mountains,' 'plain,' 'valley,' or 'basin' send you to the Physical map; words like 'interstate,' 'highway,' 'exit,' or 'bridge route' send you to the Road map. Always peek at the map key to confirm that exact symbol is on the page! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful matched road, physical, and political map trios of the same state, legend highlight strips, and inquiry cards mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the three map jobs with three quick keywords: Borders = Political, Landforms = Physical, Routes = Road. Read your question and underline the main clue word: words like 'capital,' 'border,' 'state,' or 'county' send you to the Political map; words like 'elevation,' 'mountains,' 'plain,' 'valley,' or 'basin' send you to the Physical map; words like 'interstate,' 'highway,' 'exit,' or 'bridge route' send you to the Road map. Always peek at the map key to confirm that exact symbol is on the page!",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-pick-right-map-transfer", title: "Choose a map that answers a question: helping at a public library reference desk",
     skillId: S_aivoGeography4PickRightMap, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -1365,10 +1162,8 @@ const activities: Activity[] = [
   }, [
     "Three library visitors ask questions at once: Visitor 1 wants the capital city of Peru and its neighboring countries; Visitor 2 wants to see where the Andes Mountains meet the Amazon Basin; Visitor 3 wants the paved highway route from Lima to Cusco. Which map order serves Visitors 1, 2, and 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three library visitors ask questions at once: Visitor 1 wants the capital city of Peru and its neighboring countries; Visitor 2 wants to see where the Andes Mountains meet the Amazon Basin; Visitor 3 wants the paved highway route from Lima to Cusco. Which map order serves Visitors 1, 2, and 3? Answer with a single key word, number, tap, or card choice.",
-    "Three library visitors ask questions at once: Visitor 1 wants the capital city of Peru and its neighboring countries; Visitor 2 wants to see where the Andes Mountains meet the Amazon Basin; Visitor 3 wants the paved highway route from Lima to Cusco. Which map order serves Visitors 1, 2, and 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched road, physical, and political map trios of the same state, legend highlight strips, and inquiry cards on the desk, three library visitors ask questions at once: Visitor 1 wants the capital city of Peru and its neighboring countries; Visitor 2 wants to see where the Andes Mountains meet the Amazon Basin; Visitor 3 wants the paved highway route from Lima to Cusco. Which map order serves Visitors 1, 2, and 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-pick-right-map-show", title: "Choose a map that answers a question: show what you know",
     skillId: S_aivoGeography4PickRightMap, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-pick-right-map","rubric-cards","help-cards"],
@@ -1378,10 +1173,8 @@ const activities: Activity[] = [
   }, [
     "Match three questions to the right map layers and explain one key feature: (Q1) 'What is the shortest paved highway between Austin and San Antonio?' (Q2) 'Which states border Tennessee?' (Q3) 'Where is the Edwards Plateau elevated above the coastal plain?' Which selection is completely accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Match three questions to the right map layers and explain one key feature: (Q1) 'What is the shortest paved highway between Austin and San Antonio?' (Q2) 'Which states border Tennessee?' (Q3) 'Where is the Edwards Plateau elevated above the coastal plain?' Which selection is completely accurate? Answer with a single key word, number, tap, or card choice.",
-    "Match three questions to the right map layers and explain one key feature: (Q1) 'What is the shortest paved highway between Austin and San Antonio?' (Q2) 'Which states border Tennessee?' (Q3) 'Where is the Edwards Plateau elevated above the coastal plain?' Which selection is completely accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful matched road, physical, and political map trios of the same state, legend highlight strips, and inquiry cards on the desk, match three questions to the right map layers and explain one key feature: (Q1) 'What is the shortest paved highway between Austin and San Antonio?' (Q2) 'Which states border Tennessee?' (Q3) 'Where is the Edwards Plateau elevated above the coastal plain?' Which selection is completely accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-plan-trip-route-instruction", title: "Plan a trip in stops and distances: worked example",
     skillId: S_aivoGeography4PlanTripRoute, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-plan-trip-route","steps"],
@@ -1389,10 +1182,8 @@ const activities: Activity[] = [
   }, [
     "Planning a practical day trip takes two geographic skills working together: ordering stops cleanly so you do not waste miles zigzagging back and forth, and checking total travel PLUS visit time against your schedule. Suppose a class bus leaves Oak Town at 9:00 a.m.: Leg 1 runs 30 miles north to River Museum at 60 mph (30 minutes driving); Leg 2 continues 45 miles north to Cedar Park at 45 mph (1 hour driving); Leg 3 loops 15 miles back to Oak Town at 30 mph (30 minutes driving). Adding leg distances gives 30 + 45 + 15 = 90 miles, and adding driving legs gives 0.5 + 1 + 0.5 = 2 hours. Adding 1.5 hours spent exploring the museum and park yields 3.5 hours total—arriving home at 12:30 p.m. Follow the worked example step by step; replay or pause any part before continuing.",
     "Planning a practical day trip takes two geographic skills working together: ordering stops cleanly so you do not waste miles zigzagging back and forth, and checking total travel PLUS visit time against your schedule. Suppose a class bus leaves Oak Town at 9:00 a.m.: Leg 1 runs 30 miles north to River Museum at 60 mph (30 minutes driving); Leg 2 continues 45 miles north to Cedar Park at 45 mph (1 hour driving); Leg 3 loops 15 miles back to Oak Town at 30 mph (30 minutes driving). Adding leg distances gives 30 + 45 + 15 = 90 miles, and adding driving legs gives 0.5 + 1 + 0.5 = 2 hours. Adding 1.5 hours spent exploring the museum and park yields 3.5 hours total—arriving home at 12:30 p.m. Listen or read along; use a key word, tap, or card when ready.",
-    "Planning a practical day trip takes two geographic skills working together: ordering stops cleanly so you do not waste miles zigzagging back and forth, and checking total travel PLUS visit time against your schedule. Suppose a class bus leaves Oak Town at 9:00 a.m.: Leg 1 runs 30 miles north to River Museum at 60 mph (30 minutes driving); Leg 2 continues 45 miles north to Cedar Park at 45 mph (1 hour driving); Leg 3 loops 15 miles back to Oak Town at 30 mph (30 minutes driving). Adding leg distances gives 30 + 45 + 15 = 90 miles, and adding driving legs gives 0.5 + 1 + 0.5 = 2 hours. Adding 1.5 hours spent exploring the museum and park yields 3.5 hours total—arriving home at 12:30 p.m. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful regional highway maps, mileage charts, speed/schedule cards, and trip-time check tables mirroring the lesson board while reading aloud; no response is required yet. Say: Planning a practical day trip takes two geographic skills working together: ordering stops cleanly so you do not waste miles zigzagging back and forth, and checking total travel PLUS visit time against your schedule. Suppose a class bus leaves Oak Town at 9:00 a.m.: Leg 1 runs 30 miles north to River Museum at 60 mph (30 minutes driving); Leg 2 continues 45 miles north to Cedar Park at 45 mph (1 hour driving); Leg 3 loops 15 miles back to Oak Town at 30 mph (30 minutes driving). Adding leg distances gives 30 + 45 + 15 = 90 miles, and adding driving legs gives 0.5 + 1 + 0.5 = 2 hours. Adding 1.5 hours spent exploring the museum and park yields 3.5 hours total—arriving home at 12:30 p.m.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-plan-trip-route-guided", title: "Plan a trip in stops and distances: guided practice",
     skillId: S_aivoGeography4PlanTripRoute, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-plan-trip-route","steps"],
@@ -1401,10 +1192,8 @@ const activities: Activity[] = [
   }, [
     "A field-trip bus follows a three-leg loop: Leg 1 from School to Science Center is 20 miles at 40 mph; Leg 2 from Science Center to Botanical Garden is 30 miles at 60 mph; Leg 3 from Botanical Garden back to School is 25 miles at 50 mph. What are the total loop distance and total driving time (not counting visit stops)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A field-trip bus follows a three-leg loop: Leg 1 from School to Science Center is 20 miles at 40 mph; Leg 2 from Science Center to Botanical Garden is 30 miles at 60 mph; Leg 3 from Botanical Garden back to School is 25 miles at 50 mph. What are the total loop distance and total driving time (not counting visit stops)? Answer with a single key word, number, tap, or card choice.",
-    "A field-trip bus follows a three-leg loop: Leg 1 from School to Science Center is 20 miles at 40 mph; Leg 2 from Science Center to Botanical Garden is 30 miles at 60 mph; Leg 3 from Botanical Garden back to School is 25 miles at 50 mph. What are the total loop distance and total driving time (not counting visit stops)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional highway maps, mileage charts, speed/schedule cards, and trip-time check tables on the desk, a field-trip bus follows a three-leg loop: Leg 1 from School to Science Center is 20 miles at 40 mph; Leg 2 from Science Center to Botanical Garden is 30 miles at 60 mph; Leg 3 from Botanical Garden back to School is 25 miles at 50 mph. What are the total loop distance and total driving time (not counting visit stops)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-plan-trip-route-independent", title: "Plan a trip in stops and distances: independent check",
     skillId: S_aivoGeography4PlanTripRoute, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-plan-trip-route"],
@@ -1413,10 +1202,8 @@ const activities: Activity[] = [
   }, [
     "A family leaves home at 9:00 a.m. for a two-stop day trip. Leg 1 to Fort History is 45 miles at 45 mph (1 hour). They explore Fort History for 1 hour. Leg 2 from Fort History to Lake Overlook is 30 miles at 60 mph (30 minutes). What time do they reach Lake Overlook? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A family leaves home at 9:00 a.m. for a two-stop day trip. Leg 1 to Fort History is 45 miles at 45 mph (1 hour). They explore Fort History for 1 hour. Leg 2 from Fort History to Lake Overlook is 30 miles at 60 mph (30 minutes). What time do they reach Lake Overlook? Answer with a single key word, number, tap, or card choice.",
-    "A family leaves home at 9:00 a.m. for a two-stop day trip. Leg 1 to Fort History is 45 miles at 45 mph (1 hour). They explore Fort History for 1 hour. Leg 2 from Fort History to Lake Overlook is 30 miles at 60 mph (30 minutes). What time do they reach Lake Overlook? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional highway maps, mileage charts, speed/schedule cards, and trip-time check tables on the desk, a family leaves home at 9:00 a.m. for a two-stop day trip. Leg 1 to Fort History is 45 miles at 45 mph (1 hour). They explore Fort History for 1 hour. Leg 2 from Fort History to Lake Overlook is 30 miles at 60 mph (30 minutes). What time do they reach Lake Overlook? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-plan-trip-route-match", title: "Plan a trip in stops and distances: sort and match",
     skillId: S_aivoGeography4PlanTripRoute, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-plan-trip-route"],
@@ -1430,10 +1217,8 @@ const activities: Activity[] = [
   }, [
     "Match each highway leg's distance and steady travel speed to its estimated driving time. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each highway leg's distance and steady travel speed to its estimated driving time. Tap, slide, or name each matching pair.",
-    "Match each highway leg's distance and steady travel speed to its estimated driving time. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful regional highway maps, mileage charts, speed/schedule cards, and trip-time check tables on the desk, match each highway leg's distance and steady travel speed to its estimated driving time. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-plan-trip-route-check", title: "Plan a trip in stops and distances: formative check",
     skillId: S_aivoGeography4PlanTripRoute, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-plan-trip-route","rubric-cards"],
@@ -1442,10 +1227,8 @@ const activities: Activity[] = [
   }, [
     "A student plans a 9:00 a.m. museum trip with three driving legs (40 minutes, 50 minutes, and 30 minutes) plus 1 hour at Museum A and 1 hour at Museum B, then writes: 'We will return to school by 11:30 a.m.' Run a total trip-time check on this plan! Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student plans a 9:00 a.m. museum trip with three driving legs (40 minutes, 50 minutes, and 30 minutes) plus 1 hour at Museum A and 1 hour at Museum B, then writes: 'We will return to school by 11:30 a.m.' Run a total trip-time check on this plan! Answer with a single key word, number, tap, or card choice.",
-    "A student plans a 9:00 a.m. museum trip with three driving legs (40 minutes, 50 minutes, and 30 minutes) plus 1 hour at Museum A and 1 hour at Museum B, then writes: 'We will return to school by 11:30 a.m.' Run a total trip-time check on this plan! Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional highway maps, mileage charts, speed/schedule cards, and trip-time check tables on the desk, a student plans a 9:00 a.m. museum trip with three driving legs (40 minutes, 50 minutes, and 30 minutes) plus 1 hour at Museum A and 1 hour at Museum B, then writes: 'We will return to school by 11:30 a.m.' Run a total trip-time check on this plan! Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-plan-trip-route-reteach", title: "Plan a trip in stops and distances: another way in",
     skillId: S_aivoGeography4PlanTripRoute, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-plan-trip-route","steps"],
@@ -1453,10 +1236,8 @@ const activities: Activity[] = [
   }, [
     "Treat trip planning like a four-column ledger: Leg, Miles, Speed, and Minutes. First, trace your three stops on the road map in one clean forward path or loop so you never backtrack across the same road twice. Second, divide miles by speed for each leg (remember: half the speed in miles = 30 minutes, full speed = 1 hour). Third, add ALL driving times AND ALL visit times together—forgetting stop time is the #1 trip-planning slip! Finally, add that grand total onto your departure clock time to verify whether you get back before dismissal. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat trip planning like a four-column ledger: Leg, Miles, Speed, and Minutes. First, trace your three stops on the road map in one clean forward path or loop so you never backtrack across the same road twice. Second, divide miles by speed for each leg (remember: half the speed in miles = 30 minutes, full speed = 1 hour). Third, add ALL driving times AND ALL visit times together—forgetting stop time is the #1 trip-planning slip! Finally, add that grand total onto your departure clock time to verify whether you get back before dismissal. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat trip planning like a four-column ledger: Leg, Miles, Speed, and Minutes. First, trace your three stops on the road map in one clean forward path or loop so you never backtrack across the same road twice. Second, divide miles by speed for each leg (remember: half the speed in miles = 30 minutes, full speed = 1 hour). Third, add ALL driving times AND ALL visit times together—forgetting stop time is the #1 trip-planning slip! Finally, add that grand total onto your departure clock time to verify whether you get back before dismissal. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful regional highway maps, mileage charts, speed/schedule cards, and trip-time check tables mirroring the lesson board while reading aloud; no response is required yet. Say: Treat trip planning like a four-column ledger: Leg, Miles, Speed, and Minutes. First, trace your three stops on the road map in one clean forward path or loop so you never backtrack across the same road twice. Second, divide miles by speed for each leg (remember: half the speed in miles = 30 minutes, full speed = 1 hour). Third, add ALL driving times AND ALL visit times together—forgetting stop time is the #1 trip-planning slip! Finally, add that grand total onto your departure clock time to verify whether you get back before dismissal.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-plan-trip-route-transfer", title: "Plan a trip in stops and distances: planning a ferry-and-shuttle island outing",
     skillId: S_aivoGeography4PlanTripRoute, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -1466,10 +1247,8 @@ const activities: Activity[] = [
   }, [
     "A summer camp group departs Harbor Depot at 8:30 a.m. using fixed transit schedules: a 20-minute bus ride to North Pier, a 40-minute ferry ride to Pine Island, a 1-hour guided Lighthouse tour, and a 30-minute island shuttle to Cove Beach. If every connection leaves promptly, when does the group reach Cove Beach? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A summer camp group departs Harbor Depot at 8:30 a.m. using fixed transit schedules: a 20-minute bus ride to North Pier, a 40-minute ferry ride to Pine Island, a 1-hour guided Lighthouse tour, and a 30-minute island shuttle to Cove Beach. If every connection leaves promptly, when does the group reach Cove Beach? Answer with a single key word, number, tap, or card choice.",
-    "A summer camp group departs Harbor Depot at 8:30 a.m. using fixed transit schedules: a 20-minute bus ride to North Pier, a 40-minute ferry ride to Pine Island, a 1-hour guided Lighthouse tour, and a 30-minute island shuttle to Cove Beach. If every connection leaves promptly, when does the group reach Cove Beach? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional highway maps, mileage charts, speed/schedule cards, and trip-time check tables on the desk, a summer camp group departs Harbor Depot at 8:30 a.m. using fixed transit schedules: a 20-minute bus ride to North Pier, a 40-minute ferry ride to Pine Island, a 1-hour guided Lighthouse tour, and a 30-minute island shuttle to Cove Beach. If every connection leaves promptly, when does the group reach Cove Beach? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-plan-trip-route-show", title: "Plan a trip in stops and distances: show what you know",
     skillId: S_aivoGeography4PlanTripRoute, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-plan-trip-route","rubric-cards","help-cards"],
@@ -1479,10 +1258,8 @@ const activities: Activity[] = [
   }, [
     "Along an east-west highway, Town A sits at Mile 0, Old Mill sits at Mile 20, Cedar Falls sits at Mile 50, and Sky Observatory sits at Mile 80. Your class visits all three stops in order from Town A at an average driving speed of 40 mph, spending 20 minutes at each of the three stops (1 hour total visiting). Which trip plan and total-time check are accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Along an east-west highway, Town A sits at Mile 0, Old Mill sits at Mile 20, Cedar Falls sits at Mile 50, and Sky Observatory sits at Mile 80. Your class visits all three stops in order from Town A at an average driving speed of 40 mph, spending 20 minutes at each of the three stops (1 hour total visiting). Which trip plan and total-time check are accurate? Answer with a single key word, number, tap, or card choice.",
-    "Along an east-west highway, Town A sits at Mile 0, Old Mill sits at Mile 20, Cedar Falls sits at Mile 50, and Sky Observatory sits at Mile 80. Your class visits all three stops in order from Town A at an average driving speed of 40 mph, spending 20 minutes at each of the three stops (1 hour total visiting). Which trip plan and total-time check are accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional highway maps, mileage charts, speed/schedule cards, and trip-time check tables on the desk, along an east-west highway, Town A sits at Mile 0, Old Mill sits at Mile 20, Cedar Falls sits at Mile 50, and Sky Observatory sits at Mile 80. Your class visits all three stops in order from Town A at an average driving speed of 40 mph, spending 20 minutes at each of the three stops (1 hour total visiting). Which trip plan and total-time check are accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-population-map-instruction", title: "Find where residents concentrate: worked example",
     skillId: S_aivoGeography4ReadPopulationMap, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-read-population-map","steps"],
@@ -1490,10 +1267,8 @@ const activities: Activity[] = [
   }, [
     "A population map reveals an uneven pattern across almost every state and continent: residents cluster densely in certain corridors while vast stretches remain lightly settled. Always inspect the legend first—on a shaded choropleth map, dark red or purple usually shows hundreds or thousands of people per square mile, while pale yellow shows fewer than ten people per square mile. Next, place a physical or transportation map beside the population map to spot WHY that contrast exists! Dense clusters commonly line sheltered port harbors, navigable river valleys, major highway/rail crossroads, and urban job centers, whereas rugged alpine peaks, arid deserts, and marshy lowlands typically have far fewer residents. Follow the worked example step by step; replay or pause any part before continuing.",
     "A population map reveals an uneven pattern across almost every state and continent: residents cluster densely in certain corridors while vast stretches remain lightly settled. Always inspect the legend first—on a shaded choropleth map, dark red or purple usually shows hundreds or thousands of people per square mile, while pale yellow shows fewer than ten people per square mile. Next, place a physical or transportation map beside the population map to spot WHY that contrast exists! Dense clusters commonly line sheltered port harbors, navigable river valleys, major highway/rail crossroads, and urban job centers, whereas rugged alpine peaks, arid deserts, and marshy lowlands typically have far fewer residents. Listen or read along; use a key word, tap, or card when ready.",
-    "A population map reveals an uneven pattern across almost every state and continent: residents cluster densely in certain corridors while vast stretches remain lightly settled. Always inspect the legend first—on a shaded choropleth map, dark red or purple usually shows hundreds or thousands of people per square mile, while pale yellow shows fewer than ten people per square mile. Next, place a physical or transportation map beside the population map to spot WHY that contrast exists! Dense clusters commonly line sheltered port harbors, navigable river valleys, major highway/rail crossroads, and urban job centers, whereas rugged alpine peaks, arid deserts, and marshy lowlands typically have far fewer residents. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful population density choropleth maps, dot-density overlays, state city tables, and physical/route overlay cards mirroring the lesson board while reading aloud; no response is required yet. Say: A population map reveals an uneven pattern across almost every state and continent: residents cluster densely in certain corridors while vast stretches remain lightly settled. Always inspect the legend first—on a shaded choropleth map, dark red or purple usually shows hundreds or thousands of people per square mile, while pale yellow shows fewer than ten people per square mile. Next, place a physical or transportation map beside the population map to spot WHY that contrast exists! Dense clusters commonly line sheltered port harbors, navigable river valleys, major highway/rail crossroads, and urban job centers, whereas rugged alpine peaks, arid deserts, and marshy lowlands typically have far fewer residents.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-population-map-guided", title: "Find where residents concentrate: guided practice",
     skillId: S_aivoGeography4ReadPopulationMap, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-read-population-map","steps"],
@@ -1502,10 +1277,8 @@ const activities: Activity[] = [
   }, [
     "Look at a population density map of Egypt alongside a physical map. The narrow dark-purple ribbon of the Nile River Valley and Delta holds over 1,000 people per square mile, while the wide pale-yellow Sahara Desert on both sides holds fewer than 2 people per square mile. Which reason best pairs this contrast with a geographic feature? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a population density map of Egypt alongside a physical map. The narrow dark-purple ribbon of the Nile River Valley and Delta holds over 1,000 people per square mile, while the wide pale-yellow Sahara Desert on both sides holds fewer than 2 people per square mile. Which reason best pairs this contrast with a geographic feature? Answer with a single key word, number, tap, or card choice.",
-    "Look at a population density map of Egypt alongside a physical map. The narrow dark-purple ribbon of the Nile River Valley and Delta holds over 1,000 people per square mile, while the wide pale-yellow Sahara Desert on both sides holds fewer than 2 people per square mile. Which reason best pairs this contrast with a geographic feature? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population density choropleth maps, dot-density overlays, state city tables, and physical/route overlay cards on the desk, look at a population density map of Egypt alongside a physical map. The narrow dark-purple ribbon of the Nile River Valley and Delta holds over 1,000 people per square mile, while the wide pale-yellow Sahara Desert on both sides holds fewer than 2 people per square mile. Which reason best pairs this contrast with a geographic feature? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-population-map-independent", title: "Find where residents concentrate: independent check",
     skillId: S_aivoGeography4ReadPopulationMap, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-read-population-map"],
@@ -1514,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "A population table of Colorado shows over 80% of residents living in a narrow north-south strip along the Front Range (Denver, Colorado Springs, Fort Collins) where interstate highways, airports, universities, and flat plains meet the foothills, while high alpine counties above 9,000 feet hold very small towns. What best explains this high-versus-low concentration? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A population table of Colorado shows over 80% of residents living in a narrow north-south strip along the Front Range (Denver, Colorado Springs, Fort Collins) where interstate highways, airports, universities, and flat plains meet the foothills, while high alpine counties above 9,000 feet hold very small towns. What best explains this high-versus-low concentration? Answer with a single key word, number, tap, or card choice.",
-    "A population table of Colorado shows over 80% of residents living in a narrow north-south strip along the Front Range (Denver, Colorado Springs, Fort Collins) where interstate highways, airports, universities, and flat plains meet the foothills, while high alpine counties above 9,000 feet hold very small towns. What best explains this high-versus-low concentration? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population density choropleth maps, dot-density overlays, state city tables, and physical/route overlay cards on the desk, a population table of Colorado shows over 80% of residents living in a narrow north-south strip along the Front Range (Denver, Colorado Springs, Fort Collins) where interstate highways, airports, universities, and flat plains meet the foothills, while high alpine counties above 9,000 feet hold very small towns. What best explains this high-versus-low concentration? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-population-map-match", title: "Find where residents concentrate: sort and match",
     skillId: S_aivoGeography4ReadPopulationMap, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-read-population-map"],
@@ -1531,10 +1302,8 @@ const activities: Activity[] = [
   }, [
     "Match each map zone to whether it typically shows high population concentration or low population concentration, based on access and environment clues. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each map zone to whether it typically shows high population concentration or low population concentration, based on access and environment clues. Tap, slide, or name each matching pair.",
-    "Match each map zone to whether it typically shows high population concentration or low population concentration, based on access and environment clues. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful population density choropleth maps, dot-density overlays, state city tables, and physical/route overlay cards on the desk, match each map zone to whether it typically shows high population concentration or low population concentration, based on access and environment clues. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-population-map-check", title: "Find where residents concentrate: formative check",
     skillId: S_aivoGeography4ReadPopulationMap, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-read-population-map","rubric-cards"],
@@ -1543,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "On a state population map, dark shading marks over 500 people per square mile and light tan marks under 10 people per square mile. A student points to the biggest light-tan county on the map and says, 'That huge county must have the most residents.' Why does the map legend show otherwise? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a state population map, dark shading marks over 500 people per square mile and light tan marks under 10 people per square mile. A student points to the biggest light-tan county on the map and says, 'That huge county must have the most residents.' Why does the map legend show otherwise? Answer with a single key word, number, tap, or card choice.",
-    "On a state population map, dark shading marks over 500 people per square mile and light tan marks under 10 people per square mile. A student points to the biggest light-tan county on the map and says, 'That huge county must have the most residents.' Why does the map legend show otherwise? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population density choropleth maps, dot-density overlays, state city tables, and physical/route overlay cards on the desk, on a state population map, dark shading marks over 500 people per square mile and light tan marks under 10 people per square mile. A student points to the biggest light-tan county on the map and says, 'That huge county must have the most residents.' Why does the map legend show otherwise? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-population-map-reteach", title: "Find where residents concentrate: another way in",
     skillId: S_aivoGeography4ReadPopulationMap, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-read-population-map","steps"],
@@ -1554,10 +1321,8 @@ const activities: Activity[] = [
   }, [
     "Read any population map with a two-step 'Spot and Pair' habit. Step 1 (Spot with the Key): look at the legend first so you know which color or dot cluster means MANY people and which means FEW people—never confuse a big empty area with a crowded one! Point to one high-density cluster and one low-density area. Step 2 (Pair with a Clue): ask what helps people live and work in the high spot—such as a port, river, highway corridor, or job hub—versus what limits building in the low spot, such as extreme aridity, steep cliffs, or limited transport access. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read any population map with a two-step 'Spot and Pair' habit. Step 1 (Spot with the Key): look at the legend first so you know which color or dot cluster means MANY people and which means FEW people—never confuse a big empty area with a crowded one! Point to one high-density cluster and one low-density area. Step 2 (Pair with a Clue): ask what helps people live and work in the high spot—such as a port, river, highway corridor, or job hub—versus what limits building in the low spot, such as extreme aridity, steep cliffs, or limited transport access. Listen or read along; use a key word, tap, or card when ready.",
-    "Read any population map with a two-step 'Spot and Pair' habit. Step 1 (Spot with the Key): look at the legend first so you know which color or dot cluster means MANY people and which means FEW people—never confuse a big empty area with a crowded one! Point to one high-density cluster and one low-density area. Step 2 (Pair with a Clue): ask what helps people live and work in the high spot—such as a port, river, highway corridor, or job hub—versus what limits building in the low spot, such as extreme aridity, steep cliffs, or limited transport access. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful population density choropleth maps, dot-density overlays, state city tables, and physical/route overlay cards mirroring the lesson board while reading aloud; no response is required yet. Say: Read any population map with a two-step 'Spot and Pair' habit. Step 1 (Spot with the Key): look at the legend first so you know which color or dot cluster means MANY people and which means FEW people—never confuse a big empty area with a crowded one! Point to one high-density cluster and one low-density area. Step 2 (Pair with a Clue): ask what helps people live and work in the high spot—such as a port, river, highway corridor, or job hub—versus what limits building in the low spot, such as extreme aridity, steep cliffs, or limited transport access.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-population-map-transfer", title: "Find where residents concentrate: locating a new regional public library",
     skillId: S_aivoGeography4ReadPopulationMap, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -1567,10 +1332,8 @@ const activities: Activity[] = [
   }, [
     "County planners compare two sites on a population dot map (1 dot = 500 residents) overlaid with bus lines. East Junction shows 24 tightly packed dots beside two commuter rail stations and a shopping hub; North Ridge shows 2 scattered dots along an unpaved mountain road. Which insight from the map guides planners? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "County planners compare two sites on a population dot map (1 dot = 500 residents) overlaid with bus lines. East Junction shows 24 tightly packed dots beside two commuter rail stations and a shopping hub; North Ridge shows 2 scattered dots along an unpaved mountain road. Which insight from the map guides planners? Answer with a single key word, number, tap, or card choice.",
-    "County planners compare two sites on a population dot map (1 dot = 500 residents) overlaid with bus lines. East Junction shows 24 tightly packed dots beside two commuter rail stations and a shopping hub; North Ridge shows 2 scattered dots along an unpaved mountain road. Which insight from the map guides planners? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population density choropleth maps, dot-density overlays, state city tables, and physical/route overlay cards on the desk, county planners compare two sites on a population dot map (1 dot = 500 residents) overlaid with bus lines. East Junction shows 24 tightly packed dots beside two commuter rail stations and a shopping hub; North Ridge shows 2 scattered dots along an unpaved mountain road. Which insight from the map guides planners? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-population-map-show", title: "Find where residents concentrate: show what you know",
     skillId: S_aivoGeography4ReadPopulationMap, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-read-population-map","rubric-cards","help-cards"],
@@ -1580,10 +1343,8 @@ const activities: Activity[] = [
   }, [
     "Examine a population-density map of Australia paired with a rainfall and port map: dark shading packs southeastern and coastal cities like Sydney, Melbourne, and Brisbane (mild coasts, deep harbors, major job centers), while vast pale-shaded central interior plains (arid Outback) show under 1 person per square mile. Which explanation accurately interprets both maps? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a population-density map of Australia paired with a rainfall and port map: dark shading packs southeastern and coastal cities like Sydney, Melbourne, and Brisbane (mild coasts, deep harbors, major job centers), while vast pale-shaded central interior plains (arid Outback) show under 1 person per square mile. Which explanation accurately interprets both maps? Answer with a single key word, number, tap, or card choice.",
-    "Examine a population-density map of Australia paired with a rainfall and port map: dark shading packs southeastern and coastal cities like Sydney, Melbourne, and Brisbane (mild coasts, deep harbors, major job centers), while vast pale-shaded central interior plains (arid Outback) show under 1 person per square mile. Which explanation accurately interprets both maps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful population density choropleth maps, dot-density overlays, state city tables, and physical/route overlay cards on the desk, examine a population-density map of Australia paired with a rainfall and port map: dark shading packs southeastern and coastal cities like Sydney, Melbourne, and Brisbane (mild coasts, deep harbors, major job centers), while vast pale-shaded central interior plains (arid Outback) show under 1 person per square mile. Which explanation accurately interprets both maps? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-resource-map-instruction", title: "Find where production clusters: worked example",
     skillId: S_aivoGeography4ReadResourceMap, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-read-resource-map","steps"],
@@ -1591,10 +1352,8 @@ const activities: Activity[] = [
   }, [
     "A resource map uses picture symbols or color patterns in a key to show what raw materials, crops, and energy a region produces—and WHERE producers cluster together. For example, a Pacific Northwest resource map might show clusters of tree icons across western mountain slopes, apple icons grouped tightly inside irrigated central Washington valleys, and fish icons along coastal bays. Always read the map key carefully before drawing conclusions about AMOUNT: a slightly larger symbol drawn in open white space does NOT mean larger harvest volume unless the legend explicitly states that symbol size equals quantity! Follow the worked example step by step; replay or pause any part before continuing.",
     "A resource map uses picture symbols or color patterns in a key to show what raw materials, crops, and energy a region produces—and WHERE producers cluster together. For example, a Pacific Northwest resource map might show clusters of tree icons across western mountain slopes, apple icons grouped tightly inside irrigated central Washington valleys, and fish icons along coastal bays. Always read the map key carefully before drawing conclusions about AMOUNT: a slightly larger symbol drawn in open white space does NOT mean larger harvest volume unless the legend explicitly states that symbol size equals quantity! Listen or read along; use a key word, tap, or card when ready.",
-    "A resource map uses picture symbols or color patterns in a key to show what raw materials, crops, and energy a region produces—and WHERE producers cluster together. For example, a Pacific Northwest resource map might show clusters of tree icons across western mountain slopes, apple icons grouped tightly inside irrigated central Washington valleys, and fish icons along coastal bays. Always read the map key carefully before drawing conclusions about AMOUNT: a slightly larger symbol drawn in open white space does NOT mean larger harvest volume unless the legend explicitly states that symbol size equals quantity! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful regional economic resource maps, pictograph legends, production tables, and cluster-tracing frames mirroring the lesson board while reading aloud; no response is required yet. Say: A resource map uses picture symbols or color patterns in a key to show what raw materials, crops, and energy a region produces—and WHERE producers cluster together. For example, a Pacific Northwest resource map might show clusters of tree icons across western mountain slopes, apple icons grouped tightly inside irrigated central Washington valleys, and fish icons along coastal bays. Always read the map key carefully before drawing conclusions about AMOUNT: a slightly larger symbol drawn in open white space does NOT mean larger harvest volume unless the legend explicitly states that symbol size equals quantity!",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-resource-map-guided", title: "Find where production clusters: guided practice",
     skillId: S_aivoGeography4ReadResourceMap, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-read-resource-map","steps"],
@@ -1603,10 +1362,8 @@ const activities: Activity[] = [
   }, [
     "Examine a resource map of the Great Lakes region. Its key lists: Gear = manufacturing, Corn = grain farming, Ore Cart = iron mining, and Log = timber. Eight Ore Cart icons cluster tightly around northern Minnesota's Mesabi Range, while Corn icons cover southern Illinois and Indiana, and Gear icons cluster around Detroit and Chicago. What does this map show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine a resource map of the Great Lakes region. Its key lists: Gear = manufacturing, Corn = grain farming, Ore Cart = iron mining, and Log = timber. Eight Ore Cart icons cluster tightly around northern Minnesota's Mesabi Range, while Corn icons cover southern Illinois and Indiana, and Gear icons cluster around Detroit and Chicago. What does this map show? Answer with a single key word, number, tap, or card choice.",
-    "Examine a resource map of the Great Lakes region. Its key lists: Gear = manufacturing, Corn = grain farming, Ore Cart = iron mining, and Log = timber. Eight Ore Cart icons cluster tightly around northern Minnesota's Mesabi Range, while Corn icons cover southern Illinois and Indiana, and Gear icons cluster around Detroit and Chicago. What does this map show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional economic resource maps, pictograph legends, production tables, and cluster-tracing frames on the desk, examine a resource map of the Great Lakes region. Its key lists: Gear = manufacturing, Corn = grain farming, Ore Cart = iron mining, and Log = timber. Eight Ore Cart icons cluster tightly around northern Minnesota's Mesabi Range, while Corn icons cover southern Illinois and Indiana, and Gear icons cluster around Detroit and Chicago. What does this map show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-resource-map-independent", title: "Find where production clusters: independent check",
     skillId: S_aivoGeography4ReadResourceMap, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-read-resource-map"],
@@ -1615,10 +1372,8 @@ const activities: Activity[] = [
   }, [
     "On a state resource map, the key says 'One Peach icon = peach orchards present' (with NO size scale). Central Valley has six small Peach icons clustered tightly together; North County has one oversized Peach icon drawn large to fill empty space. A student claims North County grows more peaches because its icon is bigger. What is the accurate map reading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a state resource map, the key says 'One Peach icon = peach orchards present' (with NO size scale). Central Valley has six small Peach icons clustered tightly together; North County has one oversized Peach icon drawn large to fill empty space. A student claims North County grows more peaches because its icon is bigger. What is the accurate map reading? Answer with a single key word, number, tap, or card choice.",
-    "On a state resource map, the key says 'One Peach icon = peach orchards present' (with NO size scale). Central Valley has six small Peach icons clustered tightly together; North County has one oversized Peach icon drawn large to fill empty space. A student claims North County grows more peaches because its icon is bigger. What is the accurate map reading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional economic resource maps, pictograph legends, production tables, and cluster-tracing frames on the desk, on a state resource map, the key says 'One Peach icon = peach orchards present' (with NO size scale). Central Valley has six small Peach icons clustered tightly together; North County has one oversized Peach icon drawn large to fill empty space. A student claims North County grows more peaches because its icon is bigger. What is the accurate map reading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-resource-map-match", title: "Find where production clusters: sort and match",
     skillId: S_aivoGeography4ReadResourceMap, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-read-resource-map"],
@@ -1632,10 +1387,8 @@ const activities: Activity[] = [
   }, [
     "Match each map-reading observation on a state resource map to whether it is an accurate reading or a common map-key mistake. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each map-reading observation on a state resource map to whether it is an accurate reading or a common map-key mistake. Tap, slide, or name each matching pair.",
-    "Match each map-reading observation on a state resource map to whether it is an accurate reading or a common map-key mistake. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful regional economic resource maps, pictograph legends, production tables, and cluster-tracing frames on the desk, match each map-reading observation on a state resource map to whether it is an accurate reading or a common map-key mistake. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-resource-map-check", title: "Find where production clusters: formative check",
     skillId: S_aivoGeography4ReadResourceMap, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-read-resource-map","rubric-cards"],
@@ -1644,10 +1397,8 @@ const activities: Activity[] = [
   }, [
     "A data table of county production in Idaho lists: Canyon County (potatoes, onions, dairy), Twin Falls County (potatoes, sugar beets, dairy), Bingham County (potatoes, wheat), and Shoshone County (silver, timber). Where does potato production cluster, and what other resource appears in Shoshone County? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A data table of county production in Idaho lists: Canyon County (potatoes, onions, dairy), Twin Falls County (potatoes, sugar beets, dairy), Bingham County (potatoes, wheat), and Shoshone County (silver, timber). Where does potato production cluster, and what other resource appears in Shoshone County? Answer with a single key word, number, tap, or card choice.",
-    "A data table of county production in Idaho lists: Canyon County (potatoes, onions, dairy), Twin Falls County (potatoes, sugar beets, dairy), Bingham County (potatoes, wheat), and Shoshone County (silver, timber). Where does potato production cluster, and what other resource appears in Shoshone County? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional economic resource maps, pictograph legends, production tables, and cluster-tracing frames on the desk, a data table of county production in Idaho lists: Canyon County (potatoes, onions, dairy), Twin Falls County (potatoes, sugar beets, dairy), Bingham County (potatoes, wheat), and Shoshone County (silver, timber). Where does potato production cluster, and what other resource appears in Shoshone County? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-resource-map-reteach", title: "Find where production clusters: another way in",
     skillId: S_aivoGeography4ReadResourceMap, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-read-resource-map","steps"],
@@ -1655,10 +1406,8 @@ const activities: Activity[] = [
   }, [
     "Read every resource map in three calm steps: Key, Cluster, Check Size! First (Key): point to each icon in the legend and name the exact product it stands for. Second (Cluster): scan the map for spots where several matching icons sit close together—that tight group is a production cluster tied to local soil, water, or mineral deposits. Third (Check Size): ask 'Does the legend say big icon = more tons?' If NOT, ignore icon size and rely on icon clusters or a supplied production table instead. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read every resource map in three calm steps: Key, Cluster, Check Size! First (Key): point to each icon in the legend and name the exact product it stands for. Second (Cluster): scan the map for spots where several matching icons sit close together—that tight group is a production cluster tied to local soil, water, or mineral deposits. Third (Check Size): ask 'Does the legend say big icon = more tons?' If NOT, ignore icon size and rely on icon clusters or a supplied production table instead. Listen or read along; use a key word, tap, or card when ready.",
-    "Read every resource map in three calm steps: Key, Cluster, Check Size! First (Key): point to each icon in the legend and name the exact product it stands for. Second (Cluster): scan the map for spots where several matching icons sit close together—that tight group is a production cluster tied to local soil, water, or mineral deposits. Third (Check Size): ask 'Does the legend say big icon = more tons?' If NOT, ignore icon size and rely on icon clusters or a supplied production table instead. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful regional economic resource maps, pictograph legends, production tables, and cluster-tracing frames mirroring the lesson board while reading aloud; no response is required yet. Say: Read every resource map in three calm steps: Key, Cluster, Check Size! First (Key): point to each icon in the legend and name the exact product it stands for. Second (Cluster): scan the map for spots where several matching icons sit close together—that tight group is a production cluster tied to local soil, water, or mineral deposits. Third (Check Size): ask 'Does the legend say big icon = more tons?' If NOT, ignore icon size and rely on icon clusters or a supplied production table instead.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-resource-map-transfer", title: "Find where production clusters: planning a farm-to-market exhibit",
     skillId: S_aivoGeography4ReadResourceMap, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -1668,10 +1417,8 @@ const activities: Activity[] = [
   }, [
     "An agricultural resource map of California shows Almond icons clustered down the Central Valley, Grape icons clustered in Napa, Sonoma, and Central Valley, and Timber icons along the rainy northern coast. The legend states 'Each symbol marks a major producing district; symbol size is decorative.' Which statement accurately uses this map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An agricultural resource map of California shows Almond icons clustered down the Central Valley, Grape icons clustered in Napa, Sonoma, and Central Valley, and Timber icons along the rainy northern coast. The legend states 'Each symbol marks a major producing district; symbol size is decorative.' Which statement accurately uses this map? Answer with a single key word, number, tap, or card choice.",
-    "An agricultural resource map of California shows Almond icons clustered down the Central Valley, Grape icons clustered in Napa, Sonoma, and Central Valley, and Timber icons along the rainy northern coast. The legend states 'Each symbol marks a major producing district; symbol size is decorative.' Which statement accurately uses this map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional economic resource maps, pictograph legends, production tables, and cluster-tracing frames on the desk, an agricultural resource map of California shows Almond icons clustered down the Central Valley, Grape icons clustered in Napa, Sonoma, and Central Valley, and Timber icons along the rainy northern coast. The legend states 'Each symbol marks a major producing district; symbol size is decorative.' Which statement accurately uses this map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-read-resource-map-show", title: "Find where production clusters: show what you know",
     skillId: S_aivoGeography4ReadResourceMap, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-read-resource-map","rubric-cards","help-cards"],
@@ -1681,10 +1428,8 @@ const activities: Activity[] = [
   }, [
     "Inspect a resource map of Wyoming and neighboring plains with a key stating 'Icons show presence of producing sites (not scaled by volume).' Coal icons cluster tightly in northeast Wyoming's Powder River Basin, Wind Turbine icons cluster across windy southern corridors, and Cattle icons appear across eastern grasslands. Which reading accurately identifies products and a cluster without misreading symbol size? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect a resource map of Wyoming and neighboring plains with a key stating 'Icons show presence of producing sites (not scaled by volume).' Coal icons cluster tightly in northeast Wyoming's Powder River Basin, Wind Turbine icons cluster across windy southern corridors, and Cattle icons appear across eastern grasslands. Which reading accurately identifies products and a cluster without misreading symbol size? Answer with a single key word, number, tap, or card choice.",
-    "Inspect a resource map of Wyoming and neighboring plains with a key stating 'Icons show presence of producing sites (not scaled by volume).' Coal icons cluster tightly in northeast Wyoming's Powder River Basin, Wind Turbine icons cluster across windy southern corridors, and Cattle icons appear across eastern grasslands. Which reading accurately identifies products and a cluster without misreading symbol size? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional economic resource maps, pictograph legends, production tables, and cluster-tracing frames on the desk, inspect a resource map of Wyoming and neighboring plains with a key stating 'Icons show presence of producing sites (not scaled by volume).' Coal icons cluster tightly in northeast Wyoming's Powder River Basin, Wind Turbine icons cluster across windy southern corridors, and Cattle icons appear across eastern grasslands. Which reading accurately identifies products and a cluster without misreading symbol size? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-trace-watershed-drainage-instruction", title: "Find which water drains to the same outlet: worked example",
     skillId: S_aivoGeography4TraceWatershedDrainage, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-trace-watershed-drainage","steps"],
@@ -1692,10 +1437,8 @@ const activities: Activity[] = [
   }, [
     "A watershed—also called a drainage basin—is all the land area whose rain and melting snow flow downhill into one shared river, lake, or bay. Gravity pulls every drop of water downhill along the steepest slope, so small hillside trickles merge into creeks, creeks merge into tributaries, and tributaries join one main river stem flowing to a single outlet. What separates two neighboring watersheds? A high crest of land called a ridge or divide! On a raised relief map or crumpled-paper model, rain landing just one foot west of a mountain ridge flows down into the Western River watershed, while rain landing one foot east of that exact same ridge flows into the Eastern River watershed. Follow the worked example step by step; replay or pause any part before continuing.",
     "A watershed—also called a drainage basin—is all the land area whose rain and melting snow flow downhill into one shared river, lake, or bay. Gravity pulls every drop of water downhill along the steepest slope, so small hillside trickles merge into creeks, creeks merge into tributaries, and tributaries join one main river stem flowing to a single outlet. What separates two neighboring watersheds? A high crest of land called a ridge or divide! On a raised relief map or crumpled-paper model, rain landing just one foot west of a mountain ridge flows down into the Western River watershed, while rain landing one foot east of that exact same ridge flows into the Eastern River watershed. Listen or read along; use a key word, tap, or card when ready.",
-    "A watershed—also called a drainage basin—is all the land area whose rain and melting snow flow downhill into one shared river, lake, or bay. Gravity pulls every drop of water downhill along the steepest slope, so small hillside trickles merge into creeks, creeks merge into tributaries, and tributaries join one main river stem flowing to a single outlet. What separates two neighboring watersheds? A high crest of land called a ridge or divide! On a raised relief map or crumpled-paper model, rain landing just one foot west of a mountain ridge flows down into the Western River watershed, while rain landing one foot east of that exact same ridge flows into the Eastern River watershed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful crumpled-paper watershed models, raised relief maps, washable ridge markers, spray bottles, and outlet flags mirroring the lesson board while reading aloud; no response is required yet. Say: A watershed—also called a drainage basin—is all the land area whose rain and melting snow flow downhill into one shared river, lake, or bay. Gravity pulls every drop of water downhill along the steepest slope, so small hillside trickles merge into creeks, creeks merge into tributaries, and tributaries join one main river stem flowing to a single outlet. What separates two neighboring watersheds? A high crest of land called a ridge or divide! On a raised relief map or crumpled-paper model, rain landing just one foot west of a mountain ridge flows down into the Western River watershed, while rain landing one foot east of that exact same ridge flows into the Eastern River watershed.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-trace-watershed-drainage-guided", title: "Find which water drains to the same outlet: guided practice",
     skillId: S_aivoGeography4TraceWatershedDrainage, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-trace-watershed-drainage","steps"],
@@ -1704,10 +1447,8 @@ const activities: Activity[] = [
   }, [
     "Look at a raised relief map with a high north-south ridge running down the center. Raindrop A lands on the western slope of the ridge; Raindrop B lands in a valley west of the ridge; Raindrop C lands just over the crest on the eastern slope. Western streams flow to Pine Bay, while eastern streams flow to Cedar Lake. Which raindrops drain to the same outlet? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a raised relief map with a high north-south ridge running down the center. Raindrop A lands on the western slope of the ridge; Raindrop B lands in a valley west of the ridge; Raindrop C lands just over the crest on the eastern slope. Western streams flow to Pine Bay, while eastern streams flow to Cedar Lake. Which raindrops drain to the same outlet? Answer with a single key word, number, tap, or card choice.",
-    "Look at a raised relief map with a high north-south ridge running down the center. Raindrop A lands on the western slope of the ridge; Raindrop B lands in a valley west of the ridge; Raindrop C lands just over the crest on the eastern slope. Western streams flow to Pine Bay, while eastern streams flow to Cedar Lake. Which raindrops drain to the same outlet? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful crumpled-paper watershed models, raised relief maps, washable ridge markers, spray bottles, and outlet flags on the desk, look at a raised relief map with a high north-south ridge running down the center. Raindrop A lands on the western slope of the ridge; Raindrop B lands in a valley west of the ridge; Raindrop C lands just over the crest on the eastern slope. Western streams flow to Pine Bay, while eastern streams flow to Cedar Lake. Which raindrops drain to the same outlet? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-trace-watershed-drainage-independent", title: "Find which water drains to the same outlet: independent check",
     skillId: S_aivoGeography4TraceWatershedDrainage, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-trace-watershed-drainage"],
@@ -1716,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "In the classroom crumpled-paper watershed model, you trace the highest paper ridges in brown marker and spray blue water over the crumpled peaks. Blue streams pool in two separate low creases—Left Basin and Right Basin—separated by a tall central fold. What real-world feature does that tall central fold represent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the classroom crumpled-paper watershed model, you trace the highest paper ridges in brown marker and spray blue water over the crumpled peaks. Blue streams pool in two separate low creases—Left Basin and Right Basin—separated by a tall central fold. What real-world feature does that tall central fold represent? Answer with a single key word, number, tap, or card choice.",
-    "In the classroom crumpled-paper watershed model, you trace the highest paper ridges in brown marker and spray blue water over the crumpled peaks. Blue streams pool in two separate low creases—Left Basin and Right Basin—separated by a tall central fold. What real-world feature does that tall central fold represent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful crumpled-paper watershed models, raised relief maps, washable ridge markers, spray bottles, and outlet flags on the desk, in the classroom crumpled-paper watershed model, you trace the highest paper ridges in brown marker and spray blue water over the crumpled peaks. Blue streams pool in two separate low creases—Left Basin and Right Basin—separated by a tall central fold. What real-world feature does that tall central fold represent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-trace-watershed-drainage-match", title: "Find which water drains to the same outlet: sort and match",
     skillId: S_aivoGeography4TraceWatershedDrainage, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-trace-watershed-drainage"],
@@ -1733,10 +1472,8 @@ const activities: Activity[] = [
   }, [
     "Match each watershed map feature to its role in guiding rainfall downhill. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each watershed map feature to its role in guiding rainfall downhill. Tap, slide, or name each matching pair.",
-    "Match each watershed map feature to its role in guiding rainfall downhill. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful crumpled-paper watershed models, raised relief maps, washable ridge markers, spray bottles, and outlet flags on the desk, match each watershed map feature to its role in guiding rainfall downhill. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-trace-watershed-drainage-check", title: "Find which water drains to the same outlet: formative check",
     skillId: S_aivoGeography4TraceWatershedDrainage, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-trace-watershed-drainage","rubric-cards"],
@@ -1745,10 +1482,8 @@ const activities: Activity[] = [
   }, [
     "In North America, the Continental Divide runs along the high crests of the Rocky Mountains. Rain falling on the western slopes drains toward the Pacific Ocean, while rain falling on the eastern slopes drains toward the Mississippi River and Gulf of Mexico. Suppose a rainstorm drops water 5 miles east of the Continental Divide in Colorado. Where does that runoff head? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In North America, the Continental Divide runs along the high crests of the Rocky Mountains. Rain falling on the western slopes drains toward the Pacific Ocean, while rain falling on the eastern slopes drains toward the Mississippi River and Gulf of Mexico. Suppose a rainstorm drops water 5 miles east of the Continental Divide in Colorado. Where does that runoff head? Answer with a single key word, number, tap, or card choice.",
-    "In North America, the Continental Divide runs along the high crests of the Rocky Mountains. Rain falling on the western slopes drains toward the Pacific Ocean, while rain falling on the eastern slopes drains toward the Mississippi River and Gulf of Mexico. Suppose a rainstorm drops water 5 miles east of the Continental Divide in Colorado. Where does that runoff head? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful crumpled-paper watershed models, raised relief maps, washable ridge markers, spray bottles, and outlet flags on the desk, in North America, the Continental Divide runs along the high crests of the Rocky Mountains. Rain falling on the western slopes drains toward the Pacific Ocean, while rain falling on the eastern slopes drains toward the Mississippi River and Gulf of Mexico. Suppose a rainstorm drops water 5 miles east of the Continental Divide in Colorado. Where does that runoff head? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-trace-watershed-drainage-reteach", title: "Find which water drains to the same outlet: another way in",
     skillId: S_aivoGeography4TraceWatershedDrainage, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-4-trace-watershed-drainage","steps"],
@@ -1756,10 +1491,8 @@ const activities: Activity[] = [
   }, [
     "Think of a watershed like the sloping roof of a house with a peak ridge running down the middle. Rain hitting the left roof slope slides strictly into the left gutter and downspout (Outlet 1); rain hitting the right roof slope slides strictly into the right gutter and downspout (Outlet 2). Water never climbs backward over the roof peak! On any raised map, put your finger on a raindrop dot, feel which way the land slopes downward, and follow that slope until creeks join one river outlet. Every dot on the same side of the ridge shares the same watershed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a watershed like the sloping roof of a house with a peak ridge running down the middle. Rain hitting the left roof slope slides strictly into the left gutter and downspout (Outlet 1); rain hitting the right roof slope slides strictly into the right gutter and downspout (Outlet 2). Water never climbs backward over the roof peak! On any raised map, put your finger on a raindrop dot, feel which way the land slopes downward, and follow that slope until creeks join one river outlet. Every dot on the same side of the ridge shares the same watershed. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a watershed like the sloping roof of a house with a peak ridge running down the middle. Rain hitting the left roof slope slides strictly into the left gutter and downspout (Outlet 1); rain hitting the right roof slope slides strictly into the right gutter and downspout (Outlet 2). Water never climbs backward over the roof peak! On any raised map, put your finger on a raindrop dot, feel which way the land slopes downward, and follow that slope until creeks join one river outlet. Every dot on the same side of the ridge shares the same watershed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful crumpled-paper watershed models, raised relief maps, washable ridge markers, spray bottles, and outlet flags mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a watershed like the sloping roof of a house with a peak ridge running down the middle. Rain hitting the left roof slope slides strictly into the left gutter and downspout (Outlet 1); rain hitting the right roof slope slides strictly into the right gutter and downspout (Outlet 2). Water never climbs backward over the roof peak! On any raised map, put your finger on a raindrop dot, feel which way the land slopes downward, and follow that slope until creeks join one river outlet. Every dot on the same side of the ridge shares the same watershed.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-trace-watershed-drainage-transfer", title: "Find which water drains to the same outlet: investigating stream water quality",
     skillId: S_aivoGeography4TraceWatershedDrainage, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g4-transfer","band:3-5"],
@@ -1769,10 +1502,8 @@ const activities: Activity[] = [
   }, [
     "A town draws drinking water from Clear River, which empties into Clear Bay. Fertilizer spills occur at two farms: Farm 1 sits in Clear River's upstream valley inside the ridge rim; Farm 2 sits across the eastern mountain divide where creeks flow away into Muddy Creek. Which farm's runoff could reach Clear River's outlet? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town draws drinking water from Clear River, which empties into Clear Bay. Fertilizer spills occur at two farms: Farm 1 sits in Clear River's upstream valley inside the ridge rim; Farm 2 sits across the eastern mountain divide where creeks flow away into Muddy Creek. Which farm's runoff could reach Clear River's outlet? Answer with a single key word, number, tap, or card choice.",
-    "A town draws drinking water from Clear River, which empties into Clear Bay. Fertilizer spills occur at two farms: Farm 1 sits in Clear River's upstream valley inside the ridge rim; Farm 2 sits across the eastern mountain divide where creeks flow away into Muddy Creek. Which farm's runoff could reach Clear River's outlet? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful crumpled-paper watershed models, raised relief maps, washable ridge markers, spray bottles, and outlet flags on the desk, a town draws drinking water from Clear River, which empties into Clear Bay. Fertilizer spills occur at two farms: Farm 1 sits in Clear River's upstream valley inside the ridge rim; Farm 2 sits across the eastern mountain divide where creeks flow away into Muddy Creek. Which farm's runoff could reach Clear River's outlet? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
-  remActivity({
+  ], "3-5", "geography-g4", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g4-aivo-geography-4-trace-watershed-drainage-show", title: "Find which water drains to the same outlet: show what you know",
     skillId: S_aivoGeography4TraceWatershedDrainage, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-4-trace-watershed-drainage","rubric-cards","help-cards"],
@@ -1782,9 +1513,7 @@ const activities: Activity[] = [
   }, [
     "On a relief model with a clear central ridge, Point X sits high on the north slope above Willow Creek (flowing to Willow Lake), Point Y sits lower along a side ravine feeding Willow Creek, and Point Z sits south of the ridge above Stone Brook (flowing to Ocean Cove). Which drainage trace is completely accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a relief model with a clear central ridge, Point X sits high on the north slope above Willow Creek (flowing to Willow Lake), Point Y sits lower along a side ravine feeding Willow Creek, and Point Z sits south of the ridge above Stone Brook (flowing to Ocean Cove). Which drainage trace is completely accurate? Answer with a single key word, number, tap, or card choice.",
-    "On a relief model with a clear central ridge, Point X sits high on the north slope above Willow Creek (flowing to Willow Lake), Point Y sits lower along a side ravine feeding Willow Creek, and Point Z sits south of the ridge above Stone Brook (flowing to Ocean Cove). Which drainage trace is completely accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful crumpled-paper watershed models, raised relief maps, washable ridge markers, spray bottles, and outlet flags on the desk, on a relief model with a clear central ridge, Point X sits high on the north slope above Willow Creek (flowing to Willow Lake), Point Y sits lower along a side ravine feeding Willow Creek, and Point Z sits south of the ridge above Stone Brook (flowing to Ocean Cove). Which drainage trace is completely accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "geography-g4"),
+  ], "3-5", "geography-g4", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1804,7 +1533,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Geography · Grade 4 · Skill Lessons · Fall 2026", "3-5", "paired historical and current community maps, transparent alignment grids, and dated archive notes; place perspective cards (desert, wetland, mountain pass, coastline), visitor goal strips, and Venn charts; cultural region source packets (dated recipes, signage photos, festival calendars), overlap maps, and comparison tables"),
+  levelAdaptations: remWaveLevelAdaptations("Geography · Grade 4 · Skill Lessons · Fall 2026", "3-5", "paired historical and current community maps, transparent alignment grids, and dated archive notes; place perspective cards (desert, wetland, mountain pass, coastline), visitor goal strips, and Venn charts; cultural region source packets (dated recipes, signage photos, festival calendars), overlap maps, and comparison tables", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

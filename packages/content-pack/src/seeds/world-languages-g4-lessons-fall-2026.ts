@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 15 skill(s) in `k12w2-world-languages-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -63,8 +62,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-world-languages-4-write-simple-invitation", "Write a message a reader can act on", "World Languages (Spanish) · Grade 4", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Write a message a reader can act on: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities require understanding or use of specific language. An object choice without an authored language cue would not show what the learner understood or communicated."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-find-borrowed-words-instruction", title: "Follow a borrowed word into everyday use: worked example",
     skillId: S_aivoWorldLanguages4FindBorrowedWords, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-find-borrowed-words","steps"],
@@ -73,10 +74,8 @@ const activities: Activity[] = [
   }, [
     "Languages share words whenever communities trade, travel, cook, and live side by side. Many everyday English words on signs, maps, and menus came from Spanish — or traveled through Spanish from Indigenous languages of the Americas! For instance, 'patio' (courtyard), 'plaza' (public square), 'mosquito' (little fly), and 'canyon' (from Spanish cañón) all trace back to Spanish, while 'chocolate' and 'tomato' entered English via Spanish from Nahuatl. Still, a similar sound alone does not prove borrowing: 'much' comes from Old English, not Spanish 'mucho'. Always check a word's history card to confirm a real borrowing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Languages share words whenever communities trade, travel, cook, and live side by side. Many everyday English words on signs, maps, and menus came from Spanish — or traveled through Spanish from Indigenous languages of the Americas! For instance, 'patio' (courtyard), 'plaza' (public square), 'mosquito' (little fly), and 'canyon' (from Spanish cañón) all trace back to Spanish, while 'chocolate' and 'tomato' entered English via Spanish from Nahuatl. Still, a similar sound alone does not prove borrowing: 'much' comes from Old English, not Spanish 'mucho'. Always check a word's history card to confirm a real borrowing. Listen or read along; use a key word, tap, or card when ready.",
-    "Languages share words whenever communities trade, travel, cook, and live side by side. Many everyday English words on signs, maps, and menus came from Spanish — or traveled through Spanish from Indigenous languages of the Americas! For instance, 'patio' (courtyard), 'plaza' (public square), 'mosquito' (little fly), and 'canyon' (from Spanish cañón) all trace back to Spanish, while 'chocolate' and 'tomato' entered English via Spanish from Nahuatl. Still, a similar sound alone does not prove borrowing: 'much' comes from Old English, not Spanish 'mucho'. Always check a word's history card to confirm a real borrowing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful etymology history cards, real-world sign and menu clippings, two-column word-journey charts, and AAC cards mirroring the lesson board while reading aloud; no response is required yet. Say: Languages share words whenever communities trade, travel, cook, and live side by side. Many everyday English words on signs, maps, and menus came from Spanish — or traveled through Spanish from Indigenous languages of the Americas! For instance, 'patio' (courtyard), 'plaza' (public square), 'mosquito' (little fly), and 'canyon' (from Spanish cañón) all trace back to Spanish, while 'chocolate' and 'tomato' entered English via Spanish from Nahuatl. Still, a similar sound alone does not prove borrowing: 'much' comes from Old English, not Spanish 'mucho'. Always check a word's history card to confirm a real borrowing.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-find-borrowed-words-guided", title: "Follow a borrowed word into everyday use: guided practice",
     skillId: S_aivoWorldLanguages4FindBorrowedWords, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-find-borrowed-words","steps"],
@@ -86,10 +85,8 @@ const activities: Activity[] = [
   }, [
     "You see a neighborhood café sign reading 'Patio Seating Open.' Using the Word History Cards, what is the original Spanish meaning and current everyday use of 'patio'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You see a neighborhood café sign reading 'Patio Seating Open.' Using the Word History Cards, what is the original Spanish meaning and current everyday use of 'patio'? Answer with a single key word, number, tap, or card choice.",
-    "You see a neighborhood café sign reading 'Patio Seating Open.' Using the Word History Cards, what is the original Spanish meaning and current everyday use of 'patio'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful etymology history cards, real-world sign and menu clippings, two-column word-journey charts, and AAC cards on the desk, you see a neighborhood café sign reading 'Patio Seating Open.' Using the Word History Cards, what is the original Spanish meaning and current everyday use of 'patio'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-find-borrowed-words-independent", title: "Follow a borrowed word into everyday use: independent check",
     skillId: S_aivoWorldLanguages4FindBorrowedWords, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-find-borrowed-words"],
@@ -100,10 +97,8 @@ const activities: Activity[] = [
   }, [
     "A student hears 'much' and 'mucho' and puts 'much' on the Spanish Borrowed Words poster alongside 'patio' and 'canyon'. What does the etymology evidence show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student hears 'much' and 'mucho' and puts 'much' on the Spanish Borrowed Words poster alongside 'patio' and 'canyon'. What does the etymology evidence show? Answer with a single key word, number, tap, or card choice.",
-    "A student hears 'much' and 'mucho' and puts 'much' on the Spanish Borrowed Words poster alongside 'patio' and 'canyon'. What does the etymology evidence show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful etymology history cards, real-world sign and menu clippings, two-column word-journey charts, and AAC cards on the desk, a student hears 'much' and 'mucho' and puts 'much' on the Spanish Borrowed Words poster alongside 'patio' and 'canyon'. What does the etymology evidence show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-find-borrowed-words-match", title: "Follow a borrowed word into everyday use: sort and match",
     skillId: S_aivoWorldLanguages4FindBorrowedWords, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-find-borrowed-words"],
@@ -119,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday English word to its verified word-history category. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each everyday English word to its verified word-history category. Tap, slide, or name each matching pair.",
-    "Match each everyday English word to its verified word-history category. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful etymology history cards, real-world sign and menu clippings, two-column word-journey charts, and AAC cards on the desk, match each everyday English word to its verified word-history category. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-find-borrowed-words-check", title: "Follow a borrowed word into everyday use: formative check",
     skillId: S_aivoWorldLanguages4FindBorrowedWords, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-find-borrowed-words","rubric-cards"],
@@ -133,10 +126,8 @@ const activities: Activity[] = [
   }, [
     "On a Southwest national park trail map, you read 'Red Rock Canyon.' Which Spanish word supplied 'canyon' and what geographic feature does it name? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a Southwest national park trail map, you read 'Red Rock Canyon.' Which Spanish word supplied 'canyon' and what geographic feature does it name? Answer with a single key word, number, tap, or card choice.",
-    "On a Southwest national park trail map, you read 'Red Rock Canyon.' Which Spanish word supplied 'canyon' and what geographic feature does it name? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful etymology history cards, real-world sign and menu clippings, two-column word-journey charts, and AAC cards on the desk, on a Southwest national park trail map, you read 'Red Rock Canyon.' Which Spanish word supplied 'canyon' and what geographic feature does it name? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-find-borrowed-words-reteach", title: "Follow a borrowed word into everyday use: another way in",
     skillId: S_aivoWorldLanguages4FindBorrowedWords, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-find-borrowed-words","steps"],
@@ -145,10 +136,8 @@ const activities: Activity[] = [
   }, [
     "Let's trace a borrowed word with a two-box map: Origin Box → Daily-Life Box. Take 'plaza': Origin Box = Spanish plaza (an open public square in a town). Daily-Life Box = signs like 'Central Plaza' or 'Library Plaza' in neighborhoods today. Now test a look-alike like 'soap' vs. Spanish 'sopa' (soup): their histories and meanings do not match, so they do not connect with an arrow. Checking the etymology card separates genuine language journeys from coincidental sound-alikes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's trace a borrowed word with a two-box map: Origin Box → Daily-Life Box. Take 'plaza': Origin Box = Spanish plaza (an open public square in a town). Daily-Life Box = signs like 'Central Plaza' or 'Library Plaza' in neighborhoods today. Now test a look-alike like 'soap' vs. Spanish 'sopa' (soup): their histories and meanings do not match, so they do not connect with an arrow. Checking the etymology card separates genuine language journeys from coincidental sound-alikes. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's trace a borrowed word with a two-box map: Origin Box → Daily-Life Box. Take 'plaza': Origin Box = Spanish plaza (an open public square in a town). Daily-Life Box = signs like 'Central Plaza' or 'Library Plaza' in neighborhoods today. Now test a look-alike like 'soap' vs. Spanish 'sopa' (soup): their histories and meanings do not match, so they do not connect with an arrow. Checking the etymology card separates genuine language journeys from coincidental sound-alikes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful etymology history cards, real-world sign and menu clippings, two-column word-journey charts, and AAC cards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's trace a borrowed word with a two-box map: Origin Box → Daily-Life Box. Take 'plaza': Origin Box = Spanish plaza (an open public square in a town). Daily-Life Box = signs like 'Central Plaza' or 'Library Plaza' in neighborhoods today. Now test a look-alike like 'soap' vs. Spanish 'sopa' (soup): their histories and meanings do not match, so they do not connect with an arrow. Checking the etymology card separates genuine language journeys from coincidental sound-alikes.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-find-borrowed-words-transfer", title: "Follow a borrowed word into everyday use: reading a community festival flyer",
     skillId: S_aivoWorldLanguages4FindBorrowedWords, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -160,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "A town bulletin advertises 'Evening Music at the Plaza' and 'Handmade Piñatas for Kids.' Based on word-origin clues, which statement accurately describes those highlighted words? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town bulletin advertises 'Evening Music at the Plaza' and 'Handmade Piñatas for Kids.' Based on word-origin clues, which statement accurately describes those highlighted words? Answer with a single key word, number, tap, or card choice.",
-    "A town bulletin advertises 'Evening Music at the Plaza' and 'Handmade Piñatas for Kids.' Based on word-origin clues, which statement accurately describes those highlighted words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful etymology history cards, real-world sign and menu clippings, two-column word-journey charts, and AAC cards on the desk, a town bulletin advertises 'Evening Music at the Plaza' and 'Handmade Piñatas for Kids.' Based on word-origin clues, which statement accurately describes those highlighted words? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-find-borrowed-words-show", title: "Follow a borrowed word into everyday use: show what you know",
     skillId: S_aivoWorldLanguages4FindBorrowedWords, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-find-borrowed-words","rubric-cards","help-cards"],
@@ -175,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "A museum display lists four words: 'adobe' (sun-dried brick, from Spanish adobe), 'rodeo' (roundup, from Spanish rodear), 'patio' (courtyard), and 'much' (Old English mycel). Which word must be moved off the 'Borrowed via Spanish' board? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum display lists four words: 'adobe' (sun-dried brick, from Spanish adobe), 'rodeo' (roundup, from Spanish rodear), 'patio' (courtyard), and 'much' (Old English mycel). Which word must be moved off the 'Borrowed via Spanish' board? Answer with a single key word, number, tap, or card choice.",
-    "A museum display lists four words: 'adobe' (sun-dried brick, from Spanish adobe), 'rodeo' (roundup, from Spanish rodear), 'patio' (courtyard), and 'much' (Old English mycel). Which word must be moved off the 'Borrowed via Spanish' board? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful etymology history cards, real-world sign and menu clippings, two-column word-journey charts, and AAC cards on the desk, a museum display lists four words: 'adobe' (sun-dried brick, from Spanish adobe), 'rodeo' (roundup, from Spanish rodear), 'patio' (courtyard), and 'much' (Old English mycel). Which word must be moved off the 'Borrowed via Spanish' board? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-illustrated-place-description-instruction", title: "Match picture details to a written description: worked example",
     skillId: S_aivoWorldLanguages4IllustratedPlaceDescription, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-illustrated-place-description","steps"],
@@ -187,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "When you pair a Spanish description with your own drawing of a school room, park, or favorite day, every written line should connect directly to something the reader can see or recognize in the scene. Look at 'Mi biblioteca escolar': Sentence 1 names the place ('Esta es la biblioteca de mi escuela.'). Sentence 2 describes visible furniture or objects ('Hay cuatro mesas azules y muchos libros.'). Sentence 3 adds lighting, weather, or an action ('Hace sol afuera y los estudiantes leen en silencio.'). Connecting three clear Spanish sentences to your illustration brings the picture to life. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you pair a Spanish description with your own drawing of a school room, park, or favorite day, every written line should connect directly to something the reader can see or recognize in the scene. Look at 'Mi biblioteca escolar': Sentence 1 names the place ('Esta es la biblioteca de mi escuela.'). Sentence 2 describes visible furniture or objects ('Hay cuatro mesas azules y muchos libros.'). Sentence 3 adds lighting, weather, or an action ('Hace sol afuera y los estudiantes leen en silencio.'). Connecting three clear Spanish sentences to your illustration brings the picture to life. Listen or read along; use a key word, tap, or card when ready.",
-    "When you pair a Spanish description with your own drawing of a school room, park, or favorite day, every written line should connect directly to something the reader can see or recognize in the scene. Look at 'Mi biblioteca escolar': Sentence 1 names the place ('Esta es la biblioteca de mi escuela.'). Sentence 2 describes visible furniture or objects ('Hay cuatro mesas azules y muchos libros.'). Sentence 3 adds lighting, weather, or an action ('Hace sol afuera y los estudiantes leen en silencio.'). Connecting three clear Spanish sentences to your illustration brings the picture to life. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful place-illustration sketch cards (classroom, park, favorite day), Spanish place-and-weather word mats, and writing/typing strips mirroring the lesson board while reading aloud; no response is required yet. Say: When you pair a Spanish description with your own drawing of a school room, park, or favorite day, every written line should connect directly to something the reader can see or recognize in the scene. Look at 'Mi biblioteca escolar': Sentence 1 names the place ('Esta es la biblioteca de mi escuela.'). Sentence 2 describes visible furniture or objects ('Hay cuatro mesas azules y muchos libros.'). Sentence 3 adds lighting, weather, or an action ('Hace sol afuera y los estudiantes leen en silencio.'). Connecting three clear Spanish sentences to your illustration brings the picture to life.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-illustrated-place-description-guided", title: "Match picture details to a written description: guided practice",
     skillId: S_aivoWorldLanguages4IllustratedPlaceDescription, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-illustrated-place-description","steps"],
@@ -200,10 +183,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at the Drawing Card 'Mi biblioteca escolar' (four blue tables, full shelves, sunny windows, students reading). Which Spanish sentence matches a visible detail in that illustration? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look closely at the Drawing Card 'Mi biblioteca escolar' (four blue tables, full shelves, sunny windows, students reading). Which Spanish sentence matches a visible detail in that illustration? Answer with a single key word, number, tap, or card choice.",
-    "Look closely at the Drawing Card 'Mi biblioteca escolar' (four blue tables, full shelves, sunny windows, students reading). Which Spanish sentence matches a visible detail in that illustration? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place-illustration sketch cards (classroom, park, favorite day), Spanish place-and-weather word mats, and writing/typing strips on the desk, look closely at the Drawing Card 'Mi biblioteca escolar' (four blue tables, full shelves, sunny windows, students reading). Which Spanish sentence matches a visible detail in that illustration? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-illustrated-place-description-independent", title: "Match picture details to a written description: independent check",
     skillId: S_aivoWorldLanguages4IllustratedPlaceDescription, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-illustrated-place-description"],
@@ -214,10 +195,8 @@ const activities: Activity[] = [
   }, [
     "You draw your favorite Saturday at the park: green trees, a bright sun, and friends riding bicycles. You already wrote 'El sábado voy al parque. Hace mucho sol.' Which third connected Spanish line matches the drawing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You draw your favorite Saturday at the park: green trees, a bright sun, and friends riding bicycles. You already wrote 'El sábado voy al parque. Hace mucho sol.' Which third connected Spanish line matches the drawing? Answer with a single key word, number, tap, or card choice.",
-    "You draw your favorite Saturday at the park: green trees, a bright sun, and friends riding bicycles. You already wrote 'El sábado voy al parque. Hace mucho sol.' Which third connected Spanish line matches the drawing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place-illustration sketch cards (classroom, park, favorite day), Spanish place-and-weather word mats, and writing/typing strips on the desk, you draw your favorite Saturday at the park: green trees, a bright sun, and friends riding bicycles. You already wrote 'El sábado voy al parque. Hace mucho sol.' Which third connected Spanish line matches the drawing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-illustrated-place-description-match", title: "Match picture details to a written description: sort and match",
     skillId: S_aivoWorldLanguages4IllustratedPlaceDescription, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-illustrated-place-description"],
@@ -233,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "Pair each visible drawing detail with the Spanish descriptive line that matches it accurately. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each visible drawing detail with the Spanish descriptive line that matches it accurately. Tap, slide, or name each matching pair.",
-    "Pair each visible drawing detail with the Spanish descriptive line that matches it accurately. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful place-illustration sketch cards (classroom, park, favorite day), Spanish place-and-weather word mats, and writing/typing strips on the desk, pair each visible drawing detail with the Spanish descriptive line that matches it accurately. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-illustrated-place-description-check", title: "Match picture details to a written description: formative check",
     skillId: S_aivoWorldLanguages4IllustratedPlaceDescription, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-illustrated-place-description","rubric-cards"],
@@ -247,10 +224,8 @@ const activities: Activity[] = [
   }, [
     "A student draws a colorful school cafeteria with yellow benches, trays of fruit, and friends chatting, then writes: 'Hay mesas amarillas. Comemos fruta. Un tiburón nada en el mar.' Which sentence breaks the match with the drawing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student draws a colorful school cafeteria with yellow benches, trays of fruit, and friends chatting, then writes: 'Hay mesas amarillas. Comemos fruta. Un tiburón nada en el mar.' Which sentence breaks the match with the drawing? Answer with a single key word, number, tap, or card choice.",
-    "A student draws a colorful school cafeteria with yellow benches, trays of fruit, and friends chatting, then writes: 'Hay mesas amarillas. Comemos fruta. Un tiburón nada en el mar.' Which sentence breaks the match with the drawing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place-illustration sketch cards (classroom, park, favorite day), Spanish place-and-weather word mats, and writing/typing strips on the desk, a student draws a colorful school cafeteria with yellow benches, trays of fruit, and friends chatting, then writes: 'Hay mesas amarillas. Comemos fruta. Un tiburón nada en el mar.' Which sentence breaks the match with the drawing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-illustrated-place-description-reteach", title: "Match picture details to a written description: another way in",
     skillId: S_aivoWorldLanguages4IllustratedPlaceDescription, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-illustrated-place-description","steps"],
@@ -259,10 +234,8 @@ const activities: Activity[] = [
   }, [
     "Let's use a point-and-write routine with your illustration. Touch Detail 1 on the drawing — name the place in Spanish ('Este es el parque de mi barrio.'). Touch Detail 2 — name two things you see using 'Hay...' ('Hay árboles altos y flores rojas.'). Touch Detail 3 — name what happens there or the weather ('Hace buen tiempo y caminamos con amigos.'). Checking each written line against a spot you can physically point to guarantees your sentences and art agree. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's use a point-and-write routine with your illustration. Touch Detail 1 on the drawing — name the place in Spanish ('Este es el parque de mi barrio.'). Touch Detail 2 — name two things you see using 'Hay...' ('Hay árboles altos y flores rojas.'). Touch Detail 3 — name what happens there or the weather ('Hace buen tiempo y caminamos con amigos.'). Checking each written line against a spot you can physically point to guarantees your sentences and art agree. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's use a point-and-write routine with your illustration. Touch Detail 1 on the drawing — name the place in Spanish ('Este es el parque de mi barrio.'). Touch Detail 2 — name two things you see using 'Hay...' ('Hay árboles altos y flores rojas.'). Touch Detail 3 — name what happens there or the weather ('Hace buen tiempo y caminamos con amigos.'). Checking each written line against a spot you can physically point to guarantees your sentences and art agree. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful place-illustration sketch cards (classroom, park, favorite day), Spanish place-and-weather word mats, and writing/typing strips mirroring the lesson board while reading aloud; no response is required yet. Say: Let's use a point-and-write routine with your illustration. Touch Detail 1 on the drawing — name the place in Spanish ('Este es el parque de mi barrio.'). Touch Detail 2 — name two things you see using 'Hay...' ('Hay árboles altos y flores rojas.'). Touch Detail 3 — name what happens there or the weather ('Hace buen tiempo y caminamos con amigos.'). Checking each written line against a spot you can physically point to guarantees your sentences and art agree.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-illustrated-place-description-transfer", title: "Match picture details to a written description: making a bilingual classroom tour booklet",
     skillId: S_aivoWorldLanguages4IllustratedPlaceDescription, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -274,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "Your class creates a welcome booklet for new families with a drawing of the science lab showing green plants by the window and microscopes on three tables. Which Spanish caption set fits the drawing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class creates a welcome booklet for new families with a drawing of the science lab showing green plants by the window and microscopes on three tables. Which Spanish caption set fits the drawing? Answer with a single key word, number, tap, or card choice.",
-    "Your class creates a welcome booklet for new families with a drawing of the science lab showing green plants by the window and microscopes on three tables. Which Spanish caption set fits the drawing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place-illustration sketch cards (classroom, park, favorite day), Spanish place-and-weather word mats, and writing/typing strips on the desk, your class creates a welcome booklet for new families with a drawing of the science lab showing green plants by the window and microscopes on three tables. Which Spanish caption set fits the drawing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-illustrated-place-description-show", title: "Match picture details to a written description: show what you know",
     skillId: S_aivoWorldLanguages4IllustratedPlaceDescription, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-illustrated-place-description","rubric-cards","help-cards"],
@@ -289,10 +260,8 @@ const activities: Activity[] = [
   }, [
     "You sketch a lively neighborhood market on a sunny Sunday: red strawberries, yellow mangoes, and smiling vendors under blue tents. Which three-sentence Spanish paragraph matches your sketch cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You sketch a lively neighborhood market on a sunny Sunday: red strawberries, yellow mangoes, and smiling vendors under blue tents. Which three-sentence Spanish paragraph matches your sketch cleanly? Answer with a single key word, number, tap, or card choice.",
-    "You sketch a lively neighborhood market on a sunny Sunday: red strawberries, yellow mangoes, and smiling vendors under blue tents. Which three-sentence Spanish paragraph matches your sketch cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful place-illustration sketch cards (classroom, park, favorite day), Spanish place-and-weather word mats, and writing/typing strips on the desk, you sketch a lively neighborhood market on a sunny Sunday: red strawberries, yellow mangoes, and smiling vendors under blue tents. Which three-sentence Spanish paragraph matches your sketch cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-landmarks-foods-arts-instruction", title: "Place cultural examples on a location map: worked example",
     skillId: S_aivoWorldLanguages4LandmarksFoodsArts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-landmarks-foods-arts","steps"],
@@ -301,10 +270,8 @@ const activities: Activity[] = [
   }, [
     "Across Latin America, the Caribbean, and Spain, each region has distinctive landmarks, foods, and artistic traditions rooted in its local geography and history. Using a labeled map alongside attributed source cards helps us place each example accurately instead of guessing. For example, Machu Picchu sits in the Andes of Peru, La Sagrada Familia stands in Barcelona, Spain, alebrijes come from woodcarving workshops in Oaxaca, Mexico, and molas are crafted by Guna textile artists in Panama. When you pin a card on the map, point to the source detail that explains its location. Follow the worked example step by step; replay or pause any part before continuing.",
     "Across Latin America, the Caribbean, and Spain, each region has distinctive landmarks, foods, and artistic traditions rooted in its local geography and history. Using a labeled map alongside attributed source cards helps us place each example accurately instead of guessing. For example, Machu Picchu sits in the Andes of Peru, La Sagrada Familia stands in Barcelona, Spain, alebrijes come from woodcarving workshops in Oaxaca, Mexico, and molas are crafted by Guna textile artists in Panama. When you pin a card on the map, point to the source detail that explains its location. Listen or read along; use a key word, tap, or card when ready.",
-    "Across Latin America, the Caribbean, and Spain, each region has distinctive landmarks, foods, and artistic traditions rooted in its local geography and history. Using a labeled map alongside attributed source cards helps us place each example accurately instead of guessing. For example, Machu Picchu sits in the Andes of Peru, La Sagrada Familia stands in Barcelona, Spain, alebrijes come from woodcarving workshops in Oaxaca, Mexico, and molas are crafted by Guna textile artists in Panama. When you pin a card on the map, point to the source detail that explains its location. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled map of Spanish-speaking countries and regions, attributed cultural source cards, and map-pin markers mirroring the lesson board while reading aloud; no response is required yet. Say: Across Latin America, the Caribbean, and Spain, each region has distinctive landmarks, foods, and artistic traditions rooted in its local geography and history. Using a labeled map alongside attributed source cards helps us place each example accurately instead of guessing. For example, Machu Picchu sits in the Andes of Peru, La Sagrada Familia stands in Barcelona, Spain, alebrijes come from woodcarving workshops in Oaxaca, Mexico, and molas are crafted by Guna textile artists in Panama. When you pin a card on the map, point to the source detail that explains its location.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-landmarks-foods-arts-guided", title: "Place cultural examples on a location map: guided practice",
     skillId: S_aivoWorldLanguages4LandmarksFoodsArts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-landmarks-foods-arts","steps"],
@@ -314,10 +281,8 @@ const activities: Activity[] = [
   }, [
     "You draw the source card for 'alebrijes' — brightly painted wooden folk-art carvings. Where on the labeled map should you pin this artistic tradition? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You draw the source card for 'alebrijes' — brightly painted wooden folk-art carvings. Where on the labeled map should you pin this artistic tradition? Answer with a single key word, number, tap, or card choice.",
-    "You draw the source card for 'alebrijes' — brightly painted wooden folk-art carvings. Where on the labeled map should you pin this artistic tradition? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled map of Spanish-speaking countries and regions, attributed cultural source cards, and map-pin markers on the desk, you draw the source card for 'alebrijes' — brightly painted wooden folk-art carvings. Where on the labeled map should you pin this artistic tradition? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-landmarks-foods-arts-independent", title: "Place cultural examples on a location map: independent check",
     skillId: S_aivoWorldLanguages4LandmarksFoodsArts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-landmarks-foods-arts"],
@@ -328,10 +293,8 @@ const activities: Activity[] = [
   }, [
     "Your partner pins 'Machu Picchu' and 'ceviche' on Peru. Using the source cards, which explanation accurately links BOTH examples to Peru's geography? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your partner pins 'Machu Picchu' and 'ceviche' on Peru. Using the source cards, which explanation accurately links BOTH examples to Peru's geography? Answer with a single key word, number, tap, or card choice.",
-    "Your partner pins 'Machu Picchu' and 'ceviche' on Peru. Using the source cards, which explanation accurately links BOTH examples to Peru's geography? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled map of Spanish-speaking countries and regions, attributed cultural source cards, and map-pin markers on the desk, your partner pins 'Machu Picchu' and 'ceviche' on Peru. Using the source cards, which explanation accurately links BOTH examples to Peru's geography? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-landmarks-foods-arts-match", title: "Place cultural examples on a location map: sort and match",
     skillId: S_aivoWorldLanguages4LandmarksFoodsArts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-landmarks-foods-arts"],
@@ -347,10 +310,8 @@ const activities: Activity[] = [
   }, [
     "Match each attributed landmark, dish, or art form to its documented location on the map. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each attributed landmark, dish, or art form to its documented location on the map. Tap, slide, or name each matching pair.",
-    "Match each attributed landmark, dish, or art form to its documented location on the map. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful labeled map of Spanish-speaking countries and regions, attributed cultural source cards, and map-pin markers on the desk, match each attributed landmark, dish, or art form to its documented location on the map. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-landmarks-foods-arts-check", title: "Place cultural examples on a location map: formative check",
     skillId: S_aivoWorldLanguages4LandmarksFoodsArts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-landmarks-foods-arts","rubric-cards"],
@@ -361,10 +322,8 @@ const activities: Activity[] = [
   }, [
     "A teammate wants to pin 'La Sagrada Familia' onto Mexico on the world map because Spain and Mexico both speak Spanish. How should you verify the right map pin? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A teammate wants to pin 'La Sagrada Familia' onto Mexico on the world map because Spain and Mexico both speak Spanish. How should you verify the right map pin? Answer with a single key word, number, tap, or card choice.",
-    "A teammate wants to pin 'La Sagrada Familia' onto Mexico on the world map because Spain and Mexico both speak Spanish. How should you verify the right map pin? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled map of Spanish-speaking countries and regions, attributed cultural source cards, and map-pin markers on the desk, a teammate wants to pin 'La Sagrada Familia' onto Mexico on the world map because Spain and Mexico both speak Spanish. How should you verify the right map pin? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-landmarks-foods-arts-reteach", title: "Place cultural examples on a location map: another way in",
     skillId: S_aivoWorldLanguages4LandmarksFoodsArts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-landmarks-foods-arts","steps"],
@@ -373,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "Let's pin two cards carefully using our two-clue rule: Clue 1 = What kind of example is it (landmark, food, or art)? Clue 2 = Which city, region, or country does the source card name? Look at 'molas': it is a layered cloth art created by Guna artists, and the card names Panama. Find Panama on the narrow land bridge between Central and South America and place the pin right there. Pointing back to the exact line on the source card confirms your map placement. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's pin two cards carefully using our two-clue rule: Clue 1 = What kind of example is it (landmark, food, or art)? Clue 2 = Which city, region, or country does the source card name? Look at 'molas': it is a layered cloth art created by Guna artists, and the card names Panama. Find Panama on the narrow land bridge between Central and South America and place the pin right there. Pointing back to the exact line on the source card confirms your map placement. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's pin two cards carefully using our two-clue rule: Clue 1 = What kind of example is it (landmark, food, or art)? Clue 2 = Which city, region, or country does the source card name? Look at 'molas': it is a layered cloth art created by Guna artists, and the card names Panama. Find Panama on the narrow land bridge between Central and South America and place the pin right there. Pointing back to the exact line on the source card confirms your map placement. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful labeled map of Spanish-speaking countries and regions, attributed cultural source cards, and map-pin markers mirroring the lesson board while reading aloud; no response is required yet. Say: Let's pin two cards carefully using our two-clue rule: Clue 1 = What kind of example is it (landmark, food, or art)? Clue 2 = Which city, region, or country does the source card name? Look at 'molas': it is a layered cloth art created by Guna artists, and the card names Panama. Find Panama on the narrow land bridge between Central and South America and place the pin right there. Pointing back to the exact line on the source card confirms your map placement.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-landmarks-foods-arts-transfer", title: "Place cultural examples on a location map: curating a school hallway world-culture map",
     skillId: S_aivoWorldLanguages4LandmarksFoodsArts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -388,10 +345,8 @@ const activities: Activity[] = [
   }, [
     "A new attributed card describes 'Chichén Itzá', a Maya pyramid complex in Yucatán, Mexico, and 'paella', a saffron rice dish from Valencia, Spain. Which pair of map pins matches both cards accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A new attributed card describes 'Chichén Itzá', a Maya pyramid complex in Yucatán, Mexico, and 'paella', a saffron rice dish from Valencia, Spain. Which pair of map pins matches both cards accurately? Answer with a single key word, number, tap, or card choice.",
-    "A new attributed card describes 'Chichén Itzá', a Maya pyramid complex in Yucatán, Mexico, and 'paella', a saffron rice dish from Valencia, Spain. Which pair of map pins matches both cards accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled map of Spanish-speaking countries and regions, attributed cultural source cards, and map-pin markers on the desk, a new attributed card describes 'Chichén Itzá', a Maya pyramid complex in Yucatán, Mexico, and 'paella', a saffron rice dish from Valencia, Spain. Which pair of map pins matches both cards accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-landmarks-foods-arts-show", title: "Place cultural examples on a location map: show what you know",
     skillId: S_aivoWorldLanguages4LandmarksFoodsArts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-landmarks-foods-arts","rubric-cards","help-cards"],
@@ -403,10 +358,8 @@ const activities: Activity[] = [
   }, [
     "On a labeled map, you must place 'arepas' (cornmeal cakes documented in Colombia and Venezuela) and 'Machu Picchu' (Incan citadel in Peru) and explain one link from the source. Which response is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a labeled map, you must place 'arepas' (cornmeal cakes documented in Colombia and Venezuela) and 'Machu Picchu' (Incan citadel in Peru) and explain one link from the source. Which response is accurate? Answer with a single key word, number, tap, or card choice.",
-    "On a labeled map, you must place 'arepas' (cornmeal cakes documented in Colombia and Venezuela) and 'Machu Picchu' (Incan citadel in Peru) and explain one link from the source. Which response is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful labeled map of Spanish-speaking countries and regions, attributed cultural source cards, and map-pin markers on the desk, on a labeled map, you must place 'arepas' (cornmeal cakes documented in Colombia and Venezuela) and 'Machu Picchu' (Incan citadel in Peru) and explain one link from the source. Which response is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-likes-dislikes-exchange-instruction", title: "Compare preferences with a partner: worked example",
     skillId: S_aivoWorldLanguages4LikesDislikesExchange, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-likes-dislikes-exchange","steps"],
@@ -415,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Talking about what you like and dislike in Spanish helps you discover what you and a partner have in common — and where your tastes differ! Use 'Me gusta' with a singular item or activity ('Me gusta la música', 'Me gusta nadar') and 'Me gustan' with plural items ('Me gustan las manzanas'). Listen closely to your partner's answer so you can compare accurately: if you both like science, say '¡A mí también!' If neither of you likes onions, say '¡A mí tampoco!' If one likes soccer and the other prefers drawing, note the difference politely with 'A mí no, me gusta dibujar.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Talking about what you like and dislike in Spanish helps you discover what you and a partner have in common — and where your tastes differ! Use 'Me gusta' with a singular item or activity ('Me gusta la música', 'Me gusta nadar') and 'Me gustan' with plural items ('Me gustan las manzanas'). Listen closely to your partner's answer so you can compare accurately: if you both like science, say '¡A mí también!' If neither of you likes onions, say '¡A mí tampoco!' If one likes soccer and the other prefers drawing, note the difference politely with 'A mí no, me gusta dibujar.' Listen or read along; use a key word, tap, or card when ready.",
-    "Talking about what you like and dislike in Spanish helps you discover what you and a partner have in common — and where your tastes differ! Use 'Me gusta' with a singular item or activity ('Me gusta la música', 'Me gusta nadar') and 'Me gustan' with plural items ('Me gustan las manzanas'). Listen closely to your partner's answer so you can compare accurately: if you both like science, say '¡A mí también!' If neither of you likes onions, say '¡A mí tampoco!' If one likes soccer and the other prefers drawing, note the difference politely with 'A mí no, me gusta dibujar.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful preference choice cards (foods, games, school subjects), Spanish likes/dislikes frames (Me gusta / Me gustan / A mí también / A mí tampoco), and Venn comparison mats mirroring the lesson board while reading aloud; no response is required yet. Say: Talking about what you like and dislike in Spanish helps you discover what you and a partner have in common — and where your tastes differ! Use 'Me gusta' with a singular item or activity ('Me gusta la música', 'Me gusta nadar') and 'Me gustan' with plural items ('Me gustan las manzanas'). Listen closely to your partner's answer so you can compare accurately: if you both like science, say '¡A mí también!' If neither of you likes onions, say '¡A mí tampoco!' If one likes soccer and the other prefers drawing, note the difference politely with 'A mí no, me gusta dibujar.'",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-likes-dislikes-exchange-guided", title: "Compare preferences with a partner: guided practice",
     skillId: S_aivoWorldLanguages4LikesDislikesExchange, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-likes-dislikes-exchange","steps"],
@@ -428,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "Your partner says via AAC: 'Me gusta la clase de arte.' You also love art class. Which Spanish response shows you share the exact same preference? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your partner says via AAC: 'Me gusta la clase de arte.' You also love art class. Which Spanish response shows you share the exact same preference? Answer with a single key word, number, tap, or card choice.",
-    "Your partner says via AAC: 'Me gusta la clase de arte.' You also love art class. Which Spanish response shows you share the exact same preference? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful preference choice cards (foods, games, school subjects), Spanish likes/dislikes frames (Me gusta / Me gustan / A mí también / A mí tampoco), and Venn comparison mats on the desk, your partner says via AAC: 'Me gusta la clase de arte.' You also love art class. Which Spanish response shows you share the exact same preference? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-likes-dislikes-exchange-independent", title: "Compare preferences with a partner: independent check",
     skillId: S_aivoWorldLanguages4LikesDislikesExchange, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-likes-dislikes-exchange"],
@@ -442,10 +391,8 @@ const activities: Activity[] = [
   }, [
     "You want to say you like video games (los videojuegos — plural) and do not like spinach (las espinacas — plural). Which Spanish sentence uses the plural form 'gustan' accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to say you like video games (los videojuegos — plural) and do not like spinach (las espinacas — plural). Which Spanish sentence uses the plural form 'gustan' accurately? Answer with a single key word, number, tap, or card choice.",
-    "You want to say you like video games (los videojuegos — plural) and do not like spinach (las espinacas — plural). Which Spanish sentence uses the plural form 'gustan' accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful preference choice cards (foods, games, school subjects), Spanish likes/dislikes frames (Me gusta / Me gustan / A mí también / A mí tampoco), and Venn comparison mats on the desk, you want to say you like video games (los videojuegos — plural) and do not like spinach (las espinacas — plural). Which Spanish sentence uses the plural form 'gustan' accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-likes-dislikes-exchange-match", title: "Compare preferences with a partner: sort and match",
     skillId: S_aivoWorldLanguages4LikesDislikesExchange, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-likes-dislikes-exchange"],
@@ -461,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Match each partner exchange about likes and dislikes to whether it shows a shared like, a shared dislike, or a difference. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each partner exchange about likes and dislikes to whether it shows a shared like, a shared dislike, or a difference. Tap, slide, or name each matching pair.",
-    "Match each partner exchange about likes and dislikes to whether it shows a shared like, a shared dislike, or a difference. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful preference choice cards (foods, games, school subjects), Spanish likes/dislikes frames (Me gusta / Me gustan / A mí también / A mí tampoco), and Venn comparison mats on the desk, match each partner exchange about likes and dislikes to whether it shows a shared like, a shared dislike, or a difference. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-likes-dislikes-exchange-check", title: "Compare preferences with a partner: formative check",
     skillId: S_aivoWorldLanguages4LikesDislikesExchange, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-likes-dislikes-exchange","rubric-cards"],
@@ -475,10 +420,8 @@ const activities: Activity[] = [
   }, [
     "Your partner says 'No me gusta la sopa fría,' and you also dislike cold soup. A classmate accidentally replies '¡A mí también!' Why should you switch to '¡A mí tampoco!' instead? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your partner says 'No me gusta la sopa fría,' and you also dislike cold soup. A classmate accidentally replies '¡A mí también!' Why should you switch to '¡A mí tampoco!' instead? Answer with a single key word, number, tap, or card choice.",
-    "Your partner says 'No me gusta la sopa fría,' and you also dislike cold soup. A classmate accidentally replies '¡A mí también!' Why should you switch to '¡A mí tampoco!' instead? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful preference choice cards (foods, games, school subjects), Spanish likes/dislikes frames (Me gusta / Me gustan / A mí también / A mí tampoco), and Venn comparison mats on the desk, your partner says 'No me gusta la sopa fría,' and you also dislike cold soup. A classmate accidentally replies '¡A mí también!' Why should you switch to '¡A mí tampoco!' instead? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-likes-dislikes-exchange-reteach", title: "Compare preferences with a partner: another way in",
     skillId: S_aivoWorldLanguages4LikesDislikesExchange, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-likes-dislikes-exchange","steps"],
@@ -487,10 +430,8 @@ const activities: Activity[] = [
   }, [
     "Let's use two thumbs-up and thumbs-down cards on a Venn mat to keep matches clear. Step 1: pick one food or game card, like 'el baloncesto'. Say or tap 'Me gusta el baloncesto' (thumbs up) or 'No me gusta el baloncesto' (thumbs down). Step 2: check your partner's card. Two thumbs up = put the card in the middle and say '¡A mí también!' Two thumbs down = put it in the middle and say '¡A mí tampoco!' One up and one down = put it on the side and say 'A mí sí' or 'A mí no'. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's use two thumbs-up and thumbs-down cards on a Venn mat to keep matches clear. Step 1: pick one food or game card, like 'el baloncesto'. Say or tap 'Me gusta el baloncesto' (thumbs up) or 'No me gusta el baloncesto' (thumbs down). Step 2: check your partner's card. Two thumbs up = put the card in the middle and say '¡A mí también!' Two thumbs down = put it in the middle and say '¡A mí tampoco!' One up and one down = put it on the side and say 'A mí sí' or 'A mí no'. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's use two thumbs-up and thumbs-down cards on a Venn mat to keep matches clear. Step 1: pick one food or game card, like 'el baloncesto'. Say or tap 'Me gusta el baloncesto' (thumbs up) or 'No me gusta el baloncesto' (thumbs down). Step 2: check your partner's card. Two thumbs up = put the card in the middle and say '¡A mí también!' Two thumbs down = put it in the middle and say '¡A mí tampoco!' One up and one down = put it on the side and say 'A mí sí' or 'A mí no'. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful preference choice cards (foods, games, school subjects), Spanish likes/dislikes frames (Me gusta / Me gustan / A mí también / A mí tampoco), and Venn comparison mats mirroring the lesson board while reading aloud; no response is required yet. Say: Let's use two thumbs-up and thumbs-down cards on a Venn mat to keep matches clear. Step 1: pick one food or game card, like 'el baloncesto'. Say or tap 'Me gusta el baloncesto' (thumbs up) or 'No me gusta el baloncesto' (thumbs down). Step 2: check your partner's card. Two thumbs up = put the card in the middle and say '¡A mí también!' Two thumbs down = put it in the middle and say '¡A mí tampoco!' One up and one down = put it on the side and say 'A mí sí' or 'A mí no'.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-likes-dislikes-exchange-transfer", title: "Compare preferences with a partner: planning a class game-day station",
     skillId: S_aivoWorldLanguages4LikesDislikesExchange, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -502,10 +443,8 @@ const activities: Activity[] = [
   }, [
     "You and your partner compare two recess options: '¿Te gusta el ajedrez?' Partner: 'Sí, me gusta.' You: '¡A mí también!' Next: '¿Te gustan las carreras?' Partner: 'No me gustan.' You: 'A mí sí.' Which game do BOTH of you like? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You and your partner compare two recess options: '¿Te gusta el ajedrez?' Partner: 'Sí, me gusta.' You: '¡A mí también!' Next: '¿Te gustan las carreras?' Partner: 'No me gustan.' You: 'A mí sí.' Which game do BOTH of you like? Answer with a single key word, number, tap, or card choice.",
-    "You and your partner compare two recess options: '¿Te gusta el ajedrez?' Partner: 'Sí, me gusta.' You: '¡A mí también!' Next: '¿Te gustan las carreras?' Partner: 'No me gustan.' You: 'A mí sí.' Which game do BOTH of you like? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful preference choice cards (foods, games, school subjects), Spanish likes/dislikes frames (Me gusta / Me gustan / A mí también / A mí tampoco), and Venn comparison mats on the desk, you and your partner compare two recess options: '¿Te gusta el ajedrez?' Partner: 'Sí, me gusta.' You: '¡A mí también!' Next: '¿Te gustan las carreras?' Partner: 'No me gustan.' You: 'A mí sí.' Which game do BOTH of you like? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-likes-dislikes-exchange-show", title: "Compare preferences with a partner: show what you know",
     skillId: S_aivoWorldLanguages4LikesDislikesExchange, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-likes-dislikes-exchange","rubric-cards","help-cards"],
@@ -517,10 +456,8 @@ const activities: Activity[] = [
   }, [
     "You ask Maya: '¿Te gustan los tacos de pollo?' Maya answers: 'Sí, me gustan mucho, pero no me gusta el jugo de tomate.' You like chicken tacos too AND dislike tomato juice too. Which Spanish reply identifies both matches accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You ask Maya: '¿Te gustan los tacos de pollo?' Maya answers: 'Sí, me gustan mucho, pero no me gusta el jugo de tomate.' You like chicken tacos too AND dislike tomato juice too. Which Spanish reply identifies both matches accurately? Answer with a single key word, number, tap, or card choice.",
-    "You ask Maya: '¿Te gustan los tacos de pollo?' Maya answers: 'Sí, me gustan mucho, pero no me gusta el jugo de tomate.' You like chicken tacos too AND dislike tomato juice too. Which Spanish reply identifies both matches accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful preference choice cards (foods, games, school subjects), Spanish likes/dislikes frames (Me gusta / Me gustan / A mí también / A mí tampoco), and Venn comparison mats on the desk, you ask Maya: '¿Te gustan los tacos de pollo?' Maya answers: 'Sí, me gustan mucho, pero no me gusta el jugo de tomate.' You like chicken tacos too AND dislike tomato juice too. Which Spanish reply identifies both matches accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-picture-talk-followups-instruction", title: "Ask for a detail a partner left out: worked example",
     skillId: S_aivoWorldLanguages4PictureTalkFollowups, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-picture-talk-followups","steps"],
@@ -529,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "Great conversations happen when you listen to what your partner tells you and ask a follow-up question about a detail they left out! Suppose your partner describes a hidden photo by saying, 'En mi foto un niño pinta un mural.' You already know who (un niño) and what (pinta un mural), so the missing clue is WHERE! Ask '¿Dónde pinta el mural?' Once your partner replies 'En la pared de la escuela', acknowledge the new detail warmly — '¡Ah, en la escuela! ¡Qué interesante!' — through speech, sign, or AAC. Follow the worked example step by step; replay or pause any part before continuing.",
     "Great conversations happen when you listen to what your partner tells you and ask a follow-up question about a detail they left out! Suppose your partner describes a hidden photo by saying, 'En mi foto un niño pinta un mural.' You already know who (un niño) and what (pinta un mural), so the missing clue is WHERE! Ask '¿Dónde pinta el mural?' Once your partner replies 'En la pared de la escuela', acknowledge the new detail warmly — '¡Ah, en la escuela! ¡Qué interesante!' — through speech, sign, or AAC. Listen or read along; use a key word, tap, or card when ready.",
-    "Great conversations happen when you listen to what your partner tells you and ask a follow-up question about a detail they left out! Suppose your partner describes a hidden photo by saying, 'En mi foto un niño pinta un mural.' You already know who (un niño) and what (pinta un mural), so the missing clue is WHERE! Ask '¿Dónde pinta el mural?' Once your partner replies 'En la pared de la escuela', acknowledge the new detail warmly — '¡Ah, en la escuela! ¡Qué interesante!' — through speech, sign, or AAC. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful detailed photo-talk cards (market scene, science fair, park picnic), Spanish follow-up question fans (¿Quién?, ¿Qué?, ¿Dónde?), and acknowledgment strips mirroring the lesson board while reading aloud; no response is required yet. Say: Great conversations happen when you listen to what your partner tells you and ask a follow-up question about a detail they left out! Suppose your partner describes a hidden photo by saying, 'En mi foto un niño pinta un mural.' You already know who (un niño) and what (pinta un mural), so the missing clue is WHERE! Ask '¿Dónde pinta el mural?' Once your partner replies 'En la pared de la escuela', acknowledge the new detail warmly — '¡Ah, en la escuela! ¡Qué interesante!' — through speech, sign, or AAC.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-picture-talk-followups-guided", title: "Ask for a detail a partner left out: guided practice",
     skillId: S_aivoWorldLanguages4PictureTalkFollowups, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-picture-talk-followups","steps"],
@@ -542,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "During a picture talk, your partner says: 'Veo a mi abuela cocinando en la cocina.' You know WHO (abuela) and WHERE (en la cocina). Which Spanish follow-up asks for the missing WHAT detail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a picture talk, your partner says: 'Veo a mi abuela cocinando en la cocina.' You know WHO (abuela) and WHERE (en la cocina). Which Spanish follow-up asks for the missing WHAT detail? Answer with a single key word, number, tap, or card choice.",
-    "During a picture talk, your partner says: 'Veo a mi abuela cocinando en la cocina.' You know WHO (abuela) and WHERE (en la cocina). Which Spanish follow-up asks for the missing WHAT detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful detailed photo-talk cards (market scene, science fair, park picnic), Spanish follow-up question fans (¿Quién?, ¿Qué?, ¿Dónde?), and acknowledgment strips on the desk, during a picture talk, your partner says: 'Veo a mi abuela cocinando en la cocina.' You know WHO (abuela) and WHERE (en la cocina). Which Spanish follow-up asks for the missing WHAT detail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-picture-talk-followups-independent", title: "Ask for a detail a partner left out: independent check",
     skillId: S_aivoWorldLanguages4PictureTalkFollowups, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-picture-talk-followups"],
@@ -556,10 +489,8 @@ const activities: Activity[] = [
   }, [
     "Your partner says: 'Alguien toca la guitarra en el patio.' You already know WHAT (toca la guitarra) and WHERE (en el patio). Which Spanish follow-up asks for the missing WHO detail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your partner says: 'Alguien toca la guitarra en el patio.' You already know WHAT (toca la guitarra) and WHERE (en el patio). Which Spanish follow-up asks for the missing WHO detail? Answer with a single key word, number, tap, or card choice.",
-    "Your partner says: 'Alguien toca la guitarra en el patio.' You already know WHAT (toca la guitarra) and WHERE (en el patio). Which Spanish follow-up asks for the missing WHO detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful detailed photo-talk cards (market scene, science fair, park picnic), Spanish follow-up question fans (¿Quién?, ¿Qué?, ¿Dónde?), and acknowledgment strips on the desk, your partner says: 'Alguien toca la guitarra en el patio.' You already know WHAT (toca la guitarra) and WHERE (en el patio). Which Spanish follow-up asks for the missing WHO detail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-picture-talk-followups-match", title: "Ask for a detail a partner left out: sort and match",
     skillId: S_aivoWorldLanguages4PictureTalkFollowups, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-picture-talk-followups"],
@@ -575,10 +506,8 @@ const activities: Activity[] = [
   }, [
     "Match each partner statement to the Spanish follow-up question that asks for the detail left out. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each partner statement to the Spanish follow-up question that asks for the detail left out. Tap, slide, or name each matching pair.",
-    "Match each partner statement to the Spanish follow-up question that asks for the detail left out. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful detailed photo-talk cards (market scene, science fair, park picnic), Spanish follow-up question fans (¿Quién?, ¿Qué?, ¿Dónde?), and acknowledgment strips on the desk, match each partner statement to the Spanish follow-up question that asks for the detail left out. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-picture-talk-followups-check", title: "Ask for a detail a partner left out: formative check",
     skillId: S_aivoWorldLanguages4PictureTalkFollowups, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-picture-talk-followups","rubric-cards"],
@@ -589,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "Partner Turn 1: 'En la foto hay un perro buscando algo en la playa.' Student asks: '¿Dónde está el perro?' Why is that follow-up NOT the strongest choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Partner Turn 1: 'En la foto hay un perro buscando algo en la playa.' Student asks: '¿Dónde está el perro?' Why is that follow-up NOT the strongest choice? Answer with a single key word, number, tap, or card choice.",
-    "Partner Turn 1: 'En la foto hay un perro buscando algo en la playa.' Student asks: '¿Dónde está el perro?' Why is that follow-up NOT the strongest choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful detailed photo-talk cards (market scene, science fair, park picnic), Spanish follow-up question fans (¿Quién?, ¿Qué?, ¿Dónde?), and acknowledgment strips on the desk, partner Turn 1: 'En la foto hay un perro buscando algo en la playa.' Student asks: '¿Dónde está el perro?' Why is that follow-up NOT the strongest choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-picture-talk-followups-reteach", title: "Ask for a detail a partner left out: another way in",
     skillId: S_aivoWorldLanguages4PictureTalkFollowups, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-picture-talk-followups","steps"],
@@ -601,10 +528,8 @@ const activities: Activity[] = [
   }, [
     "Let's keep three tiny check-off icons on your desk during picture talks: Person (¿Quién?), Action/Thing (¿Qué?), and Place (¿Dónde?). As soon as your partner speaks, place a token on the icon(s) they already answered. For example, if they say 'Mateo lee un cómic', cover Person (Mateo) and Action/Thing (lee un cómic). The uncovered icon is Place — so ask '¿Dónde lee Mateo?' Then smile, sign, or tap '¡Ah, qué bien!' when they answer. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's keep three tiny check-off icons on your desk during picture talks: Person (¿Quién?), Action/Thing (¿Qué?), and Place (¿Dónde?). As soon as your partner speaks, place a token on the icon(s) they already answered. For example, if they say 'Mateo lee un cómic', cover Person (Mateo) and Action/Thing (lee un cómic). The uncovered icon is Place — so ask '¿Dónde lee Mateo?' Then smile, sign, or tap '¡Ah, qué bien!' when they answer. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's keep three tiny check-off icons on your desk during picture talks: Person (¿Quién?), Action/Thing (¿Qué?), and Place (¿Dónde?). As soon as your partner speaks, place a token on the icon(s) they already answered. For example, if they say 'Mateo lee un cómic', cover Person (Mateo) and Action/Thing (lee un cómic). The uncovered icon is Place — so ask '¿Dónde lee Mateo?' Then smile, sign, or tap '¡Ah, qué bien!' when they answer. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful detailed photo-talk cards (market scene, science fair, park picnic), Spanish follow-up question fans (¿Quién?, ¿Qué?, ¿Dónde?), and acknowledgment strips mirroring the lesson board while reading aloud; no response is required yet. Say: Let's keep three tiny check-off icons on your desk during picture talks: Person (¿Quién?), Action/Thing (¿Qué?), and Place (¿Dónde?). As soon as your partner speaks, place a token on the icon(s) they already answered. For example, if they say 'Mateo lee un cómic', cover Person (Mateo) and Action/Thing (lee un cómic). The uncovered icon is Place — so ask '¿Dónde lee Mateo?' Then smile, sign, or tap '¡Ah, qué bien!' when they answer.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-picture-talk-followups-transfer", title: "Ask for a detail a partner left out: discussing a class field-trip photo board",
     skillId: S_aivoWorldLanguages4PictureTalkFollowups, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -616,10 +541,8 @@ const activities: Activity[] = [
   }, [
     "Looking at a hallway bulletin board, a friend tells you: 'En esta foto vemos una tortuga gigante.' You want to know where the class saw the tortoise and react warmly when they answer. Which Spanish turn asks the right follow-up? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking at a hallway bulletin board, a friend tells you: 'En esta foto vemos una tortuga gigante.' You want to know where the class saw the tortoise and react warmly when they answer. Which Spanish turn asks the right follow-up? Answer with a single key word, number, tap, or card choice.",
-    "Looking at a hallway bulletin board, a friend tells you: 'En esta foto vemos una tortuga gigante.' You want to know where the class saw the tortoise and react warmly when they answer. Which Spanish turn asks the right follow-up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful detailed photo-talk cards (market scene, science fair, park picnic), Spanish follow-up question fans (¿Quién?, ¿Qué?, ¿Dónde?), and acknowledgment strips on the desk, looking at a hallway bulletin board, a friend tells you: 'En esta foto vemos una tortuga gigante.' You want to know where the class saw the tortoise and react warmly when they answer. Which Spanish turn asks the right follow-up? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-picture-talk-followups-show", title: "Ask for a detail a partner left out: show what you know",
     skillId: S_aivoWorldLanguages4PictureTalkFollowups, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-picture-talk-followups","rubric-cards","help-cards"],
@@ -631,10 +554,8 @@ const activities: Activity[] = [
   }, [
     "During a photo exchange, your partner says: 'Tres estudiantes construyen un puente en el salón de ciencias.' They tell you WHO, WHAT, and WHERE — then on photo two they say only: 'Dos amigos preparan algo en la mesa.' Which follow-up AND acknowledgment pair fits photo two? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a photo exchange, your partner says: 'Tres estudiantes construyen un puente en el salón de ciencias.' They tell you WHO, WHAT, and WHERE — then on photo two they say only: 'Dos amigos preparan algo en la mesa.' Which follow-up AND acknowledgment pair fits photo two? Answer with a single key word, number, tap, or card choice.",
-    "During a photo exchange, your partner says: 'Tres estudiantes construyen un puente en el salón de ciencias.' They tell you WHO, WHAT, and WHERE — then on photo two they say only: 'Dos amigos preparan algo en la mesa.' Which follow-up AND acknowledgment pair fits photo two? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful detailed photo-talk cards (market scene, science fair, park picnic), Spanish follow-up question fans (¿Quién?, ¿Qué?, ¿Dónde?), and acknowledgment strips on the desk, during a photo exchange, your partner says: 'Tres estudiantes construyen un puente en el salón de ciencias.' They tell you WHO, WHAT, and WHERE — then on photo two they say only: 'Dos amigos preparan algo en la mesa.' Which follow-up AND acknowledgment pair fits photo two? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-read-without-romanization-instruction", title: "Read a familiar passage in its own script: worked example",
     skillId: S_aivoWorldLanguages4ReadWithoutRomanization, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-read-without-romanization","steps"],
@@ -643,10 +564,8 @@ const activities: Activity[] = [
   }, [
     "By Grade 4, you can read short Spanish notes straight from real Spanish spelling — with ñ, accented vowels (á, é, í, ó, ú), and inverted marks (¿ ¡) — without needing English phonetic respellings like 'mah-nyah-nah'. Take your own comfortable pace! Start by spotting the main purpose of the note ('Mañana miércoles visitamos el jardín botánico' = a field trip tomorrow to the botanical garden). Then check one concrete detail, such as what to bring ('cuaderno, lápiz y botella de agua') or when the bus departs ('a las nueve de la mañana'). Follow the worked example step by step; replay or pause any part before continuing.",
     "By Grade 4, you can read short Spanish notes straight from real Spanish spelling — with ñ, accented vowels (á, é, í, ó, ú), and inverted marks (¿ ¡) — without needing English phonetic respellings like 'mah-nyah-nah'. Take your own comfortable pace! Start by spotting the main purpose of the note ('Mañana miércoles visitamos el jardín botánico' = a field trip tomorrow to the botanical garden). Then check one concrete detail, such as what to bring ('cuaderno, lápiz y botella de agua') or when the bus departs ('a las nueve de la mañana'). Listen or read along; use a key word, tap, or card when ready.",
-    "By Grade 4, you can read short Spanish notes straight from real Spanish spelling — with ñ, accented vowels (á, é, í, ó, ú), and inverted marks (¿ ¡) — without needing English phonetic respellings like 'mah-nyah-nah'. Take your own comfortable pace! Start by spotting the main purpose of the note ('Mañana miércoles visitamos el jardín botánico' = a field trip tomorrow to the botanical garden). Then check one concrete detail, such as what to bring ('cuaderno, lápiz y botella de agua') or when the bus departs ('a las nueve de la mañana'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful authentic-orthography Spanish mini-passages (with ñ, ¿, ¡, and accent marks — zero phonetic respellings), comprehension cards, and read-aloud pacing tools mirroring the lesson board while reading aloud; no response is required yet. Say: By Grade 4, you can read short Spanish notes straight from real Spanish spelling — with ñ, accented vowels (á, é, í, ó, ú), and inverted marks (¿ ¡) — without needing English phonetic respellings like 'mah-nyah-nah'. Take your own comfortable pace! Start by spotting the main purpose of the note ('Mañana miércoles visitamos el jardín botánico' = a field trip tomorrow to the botanical garden). Then check one concrete detail, such as what to bring ('cuaderno, lápiz y botella de agua') or when the bus departs ('a las nueve de la mañana').",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-read-without-romanization-guided", title: "Read a familiar passage in its own script: guided practice",
     skillId: S_aivoWorldLanguages4ReadWithoutRomanization, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-read-without-romanization","steps"],
@@ -656,10 +575,8 @@ const activities: Activity[] = [
   }, [
     "Read the Spanish 'Nota Escolar' at your own pace without any pronunciation respelling. What is the main message of this classroom note? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the Spanish 'Nota Escolar' at your own pace without any pronunciation respelling. What is the main message of this classroom note? Answer with a single key word, number, tap, or card choice.",
-    "Read the Spanish 'Nota Escolar' at your own pace without any pronunciation respelling. What is the main message of this classroom note? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful authentic-orthography Spanish mini-passages (with ñ, ¿, ¡, and accent marks — zero phonetic respellings), comprehension cards, and read-aloud pacing tools on the desk, read the Spanish 'Nota Escolar' at your own pace without any pronunciation respelling. What is the main message of this classroom note? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-read-without-romanization-independent", title: "Read a familiar passage in its own script: independent check",
     skillId: S_aivoWorldLanguages4ReadWithoutRomanization, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-read-without-romanization"],
@@ -670,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "Looking directly at the Spanish text of 'Nota Escolar', which three items should students bring along? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking directly at the Spanish text of 'Nota Escolar', which three items should students bring along? Answer with a single key word, number, tap, or card choice.",
-    "Looking directly at the Spanish text of 'Nota Escolar', which three items should students bring along? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful authentic-orthography Spanish mini-passages (with ñ, ¿, ¡, and accent marks — zero phonetic respellings), comprehension cards, and read-aloud pacing tools on the desk, looking directly at the Spanish text of 'Nota Escolar', which three items should students bring along? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-read-without-romanization-match", title: "Read a familiar passage in its own script: sort and match",
     skillId: S_aivoWorldLanguages4ReadWithoutRomanization, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-read-without-romanization"],
@@ -689,10 +604,8 @@ const activities: Activity[] = [
   }, [
     "Read each short Spanish line in original orthography and match it to its accurate English meaning. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Read each short Spanish line in original orthography and match it to its accurate English meaning. Tap, slide, or name each matching pair.",
-    "Read each short Spanish line in original orthography and match it to its accurate English meaning. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful authentic-orthography Spanish mini-passages (with ñ, ¿, ¡, and accent marks — zero phonetic respellings), comprehension cards, and read-aloud pacing tools on the desk, read each short Spanish line in original orthography and match it to its accurate English meaning. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-read-without-romanization-check", title: "Read a familiar passage in its own script: formative check",
     skillId: S_aivoWorldLanguages4ReadWithoutRomanization, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-read-without-romanization","rubric-cards"],
@@ -703,10 +616,8 @@ const activities: Activity[] = [
   }, [
     "In the original Spanish sentence 'Mañana miércoles visitamos el jardín botánico', which specific day of the week is the trip? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the original Spanish sentence 'Mañana miércoles visitamos el jardín botánico', which specific day of the week is the trip? Answer with a single key word, number, tap, or card choice.",
-    "In the original Spanish sentence 'Mañana miércoles visitamos el jardín botánico', which specific day of the week is the trip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful authentic-orthography Spanish mini-passages (with ñ, ¿, ¡, and accent marks — zero phonetic respellings), comprehension cards, and read-aloud pacing tools on the desk, in the original Spanish sentence 'Mañana miércoles visitamos el jardín botánico', which specific day of the week is the trip? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-read-without-romanization-reteach", title: "Read a familiar passage in its own script: another way in",
     skillId: S_aivoWorldLanguages4ReadWithoutRomanization, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-read-without-romanization","steps"],
@@ -715,10 +626,8 @@ const activities: Activity[] = [
   }, [
     "Let's read authentic Spanish print comfortably without any phonetic crutch by scanning in small chunks. Chunk 1: find names, days, and places — 'miércoles', 'jardín botánico', 'autobús'. Chunk 2: look at accented letters and ñ as friendly signposts: 'mañana' (tomorrow), 'lápiz' (pencil), 'jardín' (garden). Chunk 3: read at your own calm rhythm and restate the message in one sentence before checking one exact detail. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's read authentic Spanish print comfortably without any phonetic crutch by scanning in small chunks. Chunk 1: find names, days, and places — 'miércoles', 'jardín botánico', 'autobús'. Chunk 2: look at accented letters and ñ as friendly signposts: 'mañana' (tomorrow), 'lápiz' (pencil), 'jardín' (garden). Chunk 3: read at your own calm rhythm and restate the message in one sentence before checking one exact detail. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's read authentic Spanish print comfortably without any phonetic crutch by scanning in small chunks. Chunk 1: find names, days, and places — 'miércoles', 'jardín botánico', 'autobús'. Chunk 2: look at accented letters and ñ as friendly signposts: 'mañana' (tomorrow), 'lápiz' (pencil), 'jardín' (garden). Chunk 3: read at your own calm rhythm and restate the message in one sentence before checking one exact detail. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful authentic-orthography Spanish mini-passages (with ñ, ¿, ¡, and accent marks — zero phonetic respellings), comprehension cards, and read-aloud pacing tools mirroring the lesson board while reading aloud; no response is required yet. Say: Let's read authentic Spanish print comfortably without any phonetic crutch by scanning in small chunks. Chunk 1: find names, days, and places — 'miércoles', 'jardín botánico', 'autobús'. Chunk 2: look at accented letters and ñ as friendly signposts: 'mañana' (tomorrow), 'lápiz' (pencil), 'jardín' (garden). Chunk 3: read at your own calm rhythm and restate the message in one sentence before checking one exact detail.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-read-without-romanization-transfer", title: "Read a familiar passage in its own script: reading a Spanish school-club flyer",
     skillId: S_aivoWorldLanguages4ReadWithoutRomanization, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -730,10 +639,8 @@ const activities: Activity[] = [
   }, [
     "At your own pace, read this Spanish-only flyer: '¡Ven al Club de Ajedrez! Todos los jueves después de clases en la biblioteca. Aprendemos jugadas nuevas y compartimos merienda saludable.' What is the club's main focus and meeting day? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At your own pace, read this Spanish-only flyer: '¡Ven al Club de Ajedrez! Todos los jueves después de clases en la biblioteca. Aprendemos jugadas nuevas y compartimos merienda saludable.' What is the club's main focus and meeting day? Answer with a single key word, number, tap, or card choice.",
-    "At your own pace, read this Spanish-only flyer: '¡Ven al Club de Ajedrez! Todos los jueves después de clases en la biblioteca. Aprendemos jugadas nuevas y compartimos merienda saludable.' What is the club's main focus and meeting day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful authentic-orthography Spanish mini-passages (with ñ, ¿, ¡, and accent marks — zero phonetic respellings), comprehension cards, and read-aloud pacing tools on the desk, at your own pace, read this Spanish-only flyer: '¡Ven al Club de Ajedrez! Todos los jueves después de clases en la biblioteca. Aprendemos jugadas nuevas y compartimos merienda saludable.' What is the club's main focus and meeting day? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-read-without-romanization-show", title: "Read a familiar passage in its own script: show what you know",
     skillId: S_aivoWorldLanguages4ReadWithoutRomanization, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-read-without-romanization","rubric-cards","help-cards"],
@@ -745,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "Read this short Spanish-only note at your own pace: 'Querida familia: El viernes por la tarde celebramos la Feria de Ciencias en el patio. Los estudiantes presentan sus proyectos sobre el agua y las plantas a las dos.' Which choice states both the main message and one accurate detail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this short Spanish-only note at your own pace: 'Querida familia: El viernes por la tarde celebramos la Feria de Ciencias en el patio. Los estudiantes presentan sus proyectos sobre el agua y las plantas a las dos.' Which choice states both the main message and one accurate detail? Answer with a single key word, number, tap, or card choice.",
-    "Read this short Spanish-only note at your own pace: 'Querida familia: El viernes por la tarde celebramos la Feria de Ciencias en el patio. Los estudiantes presentan sus proyectos sobre el agua y las plantas a las dos.' Which choice states both the main message and one accurate detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful authentic-orthography Spanish mini-passages (with ñ, ¿, ¡, and accent marks — zero phonetic respellings), comprehension cards, and read-aloud pacing tools on the desk, read this short Spanish-only note at your own pace: 'Querida familia: El viernes por la tarde celebramos la Feria de Ciencias en el patio. Los estudiantes presentan sus proyectos sobre el agua y las plantas a las dos.' Which choice states both the main message and one accurate detail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-research-simple-sources-instruction", title: "Answer a fact question with two simple sources: worked example",
     skillId: S_aivoWorldLanguages4ResearchSimpleSources, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-research-simple-sources","steps"],
@@ -757,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "Researchers do not rely on a single guess — they check TWO short sources to answer a specific question and verify their facts! Suppose your science question asks: 'Where does the quetzal live and what is its habitat like?' Source A tells you 'vive en los bosques nublados de Guatemala y América Central' (lives in cloud forests of Guatemala and Central America). Source B verifies Guatemala's cloud forest and adds 'llueve con frecuencia y hay muchos árboles altos' (it rains often and there are tall trees). Pointing to the exact line in each source proves your answer is well researched. Follow the worked example step by step; replay or pause any part before continuing.",
     "Researchers do not rely on a single guess — they check TWO short sources to answer a specific question and verify their facts! Suppose your science question asks: 'Where does the quetzal live and what is its habitat like?' Source A tells you 'vive en los bosques nublados de Guatemala y América Central' (lives in cloud forests of Guatemala and Central America). Source B verifies Guatemala's cloud forest and adds 'llueve con frecuencia y hay muchos árboles altos' (it rains often and there are tall trees). Pointing to the exact line in each source proves your answer is well researched. Listen or read along; use a key word, tap, or card when ready.",
-    "Researchers do not rely on a single guess — they check TWO short sources to answer a specific question and verify their facts! Suppose your science question asks: 'Where does the quetzal live and what is its habitat like?' Source A tells you 'vive en los bosques nublados de Guatemala y América Central' (lives in cloud forests of Guatemala and Central America). Source B verifies Guatemala's cloud forest and adds 'llueve con frecuencia y hay muchos árboles altos' (it rains often and there are tall trees). Pointing to the exact line in each source proves your answer is well researched. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired Spanish mini-fact cards (animals and world weather), highlight strips, source-citation sticky tabs, and AAC research boards mirroring the lesson board while reading aloud; no response is required yet. Say: Researchers do not rely on a single guess — they check TWO short sources to answer a specific question and verify their facts! Suppose your science question asks: 'Where does the quetzal live and what is its habitat like?' Source A tells you 'vive en los bosques nublados de Guatemala y América Central' (lives in cloud forests of Guatemala and Central America). Source B verifies Guatemala's cloud forest and adds 'llueve con frecuencia y hay muchos árboles altos' (it rains often and there are tall trees). Pointing to the exact line in each source proves your answer is well researched.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-research-simple-sources-guided", title: "Answer a fact question with two simple sources: guided practice",
     skillId: S_aivoWorldLanguages4ResearchSimpleSources, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-research-simple-sources","steps"],
@@ -770,10 +673,8 @@ const activities: Activity[] = [
   }, [
     "Using Source A ('El quetzal') and Source B ('Mapa y Notas'), where does the quetzal live and which source line verifies it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using Source A ('El quetzal') and Source B ('Mapa y Notas'), where does the quetzal live and which source line verifies it? Answer with a single key word, number, tap, or card choice.",
-    "Using Source A ('El quetzal') and Source B ('Mapa y Notas'), where does the quetzal live and which source line verifies it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired Spanish mini-fact cards (animals and world weather), highlight strips, source-citation sticky tabs, and AAC research boards on the desk, using Source A ('El quetzal') and Source B ('Mapa y Notas'), where does the quetzal live and which source line verifies it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-research-simple-sources-independent", title: "Answer a fact question with two simple sources: independent check",
     skillId: S_aivoWorldLanguages4ResearchSimpleSources, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-research-simple-sources"],
@@ -784,10 +685,8 @@ const activities: Activity[] = [
   }, [
     "A partner asks what the quetzal eats. Which source supplies that exact fact, and what is the answer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A partner asks what the quetzal eats. Which source supplies that exact fact, and what is the answer? Answer with a single key word, number, tap, or card choice.",
-    "A partner asks what the quetzal eats. Which source supplies that exact fact, and what is the answer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired Spanish mini-fact cards (animals and world weather), highlight strips, source-citation sticky tabs, and AAC research boards on the desk, a partner asks what the quetzal eats. Which source supplies that exact fact, and what is the answer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-research-simple-sources-match", title: "Answer a fact question with two simple sources: sort and match",
     skillId: S_aivoWorldLanguages4ResearchSimpleSources, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-research-simple-sources"],
@@ -803,10 +702,8 @@ const activities: Activity[] = [
   }, [
     "Match each research question to the Spanish source detail that answers or verifies it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each research question to the Spanish source detail that answers or verifies it. Tap, slide, or name each matching pair.",
-    "Match each research question to the Spanish source detail that answers or verifies it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired Spanish mini-fact cards (animals and world weather), highlight strips, source-citation sticky tabs, and AAC research boards on the desk, match each research question to the Spanish source detail that answers or verifies it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-research-simple-sources-check", title: "Answer a fact question with two simple sources: formative check",
     skillId: S_aivoWorldLanguages4ResearchSimpleSources, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-research-simple-sources","rubric-cards"],
@@ -817,10 +714,8 @@ const activities: Activity[] = [
   }, [
     "Look at two weather fact cards for July: Card 1 (Madrid, Spain) says 'En julio hace mucho calor y sol.' Card 2 (Buenos Aires, Argentina) says 'En julio es invierno y hace frío.' Why do both cards give accurate weather facts for the exact same month? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at two weather fact cards for July: Card 1 (Madrid, Spain) says 'En julio hace mucho calor y sol.' Card 2 (Buenos Aires, Argentina) says 'En julio es invierno y hace frío.' Why do both cards give accurate weather facts for the exact same month? Answer with a single key word, number, tap, or card choice.",
-    "Look at two weather fact cards for July: Card 1 (Madrid, Spain) says 'En julio hace mucho calor y sol.' Card 2 (Buenos Aires, Argentina) says 'En julio es invierno y hace frío.' Why do both cards give accurate weather facts for the exact same month? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired Spanish mini-fact cards (animals and world weather), highlight strips, source-citation sticky tabs, and AAC research boards on the desk, look at two weather fact cards for July: Card 1 (Madrid, Spain) says 'En julio hace mucho calor y sol.' Card 2 (Buenos Aires, Argentina) says 'En julio es invierno y hace frío.' Why do both cards give accurate weather facts for the exact same month? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-research-simple-sources-reteach", title: "Answer a fact question with two simple sources: another way in",
     skillId: S_aivoWorldLanguages4ResearchSimpleSources, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-research-simple-sources","steps"],
@@ -829,10 +724,8 @@ const activities: Activity[] = [
   }, [
     "Let's check a narrow fact question using a two-source checklist. Question: 'What do Andean condors look like and where do they fly?' Check Source 1 (Picture Caption): 'El cóndor andino tiene alas muy grandes y plumas negras con collar blanco.' Check Source 2 (Map Note): 'Vuela sobre las montañas altas de los Andes en América del Sur.' Underline the exact Spanish line that answers each piece so you can show a classmate right where your verified fact came from. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's check a narrow fact question using a two-source checklist. Question: 'What do Andean condors look like and where do they fly?' Check Source 1 (Picture Caption): 'El cóndor andino tiene alas muy grandes y plumas negras con collar blanco.' Check Source 2 (Map Note): 'Vuela sobre las montañas altas de los Andes en América del Sur.' Underline the exact Spanish line that answers each piece so you can show a classmate right where your verified fact came from. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's check a narrow fact question using a two-source checklist. Question: 'What do Andean condors look like and where do they fly?' Check Source 1 (Picture Caption): 'El cóndor andino tiene alas muy grandes y plumas negras con collar blanco.' Check Source 2 (Map Note): 'Vuela sobre las montañas altas de los Andes en América del Sur.' Underline the exact Spanish line that answers each piece so you can show a classmate right where your verified fact came from. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired Spanish mini-fact cards (animals and world weather), highlight strips, source-citation sticky tabs, and AAC research boards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's check a narrow fact question using a two-source checklist. Question: 'What do Andean condors look like and where do they fly?' Check Source 1 (Picture Caption): 'El cóndor andino tiene alas muy grandes y plumas negras con collar blanco.' Check Source 2 (Map Note): 'Vuela sobre las montañas altas de los Andes en América del Sur.' Underline the exact Spanish line that answers each piece so you can show a classmate right where your verified fact came from.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-research-simple-sources-transfer", title: "Answer a fact question with two simple sources: researching South American wildlife for a class poster",
     skillId: S_aivoWorldLanguages4ResearchSimpleSources, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -844,10 +737,8 @@ const activities: Activity[] = [
   }, [
     "Source 1 reads: 'La llama vive en los Andes de Perú y Bolivia. Tiene lana gruesa.' Source 2 reads: 'En las montañas altas hace frío por la noche; la lana protege a la llama.' Which question do BOTH sources work together to answer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Source 1 reads: 'La llama vive en los Andes de Perú y Bolivia. Tiene lana gruesa.' Source 2 reads: 'En las montañas altas hace frío por la noche; la lana protege a la llama.' Which question do BOTH sources work together to answer? Answer with a single key word, number, tap, or card choice.",
-    "Source 1 reads: 'La llama vive en los Andes de Perú y Bolivia. Tiene lana gruesa.' Source 2 reads: 'En las montañas altas hace frío por la noche; la lana protege a la llama.' Which question do BOTH sources work together to answer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired Spanish mini-fact cards (animals and world weather), highlight strips, source-citation sticky tabs, and AAC research boards on the desk, source 1 reads: 'La llama vive en los Andes de Perú y Bolivia. Tiene lana gruesa.' Source 2 reads: 'En las montañas altas hace frío por la noche; la lana protege a la llama.' Which question do BOTH sources work together to answer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-research-simple-sources-show", title: "Answer a fact question with two simple sources: show what you know",
     skillId: S_aivoWorldLanguages4ResearchSimpleSources, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-research-simple-sources","rubric-cards","help-cards"],
@@ -859,10 +750,8 @@ const activities: Activity[] = [
   }, [
     "You research Madrid vs. Buenos Aires in January. Source 1 (Madrid chart): 'Enero: invierno, 6 °C, hace frío.' Source 2 (Buenos Aires postcard): '¡Hola desde enero! Aquí es verano, hace calor y vamos al parque.' Which verified answer cites the right line for January in Buenos Aires? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You research Madrid vs. Buenos Aires in January. Source 1 (Madrid chart): 'Enero: invierno, 6 °C, hace frío.' Source 2 (Buenos Aires postcard): '¡Hola desde enero! Aquí es verano, hace calor y vamos al parque.' Which verified answer cites the right line for January in Buenos Aires? Answer with a single key word, number, tap, or card choice.",
-    "You research Madrid vs. Buenos Aires in January. Source 1 (Madrid chart): 'Enero: invierno, 6 °C, hace frío.' Source 2 (Buenos Aires postcard): '¡Hola desde enero! Aquí es verano, hace calor y vamos al parque.' Which verified answer cites the right line for January in Buenos Aires? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired Spanish mini-fact cards (animals and world weather), highlight strips, source-citation sticky tabs, and AAC research boards on the desk, you research Madrid vs. Buenos Aires in January. Source 1 (Madrid chart): 'Enero: invierno, 6 °C, hace frío.' Source 2 (Buenos Aires postcard): '¡Hola desde enero! Aquí es verano, hace calor y vamos al parque.' Which verified answer cites the right line for January in Buenos Aires? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-retell-story-parts-instruction", title: "Retell a story from its turning points: worked example",
     skillId: S_aivoWorldLanguages4RetellStoryParts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-retell-story-parts","steps"],
@@ -871,10 +760,8 @@ const activities: Activity[] = [
   }, [
     "Retelling a familiar Spanish story helps a listener follow the whole arc from opening to outcome. Anchor your talk with three trusty Spanish sequence markers: 'Al principio...' (At the beginning), 'Después...' or 'Luego...' (Then / Next — the middle turning point!), and 'Al final...' (At the end — how it works out!). Look at 'El papalote de Diego': 'Al principio, Diego y Ana hacen un papalote rojo. Después, el viento lo enreda en un árbol. Al final, un vecino ayuda y el papalote vuela alto.' Keeping those three turning points in order lets any listener follow via voice, sign, or AAC. Follow the worked example step by step; replay or pause any part before continuing.",
     "Retelling a familiar Spanish story helps a listener follow the whole arc from opening to outcome. Anchor your talk with three trusty Spanish sequence markers: 'Al principio...' (At the beginning), 'Después...' or 'Luego...' (Then / Next — the middle turning point!), and 'Al final...' (At the end — how it works out!). Look at 'El papalote de Diego': 'Al principio, Diego y Ana hacen un papalote rojo. Después, el viento lo enreda en un árbol. Al final, un vecino ayuda y el papalote vuela alto.' Keeping those three turning points in order lets any listener follow via voice, sign, or AAC. Listen or read along; use a key word, tap, or card when ready.",
-    "Retelling a familiar Spanish story helps a listener follow the whole arc from opening to outcome. Anchor your talk with three trusty Spanish sequence markers: 'Al principio...' (At the beginning), 'Después...' or 'Luego...' (Then / Next — the middle turning point!), and 'Al final...' (At the end — how it works out!). Look at 'El papalote de Diego': 'Al principio, Diego y Ana hacen un papalote rojo. Después, el viento lo enreda en un árbol. Al final, un vecino ayuda y el papalote vuela alto.' Keeping those three turning points in order lets any listener follow via voice, sign, or AAC. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-panel storyboards (Al principio / Después / Al final), Spanish transition cards, and voice, sign, or AAC retelling strips mirroring the lesson board while reading aloud; no response is required yet. Say: Retelling a familiar Spanish story helps a listener follow the whole arc from opening to outcome. Anchor your talk with three trusty Spanish sequence markers: 'Al principio...' (At the beginning), 'Después...' or 'Luego...' (Then / Next — the middle turning point!), and 'Al final...' (At the end — how it works out!). Look at 'El papalote de Diego': 'Al principio, Diego y Ana hacen un papalote rojo. Después, el viento lo enreda en un árbol. Al final, un vecino ayuda y el papalote vuela alto.' Keeping those three turning points in order lets any listener follow via voice, sign, or AAC.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-retell-story-parts-guided", title: "Retell a story from its turning points: guided practice",
     skillId: S_aivoWorldLanguages4RetellStoryParts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-retell-story-parts","steps"],
@@ -884,10 +771,8 @@ const activities: Activity[] = [
   }, [
     "Look at the three panels of 'El papalote de Diego'. Which Spanish sentence accurately retells the middle turning point (Panel 2)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the three panels of 'El papalote de Diego'. Which Spanish sentence accurately retells the middle turning point (Panel 2)? Answer with a single key word, number, tap, or card choice.",
-    "Look at the three panels of 'El papalote de Diego'. Which Spanish sentence accurately retells the middle turning point (Panel 2)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-panel storyboards (Al principio / Después / Al final), Spanish transition cards, and voice, sign, or AAC retelling strips on the desk, look at the three panels of 'El papalote de Diego'. Which Spanish sentence accurately retells the middle turning point (Panel 2)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-retell-story-parts-independent", title: "Retell a story from its turning points: independent check",
     skillId: S_aivoWorldLanguages4RetellStoryParts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-retell-story-parts"],
@@ -898,10 +783,8 @@ const activities: Activity[] = [
   }, [
     "You already told the opening ('Al principio...') and the middle problem ('Después...'). Which sentence uses the right closing cue to finish 'El papalote de Diego'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You already told the opening ('Al principio...') and the middle problem ('Después...'). Which sentence uses the right closing cue to finish 'El papalote de Diego'? Answer with a single key word, number, tap, or card choice.",
-    "You already told the opening ('Al principio...') and the middle problem ('Después...'). Which sentence uses the right closing cue to finish 'El papalote de Diego'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-panel storyboards (Al principio / Después / Al final), Spanish transition cards, and voice, sign, or AAC retelling strips on the desk, you already told the opening ('Al principio...') and the middle problem ('Después...'). Which sentence uses the right closing cue to finish 'El papalote de Diego'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-retell-story-parts-match", title: "Retell a story from its turning points: sort and match",
     skillId: S_aivoWorldLanguages4RetellStoryParts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-retell-story-parts"],
@@ -917,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "Match each story-retelling sentence to its role in the three-part narrative arc. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each story-retelling sentence to its role in the three-part narrative arc. Tap, slide, or name each matching pair.",
-    "Match each story-retelling sentence to its role in the three-part narrative arc. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-panel storyboards (Al principio / Después / Al final), Spanish transition cards, and voice, sign, or AAC retelling strips on the desk, match each story-retelling sentence to its role in the three-part narrative arc. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-retell-story-parts-check", title: "Retell a story from its turning points: formative check",
     skillId: S_aivoWorldLanguages4RetellStoryParts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-retell-story-parts","rubric-cards"],
@@ -931,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "A classmate retells 'El papalote de Diego' like this: 'Al final, hacen el papalote. Al principio, el vecino lo baja.' Why is this retelling hard for a listener to follow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate retells 'El papalote de Diego' like this: 'Al final, hacen el papalote. Al principio, el vecino lo baja.' Why is this retelling hard for a listener to follow? Answer with a single key word, number, tap, or card choice.",
-    "A classmate retells 'El papalote de Diego' like this: 'Al final, hacen el papalote. Al principio, el vecino lo baja.' Why is this retelling hard for a listener to follow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-panel storyboards (Al principio / Después / Al final), Spanish transition cards, and voice, sign, or AAC retelling strips on the desk, a classmate retells 'El papalote de Diego' like this: 'Al final, hacen el papalote. Al principio, el vecino lo baja.' Why is this retelling hard for a listener to follow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-retell-story-parts-reteach", title: "Retell a story from its turning points: another way in",
     skillId: S_aivoWorldLanguages4RetellStoryParts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-retell-story-parts","steps"],
@@ -943,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "Let's line up three color mats left to right: Green = Al principio (Start), Yellow = Después (What changed?), Blue = Al final (How did it end?). Place one picture card on each mat before speaking, signing, or pressing AAC buttons. Touch Green and say who starts and what they do. Touch Yellow and tell the surprise or change. Touch Blue and share the happy solution. Moving left to right keeps every story turning point in crystal-clear order. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's line up three color mats left to right: Green = Al principio (Start), Yellow = Después (What changed?), Blue = Al final (How did it end?). Place one picture card on each mat before speaking, signing, or pressing AAC buttons. Touch Green and say who starts and what they do. Touch Yellow and tell the surprise or change. Touch Blue and share the happy solution. Moving left to right keeps every story turning point in crystal-clear order. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's line up three color mats left to right: Green = Al principio (Start), Yellow = Después (What changed?), Blue = Al final (How did it end?). Place one picture card on each mat before speaking, signing, or pressing AAC buttons. Touch Green and say who starts and what they do. Touch Yellow and tell the surprise or change. Touch Blue and share the happy solution. Moving left to right keeps every story turning point in crystal-clear order. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-panel storyboards (Al principio / Después / Al final), Spanish transition cards, and voice, sign, or AAC retelling strips mirroring the lesson board while reading aloud; no response is required yet. Say: Let's line up three color mats left to right: Green = Al principio (Start), Yellow = Después (What changed?), Blue = Al final (How did it end?). Place one picture card on each mat before speaking, signing, or pressing AAC buttons. Touch Green and say who starts and what they do. Touch Yellow and tell the surprise or change. Touch Blue and share the happy solution. Moving left to right keeps every story turning point in crystal-clear order.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-retell-story-parts-transfer", title: "Retell a story from its turning points: sharing a picture book with younger reading buddies",
     skillId: S_aivoWorldLanguages4RetellStoryParts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -958,10 +835,8 @@ const activities: Activity[] = [
   }, [
     "You retell a 3-panel story about a cat named Luna: (1) Luna looks for her toy mouse, (2) she hears a squeak inside a shoe, (3) she pulls it out and plays. Which Spanish retelling presents all three parts in order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You retell a 3-panel story about a cat named Luna: (1) Luna looks for her toy mouse, (2) she hears a squeak inside a shoe, (3) she pulls it out and plays. Which Spanish retelling presents all three parts in order? Answer with a single key word, number, tap, or card choice.",
-    "You retell a 3-panel story about a cat named Luna: (1) Luna looks for her toy mouse, (2) she hears a squeak inside a shoe, (3) she pulls it out and plays. Which Spanish retelling presents all three parts in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-panel storyboards (Al principio / Después / Al final), Spanish transition cards, and voice, sign, or AAC retelling strips on the desk, you retell a 3-panel story about a cat named Luna: (1) Luna looks for her toy mouse, (2) she hears a squeak inside a shoe, (3) she pulls it out and plays. Which Spanish retelling presents all three parts in order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-retell-story-parts-show", title: "Retell a story from its turning points: show what you know",
     skillId: S_aivoWorldLanguages4RetellStoryParts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-retell-story-parts","rubric-cards","help-cards"],
@@ -973,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "Using three picture prompts — (1) Sofía plants a bean seed in a cup, (2) she waters it by a sunny window, (3) a tall green sprout grows — which Spanish retelling covers beginning, middle, and end cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using three picture prompts — (1) Sofía plants a bean seed in a cup, (2) she waters it by a sunny window, (3) a tall green sprout grows — which Spanish retelling covers beginning, middle, and end cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Using three picture prompts — (1) Sofía plants a bean seed in a cup, (2) she waters it by a sunny window, (3) a tall green sprout grows — which Spanish retelling covers beginning, middle, and end cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-panel storyboards (Al principio / Después / Al final), Spanish transition cards, and voice, sign, or AAC retelling strips on the desk, using three picture prompts — (1) Sofía plants a bean seed in a cup, (2) she waters it by a sunny window, (3) a tall green sprout grows — which Spanish retelling covers beginning, middle, and end cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-roleplay-daily-customs-instruction", title: "Use a source-based routine in a role-play: worked example",
     skillId: S_aivoWorldLanguages4RoleplayDailyCustoms, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-roleplay-daily-customs","steps"],
@@ -985,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "Everyday routines — like buying bread, greeting a teacher, or wishing someone well at lunch — reflect thoughtful community customs. Our attributed source cards show real practices from specific places so we can role-play them safely and respectfully. At a traditional neighborhood panadería in Mexico City (Card 1), shoppers first greet the bakers ('¡Buenos días!'), pick up a tray (charola) and tongs (pinzas), place their chosen pan dulce on the tray with tongs, and then pay at the counter ('Muchas gracias'). During a safe classroom simulation, you can carry out each step using speech, gesture, sign, or AAC. Follow the worked example step by step; replay or pause any part before continuing.",
     "Everyday routines — like buying bread, greeting a teacher, or wishing someone well at lunch — reflect thoughtful community customs. Our attributed source cards show real practices from specific places so we can role-play them safely and respectfully. At a traditional neighborhood panadería in Mexico City (Card 1), shoppers first greet the bakers ('¡Buenos días!'), pick up a tray (charola) and tongs (pinzas), place their chosen pan dulce on the tray with tongs, and then pay at the counter ('Muchas gracias'). During a safe classroom simulation, you can carry out each step using speech, gesture, sign, or AAC. Listen or read along; use a key word, tap, or card when ready.",
-    "Everyday routines — like buying bread, greeting a teacher, or wishing someone well at lunch — reflect thoughtful community customs. Our attributed source cards show real practices from specific places so we can role-play them safely and respectfully. At a traditional neighborhood panadería in Mexico City (Card 1), shoppers first greet the bakers ('¡Buenos días!'), pick up a tray (charola) and tongs (pinzas), place their chosen pan dulce on the tray with tongs, and then pay at the counter ('Muchas gracias'). During a safe classroom simulation, you can carry out each step using speech, gesture, sign, or AAC. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful attributed daily-custom source cards (Mexico City panadería, family mealtime, Bogotá classroom), pretend tray and paper tongs, and AAC phrase cards mirroring the lesson board while reading aloud; no response is required yet. Say: Everyday routines — like buying bread, greeting a teacher, or wishing someone well at lunch — reflect thoughtful community customs. Our attributed source cards show real practices from specific places so we can role-play them safely and respectfully. At a traditional neighborhood panadería in Mexico City (Card 1), shoppers first greet the bakers ('¡Buenos días!'), pick up a tray (charola) and tongs (pinzas), place their chosen pan dulce on the tray with tongs, and then pay at the counter ('Muchas gracias'). During a safe classroom simulation, you can carry out each step using speech, gesture, sign, or AAC.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-roleplay-daily-customs-guided", title: "Use a source-based routine in a role-play: guided practice",
     skillId: S_aivoWorldLanguages4RoleplayDailyCustoms, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-roleplay-daily-customs","steps"],
@@ -998,10 +869,8 @@ const activities: Activity[] = [
   }, [
     "According to Source Card 1 (Mexico City panadería), what are the first two actions a shopper takes in order after stepping through the door? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to Source Card 1 (Mexico City panadería), what are the first two actions a shopper takes in order after stepping through the door? Answer with a single key word, number, tap, or card choice.",
-    "According to Source Card 1 (Mexico City panadería), what are the first two actions a shopper takes in order after stepping through the door? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed daily-custom source cards (Mexico City panadería, family mealtime, Bogotá classroom), pretend tray and paper tongs, and AAC phrase cards on the desk, according to Source Card 1 (Mexico City panadería), what are the first two actions a shopper takes in order after stepping through the door? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-roleplay-daily-customs-independent", title: "Use a source-based routine in a role-play: independent check",
     skillId: S_aivoWorldLanguages4RoleplayDailyCustoms, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-roleplay-daily-customs"],
@@ -1012,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "During our mealtime role-play based on Source Card 2, you walk past a friend's table as they begin eating lunch. Which polite Spanish phrase fits that moment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During our mealtime role-play based on Source Card 2, you walk past a friend's table as they begin eating lunch. Which polite Spanish phrase fits that moment? Answer with a single key word, number, tap, or card choice.",
-    "During our mealtime role-play based on Source Card 2, you walk past a friend's table as they begin eating lunch. Which polite Spanish phrase fits that moment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed daily-custom source cards (Mexico City panadería, family mealtime, Bogotá classroom), pretend tray and paper tongs, and AAC phrase cards on the desk, during our mealtime role-play based on Source Card 2, you walk past a friend's table as they begin eating lunch. Which polite Spanish phrase fits that moment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-roleplay-daily-customs-match", title: "Use a source-based routine in a role-play: sort and match",
     skillId: S_aivoWorldLanguages4RoleplayDailyCustoms, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-roleplay-daily-customs"],
@@ -1031,10 +898,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday situation in our attributed source cards to the respectful custom or Spanish phrase that belongs with it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each everyday situation in our attributed source cards to the respectful custom or Spanish phrase that belongs with it. Tap, slide, or name each matching pair.",
-    "Match each everyday situation in our attributed source cards to the respectful custom or Spanish phrase that belongs with it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful attributed daily-custom source cards (Mexico City panadería, family mealtime, Bogotá classroom), pretend tray and paper tongs, and AAC phrase cards on the desk, match each everyday situation in our attributed source cards to the respectful custom or Spanish phrase that belongs with it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-roleplay-daily-customs-check", title: "Use a source-based routine in a role-play: formative check",
     skillId: S_aivoWorldLanguages4RoleplayDailyCustoms, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-roleplay-daily-customs","rubric-cards"],
@@ -1045,10 +910,8 @@ const activities: Activity[] = [
   }, [
     "In the bakery role-play, a student hands an empty tray to the cashier before selecting bread with the tongs. Which adjustment matches the order on Source Card 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the bakery role-play, a student hands an empty tray to the cashier before selecting bread with the tongs. Which adjustment matches the order on Source Card 1? Answer with a single key word, number, tap, or card choice.",
-    "In the bakery role-play, a student hands an empty tray to the cashier before selecting bread with the tongs. Which adjustment matches the order on Source Card 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed daily-custom source cards (Mexico City panadería, family mealtime, Bogotá classroom), pretend tray and paper tongs, and AAC phrase cards on the desk, in the bakery role-play, a student hands an empty tray to the cashier before selecting bread with the tongs. Which adjustment matches the order on Source Card 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-roleplay-daily-customs-reteach", title: "Use a source-based routine in a role-play: another way in",
     skillId: S_aivoWorldLanguages4RoleplayDailyCustoms, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-roleplay-daily-customs","steps"],
@@ -1057,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "Let's rehearse our two-step custom routine slowly with numbered action cards: [1] Greet + Tools → [2] Select + Counter. For the Mexico City panadería, hold Card 1: wave or tap '¡Buenos días!' and pretend to pick up the tray and tongs. Hold Card 2: use the tongs to set a paper concha on the tray, bring it to the counter, and share 'Muchas gracias.' Following the numbered steps from the named source makes everyday cultural role-plays clear and respectful. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's rehearse our two-step custom routine slowly with numbered action cards: [1] Greet + Tools → [2] Select + Counter. For the Mexico City panadería, hold Card 1: wave or tap '¡Buenos días!' and pretend to pick up the tray and tongs. Hold Card 2: use the tongs to set a paper concha on the tray, bring it to the counter, and share 'Muchas gracias.' Following the numbered steps from the named source makes everyday cultural role-plays clear and respectful. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's rehearse our two-step custom routine slowly with numbered action cards: [1] Greet + Tools → [2] Select + Counter. For the Mexico City panadería, hold Card 1: wave or tap '¡Buenos días!' and pretend to pick up the tray and tongs. Hold Card 2: use the tongs to set a paper concha on the tray, bring it to the counter, and share 'Muchas gracias.' Following the numbered steps from the named source makes everyday cultural role-plays clear and respectful. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful attributed daily-custom source cards (Mexico City panadería, family mealtime, Bogotá classroom), pretend tray and paper tongs, and AAC phrase cards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's rehearse our two-step custom routine slowly with numbered action cards: [1] Greet + Tools → [2] Select + Counter. For the Mexico City panadería, hold Card 1: wave or tap '¡Buenos días!' and pretend to pick up the tray and tongs. Hold Card 2: use the tongs to set a paper concha on the tray, bring it to the counter, and share 'Muchas gracias.' Following the numbered steps from the named source makes everyday cultural role-plays clear and respectful.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-roleplay-daily-customs-transfer", title: "Use a source-based routine in a role-play: practicing a Bogotá classroom morning greeting",
     skillId: S_aivoWorldLanguages4RoleplayDailyCustoms, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -1072,10 +933,8 @@ const activities: Activity[] = [
   }, [
     "A new attributed card describes a morning routine at a school in Bogotá, Colombia: when the teacher enters, students greet respectfully ('¡Buenos días, profesora!'), listen for the morning welcome, and settle at their desks. Which two-action sequence follows that card? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A new attributed card describes a morning routine at a school in Bogotá, Colombia: when the teacher enters, students greet respectfully ('¡Buenos días, profesora!'), listen for the morning welcome, and settle at their desks. Which two-action sequence follows that card? Answer with a single key word, number, tap, or card choice.",
-    "A new attributed card describes a morning routine at a school in Bogotá, Colombia: when the teacher enters, students greet respectfully ('¡Buenos días, profesora!'), listen for the morning welcome, and settle at their desks. Which two-action sequence follows that card? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed daily-custom source cards (Mexico City panadería, family mealtime, Bogotá classroom), pretend tray and paper tongs, and AAC phrase cards on the desk, a new attributed card describes a morning routine at a school in Bogotá, Colombia: when the teacher enters, students greet respectfully ('¡Buenos días, profesora!'), listen for the morning welcome, and settle at their desks. Which two-action sequence follows that card? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-roleplay-daily-customs-show", title: "Use a source-based routine in a role-play: show what you know",
     skillId: S_aivoWorldLanguages4RoleplayDailyCustoms, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-roleplay-daily-customs","rubric-cards","help-cards"],
@@ -1087,10 +946,8 @@ const activities: Activity[] = [
   }, [
     "In a safe panadería role-play using Source Card 1, you already greeted the baker with '¡Buenos días!' and picked up the charola and pinzas. Which next pair of actions completes the routine accurately in order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a safe panadería role-play using Source Card 1, you already greeted the baker with '¡Buenos días!' and picked up the charola and pinzas. Which next pair of actions completes the routine accurately in order? Answer with a single key word, number, tap, or card choice.",
-    "In a safe panadería role-play using Source Card 1, you already greeted the baker with '¡Buenos días!' and picked up the charola and pinzas. Which next pair of actions completes the routine accurately in order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful attributed daily-custom source cards (Mexico City panadería, family mealtime, Bogotá classroom), pretend tray and paper tongs, and AAC phrase cards on the desk, in a safe panadería role-play using Source Card 1, you already greeted the baker with '¡Buenos días!' and picked up the charola and pinzas. Which next pair of actions completes the routine accurately in order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-scan-authentic-details-instruction", title: "Find an exact detail on a real notice: worked example",
     skillId: S_aivoWorldLanguages4ScanAuthenticDetails, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-scan-authentic-details","steps"],
@@ -1099,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "You do not need to read every line of a Spanish flyer, ticket, or menu from start to finish when you only need ONE specific fact! Scanning means letting your eyes jump straight to label clues like 'Fecha:' (date), 'Hora:' (time), 'Lugar:' (place), and 'Entrada:' or '$' / 'euros' / 'pesos' (price). Notice two helpful Spanish conventions: dates put the DAY before the MONTH ('14 de mayo' = May 14), and months and days of the week are lowercase ('sábado', 'mayo'). Always record the detail together with its unit or label! Follow the worked example step by step; replay or pause any part before continuing.",
     "You do not need to read every line of a Spanish flyer, ticket, or menu from start to finish when you only need ONE specific fact! Scanning means letting your eyes jump straight to label clues like 'Fecha:' (date), 'Hora:' (time), 'Lugar:' (place), and 'Entrada:' or '$' / 'euros' / 'pesos' (price). Notice two helpful Spanish conventions: dates put the DAY before the MONTH ('14 de mayo' = May 14), and months and days of the week are lowercase ('sábado', 'mayo'). Always record the detail together with its unit or label! Listen or read along; use a key word, tap, or card when ready.",
-    "You do not need to read every line of a Spanish flyer, ticket, or menu from start to finish when you only need ONE specific fact! Scanning means letting your eyes jump straight to label clues like 'Fecha:' (date), 'Hora:' (time), 'Lugar:' (place), and 'Entrada:' or '$' / 'euros' / 'pesos' (price). Notice two helpful Spanish conventions: dates put the DAY before the MONTH ('14 de mayo' = May 14), and months and days of the week are lowercase ('sábado', 'mayo'). Always record the detail together with its unit or label! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful authentic-format Spanish event flyers, museum tickets, and café menus, detail-hunt cards, and highlighter strips mirroring the lesson board while reading aloud; no response is required yet. Say: You do not need to read every line of a Spanish flyer, ticket, or menu from start to finish when you only need ONE specific fact! Scanning means letting your eyes jump straight to label clues like 'Fecha:' (date), 'Hora:' (time), 'Lugar:' (place), and 'Entrada:' or '$' / 'euros' / 'pesos' (price). Notice two helpful Spanish conventions: dates put the DAY before the MONTH ('14 de mayo' = May 14), and months and days of the week are lowercase ('sábado', 'mayo'). Always record the detail together with its unit or label!",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-scan-authentic-details-guided", title: "Find an exact detail on a real notice: guided practice",
     skillId: S_aivoWorldLanguages4ScanAuthenticDetails, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-scan-authentic-details","steps"],
@@ -1112,10 +967,8 @@ const activities: Activity[] = [
   }, [
     "Scan the 'Feria del Libro Infantil' flyer for the event date. Which date with its matching day and month appears next to 'Fecha:'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Scan the 'Feria del Libro Infantil' flyer for the event date. Which date with its matching day and month appears next to 'Fecha:'? Answer with a single key word, number, tap, or card choice.",
-    "Scan the 'Feria del Libro Infantil' flyer for the event date. Which date with its matching day and month appears next to 'Fecha:'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful authentic-format Spanish event flyers, museum tickets, and café menus, detail-hunt cards, and highlighter strips on the desk, scan the 'Feria del Libro Infantil' flyer for the event date. Which date with its matching day and month appears next to 'Fecha:'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-scan-authentic-details-independent", title: "Find an exact detail on a real notice: independent check",
     skillId: S_aivoWorldLanguages4ScanAuthenticDetails, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-scan-authentic-details"],
@@ -1126,10 +979,8 @@ const activities: Activity[] = [
   }, [
     "Your family wants to attend the drawing workshop ('taller de dibujo') at the book fair. Scan the 'Entrada:' line on the flyer — what is the cost with its exact currency unit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your family wants to attend the drawing workshop ('taller de dibujo') at the book fair. Scan the 'Entrada:' line on the flyer — what is the cost with its exact currency unit? Answer with a single key word, number, tap, or card choice.",
-    "Your family wants to attend the drawing workshop ('taller de dibujo') at the book fair. Scan the 'Entrada:' line on the flyer — what is the cost with its exact currency unit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful authentic-format Spanish event flyers, museum tickets, and café menus, detail-hunt cards, and highlighter strips on the desk, your family wants to attend the drawing workshop ('taller de dibujo') at the book fair. Scan the 'Entrada:' line on the flyer — what is the cost with its exact currency unit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-scan-authentic-details-match", title: "Find an exact detail on a real notice: sort and match",
     skillId: S_aivoWorldLanguages4ScanAuthenticDetails, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-scan-authentic-details"],
@@ -1145,10 +996,8 @@ const activities: Activity[] = [
   }, [
     "Match each specific scanning question to the exact detail and label located on the 'Feria del Libro Infantil' flyer. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each specific scanning question to the exact detail and label located on the 'Feria del Libro Infantil' flyer. Tap, slide, or name each matching pair.",
-    "Match each specific scanning question to the exact detail and label located on the 'Feria del Libro Infantil' flyer. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful authentic-format Spanish event flyers, museum tickets, and café menus, detail-hunt cards, and highlighter strips on the desk, match each specific scanning question to the exact detail and label located on the 'Feria del Libro Infantil' flyer. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-scan-authentic-details-check", title: "Find an exact detail on a real notice: formative check",
     skillId: S_aivoWorldLanguages4ScanAuthenticDetails, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-scan-authentic-details","rubric-cards"],
@@ -1159,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "A student scans a train ticket reading 'Fecha: 8 de abril · Precio: 12 euros · Andén: 4' and writes just '4' for the ticket price. What scanning mistake happened? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student scans a train ticket reading 'Fecha: 8 de abril · Precio: 12 euros · Andén: 4' and writes just '4' for the ticket price. What scanning mistake happened? Answer with a single key word, number, tap, or card choice.",
-    "A student scans a train ticket reading 'Fecha: 8 de abril · Precio: 12 euros · Andén: 4' and writes just '4' for the ticket price. What scanning mistake happened? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful authentic-format Spanish event flyers, museum tickets, and café menus, detail-hunt cards, and highlighter strips on the desk, a student scans a train ticket reading 'Fecha: 8 de abril · Precio: 12 euros · Andén: 4' and writes just '4' for the ticket price. What scanning mistake happened? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-scan-authentic-details-reteach", title: "Find an exact detail on a real notice: another way in",
     skillId: S_aivoWorldLanguages4ScanAuthenticDetails, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-scan-authentic-details","steps"],
@@ -1171,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "Let's practice scanning like a laser pointer! Step 1: pick the Spanish keyword you need — 'Fecha' for date, 'Hora' for time, 'Precio' or 'Entrada' for cost, 'Lugar' for location. Step 2: slide your finger down ONLY the left side of the flyer until your finger hits that exact keyword. Step 3: read right across that single line and copy the number PLUS its unit (like '5 euros' or '14 de mayo'). Checking the label stops mix-ups between dates, times, and prices. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's practice scanning like a laser pointer! Step 1: pick the Spanish keyword you need — 'Fecha' for date, 'Hora' for time, 'Precio' or 'Entrada' for cost, 'Lugar' for location. Step 2: slide your finger down ONLY the left side of the flyer until your finger hits that exact keyword. Step 3: read right across that single line and copy the number PLUS its unit (like '5 euros' or '14 de mayo'). Checking the label stops mix-ups between dates, times, and prices. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's practice scanning like a laser pointer! Step 1: pick the Spanish keyword you need — 'Fecha' for date, 'Hora' for time, 'Precio' or 'Entrada' for cost, 'Lugar' for location. Step 2: slide your finger down ONLY the left side of the flyer until your finger hits that exact keyword. Step 3: read right across that single line and copy the number PLUS its unit (like '5 euros' or '14 de mayo'). Checking the label stops mix-ups between dates, times, and prices. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful authentic-format Spanish event flyers, museum tickets, and café menus, detail-hunt cards, and highlighter strips mirroring the lesson board while reading aloud; no response is required yet. Say: Let's practice scanning like a laser pointer! Step 1: pick the Spanish keyword you need — 'Fecha' for date, 'Hora' for time, 'Precio' or 'Entrada' for cost, 'Lugar' for location. Step 2: slide your finger down ONLY the left side of the flyer until your finger hits that exact keyword. Step 3: read right across that single line and copy the number PLUS its unit (like '5 euros' or '14 de mayo'). Checking the label stops mix-ups between dates, times, and prices.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-scan-authentic-details-transfer", title: "Find an exact detail on a real notice: checking a museum admission ticket",
     skillId: S_aivoWorldLanguages4ScanAuthenticDetails, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -1186,10 +1031,8 @@ const activities: Activity[] = [
   }, [
     "A Spanish museum ticket prints: 'Museo de Ciencias Naturales · Día: 22 de octubre · Acceso: 11:00 · Boleto infantil: 40 pesos · Sala: Dinosaurios.' If someone asks how much a child's ticket costs, which exact answer includes the right unit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A Spanish museum ticket prints: 'Museo de Ciencias Naturales · Día: 22 de octubre · Acceso: 11:00 · Boleto infantil: 40 pesos · Sala: Dinosaurios.' If someone asks how much a child's ticket costs, which exact answer includes the right unit? Answer with a single key word, number, tap, or card choice.",
-    "A Spanish museum ticket prints: 'Museo de Ciencias Naturales · Día: 22 de octubre · Acceso: 11:00 · Boleto infantil: 40 pesos · Sala: Dinosaurios.' If someone asks how much a child's ticket costs, which exact answer includes the right unit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful authentic-format Spanish event flyers, museum tickets, and café menus, detail-hunt cards, and highlighter strips on the desk, a Spanish museum ticket prints: 'Museo de Ciencias Naturales · Día: 22 de octubre · Acceso: 11:00 · Boleto infantil: 40 pesos · Sala: Dinosaurios.' If someone asks how much a child's ticket costs, which exact answer includes the right unit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-scan-authentic-details-show", title: "Find an exact detail on a real notice: show what you know",
     skillId: S_aivoWorldLanguages4ScanAuthenticDetails, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-scan-authentic-details","rubric-cards","help-cards"],
@@ -1201,10 +1044,8 @@ const activities: Activity[] = [
   }, [
     "Scan this Spanish café menu notice: 'Café La Palma · Abierto: martes a domingo, 8:00–17:00 · Empanada: 35 pesos · Licuado de fresa: 45 pesos · Pan dulce: 20 pesos.' Where is the price of a strawberry smoothie ('licuado de fresa') and what is the exact amount with unit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Scan this Spanish café menu notice: 'Café La Palma · Abierto: martes a domingo, 8:00–17:00 · Empanada: 35 pesos · Licuado de fresa: 45 pesos · Pan dulce: 20 pesos.' Where is the price of a strawberry smoothie ('licuado de fresa') and what is the exact amount with unit? Answer with a single key word, number, tap, or card choice.",
-    "Scan this Spanish café menu notice: 'Café La Palma · Abierto: martes a domingo, 8:00–17:00 · Empanada: 35 pesos · Licuado de fresa: 45 pesos · Pan dulce: 20 pesos.' Where is the price of a strawberry smoothie ('licuado de fresa') and what is the exact amount with unit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful authentic-format Spanish event flyers, museum tickets, and café menus, detail-hunt cards, and highlighter strips on the desk, scan this Spanish café menu notice: 'Café La Palma · Abierto: martes a domingo, 8:00–17:00 · Empanada: 35 pesos · Licuado de fresa: 45 pesos · Pan dulce: 20 pesos.' Where is the price of a strawberry smoothie ('licuado de fresa') and what is the exact amount with unit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-school-day-presentation-instruction", title: "Guide an audience through part of your day: worked example",
     skillId: S_aivoWorldLanguages4SchoolDayPresentation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-school-day-presentation","steps"],
@@ -1213,10 +1054,8 @@ const activities: Activity[] = [
   }, [
     "Giving a five-sentence Spanish presentation about your school day or interests is much easier for an audience to follow when your visuals and your words move together! Prepare five practiced sentences in time order, matching each sentence to one picture card: morning class, recess, midday reading, afternoon subject, and favorite part of the day. Every time the topic or time of day shifts, point to or slide forward the next visual card while sharing the Spanish sentence via voice, sign, or AAC. Follow the worked example step by step; replay or pause any part before continuing.",
     "Giving a five-sentence Spanish presentation about your school day or interests is much easier for an audience to follow when your visuals and your words move together! Prepare five practiced sentences in time order, matching each sentence to one picture card: morning class, recess, midday reading, afternoon subject, and favorite part of the day. Every time the topic or time of day shifts, point to or slide forward the next visual card while sharing the Spanish sentence via voice, sign, or AAC. Listen or read along; use a key word, tap, or card when ready.",
-    "Giving a five-sentence Spanish presentation about your school day or interests is much easier for an audience to follow when your visuals and your words move together! Prepare five practiced sentences in time order, matching each sentence to one picture card: morning class, recess, midday reading, afternoon subject, and favorite part of the day. Every time the topic or time of day shifts, point to or slide forward the next visual card while sharing the Spanish sentence via voice, sign, or AAC. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 5-card visual school-day storyboard (morning, recess, library, afternoon, favorite class), Spanish schedule phrase strips, and AAC presentation deck mirroring the lesson board while reading aloud; no response is required yet. Say: Giving a five-sentence Spanish presentation about your school day or interests is much easier for an audience to follow when your visuals and your words move together! Prepare five practiced sentences in time order, matching each sentence to one picture card: morning class, recess, midday reading, afternoon subject, and favorite part of the day. Every time the topic or time of day shifts, point to or slide forward the next visual card while sharing the Spanish sentence via voice, sign, or AAC.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-school-day-presentation-guided", title: "Guide an audience through part of your day: guided practice",
     skillId: S_aivoWorldLanguages4SchoolDayPresentation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-school-day-presentation","steps"],
@@ -1226,10 +1065,8 @@ const activities: Activity[] = [
   }, [
     "During your 'Mi día escolar' talk, you just finished Card 1 ('Por la mañana tengo matemáticas') and now switch to Card 2 showing the playground at 10:15. Which Spanish sentence matches Card 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During your 'Mi día escolar' talk, you just finished Card 1 ('Por la mañana tengo matemáticas') and now switch to Card 2 showing the playground at 10:15. Which Spanish sentence matches Card 2? Answer with a single key word, number, tap, or card choice.",
-    "During your 'Mi día escolar' talk, you just finished Card 1 ('Por la mañana tengo matemáticas') and now switch to Card 2 showing the playground at 10:15. Which Spanish sentence matches Card 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5-card visual school-day storyboard (morning, recess, library, afternoon, favorite class), Spanish schedule phrase strips, and AAC presentation deck on the desk, during your 'Mi día escolar' talk, you just finished Card 1 ('Por la mañana tengo matemáticas') and now switch to Card 2 showing the playground at 10:15. Which Spanish sentence matches Card 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-school-day-presentation-independent", title: "Guide an audience through part of your day: independent check",
     skillId: S_aivoWorldLanguages4SchoolDayPresentation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-school-day-presentation"],
@@ -1240,10 +1077,8 @@ const activities: Activity[] = [
   }, [
     "A student has rehearsed four sentences about their school day (arrival, math, lunch, music) and needs a fifth closing sentence naming a favorite class with a star visual. Which Spanish sentence completes the five-sentence talk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student has rehearsed four sentences about their school day (arrival, math, lunch, music) and needs a fifth closing sentence naming a favorite class with a star visual. Which Spanish sentence completes the five-sentence talk? Answer with a single key word, number, tap, or card choice.",
-    "A student has rehearsed four sentences about their school day (arrival, math, lunch, music) and needs a fifth closing sentence naming a favorite class with a star visual. Which Spanish sentence completes the five-sentence talk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5-card visual school-day storyboard (morning, recess, library, afternoon, favorite class), Spanish schedule phrase strips, and AAC presentation deck on the desk, a student has rehearsed four sentences about their school day (arrival, math, lunch, music) and needs a fifth closing sentence naming a favorite class with a star visual. Which Spanish sentence completes the five-sentence talk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-school-day-presentation-match", title: "Guide an audience through part of your day: sort and match",
     skillId: S_aivoWorldLanguages4SchoolDayPresentation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-school-day-presentation"],
@@ -1259,10 +1094,8 @@ const activities: Activity[] = [
   }, [
     "Match each visual presentation card to the Spanish school-day sentence that belongs with it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each visual presentation card to the Spanish school-day sentence that belongs with it. Tap, slide, or name each matching pair.",
-    "Match each visual presentation card to the Spanish school-day sentence that belongs with it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 5-card visual school-day storyboard (morning, recess, library, afternoon, favorite class), Spanish schedule phrase strips, and AAC presentation deck on the desk, match each visual presentation card to the Spanish school-day sentence that belongs with it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-school-day-presentation-check", title: "Guide an audience through part of your day: formative check",
     skillId: S_aivoWorldLanguages4SchoolDayPresentation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-school-day-presentation","rubric-cards"],
@@ -1273,10 +1106,8 @@ const activities: Activity[] = [
   }, [
     "While presenting five Spanish sentences about their day, a speaker leaves Card 1 (math) displayed the entire time even while talking about recess, art, and favorite subjects. What simple adjustment makes the presentation clearer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While presenting five Spanish sentences about their day, a speaker leaves Card 1 (math) displayed the entire time even while talking about recess, art, and favorite subjects. What simple adjustment makes the presentation clearer? Answer with a single key word, number, tap, or card choice.",
-    "While presenting five Spanish sentences about their day, a speaker leaves Card 1 (math) displayed the entire time even while talking about recess, art, and favorite subjects. What simple adjustment makes the presentation clearer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5-card visual school-day storyboard (morning, recess, library, afternoon, favorite class), Spanish schedule phrase strips, and AAC presentation deck on the desk, while presenting five Spanish sentences about their day, a speaker leaves Card 1 (math) displayed the entire time even while talking about recess, art, and favorite subjects. What simple adjustment makes the presentation clearer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-school-day-presentation-reteach", title: "Guide an audience through part of your day: another way in",
     skillId: S_aivoWorldLanguages4SchoolDayPresentation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-school-day-presentation","steps"],
@@ -1285,10 +1116,8 @@ const activities: Activity[] = [
   }, [
     "Let's rehearse your five sentences using a five-step road map laid left to right on your desk. Step 1 (Morning): 'Por la mañana tengo...' Step 2 (Recess/Mid-morning): 'A las diez tenemos...' Step 3 (Lunch/Library): 'Después almuerzo o leo...' Step 4 (Afternoon): 'Por la tarde tengo...' Step 5 (Favorite): 'Mi clase favorita es...' Tap each card in order as you speak, sign, or press your AAC phrases so your audience travels smoothly through your whole school day. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's rehearse your five sentences using a five-step road map laid left to right on your desk. Step 1 (Morning): 'Por la mañana tengo...' Step 2 (Recess/Mid-morning): 'A las diez tenemos...' Step 3 (Lunch/Library): 'Después almuerzo o leo...' Step 4 (Afternoon): 'Por la tarde tengo...' Step 5 (Favorite): 'Mi clase favorita es...' Tap each card in order as you speak, sign, or press your AAC phrases so your audience travels smoothly through your whole school day. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's rehearse your five sentences using a five-step road map laid left to right on your desk. Step 1 (Morning): 'Por la mañana tengo...' Step 2 (Recess/Mid-morning): 'A las diez tenemos...' Step 3 (Lunch/Library): 'Después almuerzo o leo...' Step 4 (Afternoon): 'Por la tarde tengo...' Step 5 (Favorite): 'Mi clase favorita es...' Tap each card in order as you speak, sign, or press your AAC phrases so your audience travels smoothly through your whole school day. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 5-card visual school-day storyboard (morning, recess, library, afternoon, favorite class), Spanish schedule phrase strips, and AAC presentation deck mirroring the lesson board while reading aloud; no response is required yet. Say: Let's rehearse your five sentences using a five-step road map laid left to right on your desk. Step 1 (Morning): 'Por la mañana tengo...' Step 2 (Recess/Mid-morning): 'A las diez tenemos...' Step 3 (Lunch/Library): 'Después almuerzo o leo...' Step 4 (Afternoon): 'Por la tarde tengo...' Step 5 (Favorite): 'Mi clase favorita es...' Tap each card in order as you speak, sign, or press your AAC phrases so your audience travels smoothly through your whole school day.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-school-day-presentation-transfer", title: "Guide an audience through part of your day: presenting an all-about-me poster at family night",
     skillId: S_aivoWorldLanguages4SchoolDayPresentation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -1300,10 +1129,8 @@ const activities: Activity[] = [
   }, [
     "For an 'All About Me' bilingual showcase, you build a 5-card visual strip covering name, age, morning subject, afternoon hobby, and favorite weekend activity. Which sentence fits Card 4 (afternoon hobby with a guitar visual)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For an 'All About Me' bilingual showcase, you build a 5-card visual strip covering name, age, morning subject, afternoon hobby, and favorite weekend activity. Which sentence fits Card 4 (afternoon hobby with a guitar visual)? Answer with a single key word, number, tap, or card choice.",
-    "For an 'All About Me' bilingual showcase, you build a 5-card visual strip covering name, age, morning subject, afternoon hobby, and favorite weekend activity. Which sentence fits Card 4 (afternoon hobby with a guitar visual)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5-card visual school-day storyboard (morning, recess, library, afternoon, favorite class), Spanish schedule phrase strips, and AAC presentation deck on the desk, for an 'All About Me' bilingual showcase, you build a 5-card visual strip covering name, age, morning subject, afternoon hobby, and favorite weekend activity. Which sentence fits Card 4 (afternoon hobby with a guitar visual)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-school-day-presentation-show", title: "Guide an audience through part of your day: show what you know",
     skillId: S_aivoWorldLanguages4SchoolDayPresentation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-school-day-presentation","rubric-cards","help-cards"],
@@ -1315,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "Which rehearsed five-sentence Spanish outline covers a complete school day in sensible time order with a clear visual cue for each shift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which rehearsed five-sentence Spanish outline covers a complete school day in sensible time order with a clear visual cue for each shift? Answer with a single key word, number, tap, or card choice.",
-    "Which rehearsed five-sentence Spanish outline covers a complete school day in sensible time order with a clear visual cue for each shift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5-card visual school-day storyboard (morning, recess, library, afternoon, favorite class), Spanish schedule phrase strips, and AAC presentation deck on the desk, which rehearsed five-sentence Spanish outline covers a complete school day in sensible time order with a clear visual cue for each shift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-dialogue-frames-instruction", title: "Put the turns of a conversation in order: worked example",
     skillId: S_aivoWorldLanguages4SequenceDialogueFrames, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-sequence-dialogue-frames","steps"],
@@ -1327,10 +1152,8 @@ const activities: Activity[] = [
   }, [
     "Listening to two speakers in Spanish is like watching a short movie — each turn gives you a clue about what happens first, next, and last! Replay the dialogue calmly and listen for conversation anchors: greetings and requests ('¡Hola!', 'Busco...') usually happen in Frame 1; offering or showing an answer ('Aquí tienes...') happens in Frame 2; thanking and saying goodbye ('¡Muchas gracias!', '¡Hasta luego!') happen in Frame 3. Matching those spoken cues lets you arrange the three picture frames in the exact order of the exchange. Follow the worked example step by step; replay or pause any part before continuing.",
     "Listening to two speakers in Spanish is like watching a short movie — each turn gives you a clue about what happens first, next, and last! Replay the dialogue calmly and listen for conversation anchors: greetings and requests ('¡Hola!', 'Busco...') usually happen in Frame 1; offering or showing an answer ('Aquí tienes...') happens in Frame 2; thanking and saying goodbye ('¡Muchas gracias!', '¡Hasta luego!') happen in Frame 3. Matching those spoken cues lets you arrange the three picture frames in the exact order of the exchange. Listen or read along; use a key word, tap, or card when ready.",
-    "Listening to two speakers in Spanish is like watching a short movie — each turn gives you a clue about what happens first, next, and last! Replay the dialogue calmly and listen for conversation anchors: greetings and requests ('¡Hola!', 'Busco...') usually happen in Frame 1; offering or showing an answer ('Aquí tienes...') happens in Frame 2; thanking and saying goodbye ('¡Muchas gracias!', '¡Hasta luego!') happen in Frame 3. Matching those spoken cues lets you arrange the three picture frames in the exact order of the exchange. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3-frame illustrated conversation cards, replayable two-speaker Spanish dialogue audio clips, and numbered sequencing trays (1, 2, 3) mirroring the lesson board while reading aloud; no response is required yet. Say: Listening to two speakers in Spanish is like watching a short movie — each turn gives you a clue about what happens first, next, and last! Replay the dialogue calmly and listen for conversation anchors: greetings and requests ('¡Hola!', 'Busco...') usually happen in Frame 1; offering or showing an answer ('Aquí tienes...') happens in Frame 2; thanking and saying goodbye ('¡Muchas gracias!', '¡Hasta luego!') happen in Frame 3. Matching those spoken cues lets you arrange the three picture frames in the exact order of the exchange.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-dialogue-frames-guided", title: "Put the turns of a conversation in order: guided practice",
     skillId: S_aivoWorldLanguages4SequenceDialogueFrames, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-sequence-dialogue-frames","steps"],
@@ -1340,10 +1163,8 @@ const activities: Activity[] = [
   }, [
     "Replay 'En la biblioteca'. Look at three scrambled picture frames: (A) Nora waves goodbye holding a Mars book, (B) Nora walks up to the desk asking about planets, (C) Señor Ruiz hands two astronomy books on a green table. Which frame belongs in Spot 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Replay 'En la biblioteca'. Look at three scrambled picture frames: (A) Nora waves goodbye holding a Mars book, (B) Nora walks up to the desk asking about planets, (C) Señor Ruiz hands two astronomy books on a green table. Which frame belongs in Spot 1? Answer with a single key word, number, tap, or card choice.",
-    "Replay 'En la biblioteca'. Look at three scrambled picture frames: (A) Nora waves goodbye holding a Mars book, (B) Nora walks up to the desk asking about planets, (C) Señor Ruiz hands two astronomy books on a green table. Which frame belongs in Spot 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-frame illustrated conversation cards, replayable two-speaker Spanish dialogue audio clips, and numbered sequencing trays (1, 2, 3) on the desk, replay 'En la biblioteca'. Look at three scrambled picture frames: (A) Nora waves goodbye holding a Mars book, (B) Nora walks up to the desk asking about planets, (C) Señor Ruiz hands two astronomy books on a green table. Which frame belongs in Spot 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-dialogue-frames-independent", title: "Put the turns of a conversation in order: independent check",
     skillId: S_aivoWorldLanguages4SequenceDialogueFrames, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-sequence-dialogue-frames"],
@@ -1354,10 +1175,8 @@ const activities: Activity[] = [
   }, [
     "In 'En la biblioteca', which exact order (1 → 2 → 3) arranges Frames A (waving goodbye), B (asking at the desk), and C (receiving two books on the green table)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'En la biblioteca', which exact order (1 → 2 → 3) arranges Frames A (waving goodbye), B (asking at the desk), and C (receiving two books on the green table)? Answer with a single key word, number, tap, or card choice.",
-    "In 'En la biblioteca', which exact order (1 → 2 → 3) arranges Frames A (waving goodbye), B (asking at the desk), and C (receiving two books on the green table)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-frame illustrated conversation cards, replayable two-speaker Spanish dialogue audio clips, and numbered sequencing trays (1, 2, 3) on the desk, in 'En la biblioteca', which exact order (1 → 2 → 3) arranges Frames A (waving goodbye), B (asking at the desk), and C (receiving two books on the green table)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-dialogue-frames-match", title: "Put the turns of a conversation in order: sort and match",
     skillId: S_aivoWorldLanguages4SequenceDialogueFrames, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-sequence-dialogue-frames"],
@@ -1373,10 +1192,8 @@ const activities: Activity[] = [
   }, [
     "Match each spoken Spanish dialogue anchor to the conversation position where it belongs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each spoken Spanish dialogue anchor to the conversation position where it belongs. Tap, slide, or name each matching pair.",
-    "Match each spoken Spanish dialogue anchor to the conversation position where it belongs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 3-frame illustrated conversation cards, replayable two-speaker Spanish dialogue audio clips, and numbered sequencing trays (1, 2, 3) on the desk, match each spoken Spanish dialogue anchor to the conversation position where it belongs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-dialogue-frames-check", title: "Put the turns of a conversation in order: formative check",
     skillId: S_aivoWorldLanguages4SequenceDialogueFrames, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-sequence-dialogue-frames","rubric-cards"],
@@ -1387,10 +1204,8 @@ const activities: Activity[] = [
   }, [
     "A classmate hears a fruit-stand dialogue: (1) 'Buenos días, quisiera dos naranjas.' (2) 'Aquí tienes dos naranjas frescas.' (3) 'Gracias, ¡adiós!' They place the goodbye frame first. Which spoken clue shows them why goodbye comes last? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate hears a fruit-stand dialogue: (1) 'Buenos días, quisiera dos naranjas.' (2) 'Aquí tienes dos naranjas frescas.' (3) 'Gracias, ¡adiós!' They place the goodbye frame first. Which spoken clue shows them why goodbye comes last? Answer with a single key word, number, tap, or card choice.",
-    "A classmate hears a fruit-stand dialogue: (1) 'Buenos días, quisiera dos naranjas.' (2) 'Aquí tienes dos naranjas frescas.' (3) 'Gracias, ¡adiós!' They place the goodbye frame first. Which spoken clue shows them why goodbye comes last? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-frame illustrated conversation cards, replayable two-speaker Spanish dialogue audio clips, and numbered sequencing trays (1, 2, 3) on the desk, a classmate hears a fruit-stand dialogue: (1) 'Buenos días, quisiera dos naranjas.' (2) 'Aquí tienes dos naranjas frescas.' (3) 'Gracias, ¡adiós!' They place the goodbye frame first. Which spoken clue shows them why goodbye comes last? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-dialogue-frames-reteach", title: "Put the turns of a conversation in order: another way in",
     skillId: S_aivoWorldLanguages4SequenceDialogueFrames, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-sequence-dialogue-frames","steps"],
@@ -1399,10 +1214,8 @@ const activities: Activity[] = [
   }, [
     "Let's replay the dialogue three short times — once for each frame tray! Replay 1: listen only to the opening greeting and question ('¡Hola!... Busco...'), then drop the matching card into Tray 1. Replay 2: listen for the second speaker's action ('Aquí tienes...'), then drop that card into Tray 2. Replay 3: listen for 'Gracias' or 'Adiós', then drop the closing picture into Tray 3. Checking one turn per replay keeps the sequence rock solid. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's replay the dialogue three short times — once for each frame tray! Replay 1: listen only to the opening greeting and question ('¡Hola!... Busco...'), then drop the matching card into Tray 1. Replay 2: listen for the second speaker's action ('Aquí tienes...'), then drop that card into Tray 2. Replay 3: listen for 'Gracias' or 'Adiós', then drop the closing picture into Tray 3. Checking one turn per replay keeps the sequence rock solid. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's replay the dialogue three short times — once for each frame tray! Replay 1: listen only to the opening greeting and question ('¡Hola!... Busco...'), then drop the matching card into Tray 1. Replay 2: listen for the second speaker's action ('Aquí tienes...'), then drop that card into Tray 2. Replay 3: listen for 'Gracias' or 'Adiós', then drop the closing picture into Tray 3. Checking one turn per replay keeps the sequence rock solid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3-frame illustrated conversation cards, replayable two-speaker Spanish dialogue audio clips, and numbered sequencing trays (1, 2, 3) mirroring the lesson board while reading aloud; no response is required yet. Say: Let's replay the dialogue three short times — once for each frame tray! Replay 1: listen only to the opening greeting and question ('¡Hola!... Busco...'), then drop the matching card into Tray 1. Replay 2: listen for the second speaker's action ('Aquí tienes...'), then drop that card into Tray 2. Replay 3: listen for 'Gracias' or 'Adiós', then drop the closing picture into Tray 3. Checking one turn per replay keeps the sequence rock solid.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-dialogue-frames-transfer", title: "Put the turns of a conversation in order: following a recorded classmate recess dialogue",
     skillId: S_aivoWorldLanguages4SequenceDialogueFrames, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -1414,10 +1227,8 @@ const activities: Activity[] = [
   }, [
     "You replay a playground dialogue: (1) Leo: '¿Quieres jugar al fútbol, Maya?' (2) Maya: '¡Sí! Vamos por la pelota azul.' (3) Leo: '¡Listo! Te paso la pelota.' Which picture order matches the dialogue? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You replay a playground dialogue: (1) Leo: '¿Quieres jugar al fútbol, Maya?' (2) Maya: '¡Sí! Vamos por la pelota azul.' (3) Leo: '¡Listo! Te paso la pelota.' Which picture order matches the dialogue? Answer with a single key word, number, tap, or card choice.",
-    "You replay a playground dialogue: (1) Leo: '¿Quieres jugar al fútbol, Maya?' (2) Maya: '¡Sí! Vamos por la pelota azul.' (3) Leo: '¡Listo! Te paso la pelota.' Which picture order matches the dialogue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-frame illustrated conversation cards, replayable two-speaker Spanish dialogue audio clips, and numbered sequencing trays (1, 2, 3) on the desk, you replay a playground dialogue: (1) Leo: '¿Quieres jugar al fútbol, Maya?' (2) Maya: '¡Sí! Vamos por la pelota azul.' (3) Leo: '¡Listo! Te paso la pelota.' Which picture order matches the dialogue? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-dialogue-frames-show", title: "Put the turns of a conversation in order: show what you know",
     skillId: S_aivoWorldLanguages4SequenceDialogueFrames, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-sequence-dialogue-frames","rubric-cards","help-cards"],
@@ -1429,10 +1240,8 @@ const activities: Activity[] = [
   }, [
     "Replay this exchange at an art table: (1) Sara: 'Disculpa, ¿tienes tijeras?' (2) Luis: 'Sí, aquí tienes las tijeras verdes.' (3) Sara: 'Gracias, Luis. Ahora corto el papel amarillo.' Which ordered sequence of picture frames agrees with every turn? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Replay this exchange at an art table: (1) Sara: 'Disculpa, ¿tienes tijeras?' (2) Luis: 'Sí, aquí tienes las tijeras verdes.' (3) Sara: 'Gracias, Luis. Ahora corto el papel amarillo.' Which ordered sequence of picture frames agrees with every turn? Answer with a single key word, number, tap, or card choice.",
-    "Replay this exchange at an art table: (1) Sara: 'Disculpa, ¿tienes tijeras?' (2) Luis: 'Sí, aquí tienes las tijeras verdes.' (3) Sara: 'Gracias, Luis. Ahora corto el papel amarillo.' Which ordered sequence of picture frames agrees with every turn? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-frame illustrated conversation cards, replayable two-speaker Spanish dialogue audio clips, and numbered sequencing trays (1, 2, 3) on the desk, replay this exchange at an art table: (1) Sara: 'Disculpa, ¿tienes tijeras?' (2) Luis: 'Sí, aquí tienes las tijeras verdes.' (3) Sara: 'Gracias, Luis. Ahora corto el papel amarillo.' Which ordered sequence of picture frames agrees with every turn? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-story-events-instruction", title: "Put a printed story's events in order: worked example",
     skillId: S_aivoWorldLanguages4SequenceStoryEvents, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-sequence-story-events","steps"],
@@ -1441,10 +1250,8 @@ const activities: Activity[] = [
   }, [
     "When you read a short illustrated Spanish story, printed time words act like road signs showing which event happens before another! Scan the text of 'La receta del jardín' for those bold transition cues: 'Primero' (First — washing tomatoes and cucumbers), 'Después' (Next — chopping vegetables onto a big plate), 'Más tarde' (Later — adding lime juice and salt), and 'Finalmente' (Finally — sharing the salad at the patio table). Matching each event card to its printed transition sentence proves your sequence is grounded right in the text. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you read a short illustrated Spanish story, printed time words act like road signs showing which event happens before another! Scan the text of 'La receta del jardín' for those bold transition cues: 'Primero' (First — washing tomatoes and cucumbers), 'Después' (Next — chopping vegetables onto a big plate), 'Más tarde' (Later — adding lime juice and salt), and 'Finalmente' (Finally — sharing the salad at the patio table). Matching each event card to its printed transition sentence proves your sequence is grounded right in the text. Listen or read along; use a key word, tap, or card when ready.",
-    "When you read a short illustrated Spanish story, printed time words act like road signs showing which event happens before another! Scan the text of 'La receta del jardín' for those bold transition cues: 'Primero' (First — washing tomatoes and cucumbers), 'Después' (Next — chopping vegetables onto a big plate), 'Más tarde' (Later — adding lime juice and salt), and 'Finalmente' (Finally — sharing the salad at the patio table). Matching each event card to its printed transition sentence proves your sequence is grounded right in the text. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful short illustrated Spanish storybooks, printed time-cue cards (Primero, Después, Más tarde, Finalmente), and 3-event sequencing boards mirroring the lesson board while reading aloud; no response is required yet. Say: When you read a short illustrated Spanish story, printed time words act like road signs showing which event happens before another! Scan the text of 'La receta del jardín' for those bold transition cues: 'Primero' (First — washing tomatoes and cucumbers), 'Después' (Next — chopping vegetables onto a big plate), 'Más tarde' (Later — adding lime juice and salt), and 'Finalmente' (Finally — sharing the salad at the patio table). Matching each event card to its printed transition sentence proves your sequence is grounded right in the text.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-story-events-guided", title: "Put a printed story's events in order: guided practice",
     skillId: S_aivoWorldLanguages4SequenceStoryEvents, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-sequence-story-events","steps"],
@@ -1454,10 +1261,8 @@ const activities: Activity[] = [
   }, [
     "In 'La receta del jardín', which printed time cue introduces the moment Mateo and his grandfather add lime juice and salt? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'La receta del jardín', which printed time cue introduces the moment Mateo and his grandfather add lime juice and salt? Answer with a single key word, number, tap, or card choice.",
-    "In 'La receta del jardín', which printed time cue introduces the moment Mateo and his grandfather add lime juice and salt? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful short illustrated Spanish storybooks, printed time-cue cards (Primero, Después, Más tarde, Finalmente), and 3-event sequencing boards on the desk, in 'La receta del jardín', which printed time cue introduces the moment Mateo and his grandfather add lime juice and salt? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-story-events-independent", title: "Put a printed story's events in order: independent check",
     skillId: S_aivoWorldLanguages4SequenceStoryEvents, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-sequence-story-events"],
@@ -1468,10 +1273,8 @@ const activities: Activity[] = [
   }, [
     "Three event cards from 'La receta del jardín' are mixed on your desk: (X) Sharing salad at the patio table, (Y) Washing fresh tomatoes and cucumbers, (Z) Chopping vegetables onto a plate. Which printed order matches the story? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three event cards from 'La receta del jardín' are mixed on your desk: (X) Sharing salad at the patio table, (Y) Washing fresh tomatoes and cucumbers, (Z) Chopping vegetables onto a plate. Which printed order matches the story? Answer with a single key word, number, tap, or card choice.",
-    "Three event cards from 'La receta del jardín' are mixed on your desk: (X) Sharing salad at the patio table, (Y) Washing fresh tomatoes and cucumbers, (Z) Chopping vegetables onto a plate. Which printed order matches the story? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful short illustrated Spanish storybooks, printed time-cue cards (Primero, Después, Más tarde, Finalmente), and 3-event sequencing boards on the desk, three event cards from 'La receta del jardín' are mixed on your desk: (X) Sharing salad at the patio table, (Y) Washing fresh tomatoes and cucumbers, (Z) Chopping vegetables onto a plate. Which printed order matches the story? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-story-events-match", title: "Put a printed story's events in order: sort and match",
     skillId: S_aivoWorldLanguages4SequenceStoryEvents, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-sequence-story-events"],
@@ -1487,10 +1290,8 @@ const activities: Activity[] = [
   }, [
     "Match each printed Spanish transition sentence from 'La receta del jardín' to its sequence position. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each printed Spanish transition sentence from 'La receta del jardín' to its sequence position. Tap, slide, or name each matching pair.",
-    "Match each printed Spanish transition sentence from 'La receta del jardín' to its sequence position. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful short illustrated Spanish storybooks, printed time-cue cards (Primero, Después, Más tarde, Finalmente), and 3-event sequencing boards on the desk, match each printed Spanish transition sentence from 'La receta del jardín' to its sequence position. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-story-events-check", title: "Put a printed story's events in order: formative check",
     skillId: S_aivoWorldLanguages4SequenceStoryEvents, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-sequence-story-events","rubric-cards"],
@@ -1501,10 +1302,8 @@ const activities: Activity[] = [
   }, [
     "A reader places the card 'Chopping vegetables' BEFORE 'Washing tomatoes and cucumbers'. Which printed Spanish sentence proves washing happens earlier? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A reader places the card 'Chopping vegetables' BEFORE 'Washing tomatoes and cucumbers'. Which printed Spanish sentence proves washing happens earlier? Answer with a single key word, number, tap, or card choice.",
-    "A reader places the card 'Chopping vegetables' BEFORE 'Washing tomatoes and cucumbers'. Which printed Spanish sentence proves washing happens earlier? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful short illustrated Spanish storybooks, printed time-cue cards (Primero, Después, Más tarde, Finalmente), and 3-event sequencing boards on the desk, a reader places the card 'Chopping vegetables' BEFORE 'Washing tomatoes and cucumbers'. Which printed Spanish sentence proves washing happens earlier? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-story-events-reteach", title: "Put a printed story's events in order: another way in",
     skillId: S_aivoWorldLanguages4SequenceStoryEvents, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-sequence-story-events","steps"],
@@ -1513,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "Let's underline every Spanish time signal in the printed passage before touching a single event card! Draw a box around 'Primero', 'Después', 'Más tarde', and 'Finalmente'. Now read just the boxed word plus the verb right after it: Primero → lavan (wash), Después → cortan (cut), Más tarde → añaden (add), Finalmente → comparten (share). Line up your picture cards to match those four verbs in order. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's underline every Spanish time signal in the printed passage before touching a single event card! Draw a box around 'Primero', 'Después', 'Más tarde', and 'Finalmente'. Now read just the boxed word plus the verb right after it: Primero → lavan (wash), Después → cortan (cut), Más tarde → añaden (add), Finalmente → comparten (share). Line up your picture cards to match those four verbs in order. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's underline every Spanish time signal in the printed passage before touching a single event card! Draw a box around 'Primero', 'Después', 'Más tarde', and 'Finalmente'. Now read just the boxed word plus the verb right after it: Primero → lavan (wash), Después → cortan (cut), Más tarde → añaden (add), Finalmente → comparten (share). Line up your picture cards to match those four verbs in order. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful short illustrated Spanish storybooks, printed time-cue cards (Primero, Después, Más tarde, Finalmente), and 3-event sequencing boards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's underline every Spanish time signal in the printed passage before touching a single event card! Draw a box around 'Primero', 'Después', 'Más tarde', and 'Finalmente'. Now read just the boxed word plus the verb right after it: Primero → lavan (wash), Después → cortan (cut), Más tarde → añaden (add), Finalmente → comparten (share). Line up your picture cards to match those four verbs in order.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-story-events-transfer", title: "Put a printed story's events in order: following a printed Spanish craft story in library",
     skillId: S_aivoWorldLanguages4SequenceStoryEvents, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -1528,10 +1325,8 @@ const activities: Activity[] = [
   }, [
     "Read this mini-story: 'Primero, Clara busca hojas secas en el parque. Luego, pega las hojas en una cartulina blanca. Al final, escribe el nombre de cada árbol.' Which transition cue connects collecting leaves to gluing them onto poster board? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this mini-story: 'Primero, Clara busca hojas secas en el parque. Luego, pega las hojas en una cartulina blanca. Al final, escribe el nombre de cada árbol.' Which transition cue connects collecting leaves to gluing them onto poster board? Answer with a single key word, number, tap, or card choice.",
-    "Read this mini-story: 'Primero, Clara busca hojas secas en el parque. Luego, pega las hojas en una cartulina blanca. Al final, escribe el nombre de cada árbol.' Which transition cue connects collecting leaves to gluing them onto poster board? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful short illustrated Spanish storybooks, printed time-cue cards (Primero, Después, Más tarde, Finalmente), and 3-event sequencing boards on the desk, read this mini-story: 'Primero, Clara busca hojas secas en el parque. Luego, pega las hojas en una cartulina blanca. Al final, escribe el nombre de cada árbol.' Which transition cue connects collecting leaves to gluing them onto poster board? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-sequence-story-events-show", title: "Put a printed story's events in order: show what you know",
     skillId: S_aivoWorldLanguages4SequenceStoryEvents, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-sequence-story-events","rubric-cards","help-cards"],
@@ -1543,10 +1338,8 @@ const activities: Activity[] = [
   }, [
     "Read this short Spanish story: 'Primero, el club de arte mezcla pintura azul y amarilla. Después, pintan un río verde en el mural. Finalmente, limpian los pinceles con agua.' Which ordered event list AND matched transition sentence are both accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this short Spanish story: 'Primero, el club de arte mezcla pintura azul y amarilla. Después, pintan un río verde en el mural. Finalmente, limpian los pinceles con agua.' Which ordered event list AND matched transition sentence are both accurate? Answer with a single key word, number, tap, or card choice.",
-    "Read this short Spanish story: 'Primero, el club de arte mezcla pintura azul y amarilla. Después, pintan un río verde en el mural. Finalmente, limpian los pinceles con agua.' Which ordered event list AND matched transition sentence are both accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful short illustrated Spanish storybooks, printed time-cue cards (Primero, Después, Más tarde, Finalmente), and 3-event sequencing boards on the desk, read this short Spanish story: 'Primero, el club de arte mezcla pintura azul y amarilla. Después, pintan un río verde en el mural. Finalmente, limpian los pinceles con agua.' Which ordered event list AND matched transition sentence are both accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-spell-without-model-instruction", title: "Write a practiced word with its marks: worked example",
     skillId: S_aivoWorldLanguages4SpellWithoutModel, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-spell-without-model","steps"],
@@ -1555,10 +1348,8 @@ const activities: Activity[] = [
   }, [
     "In Spanish, accent marks (tildes), the wave over ñ, and the two dots over ü are not optional decorations — they protect the sound and exact meaning of a word! Look how much a single mark matters: 'papá' with an accent on the last a means dad, while 'papa' without an accent means potato! Similarly, 'sí' means yes while 'si' means if, 'él' means he while 'el' means the, 'mañana' needs ñ for its /ny/ sound, and 'pingüino' needs ü so you pronounce the u sound (/gwee/). When spelling practiced words without a model, check every special mark carefully. Follow the worked example step by step; replay or pause any part before continuing.",
     "In Spanish, accent marks (tildes), the wave over ñ, and the two dots over ü are not optional decorations — they protect the sound and exact meaning of a word! Look how much a single mark matters: 'papá' with an accent on the last a means dad, while 'papa' without an accent means potato! Similarly, 'sí' means yes while 'si' means if, 'él' means he while 'el' means the, 'mañana' needs ñ for its /ny/ sound, and 'pingüino' needs ü so you pronounce the u sound (/gwee/). When spelling practiced words without a model, check every special mark carefully. Listen or read along; use a key word, tap, or card when ready.",
-    "In Spanish, accent marks (tildes), the wave over ñ, and the two dots over ü are not optional decorations — they protect the sound and exact meaning of a word! Look how much a single mark matters: 'papá' with an accent on the last a means dad, while 'papa' without an accent means potato! Similarly, 'sí' means yes while 'si' means if, 'él' means he while 'el' means the, 'mañana' needs ñ for its /ny/ sound, and 'pingüino' needs ü so you pronounce the u sound (/gwee/). When spelling practiced words without a model, check every special mark carefully. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful picture-prompt spelling cards, Spanish diacritic tiles (á, é, í, ó, ú, ñ, ü), whiteboards, and accessible Spanish keyboards mirroring the lesson board while reading aloud; no response is required yet. Say: In Spanish, accent marks (tildes), the wave over ñ, and the two dots over ü are not optional decorations — they protect the sound and exact meaning of a word! Look how much a single mark matters: 'papá' with an accent on the last a means dad, while 'papa' without an accent means potato! Similarly, 'sí' means yes while 'si' means if, 'él' means he while 'el' means the, 'mañana' needs ñ for its /ny/ sound, and 'pingüino' needs ü so you pronounce the u sound (/gwee/). When spelling practiced words without a model, check every special mark carefully.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-spell-without-model-guided", title: "Write a practiced word with its marks: guided practice",
     skillId: S_aivoWorldLanguages4SpellWithoutModel, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-spell-without-model","steps"],
@@ -1568,10 +1359,8 @@ const activities: Activity[] = [
   }, [
     "You are writing a Mother's and Father's Day card in Spanish without a printed model and want to spell the word meaning 'dad' — NOT 'potato'. Which spelling preserves the intended meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are writing a Mother's and Father's Day card in Spanish without a printed model and want to spell the word meaning 'dad' — NOT 'potato'. Which spelling preserves the intended meaning? Answer with a single key word, number, tap, or card choice.",
-    "You are writing a Mother's and Father's Day card in Spanish without a printed model and want to spell the word meaning 'dad' — NOT 'potato'. Which spelling preserves the intended meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful picture-prompt spelling cards, Spanish diacritic tiles (á, é, í, ó, ú, ñ, ü), whiteboards, and accessible Spanish keyboards on the desk, you are writing a Mother's and Father's Day card in Spanish without a printed model and want to spell the word meaning 'dad' — NOT 'potato'. Which spelling preserves the intended meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-spell-without-model-independent", title: "Write a practiced word with its marks: independent check",
     skillId: S_aivoWorldLanguages4SpellWithoutModel, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-spell-without-model"],
@@ -1582,10 +1371,8 @@ const activities: Activity[] = [
   }, [
     "Look at a picture of a smiling penguin with no word label beneath it. Which Spanish spelling includes the special mark that keeps the /w/ sound pronounced in 'gwee'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at a picture of a smiling penguin with no word label beneath it. Which Spanish spelling includes the special mark that keeps the /w/ sound pronounced in 'gwee'? Answer with a single key word, number, tap, or card choice.",
-    "Look at a picture of a smiling penguin with no word label beneath it. Which Spanish spelling includes the special mark that keeps the /w/ sound pronounced in 'gwee'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful picture-prompt spelling cards, Spanish diacritic tiles (á, é, í, ó, ú, ñ, ü), whiteboards, and accessible Spanish keyboards on the desk, look at a picture of a smiling penguin with no word label beneath it. Which Spanish spelling includes the special mark that keeps the /w/ sound pronounced in 'gwee'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-spell-without-model-match", title: "Write a practiced word with its marks: sort and match",
     skillId: S_aivoWorldLanguages4SpellWithoutModel, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-spell-without-model"],
@@ -1601,10 +1388,8 @@ const activities: Activity[] = [
   }, [
     "Match each meaning or picture clue to the accurately spelled Spanish word with its special mark. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each meaning or picture clue to the accurately spelled Spanish word with its special mark. Tap, slide, or name each matching pair.",
-    "Match each meaning or picture clue to the accurately spelled Spanish word with its special mark. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful picture-prompt spelling cards, Spanish diacritic tiles (á, é, í, ó, ú, ñ, ü), whiteboards, and accessible Spanish keyboards on the desk, match each meaning or picture clue to the accurately spelled Spanish word with its special mark. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-spell-without-model-check", title: "Write a practiced word with its marks: formative check",
     skillId: S_aivoWorldLanguages4SpellWithoutModel, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-spell-without-model","rubric-cards"],
@@ -1615,10 +1400,8 @@ const activities: Activity[] = [
   }, [
     "A student writes from memory: 'El tiene un lapiz y escucha musica.' Which revised version restores ALL three missing Spanish accent marks accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes from memory: 'El tiene un lapiz y escucha musica.' Which revised version restores ALL three missing Spanish accent marks accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student writes from memory: 'El tiene un lapiz y escucha musica.' Which revised version restores ALL three missing Spanish accent marks accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful picture-prompt spelling cards, Spanish diacritic tiles (á, é, í, ó, ú, ñ, ü), whiteboards, and accessible Spanish keyboards on the desk, a student writes from memory: 'El tiene un lapiz y escucha musica.' Which revised version restores ALL three missing Spanish accent marks accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-spell-without-model-reteach", title: "Write a practiced word with its marks: another way in",
     skillId: S_aivoWorldLanguages4SpellWithoutModel, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-spell-without-model","steps"],
@@ -1627,10 +1410,8 @@ const activities: Activity[] = [
   }, [
     "Let's use a two-pass spelling check whenever you write or type Spanish words without a model. Pass 1: spell the base letters smoothly by syllables — ma-ña-na, lá-piz, ár-bol, sá-ba-do. Pass 2: run the Special Mark Scanner! Ask three quick questions: (1) Do I hear /ny/? Add ñ (mañana, niña, piña). (2) Do I hear /gwee/? Add ü (pingüino). (3) Does the word need an accent mark to keep its meaning or stress right (papá, sí, él, lápiz, música)? Scanning once before finishing locks in accurate Spanish spelling. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's use a two-pass spelling check whenever you write or type Spanish words without a model. Pass 1: spell the base letters smoothly by syllables — ma-ña-na, lá-piz, ár-bol, sá-ba-do. Pass 2: run the Special Mark Scanner! Ask three quick questions: (1) Do I hear /ny/? Add ñ (mañana, niña, piña). (2) Do I hear /gwee/? Add ü (pingüino). (3) Does the word need an accent mark to keep its meaning or stress right (papá, sí, él, lápiz, música)? Scanning once before finishing locks in accurate Spanish spelling. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's use a two-pass spelling check whenever you write or type Spanish words without a model. Pass 1: spell the base letters smoothly by syllables — ma-ña-na, lá-piz, ár-bol, sá-ba-do. Pass 2: run the Special Mark Scanner! Ask three quick questions: (1) Do I hear /ny/? Add ñ (mañana, niña, piña). (2) Do I hear /gwee/? Add ü (pingüino). (3) Does the word need an accent mark to keep its meaning or stress right (papá, sí, él, lápiz, música)? Scanning once before finishing locks in accurate Spanish spelling. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful picture-prompt spelling cards, Spanish diacritic tiles (á, é, í, ó, ú, ñ, ü), whiteboards, and accessible Spanish keyboards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's use a two-pass spelling check whenever you write or type Spanish words without a model. Pass 1: spell the base letters smoothly by syllables — ma-ña-na, lá-piz, ár-bol, sá-ba-do. Pass 2: run the Special Mark Scanner! Ask three quick questions: (1) Do I hear /ny/? Add ñ (mañana, niña, piña). (2) Do I hear /gwee/? Add ü (pingüino). (3) Does the word need an accent mark to keep its meaning or stress right (papá, sí, él, lápiz, música)? Scanning once before finishing locks in accurate Spanish spelling.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-spell-without-model-transfer", title: "Write a practiced word with its marks: labeling a classroom calendar and supply bins",
     skillId: S_aivoWorldLanguages4SpellWithoutModel, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -1642,10 +1423,8 @@ const activities: Activity[] = [
   }, [
     "Without a printed word wall, you label Saturday on the Spanish class calendar and the pencil bin. Which pair spells both practiced words with their required accent marks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Without a printed word wall, you label Saturday on the Spanish class calendar and the pencil bin. Which pair spells both practiced words with their required accent marks? Answer with a single key word, number, tap, or card choice.",
-    "Without a printed word wall, you label Saturday on the Spanish class calendar and the pencil bin. Which pair spells both practiced words with their required accent marks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful picture-prompt spelling cards, Spanish diacritic tiles (á, é, í, ó, ú, ñ, ü), whiteboards, and accessible Spanish keyboards on the desk, without a printed word wall, you label Saturday on the Spanish class calendar and the pencil bin. Which pair spells both practiced words with their required accent marks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-spell-without-model-show", title: "Write a practiced word with its marks: show what you know",
     skillId: S_aivoWorldLanguages4SpellWithoutModel, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-spell-without-model","rubric-cards","help-cards"],
@@ -1657,10 +1436,8 @@ const activities: Activity[] = [
   }, [
     "Given three pictures without printed words — (1) dad, (2) tree, (3) tomorrow/morning calendar — which trio spells all three Spanish words accurately with every required mark? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Given three pictures without printed words — (1) dad, (2) tree, (3) tomorrow/morning calendar — which trio spells all three Spanish words accurately with every required mark? Answer with a single key word, number, tap, or card choice.",
-    "Given three pictures without printed words — (1) dad, (2) tree, (3) tomorrow/morning calendar — which trio spells all three Spanish words accurately with every required mark? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful picture-prompt spelling cards, Spanish diacritic tiles (á, é, í, ó, ú, ñ, ü), whiteboards, and accessible Spanish keyboards on the desk, given three pictures without printed words — (1) dad, (2) tree, (3) tomorrow/morning calendar — which trio spells all three Spanish words accurately with every required mark? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-write-simple-invitation-instruction", title: "Write a message a reader can act on: worked example",
     skillId: S_aivoWorldLanguages4WriteSimpleInvitation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-write-simple-invitation","steps"],
@@ -1669,10 +1446,8 @@ const activities: Activity[] = [
   }, [
     "A great Spanish invitation or thank-you note lets your reader know right away who it is for, why you are writing, and what to do next! Start with a warm opening matching your reader ('Querida Sofía,' for a female friend, 'Querido Mateo,' for a male friend, or '¡Hola, amigos!' for a group). For an invitation, include the three action details your guest needs: Qué (what event), Cuándo (day, date, and time), and Dónde (where). For a thank-you note, say 'Muchas gracias por...' and name the exact gift or help. Finish with a friendly closing like 'Un abrazo,' or 'Hasta pronto,' and sign your name. Follow the worked example step by step; replay or pause any part before continuing.",
     "A great Spanish invitation or thank-you note lets your reader know right away who it is for, why you are writing, and what to do next! Start with a warm opening matching your reader ('Querida Sofía,' for a female friend, 'Querido Mateo,' for a male friend, or '¡Hola, amigos!' for a group). For an invitation, include the three action details your guest needs: Qué (what event), Cuándo (day, date, and time), and Dónde (where). For a thank-you note, say 'Muchas gracias por...' and name the exact gift or help. Finish with a friendly closing like 'Un abrazo,' or 'Hasta pronto,' and sign your name. Listen or read along; use a key word, tap, or card when ready.",
-    "A great Spanish invitation or thank-you note lets your reader know right away who it is for, why you are writing, and what to do next! Start with a warm opening matching your reader ('Querida Sofía,' for a female friend, 'Querido Mateo,' for a male friend, or '¡Hola, amigos!' for a group). For an invitation, include the three action details your guest needs: Qué (what event), Cuándo (day, date, and time), and Dónde (where). For a thank-you note, say 'Muchas gracias por...' and name the exact gift or help. Finish with a friendly closing like 'Un abrazo,' or 'Hasta pronto,' and sign your name. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish invitation and thank-you card templates, opening/closing phrase bank, event-detail checklist (Qué / Cuándo / Dónde), and writing or typing boards mirroring the lesson board while reading aloud; no response is required yet. Say: A great Spanish invitation or thank-you note lets your reader know right away who it is for, why you are writing, and what to do next! Start with a warm opening matching your reader ('Querida Sofía,' for a female friend, 'Querido Mateo,' for a male friend, or '¡Hola, amigos!' for a group). For an invitation, include the three action details your guest needs: Qué (what event), Cuándo (day, date, and time), and Dónde (where). For a thank-you note, say 'Muchas gracias por...' and name the exact gift or help. Finish with a friendly closing like 'Un abrazo,' or 'Hasta pronto,' and sign your name.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-write-simple-invitation-guided", title: "Write a message a reader can act on: guided practice",
     skillId: S_aivoWorldLanguages4WriteSimpleInvitation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-write-simple-invitation","steps"],
@@ -1682,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "Look at Mateo's Sample Spanish Invitation to Sofía. Which piece of information tells Sofía WHERE to go? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Mateo's Sample Spanish Invitation to Sofía. Which piece of information tells Sofía WHERE to go? Answer with a single key word, number, tap, or card choice.",
-    "Look at Mateo's Sample Spanish Invitation to Sofía. Which piece of information tells Sofía WHERE to go? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish invitation and thank-you card templates, opening/closing phrase bank, event-detail checklist (Qué / Cuándo / Dónde), and writing or typing boards on the desk, look at Mateo's Sample Spanish Invitation to Sofía. Which piece of information tells Sofía WHERE to go? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-write-simple-invitation-independent", title: "Write a message a reader can act on: independent check",
     skillId: S_aivoWorldLanguages4WriteSimpleInvitation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-write-simple-invitation"],
@@ -1696,10 +1469,8 @@ const activities: Activity[] = [
   }, [
     "You want to write a Spanish invitation to your friend Luis for a park picnic on Sunday, May 5 at 2:00 PM. Which draft includes a fitting opening, all three action details (what, when, where), and a closing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to write a Spanish invitation to your friend Luis for a park picnic on Sunday, May 5 at 2:00 PM. Which draft includes a fitting opening, all three action details (what, when, where), and a closing? Answer with a single key word, number, tap, or card choice.",
-    "You want to write a Spanish invitation to your friend Luis for a park picnic on Sunday, May 5 at 2:00 PM. Which draft includes a fitting opening, all three action details (what, when, where), and a closing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish invitation and thank-you card templates, opening/closing phrase bank, event-detail checklist (Qué / Cuándo / Dónde), and writing or typing boards on the desk, you want to write a Spanish invitation to your friend Luis for a park picnic on Sunday, May 5 at 2:00 PM. Which draft includes a fitting opening, all three action details (what, when, where), and a closing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-write-simple-invitation-match", title: "Write a message a reader can act on: sort and match",
     skillId: S_aivoWorldLanguages4WriteSimpleInvitation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-write-simple-invitation"],
@@ -1715,10 +1486,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish note line to its structural part in an invitation or thank-you card. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish note line to its structural part in an invitation or thank-you card. Tap, slide, or name each matching pair.",
-    "Match each Spanish note line to its structural part in an invitation or thank-you card. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Spanish invitation and thank-you card templates, opening/closing phrase bank, event-detail checklist (Qué / Cuándo / Dónde), and writing or typing boards on the desk, match each Spanish note line to its structural part in an invitation or thank-you card. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-write-simple-invitation-check", title: "Write a message a reader can act on: formative check",
     skillId: S_aivoWorldLanguages4WriteSimpleInvitation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-write-simple-invitation","rubric-cards"],
@@ -1729,10 +1498,8 @@ const activities: Activity[] = [
   }, [
     "Read this student's invitation draft: '¡Hola, Ana! Te invito a jugar al ajedrez en el parque. Hasta pronto, Leo.' Why can Ana NOT yet act on this invitation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this student's invitation draft: '¡Hola, Ana! Te invito a jugar al ajedrez en el parque. Hasta pronto, Leo.' Why can Ana NOT yet act on this invitation? Answer with a single key word, number, tap, or card choice.",
-    "Read this student's invitation draft: '¡Hola, Ana! Te invito a jugar al ajedrez en el parque. Hasta pronto, Leo.' Why can Ana NOT yet act on this invitation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish invitation and thank-you card templates, opening/closing phrase bank, event-detail checklist (Qué / Cuándo / Dónde), and writing or typing boards on the desk, read this student's invitation draft: '¡Hola, Ana! Te invito a jugar al ajedrez en el parque. Hasta pronto, Leo.' Why can Ana NOT yet act on this invitation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-write-simple-invitation-reteach", title: "Write a message a reader can act on: another way in",
     skillId: S_aivoWorldLanguages4WriteSimpleInvitation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-4-write-simple-invitation","steps"],
@@ -1741,10 +1508,8 @@ const activities: Activity[] = [
   }, [
     "Let's check every card with a 4-box note builder before you deliver it! Box 1 (Opening): 'Querido/a [Nombre],' or '¡Hola, [Nombre]!'. Box 2 (Purpose): 'Te invito a...' OR 'Muchas gracias por...'. Box 3 (Key Details): for invitations add day + time + place; for thank-you notes add one nice sentence about the gift ('¡Me gusta mucho!'). Box 4 (Closing + Name): 'Un abrazo,' or 'Hasta pronto,' plus your name. Checking all four boxes guarantees your reader can act right away! Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's check every card with a 4-box note builder before you deliver it! Box 1 (Opening): 'Querido/a [Nombre],' or '¡Hola, [Nombre]!'. Box 2 (Purpose): 'Te invito a...' OR 'Muchas gracias por...'. Box 3 (Key Details): for invitations add day + time + place; for thank-you notes add one nice sentence about the gift ('¡Me gusta mucho!'). Box 4 (Closing + Name): 'Un abrazo,' or 'Hasta pronto,' plus your name. Checking all four boxes guarantees your reader can act right away! Listen or read along; use a key word, tap, or card when ready.",
-    "Let's check every card with a 4-box note builder before you deliver it! Box 1 (Opening): 'Querido/a [Nombre],' or '¡Hola, [Nombre]!'. Box 2 (Purpose): 'Te invito a...' OR 'Muchas gracias por...'. Box 3 (Key Details): for invitations add day + time + place; for thank-you notes add one nice sentence about the gift ('¡Me gusta mucho!'). Box 4 (Closing + Name): 'Un abrazo,' or 'Hasta pronto,' plus your name. Checking all four boxes guarantees your reader can act right away! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish invitation and thank-you card templates, opening/closing phrase bank, event-detail checklist (Qué / Cuándo / Dónde), and writing or typing boards mirroring the lesson board while reading aloud; no response is required yet. Say: Let's check every card with a 4-box note builder before you deliver it! Box 1 (Opening): 'Querido/a [Nombre],' or '¡Hola, [Nombre]!'. Box 2 (Purpose): 'Te invito a...' OR 'Muchas gracias por...'. Box 3 (Key Details): for invitations add day + time + place; for thank-you notes add one nice sentence about the gift ('¡Me gusta mucho!'). Box 4 (Closing + Name): 'Un abrazo,' or 'Hasta pronto,' plus your name. Checking all four boxes guarantees your reader can act right away!",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-write-simple-invitation-transfer", title: "Write a message a reader can act on: inviting a partner class to a science showcase",
     skillId: S_aivoWorldLanguages4WriteSimpleInvitation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g4-transfer","band:3-5"],
@@ -1756,10 +1521,8 @@ const activities: Activity[] = [
   }, [
     "Your class sends a Spanish invitation to Grade 3 for a plant exhibit on Wednesday, April 9 at 10:00 in Room 12. Which note gives the partner class every detail they need? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class sends a Spanish invitation to Grade 3 for a plant exhibit on Wednesday, April 9 at 10:00 in Room 12. Which note gives the partner class every detail they need? Answer with a single key word, number, tap, or card choice.",
-    "Your class sends a Spanish invitation to Grade 3 for a plant exhibit on Wednesday, April 9 at 10:00 in Room 12. Which note gives the partner class every detail they need? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish invitation and thank-you card templates, opening/closing phrase bank, event-detail checklist (Qué / Cuándo / Dónde), and writing or typing boards on the desk, your class sends a Spanish invitation to Grade 3 for a plant exhibit on Wednesday, April 9 at 10:00 in Room 12. Which note gives the partner class every detail they need? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
-  remActivity({
+  ], "3-5", "world-languages-g4", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g4-aivo-world-languages-4-write-simple-invitation-show", title: "Write a message a reader can act on: show what you know",
     skillId: S_aivoWorldLanguages4WriteSimpleInvitation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-4-write-simple-invitation","rubric-cards","help-cards"],
@@ -1771,9 +1534,7 @@ const activities: Activity[] = [
   }, [
     "Your aunt Clara sent you a Spanish comic book for your birthday. Which thank-you note includes a suitable opening, clear thanks naming the gift, a warm reaction, and a fitting closing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your aunt Clara sent you a Spanish comic book for your birthday. Which thank-you note includes a suitable opening, clear thanks naming the gift, a warm reaction, and a fitting closing? Answer with a single key word, number, tap, or card choice.",
-    "Your aunt Clara sent you a Spanish comic book for your birthday. Which thank-you note includes a suitable opening, clear thanks naming the gift, a warm reaction, and a fitting closing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish invitation and thank-you card templates, opening/closing phrase bank, event-detail checklist (Qué / Cuándo / Dónde), and writing or typing boards on the desk, your aunt Clara sent you a Spanish comic book for your birthday. Which thank-you note includes a suitable opening, clear thanks naming the gift, a warm reaction, and a fitting closing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "world-languages-g4"),
+  ], "3-5", "world-languages-g4", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1793,7 +1554,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("World Languages (Spanish) · Grade 4 · Skill Lessons · Fall 2026", "3-5", "etymology history cards, real-world sign and menu clippings, two-column word-journey charts, and AAC cards; place-illustration sketch cards (classroom, park, favorite day), Spanish place-and-weather word mats, and writing/typing strips; labeled map of Spanish-speaking countries and regions, attributed cultural source cards, and map-pin markers"),
+  levelAdaptations: remWaveLevelAdaptations("World Languages (Spanish) · Grade 4 · Skill Lessons · Fall 2026", "3-5", "etymology history cards, real-world sign and menu clippings, two-column word-journey charts, and AAC cards; place-illustration sketch cards (classroom, park, favorite day), Spanish place-and-weather word mats, and writing/typing strips; labeled map of Spanish-speaking countries and regions, attributed cultural source cards, and map-pin markers", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

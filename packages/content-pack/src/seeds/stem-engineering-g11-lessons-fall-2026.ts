@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 6 skill(s) in `k12w2-engineering-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -45,8 +44,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-engineering-11-verify-gate-truth-tables", "Test every input case of a logic gate", "STEM and Engineering · Grade 11 · Skill Lessons · Fall 2026 · Grade 11", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Test every input case of a logic gate: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-draw-moment-diagrams-instruction", title: "Locate bending demand along a beam: worked example",
     skillId: S_aivoEngineering11DrawMomentDiagrams, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-draw-moment-diagrams","steps"],
@@ -55,10 +56,8 @@ const activities: Activity[] = [
   }, [
     "Engineers draw shear V(x) and bending-moment M(x) diagrams to map internal slicing and bending demands across every meter of a beam before choosing its cross-section. First, solve support reactions using rotational equilibrium (Sum M = 0) and vertical equilibrium (Sum F_y = 0). Moving left to right, the shear diagram steps upward at support reactions, stays horizontal across unloaded spans, drops linearly under distributed loads, and jumps down at concentrated loads. Because the change in bending moment between two points equals the area under the shear diagram, peak bending moment always occurs exactly where the shear diagram crosses zero—pinpointing the exact cross-section where a uniform beam will fracture first. Follow the worked example step by step; replay or pause any part before continuing.",
     "Engineers draw shear V(x) and bending-moment M(x) diagrams to map internal slicing and bending demands across every meter of a beam before choosing its cross-section. First, solve support reactions using rotational equilibrium (Sum M = 0) and vertical equilibrium (Sum F_y = 0). Moving left to right, the shear diagram steps upward at support reactions, stays horizontal across unloaded spans, drops linearly under distributed loads, and jumps down at concentrated loads. Because the change in bending moment between two points equals the area under the shear diagram, peak bending moment always occurs exactly where the shear diagram crosses zero—pinpointing the exact cross-section where a uniform beam will fracture first. Listen or read along; use a key word, tap, or card when ready.",
-    "Engineers draw shear V(x) and bending-moment M(x) diagrams to map internal slicing and bending demands across every meter of a beam before choosing its cross-section. First, solve support reactions using rotational equilibrium (Sum M = 0) and vertical equilibrium (Sum F_y = 0). Moving left to right, the shear diagram steps upward at support reactions, stays horizontal across unloaded spans, drops linearly under distributed loads, and jumps down at concentrated loads. Because the change in bending moment between two points equals the area under the shear diagram, peak bending moment always occurs exactly where the shear diagram crosses zero—pinpointing the exact cross-section where a uniform beam will fracture first. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful simply supported beam test rig, 300 N loading frame, shear-and-moment coordinate templates, graph paper, and strain-gauge demo beam mirroring the lesson board while reading aloud; no response is required yet. Say: Engineers draw shear V(x) and bending-moment M(x) diagrams to map internal slicing and bending demands across every meter of a beam before choosing its cross-section. First, solve support reactions using rotational equilibrium (Sum M = 0) and vertical equilibrium (Sum F_y = 0). Moving left to right, the shear diagram steps upward at support reactions, stays horizontal across unloaded spans, drops linearly under distributed loads, and jumps down at concentrated loads. Because the change in bending moment between two points equals the area under the shear diagram, peak bending moment always occurs exactly where the shear diagram crosses zero—pinpointing the exact cross-section where a uniform beam will fracture first.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-draw-moment-diagrams-guided", title: "Locate bending demand along a beam: guided practice",
     skillId: S_aivoEngineering11DrawMomentDiagrams, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-draw-moment-diagrams","steps"],
@@ -68,10 +67,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Simply Supported Beam worksheet (P = 300 N at x = 2.0 m on a 6.0 m span). Why does the bending-moment diagram peak at x = 2.0 m rather than at the geometric midspan x = 3.0 m? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Simply Supported Beam worksheet (P = 300 N at x = 2.0 m on a 6.0 m span). Why does the bending-moment diagram peak at x = 2.0 m rather than at the geometric midspan x = 3.0 m? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Simply Supported Beam worksheet (P = 300 N at x = 2.0 m on a 6.0 m span). Why does the bending-moment diagram peak at x = 2.0 m rather than at the geometric midspan x = 3.0 m? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simply supported beam test rig, 300 N loading frame, shear-and-moment coordinate templates, graph paper, and strain-gauge demo beam on the desk, inspect the Simply Supported Beam worksheet (P = 300 N at x = 2.0 m on a 6.0 m span). Why does the bending-moment diagram peak at x = 2.0 m rather than at the geometric midspan x = 3.0 m? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-draw-moment-diagrams-independent", title: "Locate bending demand along a beam: independent check",
     skillId: S_aivoEngineering11DrawMomentDiagrams, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-draw-moment-diagrams"],
@@ -81,10 +78,8 @@ const activities: Activity[] = [
   }, [
     "A simply supported 4.0 m beam carries a uniform distributed load w = 50 N/m across its entire length (total load 200 N, R_A = R_B = 100 N). Where does shear cross zero, and what is the maximum bending moment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A simply supported 4.0 m beam carries a uniform distributed load w = 50 N/m across its entire length (total load 200 N, R_A = R_B = 100 N). Where does shear cross zero, and what is the maximum bending moment? Answer with a single key word, number, tap, or card choice.",
-    "A simply supported 4.0 m beam carries a uniform distributed load w = 50 N/m across its entire length (total load 200 N, R_A = R_B = 100 N). Where does shear cross zero, and what is the maximum bending moment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simply supported beam test rig, 300 N loading frame, shear-and-moment coordinate templates, graph paper, and strain-gauge demo beam on the desk, a simply supported 4.0 m beam carries a uniform distributed load w = 50 N/m across its entire length (total load 200 N, R_A = R_B = 100 N). Where does shear cross zero, and what is the maximum bending moment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-draw-moment-diagrams-match", title: "Locate bending demand along a beam: sort and match",
     skillId: S_aivoEngineering11DrawMomentDiagrams, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-draw-moment-diagrams"],
@@ -99,10 +94,8 @@ const activities: Activity[] = [
   }, [
     "Match each feature of a beam's shear and bending-moment diagrams to the physical rule behind it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each feature of a beam's shear and bending-moment diagrams to the physical rule behind it. Tap, slide, or name each matching pair.",
-    "Match each feature of a beam's shear and bending-moment diagrams to the physical rule behind it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful simply supported beam test rig, 300 N loading frame, shear-and-moment coordinate templates, graph paper, and strain-gauge demo beam on the desk, match each feature of a beam's shear and bending-moment diagrams to the physical rule behind it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-draw-moment-diagrams-check", title: "Locate bending demand along a beam: formative check",
     skillId: S_aivoEngineering11DrawMomentDiagrams, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-draw-moment-diagrams","rubric-cards"],
@@ -112,10 +105,8 @@ const activities: Activity[] = [
   }, [
     "On the 6.0 m asymmetric beam worksheet, what is the internal bending moment at x = 4.0 m (two meters from roller support B)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On the 6.0 m asymmetric beam worksheet, what is the internal bending moment at x = 4.0 m (two meters from roller support B)? Answer with a single key word, number, tap, or card choice.",
-    "On the 6.0 m asymmetric beam worksheet, what is the internal bending moment at x = 4.0 m (two meters from roller support B)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simply supported beam test rig, 300 N loading frame, shear-and-moment coordinate templates, graph paper, and strain-gauge demo beam on the desk, on the 6.0 m asymmetric beam worksheet, what is the internal bending moment at x = 4.0 m (two meters from roller support B)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-draw-moment-diagrams-reteach", title: "Locate bending demand along a beam: another way in",
     skillId: S_aivoEngineering11DrawMomentDiagrams, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-draw-moment-diagrams","steps"],
@@ -124,10 +115,8 @@ const activities: Activity[] = [
   }, [
     "Think of drawing V(x) and M(x) as two linked bookkeeping charts running left to right. The shear chart tracks net vertical force pushing upward on the left segment: jump up by R_A at x = 0, step down by P at the load, and jump back up by R_B to land on zero at the far end. Then the moment chart simply adds up the signed area under the shear chart: positive shear area climbs uphill, negative shear area slopes downhill back to zero at the roller. Anywhere shear crosses zero marks the summit of bending stress—and in a downward-sagging beam, the top face squeezes while the bottom face stretches to cracking. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of drawing V(x) and M(x) as two linked bookkeeping charts running left to right. The shear chart tracks net vertical force pushing upward on the left segment: jump up by R_A at x = 0, step down by P at the load, and jump back up by R_B to land on zero at the far end. Then the moment chart simply adds up the signed area under the shear chart: positive shear area climbs uphill, negative shear area slopes downhill back to zero at the roller. Anywhere shear crosses zero marks the summit of bending stress—and in a downward-sagging beam, the top face squeezes while the bottom face stretches to cracking. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of drawing V(x) and M(x) as two linked bookkeeping charts running left to right. The shear chart tracks net vertical force pushing upward on the left segment: jump up by R_A at x = 0, step down by P at the load, and jump back up by R_B to land on zero at the far end. Then the moment chart simply adds up the signed area under the shear chart: positive shear area climbs uphill, negative shear area slopes downhill back to zero at the roller. Anywhere shear crosses zero marks the summit of bending stress—and in a downward-sagging beam, the top face squeezes while the bottom face stretches to cracking. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful simply supported beam test rig, 300 N loading frame, shear-and-moment coordinate templates, graph paper, and strain-gauge demo beam mirroring the lesson board while reading aloud; no response is required yet. Say: Think of drawing V(x) and M(x) as two linked bookkeeping charts running left to right. The shear chart tracks net vertical force pushing upward on the left segment: jump up by R_A at x = 0, step down by P at the load, and jump back up by R_B to land on zero at the far end. Then the moment chart simply adds up the signed area under the shear chart: positive shear area climbs uphill, negative shear area slopes downhill back to zero at the roller. Anywhere shear crosses zero marks the summit of bending stress—and in a downward-sagging beam, the top face squeezes while the bottom face stretches to cracking.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-draw-moment-diagrams-transfer", title: "Locate bending demand along a beam: temporary pedestrian timber plank",
     skillId: S_aivoEngineering11DrawMomentDiagrams, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g11-transfer","band:9-12"],
@@ -138,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "A construction crew parks an 800 N wheeled generator at the midspan (x = 2.0 m) of a simply supported 4.0 m plank (M_max = P*L / 4 = 800 N*m). If they roll the generator to x = 1.0 m from one support, how does peak bending moment change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A construction crew parks an 800 N wheeled generator at the midspan (x = 2.0 m) of a simply supported 4.0 m plank (M_max = P*L / 4 = 800 N*m). If they roll the generator to x = 1.0 m from one support, how does peak bending moment change? Answer with a single key word, number, tap, or card choice.",
-    "A construction crew parks an 800 N wheeled generator at the midspan (x = 2.0 m) of a simply supported 4.0 m plank (M_max = P*L / 4 = 800 N*m). If they roll the generator to x = 1.0 m from one support, how does peak bending moment change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simply supported beam test rig, 300 N loading frame, shear-and-moment coordinate templates, graph paper, and strain-gauge demo beam on the desk, a construction crew parks an 800 N wheeled generator at the midspan (x = 2.0 m) of a simply supported 4.0 m plank (M_max = P*L / 4 = 800 N*m). If they roll the generator to x = 1.0 m from one support, how does peak bending moment change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-draw-moment-diagrams-show", title: "Locate bending demand along a beam: show what you know",
     skillId: S_aivoEngineering11DrawMomentDiagrams, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-draw-moment-diagrams","rubric-cards","help-cards"],
@@ -152,10 +139,8 @@ const activities: Activity[] = [
   }, [
     "If the 6.0 m beam from the worksheet (P = 300 N at x = 2.0 m) is made of uniform brittle wood loaded to fracture, where will the crack initiate and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "If the 6.0 m beam from the worksheet (P = 300 N at x = 2.0 m) is made of uniform brittle wood loaded to fracture, where will the crack initiate and why? Answer with a single key word, number, tap, or card choice.",
-    "If the 6.0 m beam from the worksheet (P = 300 N at x = 2.0 m) is made of uniform brittle wood loaded to fracture, where will the crack initiate and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simply supported beam test rig, 300 N loading frame, shear-and-moment coordinate templates, graph paper, and strain-gauge demo beam on the desk, if the 6.0 m beam from the worksheet (P = 300 N at x = 2.0 m) is made of uniform brittle wood loaded to fracture, where will the crack initiate and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-estimate-environment-loads-instruction", title: "Size a model shelter for design loads: worked example",
     skillId: S_aivoEngineering11EstimateEnvironmentLoads, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-estimate-environment-loads","steps"],
@@ -164,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "Outdoor structures must survive changing weather, so building codes publish regional pressures (kN/m^2) for dead weight, snow accumulation, wind uplift, and lateral wind gusts. Engineers multiply each code pressure by the exact tributary surface area—roof plan area for snow and uplift, wall elevation area for horizontal wind—to obtain total forces in kilonewtons. Because environmental loads carry greater statistical uncertainty than permanent self-weight, LRFD load combinations weight snow heavily (1.2D + 1.6S) for downward crushing checks and conservatively discount dead load (0.9D - 1.0W_u) when checking whether wind can yank a lightweight shelter off its footings. Selecting the lightest member whose factored capacity clears the governing combination ensures both code safety and material economy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Outdoor structures must survive changing weather, so building codes publish regional pressures (kN/m^2) for dead weight, snow accumulation, wind uplift, and lateral wind gusts. Engineers multiply each code pressure by the exact tributary surface area—roof plan area for snow and uplift, wall elevation area for horizontal wind—to obtain total forces in kilonewtons. Because environmental loads carry greater statistical uncertainty than permanent self-weight, LRFD load combinations weight snow heavily (1.2D + 1.6S) for downward crushing checks and conservatively discount dead load (0.9D - 1.0W_u) when checking whether wind can yank a lightweight shelter off its footings. Selecting the lightest member whose factored capacity clears the governing combination ensures both code safety and material economy. Listen or read along; use a key word, tap, or card when ready.",
-    "Outdoor structures must survive changing weather, so building codes publish regional pressures (kN/m^2) for dead weight, snow accumulation, wind uplift, and lateral wind gusts. Engineers multiply each code pressure by the exact tributary surface area—roof plan area for snow and uplift, wall elevation area for horizontal wind—to obtain total forces in kilonewtons. Because environmental loads carry greater statistical uncertainty than permanent self-weight, LRFD load combinations weight snow heavily (1.2D + 1.6S) for downward crushing checks and conservatively discount dead load (0.9D - 1.0W_u) when checking whether wind can yank a lightweight shelter off its footings. Selecting the lightest member whose factored capacity clears the governing combination ensures both code safety and material economy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom structural load-code tables (dead, snow, wind uplift, wind lateral), LRFD load-combination card, post-capacity selection chart, and trailhead shelter blueprint mirroring the lesson board while reading aloud; no response is required yet. Say: Outdoor structures must survive changing weather, so building codes publish regional pressures (kN/m^2) for dead weight, snow accumulation, wind uplift, and lateral wind gusts. Engineers multiply each code pressure by the exact tributary surface area—roof plan area for snow and uplift, wall elevation area for horizontal wind—to obtain total forces in kilonewtons. Because environmental loads carry greater statistical uncertainty than permanent self-weight, LRFD load combinations weight snow heavily (1.2D + 1.6S) for downward crushing checks and conservatively discount dead load (0.9D - 1.0W_u) when checking whether wind can yank a lightweight shelter off its footings. Selecting the lightest member whose factored capacity clears the governing combination ensures both code safety and material economy.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-estimate-environment-loads-guided", title: "Size a model shelter for design loads: guided practice",
     skillId: S_aivoEngineering11EstimateEnvironmentLoads, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-estimate-environment-loads","steps"],
@@ -177,10 +160,8 @@ const activities: Activity[] = [
   }, [
     "Using the Trailhead Shelter Code Tables, verify the Gravity Governing Case (1.2D + 1.6S). What factored compressive force must each of the four equal corner posts resist? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Trailhead Shelter Code Tables, verify the Gravity Governing Case (1.2D + 1.6S). What factored compressive force must each of the four equal corner posts resist? Answer with a single key word, number, tap, or card choice.",
-    "Using the Trailhead Shelter Code Tables, verify the Gravity Governing Case (1.2D + 1.6S). What factored compressive force must each of the four equal corner posts resist? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom structural load-code tables (dead, snow, wind uplift, wind lateral), LRFD load-combination card, post-capacity selection chart, and trailhead shelter blueprint on the desk, using the Trailhead Shelter Code Tables, verify the Gravity Governing Case (1.2D + 1.6S). What factored compressive force must each of the four equal corner posts resist? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-estimate-environment-loads-independent", title: "Size a model shelter for design loads: independent check",
     skillId: S_aivoEngineering11EstimateEnvironmentLoads, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-estimate-environment-loads"],
@@ -190,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "Based on the 2.5 m Timber Post Capacity Table and the 9.0 kN per-post gravity demand, which post section is the most economical code-compliant selection? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Based on the 2.5 m Timber Post Capacity Table and the 9.0 kN per-post gravity demand, which post section is the most economical code-compliant selection? Answer with a single key word, number, tap, or card choice.",
-    "Based on the 2.5 m Timber Post Capacity Table and the 9.0 kN per-post gravity demand, which post section is the most economical code-compliant selection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom structural load-code tables (dead, snow, wind uplift, wind lateral), LRFD load-combination card, post-capacity selection chart, and trailhead shelter blueprint on the desk, based on the 2.5 m Timber Post Capacity Table and the 9.0 kN per-post gravity demand, which post section is the most economical code-compliant selection? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-estimate-environment-loads-match", title: "Size a model shelter for design loads: sort and match",
     skillId: S_aivoEngineering11EstimateEnvironmentLoads, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-estimate-environment-loads"],
@@ -208,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "Match each environmental load case on the shelter to the structural component designed to resist it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each environmental load case on the shelter to the structural component designed to resist it. Tap, slide, or name each matching pair.",
-    "Match each environmental load case on the shelter to the structural component designed to resist it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful classroom structural load-code tables (dead, snow, wind uplift, wind lateral), LRFD load-combination card, post-capacity selection chart, and trailhead shelter blueprint on the desk, match each environmental load case on the shelter to the structural component designed to resist it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-estimate-environment-loads-check", title: "Size a model shelter for design loads: formative check",
     skillId: S_aivoEngineering11EstimateEnvironmentLoads, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-estimate-environment-loads","rubric-cards"],
@@ -221,10 +198,8 @@ const activities: Activity[] = [
   }, [
     "In the Wind Uplift Anchor Case (0.9D - 1.0W_u = -4.2 kN), why does the building code multiply roof dead load D by 0.9 instead of 1.2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Wind Uplift Anchor Case (0.9D - 1.0W_u = -4.2 kN), why does the building code multiply roof dead load D by 0.9 instead of 1.2? Answer with a single key word, number, tap, or card choice.",
-    "In the Wind Uplift Anchor Case (0.9D - 1.0W_u = -4.2 kN), why does the building code multiply roof dead load D by 0.9 instead of 1.2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom structural load-code tables (dead, snow, wind uplift, wind lateral), LRFD load-combination card, post-capacity selection chart, and trailhead shelter blueprint on the desk, in the Wind Uplift Anchor Case (0.9D - 1.0W_u = -4.2 kN), why does the building code multiply roof dead load D by 0.9 instead of 1.2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-estimate-environment-loads-reteach", title: "Size a model shelter for design loads: another way in",
     skillId: S_aivoEngineering11EstimateEnvironmentLoads, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-estimate-environment-loads","steps"],
@@ -233,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "Always track units carefully when converting code tables into member sizes: pressure (kN/m^2) multiplied by tributary area (m^2) equals force (kN). Never judge a shelter on one single load case—heavy winter snow tries to crush the posts downward (1.2D + 1.6S), while a windstorm tries both to peel the roof upward (0.9D - 1.0W_u) and push the walls sideways (W_L * A_wall). Testing every required combination reveals which direction governs posts, footings, and bracing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always track units carefully when converting code tables into member sizes: pressure (kN/m^2) multiplied by tributary area (m^2) equals force (kN). Never judge a shelter on one single load case—heavy winter snow tries to crush the posts downward (1.2D + 1.6S), while a windstorm tries both to peel the roof upward (0.9D - 1.0W_u) and push the walls sideways (W_L * A_wall). Testing every required combination reveals which direction governs posts, footings, and bracing. Listen or read along; use a key word, tap, or card when ready.",
-    "Always track units carefully when converting code tables into member sizes: pressure (kN/m^2) multiplied by tributary area (m^2) equals force (kN). Never judge a shelter on one single load case—heavy winter snow tries to crush the posts downward (1.2D + 1.6S), while a windstorm tries both to peel the roof upward (0.9D - 1.0W_u) and push the walls sideways (W_L * A_wall). Testing every required combination reveals which direction governs posts, footings, and bracing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful classroom structural load-code tables (dead, snow, wind uplift, wind lateral), LRFD load-combination card, post-capacity selection chart, and trailhead shelter blueprint mirroring the lesson board while reading aloud; no response is required yet. Say: Always track units carefully when converting code tables into member sizes: pressure (kN/m^2) multiplied by tributary area (m^2) equals force (kN). Never judge a shelter on one single load case—heavy winter snow tries to crush the posts downward (1.2D + 1.6S), while a windstorm tries both to peel the roof upward (0.9D - 1.0W_u) and push the walls sideways (W_L * A_wall). Testing every required combination reveals which direction governs posts, footings, and bracing.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-estimate-environment-loads-transfer", title: "Size a model shelter for design loads: coastal bike-locker pavilion",
     skillId: S_aivoEngineering11EstimateEnvironmentLoads, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g11-transfer","band:9-12"],
@@ -247,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "A coastal bike pavilion faces zero snow (S = 0) but high lateral wind pressure of 1.4 kN/m^2 on a 5.0 m wide by 2.4 m tall side wall (12.0 m^2), putting 16.8 kN total horizontal shear across two identical end frames (8.4 kN each). What element transfers that 8.4 kN racking force into the foundation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A coastal bike pavilion faces zero snow (S = 0) but high lateral wind pressure of 1.4 kN/m^2 on a 5.0 m wide by 2.4 m tall side wall (12.0 m^2), putting 16.8 kN total horizontal shear across two identical end frames (8.4 kN each). What element transfers that 8.4 kN racking force into the foundation? Answer with a single key word, number, tap, or card choice.",
-    "A coastal bike pavilion faces zero snow (S = 0) but high lateral wind pressure of 1.4 kN/m^2 on a 5.0 m wide by 2.4 m tall side wall (12.0 m^2), putting 16.8 kN total horizontal shear across two identical end frames (8.4 kN each). What element transfers that 8.4 kN racking force into the foundation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom structural load-code tables (dead, snow, wind uplift, wind lateral), LRFD load-combination card, post-capacity selection chart, and trailhead shelter blueprint on the desk, a coastal bike pavilion faces zero snow (S = 0) but high lateral wind pressure of 1.4 kN/m^2 on a 5.0 m wide by 2.4 m tall side wall (12.0 m^2), putting 16.8 kN total horizontal shear across two identical end frames (8.4 kN each). What element transfers that 8.4 kN racking force into the foundation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-estimate-environment-loads-show", title: "Size a model shelter for design loads: show what you know",
     skillId: S_aivoEngineering11EstimateEnvironmentLoads, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-estimate-environment-loads","rubric-cards","help-cards"],
@@ -261,10 +232,8 @@ const activities: Activity[] = [
   }, [
     "A student team divides unfactored snow load (18.0 kN) by 4 posts to get 4.5 kN per post, selects Section P1 (6.5 kN), and signs off the shelter design. Which two code errors invalidate their sizing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student team divides unfactored snow load (18.0 kN) by 4 posts to get 4.5 kN per post, selects Section P1 (6.5 kN), and signs off the shelter design. Which two code errors invalidate their sizing? Answer with a single key word, number, tap, or card choice.",
-    "A student team divides unfactored snow load (18.0 kN) by 4 posts to get 4.5 kN per post, selects Section P1 (6.5 kN), and signs off the shelter design. Which two code errors invalidate their sizing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful classroom structural load-code tables (dead, snow, wind uplift, wind lateral), LRFD load-combination card, post-capacity selection chart, and trailhead shelter blueprint on the desk, a student team divides unfactored snow load (18.0 kN) by 4 posts to get 4.5 kN per post, selects Section P1 (6.5 kN), and signs off the shelter design. Which two code errors invalidate their sizing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-read-scope-waveform-instruction", title: "Take measurements from a scope trace: worked example",
     skillId: S_aivoEngineering11ReadScopeWaveform, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-read-scope-waveform","steps"],
@@ -273,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "An oscilloscope plots voltage on the vertical axis against time on the horizontal axis, turning invisible electrical signals into measurable waveforms. To extract voltage amplitude, count grid divisions vertically and multiply by the volts-per-division scale—distinguishing peak-to-peak span (V_pp, trough to crest) from single-sided peak amplitude (V_p = V_pp / 2 for a centered sine wave). To extract period T, count horizontal divisions for one repeating cycle and multiply by the time-per-division setting, then invert (f = 1 / T in seconds) to obtain frequency in hertz. Always verify that the oscilloscope's channel probe-attenuation setting matches the physical probe switch (1x vs. 10x), or every voltage readout will be off by a factor of ten. Follow the worked example step by step; replay or pause any part before continuing.",
     "An oscilloscope plots voltage on the vertical axis against time on the horizontal axis, turning invisible electrical signals into measurable waveforms. To extract voltage amplitude, count grid divisions vertically and multiply by the volts-per-division scale—distinguishing peak-to-peak span (V_pp, trough to crest) from single-sided peak amplitude (V_p = V_pp / 2 for a centered sine wave). To extract period T, count horizontal divisions for one repeating cycle and multiply by the time-per-division setting, then invert (f = 1 / T in seconds) to obtain frequency in hertz. Always verify that the oscilloscope's channel probe-attenuation setting matches the physical probe switch (1x vs. 10x), or every voltage readout will be off by a factor of ten. Listen or read along; use a key word, tap, or card when ready.",
-    "An oscilloscope plots voltage on the vertical axis against time on the horizontal axis, turning invisible electrical signals into measurable waveforms. To extract voltage amplitude, count grid divisions vertically and multiply by the volts-per-division scale—distinguishing peak-to-peak span (V_pp, trough to crest) from single-sided peak amplitude (V_p = V_pp / 2 for a centered sine wave). To extract period T, count horizontal divisions for one repeating cycle and multiply by the time-per-division setting, then invert (f = 1 / T in seconds) to obtain frequency in hertz. Always verify that the oscilloscope's channel probe-attenuation setting matches the physical probe switch (1x vs. 10x), or every voltage readout will be off by a factor of ten. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital storage oscilloscope (DSO), 10x compensated voltage probe, function generator, PWM controller module, and graticule measurement log mirroring the lesson board while reading aloud; no response is required yet. Say: An oscilloscope plots voltage on the vertical axis against time on the horizontal axis, turning invisible electrical signals into measurable waveforms. To extract voltage amplitude, count grid divisions vertically and multiply by the volts-per-division scale—distinguishing peak-to-peak span (V_pp, trough to crest) from single-sided peak amplitude (V_p = V_pp / 2 for a centered sine wave). To extract period T, count horizontal divisions for one repeating cycle and multiply by the time-per-division setting, then invert (f = 1 / T in seconds) to obtain frequency in hertz. Always verify that the oscilloscope's channel probe-attenuation setting matches the physical probe switch (1x vs. 10x), or every voltage readout will be off by a factor of ten.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-read-scope-waveform-guided", title: "Take measurements from a scope trace: guided practice",
     skillId: S_aivoEngineering11ReadScopeWaveform, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-read-scope-waveform","steps"],
@@ -286,10 +253,8 @@ const activities: Activity[] = [
   }, [
     "Read Trace A from the DSO Trace Log (2.0 V/div vertical scale, trough at -3.0 div, peak at +3.0 div). What are its peak amplitude V_p and peak-to-peak voltage V_pp? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read Trace A from the DSO Trace Log (2.0 V/div vertical scale, trough at -3.0 div, peak at +3.0 div). What are its peak amplitude V_p and peak-to-peak voltage V_pp? Answer with a single key word, number, tap, or card choice.",
-    "Read Trace A from the DSO Trace Log (2.0 V/div vertical scale, trough at -3.0 div, peak at +3.0 div). What are its peak amplitude V_p and peak-to-peak voltage V_pp? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital storage oscilloscope (DSO), 10x compensated voltage probe, function generator, PWM controller module, and graticule measurement log on the desk, read Trace A from the DSO Trace Log (2.0 V/div vertical scale, trough at -3.0 div, peak at +3.0 div). What are its peak amplitude V_p and peak-to-peak voltage V_pp? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-read-scope-waveform-independent", title: "Take measurements from a scope trace: independent check",
     skillId: S_aivoEngineering11ReadScopeWaveform, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-read-scope-waveform"],
@@ -299,10 +264,8 @@ const activities: Activity[] = [
   }, [
     "Using Trace A's horizontal timebase (0.50 ms/div) and 4.0 horizontal divisions per complete cycle, calculate its period T and frequency f. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using Trace A's horizontal timebase (0.50 ms/div) and 4.0 horizontal divisions per complete cycle, calculate its period T and frequency f. Answer with a single key word, number, tap, or card choice.",
-    "Using Trace A's horizontal timebase (0.50 ms/div) and 4.0 horizontal divisions per complete cycle, calculate its period T and frequency f. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital storage oscilloscope (DSO), 10x compensated voltage probe, function generator, PWM controller module, and graticule measurement log on the desk, using Trace A's horizontal timebase (0.50 ms/div) and 4.0 horizontal divisions per complete cycle, calculate its period T and frequency f. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-read-scope-waveform-match", title: "Take measurements from a scope trace: sort and match",
     skillId: S_aivoEngineering11ReadScopeWaveform, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-read-scope-waveform"],
@@ -317,10 +280,8 @@ const activities: Activity[] = [
   }, [
     "Match each oscilloscope reading or knob adjustment to its exact waveform measurement effect. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each oscilloscope reading or knob adjustment to its exact waveform measurement effect. Tap, slide, or name each matching pair.",
-    "Match each oscilloscope reading or knob adjustment to its exact waveform measurement effect. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful digital storage oscilloscope (DSO), 10x compensated voltage probe, function generator, PWM controller module, and graticule measurement log on the desk, match each oscilloscope reading or knob adjustment to its exact waveform measurement effect. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-read-scope-waveform-check", title: "Take measurements from a scope trace: formative check",
     skillId: S_aivoEngineering11ReadScopeWaveform, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-read-scope-waveform","rubric-cards"],
@@ -330,10 +291,8 @@ const activities: Activity[] = [
   }, [
     "Calculate the frequency and duty cycle of digital PWM Trace B (200 us/div, HIGH for 1.5 div, LOW for 3.5 div). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Calculate the frequency and duty cycle of digital PWM Trace B (200 us/div, HIGH for 1.5 div, LOW for 3.5 div). Answer with a single key word, number, tap, or card choice.",
-    "Calculate the frequency and duty cycle of digital PWM Trace B (200 us/div, HIGH for 1.5 div, LOW for 3.5 div). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital storage oscilloscope (DSO), 10x compensated voltage probe, function generator, PWM controller module, and graticule measurement log on the desk, calculate the frequency and duty cycle of digital PWM Trace B (200 us/div, HIGH for 1.5 div, LOW for 3.5 div). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-read-scope-waveform-reteach", title: "Take measurements from a scope trace: another way in",
     skillId: S_aivoEngineering11ReadScopeWaveform, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-read-scope-waveform","steps"],
@@ -342,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "Treat the oscilloscope grid like a calibrated ruler with adjustable units on each axis. Vertical squares times V/div always give volts; horizontal squares times time/div always give time—just convert milliseconds (10^-3 s) or microseconds (10^-6 s) into plain seconds before computing f = 1 / T so your frequency lands in hertz rather than kilohertz by accident. Changing the timebase knob only zooms your camera in or out on the screen; the real circuit waveform's period and frequency never change when you turn a display knob. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat the oscilloscope grid like a calibrated ruler with adjustable units on each axis. Vertical squares times V/div always give volts; horizontal squares times time/div always give time—just convert milliseconds (10^-3 s) or microseconds (10^-6 s) into plain seconds before computing f = 1 / T so your frequency lands in hertz rather than kilohertz by accident. Changing the timebase knob only zooms your camera in or out on the screen; the real circuit waveform's period and frequency never change when you turn a display knob. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat the oscilloscope grid like a calibrated ruler with adjustable units on each axis. Vertical squares times V/div always give volts; horizontal squares times time/div always give time—just convert milliseconds (10^-3 s) or microseconds (10^-6 s) into plain seconds before computing f = 1 / T so your frequency lands in hertz rather than kilohertz by accident. Changing the timebase knob only zooms your camera in or out on the screen; the real circuit waveform's period and frequency never change when you turn a display knob. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital storage oscilloscope (DSO), 10x compensated voltage probe, function generator, PWM controller module, and graticule measurement log mirroring the lesson board while reading aloud; no response is required yet. Say: Treat the oscilloscope grid like a calibrated ruler with adjustable units on each axis. Vertical squares times V/div always give volts; horizontal squares times time/div always give time—just convert milliseconds (10^-3 s) or microseconds (10^-6 s) into plain seconds before computing f = 1 / T so your frequency lands in hertz rather than kilohertz by accident. Changing the timebase knob only zooms your camera in or out on the screen; the real circuit waveform's period and frequency never change when you turn a display knob.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-read-scope-waveform-transfer", title: "Take measurements from a scope trace: audio-amplifier bench verification",
     skillId: S_aivoEngineering11ReadScopeWaveform, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g11-transfer","band:9-12"],
@@ -356,10 +313,8 @@ const activities: Activity[] = [
   }, [
     "An audio technician views a test sine wave occupying 5.0 horizontal divisions at 0.10 ms/div (T = 0.50 ms, f = 2.0 kHz). If the technician turns the timebase knob to 0.20 ms/div without touching the signal generator, how many horizontal divisions does one full cycle now span? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An audio technician views a test sine wave occupying 5.0 horizontal divisions at 0.10 ms/div (T = 0.50 ms, f = 2.0 kHz). If the technician turns the timebase knob to 0.20 ms/div without touching the signal generator, how many horizontal divisions does one full cycle now span? Answer with a single key word, number, tap, or card choice.",
-    "An audio technician views a test sine wave occupying 5.0 horizontal divisions at 0.10 ms/div (T = 0.50 ms, f = 2.0 kHz). If the technician turns the timebase knob to 0.20 ms/div without touching the signal generator, how many horizontal divisions does one full cycle now span? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital storage oscilloscope (DSO), 10x compensated voltage probe, function generator, PWM controller module, and graticule measurement log on the desk, an audio technician views a test sine wave occupying 5.0 horizontal divisions at 0.10 ms/div (T = 0.50 ms, f = 2.0 kHz). If the technician turns the timebase knob to 0.20 ms/div without touching the signal generator, how many horizontal divisions does one full cycle now span? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-read-scope-waveform-show", title: "Take measurements from a scope trace: show what you know",
     skillId: S_aivoEngineering11ReadScopeWaveform, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-read-scope-waveform","rubric-cards","help-cards"],
@@ -370,10 +325,8 @@ const activities: Activity[] = [
   }, [
     "A student probes a sensor circuit with a 10x attenuating probe while the oscilloscope's Channel 1 menu is accidentally left set to 1x, reading 0.40 V peak on screen. What is the true signal peak voltage, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student probes a sensor circuit with a 10x attenuating probe while the oscilloscope's Channel 1 menu is accidentally left set to 1x, reading 0.40 V peak on screen. What is the true signal peak voltage, and why? Answer with a single key word, number, tap, or card choice.",
-    "A student probes a sensor circuit with a 10x attenuating probe while the oscilloscope's Channel 1 menu is accidentally left set to 1x, reading 0.40 V peak on screen. What is the true signal peak voltage, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital storage oscilloscope (DSO), 10x compensated voltage probe, function generator, PWM controller module, and graticule measurement log on the desk, a student probes a sensor circuit with a 10x attenuating probe while the oscilloscope's Channel 1 menu is accidentally left set to 1x, reading 0.40 V peak on screen. What is the true signal peak voltage, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-bridge-designs-instruction", title: "Compare two model bridges under the same load: worked example",
     skillId: S_aivoEngineering11SimulateBridgeDesigns, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-simulate-bridge-designs","steps"],
@@ -382,10 +335,8 @@ const activities: Activity[] = [
   }, [
     "Structural simulation software and spreadsheets let engineers test competing bridge layouts before cutting steel, provided every comparison holds external conditions strictly constant. Fixing the span, support types, load magnitude, load location, and steel cross-section ensures that differences in chord force, safety factor, and midspan deflection come strictly from bridge geometry. Notice the fundamental structural trade-off: increasing truss depth enlarges the internal lever arm between top and bottom chords, cutting axial chord force (F = M / d) and deflection while adding diagonal length and steel mass. A weighted decision matrix turns multi-criteria comparisons into transparent quantitative scores—though hard pass/fail constraints like minimum FoS or maximum deflection must always be screened first. Follow the worked example step by step; replay or pause any part before continuing.",
     "Structural simulation software and spreadsheets let engineers test competing bridge layouts before cutting steel, provided every comparison holds external conditions strictly constant. Fixing the span, support types, load magnitude, load location, and steel cross-section ensures that differences in chord force, safety factor, and midspan deflection come strictly from bridge geometry. Notice the fundamental structural trade-off: increasing truss depth enlarges the internal lever arm between top and bottom chords, cutting axial chord force (F = M / d) and deflection while adding diagonal length and steel mass. A weighted decision matrix turns multi-criteria comparisons into transparent quantitative scores—though hard pass/fail constraints like minimum FoS or maximum deflection must always be screened first. Listen or read along; use a key word, tap, or card when ready.",
-    "Structural simulation software and spreadsheets let engineers test competing bridge layouts before cutting steel, provided every comparison holds external conditions strictly constant. Fixing the span, support types, load magnitude, load location, and steel cross-section ensures that differences in chord force, safety factor, and midspan deflection come strictly from bridge geometry. Notice the fundamental structural trade-off: increasing truss depth enlarges the internal lever arm between top and bottom chords, cutting axial chord force (F = M / d) and deflection while adding diagonal length and steel mass. A weighted decision matrix turns multi-criteria comparisons into transparent quantitative scores—though hard pass/fail constraints like minimum FoS or maximum deflection must always be screened first. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful structural truss spreadsheet simulator, identical-load test brief, weighted decision-matrix worksheet, and steel-section property card mirroring the lesson board while reading aloud; no response is required yet. Say: Structural simulation software and spreadsheets let engineers test competing bridge layouts before cutting steel, provided every comparison holds external conditions strictly constant. Fixing the span, support types, load magnitude, load location, and steel cross-section ensures that differences in chord force, safety factor, and midspan deflection come strictly from bridge geometry. Notice the fundamental structural trade-off: increasing truss depth enlarges the internal lever arm between top and bottom chords, cutting axial chord force (F = M / d) and deflection while adding diagonal length and steel mass. A weighted decision matrix turns multi-criteria comparisons into transparent quantitative scores—though hard pass/fail constraints like minimum FoS or maximum deflection must always be screened first.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-bridge-designs-guided", title: "Compare two model bridges under the same load: guided practice",
     skillId: S_aivoEngineering11SimulateBridgeDesigns, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-simulate-bridge-designs","steps"],
@@ -395,10 +346,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Controlled Bridge Comparison model (M_max = 120.0 kN*m for both bridges). Why does the 2.5 m-deep Pratt truss develop a lower peak chord force (48.0 kN) than the 2.0 m-deep Warren truss (60.0 kN)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Controlled Bridge Comparison model (M_max = 120.0 kN*m for both bridges). Why does the 2.5 m-deep Pratt truss develop a lower peak chord force (48.0 kN) than the 2.0 m-deep Warren truss (60.0 kN)? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Controlled Bridge Comparison model (M_max = 120.0 kN*m for both bridges). Why does the 2.5 m-deep Pratt truss develop a lower peak chord force (48.0 kN) than the 2.0 m-deep Warren truss (60.0 kN)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural truss spreadsheet simulator, identical-load test brief, weighted decision-matrix worksheet, and steel-section property card on the desk, examine the Controlled Bridge Comparison model (M_max = 120.0 kN*m for both bridges). Why does the 2.5 m-deep Pratt truss develop a lower peak chord force (48.0 kN) than the 2.0 m-deep Warren truss (60.0 kN)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-bridge-designs-independent", title: "Compare two model bridges under the same load: independent check",
     skillId: S_aivoEngineering11SimulateBridgeDesigns, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-simulate-bridge-designs"],
@@ -408,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "Compute the total weighted decision-matrix scores for Design W and Design P using the listed weights (0.40 Safety, 0.30 Stiffness, 0.30 Mass). Which design scores higher? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compute the total weighted decision-matrix scores for Design W and Design P using the listed weights (0.40 Safety, 0.30 Stiffness, 0.30 Mass). Which design scores higher? Answer with a single key word, number, tap, or card choice.",
-    "Compute the total weighted decision-matrix scores for Design W and Design P using the listed weights (0.40 Safety, 0.30 Stiffness, 0.30 Mass). Which design scores higher? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural truss spreadsheet simulator, identical-load test brief, weighted decision-matrix worksheet, and steel-section property card on the desk, compute the total weighted decision-matrix scores for Design W and Design P using the listed weights (0.40 Safety, 0.30 Stiffness, 0.30 Mass). Which design scores higher? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-bridge-designs-match", title: "Compare two model bridges under the same load: sort and match",
     skillId: S_aivoEngineering11SimulateBridgeDesigns, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-simulate-bridge-designs"],
@@ -426,10 +373,8 @@ const activities: Activity[] = [
   }, [
     "Match each simulation modeling element to its function in a controlled structural comparison. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each simulation modeling element to its function in a controlled structural comparison. Tap, slide, or name each matching pair.",
-    "Match each simulation modeling element to its function in a controlled structural comparison. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful structural truss spreadsheet simulator, identical-load test brief, weighted decision-matrix worksheet, and steel-section property card on the desk, match each simulation modeling element to its function in a controlled structural comparison. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-bridge-designs-check", title: "Compare two model bridges under the same load: formative check",
     skillId: S_aivoEngineering11SimulateBridgeDesigns, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-simulate-bridge-designs","rubric-cards"],
@@ -439,10 +384,8 @@ const activities: Activity[] = [
   }, [
     "A student simulates Design W under a single 40 kN load at midspan and simulates Design P under two 20 kN loads placed at quarter-spans, then claims Design P has 50% lower bending stress. Why is that conclusion invalid? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student simulates Design W under a single 40 kN load at midspan and simulates Design P under two 20 kN loads placed at quarter-spans, then claims Design P has 50% lower bending stress. Why is that conclusion invalid? Answer with a single key word, number, tap, or card choice.",
-    "A student simulates Design W under a single 40 kN load at midspan and simulates Design P under two 20 kN loads placed at quarter-spans, then claims Design P has 50% lower bending stress. Why is that conclusion invalid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural truss spreadsheet simulator, identical-load test brief, weighted decision-matrix worksheet, and steel-section property card on the desk, a student simulates Design W under a single 40 kN load at midspan and simulates Design P under two 20 kN loads placed at quarter-spans, then claims Design P has 50% lower bending stress. Why is that conclusion invalid? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-bridge-designs-reteach", title: "Compare two model bridges under the same load: another way in",
     skillId: S_aivoEngineering11SimulateBridgeDesigns, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-simulate-bridge-designs","steps"],
@@ -451,10 +394,8 @@ const activities: Activity[] = [
   }, [
     "Treat a bridge spreadsheet like a laboratory experiment: change only the layout variable you are evaluating (Warren vs. Pratt depth and webbing) while locking span, supports, load location, and material properties. Check hard pass/fail thresholds first—any design violating a required safety factor or deflection ceiling must be revised before competing on mass. Then multiply each rating by its decimal weight and sum to document the trade-off transparently, knowing that changing weights for a different mission (like helicopter airlift) can legitimately shift the winner. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a bridge spreadsheet like a laboratory experiment: change only the layout variable you are evaluating (Warren vs. Pratt depth and webbing) while locking span, supports, load location, and material properties. Check hard pass/fail thresholds first—any design violating a required safety factor or deflection ceiling must be revised before competing on mass. Then multiply each rating by its decimal weight and sum to document the trade-off transparently, knowing that changing weights for a different mission (like helicopter airlift) can legitimately shift the winner. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a bridge spreadsheet like a laboratory experiment: change only the layout variable you are evaluating (Warren vs. Pratt depth and webbing) while locking span, supports, load location, and material properties. Check hard pass/fail thresholds first—any design violating a required safety factor or deflection ceiling must be revised before competing on mass. Then multiply each rating by its decimal weight and sum to document the trade-off transparently, knowing that changing weights for a different mission (like helicopter airlift) can legitimately shift the winner. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful structural truss spreadsheet simulator, identical-load test brief, weighted decision-matrix worksheet, and steel-section property card mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a bridge spreadsheet like a laboratory experiment: change only the layout variable you are evaluating (Warren vs. Pratt depth and webbing) while locking span, supports, load location, and material properties. Check hard pass/fail thresholds first—any design violating a required safety factor or deflection ceiling must be revised before competing on mass. Then multiply each rating by its decimal weight and sum to document the trade-off transparently, knowing that changing weights for a different mission (like helicopter airlift) can legitimately shift the winner.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-bridge-designs-transfer", title: "Compare two model bridges under the same load: remote park helicopter-lifted footbridge",
     skillId: S_aivoEngineering11SimulateBridgeDesigns, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g11-transfer","band:9-12"],
@@ -465,10 +406,8 @@ const activities: Activity[] = [
   }, [
     "A mountain park requires helicopter delivery and shifts weights to 0.25 Safety, 0.15 Stiffness, and 0.60 Mass while keeping the same 1–5 ratings (Warren: 3, 4, 5; Pratt: 5, 5, 3). Recompute both scores to identify the new leader. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A mountain park requires helicopter delivery and shifts weights to 0.25 Safety, 0.15 Stiffness, and 0.60 Mass while keeping the same 1–5 ratings (Warren: 3, 4, 5; Pratt: 5, 5, 3). Recompute both scores to identify the new leader. Answer with a single key word, number, tap, or card choice.",
-    "A mountain park requires helicopter delivery and shifts weights to 0.25 Safety, 0.15 Stiffness, and 0.60 Mass while keeping the same 1–5 ratings (Warren: 3, 4, 5; Pratt: 5, 5, 3). Recompute both scores to identify the new leader. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural truss spreadsheet simulator, identical-load test brief, weighted decision-matrix worksheet, and steel-section property card on the desk, a mountain park requires helicopter delivery and shifts weights to 0.25 Safety, 0.15 Stiffness, and 0.60 Mass while keeping the same 1–5 ratings (Warren: 3, 4, 5; Pratt: 5, 5, 3). Recompute both scores to identify the new leader. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-bridge-designs-show", title: "Compare two model bridges under the same load: show what you know",
     skillId: S_aivoEngineering11SimulateBridgeDesigns, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-simulate-bridge-designs","rubric-cards","help-cards"],
@@ -479,10 +418,8 @@ const activities: Activity[] = [
   }, [
     "Both simulated bridges meet the 33.3 mm deflection limit, yet Design W achieves FoS = 1.67 while Design P achieves FoS = 2.08. If a municipal bridge contract requires FoS >= 2.0 strictly, what action must the engineer take before advocating Design W for its lower mass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Both simulated bridges meet the 33.3 mm deflection limit, yet Design W achieves FoS = 1.67 while Design P achieves FoS = 2.08. If a municipal bridge contract requires FoS >= 2.0 strictly, what action must the engineer take before advocating Design W for its lower mass? Answer with a single key word, number, tap, or card choice.",
-    "Both simulated bridges meet the 33.3 mm deflection limit, yet Design W achieves FoS = 1.67 while Design P achieves FoS = 2.08. If a municipal bridge contract requires FoS >= 2.0 strictly, what action must the engineer take before advocating Design W for its lower mass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structural truss spreadsheet simulator, identical-load test brief, weighted decision-matrix worksheet, and steel-section property card on the desk, both simulated bridges meet the 33.3 mm deflection limit, yet Design W achieves FoS = 1.67 while Design P achieves FoS = 2.08. If a municipal bridge contract requires FoS >= 2.0 strictly, what action must the engineer take before advocating Design W for its lower mass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-then-build-instruction", title: "Check a simulated circuit on the bench: worked example",
     skillId: S_aivoEngineering11SimulateThenBuild, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-simulate-then-build","steps"],
@@ -491,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "Simulating a circuit before building establishes an expected baseline, yet real hardware rarely reproduces an ideal simulation to the last hundredth of a volt. Physical resistors carry manufacturing tolerances (commonly +/-5% or +/-1%), power supplies drift slightly from nominal setpoints, and downstream instruments or load modules draw current that pulls node voltages down. Disciplined bench reconciliation separates three completely different outcomes: normal deviation sitting inside the calculated tolerance band, an unmodeled physical effect (like load resistance or battery internal resistance) that belongs inside the simulator, and an outright wiring or part-value mistake that requires hardware repair. Follow the worked example step by step; replay or pause any part before continuing.",
     "Simulating a circuit before building establishes an expected baseline, yet real hardware rarely reproduces an ideal simulation to the last hundredth of a volt. Physical resistors carry manufacturing tolerances (commonly +/-5% or +/-1%), power supplies drift slightly from nominal setpoints, and downstream instruments or load modules draw current that pulls node voltages down. Disciplined bench reconciliation separates three completely different outcomes: normal deviation sitting inside the calculated tolerance band, an unmodeled physical effect (like load resistance or battery internal resistance) that belongs inside the simulator, and an outright wiring or part-value mistake that requires hardware repair. Listen or read along; use a key word, tap, or card when ready.",
-    "Simulating a circuit before building establishes an expected baseline, yet real hardware rarely reproduces an ideal simulation to the last hundredth of a volt. Physical resistors carry manufacturing tolerances (commonly +/-5% or +/-1%), power supplies drift slightly from nominal setpoints, and downstream instruments or load modules draw current that pulls node voltages down. Disciplined bench reconciliation separates three completely different outcomes: normal deviation sitting inside the calculated tolerance band, an unmodeled physical effect (like load resistance or battery internal resistance) that belongs inside the simulator, and an outright wiring or part-value mistake that requires hardware repair. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful SPICE circuit simulator, 10.0 V bench supply, 10.0 kohm (+/-5%) resistors, 10.0 kohm external load module, digital multimeter, and sim-vs-bench reconciliation sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Simulating a circuit before building establishes an expected baseline, yet real hardware rarely reproduces an ideal simulation to the last hundredth of a volt. Physical resistors carry manufacturing tolerances (commonly +/-5% or +/-1%), power supplies drift slightly from nominal setpoints, and downstream instruments or load modules draw current that pulls node voltages down. Disciplined bench reconciliation separates three completely different outcomes: normal deviation sitting inside the calculated tolerance band, an unmodeled physical effect (like load resistance or battery internal resistance) that belongs inside the simulator, and an outright wiring or part-value mistake that requires hardware repair.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-then-build-guided", title: "Check a simulated circuit on the bench: guided practice",
     skillId: S_aivoEngineering11SimulateThenBuild, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-simulate-then-build","steps"],
@@ -504,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Run 1 in the SPICE Simulation vs. Bench Reconciliation Log (measured V_out = 4.88 V vs. 5.00 V simulated). Why should the engineer accept Run 1 as reconciled rather than tearing down the breadboard? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Run 1 in the SPICE Simulation vs. Bench Reconciliation Log (measured V_out = 4.88 V vs. 5.00 V simulated). Why should the engineer accept Run 1 as reconciled rather than tearing down the breadboard? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Run 1 in the SPICE Simulation vs. Bench Reconciliation Log (measured V_out = 4.88 V vs. 5.00 V simulated). Why should the engineer accept Run 1 as reconciled rather than tearing down the breadboard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful SPICE circuit simulator, 10.0 V bench supply, 10.0 kohm (+/-5%) resistors, 10.0 kohm external load module, digital multimeter, and sim-vs-bench reconciliation sheet on the desk, inspect Run 1 in the SPICE Simulation vs. Bench Reconciliation Log (measured V_out = 4.88 V vs. 5.00 V simulated). Why should the engineer accept Run 1 as reconciled rather than tearing down the breadboard? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-then-build-independent", title: "Check a simulated circuit on the bench: independent check",
     skillId: S_aivoEngineering11SimulateThenBuild, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-simulate-then-build"],
@@ -517,10 +450,8 @@ const activities: Activity[] = [
   }, [
     "In Run 2, wiring a 10.0 kohm external load module across R2 drops V_out from 4.88 V down to 3.32 V. Which physical model adjustment reconciles simulation and bench data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Run 2, wiring a 10.0 kohm external load module across R2 drops V_out from 4.88 V down to 3.32 V. Which physical model adjustment reconciles simulation and bench data? Answer with a single key word, number, tap, or card choice.",
-    "In Run 2, wiring a 10.0 kohm external load module across R2 drops V_out from 4.88 V down to 3.32 V. Which physical model adjustment reconciles simulation and bench data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful SPICE circuit simulator, 10.0 V bench supply, 10.0 kohm (+/-5%) resistors, 10.0 kohm external load module, digital multimeter, and sim-vs-bench reconciliation sheet on the desk, in Run 2, wiring a 10.0 kohm external load module across R2 drops V_out from 4.88 V down to 3.32 V. Which physical model adjustment reconciles simulation and bench data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-then-build-match", title: "Check a simulated circuit on the bench: sort and match",
     skillId: S_aivoEngineering11SimulateThenBuild, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-simulate-then-build"],
@@ -535,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "Match each bench-versus-simulation discrepancy to the root cause it represents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each bench-versus-simulation discrepancy to the root cause it represents. Tap, slide, or name each matching pair.",
-    "Match each bench-versus-simulation discrepancy to the root cause it represents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful SPICE circuit simulator, 10.0 V bench supply, 10.0 kohm (+/-5%) resistors, 10.0 kohm external load module, digital multimeter, and sim-vs-bench reconciliation sheet on the desk, match each bench-versus-simulation discrepancy to the root cause it represents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-then-build-check", title: "Check a simulated circuit on the bench: formative check",
     skillId: S_aivoEngineering11SimulateThenBuild, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-simulate-then-build","rubric-cards"],
@@ -548,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "Group B measures 0.91 V on their unloaded build in Run 3. Before unsoldering parts, which quantitative fault hypothesis matches 0.91 V exactly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Group B measures 0.91 V on their unloaded build in Run 3. Before unsoldering parts, which quantitative fault hypothesis matches 0.91 V exactly? Answer with a single key word, number, tap, or card choice.",
-    "Group B measures 0.91 V on their unloaded build in Run 3. Before unsoldering parts, which quantitative fault hypothesis matches 0.91 V exactly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful SPICE circuit simulator, 10.0 V bench supply, 10.0 kohm (+/-5%) resistors, 10.0 kohm external load module, digital multimeter, and sim-vs-bench reconciliation sheet on the desk, group B measures 0.91 V on their unloaded build in Run 3. Before unsoldering parts, which quantitative fault hypothesis matches 0.91 V exactly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-then-build-reteach", title: "Check a simulated circuit on the bench: another way in",
     skillId: S_aivoEngineering11SimulateThenBuild, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-simulate-then-build","steps"],
@@ -560,10 +487,8 @@ const activities: Activity[] = [
   }, [
     "When a multimeter disagrees with your simulator, resist two bad habits: blindly ignoring big errors as 'close enough,' or randomly swapping parts without calculating tolerance limits. Compute the worst-case tolerance window first—if your measurement lands inside it (like 4.88 V inside 4.75–5.25 V), your build is verified. If it lands outside, ask whether reality added a hidden resistor (a load, a meter, or battery internal resistance) or whether a color band was misread by a factor of ten (like 100 kohm instead of 10 kohm). Follow the worked example step by step; replay or pause any part before continuing.",
     "When a multimeter disagrees with your simulator, resist two bad habits: blindly ignoring big errors as 'close enough,' or randomly swapping parts without calculating tolerance limits. Compute the worst-case tolerance window first—if your measurement lands inside it (like 4.88 V inside 4.75–5.25 V), your build is verified. If it lands outside, ask whether reality added a hidden resistor (a load, a meter, or battery internal resistance) or whether a color band was misread by a factor of ten (like 100 kohm instead of 10 kohm). Listen or read along; use a key word, tap, or card when ready.",
-    "When a multimeter disagrees with your simulator, resist two bad habits: blindly ignoring big errors as 'close enough,' or randomly swapping parts without calculating tolerance limits. Compute the worst-case tolerance window first—if your measurement lands inside it (like 4.88 V inside 4.75–5.25 V), your build is verified. If it lands outside, ask whether reality added a hidden resistor (a load, a meter, or battery internal resistance) or whether a color band was misread by a factor of ten (like 100 kohm instead of 10 kohm). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful SPICE circuit simulator, 10.0 V bench supply, 10.0 kohm (+/-5%) resistors, 10.0 kohm external load module, digital multimeter, and sim-vs-bench reconciliation sheet mirroring the lesson board while reading aloud; no response is required yet. Say: When a multimeter disagrees with your simulator, resist two bad habits: blindly ignoring big errors as 'close enough,' or randomly swapping parts without calculating tolerance limits. Compute the worst-case tolerance window first—if your measurement lands inside it (like 4.88 V inside 4.75–5.25 V), your build is verified. If it lands outside, ask whether reality added a hidden resistor (a load, a meter, or battery internal resistance) or whether a color band was misread by a factor of ten (like 100 kohm instead of 10 kohm).",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-then-build-transfer", title: "Check a simulated circuit on the bench: battery-powered thermistor interface",
     skillId: S_aivoEngineering11SimulateThenBuild, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g11-transfer","band:9-12"],
@@ -574,10 +499,8 @@ const activities: Activity[] = [
   }, [
     "A student simulates an ideal 9.0 V battery powering a 90 ohm load and predicts 9.00 V at 100 mA, yet the real alkaline battery measures 8.10 V at 90 mA. How should the student update the simulation so it predicts bench behavior accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student simulates an ideal 9.0 V battery powering a 90 ohm load and predicts 9.00 V at 100 mA, yet the real alkaline battery measures 8.10 V at 90 mA. How should the student update the simulation so it predicts bench behavior accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student simulates an ideal 9.0 V battery powering a 90 ohm load and predicts 9.00 V at 100 mA, yet the real alkaline battery measures 8.10 V at 90 mA. How should the student update the simulation so it predicts bench behavior accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful SPICE circuit simulator, 10.0 V bench supply, 10.0 kohm (+/-5%) resistors, 10.0 kohm external load module, digital multimeter, and sim-vs-bench reconciliation sheet on the desk, a student simulates an ideal 9.0 V battery powering a 90 ohm load and predicts 9.00 V at 100 mA, yet the real alkaline battery measures 8.10 V at 90 mA. How should the student update the simulation so it predicts bench behavior accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-simulate-then-build-show", title: "Check a simulated circuit on the bench: show what you know",
     skillId: S_aivoEngineering11SimulateThenBuild, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-simulate-then-build","rubric-cards","help-cards"],
@@ -588,10 +511,8 @@ const activities: Activity[] = [
   }, [
     "When an assembled circuit's measured node voltage falls outside its calculated tolerance band, what sequence best reconciles simulation and bench hardware? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When an assembled circuit's measured node voltage falls outside its calculated tolerance band, what sequence best reconciles simulation and bench hardware? Answer with a single key word, number, tap, or card choice.",
-    "When an assembled circuit's measured node voltage falls outside its calculated tolerance band, what sequence best reconciles simulation and bench hardware? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful SPICE circuit simulator, 10.0 V bench supply, 10.0 kohm (+/-5%) resistors, 10.0 kohm external load module, digital multimeter, and sim-vs-bench reconciliation sheet on the desk, when an assembled circuit's measured node voltage falls outside its calculated tolerance band, what sequence best reconciles simulation and bench hardware? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-verify-gate-truth-tables-instruction", title: "Test every input case of a logic gate: worked example",
     skillId: S_aivoEngineering11VerifyGateTruthTables, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-verify-gate-truth-tables","steps"],
@@ -600,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Digital logic gates represent binary 0 and 1 using defined voltage bands rather than exact single numbers: on a 5.0 V CMOS chip, voltages below 0.8 V read cleanly as Logic LOW (0) and voltages above 3.5 V read cleanly as Logic HIGH (1). Verifying a physical AND, OR, or NOT gate requires testing every single row of its truth table—all 2^n input combinations—with a voltmeter while power and ground pins are cleanly connected. Crucially, an open pushbutton does NOT equal Logic LOW on a CMOS gate; an unconnected 'floating' input drifts into the forbidden 0.8 V–3.5 V zone and picks up stray noise, so a pull-down (or pull-up) resistor is essential to hold a stable default state. Follow the worked example step by step; replay or pause any part before continuing.",
     "Digital logic gates represent binary 0 and 1 using defined voltage bands rather than exact single numbers: on a 5.0 V CMOS chip, voltages below 0.8 V read cleanly as Logic LOW (0) and voltages above 3.5 V read cleanly as Logic HIGH (1). Verifying a physical AND, OR, or NOT gate requires testing every single row of its truth table—all 2^n input combinations—with a voltmeter while power and ground pins are cleanly connected. Crucially, an open pushbutton does NOT equal Logic LOW on a CMOS gate; an unconnected 'floating' input drifts into the forbidden 0.8 V–3.5 V zone and picks up stray noise, so a pull-down (or pull-up) resistor is essential to hold a stable default state. Listen or read along; use a key word, tap, or card when ready.",
-    "Digital logic gates represent binary 0 and 1 using defined voltage bands rather than exact single numbers: on a 5.0 V CMOS chip, voltages below 0.8 V read cleanly as Logic LOW (0) and voltages above 3.5 V read cleanly as Logic HIGH (1). Verifying a physical AND, OR, or NOT gate requires testing every single row of its truth table—all 2^n input combinations—with a voltmeter while power and ground pins are cleanly connected. Crucially, an open pushbutton does NOT equal Logic LOW on a CMOS gate; an unconnected 'floating' input drifts into the forbidden 0.8 V–3.5 V zone and picks up stray noise, so a pull-down (or pull-up) resistor is essential to hold a stable default state. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 5.0 V regulated supply, 74HC08 quad AND IC, 74HC32 quad OR IC, 74HC04 hex NOT IC, two SPST switches with 10 kohm pull-down resistors, LEDs, and digital voltmeter mirroring the lesson board while reading aloud; no response is required yet. Say: Digital logic gates represent binary 0 and 1 using defined voltage bands rather than exact single numbers: on a 5.0 V CMOS chip, voltages below 0.8 V read cleanly as Logic LOW (0) and voltages above 3.5 V read cleanly as Logic HIGH (1). Verifying a physical AND, OR, or NOT gate requires testing every single row of its truth table—all 2^n input combinations—with a voltmeter while power and ground pins are cleanly connected. Crucially, an open pushbutton does NOT equal Logic LOW on a CMOS gate; an unconnected 'floating' input drifts into the forbidden 0.8 V–3.5 V zone and picks up stray noise, so a pull-down (or pull-up) resistor is essential to hold a stable default state.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-verify-gate-truth-tables-guided", title: "Test every input case of a logic gate: guided practice",
     skillId: S_aivoEngineering11VerifyGateTruthTables, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-verify-gate-truth-tables","steps"],
@@ -613,10 +532,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Gate U1's four measured rows in the Verification Bench Table. Although the socket is labeled 74HC08 (AND), which logic gate is actually installed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Gate U1's four measured rows in the Verification Bench Table. Although the socket is labeled 74HC08 (AND), which logic gate is actually installed? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Gate U1's four measured rows in the Verification Bench Table. Although the socket is labeled 74HC08 (AND), which logic gate is actually installed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V regulated supply, 74HC08 quad AND IC, 74HC32 quad OR IC, 74HC04 hex NOT IC, two SPST switches with 10 kohm pull-down resistors, LEDs, and digital voltmeter on the desk, inspect Gate U1's four measured rows in the Verification Bench Table. Although the socket is labeled 74HC08 (AND), which logic gate is actually installed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-verify-gate-truth-tables-independent", title: "Test every input case of a logic gate: independent check",
     skillId: S_aivoEngineering11VerifyGateTruthTables, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-verify-gate-truth-tables"],
@@ -626,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "To verify a newly wired two-input AND gate on a 5.0 V supply completely, how many input combinations must be logged and which case should measure near 4.9 V at the output? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To verify a newly wired two-input AND gate on a 5.0 V supply completely, how many input combinations must be logged and which case should measure near 4.9 V at the output? Answer with a single key word, number, tap, or card choice.",
-    "To verify a newly wired two-input AND gate on a 5.0 V supply completely, how many input combinations must be logged and which case should measure near 4.9 V at the output? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V regulated supply, 74HC08 quad AND IC, 74HC32 quad OR IC, 74HC04 hex NOT IC, two SPST switches with 10 kohm pull-down resistors, LEDs, and digital voltmeter on the desk, to verify a newly wired two-input AND gate on a 5.0 V supply completely, how many input combinations must be logged and which case should measure near 4.9 V at the output? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-verify-gate-truth-tables-match", title: "Test every input case of a logic gate: sort and match",
     skillId: S_aivoEngineering11VerifyGateTruthTables, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-verify-gate-truth-tables"],
@@ -644,10 +559,8 @@ const activities: Activity[] = [
   }, [
     "Match each bench voltage observation or input wiring practice to its digital-logic interpretation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each bench voltage observation or input wiring practice to its digital-logic interpretation. Tap, slide, or name each matching pair.",
-    "Match each bench voltage observation or input wiring practice to its digital-logic interpretation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 5.0 V regulated supply, 74HC08 quad AND IC, 74HC32 quad OR IC, 74HC04 hex NOT IC, two SPST switches with 10 kohm pull-down resistors, LEDs, and digital voltmeter on the desk, match each bench voltage observation or input wiring practice to its digital-logic interpretation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-verify-gate-truth-tables-check", title: "Test every input case of a logic gate: formative check",
     skillId: S_aivoEngineering11VerifyGateTruthTables, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-verify-gate-truth-tables","rubric-cards"],
@@ -657,10 +570,8 @@ const activities: Activity[] = [
   }, [
     "In the Floating Input Test on Gate U3, why did moving a hand near the disconnected wire cause output Y to jump erratically between 0.1 V and 4.8 V? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Floating Input Test on Gate U3, why did moving a hand near the disconnected wire cause output Y to jump erratically between 0.1 V and 4.8 V? Answer with a single key word, number, tap, or card choice.",
-    "In the Floating Input Test on Gate U3, why did moving a hand near the disconnected wire cause output Y to jump erratically between 0.1 V and 4.8 V? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V regulated supply, 74HC08 quad AND IC, 74HC32 quad OR IC, 74HC04 hex NOT IC, two SPST switches with 10 kohm pull-down resistors, LEDs, and digital voltmeter on the desk, in the Floating Input Test on Gate U3, why did moving a hand near the disconnected wire cause output Y to jump erratically between 0.1 V and 4.8 V? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-verify-gate-truth-tables-reteach", title: "Test every input case of a logic gate: another way in",
     skillId: S_aivoEngineering11VerifyGateTruthTables, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-11-verify-gate-truth-tables","steps"],
@@ -669,10 +580,8 @@ const activities: Activity[] = [
   }, [
     "Digital hardware is really analog voltage interpreted through threshold rules: below 0.8 V means 0, above 3.5 V means 1, and anything in between is undefined trouble. Always wire a pull-down resistor (like 10 kohm to GND) on pushbutton inputs so opening the switch guarantees 0.0 V instead of a floating antenna. And never shortcut a truth-table test: checking only all-zeros and all-ones cannot tell an AND gate apart from an OR gate, so test every single combination and record actual measured volts beside each 0 or 1. Follow the worked example step by step; replay or pause any part before continuing.",
     "Digital hardware is really analog voltage interpreted through threshold rules: below 0.8 V means 0, above 3.5 V means 1, and anything in between is undefined trouble. Always wire a pull-down resistor (like 10 kohm to GND) on pushbutton inputs so opening the switch guarantees 0.0 V instead of a floating antenna. And never shortcut a truth-table test: checking only all-zeros and all-ones cannot tell an AND gate apart from an OR gate, so test every single combination and record actual measured volts beside each 0 or 1. Listen or read along; use a key word, tap, or card when ready.",
-    "Digital hardware is really analog voltage interpreted through threshold rules: below 0.8 V means 0, above 3.5 V means 1, and anything in between is undefined trouble. Always wire a pull-down resistor (like 10 kohm to GND) on pushbutton inputs so opening the switch guarantees 0.0 V instead of a floating antenna. And never shortcut a truth-table test: checking only all-zeros and all-ones cannot tell an AND gate apart from an OR gate, so test every single combination and record actual measured volts beside each 0 or 1. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 5.0 V regulated supply, 74HC08 quad AND IC, 74HC32 quad OR IC, 74HC04 hex NOT IC, two SPST switches with 10 kohm pull-down resistors, LEDs, and digital voltmeter mirroring the lesson board while reading aloud; no response is required yet. Say: Digital hardware is really analog voltage interpreted through threshold rules: below 0.8 V means 0, above 3.5 V means 1, and anything in between is undefined trouble. Always wire a pull-down resistor (like 10 kohm to GND) on pushbutton inputs so opening the switch guarantees 0.0 V instead of a floating antenna. And never shortcut a truth-table test: checking only all-zeros and all-ones cannot tell an AND gate apart from an OR gate, so test every single combination and record actual measured volts beside each 0 or 1.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-verify-gate-truth-tables-transfer", title: "Test every input case of a logic gate: machine-shop safety interlock",
     skillId: S_aivoEngineering11VerifyGateTruthTables, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g11-transfer","band:9-12"],
@@ -683,10 +592,8 @@ const activities: Activity[] = [
   }, [
     "A bench saw's motor enable line (Motor = 1) must turn ON only when the blade guard is closed (Guard = 1) AND the emergency stop button is NOT pressed (EStop = 0). Which gate architecture enforces this across all four input cases? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bench saw's motor enable line (Motor = 1) must turn ON only when the blade guard is closed (Guard = 1) AND the emergency stop button is NOT pressed (EStop = 0). Which gate architecture enforces this across all four input cases? Answer with a single key word, number, tap, or card choice.",
-    "A bench saw's motor enable line (Motor = 1) must turn ON only when the blade guard is closed (Guard = 1) AND the emergency stop button is NOT pressed (EStop = 0). Which gate architecture enforces this across all four input cases? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V regulated supply, 74HC08 quad AND IC, 74HC32 quad OR IC, 74HC04 hex NOT IC, two SPST switches with 10 kohm pull-down resistors, LEDs, and digital voltmeter on the desk, a bench saw's motor enable line (Motor = 1) must turn ON only when the blade guard is closed (Guard = 1) AND the emergency stop button is NOT pressed (EStop = 0). Which gate architecture enforces this across all four input cases? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
-  remActivity({
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g11-aivo-engineering-11-verify-gate-truth-tables-show", title: "Test every input case of a logic gate: show what you know",
     skillId: S_aivoEngineering11VerifyGateTruthTables, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-11-verify-gate-truth-tables","rubric-cards","help-cards"],
@@ -697,9 +604,7 @@ const activities: Activity[] = [
   }, [
     "A technician verifies a two-input gate labeled AND by checking only (0, 0) -> 0.04 V and (1, 1) -> 4.93 V, then approves the board for assembly. Why is that verification test insufficient? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A technician verifies a two-input gate labeled AND by checking only (0, 0) -> 0.04 V and (1, 1) -> 4.93 V, then approves the board for assembly. Why is that verification test insufficient? Answer with a single key word, number, tap, or card choice.",
-    "A technician verifies a two-input gate labeled AND by checking only (0, 0) -> 0.04 V and (1, 1) -> 4.93 V, then approves the board for assembly. Why is that verification test insufficient? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5.0 V regulated supply, 74HC08 quad AND IC, 74HC32 quad OR IC, 74HC04 hex NOT IC, two SPST switches with 10 kohm pull-down resistors, LEDs, and digital voltmeter on the desk, a technician verifies a two-input gate labeled AND by checking only (0, 0) -> 0.04 V and (1, 1) -> 4.93 V, then approves the board for assembly. Why is that verification test insufficient? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g11"),
+  ], "9-12", "stem-engineering-g11", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -719,7 +624,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Grade 11 · Skill Lessons · Fall 2026", "9-12", "simply supported beam test rig, 300 N loading frame, shear-and-moment coordinate templates, graph paper, and strain-gauge demo beam; classroom structural load-code tables (dead, snow, wind uplift, wind lateral), LRFD load-combination card, post-capacity selection chart, and trailhead shelter blueprint; digital storage oscilloscope (DSO), 10x compensated voltage probe, function generator, PWM controller module, and graticule measurement log"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Grade 11 · Skill Lessons · Fall 2026", "9-12", "simply supported beam test rig, 300 N loading frame, shear-and-moment coordinate templates, graph paper, and strain-gauge demo beam; classroom structural load-code tables (dead, snow, wind uplift, wind lateral), LRFD load-combination card, post-capacity selection chart, and trailhead shelter blueprint; digital storage oscilloscope (DSO), 10x compensated voltage probe, function generator, PWM controller module, and graticule measurement log", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

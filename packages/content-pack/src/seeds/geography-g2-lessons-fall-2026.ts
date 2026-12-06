@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 18 skill(s) in `k12w2-geography-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -69,8 +68,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-geography-2-use-cardinal-directions", "Find the compass direction from one place to another", "Geography · Grade 2 · Skill Lessons · Fall 2026 · Grade 2", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Find the compass direction from one place to another: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities ask for responses about features or spatial relationships from maps and descriptions. No separately authored object-based spatial task aligns with the evidence in this pack."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-ask-place-history-instruction", title: "Collect one answer about a place's past: watch and learn",
     skillId: S_aivoGeography2AskPlaceHistory, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-ask-place-history","steps"],
@@ -78,10 +79,8 @@ const activities: Activity[] = [
   }, [
     "People who have lived or worked in a neighborhood for many years carry rich living memories of how the place used to look! Geographers learn about a place's past by interviewing consenting family members or school staff with thoughtful, focused questions. Good place-history questions ask about landmarks, buildings, travel, or changes over time—like 'What used to stand where our playground sits today?' or 'How did students travel to this school twenty years ago?' After listening carefully to the adult's answers, we share one accurate fact we learned using a quote card, a picture match, or our communication board. One step at a time: we look at one example first, then review the key idea together.",
     "People who have lived or worked in a neighborhood for many years carry rich living memories of how the place used to look! Geographers learn about a place's past by interviewing consenting family members or school staff with thoughtful, focused questions. Good place-history questions ask about landmarks, buildings, travel, or changes over time—like 'What used to stand where our playground sits today?' or 'How did students travel to this school twenty years ago?' After listening carefully to the adult's answers, we share one accurate fact we learned using a quote card, a picture match, or our communication board. Watch and listen; tap, point, or say one word when ready.",
-    "People who have lived or worked in a neighborhood for many years carry rich living memories of how the place used to look! Geographers learn about a place's past by interviewing consenting family members or school staff with thoughtful, focused questions. Good place-history questions ask about landmarks, buildings, travel, or changes over time—like 'What used to stand where our playground sits today?' or 'How did students travel to this school twenty years ago?' After listening carefully to the adult's answers, we share one accurate fact we learned using a quote card, a picture match, or our communication board. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real place-history question cards, recorded staff interview transcripts, and past-and-present answer strips mirroring the board while reading aloud one step at a time; no response required yet. Say: People who have lived or worked in a neighborhood for many years carry rich living memories of how the place used to look! Geographers learn about a place's past by interviewing consenting family members or school staff with thoughtful, focused questions. Good place-history questions ask about landmarks, buildings, travel, or changes over time—like 'What used to stand where our playground sits today?' or 'How did students travel to this school twenty years ago?' After listening carefully to the adult's answers, we share one accurate fact we learned using a quote card, a picture match, or our communication board.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-ask-place-history-guided", title: "Collect one answer about a place's past: try it together",
     skillId: S_aivoGeography2AskPlaceHistory, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-ask-place-history","steps"],
@@ -90,10 +89,8 @@ const activities: Activity[] = [
   }, [
     "We are preparing two interview questions for our school librarian, Mr. Chen, who has worked in our neighborhood for thirty years. Which pair of questions will best help us learn about how the neighborhood used to be? Take your time; one step at a time with read-aloud available.",
     "We are preparing two interview questions for our school librarian, Mr. Chen, who has worked in our neighborhood for thirty years. Which pair of questions will best help us learn about how the neighborhood used to be? Point, tap, or say one word to answer.",
-    "We are preparing two interview questions for our school librarian, Mr. Chen, who has worked in our neighborhood for thirty years. Which pair of questions will best help us learn about how the neighborhood used to be? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real place-history question cards, recorded staff interview transcripts, and past-and-present answer strips on the table, we are preparing two interview questions for our school librarian, Mr. Chen, who has worked in our neighborhood for thirty years. Which pair of questions will best help us learn about how the neighborhood used to be? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-ask-place-history-independent", title: "Collect one answer about a place's past: your turn",
     skillId: S_aivoGeography2AskPlaceHistory, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-ask-place-history"],
@@ -102,10 +99,8 @@ const activities: Activity[] = [
   }, [
     "During an interview, Ms. Ortiz says: 'Thirty years ago, there was no paved bike trail behind the school—just a muddy creek path where kids caught tadpoles.' Which answer strip accurately shares what Ms. Ortiz taught us? Take your time; one step at a time with read-aloud available.",
     "During an interview, Ms. Ortiz says: 'Thirty years ago, there was no paved bike trail behind the school—just a muddy creek path where kids caught tadpoles.' Which answer strip accurately shares what Ms. Ortiz taught us? Point, tap, or say one word to answer.",
-    "During an interview, Ms. Ortiz says: 'Thirty years ago, there was no paved bike trail behind the school—just a muddy creek path where kids caught tadpoles.' Which answer strip accurately shares what Ms. Ortiz taught us? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real place-history question cards, recorded staff interview transcripts, and past-and-present answer strips on the table, during an interview, Ms. Ortiz says: 'Thirty years ago, there was no paved bike trail behind the school—just a muddy creek path where kids caught tadpoles.' Which answer strip accurately shares what Ms. Ortiz taught us? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-ask-place-history-match", title: "Collect one answer about a place's past: sort and match",
     skillId: S_aivoGeography2AskPlaceHistory, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-ask-place-history"],
@@ -119,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Sort each interview card into Strong Place-History Question or Off-Topic Question. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each interview card into Strong Place-History Question or Off-Topic Question. Point, tap, or slide each card to its partner.",
-    "Sort each interview card into Strong Place-History Question or Off-Topic Question. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real place-history question cards, recorded staff interview transcripts, and past-and-present answer strips on the table, sort each interview card into Strong Place-History Question or Off-Topic Question. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-ask-place-history-check", title: "Collect one answer about a place's past: quick check",
     skillId: S_aivoGeography2AskPlaceHistory, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-ask-place-history","rubric-cards"],
@@ -131,10 +124,8 @@ const activities: Activity[] = [
   }, [
     "Grandpa told Ella, 'Our corner grocery store used to be a brick bicycle repair shop when I was in second grade.' Ella tells the class, 'Grandpa said the store used to be an airport.' What does Ella need to check before sharing? Take your time; one step at a time with read-aloud available.",
     "Grandpa told Ella, 'Our corner grocery store used to be a brick bicycle repair shop when I was in second grade.' Ella tells the class, 'Grandpa said the store used to be an airport.' What does Ella need to check before sharing? Point, tap, or say one word to answer.",
-    "Grandpa told Ella, 'Our corner grocery store used to be a brick bicycle repair shop when I was in second grade.' Ella tells the class, 'Grandpa said the store used to be an airport.' What does Ella need to check before sharing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real place-history question cards, recorded staff interview transcripts, and past-and-present answer strips on the table, grandpa told Ella, 'Our corner grocery store used to be a brick bicycle repair shop when I was in second grade.' Ella tells the class, 'Grandpa said the store used to be an airport.' What does Ella need to check before sharing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-ask-place-history-reteach", title: "Collect one answer about a place's past: another way in",
     skillId: S_aivoGeography2AskPlaceHistory, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-ask-place-history","steps"],
@@ -142,10 +133,8 @@ const activities: Activity[] = [
   }, [
     "Let's practice our two-step Place-History Interview routine! Step one: pick two green Question Cards that contain time-and-place words like 'used to be,' 'years ago,' 'changed,' or 'before.' Those words keep our interview focused on neighborhood history! Step two: listen closely—or read the interview transcript—and grab ONE Answer Strip that matches a real fact the speaker shared about the past. Remember: only interview consenting family or staff helpers, listen politely, and share their exact memory honestly without inventing extra details. One step at a time: we look at one example first, then review the key idea together.",
     "Let's practice our two-step Place-History Interview routine! Step one: pick two green Question Cards that contain time-and-place words like 'used to be,' 'years ago,' 'changed,' or 'before.' Those words keep our interview focused on neighborhood history! Step two: listen closely—or read the interview transcript—and grab ONE Answer Strip that matches a real fact the speaker shared about the past. Remember: only interview consenting family or staff helpers, listen politely, and share their exact memory honestly without inventing extra details. Watch and listen; tap, point, or say one word when ready.",
-    "Let's practice our two-step Place-History Interview routine! Step one: pick two green Question Cards that contain time-and-place words like 'used to be,' 'years ago,' 'changed,' or 'before.' Those words keep our interview focused on neighborhood history! Step two: listen closely—or read the interview transcript—and grab ONE Answer Strip that matches a real fact the speaker shared about the past. Remember: only interview consenting family or staff helpers, listen politely, and share their exact memory honestly without inventing extra details. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real place-history question cards, recorded staff interview transcripts, and past-and-present answer strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's practice our two-step Place-History Interview routine! Step one: pick two green Question Cards that contain time-and-place words like 'used to be,' 'years ago,' 'changed,' or 'before.' Those words keep our interview focused on neighborhood history! Step two: listen closely—or read the interview transcript—and grab ONE Answer Strip that matches a real fact the speaker shared about the past. Remember: only interview consenting family or staff helpers, listen politely, and share their exact memory honestly without inventing extra details.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-ask-place-history-transfer", title: "Collect one answer about a place's past: interviewing the school custodian",
     skillId: S_aivoGeography2AskPlaceHistory, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -155,10 +144,8 @@ const activities: Activity[] = [
   }, [
     "Our class interviews Mr. Brooks, the school custodian, using two history questions. He answers: 'When I started here in 1998, the art room was the old gym and there were only two small pine trees by the front gate.' Which summary faithfully shares one fact from Mr. Brooks? Take your time; one step at a time with read-aloud available.",
     "Our class interviews Mr. Brooks, the school custodian, using two history questions. He answers: 'When I started here in 1998, the art room was the old gym and there were only two small pine trees by the front gate.' Which summary faithfully shares one fact from Mr. Brooks? Point, tap, or say one word to answer.",
-    "Our class interviews Mr. Brooks, the school custodian, using two history questions. He answers: 'When I started here in 1998, the art room was the old gym and there were only two small pine trees by the front gate.' Which summary faithfully shares one fact from Mr. Brooks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real place-history question cards, recorded staff interview transcripts, and past-and-present answer strips on the table, our class interviews Mr. Brooks, the school custodian, using two history questions. He answers: 'When I started here in 1998, the art room was the old gym and there were only two small pine trees by the front gate.' Which summary faithfully shares one fact from Mr. Brooks? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-ask-place-history-show", title: "Collect one answer about a place's past: show what you know",
     skillId: S_aivoGeography2AskPlaceHistory, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-ask-place-history","rubric-cards","help-cards"],
@@ -168,10 +155,8 @@ const activities: Activity[] = [
   }, [
     "You select two place-history questions for a consenting staff member's interview and share one learned fact with the class. Which example completes both parts accurately? Take your time; one step at a time with read-aloud available.",
     "You select two place-history questions for a consenting staff member's interview and share one learned fact with the class. Which example completes both parts accurately? Point, tap, or say one word to answer.",
-    "You select two place-history questions for a consenting staff member's interview and share one learned fact with the class. Which example completes both parts accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real place-history question cards, recorded staff interview transcripts, and past-and-present answer strips on the table, you select two place-history questions for a consenting staff member's interview and share one learned fact with the class. Which example completes both parts accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-culture-traditions-instruction", title: "Find a link between two traditions: watch and learn",
     skillId: S_aivoGeography2CompareCultureTraditions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-compare-culture-traditions","steps"],
@@ -179,10 +164,8 @@ const activities: Activity[] = [
   }, [
     "A tradition is a special custom, meal, song, or celebration that families and communities pass down and enjoy together. Around our neighborhood and around the world, different cultures celebrate in their own wonderful ways—and when we look closely, we often find warm links connecting them! For example, many families light clay lamps called diyas during Diwali to welcome brightness and joy, while other families light candles on a menorah during Hanukkah or carry glowing paper lanterns during the Lunar New Year Lantern Festival. Even though the names, foods, and dates differ, sharing warm light with loved ones is a meaningful feature these traditions share. One step at a time: we look at one example first, then review the key idea together.",
     "A tradition is a special custom, meal, song, or celebration that families and communities pass down and enjoy together. Around our neighborhood and around the world, different cultures celebrate in their own wonderful ways—and when we look closely, we often find warm links connecting them! For example, many families light clay lamps called diyas during Diwali to welcome brightness and joy, while other families light candles on a menorah during Hanukkah or carry glowing paper lanterns during the Lunar New Year Lantern Festival. Even though the names, foods, and dates differ, sharing warm light with loved ones is a meaningful feature these traditions share. Watch and listen; tap, point, or say one word when ready.",
-    "A tradition is a special custom, meal, song, or celebration that families and communities pass down and enjoy together. Around our neighborhood and around the world, different cultures celebrate in their own wonderful ways—and when we look closely, we often find warm links connecting them! For example, many families light clay lamps called diyas during Diwali to welcome brightness and joy, while other families light candles on a menorah during Hanukkah or carry glowing paper lanterns during the Lunar New Year Lantern Festival. Even though the names, foods, and dates differ, sharing warm light with loved ones is a meaningful feature these traditions share. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real documented community tradition story cards, shared-feature link strips, and celebration photo sets mirroring the board while reading aloud one step at a time; no response required yet. Say: A tradition is a special custom, meal, song, or celebration that families and communities pass down and enjoy together. Around our neighborhood and around the world, different cultures celebrate in their own wonderful ways—and when we look closely, we often find warm links connecting them! For example, many families light clay lamps called diyas during Diwali to welcome brightness and joy, while other families light candles on a menorah during Hanukkah or carry glowing paper lanterns during the Lunar New Year Lantern Festival. Even though the names, foods, and dates differ, sharing warm light with loved ones is a meaningful feature these traditions share.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-culture-traditions-guided", title: "Find a link between two traditions: try it together",
     skillId: S_aivoGeography2CompareCultureTraditions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-compare-culture-traditions","steps"],
@@ -191,10 +174,8 @@ const activities: Activity[] = [
   }, [
     "In our story cards, one family celebrates Thanksgiving in November by gathering relatives to share a big harvest meal and give thanks, while another family celebrates Chuseok in Korea by gathering relatives to share rice cakes made from newly harvested grain. What feature do these two traditions share? Take your time; one step at a time with read-aloud available.",
     "In our story cards, one family celebrates Thanksgiving in November by gathering relatives to share a big harvest meal and give thanks, while another family celebrates Chuseok in Korea by gathering relatives to share rice cakes made from newly harvested grain. What feature do these two traditions share? Point, tap, or say one word to answer.",
-    "In our story cards, one family celebrates Thanksgiving in November by gathering relatives to share a big harvest meal and give thanks, while another family celebrates Chuseok in Korea by gathering relatives to share rice cakes made from newly harvested grain. What feature do these two traditions share? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real documented community tradition story cards, shared-feature link strips, and celebration photo sets on the table, in our story cards, one family celebrates Thanksgiving in November by gathering relatives to share a big harvest meal and give thanks, while another family celebrates Chuseok in Korea by gathering relatives to share rice cakes made from newly harvested grain. What feature do these two traditions share? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-culture-traditions-independent", title: "Find a link between two traditions: your turn",
     skillId: S_aivoGeography2CompareCultureTraditions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-compare-culture-traditions"],
@@ -203,10 +184,8 @@ const activities: Activity[] = [
   }, [
     "Card A describes lighting clay diyas at Diwali to celebrate light and hope. Which tradition from another culture matches it with a similar shared feature? Take your time; one step at a time with read-aloud available.",
     "Card A describes lighting clay diyas at Diwali to celebrate light and hope. Which tradition from another culture matches it with a similar shared feature? Point, tap, or say one word to answer.",
-    "Card A describes lighting clay diyas at Diwali to celebrate light and hope. Which tradition from another culture matches it with a similar shared feature? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real documented community tradition story cards, shared-feature link strips, and celebration photo sets on the table, card A describes lighting clay diyas at Diwali to celebrate light and hope. Which tradition from another culture matches it with a similar shared feature? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-culture-traditions-match", title: "Find a link between two traditions: sort and match",
     skillId: S_aivoGeography2CompareCultureTraditions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-compare-culture-traditions"],
@@ -220,10 +199,8 @@ const activities: Activity[] = [
   }, [
     "Match each pair of traditions from different cultures to the meaningful feature they share. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each pair of traditions from different cultures to the meaningful feature they share. Point, tap, or slide each card to its partner.",
-    "Match each pair of traditions from different cultures to the meaningful feature they share. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real documented community tradition story cards, shared-feature link strips, and celebration photo sets on the table, match each pair of traditions from different cultures to the meaningful feature they share. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-culture-traditions-check", title: "Find a link between two traditions: quick check",
     skillId: S_aivoGeography2CompareCultureTraditions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-compare-culture-traditions","rubric-cards"],
@@ -232,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "Liam says his family's Sunday pancake breakfast has nothing at all in common with his neighbor's Friday evening challah dinner because the foods taste different. What thoughtful link could we show Liam? Take your time; one step at a time with read-aloud available.",
     "Liam says his family's Sunday pancake breakfast has nothing at all in common with his neighbor's Friday evening challah dinner because the foods taste different. What thoughtful link could we show Liam? Point, tap, or say one word to answer.",
-    "Liam says his family's Sunday pancake breakfast has nothing at all in common with his neighbor's Friday evening challah dinner because the foods taste different. What thoughtful link could we show Liam? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real documented community tradition story cards, shared-feature link strips, and celebration photo sets on the table, liam says his family's Sunday pancake breakfast has nothing at all in common with his neighbor's Friday evening challah dinner because the foods taste different. What thoughtful link could we show Liam? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-culture-traditions-reteach", title: "Find a link between two traditions: another way in",
     skillId: S_aivoGeography2CompareCultureTraditions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-compare-culture-traditions","steps"],
@@ -243,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Let's find links between traditions with a bridge strip! Place one tradition card on the left end of the paper bridge—maybe a family custom you know or a story card like singing welcome-spring songs. Place a second culture's tradition card on the right end—like decorating homes with spring blossoms for Nowruz. Now look at the bridge in the middle and ask: Do both use light? Do both share harvest food? Do both gather family to celebrate a season or milestone? Write or place that one shared-purpose icon right on the middle of the bridge to link both communities with respect. One step at a time: we look at one example first, then review the key idea together.",
     "Let's find links between traditions with a bridge strip! Place one tradition card on the left end of the paper bridge—maybe a family custom you know or a story card like singing welcome-spring songs. Place a second culture's tradition card on the right end—like decorating homes with spring blossoms for Nowruz. Now look at the bridge in the middle and ask: Do both use light? Do both share harvest food? Do both gather family to celebrate a season or milestone? Write or place that one shared-purpose icon right on the middle of the bridge to link both communities with respect. Watch and listen; tap, point, or say one word when ready.",
-    "Let's find links between traditions with a bridge strip! Place one tradition card on the left end of the paper bridge—maybe a family custom you know or a story card like singing welcome-spring songs. Place a second culture's tradition card on the right end—like decorating homes with spring blossoms for Nowruz. Now look at the bridge in the middle and ask: Do both use light? Do both share harvest food? Do both gather family to celebrate a season or milestone? Write or place that one shared-purpose icon right on the middle of the bridge to link both communities with respect. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real documented community tradition story cards, shared-feature link strips, and celebration photo sets mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's find links between traditions with a bridge strip! Place one tradition card on the left end of the paper bridge—maybe a family custom you know or a story card like singing welcome-spring songs. Place a second culture's tradition card on the right end—like decorating homes with spring blossoms for Nowruz. Now look at the bridge in the middle and ask: Do both use light? Do both share harvest food? Do both gather family to celebrate a season or milestone? Write or place that one shared-purpose icon right on the middle of the bridge to link both communities with respect.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-culture-traditions-transfer", title: "Find a link between two traditions: at the school heritage fair",
     skillId: S_aivoGeography2CompareCultureTraditions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -256,10 +229,8 @@ const activities: Activity[] = [
   }, [
     "At the school heritage fair, one table shows sweet rice cooked for Pongal in southern India to celebrate the new crop, and another table shows braided harvest bread baked for Dożynki in Poland. Which link card connects both displays? Take your time; one step at a time with read-aloud available.",
     "At the school heritage fair, one table shows sweet rice cooked for Pongal in southern India to celebrate the new crop, and another table shows braided harvest bread baked for Dożynki in Poland. Which link card connects both displays? Point, tap, or say one word to answer.",
-    "At the school heritage fair, one table shows sweet rice cooked for Pongal in southern India to celebrate the new crop, and another table shows braided harvest bread baked for Dożynki in Poland. Which link card connects both displays? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real documented community tradition story cards, shared-feature link strips, and celebration photo sets on the table, at the school heritage fair, one table shows sweet rice cooked for Pongal in southern India to celebrate the new crop, and another table shows braided harvest bread baked for Dożynki in Poland. Which link card connects both displays? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-culture-traditions-show", title: "Find a link between two traditions: show what you know",
     skillId: S_aivoGeography2CompareCultureTraditions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-compare-culture-traditions","rubric-cards","help-cards"],
@@ -269,10 +240,8 @@ const activities: Activity[] = [
   }, [
     "After sharing a documented family or community tradition of lighting lanterns for a festival, you match it with a second culture's candle-lighting celebration. Which summary completes the comparison accurately? Take your time; one step at a time with read-aloud available.",
     "After sharing a documented family or community tradition of lighting lanterns for a festival, you match it with a second culture's candle-lighting celebration. Which summary completes the comparison accurately? Point, tap, or say one word to answer.",
-    "After sharing a documented family or community tradition of lighting lanterns for a festival, you match it with a second culture's candle-lighting celebration. Which summary completes the comparison accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real documented community tradition story cards, shared-feature link strips, and celebration photo sets on the table, after sharing a documented family or community tradition of lighting lanterns for a festival, you match it with a second culture's candle-lighting celebration. Which summary completes the comparison accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-two-communities-instruction", title: "Compare daily places in two communities: watch and learn",
     skillId: S_aivoGeography2CompareTwoCommunities, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-compare-two-communities","steps"],
@@ -280,10 +249,8 @@ const activities: Activity[] = [
   }, [
     "Communities look quite different across our country, yet they also share important things every family needs! Look at two matched community profiles: Metro Harbor (an urban city community) and Clover Ridge (a rural countryside community). How are they ALIKE? Both communities have caring families, a public school, a place to borrow books, and helpers like firefighters. Now look at TWO ways they DIFFER using clues from the cards: first, Metro Harbor has tall apartment towers packed closely along busy sidewalks, while Clover Ridge has single farmhouses spaced far apart beside open fields; second, Metro Harbor residents often ride subways or city buses, while Clover Ridge neighbors mostly drive cars or trucks along country roads. One step at a time: we look at one example first, then review the key idea together.",
     "Communities look quite different across our country, yet they also share important things every family needs! Look at two matched community profiles: Metro Harbor (an urban city community) and Clover Ridge (a rural countryside community). How are they ALIKE? Both communities have caring families, a public school, a place to borrow books, and helpers like firefighters. Now look at TWO ways they DIFFER using clues from the cards: first, Metro Harbor has tall apartment towers packed closely along busy sidewalks, while Clover Ridge has single farmhouses spaced far apart beside open fields; second, Metro Harbor residents often ride subways or city buses, while Clover Ridge neighbors mostly drive cars or trucks along country roads. Watch and listen; tap, point, or say one word when ready.",
-    "Communities look quite different across our country, yet they also share important things every family needs! Look at two matched community profiles: Metro Harbor (an urban city community) and Clover Ridge (a rural countryside community). How are they ALIKE? Both communities have caring families, a public school, a place to borrow books, and helpers like firefighters. Now look at TWO ways they DIFFER using clues from the cards: first, Metro Harbor has tall apartment towers packed closely along busy sidewalks, while Clover Ridge has single farmhouses spaced far apart beside open fields; second, Metro Harbor residents often ride subways or city buses, while Clover Ridge neighbors mostly drive cars or trucks along country roads. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real matched urban and rural community profile cards, Venn sorting hoops, and clue highlight strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Communities look quite different across our country, yet they also share important things every family needs! Look at two matched community profiles: Metro Harbor (an urban city community) and Clover Ridge (a rural countryside community). How are they ALIKE? Both communities have caring families, a public school, a place to borrow books, and helpers like firefighters. Now look at TWO ways they DIFFER using clues from the cards: first, Metro Harbor has tall apartment towers packed closely along busy sidewalks, while Clover Ridge has single farmhouses spaced far apart beside open fields; second, Metro Harbor residents often ride subways or city buses, while Clover Ridge neighbors mostly drive cars or trucks along country roads.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-two-communities-guided", title: "Compare daily places in two communities: try it together",
     skillId: S_aivoGeography2CompareTwoCommunities, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-compare-two-communities","steps"],
@@ -292,10 +259,8 @@ const activities: Activity[] = [
   }, [
     "Read both profile cards: Urban Oak City has tall apartment buildings, subway trains, a public library, and an elementary school; Rural Meadowbrook has wide hay fields, spaced farmhouses, pickup trucks, a bookmobile library, and an elementary school. Which feature do BOTH communities share? Take your time; one step at a time with read-aloud available.",
     "Read both profile cards: Urban Oak City has tall apartment buildings, subway trains, a public library, and an elementary school; Rural Meadowbrook has wide hay fields, spaced farmhouses, pickup trucks, a bookmobile library, and an elementary school. Which feature do BOTH communities share? Point, tap, or say one word to answer.",
-    "Read both profile cards: Urban Oak City has tall apartment buildings, subway trains, a public library, and an elementary school; Rural Meadowbrook has wide hay fields, spaced farmhouses, pickup trucks, a bookmobile library, and an elementary school. Which feature do BOTH communities share? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real matched urban and rural community profile cards, Venn sorting hoops, and clue highlight strips on the table, read both profile cards: Urban Oak City has tall apartment buildings, subway trains, a public library, and an elementary school; Rural Meadowbrook has wide hay fields, spaced farmhouses, pickup trucks, a bookmobile library, and an elementary school. Which feature do BOTH communities share? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-two-communities-independent", title: "Compare daily places in two communities: your turn",
     skillId: S_aivoGeography2CompareTwoCommunities, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-compare-two-communities"],
@@ -304,10 +269,8 @@ const activities: Activity[] = [
   }, [
     "Using the same two profiles—Urban Oak City and Rural Meadowbrook—which pair lists TWO clear differences supported by clues on the cards? Take your time; one step at a time with read-aloud available.",
     "Using the same two profiles—Urban Oak City and Rural Meadowbrook—which pair lists TWO clear differences supported by clues on the cards? Point, tap, or say one word to answer.",
-    "Using the same two profiles—Urban Oak City and Rural Meadowbrook—which pair lists TWO clear differences supported by clues on the cards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real matched urban and rural community profile cards, Venn sorting hoops, and clue highlight strips on the table, using the same two profiles—Urban Oak City and Rural Meadowbrook—which pair lists TWO clear differences supported by clues on the cards? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-two-communities-match", title: "Compare daily places in two communities: sort and match",
     skillId: S_aivoGeography2CompareTwoCommunities, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-compare-two-communities"],
@@ -321,10 +284,8 @@ const activities: Activity[] = [
   }, [
     "Sort each detail from our two community profiles into Urban Only, Rural Only, or Shared by Both. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each detail from our two community profiles into Urban Only, Rural Only, or Shared by Both. Point, tap, or slide each card to its partner.",
-    "Sort each detail from our two community profiles into Urban Only, Rural Only, or Shared by Both. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real matched urban and rural community profile cards, Venn sorting hoops, and clue highlight strips on the table, sort each detail from our two community profiles into Urban Only, Rural Only, or Shared by Both. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-two-communities-check", title: "Compare daily places in two communities: quick check",
     skillId: S_aivoGeography2CompareTwoCommunities, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-compare-two-communities","rubric-cards"],
@@ -333,10 +294,8 @@ const activities: Activity[] = [
   }, [
     "Sam says rural communities and urban communities are completely opposite and have zero things alike. Which clue from our community profiles shows Sam one meaningful similarity? Take your time; one step at a time with read-aloud available.",
     "Sam says rural communities and urban communities are completely opposite and have zero things alike. Which clue from our community profiles shows Sam one meaningful similarity? Point, tap, or say one word to answer.",
-    "Sam says rural communities and urban communities are completely opposite and have zero things alike. Which clue from our community profiles shows Sam one meaningful similarity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real matched urban and rural community profile cards, Venn sorting hoops, and clue highlight strips on the table, sam says rural communities and urban communities are completely opposite and have zero things alike. Which clue from our community profiles shows Sam one meaningful similarity? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-two-communities-reteach", title: "Compare daily places in two communities: another way in",
     skillId: S_aivoGeography2CompareTwoCommunities, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-compare-two-communities","steps"],
@@ -344,10 +303,8 @@ const activities: Activity[] = [
   }, [
     "Let's place two overlapping sorting hoops on the desk to make a Venn comparison! The left hoop is Urban, the right hoop is Rural, and the middle overlap is Both Alike. Read one clue card at a time and check BOTH profile sheets before dropping it. Does 'school' show up on both profiles? Drop it in the middle! Does 'subway train' show up only in the city profile? Drop it in the Urban hoop! Does 'wide farm pasture' show up only in the countryside profile? Drop it in the Rural hoop! When you finish, point to one middle card (alike) and two outer pairs (differences) backed by real clues. One step at a time: we look at one example first, then review the key idea together.",
     "Let's place two overlapping sorting hoops on the desk to make a Venn comparison! The left hoop is Urban, the right hoop is Rural, and the middle overlap is Both Alike. Read one clue card at a time and check BOTH profile sheets before dropping it. Does 'school' show up on both profiles? Drop it in the middle! Does 'subway train' show up only in the city profile? Drop it in the Urban hoop! Does 'wide farm pasture' show up only in the countryside profile? Drop it in the Rural hoop! When you finish, point to one middle card (alike) and two outer pairs (differences) backed by real clues. Watch and listen; tap, point, or say one word when ready.",
-    "Let's place two overlapping sorting hoops on the desk to make a Venn comparison! The left hoop is Urban, the right hoop is Rural, and the middle overlap is Both Alike. Read one clue card at a time and check BOTH profile sheets before dropping it. Does 'school' show up on both profiles? Drop it in the middle! Does 'subway train' show up only in the city profile? Drop it in the Urban hoop! Does 'wide farm pasture' show up only in the countryside profile? Drop it in the Rural hoop! When you finish, point to one middle card (alike) and two outer pairs (differences) backed by real clues. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real matched urban and rural community profile cards, Venn sorting hoops, and clue highlight strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's place two overlapping sorting hoops on the desk to make a Venn comparison! The left hoop is Urban, the right hoop is Rural, and the middle overlap is Both Alike. Read one clue card at a time and check BOTH profile sheets before dropping it. Does 'school' show up on both profiles? Drop it in the middle! Does 'subway train' show up only in the city profile? Drop it in the Urban hoop! Does 'wide farm pasture' show up only in the countryside profile? Drop it in the Rural hoop! When you finish, point to one middle card (alike) and two outer pairs (differences) backed by real clues.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-two-communities-transfer", title: "Compare daily places in two communities: comparing pen-pal neighborhood postcards",
     skillId: S_aivoGeography2CompareTwoCommunities, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -357,10 +314,8 @@ const activities: Activity[] = [
   }, [
     "Two second-grade pen pals swap postcards. Aria's downtown postcard shows her brick apartment, a corner grocery, a city bus, and her neighborhood park. Ben's countryside postcard shows his farmhouse, wide pastures, his family truck, and his town park. Which comparison matches both postcards? Take your time; one step at a time with read-aloud available.",
     "Two second-grade pen pals swap postcards. Aria's downtown postcard shows her brick apartment, a corner grocery, a city bus, and her neighborhood park. Ben's countryside postcard shows his farmhouse, wide pastures, his family truck, and his town park. Which comparison matches both postcards? Point, tap, or say one word to answer.",
-    "Two second-grade pen pals swap postcards. Aria's downtown postcard shows her brick apartment, a corner grocery, a city bus, and her neighborhood park. Ben's countryside postcard shows his farmhouse, wide pastures, his family truck, and his town park. Which comparison matches both postcards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real matched urban and rural community profile cards, Venn sorting hoops, and clue highlight strips on the table, two second-grade pen pals swap postcards. Aria's downtown postcard shows her brick apartment, a corner grocery, a city bus, and her neighborhood park. Ben's countryside postcard shows his farmhouse, wide pastures, his family truck, and his town park. Which comparison matches both postcards? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-compare-two-communities-show", title: "Compare daily places in two communities: show what you know",
     skillId: S_aivoGeography2CompareTwoCommunities, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-compare-two-communities","rubric-cards","help-cards"],
@@ -370,10 +325,8 @@ const activities: Activity[] = [
   }, [
     "Using matched urban and rural community profiles, you fill a chart with one shared feature and two evidence-backed differences. Which chart is accurate? Take your time; one step at a time with read-aloud available.",
     "Using matched urban and rural community profiles, you fill a chart with one shared feature and two evidence-backed differences. Which chart is accurate? Point, tap, or say one word to answer.",
-    "Using matched urban and rural community profiles, you fill a chart with one shared feature and two evidence-backed differences. Which chart is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real matched urban and rural community profile cards, Venn sorting hoops, and clue highlight strips on the table, using matched urban and rural community profiles, you fill a chart with one shared feature and two evidence-backed differences. Which chart is accurate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-demo-erosion-model-instruction", title: "Compare a stream tray before and after water moves: watch and learn",
     skillId: S_aivoGeography2DemoErosionModel, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-demo-erosion-model","steps"],
@@ -381,10 +334,8 @@ const activities: Activity[] = [
   }, [
     "Flowing water does not just travel downhill—it actually reshapes the land as it moves! Watch our stream tray filled with smooth damp sand before we pour: the slope is flat and even. Now we pour a steady trickle from the top end. Look closely at what changed! Up on the slope where the water rushes fast, it picks up sand grains and carves a narrow groove or gully—that moving away of soil and sand is called erosion. Down near the flat bottom where the water slows and spreads out, it drops the sand into a wide, fan-shaped mound called a deposit. Arrows pointing downhill connect the carved groove to the new sand pile. One step at a time: we look at one example first, then review the key idea together.",
     "Flowing water does not just travel downhill—it actually reshapes the land as it moves! Watch our stream tray filled with smooth damp sand before we pour: the slope is flat and even. Now we pour a steady trickle from the top end. Look closely at what changed! Up on the slope where the water rushes fast, it picks up sand grains and carves a narrow groove or gully—that moving away of soil and sand is called erosion. Down near the flat bottom where the water slows and spreads out, it drops the sand into a wide, fan-shaped mound called a deposit. Arrows pointing downhill connect the carved groove to the new sand pile. Watch and listen; tap, point, or say one word when ready.",
-    "Flowing water does not just travel downhill—it actually reshapes the land as it moves! Watch our stream tray filled with smooth damp sand before we pour: the slope is flat and even. Now we pour a steady trickle from the top end. Look closely at what changed! Up on the slope where the water rushes fast, it picks up sand grains and carves a narrow groove or gully—that moving away of soil and sand is called erosion. Down near the flat bottom where the water slows and spreads out, it drops the sand into a wide, fan-shaped mound called a deposit. Arrows pointing downhill connect the carved groove to the new sand pile. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real stream tables with damp sand, pouring cups, before-and-after tray photos, and movement arrow cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Flowing water does not just travel downhill—it actually reshapes the land as it moves! Watch our stream tray filled with smooth damp sand before we pour: the slope is flat and even. Now we pour a steady trickle from the top end. Look closely at what changed! Up on the slope where the water rushes fast, it picks up sand grains and carves a narrow groove or gully—that moving away of soil and sand is called erosion. Down near the flat bottom where the water slows and spreads out, it drops the sand into a wide, fan-shaped mound called a deposit. Arrows pointing downhill connect the carved groove to the new sand pile.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-demo-erosion-model-guided", title: "Compare a stream tray before and after water moves: try it together",
     skillId: S_aivoGeography2DemoErosionModel, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-demo-erosion-model","steps"],
@@ -393,10 +344,8 @@ const activities: Activity[] = [
   }, [
     "After pouring water down our damp sand stream table, we see a deep narrow groove carved near the top slope and a fresh fan of sand piled at the flat bottom. Where did the sand in the bottom fan come from? Take your time; one step at a time with read-aloud available.",
     "After pouring water down our damp sand stream table, we see a deep narrow groove carved near the top slope and a fresh fan of sand piled at the flat bottom. Where did the sand in the bottom fan come from? Point, tap, or say one word to answer.",
-    "After pouring water down our damp sand stream table, we see a deep narrow groove carved near the top slope and a fresh fan of sand piled at the flat bottom. Where did the sand in the bottom fan come from? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real stream tables with damp sand, pouring cups, before-and-after tray photos, and movement arrow cards on the table, after pouring water down our damp sand stream table, we see a deep narrow groove carved near the top slope and a fresh fan of sand piled at the flat bottom. Where did the sand in the bottom fan come from? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-demo-erosion-model-independent", title: "Compare a stream tray before and after water moves: your turn",
     skillId: S_aivoGeography2DemoErosionModel, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-demo-erosion-model"],
@@ -405,10 +354,8 @@ const activities: Activity[] = [
   }, [
     "Look at our before-and-after stream tray photos. On the After photo, where should you place the arrow cards to show the direction the sand moved? Take your time; one step at a time with read-aloud available.",
     "Look at our before-and-after stream tray photos. On the After photo, where should you place the arrow cards to show the direction the sand moved? Point, tap, or say one word to answer.",
-    "Look at our before-and-after stream tray photos. On the After photo, where should you place the arrow cards to show the direction the sand moved? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real stream tables with damp sand, pouring cups, before-and-after tray photos, and movement arrow cards on the table, look at our before-and-after stream tray photos. On the After photo, where should you place the arrow cards to show the direction the sand moved? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-demo-erosion-model-match", title: "Compare a stream tray before and after water moves: sort and match",
     skillId: S_aivoGeography2DemoErosionModel, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-demo-erosion-model"],
@@ -422,10 +369,8 @@ const activities: Activity[] = [
   }, [
     "Match each feature in our stream-table model to what flowing water did there. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each feature in our stream-table model to what flowing water did there. Point, tap, or slide each card to its partner.",
-    "Match each feature in our stream-table model to what flowing water did there. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real stream tables with damp sand, pouring cups, before-and-after tray photos, and movement arrow cards on the table, match each feature in our stream-table model to what flowing water did there. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-demo-erosion-model-check", title: "Compare a stream tray before and after water moves: quick check",
     skillId: S_aivoGeography2DemoErosionModel, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-demo-erosion-model","rubric-cards"],
@@ -434,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "Eli looks at the stream table after pouring and says the water destroyed the sand so it vanished forever. What visible evidence in the tray shows the sand moved instead of disappearing? Take your time; one step at a time with read-aloud available.",
     "Eli looks at the stream table after pouring and says the water destroyed the sand so it vanished forever. What visible evidence in the tray shows the sand moved instead of disappearing? Point, tap, or say one word to answer.",
-    "Eli looks at the stream table after pouring and says the water destroyed the sand so it vanished forever. What visible evidence in the tray shows the sand moved instead of disappearing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real stream tables with damp sand, pouring cups, before-and-after tray photos, and movement arrow cards on the table, eli looks at the stream table after pouring and says the water destroyed the sand so it vanished forever. What visible evidence in the tray shows the sand moved instead of disappearing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-demo-erosion-model-reteach", title: "Compare a stream tray before and after water moves: another way in",
     skillId: S_aivoGeography2DemoErosionModel, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-demo-erosion-model","steps"],
@@ -445,10 +388,8 @@ const activities: Activity[] = [
   }, [
     "Let's trace the sand's trip with two distinct markers: a Pick-Up flag and a Drop-Off flag! Compare the Before photo right beside the real tray. First, feel the carved groove on the upper slope—sand is missing here because fast water picked it up. Stick the Pick-Up flag right by the groove. Second, feel the bumpy new sand fan at the bottom where the water slowed down—sand landed here! Stick the Drop-Off flag on the deposit. Third, lay arrows pointing from Pick-Up downhill to Drop-Off. Water carves high, carries down, and drops low. One step at a time: we look at one example first, then review the key idea together.",
     "Let's trace the sand's trip with two distinct markers: a Pick-Up flag and a Drop-Off flag! Compare the Before photo right beside the real tray. First, feel the carved groove on the upper slope—sand is missing here because fast water picked it up. Stick the Pick-Up flag right by the groove. Second, feel the bumpy new sand fan at the bottom where the water slowed down—sand landed here! Stick the Drop-Off flag on the deposit. Third, lay arrows pointing from Pick-Up downhill to Drop-Off. Water carves high, carries down, and drops low. Watch and listen; tap, point, or say one word when ready.",
-    "Let's trace the sand's trip with two distinct markers: a Pick-Up flag and a Drop-Off flag! Compare the Before photo right beside the real tray. First, feel the carved groove on the upper slope—sand is missing here because fast water picked it up. Stick the Pick-Up flag right by the groove. Second, feel the bumpy new sand fan at the bottom where the water slowed down—sand landed here! Stick the Drop-Off flag on the deposit. Third, lay arrows pointing from Pick-Up downhill to Drop-Off. Water carves high, carries down, and drops low. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real stream tables with damp sand, pouring cups, before-and-after tray photos, and movement arrow cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's trace the sand's trip with two distinct markers: a Pick-Up flag and a Drop-Off flag! Compare the Before photo right beside the real tray. First, feel the carved groove on the upper slope—sand is missing here because fast water picked it up. Stick the Pick-Up flag right by the groove. Second, feel the bumpy new sand fan at the bottom where the water slowed down—sand landed here! Stick the Drop-Off flag on the deposit. Third, lay arrows pointing from Pick-Up downhill to Drop-Off. Water carves high, carries down, and drops low.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-demo-erosion-model-transfer", title: "Compare a stream tray before and after water moves: after a heavy rain on a dirt trail",
     skillId: S_aivoGeography2DemoErosionModel, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -458,10 +399,8 @@ const activities: Activity[] = [
   }, [
     "After a big summer rainstorm, students inspect a sloped dirt park trail. They notice a deep rut washed into the hillside and a wide fan of gritty sand spread across the flat sidewalk below. What process shaped both spots? Take your time; one step at a time with read-aloud available.",
     "After a big summer rainstorm, students inspect a sloped dirt park trail. They notice a deep rut washed into the hillside and a wide fan of gritty sand spread across the flat sidewalk below. What process shaped both spots? Point, tap, or say one word to answer.",
-    "After a big summer rainstorm, students inspect a sloped dirt park trail. They notice a deep rut washed into the hillside and a wide fan of gritty sand spread across the flat sidewalk below. What process shaped both spots? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real stream tables with damp sand, pouring cups, before-and-after tray photos, and movement arrow cards on the table, after a big summer rainstorm, students inspect a sloped dirt park trail. They notice a deep rut washed into the hillside and a wide fan of gritty sand spread across the flat sidewalk below. What process shaped both spots? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-demo-erosion-model-show", title: "Compare a stream tray before and after water moves: show what you know",
     skillId: S_aivoGeography2DemoErosionModel, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-demo-erosion-model","rubric-cards","help-cards"],
@@ -471,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "On the before-and-after pictures of a tilted sand stream table, you mark the carved groove, the sand deposit, and the direction arrows. Which diagram accurately records the erosion model? Take your time; one step at a time with read-aloud available.",
     "On the before-and-after pictures of a tilted sand stream table, you mark the carved groove, the sand deposit, and the direction arrows. Which diagram accurately records the erosion model? Point, tap, or say one word to answer.",
-    "On the before-and-after pictures of a tilted sand stream table, you mark the carved groove, the sand deposit, and the direction arrows. Which diagram accurately records the erosion model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real stream tables with damp sand, pouring cups, before-and-after tray photos, and movement arrow cards on the table, on the before-and-after pictures of a tilted sand stream table, you mark the carved groove, the sand deposit, and the direction arrows. Which diagram accurately records the erosion model? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-explain-town-location-instruction", title: "Show why routes meet in a town: watch and learn",
     skillId: S_aivoGeography2ExplainTownLocation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-explain-town-location","steps"],
@@ -482,10 +419,8 @@ const activities: Activity[] = [
   }, [
     "Have you ever wondered why big towns grow in some spots while other wide fields stay mostly empty? Look at a regional map and trace the blue rivers, gray roads, and black railway lines with your finger. Where two or more travel routes cross or meet—called a junction or crossroads—many travelers pass by every single day! People unload grain from riverboats onto trains, stop to rest horses or fuel trucks, trade supplies at markets, and open shops and homes nearby. Over time, that busy meeting spot where routes connect grows into a thriving town. One step at a time: we look at one example first, then review the key idea together.",
     "Have you ever wondered why big towns grow in some spots while other wide fields stay mostly empty? Look at a regional map and trace the blue rivers, gray roads, and black railway lines with your finger. Where two or more travel routes cross or meet—called a junction or crossroads—many travelers pass by every single day! People unload grain from riverboats onto trains, stop to rest horses or fuel trucks, trade supplies at markets, and open shops and homes nearby. Over time, that busy meeting spot where routes connect grows into a thriving town. Watch and listen; tap, point, or say one word when ready.",
-    "Have you ever wondered why big towns grow in some spots while other wide fields stay mostly empty? Look at a regional map and trace the blue rivers, gray roads, and black railway lines with your finger. Where two or more travel routes cross or meet—called a junction or crossroads—many travelers pass by every single day! People unload grain from riverboats onto trains, stop to rest horses or fuel trucks, trade supplies at markets, and open shops and homes nearby. Over time, that busy meeting spot where routes connect grows into a thriving town. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real regional route maps showing rivers, roads, and rail lines, town markers, and settlement reason cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Have you ever wondered why big towns grow in some spots while other wide fields stay mostly empty? Look at a regional map and trace the blue rivers, gray roads, and black railway lines with your finger. Where two or more travel routes cross or meet—called a junction or crossroads—many travelers pass by every single day! People unload grain from riverboats onto trains, stop to rest horses or fuel trucks, trade supplies at markets, and open shops and homes nearby. Over time, that busy meeting spot where routes connect grows into a thriving town.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-explain-town-location-guided", title: "Show why routes meet in a town: try it together",
     skillId: S_aivoGeography2ExplainTownLocation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-explain-town-location","steps"],
@@ -494,10 +429,8 @@ const activities: Activity[] = [
   }, [
     "Look at our valley map: Site A sits far up a steep rocky ridge with no roads, Site B sits where a wide river meets a train line and a wagon road, and Site C sits inside a deep muddy swamp. Where is a busy market town most likely to grow? Take your time; one step at a time with read-aloud available.",
     "Look at our valley map: Site A sits far up a steep rocky ridge with no roads, Site B sits where a wide river meets a train line and a wagon road, and Site C sits inside a deep muddy swamp. Where is a busy market town most likely to grow? Point, tap, or say one word to answer.",
-    "Look at our valley map: Site A sits far up a steep rocky ridge with no roads, Site B sits where a wide river meets a train line and a wagon road, and Site C sits inside a deep muddy swamp. Where is a busy market town most likely to grow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real regional route maps showing rivers, roads, and rail lines, town markers, and settlement reason cards on the table, look at our valley map: Site A sits far up a steep rocky ridge with no roads, Site B sits where a wide river meets a train line and a wagon road, and Site C sits inside a deep muddy swamp. Where is a busy market town most likely to grow? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-explain-town-location-independent", title: "Show why routes meet in a town: your turn",
     skillId: S_aivoGeography2ExplainTownLocation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-explain-town-location"],
@@ -506,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "Long ago, Riverford started with just one ferry dock where an east-west highway crossed a north-south river. Why did shopkeepers and builders choose to put stores and homes right at that crossing? Take your time; one step at a time with read-aloud available.",
     "Long ago, Riverford started with just one ferry dock where an east-west highway crossed a north-south river. Why did shopkeepers and builders choose to put stores and homes right at that crossing? Point, tap, or say one word to answer.",
-    "Long ago, Riverford started with just one ferry dock where an east-west highway crossed a north-south river. Why did shopkeepers and builders choose to put stores and homes right at that crossing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real regional route maps showing rivers, roads, and rail lines, town markers, and settlement reason cards on the table, long ago, Riverford started with just one ferry dock where an east-west highway crossed a north-south river. Why did shopkeepers and builders choose to put stores and homes right at that crossing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-explain-town-location-match", title: "Show why routes meet in a town: sort and match",
     skillId: S_aivoGeography2ExplainTownLocation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-explain-town-location"],
@@ -523,10 +454,8 @@ const activities: Activity[] = [
   }, [
     "Match each map crossroads feature to the reason it helped a town grow there. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each map crossroads feature to the reason it helped a town grow there. Point, tap, or slide each card to its partner.",
-    "Match each map crossroads feature to the reason it helped a town grow there. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real regional route maps showing rivers, roads, and rail lines, town markers, and settlement reason cards on the table, match each map crossroads feature to the reason it helped a town grow there. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-explain-town-location-check", title: "Show why routes meet in a town: quick check",
     skillId: S_aivoGeography2ExplainTownLocation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-explain-town-location","rubric-cards"],
@@ -535,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "Devon points to an empty corner of the map miles away from every road, river, and railway and says a large trading town will pop up there first. What map clue explains why another spot is much more likely? Take your time; one step at a time with read-aloud available.",
     "Devon points to an empty corner of the map miles away from every road, river, and railway and says a large trading town will pop up there first. What map clue explains why another spot is much more likely? Point, tap, or say one word to answer.",
-    "Devon points to an empty corner of the map miles away from every road, river, and railway and says a large trading town will pop up there first. What map clue explains why another spot is much more likely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real regional route maps showing rivers, roads, and rail lines, town markers, and settlement reason cards on the table, devon points to an empty corner of the map miles away from every road, river, and railway and says a large trading town will pop up there first. What map clue explains why another spot is much more likely? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-explain-town-location-reteach", title: "Show why routes meet in a town: another way in",
     skillId: S_aivoGeography2ExplainTownLocation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-explain-town-location","steps"],
@@ -546,10 +473,8 @@ const activities: Activity[] = [
   }, [
     "Let's trace routes with two yarn pieces on our valley map! Lay a blue yarn strip along the winding river and a black yarn strip along the railway line. Run one finger along the river and another finger along the railway until your two fingers bump right into each other! Put a red town star right on that bump. Now picture why people stay there: boats drop off crates, trains pick them up, travelers get hungry and buy lunch, and workers build houses nearby so they can walk to their jobs. Where routes cross, people meet—and towns grow! One step at a time: we look at one example first, then review the key idea together.",
     "Let's trace routes with two yarn pieces on our valley map! Lay a blue yarn strip along the winding river and a black yarn strip along the railway line. Run one finger along the river and another finger along the railway until your two fingers bump right into each other! Put a red town star right on that bump. Now picture why people stay there: boats drop off crates, trains pick them up, travelers get hungry and buy lunch, and workers build houses nearby so they can walk to their jobs. Where routes cross, people meet—and towns grow! Watch and listen; tap, point, or say one word when ready.",
-    "Let's trace routes with two yarn pieces on our valley map! Lay a blue yarn strip along the winding river and a black yarn strip along the railway line. Run one finger along the river and another finger along the railway until your two fingers bump right into each other! Put a red town star right on that bump. Now picture why people stay there: boats drop off crates, trains pick them up, travelers get hungry and buy lunch, and workers build houses nearby so they can walk to their jobs. Where routes cross, people meet—and towns grow! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real regional route maps showing rivers, roads, and rail lines, town markers, and settlement reason cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's trace routes with two yarn pieces on our valley map! Lay a blue yarn strip along the winding river and a black yarn strip along the railway line. Run one finger along the river and another finger along the railway until your two fingers bump right into each other! Put a red town star right on that bump. Now picture why people stay there: boats drop off crates, trains pick them up, travelers get hungry and buy lunch, and workers build houses nearby so they can walk to their jobs. Where routes cross, people meet—and towns grow!",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-explain-town-location-transfer", title: "Show why routes meet in a town: designing a model valley map",
     skillId: S_aivoGeography2ExplainTownLocation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -559,10 +484,8 @@ const activities: Activity[] = [
   }, [
     "Our class is placing a new town marker called Junction Creek on a model map. One spot has a dead-end hiking path, one sits on a steep cliff, and one sits where the valley road meets a ferry landing and a rail spur. Which spot and reason fit best? Take your time; one step at a time with read-aloud available.",
     "Our class is placing a new town marker called Junction Creek on a model map. One spot has a dead-end hiking path, one sits on a steep cliff, and one sits where the valley road meets a ferry landing and a rail spur. Which spot and reason fit best? Point, tap, or say one word to answer.",
-    "Our class is placing a new town marker called Junction Creek on a model map. One spot has a dead-end hiking path, one sits on a steep cliff, and one sits where the valley road meets a ferry landing and a rail spur. Which spot and reason fit best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real regional route maps showing rivers, roads, and rail lines, town markers, and settlement reason cards on the table, our class is placing a new town marker called Junction Creek on a model map. One spot has a dead-end hiking path, one sits on a steep cliff, and one sits where the valley road meets a ferry landing and a rail spur. Which spot and reason fit best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-explain-town-location-show", title: "Show why routes meet in a town: show what you know",
     skillId: S_aivoGeography2ExplainTownLocation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-explain-town-location","rubric-cards","help-cards"],
@@ -572,10 +495,8 @@ const activities: Activity[] = [
   }, [
     "On the picture map, you mark where a highway and river intersect and attach a settlement reason card. Which explanation accurately tells why a town grew at that spot? Take your time; one step at a time with read-aloud available.",
     "On the picture map, you mark where a highway and river intersect and attach a settlement reason card. Which explanation accurately tells why a town grew at that spot? Point, tap, or say one word to answer.",
-    "On the picture map, you mark where a highway and river intersect and attach a settlement reason card. Which explanation accurately tells why a town grew at that spot? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real regional route maps showing rivers, roads, and rail lines, town markers, and settlement reason cards on the table, on the picture map, you mark where a highway and river intersect and attach a settlement reason card. Which explanation accurately tells why a town grew at that spot? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-find-resources-in-objects-instruction", title: "Trace several materials inside one object: watch and learn",
     skillId: S_aivoGeography2FindResourcesInObjects, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-find-resources-in-objects","steps"],
@@ -583,10 +504,8 @@ const activities: Activity[] = [
   }, [
     "Most everyday objects are not made from just one material—they are built from several natural resources put together! Take a close look at a bicycle. Its sturdy steel frame comes from iron ore mined out of rock in the earth. Its clear headlight lens is made of glass melted from fine silica sand. Its grippy tires can be made with natural rubber tapped as milky latex sap from rubber trees—though some modern tires use synthetic rubber made in factories from petroleum oil instead. When we break one familiar object into separate parts, we can trace each piece all the way back to the earth, plants, or rocks where it began. One step at a time: we look at one example first, then review the key idea together.",
     "Most everyday objects are not made from just one material—they are built from several natural resources put together! Take a close look at a bicycle. Its sturdy steel frame comes from iron ore mined out of rock in the earth. Its clear headlight lens is made of glass melted from fine silica sand. Its grippy tires can be made with natural rubber tapped as milky latex sap from rubber trees—though some modern tires use synthetic rubber made in factories from petroleum oil instead. When we break one familiar object into separate parts, we can trace each piece all the way back to the earth, plants, or rocks where it began. Watch and listen; tap, point, or say one word when ready.",
-    "Most everyday objects are not made from just one material—they are built from several natural resources put together! Take a close look at a bicycle. Its sturdy steel frame comes from iron ore mined out of rock in the earth. Its clear headlight lens is made of glass melted from fine silica sand. Its grippy tires can be made with natural rubber tapped as milky latex sap from rubber trees—though some modern tires use synthetic rubber made in factories from petroleum oil instead. When we break one familiar object into separate parts, we can trace each piece all the way back to the earth, plants, or rocks where it began. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real labeled bicycle diagrams, wooden pencils, natural resource source cards, and yarn connectors mirroring the board while reading aloud one step at a time; no response required yet. Say: Most everyday objects are not made from just one material—they are built from several natural resources put together! Take a close look at a bicycle. Its sturdy steel frame comes from iron ore mined out of rock in the earth. Its clear headlight lens is made of glass melted from fine silica sand. Its grippy tires can be made with natural rubber tapped as milky latex sap from rubber trees—though some modern tires use synthetic rubber made in factories from petroleum oil instead. When we break one familiar object into separate parts, we can trace each piece all the way back to the earth, plants, or rocks where it began.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-find-resources-in-objects-guided", title: "Trace several materials inside one object: try it together",
     skillId: S_aivoGeography2FindResourcesInObjects, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-find-resources-in-objects","steps"],
@@ -595,10 +514,8 @@ const activities: Activity[] = [
   }, [
     "Point to the sturdy metal frame on our labeled bicycle diagram. Which natural resource source card connects directly to the metal frame? Take your time; one step at a time with read-aloud available.",
     "Point to the sturdy metal frame on our labeled bicycle diagram. Which natural resource source card connects directly to the metal frame? Point, tap, or say one word to answer.",
-    "Point to the sturdy metal frame on our labeled bicycle diagram. Which natural resource source card connects directly to the metal frame? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real labeled bicycle diagrams, wooden pencils, natural resource source cards, and yarn connectors on the table, point to the sturdy metal frame on our labeled bicycle diagram. Which natural resource source card connects directly to the metal frame? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-find-resources-in-objects-independent", title: "Trace several materials inside one object: your turn",
     skillId: S_aivoGeography2FindResourcesInObjects, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-find-resources-in-objects"],
@@ -607,10 +524,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at the clear glass lens covering a bicycle's front headlight. Which natural source card belongs beside that part? Take your time; one step at a time with read-aloud available.",
     "Look closely at the clear glass lens covering a bicycle's front headlight. Which natural source card belongs beside that part? Point, tap, or say one word to answer.",
-    "Look closely at the clear glass lens covering a bicycle's front headlight. Which natural source card belongs beside that part? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real labeled bicycle diagrams, wooden pencils, natural resource source cards, and yarn connectors on the table, look closely at the clear glass lens covering a bicycle's front headlight. Which natural source card belongs beside that part? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-find-resources-in-objects-match", title: "Trace several materials inside one object: sort and match",
     skillId: S_aivoGeography2FindResourcesInObjects, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-find-resources-in-objects"],
@@ -624,10 +539,8 @@ const activities: Activity[] = [
   }, [
     "Connect each part of a bicycle to the source where its material starts. Match one pair at a time; I can read each card aloud as often as you need.",
     "Connect each part of a bicycle to the source where its material starts. Point, tap, or slide each card to its partner.",
-    "Connect each part of a bicycle to the source where its material starts. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real labeled bicycle diagrams, wooden pencils, natural resource source cards, and yarn connectors on the table, connect each part of a bicycle to the source where its material starts. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-find-resources-in-objects-check", title: "Trace several materials inside one object: quick check",
     skillId: S_aivoGeography2FindResourcesInObjects, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-find-resources-in-objects","rubric-cards"],
@@ -636,10 +549,8 @@ const activities: Activity[] = [
   }, [
     "A diagram shows two tire tags: one says natural rubber and one says synthetic rubber. How does the source of natural rubber differ from synthetic rubber? Take your time; one step at a time with read-aloud available.",
     "A diagram shows two tire tags: one says natural rubber and one says synthetic rubber. How does the source of natural rubber differ from synthetic rubber? Point, tap, or say one word to answer.",
-    "A diagram shows two tire tags: one says natural rubber and one says synthetic rubber. How does the source of natural rubber differ from synthetic rubber? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real labeled bicycle diagrams, wooden pencils, natural resource source cards, and yarn connectors on the table, a diagram shows two tire tags: one says natural rubber and one says synthetic rubber. How does the source of natural rubber differ from synthetic rubber? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-find-resources-in-objects-reteach", title: "Trace several materials inside one object: another way in",
     skillId: S_aivoGeography2FindResourcesInObjects, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-find-resources-in-objects","steps"],
@@ -647,10 +558,8 @@ const activities: Activity[] = [
   }, [
     "Let's take a classroom wooden pencil apart with our eyes—it has three different natural sources in one tiny tool! Touch the yellow wooden barrel: wood starts in forest trees. Touch the shiny silver ferrule ring holding the eraser: metal starts as ore dug from rock. Touch the dark writing core inside the tip: graphite is a soft mineral mined from the earth, and many pink erasers use natural rubber from tree sap! Whenever you study an object like a bicycle, name ONE part at a time, ask what material it is made of, and lay a yarn line to its matching natural source card. One step at a time: we look at one example first, then review the key idea together.",
     "Let's take a classroom wooden pencil apart with our eyes—it has three different natural sources in one tiny tool! Touch the yellow wooden barrel: wood starts in forest trees. Touch the shiny silver ferrule ring holding the eraser: metal starts as ore dug from rock. Touch the dark writing core inside the tip: graphite is a soft mineral mined from the earth, and many pink erasers use natural rubber from tree sap! Whenever you study an object like a bicycle, name ONE part at a time, ask what material it is made of, and lay a yarn line to its matching natural source card. Watch and listen; tap, point, or say one word when ready.",
-    "Let's take a classroom wooden pencil apart with our eyes—it has three different natural sources in one tiny tool! Touch the yellow wooden barrel: wood starts in forest trees. Touch the shiny silver ferrule ring holding the eraser: metal starts as ore dug from rock. Touch the dark writing core inside the tip: graphite is a soft mineral mined from the earth, and many pink erasers use natural rubber from tree sap! Whenever you study an object like a bicycle, name ONE part at a time, ask what material it is made of, and lay a yarn line to its matching natural source card. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real labeled bicycle diagrams, wooden pencils, natural resource source cards, and yarn connectors mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's take a classroom wooden pencil apart with our eyes—it has three different natural sources in one tiny tool! Touch the yellow wooden barrel: wood starts in forest trees. Touch the shiny silver ferrule ring holding the eraser: metal starts as ore dug from rock. Touch the dark writing core inside the tip: graphite is a soft mineral mined from the earth, and many pink erasers use natural rubber from tree sap! Whenever you study an object like a bicycle, name ONE part at a time, ask what material it is made of, and lay a yarn line to its matching natural source card.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-find-resources-in-objects-transfer", title: "Trace several materials inside one object: examining a school backpack",
     skillId: S_aivoGeography2FindResourcesInObjects, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -660,10 +569,8 @@ const activities: Activity[] = [
   }, [
     "Jalen inspects three parts of his sturdy canvas backpack: the woven cotton fabric, the brass metal zipper teeth, and a natural rubber corner patch. Which set of sources matches all three parts? Take your time; one step at a time with read-aloud available.",
     "Jalen inspects three parts of his sturdy canvas backpack: the woven cotton fabric, the brass metal zipper teeth, and a natural rubber corner patch. Which set of sources matches all three parts? Point, tap, or say one word to answer.",
-    "Jalen inspects three parts of his sturdy canvas backpack: the woven cotton fabric, the brass metal zipper teeth, and a natural rubber corner patch. Which set of sources matches all three parts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real labeled bicycle diagrams, wooden pencils, natural resource source cards, and yarn connectors on the table, jalen inspects three parts of his sturdy canvas backpack: the woven cotton fabric, the brass metal zipper teeth, and a natural rubber corner patch. Which set of sources matches all three parts? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-find-resources-in-objects-show", title: "Trace several materials inside one object: show what you know",
     skillId: S_aivoGeography2FindResourcesInObjects, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-find-resources-in-objects","rubric-cards","help-cards"],
@@ -673,10 +580,8 @@ const activities: Activity[] = [
   }, [
     "On the labeled bicycle chart, you connect the metal frame, glass headlight, and natural rubber tire to their origin cards. Which set traces all three materials accurately? Take your time; one step at a time with read-aloud available.",
     "On the labeled bicycle chart, you connect the metal frame, glass headlight, and natural rubber tire to their origin cards. Which set traces all three materials accurately? Point, tap, or say one word to answer.",
-    "On the labeled bicycle chart, you connect the metal frame, glass headlight, and natural rubber tire to their origin cards. Which set traces all three materials accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real labeled bicycle diagrams, wooden pencils, natural resource source cards, and yarn connectors on the table, on the labeled bicycle chart, you connect the metal frame, glass headlight, and natural rubber tire to their origin cards. Which set traces all three materials accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-locate-grid-square-instruction", title: "Find a place from its map grid address: watch and learn",
     skillId: S_aivoGeography2LocateGridSquare, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-locate-grid-square","steps"],
@@ -684,10 +589,8 @@ const activities: Activity[] = [
   }, [
     "Big maps often have a crisscross pattern of lines called a grid that divides the map into neat squares, each with its own special address made of one letter and one number! Look at our town park grid map: letters A, B, C, and D label the columns running up and down, and numbers 1, 2, 3, and 4 label the rows running side to side. To find grid address B3, put one finger on letter B across the top and slide straight down column B until your other finger—starting on number 3 at the side—slides across row 3 and meets it! Right inside square B3 sits the duck pond. One column letter plus one row number points straight to one exact square. One step at a time: we look at one example first, then review the key idea together.",
     "Big maps often have a crisscross pattern of lines called a grid that divides the map into neat squares, each with its own special address made of one letter and one number! Look at our town park grid map: letters A, B, C, and D label the columns running up and down, and numbers 1, 2, 3, and 4 label the rows running side to side. To find grid address B3, put one finger on letter B across the top and slide straight down column B until your other finger—starting on number 3 at the side—slides across row 3 and meets it! Right inside square B3 sits the duck pond. One column letter plus one row number points straight to one exact square. Watch and listen; tap, point, or say one word when ready.",
-    "Big maps often have a crisscross pattern of lines called a grid that divides the map into neat squares, each with its own special address made of one letter and one number! Look at our town park grid map: letters A, B, C, and D label the columns running up and down, and numbers 1, 2, 3, and 4 label the rows running side to side. To find grid address B3, put one finger on letter B across the top and slide straight down column B until your other finger—starting on number 3 at the side—slides across row 3 and meets it! Right inside square B3 sits the duck pond. One column letter plus one row number points straight to one exact square. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real tactile letter-number grid maps, sliding ruler strips, coordinate cards, and place markers mirroring the board while reading aloud one step at a time; no response required yet. Say: Big maps often have a crisscross pattern of lines called a grid that divides the map into neat squares, each with its own special address made of one letter and one number! Look at our town park grid map: letters A, B, C, and D label the columns running up and down, and numbers 1, 2, 3, and 4 label the rows running side to side. To find grid address B3, put one finger on letter B across the top and slide straight down column B until your other finger—starting on number 3 at the side—slides across row 3 and meets it! Right inside square B3 sits the duck pond. One column letter plus one row number points straight to one exact square.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-locate-grid-square-guided", title: "Find a place from its map grid address: try it together",
     skillId: S_aivoGeography2LocateGridSquare, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-locate-grid-square","steps"],
@@ -696,10 +599,8 @@ const activities: Activity[] = [
   }, [
     "On our park grid map, columns A–D go across the top and rows 1–4 go down the side. The petting barn sits in column C, row 2. What is the grid address of the petting barn? Take your time; one step at a time with read-aloud available.",
     "On our park grid map, columns A–D go across the top and rows 1–4 go down the side. The petting barn sits in column C, row 2. What is the grid address of the petting barn? Point, tap, or say one word to answer.",
-    "On our park grid map, columns A–D go across the top and rows 1–4 go down the side. The petting barn sits in column C, row 2. What is the grid address of the petting barn? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tactile letter-number grid maps, sliding ruler strips, coordinate cards, and place markers on the table, on our park grid map, columns A–D go across the top and rows 1–4 go down the side. The petting barn sits in column C, row 2. What is the grid address of the petting barn? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-locate-grid-square-independent", title: "Find a place from its map grid address: your turn",
     skillId: S_aivoGeography2LocateGridSquare, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-locate-grid-square"],
@@ -708,10 +609,8 @@ const activities: Activity[] = [
   }, [
     "Slide your finger down column A until it meets row 4 on our town grid map. Inside square A4 is a red fire truck icon; inside square D1 is a picnic table; inside square A2 is a sailboat. What feature is located at grid address A4? Take your time; one step at a time with read-aloud available.",
     "Slide your finger down column A until it meets row 4 on our town grid map. Inside square A4 is a red fire truck icon; inside square D1 is a picnic table; inside square A2 is a sailboat. What feature is located at grid address A4? Point, tap, or say one word to answer.",
-    "Slide your finger down column A until it meets row 4 on our town grid map. Inside square A4 is a red fire truck icon; inside square D1 is a picnic table; inside square A2 is a sailboat. What feature is located at grid address A4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tactile letter-number grid maps, sliding ruler strips, coordinate cards, and place markers on the table, slide your finger down column A until it meets row 4 on our town grid map. Inside square A4 is a red fire truck icon; inside square D1 is a picnic table; inside square A2 is a sailboat. What feature is located at grid address A4? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-locate-grid-square-match", title: "Find a place from its map grid address: sort and match",
     skillId: S_aivoGeography2LocateGridSquare, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-locate-grid-square"],
@@ -725,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "Match each feature on our neighborhood grid map to its letter-number grid address. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each feature on our neighborhood grid map to its letter-number grid address. Point, tap, or slide each card to its partner.",
-    "Match each feature on our neighborhood grid map to its letter-number grid address. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real tactile letter-number grid maps, sliding ruler strips, coordinate cards, and place markers on the table, match each feature on our neighborhood grid map to its letter-number grid address. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-locate-grid-square-check", title: "Find a place from its map grid address: quick check",
     skillId: S_aivoGeography2LocateGridSquare, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-locate-grid-square","rubric-cards"],
@@ -737,10 +634,8 @@ const activities: Activity[] = [
   }, [
     "To find grid square B4, Maya puts her finger on column B and stops at the very first square (B1) instead of sliding down to row 4. How should she move her finger to reach B4? Take your time; one step at a time with read-aloud available.",
     "To find grid square B4, Maya puts her finger on column B and stops at the very first square (B1) instead of sliding down to row 4. How should she move her finger to reach B4? Point, tap, or say one word to answer.",
-    "To find grid square B4, Maya puts her finger on column B and stops at the very first square (B1) instead of sliding down to row 4. How should she move her finger to reach B4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tactile letter-number grid maps, sliding ruler strips, coordinate cards, and place markers on the table, to find grid square B4, Maya puts her finger on column B and stops at the very first square (B1) instead of sliding down to row 4. How should she move her finger to reach B4? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-locate-grid-square-reteach", title: "Find a place from its map grid address: another way in",
     skillId: S_aivoGeography2LocateGridSquare, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-locate-grid-square","steps"],
@@ -748,10 +643,8 @@ const activities: Activity[] = [
   }, [
     "Let's use our Two-Finger Meet-Up trick with two sliding ruler strips! Step one: place your left pointer finger on the Letter along the top edge (say, C). Step two: place your right pointer finger on the Number along the left edge (say, 3). Step three: slide your left finger straight DOWN column C while sliding your right finger straight ACROSS row 3 until your two fingertips tap together in the middle! Lift one finger and look inside that single square—you landed squarely on C3 every single time! One step at a time: we look at one example first, then review the key idea together.",
     "Let's use our Two-Finger Meet-Up trick with two sliding ruler strips! Step one: place your left pointer finger on the Letter along the top edge (say, C). Step two: place your right pointer finger on the Number along the left edge (say, 3). Step three: slide your left finger straight DOWN column C while sliding your right finger straight ACROSS row 3 until your two fingertips tap together in the middle! Lift one finger and look inside that single square—you landed squarely on C3 every single time! Watch and listen; tap, point, or say one word when ready.",
-    "Let's use our Two-Finger Meet-Up trick with two sliding ruler strips! Step one: place your left pointer finger on the Letter along the top edge (say, C). Step two: place your right pointer finger on the Number along the left edge (say, 3). Step three: slide your left finger straight DOWN column C while sliding your right finger straight ACROSS row 3 until your two fingertips tap together in the middle! Lift one finger and look inside that single square—you landed squarely on C3 every single time! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real tactile letter-number grid maps, sliding ruler strips, coordinate cards, and place markers mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's use our Two-Finger Meet-Up trick with two sliding ruler strips! Step one: place your left pointer finger on the Letter along the top edge (say, C). Step two: place your right pointer finger on the Number along the left edge (say, 3). Step three: slide your left finger straight DOWN column C while sliding your right finger straight ACROSS row 3 until your two fingertips tap together in the middle! Lift one finger and look inside that single square—you landed squarely on C3 every single time!",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-locate-grid-square-transfer", title: "Find a place from its map grid address: at the county fair map board",
     skillId: S_aivoGeography2LocateGridSquare, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -761,10 +654,8 @@ const activities: Activity[] = [
   }, [
     "At the county fair map board, the map directory lists: Lemonade Stand — B2, Goat Barn — D3, Music Stage — A3. Your family wants to hear the band play. Which grid column and row should you slide your fingers to? Take your time; one step at a time with read-aloud available.",
     "At the county fair map board, the map directory lists: Lemonade Stand — B2, Goat Barn — D3, Music Stage — A3. Your family wants to hear the band play. Which grid column and row should you slide your fingers to? Point, tap, or say one word to answer.",
-    "At the county fair map board, the map directory lists: Lemonade Stand — B2, Goat Barn — D3, Music Stage — A3. Your family wants to hear the band play. Which grid column and row should you slide your fingers to? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tactile letter-number grid maps, sliding ruler strips, coordinate cards, and place markers on the table, at the county fair map board, the map directory lists: Lemonade Stand — B2, Goat Barn — D3, Music Stage — A3. Your family wants to hear the band play. Which grid column and row should you slide your fingers to? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-locate-grid-square-show", title: "Find a place from its map grid address: show what you know",
     skillId: S_aivoGeography2LocateGridSquare, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-locate-grid-square","rubric-cards","help-cards"],
@@ -774,10 +665,8 @@ const activities: Activity[] = [
   }, [
     "You are given three grid addresses—A2 (school), C1 (park), and D3 (bakery)—on a tactile letter-number grid map. Which set correctly matches every address to its column, row, and feature? Take your time; one step at a time with read-aloud available.",
     "You are given three grid addresses—A2 (school), C1 (park), and D3 (bakery)—on a tactile letter-number grid map. Which set correctly matches every address to its column, row, and feature? Point, tap, or say one word to answer.",
-    "You are given three grid addresses—A2 (school), C1 (park), and D3 (bakery)—on a tactile letter-number grid map. Which set correctly matches every address to its column, row, and feature? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tactile letter-number grid maps, sliding ruler strips, coordinate cards, and place markers on the table, you are given three grid addresses—A2 (school), C1 (park), and D3 (bakery)—on a tactile letter-number grid map. Which set correctly matches every address to its column, row, and feature? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-match-habitat-needs-instruction", title: "Connect a living thing to a habitat feature: watch and learn",
     skillId: S_aivoGeography2MatchHabitatNeeds, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-match-habitat-needs","steps"],
@@ -785,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "A habitat is the natural neighborhood where a plant or animal lives, and a healthy habitat meets three basic survival needs: water, food, and shelter. Different living things thrive in different habitats! A green pond frog belongs in a freshwater pond habitat where lily pads give shelter from birds, buzzing insects provide food, and wet water keeps its skin moist. A tall saguaro cactus fits a sunny desert habitat because its thick ribs store scarce rainwater and sharp spines shelter it from hungry grazers. A barred owl lives in a leafy woodland forest where hollow tree trunks offer safe daytime shelter and meadow mice provide food. One step at a time: we look at one example first, then review the key idea together.",
     "A habitat is the natural neighborhood where a plant or animal lives, and a healthy habitat meets three basic survival needs: water, food, and shelter. Different living things thrive in different habitats! A green pond frog belongs in a freshwater pond habitat where lily pads give shelter from birds, buzzing insects provide food, and wet water keeps its skin moist. A tall saguaro cactus fits a sunny desert habitat because its thick ribs store scarce rainwater and sharp spines shelter it from hungry grazers. A barred owl lives in a leafy woodland forest where hollow tree trunks offer safe daytime shelter and meadow mice provide food. Watch and listen; tap, point, or say one word when ready.",
-    "A habitat is the natural neighborhood where a plant or animal lives, and a healthy habitat meets three basic survival needs: water, food, and shelter. Different living things thrive in different habitats! A green pond frog belongs in a freshwater pond habitat where lily pads give shelter from birds, buzzing insects provide food, and wet water keeps its skin moist. A tall saguaro cactus fits a sunny desert habitat because its thick ribs store scarce rainwater and sharp spines shelter it from hungry grazers. A barred owl lives in a leafy woodland forest where hollow tree trunks offer safe daytime shelter and meadow mice provide food. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real habitat scene boards for pond, forest, and desert, species cards, and water, food, and shelter icons mirroring the board while reading aloud one step at a time; no response required yet. Say: A habitat is the natural neighborhood where a plant or animal lives, and a healthy habitat meets three basic survival needs: water, food, and shelter. Different living things thrive in different habitats! A green pond frog belongs in a freshwater pond habitat where lily pads give shelter from birds, buzzing insects provide food, and wet water keeps its skin moist. A tall saguaro cactus fits a sunny desert habitat because its thick ribs store scarce rainwater and sharp spines shelter it from hungry grazers. A barred owl lives in a leafy woodland forest where hollow tree trunks offer safe daytime shelter and meadow mice provide food.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-match-habitat-needs-guided", title: "Connect a living thing to a habitat feature: try it together",
     skillId: S_aivoGeography2MatchHabitatNeeds, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-match-habitat-needs","steps"],
@@ -797,10 +684,8 @@ const activities: Activity[] = [
   }, [
     "Look at the pond frog card next to our three habitat boards: a dry sandy desert, a grassy wetland pond, and a snowy icy peak. Which habitat meets the frog's needs, and which feature helps it? Take your time; one step at a time with read-aloud available.",
     "Look at the pond frog card next to our three habitat boards: a dry sandy desert, a grassy wetland pond, and a snowy icy peak. Which habitat meets the frog's needs, and which feature helps it? Point, tap, or say one word to answer.",
-    "Look at the pond frog card next to our three habitat boards: a dry sandy desert, a grassy wetland pond, and a snowy icy peak. Which habitat meets the frog's needs, and which feature helps it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real habitat scene boards for pond, forest, and desert, species cards, and water, food, and shelter icons on the table, look at the pond frog card next to our three habitat boards: a dry sandy desert, a grassy wetland pond, and a snowy icy peak. Which habitat meets the frog's needs, and which feature helps it? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-match-habitat-needs-independent", title: "Connect a living thing to a habitat feature: your turn",
     skillId: S_aivoGeography2MatchHabitatNeeds, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-match-habitat-needs"],
@@ -809,10 +694,8 @@ const activities: Activity[] = [
   }, [
     "A great horned owl hunts small woodland creatures at night and rests hidden inside tall tree hollows during the day. Which habitat board and need icon match the owl best? Take your time; one step at a time with read-aloud available.",
     "A great horned owl hunts small woodland creatures at night and rests hidden inside tall tree hollows during the day. Which habitat board and need icon match the owl best? Point, tap, or say one word to answer.",
-    "A great horned owl hunts small woodland creatures at night and rests hidden inside tall tree hollows during the day. Which habitat board and need icon match the owl best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real habitat scene boards for pond, forest, and desert, species cards, and water, food, and shelter icons on the table, a great horned owl hunts small woodland creatures at night and rests hidden inside tall tree hollows during the day. Which habitat board and need icon match the owl best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-match-habitat-needs-match", title: "Connect a living thing to a habitat feature: sort and match",
     skillId: S_aivoGeography2MatchHabitatNeeds, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-match-habitat-needs"],
@@ -826,10 +709,8 @@ const activities: Activity[] = [
   }, [
     "Connect each living thing to the habitat feature that supplies one of its survival needs. Match one pair at a time; I can read each card aloud as often as you need.",
     "Connect each living thing to the habitat feature that supplies one of its survival needs. Point, tap, or slide each card to its partner.",
-    "Connect each living thing to the habitat feature that supplies one of its survival needs. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real habitat scene boards for pond, forest, and desert, species cards, and water, food, and shelter icons on the table, connect each living thing to the habitat feature that supplies one of its survival needs. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-match-habitat-needs-check", title: "Connect a living thing to a habitat feature: quick check",
     skillId: S_aivoGeography2MatchHabitatNeeds, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-match-habitat-needs","rubric-cards"],
@@ -838,10 +719,8 @@ const activities: Activity[] = [
   }, [
     "Noah places a water lily plant onto the dry desert sand dune board because it likes bright sunshine. What essential need is missing for a water lily in the desert? Take your time; one step at a time with read-aloud available.",
     "Noah places a water lily plant onto the dry desert sand dune board because it likes bright sunshine. What essential need is missing for a water lily in the desert? Point, tap, or say one word to answer.",
-    "Noah places a water lily plant onto the dry desert sand dune board because it likes bright sunshine. What essential need is missing for a water lily in the desert? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real habitat scene boards for pond, forest, and desert, species cards, and water, food, and shelter icons on the table, noah places a water lily plant onto the dry desert sand dune board because it likes bright sunshine. What essential need is missing for a water lily in the desert? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-match-habitat-needs-reteach", title: "Connect a living thing to a habitat feature: another way in",
     skillId: S_aivoGeography2MatchHabitatNeeds, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-match-habitat-needs","steps"],
@@ -849,10 +728,8 @@ const activities: Activity[] = [
   }, [
     "Let's match every plant and animal using our Three-Need Checklist: Water, Food, Shelter! Hold up one species card—say, the forest squirrel. Ask three quick questions while scanning the habitat boards: Where can it drink water? Where can it find acorn food? Where can it build a safe shelter? The woodland forest board answers all three with a stream, oak trees, and high branches! Now test the desert tortoise or pond frog the exact same way, placing a water, food, or shelter icon right on the habitat feature that helps it live. One step at a time: we look at one example first, then review the key idea together.",
     "Let's match every plant and animal using our Three-Need Checklist: Water, Food, Shelter! Hold up one species card—say, the forest squirrel. Ask three quick questions while scanning the habitat boards: Where can it drink water? Where can it find acorn food? Where can it build a safe shelter? The woodland forest board answers all three with a stream, oak trees, and high branches! Now test the desert tortoise or pond frog the exact same way, placing a water, food, or shelter icon right on the habitat feature that helps it live. Watch and listen; tap, point, or say one word when ready.",
-    "Let's match every plant and animal using our Three-Need Checklist: Water, Food, Shelter! Hold up one species card—say, the forest squirrel. Ask three quick questions while scanning the habitat boards: Where can it drink water? Where can it find acorn food? Where can it build a safe shelter? The woodland forest board answers all three with a stream, oak trees, and high branches! Now test the desert tortoise or pond frog the exact same way, placing a water, food, or shelter icon right on the habitat feature that helps it live. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real habitat scene boards for pond, forest, and desert, species cards, and water, food, and shelter icons mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's match every plant and animal using our Three-Need Checklist: Water, Food, Shelter! Hold up one species card—say, the forest squirrel. Ask three quick questions while scanning the habitat boards: Where can it drink water? Where can it find acorn food? Where can it build a safe shelter? The woodland forest board answers all three with a stream, oak trees, and high branches! Now test the desert tortoise or pond frog the exact same way, placing a water, food, or shelter icon right on the habitat feature that helps it live.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-match-habitat-needs-transfer", title: "Connect a living thing to a habitat feature: at the nature center exhibit",
     skillId: S_aivoGeography2MatchHabitatNeeds, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -862,10 +739,8 @@ const activities: Activity[] = [
   }, [
     "At the nature center, three glass signs describe a river otter (eats fish, swims in clear streams), a prairie dog (digs grassy tunnels for safety), and a desert lizard (basks on warm rocks, eats desert beetles). Which match links a living thing to its correct habitat and shelter or food feature? Take your time; one step at a time with read-aloud available.",
     "At the nature center, three glass signs describe a river otter (eats fish, swims in clear streams), a prairie dog (digs grassy tunnels for safety), and a desert lizard (basks on warm rocks, eats desert beetles). Which match links a living thing to its correct habitat and shelter or food feature? Point, tap, or say one word to answer.",
-    "At the nature center, three glass signs describe a river otter (eats fish, swims in clear streams), a prairie dog (digs grassy tunnels for safety), and a desert lizard (basks on warm rocks, eats desert beetles). Which match links a living thing to its correct habitat and shelter or food feature? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real habitat scene boards for pond, forest, and desert, species cards, and water, food, and shelter icons on the table, at the nature center, three glass signs describe a river otter (eats fish, swims in clear streams), a prairie dog (digs grassy tunnels for safety), and a desert lizard (basks on warm rocks, eats desert beetles). Which match links a living thing to its correct habitat and shelter or food feature? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-match-habitat-needs-show", title: "Connect a living thing to a habitat feature: show what you know",
     skillId: S_aivoGeography2MatchHabitatNeeds, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-match-habitat-needs","rubric-cards","help-cards"],
@@ -875,10 +750,8 @@ const activities: Activity[] = [
   }, [
     "Match three species—a pond frog, a woodland owl, and a desert cactus—to their habitat scenes and link each to a matching survival need. Which grouping is accurate? Take your time; one step at a time with read-aloud available.",
     "Match three species—a pond frog, a woodland owl, and a desert cactus—to their habitat scenes and link each to a matching survival need. Which grouping is accurate? Point, tap, or say one word to answer.",
-    "Match three species—a pond frog, a woodland owl, and a desert cactus—to their habitat scenes and link each to a matching survival need. Which grouping is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real habitat scene boards for pond, forest, and desert, species cards, and water, food, and shelter icons on the table, match three species—a pond frog, a woodland owl, and a desert cactus—to their habitat scenes and link each to a matching survival need. Which grouping is accurate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-name-continents-oceans-instruction", title: "Find continents and oceans on a world map: watch and learn",
     skillId: S_aivoGeography2NameContinentsOceans, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-name-continents-oceans","steps"],
@@ -886,10 +759,8 @@ const activities: Activity[] = [
   }, [
     "Earth's surface is covered by seven huge landmasses called continents and five connected bodies of salty water called oceans! Let's tour all seven continents on our globe and tactile map: North America and South America sit on the western side; Europe sits east across the Atlantic with Africa directly south of it; huge Asia stretches eastward from Europe; island-like Australia sits southeast of Asia; and icy Antarctica caps the very bottom around the South Pole. Now let's trace the five oceans: the vast Pacific Ocean borders western America and eastern Asia; the Atlantic Ocean lies between the Americas and Europe and Africa; the Indian Ocean sits south of Asia between Africa and Australia; the chilly Arctic Ocean crowns the top around the North Pole; and the Southern Ocean rings Antarctica. One step at a time: we look at one example first, then review the key idea together.",
     "Earth's surface is covered by seven huge landmasses called continents and five connected bodies of salty water called oceans! Let's tour all seven continents on our globe and tactile map: North America and South America sit on the western side; Europe sits east across the Atlantic with Africa directly south of it; huge Asia stretches eastward from Europe; island-like Australia sits southeast of Asia; and icy Antarctica caps the very bottom around the South Pole. Now let's trace the five oceans: the vast Pacific Ocean borders western America and eastern Asia; the Atlantic Ocean lies between the Americas and Europe and Africa; the Indian Ocean sits south of Asia between Africa and Australia; the chilly Arctic Ocean crowns the top around the North Pole; and the Southern Ocean rings Antarctica. Watch and listen; tap, point, or say one word when ready.",
-    "Earth's surface is covered by seven huge landmasses called continents and five connected bodies of salty water called oceans! Let's tour all seven continents on our globe and tactile map: North America and South America sit on the western side; Europe sits east across the Atlantic with Africa directly south of it; huge Asia stretches eastward from Europe; island-like Australia sits southeast of Asia; and icy Antarctica caps the very bottom around the South Pole. Now let's trace the five oceans: the vast Pacific Ocean borders western America and eastern Asia; the Atlantic Ocean lies between the Americas and Europe and Africa; the Indian Ocean sits south of Asia between Africa and Australia; the chilly Arctic Ocean crowns the top around the North Pole; and the Southern Ocean rings Antarctica. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom globes, tactile world maps, seven continent label tiles, and five ocean label tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: Earth's surface is covered by seven huge landmasses called continents and five connected bodies of salty water called oceans! Let's tour all seven continents on our globe and tactile map: North America and South America sit on the western side; Europe sits east across the Atlantic with Africa directly south of it; huge Asia stretches eastward from Europe; island-like Australia sits southeast of Asia; and icy Antarctica caps the very bottom around the South Pole. Now let's trace the five oceans: the vast Pacific Ocean borders western America and eastern Asia; the Atlantic Ocean lies between the Americas and Europe and Africa; the Indian Ocean sits south of Asia between Africa and Australia; the chilly Arctic Ocean crowns the top around the North Pole; and the Southern Ocean rings Antarctica.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-name-continents-oceans-guided", title: "Find continents and oceans on a world map: try it together",
     skillId: S_aivoGeography2NameContinentsOceans, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-name-continents-oceans","steps"],
@@ -898,10 +769,8 @@ const activities: Activity[] = [
   }, [
     "Put your finger on our tactile world map between North America on the left and Europe and Africa on the right. Which of Earth's five oceans fills that wide space? Take your time; one step at a time with read-aloud available.",
     "Put your finger on our tactile world map between North America on the left and Europe and Africa on the right. Which of Earth's five oceans fills that wide space? Point, tap, or say one word to answer.",
-    "Put your finger on our tactile world map between North America on the left and Europe and Africa on the right. Which of Earth's five oceans fills that wide space? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globes, tactile world maps, seven continent label tiles, and five ocean label tiles on the table, put your finger on our tactile world map between North America on the left and Europe and Africa on the right. Which of Earth's five oceans fills that wide space? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-name-continents-oceans-independent", title: "Find continents and oceans on a world map: your turn",
     skillId: S_aivoGeography2NameContinentsOceans, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-name-continents-oceans"],
@@ -910,10 +779,8 @@ const activities: Activity[] = [
   }, [
     "Trace all the way to the very bottom edge of the globe surrounding the South Pole, where thick ice covers an entire continent ringed by cold water. Which continent and ocean meet at the bottom of the world? Take your time; one step at a time with read-aloud available.",
     "Trace all the way to the very bottom edge of the globe surrounding the South Pole, where thick ice covers an entire continent ringed by cold water. Which continent and ocean meet at the bottom of the world? Point, tap, or say one word to answer.",
-    "Trace all the way to the very bottom edge of the globe surrounding the South Pole, where thick ice covers an entire continent ringed by cold water. Which continent and ocean meet at the bottom of the world? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globes, tactile world maps, seven continent label tiles, and five ocean label tiles on the table, trace all the way to the very bottom edge of the globe surrounding the South Pole, where thick ice covers an entire continent ringed by cold water. Which continent and ocean meet at the bottom of the world? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-name-continents-oceans-match", title: "Find continents and oceans on a world map: sort and match",
     skillId: S_aivoGeography2NameContinentsOceans, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-name-continents-oceans"],
@@ -927,10 +794,8 @@ const activities: Activity[] = [
   }, [
     "Match each world-map location clue to the continent or ocean it describes. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each world-map location clue to the continent or ocean it describes. Point, tap, or slide each card to its partner.",
-    "Match each world-map location clue to the continent or ocean it describes. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real classroom globes, tactile world maps, seven continent label tiles, and five ocean label tiles on the table, match each world-map location clue to the continent or ocean it describes. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-name-continents-oceans-check", title: "Find continents and oceans on a world map: quick check",
     skillId: S_aivoGeography2NameContinentsOceans, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-name-continents-oceans","rubric-cards"],
@@ -939,10 +804,8 @@ const activities: Activity[] = [
   }, [
     "Lucas places the Pacific Ocean tile in the middle of the land inside South America and the Australia tile on top of the North Pole. How should he fix both tiles on the world map? Take your time; one step at a time with read-aloud available.",
     "Lucas places the Pacific Ocean tile in the middle of the land inside South America and the Australia tile on top of the North Pole. How should he fix both tiles on the world map? Point, tap, or say one word to answer.",
-    "Lucas places the Pacific Ocean tile in the middle of the land inside South America and the Australia tile on top of the North Pole. How should he fix both tiles on the world map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globes, tactile world maps, seven continent label tiles, and five ocean label tiles on the table, lucas places the Pacific Ocean tile in the middle of the land inside South America and the Australia tile on top of the North Pole. How should he fix both tiles on the world map? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-name-continents-oceans-reteach", title: "Find continents and oceans on a world map: another way in",
     skillId: S_aivoGeography2NameContinentsOceans, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-name-continents-oceans","steps"],
@@ -950,10 +813,8 @@ const activities: Activity[] = [
   }, [
     "Let's learn the seven continents and five oceans in small neighborhood clusters on the globe! Cluster 1 (West side): North America on top, South America below—two Americas! Cluster 2 (Middle column): Europe on top, big Africa below. Cluster 3 (East side): giant Asia stretching wide, with smaller Australia tucked southeast below it. Cluster 4 (Bottom cap): icy Antarctica! Now wrap the five oceans around our clusters: Arctic on top, Southern on bottom, Atlantic between the Americas and Europe-Africa, Indian tucked under Asia, and giant Pacific wrapping the outer edges from western America to eastern Asia. One step at a time: we look at one example first, then review the key idea together.",
     "Let's learn the seven continents and five oceans in small neighborhood clusters on the globe! Cluster 1 (West side): North America on top, South America below—two Americas! Cluster 2 (Middle column): Europe on top, big Africa below. Cluster 3 (East side): giant Asia stretching wide, with smaller Australia tucked southeast below it. Cluster 4 (Bottom cap): icy Antarctica! Now wrap the five oceans around our clusters: Arctic on top, Southern on bottom, Atlantic between the Americas and Europe-Africa, Indian tucked under Asia, and giant Pacific wrapping the outer edges from western America to eastern Asia. Watch and listen; tap, point, or say one word when ready.",
-    "Let's learn the seven continents and five oceans in small neighborhood clusters on the globe! Cluster 1 (West side): North America on top, South America below—two Americas! Cluster 2 (Middle column): Europe on top, big Africa below. Cluster 3 (East side): giant Asia stretching wide, with smaller Australia tucked southeast below it. Cluster 4 (Bottom cap): icy Antarctica! Now wrap the five oceans around our clusters: Arctic on top, Southern on bottom, Atlantic between the Americas and Europe-Africa, Indian tucked under Asia, and giant Pacific wrapping the outer edges from western America to eastern Asia. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real classroom globes, tactile world maps, seven continent label tiles, and five ocean label tiles mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's learn the seven continents and five oceans in small neighborhood clusters on the globe! Cluster 1 (West side): North America on top, South America below—two Americas! Cluster 2 (Middle column): Europe on top, big Africa below. Cluster 3 (East side): giant Asia stretching wide, with smaller Australia tucked southeast below it. Cluster 4 (Bottom cap): icy Antarctica! Now wrap the five oceans around our clusters: Arctic on top, Southern on bottom, Atlantic between the Americas and Europe-Africa, Indian tucked under Asia, and giant Pacific wrapping the outer edges from western America to eastern Asia.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-name-continents-oceans-transfer", title: "Find continents and oceans on a world map: tracing a wildlife migration map",
     skillId: S_aivoGeography2NameContinentsOceans, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -963,10 +824,8 @@ const activities: Activity[] = [
   }, [
     "On a world migration map, gray whales swim south along the western coast of North America through Earth's largest ocean, while emperor penguins live on the icy southern continent. Which ocean and continent does the map highlight? Take your time; one step at a time with read-aloud available.",
     "On a world migration map, gray whales swim south along the western coast of North America through Earth's largest ocean, while emperor penguins live on the icy southern continent. Which ocean and continent does the map highlight? Point, tap, or say one word to answer.",
-    "On a world migration map, gray whales swim south along the western coast of North America through Earth's largest ocean, while emperor penguins live on the icy southern continent. Which ocean and continent does the map highlight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globes, tactile world maps, seven continent label tiles, and five ocean label tiles on the table, on a world migration map, gray whales swim south along the western coast of North America through Earth's largest ocean, while emperor penguins live on the icy southern continent. Which ocean and continent does the map highlight? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-name-continents-oceans-show", title: "Find continents and oceans on a world map: show what you know",
     skillId: S_aivoGeography2NameContinentsOceans, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-name-continents-oceans","rubric-cards","help-cards"],
@@ -976,10 +835,8 @@ const activities: Activity[] = [
   }, [
     "You are labeling all seven continents and five oceans on the classroom globe or tactile world map. Which set lists all seven continents and all five oceans accurately? Take your time; one step at a time with read-aloud available.",
     "You are labeling all seven continents and five oceans on the classroom globe or tactile world map. Which set lists all seven continents and all five oceans accurately? Point, tap, or say one word to answer.",
-    "You are labeling all seven continents and five oceans on the classroom globe or tactile world map. Which set lists all seven continents and all five oceans accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real classroom globes, tactile world maps, seven continent label tiles, and five ocean label tiles on the table, you are labeling all seven continents and five oceans on the classroom globe or tactile world map. Which set lists all seven continents and all five oceans accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-plan-class-saving-instruction", title: "Plan two ways to cut class waste: watch and learn",
     skillId: S_aivoGeography2PlanClassSaving, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-plan-class-saving","steps"],
@@ -987,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "In Grade 2, our class can move beyond one saving habit and build a two-step waste-saving plan! First, we pick TWO realistic ways our class can cut paper or water waste—for instance, Action A: picking half-sheets from the scrap tray for math scratch work, and Action B: checking that the sink tap shuts completely after handwashing. Second, we attach a different tally symbol to each action—blue droplets for water checks and green squares for scrap paper—and record every day from Monday to Friday. At the end of the five school days, we count and compare the two totals to see where our class shines and where we can improve next week. One step at a time: we look at one example first, then review the key idea together.",
     "In Grade 2, our class can move beyond one saving habit and build a two-step waste-saving plan! First, we pick TWO realistic ways our class can cut paper or water waste—for instance, Action A: picking half-sheets from the scrap tray for math scratch work, and Action B: checking that the sink tap shuts completely after handwashing. Second, we attach a different tally symbol to each action—blue droplets for water checks and green squares for scrap paper—and record every day from Monday to Friday. At the end of the five school days, we count and compare the two totals to see where our class shines and where we can improve next week. Watch and listen; tap, point, or say one word when ready.",
-    "In Grade 2, our class can move beyond one saving habit and build a two-step waste-saving plan! First, we pick TWO realistic ways our class can cut paper or water waste—for instance, Action A: picking half-sheets from the scrap tray for math scratch work, and Action B: checking that the sink tap shuts completely after handwashing. Second, we attach a different tally symbol to each action—blue droplets for water checks and green squares for scrap paper—and record every day from Monday to Friday. At the end of the five school days, we count and compare the two totals to see where our class shines and where we can improve next week. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-column class saving charts, action icon cards, paired tally stamps, and counting cubes mirroring the board while reading aloud one step at a time; no response required yet. Say: In Grade 2, our class can move beyond one saving habit and build a two-step waste-saving plan! First, we pick TWO realistic ways our class can cut paper or water waste—for instance, Action A: picking half-sheets from the scrap tray for math scratch work, and Action B: checking that the sink tap shuts completely after handwashing. Second, we attach a different tally symbol to each action—blue droplets for water checks and green squares for scrap paper—and record every day from Monday to Friday. At the end of the five school days, we count and compare the two totals to see where our class shines and where we can improve next week.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-plan-class-saving-guided", title: "Plan two ways to cut class waste: try it together",
     skillId: S_aivoGeography2PlanClassSaving, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-plan-class-saving","steps"],
@@ -999,10 +854,8 @@ const activities: Activity[] = [
   }, [
     "Our class picks two saving actions to track for five days: using the scrap-paper box and turning off the faucet while soaping. After five days, the scrap-paper column has 4 green tallies and the faucet column has 5 blue tallies. What does comparing the two totals show? Take your time; one step at a time with read-aloud available.",
     "Our class picks two saving actions to track for five days: using the scrap-paper box and turning off the faucet while soaping. After five days, the scrap-paper column has 4 green tallies and the faucet column has 5 blue tallies. What does comparing the two totals show? Point, tap, or say one word to answer.",
-    "Our class picks two saving actions to track for five days: using the scrap-paper box and turning off the faucet while soaping. After five days, the scrap-paper column has 4 green tallies and the faucet column has 5 blue tallies. What does comparing the two totals show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column class saving charts, action icon cards, paired tally stamps, and counting cubes on the table, our class picks two saving actions to track for five days: using the scrap-paper box and turning off the faucet while soaping. After five days, the scrap-paper column has 4 green tallies and the faucet column has 5 blue tallies. What does comparing the two totals show? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-plan-class-saving-independent", title: "Plan two ways to cut class waste: your turn",
     skillId: S_aivoGeography2PlanClassSaving, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-plan-class-saving"],
@@ -1011,10 +864,8 @@ const activities: Activity[] = [
   }, [
     "Ms. Rivera's second graders want two practical classroom actions that really cut water or paper waste. Which pair makes a workable class plan? Take your time; one step at a time with read-aloud available.",
     "Ms. Rivera's second graders want two practical classroom actions that really cut water or paper waste. Which pair makes a workable class plan? Point, tap, or say one word to answer.",
-    "Ms. Rivera's second graders want two practical classroom actions that really cut water or paper waste. Which pair makes a workable class plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column class saving charts, action icon cards, paired tally stamps, and counting cubes on the table, ms. Rivera's second graders want two practical classroom actions that really cut water or paper waste. Which pair makes a workable class plan? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-plan-class-saving-match", title: "Plan two ways to cut class waste: sort and match",
     skillId: S_aivoGeography2PlanClassSaving, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-plan-class-saving"],
@@ -1028,10 +879,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of our two-step class waste plan to its job during the five-day week. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each part of our two-step class waste plan to its job during the five-day week. Point, tap, or slide each card to its partner.",
-    "Match each part of our two-step class waste plan to its job during the five-day week. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real two-column class saving charts, action icon cards, paired tally stamps, and counting cubes on the table, match each part of our two-step class waste plan to its job during the five-day week. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-plan-class-saving-check", title: "Plan two ways to cut class waste: quick check",
     skillId: S_aivoGeography2PlanClassSaving, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-plan-class-saving","rubric-cards"],
@@ -1040,10 +889,8 @@ const activities: Activity[] = [
   }, [
     "Look at Room 204's weekly chart: Action 1 (two-sided printing) earned 5 tallies, and Action 2 (closing the water tap firmly) earned 2 tallies. What smart next step does the chart suggest for Monday? Take your time; one step at a time with read-aloud available.",
     "Look at Room 204's weekly chart: Action 1 (two-sided printing) earned 5 tallies, and Action 2 (closing the water tap firmly) earned 2 tallies. What smart next step does the chart suggest for Monday? Point, tap, or say one word to answer.",
-    "Look at Room 204's weekly chart: Action 1 (two-sided printing) earned 5 tallies, and Action 2 (closing the water tap firmly) earned 2 tallies. What smart next step does the chart suggest for Monday? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column class saving charts, action icon cards, paired tally stamps, and counting cubes on the table, look at Room 204's weekly chart: Action 1 (two-sided printing) earned 5 tallies, and Action 2 (closing the water tap firmly) earned 2 tallies. What smart next step does the chart suggest for Monday? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-plan-class-saving-reteach", title: "Plan two ways to cut class waste: another way in",
     skillId: S_aivoGeography2PlanClassSaving, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-plan-class-saving","steps"],
@@ -1051,10 +898,8 @@ const activities: Activity[] = [
   }, [
     "Let's build our two-action chart with real counting cubes so the comparison pops right off the table! Pick two feasible saving icon cards and set them side by side—say, Scrap Paper on the left and Shut-Off Tap on the right. Assign a green stamp to Scrap Paper and a blue stamp to Shut-Off Tap so the two rows never mix together. Each school day from Monday through Friday, add one stamp—and one matching cube—only for each action the class really did. On Friday, stand the green tower beside the blue tower to compare which saving habit happened more days. One step at a time: we look at one example first, then review the key idea together.",
     "Let's build our two-action chart with real counting cubes so the comparison pops right off the table! Pick two feasible saving icon cards and set them side by side—say, Scrap Paper on the left and Shut-Off Tap on the right. Assign a green stamp to Scrap Paper and a blue stamp to Shut-Off Tap so the two rows never mix together. Each school day from Monday through Friday, add one stamp—and one matching cube—only for each action the class really did. On Friday, stand the green tower beside the blue tower to compare which saving habit happened more days. Watch and listen; tap, point, or say one word when ready.",
-    "Let's build our two-action chart with real counting cubes so the comparison pops right off the table! Pick two feasible saving icon cards and set them side by side—say, Scrap Paper on the left and Shut-Off Tap on the right. Assign a green stamp to Scrap Paper and a blue stamp to Shut-Off Tap so the two rows never mix together. Each school day from Monday through Friday, add one stamp—and one matching cube—only for each action the class really did. On Friday, stand the green tower beside the blue tower to compare which saving habit happened more days. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-column class saving charts, action icon cards, paired tally stamps, and counting cubes mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's build our two-action chart with real counting cubes so the comparison pops right off the table! Pick two feasible saving icon cards and set them side by side—say, Scrap Paper on the left and Shut-Off Tap on the right. Assign a green stamp to Scrap Paper and a blue stamp to Shut-Off Tap so the two rows never mix together. Each school day from Monday through Friday, add one stamp—and one matching cube—only for each action the class really did. On Friday, stand the green tower beside the blue tower to compare which saving habit happened more days.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-plan-class-saving-transfer", title: "Plan two ways to cut class waste: in the school lunchroom",
     skillId: S_aivoGeography2PlanClassSaving, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -1064,10 +909,8 @@ const activities: Activity[] = [
   }, [
     "Second graders design a five-day lunchroom waste plan with two actions: taking only one napkin at a time and pouring leftover milk cleanly before stacking trays. After five days, Napkins has 5 tallies and Tray Stacking has 3 tallies. Which conclusion is accurate? Take your time; one step at a time with read-aloud available.",
     "Second graders design a five-day lunchroom waste plan with two actions: taking only one napkin at a time and pouring leftover milk cleanly before stacking trays. After five days, Napkins has 5 tallies and Tray Stacking has 3 tallies. Which conclusion is accurate? Point, tap, or say one word to answer.",
-    "Second graders design a five-day lunchroom waste plan with two actions: taking only one napkin at a time and pouring leftover milk cleanly before stacking trays. After five days, Napkins has 5 tallies and Tray Stacking has 3 tallies. Which conclusion is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column class saving charts, action icon cards, paired tally stamps, and counting cubes on the table, second graders design a five-day lunchroom waste plan with two actions: taking only one napkin at a time and pouring leftover milk cleanly before stacking trays. After five days, Napkins has 5 tallies and Tray Stacking has 3 tallies. Which conclusion is accurate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-plan-class-saving-show", title: "Plan two ways to cut class waste: show what you know",
     skillId: S_aivoGeography2PlanClassSaving, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-plan-class-saving","rubric-cards","help-cards"],
@@ -1077,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "You choose two practical ways to cut classroom water or paper waste, assign each a tally symbol, and record five school days (4 marks for paper reuse, 5 marks for faucet shut-off). Which report accurately summarizes the plan and results? Take your time; one step at a time with read-aloud available.",
     "You choose two practical ways to cut classroom water or paper waste, assign each a tally symbol, and record five school days (4 marks for paper reuse, 5 marks for faucet shut-off). Which report accurately summarizes the plan and results? Point, tap, or say one word to answer.",
-    "You choose two practical ways to cut classroom water or paper waste, assign each a tally symbol, and record five school days (4 marks for paper reuse, 5 marks for faucet shut-off). Which report accurately summarizes the plan and results? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-column class saving charts, action icon cards, paired tally stamps, and counting cubes on the table, you choose two practical ways to cut classroom water or paper waste, assign each a tally symbol, and record five school days (4 marks for paper reuse, 5 marks for faucet shut-off). Which report accurately summarizes the plan and results? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-place-changes-instruction", title: "Put changes to a place in order: watch and learn",
     skillId: S_aivoGeography2SequencePlaceChanges, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-sequence-place-changes","steps"],
@@ -1088,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Places do not change all in one afternoon—they grow step by step over many years! When we look at three scenes of the exact same place, we can arrange them in time order from EARLIEST (oldest) to LATEST (newest) by hunting for date labels and visible growth clues. Look at our three cards of Pine Crossing: Card 1 (1910) shows an open grassy field beside a dirt wagon track; Card 2 (1955) shows a handful of wooden cottages and a gravel road; Card 3 (2025) shows paved streets, brick shops, streetlights, and tall apartments. Finding what came first—open land before houses, houses before a bustling town—and spotting dates or road clues lets us build an accurate timeline. One step at a time: we look at one example first, then review the key idea together.",
     "Places do not change all in one afternoon—they grow step by step over many years! When we look at three scenes of the exact same place, we can arrange them in time order from EARLIEST (oldest) to LATEST (newest) by hunting for date labels and visible growth clues. Look at our three cards of Pine Crossing: Card 1 (1910) shows an open grassy field beside a dirt wagon track; Card 2 (1955) shows a handful of wooden cottages and a gravel road; Card 3 (2025) shows paved streets, brick shops, streetlights, and tall apartments. Finding what came first—open land before houses, houses before a bustling town—and spotting dates or road clues lets us build an accurate timeline. Watch and listen; tap, point, or say one word when ready.",
-    "Places do not change all in one afternoon—they grow step by step over many years! When we look at three scenes of the exact same place, we can arrange them in time order from EARLIEST (oldest) to LATEST (newest) by hunting for date labels and visible growth clues. Look at our three cards of Pine Crossing: Card 1 (1910) shows an open grassy field beside a dirt wagon track; Card 2 (1955) shows a handful of wooden cottages and a gravel road; Card 3 (2025) shows paved streets, brick shops, streetlights, and tall apartments. Finding what came first—open land before houses, houses before a bustling town—and spotting dates or road clues lets us build an accurate timeline. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three-card dated town timeline sets, earliest-to-latest trays, and clue pointer arrows mirroring the board while reading aloud one step at a time; no response required yet. Say: Places do not change all in one afternoon—they grow step by step over many years! When we look at three scenes of the exact same place, we can arrange them in time order from EARLIEST (oldest) to LATEST (newest) by hunting for date labels and visible growth clues. Look at our three cards of Pine Crossing: Card 1 (1910) shows an open grassy field beside a dirt wagon track; Card 2 (1955) shows a handful of wooden cottages and a gravel road; Card 3 (2025) shows paved streets, brick shops, streetlights, and tall apartments. Finding what came first—open land before houses, houses before a bustling town—and spotting dates or road clues lets us build an accurate timeline.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-place-changes-guided", title: "Put changes to a place in order: try it together",
     skillId: S_aivoGeography2SequencePlaceChanges, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-sequence-place-changes","steps"],
@@ -1100,10 +939,8 @@ const activities: Activity[] = [
   }, [
     "Three undated cards show the exact same hillside over time: Card A shows a busy paved avenue with brick stores and apartments; Card B shows a quiet wildflower meadow with one dirt footpath; Card C shows four small cottages along a gravel lane. Which card shows what came FIRST (earliest)? Take your time; one step at a time with read-aloud available.",
     "Three undated cards show the exact same hillside over time: Card A shows a busy paved avenue with brick stores and apartments; Card B shows a quiet wildflower meadow with one dirt footpath; Card C shows four small cottages along a gravel lane. Which card shows what came FIRST (earliest)? Point, tap, or say one word to answer.",
-    "Three undated cards show the exact same hillside over time: Card A shows a busy paved avenue with brick stores and apartments; Card B shows a quiet wildflower meadow with one dirt footpath; Card C shows four small cottages along a gravel lane. Which card shows what came FIRST (earliest)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-card dated town timeline sets, earliest-to-latest trays, and clue pointer arrows on the table, three undated cards show the exact same hillside over time: Card A shows a busy paved avenue with brick stores and apartments; Card B shows a quiet wildflower meadow with one dirt footpath; Card C shows four small cottages along a gravel lane. Which card shows what came FIRST (earliest)? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-place-changes-independent", title: "Put changes to a place in order: your turn",
     skillId: S_aivoGeography2SequencePlaceChanges, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sequence-place-changes"],
@@ -1112,10 +949,8 @@ const activities: Activity[] = [
   }, [
     "Put these three dated scenes of Cedar Cove in order from earliest to latest: 1980 (wooden bridge and twenty houses), 1925 (one wooden dock and dense forest), and 2022 (wide steel bridge, park, and busy town square). Which order goes from earliest to latest? Take your time; one step at a time with read-aloud available.",
     "Put these three dated scenes of Cedar Cove in order from earliest to latest: 1980 (wooden bridge and twenty houses), 1925 (one wooden dock and dense forest), and 2022 (wide steel bridge, park, and busy town square). Which order goes from earliest to latest? Point, tap, or say one word to answer.",
-    "Put these three dated scenes of Cedar Cove in order from earliest to latest: 1980 (wooden bridge and twenty houses), 1925 (one wooden dock and dense forest), and 2022 (wide steel bridge, park, and busy town square). Which order goes from earliest to latest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-card dated town timeline sets, earliest-to-latest trays, and clue pointer arrows on the table, put these three dated scenes of Cedar Cove in order from earliest to latest: 1980 (wooden bridge and twenty houses), 1925 (one wooden dock and dense forest), and 2022 (wide steel bridge, park, and busy town square). Which order goes from earliest to latest? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-place-changes-match", title: "Put changes to a place in order: sort and match",
     skillId: S_aivoGeography2SequencePlaceChanges, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sequence-place-changes"],
@@ -1128,10 +963,8 @@ const activities: Activity[] = [
   }, [
     "Match each scene of Maple Hollow to its place on an earliest-to-latest timeline. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each scene of Maple Hollow to its place on an earliest-to-latest timeline. Point, tap, or slide each card to its partner.",
-    "Match each scene of Maple Hollow to its place on an earliest-to-latest timeline. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three-card dated town timeline sets, earliest-to-latest trays, and clue pointer arrows on the table, match each scene of Maple Hollow to its place on an earliest-to-latest timeline. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-place-changes-check", title: "Put changes to a place in order: quick check",
     skillId: S_aivoGeography2SequencePlaceChanges, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sequence-place-changes","rubric-cards"],
@@ -1140,10 +973,8 @@ const activities: Activity[] = [
   }, [
     "Owen placed the 1960 scene (small houses and gravel road) BEFORE the 1915 scene (empty forest with no roads) because the 1960 card had a brighter border. Which two clues show why 1915 came earlier? Take your time; one step at a time with read-aloud available.",
     "Owen placed the 1960 scene (small houses and gravel road) BEFORE the 1915 scene (empty forest with no roads) because the 1960 card had a brighter border. Which two clues show why 1915 came earlier? Point, tap, or say one word to answer.",
-    "Owen placed the 1960 scene (small houses and gravel road) BEFORE the 1915 scene (empty forest with no roads) because the 1960 card had a brighter border. Which two clues show why 1915 came earlier? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-card dated town timeline sets, earliest-to-latest trays, and clue pointer arrows on the table, owen placed the 1960 scene (small houses and gravel road) BEFORE the 1915 scene (empty forest with no roads) because the 1960 card had a brighter border. Which two clues show why 1915 came earlier? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-place-changes-reteach", title: "Put changes to a place in order: another way in",
     skillId: S_aivoGeography2SequencePlaceChanges, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-sequence-place-changes","steps"],
@@ -1151,10 +982,8 @@ const activities: Activity[] = [
   }, [
     "Let's order any three place-change cards using a two-clue check: Year First, Growth Second! First, scan each card's corner for a year number: smaller year numbers like 1910 happened long ago, while larger year numbers like 2025 are recent. Second, look at the land itself! Ask: which card has the fewest human-made buildings and simplest paths? Drop that card into Tray Slot 1 (Earliest). Which card shows some buildings beginning to appear? Drop it in Slot 2 (Middle). Which card shows the fullest town with paved roads and modern signs? Drop it in Slot 3 (Latest). Then point to your date or growth clue! One step at a time: we look at one example first, then review the key idea together.",
     "Let's order any three place-change cards using a two-clue check: Year First, Growth Second! First, scan each card's corner for a year number: smaller year numbers like 1910 happened long ago, while larger year numbers like 2025 are recent. Second, look at the land itself! Ask: which card has the fewest human-made buildings and simplest paths? Drop that card into Tray Slot 1 (Earliest). Which card shows some buildings beginning to appear? Drop it in Slot 2 (Middle). Which card shows the fullest town with paved roads and modern signs? Drop it in Slot 3 (Latest). Then point to your date or growth clue! Watch and listen; tap, point, or say one word when ready.",
-    "Let's order any three place-change cards using a two-clue check: Year First, Growth Second! First, scan each card's corner for a year number: smaller year numbers like 1910 happened long ago, while larger year numbers like 2025 are recent. Second, look at the land itself! Ask: which card has the fewest human-made buildings and simplest paths? Drop that card into Tray Slot 1 (Earliest). Which card shows some buildings beginning to appear? Drop it in Slot 2 (Middle). Which card shows the fullest town with paved roads and modern signs? Drop it in Slot 3 (Latest). Then point to your date or growth clue! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three-card dated town timeline sets, earliest-to-latest trays, and clue pointer arrows mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's order any three place-change cards using a two-clue check: Year First, Growth Second! First, scan each card's corner for a year number: smaller year numbers like 1910 happened long ago, while larger year numbers like 2025 are recent. Second, look at the land itself! Ask: which card has the fewest human-made buildings and simplest paths? Drop that card into Tray Slot 1 (Earliest). Which card shows some buildings beginning to appear? Drop it in Slot 2 (Middle). Which card shows the fullest town with paved roads and modern signs? Drop it in Slot 3 (Latest). Then point to your date or growth clue!",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-place-changes-transfer", title: "Put changes to a place in order: at the town library photo wall",
     skillId: S_aivoGeography2SequencePlaceChanges, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -1164,10 +993,8 @@ const activities: Activity[] = [
   }, [
     "At the library history display, three photos show our town riverfront: Photo X (1972) has a two-lane wooden bridge and five storefronts; Photo Y (2024) has a four-lane steel bridge, riverside park, and museum; Photo Z (1912) has a grassy bank with a rowboat ferry. Which photo came first and what clue proves it? Take your time; one step at a time with read-aloud available.",
     "At the library history display, three photos show our town riverfront: Photo X (1972) has a two-lane wooden bridge and five storefronts; Photo Y (2024) has a four-lane steel bridge, riverside park, and museum; Photo Z (1912) has a grassy bank with a rowboat ferry. Which photo came first and what clue proves it? Point, tap, or say one word to answer.",
-    "At the library history display, three photos show our town riverfront: Photo X (1972) has a two-lane wooden bridge and five storefronts; Photo Y (2024) has a four-lane steel bridge, riverside park, and museum; Photo Z (1912) has a grassy bank with a rowboat ferry. Which photo came first and what clue proves it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-card dated town timeline sets, earliest-to-latest trays, and clue pointer arrows on the table, at the library history display, three photos show our town riverfront: Photo X (1972) has a two-lane wooden bridge and five storefronts; Photo Y (2024) has a four-lane steel bridge, riverside park, and museum; Photo Z (1912) has a grassy bank with a rowboat ferry. Which photo came first and what clue proves it? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-place-changes-show", title: "Put changes to a place in order: show what you know",
     skillId: S_aivoGeography2SequencePlaceChanges, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sequence-place-changes","rubric-cards","help-cards"],
@@ -1177,10 +1004,8 @@ const activities: Activity[] = [
   }, [
     "You arrange three dated scenes of Sunnyside—open pasture (1920), small neighborhood houses (1968), and busy town center (2025)—into your timeline tray. Which response correctly orders the scenes and marks the earliest clue? Take your time; one step at a time with read-aloud available.",
     "You arrange three dated scenes of Sunnyside—open pasture (1920), small neighborhood houses (1968), and busy town center (2025)—into your timeline tray. Which response correctly orders the scenes and marks the earliest clue? Point, tap, or say one word to answer.",
-    "You arrange three dated scenes of Sunnyside—open pasture (1920), small neighborhood houses (1968), and busy town center (2025)—into your timeline tray. Which response correctly orders the scenes and marks the earliest clue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three-card dated town timeline sets, earliest-to-latest trays, and clue pointer arrows on the table, you arrange three dated scenes of Sunnyside—open pasture (1920), small neighborhood houses (1968), and busy town center (2025)—into your timeline tray. Which response correctly orders the scenes and marks the earliest clue? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-water-cycle-instruction", title: "Build water's path as a loop: watch and learn",
     skillId: S_aivoGeography2SequenceWaterCycle, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-sequence-water-cycle","steps"],
@@ -1188,10 +1013,8 @@ const activities: Activity[] = [
   }, [
     "Earth recycles the very same water over and over in a giant circle called the water cycle! It has four main stages linked like a loop with no dead end. First, the warm sun heats water in lakes, rivers, and oceans so it turns into invisible vapor rising into the air—that stage is evaporation. Second, high in the cool sky, the vapor turns back into tiny drops that cluster together to form clouds. Third, when cloud drops grow heavy, they fall back to Earth as rain or snow. Fourth, the fallen water runs into streams, lakes, and oceans—that is collection—where the warm sun can heat it and start the loop all over again! One step at a time: we look at one example first, then review the key idea together.",
     "Earth recycles the very same water over and over in a giant circle called the water cycle! It has four main stages linked like a loop with no dead end. First, the warm sun heats water in lakes, rivers, and oceans so it turns into invisible vapor rising into the air—that stage is evaporation. Second, high in the cool sky, the vapor turns back into tiny drops that cluster together to form clouds. Third, when cloud drops grow heavy, they fall back to Earth as rain or snow. Fourth, the fallen water runs into streams, lakes, and oceans—that is collection—where the warm sun can heat it and start the loop all over again! Watch and listen; tap, point, or say one word when ready.",
-    "Earth recycles the very same water over and over in a giant circle called the water cycle! It has four main stages linked like a loop with no dead end. First, the warm sun heats water in lakes, rivers, and oceans so it turns into invisible vapor rising into the air—that stage is evaporation. Second, high in the cool sky, the vapor turns back into tiny drops that cluster together to form clouds. Third, when cloud drops grow heavy, they fall back to Earth as rain or snow. Fourth, the fallen water runs into streams, lakes, and oceans—that is collection—where the warm sun can heat it and start the loop all over again! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real circular water-cycle loop mats, stage picture cards, curved return arrows, and a sun warming token mirroring the board while reading aloud one step at a time; no response required yet. Say: Earth recycles the very same water over and over in a giant circle called the water cycle! It has four main stages linked like a loop with no dead end. First, the warm sun heats water in lakes, rivers, and oceans so it turns into invisible vapor rising into the air—that stage is evaporation. Second, high in the cool sky, the vapor turns back into tiny drops that cluster together to form clouds. Third, when cloud drops grow heavy, they fall back to Earth as rain or snow. Fourth, the fallen water runs into streams, lakes, and oceans—that is collection—where the warm sun can heat it and start the loop all over again!",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-water-cycle-guided", title: "Build water's path as a loop: try it together",
     skillId: S_aivoGeography2SequenceWaterCycle, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-sequence-water-cycle","steps"],
@@ -1200,10 +1023,8 @@ const activities: Activity[] = [
   }, [
     "Look at our four water-cycle cards arranged around a circle: Evaporation, Clouds, Rain, and Collection. Which stage gets our bright yellow sun warming token because heat makes water rise into the air? Take your time; one step at a time with read-aloud available.",
     "Look at our four water-cycle cards arranged around a circle: Evaporation, Clouds, Rain, and Collection. Which stage gets our bright yellow sun warming token because heat makes water rise into the air? Point, tap, or say one word to answer.",
-    "Look at our four water-cycle cards arranged around a circle: Evaporation, Clouds, Rain, and Collection. Which stage gets our bright yellow sun warming token because heat makes water rise into the air? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real circular water-cycle loop mats, stage picture cards, curved return arrows, and a sun warming token on the table, look at our four water-cycle cards arranged around a circle: Evaporation, Clouds, Rain, and Collection. Which stage gets our bright yellow sun warming token because heat makes water rise into the air? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-water-cycle-independent", title: "Build water's path as a loop: your turn",
     skillId: S_aivoGeography2SequenceWaterCycle, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sequence-water-cycle"],
@@ -1212,10 +1033,8 @@ const activities: Activity[] = [
   }, [
     "Trace clockwise around the water-cycle circle: water evaporates into the air, then cools to form clouds, and then falls as rain. What happens right after rain hits the hills and streams? Take your time; one step at a time with read-aloud available.",
     "Trace clockwise around the water-cycle circle: water evaporates into the air, then cools to form clouds, and then falls as rain. What happens right after rain hits the hills and streams? Point, tap, or say one word to answer.",
-    "Trace clockwise around the water-cycle circle: water evaporates into the air, then cools to form clouds, and then falls as rain. What happens right after rain hits the hills and streams? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real circular water-cycle loop mats, stage picture cards, curved return arrows, and a sun warming token on the table, trace clockwise around the water-cycle circle: water evaporates into the air, then cools to form clouds, and then falls as rain. What happens right after rain hits the hills and streams? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-water-cycle-match", title: "Build water's path as a loop: sort and match",
     skillId: S_aivoGeography2SequenceWaterCycle, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sequence-water-cycle"],
@@ -1229,10 +1048,8 @@ const activities: Activity[] = [
   }, [
     "Match each water-cycle stage card to what water is doing at that spot in the loop. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each water-cycle stage card to what water is doing at that spot in the loop. Point, tap, or slide each card to its partner.",
-    "Match each water-cycle stage card to what water is doing at that spot in the loop. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real circular water-cycle loop mats, stage picture cards, curved return arrows, and a sun warming token on the table, match each water-cycle stage card to what water is doing at that spot in the loop. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-water-cycle-check", title: "Build water's path as a loop: quick check",
     skillId: S_aivoGeography2SequenceWaterCycle, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sequence-water-cycle","rubric-cards"],
@@ -1241,10 +1058,8 @@ const activities: Activity[] = [
   }, [
     "Maya lined up her four water-cycle cards in a straight row—Evaporation -> Clouds -> Rain -> Collection—with a stop sign at the end. Why does a circular loop with a return arrow show the water cycle more accurately? Take your time; one step at a time with read-aloud available.",
     "Maya lined up her four water-cycle cards in a straight row—Evaporation -> Clouds -> Rain -> Collection—with a stop sign at the end. Why does a circular loop with a return arrow show the water cycle more accurately? Point, tap, or say one word to answer.",
-    "Maya lined up her four water-cycle cards in a straight row—Evaporation -> Clouds -> Rain -> Collection—with a stop sign at the end. Why does a circular loop with a return arrow show the water cycle more accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real circular water-cycle loop mats, stage picture cards, curved return arrows, and a sun warming token on the table, maya lined up her four water-cycle cards in a straight row—Evaporation -> Clouds -> Rain -> Collection—with a stop sign at the end. Why does a circular loop with a return arrow show the water cycle more accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-water-cycle-reteach", title: "Build water's path as a loop: another way in",
     skillId: S_aivoGeography2SequenceWaterCycle, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-sequence-water-cycle","steps"],
@@ -1252,10 +1067,8 @@ const activities: Activity[] = [
   }, [
     "Let's trace the water loop right on a round dinner plate or hoop so we feel why it never ends! Set the Collection blue-lake card at the bottom of the circle. Put the yellow sun beside it and move up the left side to Evaporation—water rises! Slide across the top of the circle to Clouds—vapor cools and puffs up! Slide down the right side to Rain—heavy drops fall! Now trace the curved arrow right back into Collection at the bottom. Up with the sun, across in the clouds, down in the rain, gather and repeat! One step at a time: we look at one example first, then review the key idea together.",
     "Let's trace the water loop right on a round dinner plate or hoop so we feel why it never ends! Set the Collection blue-lake card at the bottom of the circle. Put the yellow sun beside it and move up the left side to Evaporation—water rises! Slide across the top of the circle to Clouds—vapor cools and puffs up! Slide down the right side to Rain—heavy drops fall! Now trace the curved arrow right back into Collection at the bottom. Up with the sun, across in the clouds, down in the rain, gather and repeat! Watch and listen; tap, point, or say one word when ready.",
-    "Let's trace the water loop right on a round dinner plate or hoop so we feel why it never ends! Set the Collection blue-lake card at the bottom of the circle. Put the yellow sun beside it and move up the left side to Evaporation—water rises! Slide across the top of the circle to Clouds—vapor cools and puffs up! Slide down the right side to Rain—heavy drops fall! Now trace the curved arrow right back into Collection at the bottom. Up with the sun, across in the clouds, down in the rain, gather and repeat! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real circular water-cycle loop mats, stage picture cards, curved return arrows, and a sun warming token mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's trace the water loop right on a round dinner plate or hoop so we feel why it never ends! Set the Collection blue-lake card at the bottom of the circle. Put the yellow sun beside it and move up the left side to Evaporation—water rises! Slide across the top of the circle to Clouds—vapor cools and puffs up! Slide down the right side to Rain—heavy drops fall! Now trace the curved arrow right back into Collection at the bottom. Up with the sun, across in the clouds, down in the rain, gather and repeat!",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-water-cycle-transfer", title: "Build water's path as a loop: watching a classroom puddle disappear",
     skillId: S_aivoGeography2SequenceWaterCycle, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -1265,10 +1078,8 @@ const activities: Activity[] = [
   }, [
     "After a morning shower leaves a wide puddle on the blacktop, bright afternoon sunshine warms the pavement and by dismissal time the puddle is gone. Which water-cycle stage explains where the puddle water went? Take your time; one step at a time with read-aloud available.",
     "After a morning shower leaves a wide puddle on the blacktop, bright afternoon sunshine warms the pavement and by dismissal time the puddle is gone. Which water-cycle stage explains where the puddle water went? Point, tap, or say one word to answer.",
-    "After a morning shower leaves a wide puddle on the blacktop, bright afternoon sunshine warms the pavement and by dismissal time the puddle is gone. Which water-cycle stage explains where the puddle water went? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real circular water-cycle loop mats, stage picture cards, curved return arrows, and a sun warming token on the table, after a morning shower leaves a wide puddle on the blacktop, bright afternoon sunshine warms the pavement and by dismissal time the puddle is gone. Which water-cycle stage explains where the puddle water went? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sequence-water-cycle-show", title: "Build water's path as a loop: show what you know",
     skillId: S_aivoGeography2SequenceWaterCycle, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sequence-water-cycle","rubric-cards","help-cards"],
@@ -1278,10 +1089,8 @@ const activities: Activity[] = [
   }, [
     "Arrange Evaporation, Clouds, Rain, and Collection around the circular loop mat and place the sun warming token. Which layout builds the water cycle accurately? Take your time; one step at a time with read-aloud available.",
     "Arrange Evaporation, Clouds, Rain, and Collection around the circular loop mat and place the sun warming token. Which layout builds the water cycle accurately? Point, tap, or say one word to answer.",
-    "Arrange Evaporation, Clouds, Rain, and Collection around the circular loop mat and place the sun warming token. Which layout builds the water cycle accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real circular water-cycle loop mats, stage picture cards, curved return arrows, and a sun warming token on the table, arrange Evaporation, Clouds, Rain, and Collection around the circular loop mat and place the sun warming token. Which layout builds the water cycle accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sort-community-types-instruction", title: "Use clues to sort community settings: watch and learn",
     skillId: S_aivoGeography2SortCommunityTypes, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-sort-community-types","steps"],
@@ -1289,10 +1098,8 @@ const activities: Activity[] = [
   }, [
     "Geographers often group communities into three main types—urban, suburban, and rural—and visual clues help us sort them with confidence! An urban community is a busy city area with tall buildings packed tightly together, lots of shops and apartments, and public buses or subways. A suburban community sits just outside a big city, with neat rows of houses that have yards and driveways, neighborhood schools, and shopping plazas where many people commute into the nearby city. A rural community lies out in the countryside with wide open fields, forests, or ranches, far-apart homes, and lots of natural land between neighbors. One step at a time: we look at one example first, then review the key idea together.",
     "Geographers often group communities into three main types—urban, suburban, and rural—and visual clues help us sort them with confidence! An urban community is a busy city area with tall buildings packed tightly together, lots of shops and apartments, and public buses or subways. A suburban community sits just outside a big city, with neat rows of houses that have yards and driveways, neighborhood schools, and shopping plazas where many people commute into the nearby city. A rural community lies out in the countryside with wide open fields, forests, or ranches, far-apart homes, and lots of natural land between neighbors. Watch and listen; tap, point, or say one word when ready.",
-    "Geographers often group communities into three main types—urban, suburban, and rural—and visual clues help us sort them with confidence! An urban community is a busy city area with tall buildings packed tightly together, lots of shops and apartments, and public buses or subways. A suburban community sits just outside a big city, with neat rows of houses that have yards and driveways, neighborhood schools, and shopping plazas where many people commute into the nearby city. A rural community lies out in the countryside with wide open fields, forests, or ranches, far-apart homes, and lots of natural land between neighbors. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real urban, suburban, and rural sorting boards, community scene cards, and evidence clue frames mirroring the board while reading aloud one step at a time; no response required yet. Say: Geographers often group communities into three main types—urban, suburban, and rural—and visual clues help us sort them with confidence! An urban community is a busy city area with tall buildings packed tightly together, lots of shops and apartments, and public buses or subways. A suburban community sits just outside a big city, with neat rows of houses that have yards and driveways, neighborhood schools, and shopping plazas where many people commute into the nearby city. A rural community lies out in the countryside with wide open fields, forests, or ranches, far-apart homes, and lots of natural land between neighbors.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sort-community-types-guided", title: "Use clues to sort community settings: try it together",
     skillId: S_aivoGeography2SortCommunityTypes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-sort-community-types","steps"],
@@ -1301,10 +1108,8 @@ const activities: Activity[] = [
   }, [
     "Look at Scene Card 1: rows of two-story homes with front lawns and driveways line a quiet curving street, and a highway sign says 'Downtown City: 8 Miles.' Which community group does this scene belong to? Take your time; one step at a time with read-aloud available.",
     "Look at Scene Card 1: rows of two-story homes with front lawns and driveways line a quiet curving street, and a highway sign says 'Downtown City: 8 Miles.' Which community group does this scene belong to? Point, tap, or say one word to answer.",
-    "Look at Scene Card 1: rows of two-story homes with front lawns and driveways line a quiet curving street, and a highway sign says 'Downtown City: 8 Miles.' Which community group does this scene belong to? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real urban, suburban, and rural sorting boards, community scene cards, and evidence clue frames on the table, look at Scene Card 1: rows of two-story homes with front lawns and driveways line a quiet curving street, and a highway sign says 'Downtown City: 8 Miles.' Which community group does this scene belong to? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sort-community-types-independent", title: "Use clues to sort community settings: your turn",
     skillId: S_aivoGeography2SortCommunityTypes, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sort-community-types"],
@@ -1313,10 +1118,8 @@ const activities: Activity[] = [
   }, [
     "Scene Card 2 shows wide rolling pastures, a red grain silo, a narrow two-lane gravel road, and the next house sits half a mile away over the hill. Which community type and supporting clue match this card? Take your time; one step at a time with read-aloud available.",
     "Scene Card 2 shows wide rolling pastures, a red grain silo, a narrow two-lane gravel road, and the next house sits half a mile away over the hill. Which community type and supporting clue match this card? Point, tap, or say one word to answer.",
-    "Scene Card 2 shows wide rolling pastures, a red grain silo, a narrow two-lane gravel road, and the next house sits half a mile away over the hill. Which community type and supporting clue match this card? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real urban, suburban, and rural sorting boards, community scene cards, and evidence clue frames on the table, scene Card 2 shows wide rolling pastures, a red grain silo, a narrow two-lane gravel road, and the next house sits half a mile away over the hill. Which community type and supporting clue match this card? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sort-community-types-match", title: "Use clues to sort community settings: sort and match",
     skillId: S_aivoGeography2SortCommunityTypes, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sort-community-types"],
@@ -1330,10 +1133,8 @@ const activities: Activity[] = [
   }, [
     "Sort each community scene description into Urban, Suburban, or Rural. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each community scene description into Urban, Suburban, or Rural. Point, tap, or slide each card to its partner.",
-    "Sort each community scene description into Urban, Suburban, or Rural. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real urban, suburban, and rural sorting boards, community scene cards, and evidence clue frames on the table, sort each community scene description into Urban, Suburban, or Rural. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sort-community-types-check", title: "Use clues to sort community settings: quick check",
     skillId: S_aivoGeography2SortCommunityTypes, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sort-community-types","rubric-cards"],
@@ -1342,10 +1143,8 @@ const activities: Activity[] = [
   }, [
     "Mateo sorts a photo of closely packed houses with small grassy yards next to a strip mall just outside downtown into the Rural pile just because he spotted green grass. Which clue proves it is Suburban instead of Rural? Take your time; one step at a time with read-aloud available.",
     "Mateo sorts a photo of closely packed houses with small grassy yards next to a strip mall just outside downtown into the Rural pile just because he spotted green grass. Which clue proves it is Suburban instead of Rural? Point, tap, or say one word to answer.",
-    "Mateo sorts a photo of closely packed houses with small grassy yards next to a strip mall just outside downtown into the Rural pile just because he spotted green grass. Which clue proves it is Suburban instead of Rural? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real urban, suburban, and rural sorting boards, community scene cards, and evidence clue frames on the table, mateo sorts a photo of closely packed houses with small grassy yards next to a strip mall just outside downtown into the Rural pile just because he spotted green grass. Which clue proves it is Suburban instead of Rural? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sort-community-types-reteach", title: "Use clues to sort community settings: another way in",
     skillId: S_aivoGeography2SortCommunityTypes, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-sort-community-types","steps"],
@@ -1353,10 +1152,8 @@ const activities: Activity[] = [
   }, [
     "Let's use a Space-Between-Homes ruler to sort all three community types! Hold your hands pressed tightly together: packed tall buildings, busy sidewalks, and city transit = URBAN. Slide your hands a small step apart: houses sitting in neat rows with yards and driveways right outside a city = SUBURBAN. Stretch your arms all the way wide open: wide fields, woods, farms, and long stretches of open land between houses = RURAL. Whenever you pick a sorting mat, place your evidence frame right over the spacing or location clue that proved your choice! One step at a time: we look at one example first, then review the key idea together.",
     "Let's use a Space-Between-Homes ruler to sort all three community types! Hold your hands pressed tightly together: packed tall buildings, busy sidewalks, and city transit = URBAN. Slide your hands a small step apart: houses sitting in neat rows with yards and driveways right outside a city = SUBURBAN. Stretch your arms all the way wide open: wide fields, woods, farms, and long stretches of open land between houses = RURAL. Whenever you pick a sorting mat, place your evidence frame right over the spacing or location clue that proved your choice! Watch and listen; tap, point, or say one word when ready.",
-    "Let's use a Space-Between-Homes ruler to sort all three community types! Hold your hands pressed tightly together: packed tall buildings, busy sidewalks, and city transit = URBAN. Slide your hands a small step apart: houses sitting in neat rows with yards and driveways right outside a city = SUBURBAN. Stretch your arms all the way wide open: wide fields, woods, farms, and long stretches of open land between houses = RURAL. Whenever you pick a sorting mat, place your evidence frame right over the spacing or location clue that proved your choice! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real urban, suburban, and rural sorting boards, community scene cards, and evidence clue frames mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's use a Space-Between-Homes ruler to sort all three community types! Hold your hands pressed tightly together: packed tall buildings, busy sidewalks, and city transit = URBAN. Slide your hands a small step apart: houses sitting in neat rows with yards and driveways right outside a city = SUBURBAN. Stretch your arms all the way wide open: wide fields, woods, farms, and long stretches of open land between houses = RURAL. Whenever you pick a sorting mat, place your evidence frame right over the spacing or location clue that proved your choice!",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sort-community-types-transfer", title: "Use clues to sort community settings: looking out a train window",
     skillId: S_aivoGeography2SortCommunityTypes, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -1366,10 +1163,8 @@ const activities: Activity[] = [
   }, [
     "On a passenger train leaving a major city, Cora first sees crowded skyscrapers, twenty minutes later sees tidy neighborhoods of houses with yards and strip shops, and an hour later sees miles of open wheat fields and scattered barns. In what order did the train pass the three community types? Take your time; one step at a time with read-aloud available.",
     "On a passenger train leaving a major city, Cora first sees crowded skyscrapers, twenty minutes later sees tidy neighborhoods of houses with yards and strip shops, and an hour later sees miles of open wheat fields and scattered barns. In what order did the train pass the three community types? Point, tap, or say one word to answer.",
-    "On a passenger train leaving a major city, Cora first sees crowded skyscrapers, twenty minutes later sees tidy neighborhoods of houses with yards and strip shops, and an hour later sees miles of open wheat fields and scattered barns. In what order did the train pass the three community types? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real urban, suburban, and rural sorting boards, community scene cards, and evidence clue frames on the table, on a passenger train leaving a major city, Cora first sees crowded skyscrapers, twenty minutes later sees tidy neighborhoods of houses with yards and strip shops, and an hour later sees miles of open wheat fields and scattered barns. In what order did the train pass the three community types? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-sort-community-types-show", title: "Use clues to sort community settings: show what you know",
     skillId: S_aivoGeography2SortCommunityTypes, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-sort-community-types","rubric-cards","help-cards"],
@@ -1379,10 +1174,8 @@ const activities: Activity[] = [
   }, [
     "You sort three photos—a skyscraper avenue, a cul-de-sac neighborhood outside a city, and a distant farm valley—into urban, suburban, and rural groups and explain one clue. Which sorting and clue are accurate? Take your time; one step at a time with read-aloud available.",
     "You sort three photos—a skyscraper avenue, a cul-de-sac neighborhood outside a city, and a distant farm valley—into urban, suburban, and rural groups and explain one clue. Which sorting and clue are accurate? Point, tap, or say one word to answer.",
-    "You sort three photos—a skyscraper avenue, a cul-de-sac neighborhood outside a city, and a distant farm valley—into urban, suburban, and rural groups and explain one clue. Which sorting and clue are accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real urban, suburban, and rural sorting boards, community scene cards, and evidence clue frames on the table, you sort three photos—a skyscraper avenue, a cul-de-sac neighborhood outside a city, and a distant farm valley—into urban, suburban, and rural groups and explain one clue. Which sorting and clue are accurate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-spot-land-changes-instruction", title: "Find new changes in the same landscape: watch and learn",
     skillId: S_aivoGeography2SpotLandChanges, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-spot-land-changes","steps"],
@@ -1390,10 +1183,8 @@ const activities: Activity[] = [
   }, [
     "People often reshape the land to build homes, travel safely, or grow food—and before-and-after maps or photos let us spot those human changes clearly. When you compare an older photo of a valley with a newer photo of the exact same valley, look for things people added, moved, or cleared: a paved road curving across grass, neat plowed rows of a new farm field, a bridge spanning a creek, or a row of new houses. Be careful not to mix human land changes with natural seasonal changes! Snow melting or maple leaves turning orange happen every year on their own, while roads, farms, and buildings show how people changed the land. One step at a time: we look at one example first, then review the key idea together.",
     "People often reshape the land to build homes, travel safely, or grow food—and before-and-after maps or photos let us spot those human changes clearly. When you compare an older photo of a valley with a newer photo of the exact same valley, look for things people added, moved, or cleared: a paved road curving across grass, neat plowed rows of a new farm field, a bridge spanning a creek, or a row of new houses. Be careful not to mix human land changes with natural seasonal changes! Snow melting or maple leaves turning orange happen every year on their own, while roads, farms, and buildings show how people changed the land. Watch and listen; tap, point, or say one word when ready.",
-    "People often reshape the land to build homes, travel safely, or grow food—and before-and-after maps or photos let us spot those human changes clearly. When you compare an older photo of a valley with a newer photo of the exact same valley, look for things people added, moved, or cleared: a paved road curving across grass, neat plowed rows of a new farm field, a bridge spanning a creek, or a row of new houses. Be careful not to mix human land changes with natural seasonal changes! Snow melting or maple leaves turning orange happen every year on their own, while roads, farms, and buildings show how people changed the land. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real before-and-after landscape photo pairs, transparent change-marker chips, and human-vs-season clue cards mirroring the board while reading aloud one step at a time; no response required yet. Say: People often reshape the land to build homes, travel safely, or grow food—and before-and-after maps or photos let us spot those human changes clearly. When you compare an older photo of a valley with a newer photo of the exact same valley, look for things people added, moved, or cleared: a paved road curving across grass, neat plowed rows of a new farm field, a bridge spanning a creek, or a row of new houses. Be careful not to mix human land changes with natural seasonal changes! Snow melting or maple leaves turning orange happen every year on their own, while roads, farms, and buildings show how people changed the land.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-spot-land-changes-guided", title: "Find new changes in the same landscape: try it together",
     skillId: S_aivoGeography2SpotLandChanges, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-spot-land-changes","steps"],
@@ -1402,10 +1193,8 @@ const activities: Activity[] = [
   }, [
     "Compare two aerial photos of Willow Valley taken ten years apart. In the newer photo, oak trees are covered in autumn gold leaves, a new two-lane highway crosses the hill, and a solar farm sits in the meadow. Which two changes were made by people? Take your time; one step at a time with read-aloud available.",
     "Compare two aerial photos of Willow Valley taken ten years apart. In the newer photo, oak trees are covered in autumn gold leaves, a new two-lane highway crosses the hill, and a solar farm sits in the meadow. Which two changes were made by people? Point, tap, or say one word to answer.",
-    "Compare two aerial photos of Willow Valley taken ten years apart. In the newer photo, oak trees are covered in autumn gold leaves, a new two-lane highway crosses the hill, and a solar farm sits in the meadow. Which two changes were made by people? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real before-and-after landscape photo pairs, transparent change-marker chips, and human-vs-season clue cards on the table, compare two aerial photos of Willow Valley taken ten years apart. In the newer photo, oak trees are covered in autumn gold leaves, a new two-lane highway crosses the hill, and a solar farm sits in the meadow. Which two changes were made by people? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-spot-land-changes-independent", title: "Find new changes in the same landscape: your turn",
     skillId: S_aivoGeography2SpotLandChanges, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-spot-land-changes"],
@@ -1414,10 +1203,8 @@ const activities: Activity[] = [
   }, [
     "In a 1995 photo of Cedar Creek, grassy meadows border both sides of the stream. In a 2025 photo of the exact same bend, a stone bridge crosses the creek and plowed strawberry rows cover the north bank. Which pair shows human-made land changes? Take your time; one step at a time with read-aloud available.",
     "In a 1995 photo of Cedar Creek, grassy meadows border both sides of the stream. In a 2025 photo of the exact same bend, a stone bridge crosses the creek and plowed strawberry rows cover the north bank. Which pair shows human-made land changes? Point, tap, or say one word to answer.",
-    "In a 1995 photo of Cedar Creek, grassy meadows border both sides of the stream. In a 2025 photo of the exact same bend, a stone bridge crosses the creek and plowed strawberry rows cover the north bank. Which pair shows human-made land changes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real before-and-after landscape photo pairs, transparent change-marker chips, and human-vs-season clue cards on the table, in a 1995 photo of Cedar Creek, grassy meadows border both sides of the stream. In a 2025 photo of the exact same bend, a stone bridge crosses the creek and plowed strawberry rows cover the north bank. Which pair shows human-made land changes? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-spot-land-changes-match", title: "Find new changes in the same landscape: sort and match",
     skillId: S_aivoGeography2SpotLandChanges, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-spot-land-changes"],
@@ -1431,10 +1218,8 @@ const activities: Activity[] = [
   }, [
     "Sort each difference spotted in our before-and-after valley photos into Human Land Change or Seasonal Nature Change. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each difference spotted in our before-and-after valley photos into Human Land Change or Seasonal Nature Change. Point, tap, or slide each card to its partner.",
-    "Sort each difference spotted in our before-and-after valley photos into Human Land Change or Seasonal Nature Change. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real before-and-after landscape photo pairs, transparent change-marker chips, and human-vs-season clue cards on the table, sort each difference spotted in our before-and-after valley photos into Human Land Change or Seasonal Nature Change. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-spot-land-changes-check", title: "Find new changes in the same landscape: quick check",
     skillId: S_aivoGeography2SpotLandChanges, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-spot-land-changes","rubric-cards"],
@@ -1443,10 +1228,8 @@ const activities: Activity[] = [
   }, [
     "Amara puts a human-change chip on a frozen pond in the winter photo because the pond looked blue and liquid in the summer photo. Which clue explains why freezing is NOT a human land change? Take your time; one step at a time with read-aloud available.",
     "Amara puts a human-change chip on a frozen pond in the winter photo because the pond looked blue and liquid in the summer photo. Which clue explains why freezing is NOT a human land change? Point, tap, or say one word to answer.",
-    "Amara puts a human-change chip on a frozen pond in the winter photo because the pond looked blue and liquid in the summer photo. Which clue explains why freezing is NOT a human land change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real before-and-after landscape photo pairs, transparent change-marker chips, and human-vs-season clue cards on the table, amara puts a human-change chip on a frozen pond in the winter photo because the pond looked blue and liquid in the summer photo. Which clue explains why freezing is NOT a human land change? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-spot-land-changes-reteach", title: "Find new changes in the same landscape: another way in",
     skillId: S_aivoGeography2SpotLandChanges, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-spot-land-changes","steps"],
@@ -1454,10 +1237,8 @@ const activities: Activity[] = [
   }, [
     "Let's use a simple builder test whenever we spot a difference between Before and After photos! Place your transparent marker on one difference you notice, then ask: Did people bring tools, machines, or building materials to make this, OR does weather and the calendar do this every year? Paved roads, wooden bridges, plowed crop rows, and brick shops all need human work—they stay put across all four seasons, so they are human land changes. Melting snow, spring blossoms, and falling autumn leaves come and go with the seasons—those are seasonal changes! One step at a time: we look at one example first, then review the key idea together.",
     "Let's use a simple builder test whenever we spot a difference between Before and After photos! Place your transparent marker on one difference you notice, then ask: Did people bring tools, machines, or building materials to make this, OR does weather and the calendar do this every year? Paved roads, wooden bridges, plowed crop rows, and brick shops all need human work—they stay put across all four seasons, so they are human land changes. Melting snow, spring blossoms, and falling autumn leaves come and go with the seasons—those are seasonal changes! Watch and listen; tap, point, or say one word when ready.",
-    "Let's use a simple builder test whenever we spot a difference between Before and After photos! Place your transparent marker on one difference you notice, then ask: Did people bring tools, machines, or building materials to make this, OR does weather and the calendar do this every year? Paved roads, wooden bridges, plowed crop rows, and brick shops all need human work—they stay put across all four seasons, so they are human land changes. Melting snow, spring blossoms, and falling autumn leaves come and go with the seasons—those are seasonal changes! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real before-and-after landscape photo pairs, transparent change-marker chips, and human-vs-season clue cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's use a simple builder test whenever we spot a difference between Before and After photos! Place your transparent marker on one difference you notice, then ask: Did people bring tools, machines, or building materials to make this, OR does weather and the calendar do this every year? Paved roads, wooden bridges, plowed crop rows, and brick shops all need human work—they stay put across all four seasons, so they are human land changes. Melting snow, spring blossoms, and falling autumn leaves come and go with the seasons—those are seasonal changes!",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-spot-land-changes-transfer", title: "Find new changes in the same landscape: looking at a park expansion map",
     skillId: S_aivoGeography2SpotLandChanges, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -1467,10 +1248,8 @@ const activities: Activity[] = [
   }, [
     "Two maps of Oakwood Park show the south meadow in 2018 and in 2026. The 2026 view shows spring tulips blooming, a brand-new paved bike trail, and a wooden footbridge over the brook. Which two markers highlight how people modified the land? Take your time; one step at a time with read-aloud available.",
     "Two maps of Oakwood Park show the south meadow in 2018 and in 2026. The 2026 view shows spring tulips blooming, a brand-new paved bike trail, and a wooden footbridge over the brook. Which two markers highlight how people modified the land? Point, tap, or say one word to answer.",
-    "Two maps of Oakwood Park show the south meadow in 2018 and in 2026. The 2026 view shows spring tulips blooming, a brand-new paved bike trail, and a wooden footbridge over the brook. Which two markers highlight how people modified the land? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real before-and-after landscape photo pairs, transparent change-marker chips, and human-vs-season clue cards on the table, two maps of Oakwood Park show the south meadow in 2018 and in 2026. The 2026 view shows spring tulips blooming, a brand-new paved bike trail, and a wooden footbridge over the brook. Which two markers highlight how people modified the land? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-spot-land-changes-show", title: "Find new changes in the same landscape: show what you know",
     skillId: S_aivoGeography2SpotLandChanges, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-spot-land-changes","rubric-cards","help-cards"],
@@ -1480,10 +1259,8 @@ const activities: Activity[] = [
   }, [
     "Looking at a matched photo pair of Riverbend—Before (summer meadow) and After (winter snow covering a newly built road and barn)—how do you mark two human land changes and rule out the seasonal clue? Take your time; one step at a time with read-aloud available.",
     "Looking at a matched photo pair of Riverbend—Before (summer meadow) and After (winter snow covering a newly built road and barn)—how do you mark two human land changes and rule out the seasonal clue? Point, tap, or say one word to answer.",
-    "Looking at a matched photo pair of Riverbend—Before (summer meadow) and After (winter snow covering a newly built road and barn)—how do you mark two human land changes and rule out the seasonal clue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real before-and-after landscape photo pairs, transparent change-marker chips, and human-vs-season clue cards on the table, looking at a matched photo pair of Riverbend—Before (summer meadow) and After (winter snow covering a newly built road and barn)—how do you mark two human land changes and rule out the seasonal clue? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-test-shorter-route-instruction", title: "Check which route is shorter: watch and learn",
     skillId: S_aivoGeography2TestShorterRoute, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-test-shorter-route","steps"],
@@ -1491,10 +1268,8 @@ const activities: Activity[] = [
   }, [
     "When there are two different hallways leading from our classroom to the school library, a school map helps us figure out which route is shorter BEFORE we even walk or roll there! How do we compare two routes fairly? We use equal units! On a gridded school map, we trace Route A (red) and count how many equal hallway squares it crosses, then trace Route B (blue) and count its squares—or lay a piece of string along each drawn path and hold the two strings side by side. The path with fewer equal squares—or the shorter string—is our prediction. Then we test it in real life (or on a scaled floor model) by counting equal steps or wheel turns to confirm! One step at a time: we look at one example first, then review the key idea together.",
     "When there are two different hallways leading from our classroom to the school library, a school map helps us figure out which route is shorter BEFORE we even walk or roll there! How do we compare two routes fairly? We use equal units! On a gridded school map, we trace Route A (red) and count how many equal hallway squares it crosses, then trace Route B (blue) and count its squares—or lay a piece of string along each drawn path and hold the two strings side by side. The path with fewer equal squares—or the shorter string—is our prediction. Then we test it in real life (or on a scaled floor model) by counting equal steps or wheel turns to confirm! Watch and listen; tap, point, or say one word when ready.",
-    "When there are two different hallways leading from our classroom to the school library, a school map helps us figure out which route is shorter BEFORE we even walk or roll there! How do we compare two routes fairly? We use equal units! On a gridded school map, we trace Route A (red) and count how many equal hallway squares it crosses, then trace Route B (blue) and count its squares—or lay a piece of string along each drawn path and hold the two strings side by side. The path with fewer equal squares—or the shorter string—is our prediction. Then we test it in real life (or on a scaled floor model) by counting equal steps or wheel turns to confirm! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real gridded school hallway maps, string measuring strips, equal-unit counters, and two colored route pencils mirroring the board while reading aloud one step at a time; no response required yet. Say: When there are two different hallways leading from our classroom to the school library, a school map helps us figure out which route is shorter BEFORE we even walk or roll there! How do we compare two routes fairly? We use equal units! On a gridded school map, we trace Route A (red) and count how many equal hallway squares it crosses, then trace Route B (blue) and count its squares—or lay a piece of string along each drawn path and hold the two strings side by side. The path with fewer equal squares—or the shorter string—is our prediction. Then we test it in real life (or on a scaled floor model) by counting equal steps or wheel turns to confirm!",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-test-shorter-route-guided", title: "Check which route is shorter: try it together",
     skillId: S_aivoGeography2TestShorterRoute, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-test-shorter-route","steps"],
@@ -1503,10 +1278,8 @@ const activities: Activity[] = [
   }, [
     "On our gridded school map from Room 201 to the library, the red hallway route crosses 9 equal squares, while the blue hallway route loops past the gym and crosses 14 equal squares. Which route does the map predict is shorter? Take your time; one step at a time with read-aloud available.",
     "On our gridded school map from Room 201 to the library, the red hallway route crosses 9 equal squares, while the blue hallway route loops past the gym and crosses 14 equal squares. Which route does the map predict is shorter? Point, tap, or say one word to answer.",
-    "On our gridded school map from Room 201 to the library, the red hallway route crosses 9 equal squares, while the blue hallway route loops past the gym and crosses 14 equal squares. Which route does the map predict is shorter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real gridded school hallway maps, string measuring strips, equal-unit counters, and two colored route pencils on the table, on our gridded school map from Room 201 to the library, the red hallway route crosses 9 equal squares, while the blue hallway route loops past the gym and crosses 14 equal squares. Which route does the map predict is shorter? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-test-shorter-route-independent", title: "Check which route is shorter: your turn",
     skillId: S_aivoGeography2TestShorterRoute, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-test-shorter-route"],
@@ -1515,10 +1288,8 @@ const activities: Activity[] = [
   }, [
     "Sora lays a green yarn strip along Route 1 on a tactile school map and cuts it at the library door, then lays a yellow yarn strip along Route 2 and cuts it at the library door. When she stretches both straight strings side by side, the yellow string is shorter than the green string. What should Sora test next to confirm? Take your time; one step at a time with read-aloud available.",
     "Sora lays a green yarn strip along Route 1 on a tactile school map and cuts it at the library door, then lays a yellow yarn strip along Route 2 and cuts it at the library door. When she stretches both straight strings side by side, the yellow string is shorter than the green string. What should Sora test next to confirm? Point, tap, or say one word to answer.",
-    "Sora lays a green yarn strip along Route 1 on a tactile school map and cuts it at the library door, then lays a yellow yarn strip along Route 2 and cuts it at the library door. When she stretches both straight strings side by side, the yellow string is shorter than the green string. What should Sora test next to confirm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real gridded school hallway maps, string measuring strips, equal-unit counters, and two colored route pencils on the table, sora lays a green yarn strip along Route 1 on a tactile school map and cuts it at the library door, then lays a yellow yarn strip along Route 2 and cuts it at the library door. When she stretches both straight strings side by side, the yellow string is shorter than the green string. What should Sora test next to confirm? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-test-shorter-route-match", title: "Check which route is shorter: sort and match",
     skillId: S_aivoGeography2TestShorterRoute, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-test-shorter-route"],
@@ -1531,10 +1302,8 @@ const activities: Activity[] = [
   }, [
     "Match each step of finding a shorter school route to the tool that helps do it fairly. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each step of finding a shorter school route to the tool that helps do it fairly. Point, tap, or slide each card to its partner.",
-    "Match each step of finding a shorter school route to the tool that helps do it fairly. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real gridded school hallway maps, string measuring strips, equal-unit counters, and two colored route pencils on the table, match each step of finding a shorter school route to the tool that helps do it fairly. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-test-shorter-route-check", title: "Check which route is shorter: quick check",
     skillId: S_aivoGeography2TestShorterRoute, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-test-shorter-route","rubric-cards"],
@@ -1543,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "To test which hallway to the library is shorter, Diego takes giant leaping jumps down Route A and tiny tiptoe steps down Route B, then announces Route A had fewer steps. Why wasn't Diego's test fair? Take your time; one step at a time with read-aloud available.",
     "To test which hallway to the library is shorter, Diego takes giant leaping jumps down Route A and tiny tiptoe steps down Route B, then announces Route A had fewer steps. Why wasn't Diego's test fair? Point, tap, or say one word to answer.",
-    "To test which hallway to the library is shorter, Diego takes giant leaping jumps down Route A and tiny tiptoe steps down Route B, then announces Route A had fewer steps. Why wasn't Diego's test fair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real gridded school hallway maps, string measuring strips, equal-unit counters, and two colored route pencils on the table, to test which hallway to the library is shorter, Diego takes giant leaping jumps down Route A and tiny tiptoe steps down Route B, then announces Route A had fewer steps. Why wasn't Diego's test fair? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-test-shorter-route-reteach", title: "Check which route is shorter: another way in",
     skillId: S_aivoGeography2TestShorterRoute, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-test-shorter-route","steps"],
@@ -1554,10 +1321,8 @@ const activities: Activity[] = [
   }, [
     "Let's make comparing two map paths super visual with matching paper-clip chains! Trace Route A from our classroom to the library and lay linked paper clips end-to-end along every turn of Route A. Count the clips—say, 7 clips. Now lay linked paper clips along Route B to the library and count—say, 11 clips. Line the two chains up side by side right on the desk: 7 is shorter than 11! Because every paper clip is the exact same size, we know our map prediction is fair before we test the trip in the hallway or on our scaled model. One step at a time: we look at one example first, then review the key idea together.",
     "Let's make comparing two map paths super visual with matching paper-clip chains! Trace Route A from our classroom to the library and lay linked paper clips end-to-end along every turn of Route A. Count the clips—say, 7 clips. Now lay linked paper clips along Route B to the library and count—say, 11 clips. Line the two chains up side by side right on the desk: 7 is shorter than 11! Because every paper clip is the exact same size, we know our map prediction is fair before we test the trip in the hallway or on our scaled model. Watch and listen; tap, point, or say one word when ready.",
-    "Let's make comparing two map paths super visual with matching paper-clip chains! Trace Route A from our classroom to the library and lay linked paper clips end-to-end along every turn of Route A. Count the clips—say, 7 clips. Now lay linked paper clips along Route B to the library and count—say, 11 clips. Line the two chains up side by side right on the desk: 7 is shorter than 11! Because every paper clip is the exact same size, we know our map prediction is fair before we test the trip in the hallway or on our scaled model. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real gridded school hallway maps, string measuring strips, equal-unit counters, and two colored route pencils mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's make comparing two map paths super visual with matching paper-clip chains! Trace Route A from our classroom to the library and lay linked paper clips end-to-end along every turn of Route A. Count the clips—say, 7 clips. Now lay linked paper clips along Route B to the library and count—say, 11 clips. Line the two chains up side by side right on the desk: 7 is shorter than 11! Because every paper clip is the exact same size, we know our map prediction is fair before we test the trip in the hallway or on our scaled model.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-test-shorter-route-transfer", title: "Check which route is shorter: heading from the cafeteria to the music room",
     skillId: S_aivoGeography2TestShorterRoute, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -1567,10 +1332,8 @@ const activities: Activity[] = [
   }, [
     "From the cafeteria to the music room, the indoor hall path measures 8 equal map grid units, while walking outside around the courtyard fence measures 13 equal map grid units. Which route is shorter and why? Take your time; one step at a time with read-aloud available.",
     "From the cafeteria to the music room, the indoor hall path measures 8 equal map grid units, while walking outside around the courtyard fence measures 13 equal map grid units. Which route is shorter and why? Point, tap, or say one word to answer.",
-    "From the cafeteria to the music room, the indoor hall path measures 8 equal map grid units, while walking outside around the courtyard fence measures 13 equal map grid units. Which route is shorter and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real gridded school hallway maps, string measuring strips, equal-unit counters, and two colored route pencils on the table, from the cafeteria to the music room, the indoor hall path measures 8 equal map grid units, while walking outside around the courtyard fence measures 13 equal map grid units. Which route is shorter and why? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-test-shorter-route-show", title: "Check which route is shorter: show what you know",
     skillId: S_aivoGeography2TestShorterRoute, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-test-shorter-route","rubric-cards","help-cards"],
@@ -1580,10 +1343,8 @@ const activities: Activity[] = [
   }, [
     "Using a print or tactile school map, you compare Route A (10 equal grid blocks) and Route B (6 equal grid blocks) to the library and confirm on a supervised trip or scaled model. Which result shows accurate route testing? Take your time; one step at a time with read-aloud available.",
     "Using a print or tactile school map, you compare Route A (10 equal grid blocks) and Route B (6 equal grid blocks) to the library and confirm on a supervised trip or scaled model. Which result shows accurate route testing? Point, tap, or say one word to answer.",
-    "Using a print or tactile school map, you compare Route A (10 equal grid blocks) and Route B (6 equal grid blocks) to the library and confirm on a supervised trip or scaled model. Which result shows accurate route testing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real gridded school hallway maps, string measuring strips, equal-unit counters, and two colored route pencils on the table, using a print or tactile school map, you compare Route A (10 equal grid blocks) and Route B (6 equal grid blocks) to the library and confirm on a supervised trip or scaled model. Which result shows accurate route testing? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-neighborhood-route-instruction", title: "Put neighborhood turns in travel order: watch and learn",
     skillId: S_aivoGeography2TraceNeighborhoodRoute, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-trace-neighborhood-route","steps"],
@@ -1591,10 +1352,8 @@ const activities: Activity[] = [
   }, [
     "When you guide someone across a neighborhood map from one building to another, every turn must stay in exact travel order! Place our little walker token at the school entrance facing forward down Maple Street toward the park. Watch how we trace a route to the bakery: first, move straight down Maple Street to the corner library and turn RIGHT onto Oak Avenue; second, continue along Oak Avenue to the crosswalk by the flower shop and turn LEFT onto Pine Lane right to the bakery door! As we trace each turn from the walker's facing view, we snap arrow cards onto our strip in order—Right, then Left—and test the strip from start to finish to prove it lands right at the bakery. One step at a time: we look at one example first, then review the key idea together.",
     "When you guide someone across a neighborhood map from one building to another, every turn must stay in exact travel order! Place our little walker token at the school entrance facing forward down Maple Street toward the park. Watch how we trace a route to the bakery: first, move straight down Maple Street to the corner library and turn RIGHT onto Oak Avenue; second, continue along Oak Avenue to the crosswalk by the flower shop and turn LEFT onto Pine Lane right to the bakery door! As we trace each turn from the walker's facing view, we snap arrow cards onto our strip in order—Right, then Left—and test the strip from start to finish to prove it lands right at the bakery. Watch and listen; tap, point, or say one word when ready.",
-    "When you guide someone across a neighborhood map from one building to another, every turn must stay in exact travel order! Place our little walker token at the school entrance facing forward down Maple Street toward the park. Watch how we trace a route to the bakery: first, move straight down Maple Street to the corner library and turn RIGHT onto Oak Avenue; second, continue along Oak Avenue to the crosswalk by the flower shop and turn LEFT onto Pine Lane right to the bakery door! As we trace each turn from the walker's facing view, we snap arrow cards onto our strip in order—Right, then Left—and test the strip from start to finish to prove it lands right at the bakery. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real neighborhood street maps, toy walker tokens, sequential arrow strips, and start-to-finish pins mirroring the board while reading aloud one step at a time; no response required yet. Say: When you guide someone across a neighborhood map from one building to another, every turn must stay in exact travel order! Place our little walker token at the school entrance facing forward down Maple Street toward the park. Watch how we trace a route to the bakery: first, move straight down Maple Street to the corner library and turn RIGHT onto Oak Avenue; second, continue along Oak Avenue to the crosswalk by the flower shop and turn LEFT onto Pine Lane right to the bakery door! As we trace each turn from the walker's facing view, we snap arrow cards onto our strip in order—Right, then Left—and test the strip from start to finish to prove it lands right at the bakery.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-neighborhood-route-guided", title: "Put neighborhood turns in travel order: try it together",
     skillId: S_aivoGeography2TraceNeighborhoodRoute, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-trace-neighborhood-route","steps"],
@@ -1603,10 +1362,8 @@ const activities: Activity[] = [
   }, [
     "Put the walker token at the library facing down Elm Street. To reach the ice cream shop, the token moves straight to the stop sign, turns LEFT onto River Road, walks one block to the bridge, and turns RIGHT onto Market Street. Which turn list puts the route in travel order? Take your time; one step at a time with read-aloud available.",
     "Put the walker token at the library facing down Elm Street. To reach the ice cream shop, the token moves straight to the stop sign, turns LEFT onto River Road, walks one block to the bridge, and turns RIGHT onto Market Street. Which turn list puts the route in travel order? Point, tap, or say one word to answer.",
-    "Put the walker token at the library facing down Elm Street. To reach the ice cream shop, the token moves straight to the stop sign, turns LEFT onto River Road, walks one block to the bridge, and turns RIGHT onto Market Street. Which turn list puts the route in travel order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood street maps, toy walker tokens, sequential arrow strips, and start-to-finish pins on the table, put the walker token at the library facing down Elm Street. To reach the ice cream shop, the token moves straight to the stop sign, turns LEFT onto River Road, walks one block to the bridge, and turns RIGHT onto Market Street. Which turn list puts the route in travel order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-neighborhood-route-independent", title: "Put neighborhood turns in travel order: your turn",
     skillId: S_aivoGeography2TraceNeighborhoodRoute, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-trace-neighborhood-route"],
@@ -1615,10 +1372,8 @@ const activities: Activity[] = [
   }, [
     "On our neighborhood street map, a route from the firehouse to the park bends RIGHT at the corner bank, then bends RIGHT again at the post office to reach the park gate. Which arrow strip guides a friend from the firehouse to the park? Take your time; one step at a time with read-aloud available.",
     "On our neighborhood street map, a route from the firehouse to the park bends RIGHT at the corner bank, then bends RIGHT again at the post office to reach the park gate. Which arrow strip guides a friend from the firehouse to the park? Point, tap, or say one word to answer.",
-    "On our neighborhood street map, a route from the firehouse to the park bends RIGHT at the corner bank, then bends RIGHT again at the post office to reach the park gate. Which arrow strip guides a friend from the firehouse to the park? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood street maps, toy walker tokens, sequential arrow strips, and start-to-finish pins on the table, on our neighborhood street map, a route from the firehouse to the park bends RIGHT at the corner bank, then bends RIGHT again at the post office to reach the park gate. Which arrow strip guides a friend from the firehouse to the park? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-neighborhood-route-match", title: "Put neighborhood turns in travel order: sort and match",
     skillId: S_aivoGeography2TraceNeighborhoodRoute, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-trace-neighborhood-route"],
@@ -1632,10 +1387,8 @@ const activities: Activity[] = [
   }, [
     "Match each neighborhood map direction step to its proper spot in a two-turn route sequence. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each neighborhood map direction step to its proper spot in a two-turn route sequence. Point, tap, or slide each card to its partner.",
-    "Match each neighborhood map direction step to its proper spot in a two-turn route sequence. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real neighborhood street maps, toy walker tokens, sequential arrow strips, and start-to-finish pins on the table, match each neighborhood map direction step to its proper spot in a two-turn route sequence. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-neighborhood-route-check", title: "Put neighborhood turns in travel order: quick check",
     skillId: S_aivoGeography2TraceNeighborhoodRoute, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-trace-neighborhood-route","rubric-cards"],
@@ -1644,10 +1397,8 @@ const activities: Activity[] = [
   }, [
     "Liam wrote down the right turns for getting from home to the dentist—Left at Elm Street, then Right at Cedar Lane—but accidentally placed the Right card before the Left card on his strip. What happens when his partner follows the mixed-up strip? Take your time; one step at a time with read-aloud available.",
     "Liam wrote down the right turns for getting from home to the dentist—Left at Elm Street, then Right at Cedar Lane—but accidentally placed the Right card before the Left card on his strip. What happens when his partner follows the mixed-up strip? Point, tap, or say one word to answer.",
-    "Liam wrote down the right turns for getting from home to the dentist—Left at Elm Street, then Right at Cedar Lane—but accidentally placed the Right card before the Left card on his strip. What happens when his partner follows the mixed-up strip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood street maps, toy walker tokens, sequential arrow strips, and start-to-finish pins on the table, liam wrote down the right turns for getting from home to the dentist—Left at Elm Street, then Right at Cedar Lane—but accidentally placed the Right card before the Left card on his strip. What happens when his partner follows the mixed-up strip? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-neighborhood-route-reteach", title: "Put neighborhood turns in travel order: another way in",
     skillId: S_aivoGeography2TraceNeighborhoodRoute, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-trace-neighborhood-route","steps"],
@@ -1655,10 +1406,8 @@ const activities: Activity[] = [
   }, [
     "Let's trace the street map with a tiny car or walker token that actually ROTATES at every corner! Point the token's nose straight down the starting street. Push it to Corner 1 and stop: which side of the token's nose does the highlighted route bend toward—its Left side or its Right side? Snap that arrow into Slot 1, AND spin the token's nose to face down the new street! Push it to Corner 2 and check its nose again—Left or Right? Snap that arrow into Slot 2! Finally, put the token back on Start and follow ONLY your arrow cards to prove they carry you smoothly to Finish. One step at a time: we look at one example first, then review the key idea together.",
     "Let's trace the street map with a tiny car or walker token that actually ROTATES at every corner! Point the token's nose straight down the starting street. Push it to Corner 1 and stop: which side of the token's nose does the highlighted route bend toward—its Left side or its Right side? Snap that arrow into Slot 1, AND spin the token's nose to face down the new street! Push it to Corner 2 and check its nose again—Left or Right? Snap that arrow into Slot 2! Finally, put the token back on Start and follow ONLY your arrow cards to prove they carry you smoothly to Finish. Watch and listen; tap, point, or say one word when ready.",
-    "Let's trace the street map with a tiny car or walker token that actually ROTATES at every corner! Point the token's nose straight down the starting street. Push it to Corner 1 and stop: which side of the token's nose does the highlighted route bend toward—its Left side or its Right side? Snap that arrow into Slot 1, AND spin the token's nose to face down the new street! Push it to Corner 2 and check its nose again—Left or Right? Snap that arrow into Slot 2! Finally, put the token back on Start and follow ONLY your arrow cards to prove they carry you smoothly to Finish. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real neighborhood street maps, toy walker tokens, sequential arrow strips, and start-to-finish pins mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's trace the street map with a tiny car or walker token that actually ROTATES at every corner! Point the token's nose straight down the starting street. Push it to Corner 1 and stop: which side of the token's nose does the highlighted route bend toward—its Left side or its Right side? Snap that arrow into Slot 1, AND spin the token's nose to face down the new street! Push it to Corner 2 and check its nose again—Left or Right? Snap that arrow into Slot 2! Finally, put the token back on Start and follow ONLY your arrow cards to prove they carry you smoothly to Finish.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-neighborhood-route-transfer", title: "Put neighborhood turns in travel order: guiding a visiting aunt to the post office",
     skillId: S_aivoGeography2TraceNeighborhoodRoute, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -1668,10 +1417,8 @@ const activities: Activity[] = [
   }, [
     "Aunt Bea starts at your front porch facing down Birch Lane. To reach the post office, she walks straight to the corner mailbox, turns RIGHT onto Center Street, passes the grocery store, and turns LEFT onto Depot Road. Which direction list guides Aunt Bea accurately? Take your time; one step at a time with read-aloud available.",
     "Aunt Bea starts at your front porch facing down Birch Lane. To reach the post office, she walks straight to the corner mailbox, turns RIGHT onto Center Street, passes the grocery store, and turns LEFT onto Depot Road. Which direction list guides Aunt Bea accurately? Point, tap, or say one word to answer.",
-    "Aunt Bea starts at your front porch facing down Birch Lane. To reach the post office, she walks straight to the corner mailbox, turns RIGHT onto Center Street, passes the grocery store, and turns LEFT onto Depot Road. Which direction list guides Aunt Bea accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood street maps, toy walker tokens, sequential arrow strips, and start-to-finish pins on the table, aunt Bea starts at your front porch facing down Birch Lane. To reach the post office, she walks straight to the corner mailbox, turns RIGHT onto Center Street, passes the grocery store, and turns LEFT onto Depot Road. Which direction list guides Aunt Bea accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-neighborhood-route-show", title: "Put neighborhood turns in travel order: show what you know",
     skillId: S_aivoGeography2TraceNeighborhoodRoute, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-trace-neighborhood-route","rubric-cards","help-cards"],
@@ -1681,10 +1428,8 @@ const activities: Activity[] = [
   }, [
     "You trace a route from the train station to the community center on a neighborhood map, making a left turn at First Avenue and a right turn at Park Street, then test your arrow strip. Which record completes the task accurately? Take your time; one step at a time with read-aloud available.",
     "You trace a route from the train station to the community center on a neighborhood map, making a left turn at First Avenue and a right turn at Park Street, then test your arrow strip. Which record completes the task accurately? Point, tap, or say one word to answer.",
-    "You trace a route from the train station to the community center on a neighborhood map, making a left turn at First Avenue and a right turn at Park Street, then test your arrow strip. Which record completes the task accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real neighborhood street maps, toy walker tokens, sequential arrow strips, and start-to-finish pins on the table, you trace a route from the train station to the community center on a neighborhood map, making a left turn at First Avenue and a right turn at Park Street, then test your arrow strip. Which record completes the task accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-product-journey-instruction", title: "Put a product's stops in travel order: watch and learn",
     skillId: S_aivoGeography2TraceProductJourney, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-trace-product-journey","steps"],
@@ -1692,10 +1437,8 @@ const activities: Activity[] = [
   }, [
     "Before a warm loaf of bread ever lands on your kitchen table, it travels through four big stops—and along the way, it actually changes form! Stop 1 is the source: farmers grow and harvest golden wheat stalks in sunny fields. Stop 2 is processing: a mill grinds the wheat grains into soft white flour and a bakery mixes and bakes it into loaves—that is where the raw crop changes form! Stop 3 is sale: delivery trucks bring wrapped loaves to the neighborhood grocery store. Stop 4 is home: a family buys the loaf and carries it home to slice for lunch. Putting those four stops in order shows how farms, workers, and shops connect to us. One step at a time: we look at one example first, then review the key idea together.",
     "Before a warm loaf of bread ever lands on your kitchen table, it travels through four big stops—and along the way, it actually changes form! Stop 1 is the source: farmers grow and harvest golden wheat stalks in sunny fields. Stop 2 is processing: a mill grinds the wheat grains into soft white flour and a bakery mixes and bakes it into loaves—that is where the raw crop changes form! Stop 3 is sale: delivery trucks bring wrapped loaves to the neighborhood grocery store. Stop 4 is home: a family buys the loaf and carries it home to slice for lunch. Putting those four stops in order shows how farms, workers, and shops connect to us. Watch and listen; tap, point, or say one word when ready.",
-    "Before a warm loaf of bread ever lands on your kitchen table, it travels through four big stops—and along the way, it actually changes form! Stop 1 is the source: farmers grow and harvest golden wheat stalks in sunny fields. Stop 2 is processing: a mill grinds the wheat grains into soft white flour and a bakery mixes and bakes it into loaves—that is where the raw crop changes form! Stop 3 is sale: delivery trucks bring wrapped loaves to the neighborhood grocery store. Stop 4 is home: a family buys the loaf and carries it home to slice for lunch. Putting those four stops in order shows how farms, workers, and shops connect to us. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four-stage product journey cards, directional sequence arrows, and form-change star tokens mirroring the board while reading aloud one step at a time; no response required yet. Say: Before a warm loaf of bread ever lands on your kitchen table, it travels through four big stops—and along the way, it actually changes form! Stop 1 is the source: farmers grow and harvest golden wheat stalks in sunny fields. Stop 2 is processing: a mill grinds the wheat grains into soft white flour and a bakery mixes and bakes it into loaves—that is where the raw crop changes form! Stop 3 is sale: delivery trucks bring wrapped loaves to the neighborhood grocery store. Stop 4 is home: a family buys the loaf and carries it home to slice for lunch. Putting those four stops in order shows how farms, workers, and shops connect to us.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-product-journey-guided", title: "Put a product's stops in travel order: try it together",
     skillId: S_aivoGeography2TraceProductJourney, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-trace-product-journey","steps"],
@@ -1704,10 +1447,8 @@ const activities: Activity[] = [
   }, [
     "Look at these four scrambled cards for a loaf of bread: Bakery, Grocery Store, Wheat Farm, and Kitchen Table. Which stop belongs FIRST in the product's journey? Take your time; one step at a time with read-aloud available.",
     "Look at these four scrambled cards for a loaf of bread: Bakery, Grocery Store, Wheat Farm, and Kitchen Table. Which stop belongs FIRST in the product's journey? Point, tap, or say one word to answer.",
-    "Look at these four scrambled cards for a loaf of bread: Bakery, Grocery Store, Wheat Farm, and Kitchen Table. Which stop belongs FIRST in the product's journey? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four-stage product journey cards, directional sequence arrows, and form-change star tokens on the table, look at these four scrambled cards for a loaf of bread: Bakery, Grocery Store, Wheat Farm, and Kitchen Table. Which stop belongs FIRST in the product's journey? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-product-journey-independent", title: "Put a product's stops in travel order: your turn",
     skillId: S_aivoGeography2TraceProductJourney, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-trace-product-journey"],
@@ -1716,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "Put the stops of an apple cider bottle in travel order: Orchard Trees -> Cider Press Mill -> Farmers' Market -> Home Fridge. At which exact stop do whole apples change form into liquid cider? Take your time; one step at a time with read-aloud available.",
     "Put the stops of an apple cider bottle in travel order: Orchard Trees -> Cider Press Mill -> Farmers' Market -> Home Fridge. At which exact stop do whole apples change form into liquid cider? Point, tap, or say one word to answer.",
-    "Put the stops of an apple cider bottle in travel order: Orchard Trees -> Cider Press Mill -> Farmers' Market -> Home Fridge. At which exact stop do whole apples change form into liquid cider? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four-stage product journey cards, directional sequence arrows, and form-change star tokens on the table, put the stops of an apple cider bottle in travel order: Orchard Trees -> Cider Press Mill -> Farmers' Market -> Home Fridge. At which exact stop do whole apples change form into liquid cider? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-product-journey-match", title: "Put a product's stops in travel order: sort and match",
     skillId: S_aivoGeography2TraceProductJourney, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-trace-product-journey"],
@@ -1733,10 +1472,8 @@ const activities: Activity[] = [
   }, [
     "Match each stop in the journey of wool yarn to its stage number in order. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each stop in the journey of wool yarn to its stage number in order. Point, tap, or slide each card to its partner.",
-    "Match each stop in the journey of wool yarn to its stage number in order. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real four-stage product journey cards, directional sequence arrows, and form-change star tokens on the table, match each stop in the journey of wool yarn to its stage number in order. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-product-journey-check", title: "Put a product's stops in travel order: quick check",
     skillId: S_aivoGeography2TraceProductJourney, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-trace-product-journey","rubric-cards"],
@@ -1745,10 +1482,8 @@ const activities: Activity[] = [
   }, [
     "Tessa arranged her bread journey cards in this order: Wheat Farm -> Grocery Store -> Flour Mill & Bakery -> Kitchen Table. Which two cards need to trade places so the journey works in real life? Take your time; one step at a time with read-aloud available.",
     "Tessa arranged her bread journey cards in this order: Wheat Farm -> Grocery Store -> Flour Mill & Bakery -> Kitchen Table. Which two cards need to trade places so the journey works in real life? Point, tap, or say one word to answer.",
-    "Tessa arranged her bread journey cards in this order: Wheat Farm -> Grocery Store -> Flour Mill & Bakery -> Kitchen Table. Which two cards need to trade places so the journey works in real life? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four-stage product journey cards, directional sequence arrows, and form-change star tokens on the table, tessa arranged her bread journey cards in this order: Wheat Farm -> Grocery Store -> Flour Mill & Bakery -> Kitchen Table. Which two cards need to trade places so the journey works in real life? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-product-journey-reteach", title: "Put a product's stops in travel order: another way in",
     skillId: S_aivoGeography2TraceProductJourney, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-trace-product-journey","steps"],
@@ -1756,10 +1491,8 @@ const activities: Activity[] = [
   }, [
     "Let's walk our fingers across four colored stepping stones to remember every product's travel order: Grow -> Change -> Buy -> Use! Stone 1 (Grow/Source): start at the farm, orchard, or forest where nature makes the raw ingredient. Stone 2 (Change/Processing): drop the gold star here! At the mill, bakery, or factory, workers wash, grind, press, or bake the raw material into a new form. Stone 3 (Buy/Sale): trucks haul the finished product to a store or market shelf. Stone 4 (Use/Home): families bring it home to enjoy. Grow, Change, Buy, Use—always in that order! One step at a time: we look at one example first, then review the key idea together.",
     "Let's walk our fingers across four colored stepping stones to remember every product's travel order: Grow -> Change -> Buy -> Use! Stone 1 (Grow/Source): start at the farm, orchard, or forest where nature makes the raw ingredient. Stone 2 (Change/Processing): drop the gold star here! At the mill, bakery, or factory, workers wash, grind, press, or bake the raw material into a new form. Stone 3 (Buy/Sale): trucks haul the finished product to a store or market shelf. Stone 4 (Use/Home): families bring it home to enjoy. Grow, Change, Buy, Use—always in that order! Watch and listen; tap, point, or say one word when ready.",
-    "Let's walk our fingers across four colored stepping stones to remember every product's travel order: Grow -> Change -> Buy -> Use! Stone 1 (Grow/Source): start at the farm, orchard, or forest where nature makes the raw ingredient. Stone 2 (Change/Processing): drop the gold star here! At the mill, bakery, or factory, workers wash, grind, press, or bake the raw material into a new form. Stone 3 (Buy/Sale): trucks haul the finished product to a store or market shelf. Stone 4 (Use/Home): families bring it home to enjoy. Grow, Change, Buy, Use—always in that order! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real four-stage product journey cards, directional sequence arrows, and form-change star tokens mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's walk our fingers across four colored stepping stones to remember every product's travel order: Grow -> Change -> Buy -> Use! Stone 1 (Grow/Source): start at the farm, orchard, or forest where nature makes the raw ingredient. Stone 2 (Change/Processing): drop the gold star here! At the mill, bakery, or factory, workers wash, grind, press, or bake the raw material into a new form. Stone 3 (Buy/Sale): trucks haul the finished product to a store or market shelf. Stone 4 (Use/Home): families bring it home to enjoy. Grow, Change, Buy, Use—always in that order!",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-product-journey-transfer", title: "Put a product's stops in travel order: tracing breakfast orange juice",
     skillId: S_aivoGeography2TraceProductJourney, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -1769,10 +1502,8 @@ const activities: Activity[] = [
   }, [
     "Follow a carton of orange juice from start to finish: orange grove, juice-squeezing plant, corner grocery, and breakfast table. Which sequence puts all four stops in travel order? Take your time; one step at a time with read-aloud available.",
     "Follow a carton of orange juice from start to finish: orange grove, juice-squeezing plant, corner grocery, and breakfast table. Which sequence puts all four stops in travel order? Point, tap, or say one word to answer.",
-    "Follow a carton of orange juice from start to finish: orange grove, juice-squeezing plant, corner grocery, and breakfast table. Which sequence puts all four stops in travel order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four-stage product journey cards, directional sequence arrows, and form-change star tokens on the table, follow a carton of orange juice from start to finish: orange grove, juice-squeezing plant, corner grocery, and breakfast table. Which sequence puts all four stops in travel order? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-trace-product-journey-show", title: "Put a product's stops in travel order: show what you know",
     skillId: S_aivoGeography2TraceProductJourney, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-trace-product-journey","rubric-cards","help-cards"],
@@ -1782,10 +1513,8 @@ const activities: Activity[] = [
   }, [
     "You arrange four cards showing how wooden pencils travel from pine forest to pencil factory to supply shop to your desk, and place the form-change star. Which setup is completely accurate? Take your time; one step at a time with read-aloud available.",
     "You arrange four cards showing how wooden pencils travel from pine forest to pencil factory to supply shop to your desk, and place the form-change star. Which setup is completely accurate? Point, tap, or say one word to answer.",
-    "You arrange four cards showing how wooden pencils travel from pine forest to pencil factory to supply shop to your desk, and place the form-change star. Which setup is completely accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real four-stage product journey cards, directional sequence arrows, and form-change star tokens on the table, you arrange four cards showing how wooden pencils travel from pine forest to pencil factory to supply shop to your desk, and place the form-change star. Which setup is completely accurate? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-use-cardinal-directions-instruction", title: "Find the compass direction from one place to another: watch and learn",
     skillId: S_aivoGeography2UseCardinalDirections, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-use-cardinal-directions","steps"],
@@ -1793,10 +1522,8 @@ const activities: Activity[] = [
   }, [
     "Left and right change whenever you turn your body around—but maps also give us four steady compass directions that NEVER change with how you stand! They are called the cardinal directions: North, South, East, and West, shown on a star-like symbol called a compass rose. On most maps, N (North) points straight toward the top edge, S (South) points straight toward the bottom edge, E (East) points straight to the right, and W (West) points straight to the left. To find which cardinal direction to travel from Start to Destination, put your finger on Start, slide straight to Destination, and match that exact arrow on the compass rose! One step at a time: we look at one example first, then review the key idea together.",
     "Left and right change whenever you turn your body around—but maps also give us four steady compass directions that NEVER change with how you stand! They are called the cardinal directions: North, South, East, and West, shown on a star-like symbol called a compass rose. On most maps, N (North) points straight toward the top edge, S (South) points straight toward the bottom edge, E (East) points straight to the right, and W (West) points straight to the left. To find which cardinal direction to travel from Start to Destination, put your finger on Start, slide straight to Destination, and match that exact arrow on the compass rose! Watch and listen; tap, point, or say one word when ready.",
-    "Left and right change whenever you turn your body around—but maps also give us four steady compass directions that NEVER change with how you stand! They are called the cardinal directions: North, South, East, and West, shown on a star-like symbol called a compass rose. On most maps, N (North) points straight toward the top edge, S (South) points straight toward the bottom edge, E (East) points straight to the right, and W (West) points straight to the left. To find which cardinal direction to travel from Start to Destination, put your finger on Start, slide straight to Destination, and match that exact arrow on the compass rose! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real tactile compass roses, neighborhood and island maps with N-S-E-W labels, and cardinal direction arrow cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Left and right change whenever you turn your body around—but maps also give us four steady compass directions that NEVER change with how you stand! They are called the cardinal directions: North, South, East, and West, shown on a star-like symbol called a compass rose. On most maps, N (North) points straight toward the top edge, S (South) points straight toward the bottom edge, E (East) points straight to the right, and W (West) points straight to the left. To find which cardinal direction to travel from Start to Destination, put your finger on Start, slide straight to Destination, and match that exact arrow on the compass rose!",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-use-cardinal-directions-guided", title: "Find the compass direction from one place to another: try it together",
     skillId: S_aivoGeography2UseCardinalDirections, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-use-cardinal-directions","steps"],
@@ -1805,10 +1532,8 @@ const activities: Activity[] = [
   }, [
     "Look at our island map with a standard compass rose (N at top, S at bottom, E at right, W at left). The campsite sits near the bottom center, and the waterfall sits straight above it near the top center. Which cardinal direction do you travel from the campsite to the waterfall? Take your time; one step at a time with read-aloud available.",
     "Look at our island map with a standard compass rose (N at top, S at bottom, E at right, W at left). The campsite sits near the bottom center, and the waterfall sits straight above it near the top center. Which cardinal direction do you travel from the campsite to the waterfall? Point, tap, or say one word to answer.",
-    "Look at our island map with a standard compass rose (N at top, S at bottom, E at right, W at left). The campsite sits near the bottom center, and the waterfall sits straight above it near the top center. Which cardinal direction do you travel from the campsite to the waterfall? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tactile compass roses, neighborhood and island maps with N-S-E-W labels, and cardinal direction arrow cards on the table, look at our island map with a standard compass rose (N at top, S at bottom, E at right, W at left). The campsite sits near the bottom center, and the waterfall sits straight above it near the top center. Which cardinal direction do you travel from the campsite to the waterfall? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-use-cardinal-directions-independent", title: "Find the compass direction from one place to another: your turn",
     skillId: S_aivoGeography2UseCardinalDirections, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-use-cardinal-directions"],
@@ -1817,10 +1542,8 @@ const activities: Activity[] = [
   }, [
     "On a town map with N at the top, Maple School sits on the left side of Oak Avenue and the Public Library sits straight across to the right on Oak Avenue. Which cardinal direction takes you from Maple School to the Public Library? Take your time; one step at a time with read-aloud available.",
     "On a town map with N at the top, Maple School sits on the left side of Oak Avenue and the Public Library sits straight across to the right on Oak Avenue. Which cardinal direction takes you from Maple School to the Public Library? Point, tap, or say one word to answer.",
-    "On a town map with N at the top, Maple School sits on the left side of Oak Avenue and the Public Library sits straight across to the right on Oak Avenue. Which cardinal direction takes you from Maple School to the Public Library? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tactile compass roses, neighborhood and island maps with N-S-E-W labels, and cardinal direction arrow cards on the table, on a town map with N at the top, Maple School sits on the left side of Oak Avenue and the Public Library sits straight across to the right on Oak Avenue. Which cardinal direction takes you from Maple School to the Public Library? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-use-cardinal-directions-match", title: "Find the compass direction from one place to another: sort and match",
     skillId: S_aivoGeography2UseCardinalDirections, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-use-cardinal-directions"],
@@ -1834,10 +1557,8 @@ const activities: Activity[] = [
   }, [
     "Match each travel movement on a standard compass-rose map (N at top) to its cardinal direction. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each travel movement on a standard compass-rose map (N at top) to its cardinal direction. Point, tap, or slide each card to its partner.",
-    "Match each travel movement on a standard compass-rose map (N at top) to its cardinal direction. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real tactile compass roses, neighborhood and island maps with N-S-E-W labels, and cardinal direction arrow cards on the table, match each travel movement on a standard compass-rose map (N at top) to its cardinal direction. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-use-cardinal-directions-check", title: "Find the compass direction from one place to another: quick check",
     skillId: S_aivoGeography2UseCardinalDirections, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-use-cardinal-directions","rubric-cards"],
@@ -1846,10 +1567,8 @@ const activities: Activity[] = [
   }, [
     "On our park map, the Ranger Cabin sits straight above the Lake Dock (N is at the top). Sofia wants to walk FROM the Ranger Cabin TO the Lake Dock and picks North. Why did she reverse the direction? Take your time; one step at a time with read-aloud available.",
     "On our park map, the Ranger Cabin sits straight above the Lake Dock (N is at the top). Sofia wants to walk FROM the Ranger Cabin TO the Lake Dock and picks North. Why did she reverse the direction? Point, tap, or say one word to answer.",
-    "On our park map, the Ranger Cabin sits straight above the Lake Dock (N is at the top). Sofia wants to walk FROM the Ranger Cabin TO the Lake Dock and picks North. Why did she reverse the direction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tactile compass roses, neighborhood and island maps with N-S-E-W labels, and cardinal direction arrow cards on the table, on our park map, the Ranger Cabin sits straight above the Lake Dock (N is at the top). Sofia wants to walk FROM the Ranger Cabin TO the Lake Dock and picks North. Why did she reverse the direction? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-use-cardinal-directions-reteach", title: "Find the compass direction from one place to another: another way in",
     skillId: S_aivoGeography2UseCardinalDirections, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-2-use-cardinal-directions","steps"],
@@ -1857,10 +1576,8 @@ const activities: Activity[] = [
   }, [
     "Let's use our Compass-Slide trick so you never reverse Start and Finish! Step one: look at the compass rose first and trace its four arrows aloud—North up, South down, East right, West left. Step two: park a green Start chip on the place you are leaving, and park a red Finish star on the place you want to reach. Step three: draw an arrow from the green Start chip to the red Finish star, then pick up that arrow mentally and hold it right beside the compass rose. Whichever compass arm points the exact same way—N, S, E, or W—is your travel direction! One step at a time: we look at one example first, then review the key idea together.",
     "Let's use our Compass-Slide trick so you never reverse Start and Finish! Step one: look at the compass rose first and trace its four arrows aloud—North up, South down, East right, West left. Step two: park a green Start chip on the place you are leaving, and park a red Finish star on the place you want to reach. Step three: draw an arrow from the green Start chip to the red Finish star, then pick up that arrow mentally and hold it right beside the compass rose. Whichever compass arm points the exact same way—N, S, E, or W—is your travel direction! Watch and listen; tap, point, or say one word when ready.",
-    "Let's use our Compass-Slide trick so you never reverse Start and Finish! Step one: look at the compass rose first and trace its four arrows aloud—North up, South down, East right, West left. Step two: park a green Start chip on the place you are leaving, and park a red Finish star on the place you want to reach. Step three: draw an arrow from the green Start chip to the red Finish star, then pick up that arrow mentally and hold it right beside the compass rose. Whichever compass arm points the exact same way—N, S, E, or W—is your travel direction! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real tactile compass roses, neighborhood and island maps with N-S-E-W labels, and cardinal direction arrow cards mirroring the board while reading aloud one step at a time; no response required yet. Say: Let's use our Compass-Slide trick so you never reverse Start and Finish! Step one: look at the compass rose first and trace its four arrows aloud—North up, South down, East right, West left. Step two: park a green Start chip on the place you are leaving, and park a red Finish star on the place you want to reach. Step three: draw an arrow from the green Start chip to the red Finish star, then pick up that arrow mentally and hold it right beside the compass rose. Whichever compass arm points the exact same way—N, S, E, or W—is your travel direction!",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-use-cardinal-directions-transfer", title: "Find the compass direction from one place to another: on a state park trail map",
     skillId: S_aivoGeography2UseCardinalDirections, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g2-transfer","band:1-2"],
@@ -1870,10 +1587,8 @@ const activities: Activity[] = [
   }, [
     "On a state park trail map with N pointing straight to the top, the Visitor Center sits in the middle, the Boat Ramp lies straight to its right, and the Lookout Tower lies straight to its left. Which cardinal direction leads from the Visitor Center to the Lookout Tower? Take your time; one step at a time with read-aloud available.",
     "On a state park trail map with N pointing straight to the top, the Visitor Center sits in the middle, the Boat Ramp lies straight to its right, and the Lookout Tower lies straight to its left. Which cardinal direction leads from the Visitor Center to the Lookout Tower? Point, tap, or say one word to answer.",
-    "On a state park trail map with N pointing straight to the top, the Visitor Center sits in the middle, the Boat Ramp lies straight to its right, and the Lookout Tower lies straight to its left. Which cardinal direction leads from the Visitor Center to the Lookout Tower? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tactile compass roses, neighborhood and island maps with N-S-E-W labels, and cardinal direction arrow cards on the table, on a state park trail map with N pointing straight to the top, the Visitor Center sits in the middle, the Boat Ramp lies straight to its right, and the Lookout Tower lies straight to its left. Which cardinal direction leads from the Visitor Center to the Lookout Tower? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
-  remActivity({
+  ], "1-2", "geography-g2", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g2-aivo-geography-2-use-cardinal-directions-show", title: "Find the compass direction from one place to another: show what you know",
     skillId: S_aivoGeography2UseCardinalDirections, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-2-use-cardinal-directions","rubric-cards","help-cards"],
@@ -1883,9 +1598,7 @@ const activities: Activity[] = [
   }, [
     "On a tactile map with a labeled compass rose (N at top), three aligned trips are shown: School straight right to Library, Library straight down to Pond, and Pond straight left to Park. Which set names all three cardinal directions accurately? Take your time; one step at a time with read-aloud available.",
     "On a tactile map with a labeled compass rose (N at top), three aligned trips are shown: School straight right to Library, Library straight down to Pond, and Pond straight left to Park. Which set names all three cardinal directions accurately? Point, tap, or say one word to answer.",
-    "On a tactile map with a labeled compass rose (N at top), three aligned trips are shown: School straight right to Library, Library straight down to Pond, and Pond straight left to Park. Which set names all three cardinal directions accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real tactile compass roses, neighborhood and island maps with N-S-E-W labels, and cardinal direction arrow cards on the table, on a tactile map with a labeled compass rose (N at top), three aligned trips are shown: School straight right to Library, Library straight down to Pond, and Pond straight left to Park. Which set names all three cardinal directions accurately? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "geography-g2"),
+  ], "1-2", "geography-g2", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1905,7 +1618,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Geography · Grade 2 · Skill Lessons · Fall 2026", "1-2", "place-history question cards, recorded staff interview transcripts, and past-and-present answer strips; documented community tradition story cards, shared-feature link strips, and celebration photo sets; matched urban and rural community profile cards, Venn sorting hoops, and clue highlight strips"),
+  levelAdaptations: remWaveLevelAdaptations("Geography · Grade 2 · Skill Lessons · Fall 2026", "1-2", "place-history question cards, recorded staff interview transcripts, and past-and-present answer strips; documented community tradition story cards, shared-feature link strips, and celebration photo sets; matched urban and rural community profile cards, Venn sorting hoops, and clue highlight strips", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

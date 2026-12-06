@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 5 skill(s) in `k12w1-science-k-8`, `ngss-science-3-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -43,8 +42,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-ms-ps3-1-g8", "Kinetic energy and mass", "Science · Grade 8 · Skill Lessons · Fall 2026 · Grade 8", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Kinetic energy and mass: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities ask for a response to a specific observation, model or experiment. This pack has no separately authored concrete investigation and observation criteria for those concepts."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "science-g8-aivo-science-8-evaluate-published-claims-instruction", title: "How strong is that study?: worked example",
     skillId: S_aivoScience8EvaluatePublishedClaims, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-8-evaluate-published-claims","steps"],
@@ -53,10 +54,8 @@ const activities: Activity[] = [
   }, [
     "Headlines love bold scientific claims, yet middle-school scientists judge a claim's strength by auditing the study behind it using four rigorous checks: (1) Sample Size—larger, representative samples (360 vs. 12) reduce fluke results; (2) Control Group & Blinding—comparing against an identical placebo group isolates the treatment's real effect; (3) Confounding Variables—if two things changed at once (like glasses AND earlier 9 PM phone shutoff in Article B), you cannot credit the glasses alone; and (4) Independent Replication & Funding Bias—results repeated by separate labs without financial conflicts carry far stronger weight than one sponsor-funded post. Follow the worked example step by step; replay or pause any part before continuing.",
     "Headlines love bold scientific claims, yet middle-school scientists judge a claim's strength by auditing the study behind it using four rigorous checks: (1) Sample Size—larger, representative samples (360 vs. 12) reduce fluke results; (2) Control Group & Blinding—comparing against an identical placebo group isolates the treatment's real effect; (3) Confounding Variables—if two things changed at once (like glasses AND earlier 9 PM phone shutoff in Article B), you cannot credit the glasses alone; and (4) Independent Replication & Funding Bias—results repeated by separate labs without financial conflicts carry far stronger weight than one sponsor-funded post. Listen or read along; use a key word, tap, or card when ready.",
-    "Headlines love bold scientific claims, yet middle-school scientists judge a claim's strength by auditing the study behind it using four rigorous checks: (1) Sample Size—larger, representative samples (360 vs. 12) reduce fluke results; (2) Control Group & Blinding—comparing against an identical placebo group isolates the treatment's real effect; (3) Confounding Variables—if two things changed at once (like glasses AND earlier 9 PM phone shutoff in Article B), you cannot credit the glasses alone; and (4) Independent Replication & Funding Bias—results repeated by separate labs without financial conflicts carry far stronger weight than one sponsor-funded post. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful science-news critique rubrics, study-design evaluation cards, and bias-detection checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Headlines love bold scientific claims, yet middle-school scientists judge a claim's strength by auditing the study behind it using four rigorous checks: (1) Sample Size—larger, representative samples (360 vs. 12) reduce fluke results; (2) Control Group & Blinding—comparing against an identical placebo group isolates the treatment's real effect; (3) Confounding Variables—if two things changed at once (like glasses AND earlier 9 PM phone shutoff in Article B), you cannot credit the glasses alone; and (4) Independent Replication & Funding Bias—results repeated by separate labs without financial conflicts carry far stronger weight than one sponsor-funded post.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-evaluate-published-claims-guided", title: "How strong is that study?: guided practice",
     skillId: S_aivoScience8EvaluatePublishedClaims, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-8-evaluate-published-claims","steps"],
@@ -66,10 +65,8 @@ const activities: Activity[] = [
   }, [
     "Compare Articles A, B, and C in the Blue-Light Glasses brief. Which study provides the strongest scientific evidence, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Articles A, B, and C in the Blue-Light Glasses brief. Which study provides the strongest scientific evidence, and why? Answer with a single key word, number, tap, or card choice.",
-    "Compare Articles A, B, and C in the Blue-Light Glasses brief. Which study provides the strongest scientific evidence, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful science-news critique rubrics, study-design evaluation cards, and bias-detection checklists on the desk, compare Articles A, B, and C in the Blue-Light Glasses brief. Which study provides the strongest scientific evidence, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-evaluate-published-claims-independent", title: "How strong is that study?: independent check",
     skillId: S_aivoScience8EvaluatePublishedClaims, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-8-evaluate-published-claims"],
@@ -79,10 +76,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at Article B (80 teens). Why can't a critical reader conclude from Article B that blue-blocking glasses caused the 45-minute sleep gain? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look closely at Article B (80 teens). Why can't a critical reader conclude from Article B that blue-blocking glasses caused the 45-minute sleep gain? Answer with a single key word, number, tap, or card choice.",
-    "Look closely at Article B (80 teens). Why can't a critical reader conclude from Article B that blue-blocking glasses caused the 45-minute sleep gain? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful science-news critique rubrics, study-design evaluation cards, and bias-detection checklists on the desk, look closely at Article B (80 teens). Why can't a critical reader conclude from Article B that blue-blocking glasses caused the 45-minute sleep gain? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-evaluate-published-claims-match", title: "How strong is that study?: sort and match",
     skillId: S_aivoScience8EvaluatePublishedClaims, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-8-evaluate-published-claims"],
@@ -97,10 +92,8 @@ const activities: Activity[] = [
   }, [
     "Sort each feature of a published study into Strengthens scientific claim or Weakens scientific claim. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each feature of a published study into Strengthens scientific claim or Weakens scientific claim. Tap, slide, or name each matching pair.",
-    "Sort each feature of a published study into Strengthens scientific claim or Weakens scientific claim. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful science-news critique rubrics, study-design evaluation cards, and bias-detection checklists on the desk, sort each feature of a published study into Strengthens scientific claim or Weakens scientific claim. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-evaluate-published-claims-check", title: "How strong is that study?: formative check",
     skillId: S_aivoScience8EvaluatePublishedClaims, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-8-evaluate-published-claims","rubric-cards"],
@@ -110,10 +103,8 @@ const activities: Activity[] = [
   }, [
     "A viral news article declares, 'Eating dark chocolate triples middle-school math scores!' Reading the original study shows N = 14 students, zero control group, no replication, and funding from a candy manufacturer. What is the most accurate scientific evaluation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A viral news article declares, 'Eating dark chocolate triples middle-school math scores!' Reading the original study shows N = 14 students, zero control group, no replication, and funding from a candy manufacturer. What is the most accurate scientific evaluation? Answer with a single key word, number, tap, or card choice.",
-    "A viral news article declares, 'Eating dark chocolate triples middle-school math scores!' Reading the original study shows N = 14 students, zero control group, no replication, and funding from a candy manufacturer. What is the most accurate scientific evaluation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful science-news critique rubrics, study-design evaluation cards, and bias-detection checklists on the desk, a viral news article declares, 'Eating dark chocolate triples middle-school math scores!' Reading the original study shows N = 14 students, zero control group, no replication, and funding from a candy manufacturer. What is the most accurate scientific evaluation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-evaluate-published-claims-reteach", title: "How strong is that study?: another way in",
     skillId: S_aivoScience8EvaluatePublishedClaims, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-8-evaluate-published-claims","steps"],
@@ -122,10 +113,8 @@ const activities: Activity[] = [
   }, [
     "Run every science headline through the 'S-C-C-R' quality scanner before trusting it! S = Sample size (is N large and diverse, or just 10 volunteers?). C = Controls & Blinding (was there a matched placebo/control group so expectations didn't skew results?). C = Confounders (did ONLY the tested factor vary, or did diet, sleep, or curfew change too?). R = Repeatability & Independence (did independent labs replicate the finding, and who paid for the study?). A dramatic claim with weak S-C-C-R scores deserves skepticism until stronger evidence arrives. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run every science headline through the 'S-C-C-R' quality scanner before trusting it! S = Sample size (is N large and diverse, or just 10 volunteers?). C = Controls & Blinding (was there a matched placebo/control group so expectations didn't skew results?). C = Confounders (did ONLY the tested factor vary, or did diet, sleep, or curfew change too?). R = Repeatability & Independence (did independent labs replicate the finding, and who paid for the study?). A dramatic claim with weak S-C-C-R scores deserves skepticism until stronger evidence arrives. Listen or read along; use a key word, tap, or card when ready.",
-    "Run every science headline through the 'S-C-C-R' quality scanner before trusting it! S = Sample size (is N large and diverse, or just 10 volunteers?). C = Controls & Blinding (was there a matched placebo/control group so expectations didn't skew results?). C = Confounders (did ONLY the tested factor vary, or did diet, sleep, or curfew change too?). R = Repeatability & Independence (did independent labs replicate the finding, and who paid for the study?). A dramatic claim with weak S-C-C-R scores deserves skepticism until stronger evidence arrives. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful science-news critique rubrics, study-design evaluation cards, and bias-detection checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Run every science headline through the 'S-C-C-R' quality scanner before trusting it! S = Sample size (is N large and diverse, or just 10 volunteers?). C = Controls & Blinding (was there a matched placebo/control group so expectations didn't skew results?). C = Confounders (did ONLY the tested factor vary, or did diet, sleep, or curfew change too?). R = Repeatability & Independence (did independent labs replicate the finding, and who paid for the study?). A dramatic claim with weak S-C-C-R scores deserves skepticism until stronger evidence arrives.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-evaluate-published-claims-transfer", title: "How strong is that study?: school wellness committee review",
     skillId: S_aivoScience8EvaluatePublishedClaims, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g8-transfer","band:6-8"],
@@ -136,10 +125,8 @@ const activities: Activity[] = [
   }, [
     "A beverage distributor cites a single study claiming its 'FocusFizz' drink raises reading concentration 40%. Your audit reveals: 18 adult office workers tested on Monday vs. Friday with no plain-water control group, never replicated. What recommendation should you give the committee? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A beverage distributor cites a single study claiming its 'FocusFizz' drink raises reading concentration 40%. Your audit reveals: 18 adult office workers tested on Monday vs. Friday with no plain-water control group, never replicated. What recommendation should you give the committee? Answer with a single key word, number, tap, or card choice.",
-    "A beverage distributor cites a single study claiming its 'FocusFizz' drink raises reading concentration 40%. Your audit reveals: 18 adult office workers tested on Monday vs. Friday with no plain-water control group, never replicated. What recommendation should you give the committee? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful science-news critique rubrics, study-design evaluation cards, and bias-detection checklists on the desk, a beverage distributor cites a single study claiming its 'FocusFizz' drink raises reading concentration 40%. Your audit reveals: 18 adult office workers tested on Monday vs. Friday with no plain-water control group, never replicated. What recommendation should you give the committee? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-evaluate-published-claims-show", title: "How strong is that study?: show what you know",
     skillId: S_aivoScience8EvaluatePublishedClaims, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-8-evaluate-published-claims","rubric-cards","help-cards"],
@@ -150,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "Journal Report 1 tests a new biodegradable mulch on 6 backyard tomato pots with no untreated control plot and claims 'yields double.' Journal Report 2 tests the same mulch across 180 matched field plots at 4 agricultural colleges using randomized untreated controls over 3 seasons and finds a repeatable 14% yield gain. Which evaluation is scientifically sound? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Journal Report 1 tests a new biodegradable mulch on 6 backyard tomato pots with no untreated control plot and claims 'yields double.' Journal Report 2 tests the same mulch across 180 matched field plots at 4 agricultural colleges using randomized untreated controls over 3 seasons and finds a repeatable 14% yield gain. Which evaluation is scientifically sound? Answer with a single key word, number, tap, or card choice.",
-    "Journal Report 1 tests a new biodegradable mulch on 6 backyard tomato pots with no untreated control plot and claims 'yields double.' Journal Report 2 tests the same mulch across 180 matched field plots at 4 agricultural colleges using randomized untreated controls over 3 seasons and finds a repeatable 14% yield gain. Which evaluation is scientifically sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful science-news critique rubrics, study-design evaluation cards, and bias-detection checklists on the desk, journal Report 1 tests a new biodegradable mulch on 6 backyard tomato pots with no untreated control plot and claims 'yields double.' Journal Report 2 tests the same mulch across 180 matched field plots at 4 agricultural colleges using randomized untreated controls over 3 seasons and finds a repeatable 14% yield gain. Which evaluation is scientifically sound? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-question-to-decide-instruction", title: "The question that decides: worked example",
     skillId: S_aivoScience8QuestionToDecide, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-8-question-to-decide","steps"],
@@ -162,10 +147,8 @@ const activities: Activity[] = [
   }, [
     "Good scientists can brainstorm dozens of questions about a puzzling phenomenon, yet great scientists know how to pick the ONE diagnostic question that decisively separates two rival explanations. A diagnostic question predicts two DIFFERENT, mutually distinguishable outcomes depending on which explanation is right. In the Pine Street mystery, asking tree age (Q1) or tree count (Q3) gives background trivia that fits BOTH salt burn and fungal infection—so neither answer settles the debate. Question Q2 directly splits the two hypotheses: high roadside chloride with healthy salt-free backyard trees points to salt toxicity, whereas microscopic spores infecting salt-free backyard trees points to fungus. Follow the worked example step by step; replay or pause any part before continuing.",
     "Good scientists can brainstorm dozens of questions about a puzzling phenomenon, yet great scientists know how to pick the ONE diagnostic question that decisively separates two rival explanations. A diagnostic question predicts two DIFFERENT, mutually distinguishable outcomes depending on which explanation is right. In the Pine Street mystery, asking tree age (Q1) or tree count (Q3) gives background trivia that fits BOTH salt burn and fungal infection—so neither answer settles the debate. Question Q2 directly splits the two hypotheses: high roadside chloride with healthy salt-free backyard trees points to salt toxicity, whereas microscopic spores infecting salt-free backyard trees points to fungus. Listen or read along; use a key word, tap, or card when ready.",
-    "Good scientists can brainstorm dozens of questions about a puzzling phenomenon, yet great scientists know how to pick the ONE diagnostic question that decisively separates two rival explanations. A diagnostic question predicts two DIFFERENT, mutually distinguishable outcomes depending on which explanation is right. In the Pine Street mystery, asking tree age (Q1) or tree count (Q3) gives background trivia that fits BOTH salt burn and fungal infection—so neither answer settles the debate. Question Q2 directly splits the two hypotheses: high roadside chloride with healthy salt-free backyard trees points to salt toxicity, whereas microscopic spores infecting salt-free backyard trees points to fungus. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful competing-hypothesis matrix cards, diagnostic-question sorting mats, and evidence-branch diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Good scientists can brainstorm dozens of questions about a puzzling phenomenon, yet great scientists know how to pick the ONE diagnostic question that decisively separates two rival explanations. A diagnostic question predicts two DIFFERENT, mutually distinguishable outcomes depending on which explanation is right. In the Pine Street mystery, asking tree age (Q1) or tree count (Q3) gives background trivia that fits BOTH salt burn and fungal infection—so neither answer settles the debate. Question Q2 directly splits the two hypotheses: high roadside chloride with healthy salt-free backyard trees points to salt toxicity, whereas microscopic spores infecting salt-free backyard trees points to fungus.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-question-to-decide-guided", title: "The question that decides: guided practice",
     skillId: S_aivoScience8QuestionToDecide, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-8-question-to-decide","steps"],
@@ -175,10 +158,8 @@ const activities: Activity[] = [
   }, [
     "Review the Pine Street Maple Mystery stimulus. Why is Question Q2 superior to Q1 and Q3 for deciding between Explanation 1 (Road Salt) and Explanation 2 (Leaf Fungus)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Pine Street Maple Mystery stimulus. Why is Question Q2 superior to Q1 and Q3 for deciding between Explanation 1 (Road Salt) and Explanation 2 (Leaf Fungus)? Answer with a single key word, number, tap, or card choice.",
-    "Review the Pine Street Maple Mystery stimulus. Why is Question Q2 superior to Q1 and Q3 for deciding between Explanation 1 (Road Salt) and Explanation 2 (Leaf Fungus)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful competing-hypothesis matrix cards, diagnostic-question sorting mats, and evidence-branch diagrams on the desk, review the Pine Street Maple Mystery stimulus. Why is Question Q2 superior to Q1 and Q3 for deciding between Explanation 1 (Road Salt) and Explanation 2 (Leaf Fungus)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-question-to-decide-independent", title: "The question that decides: independent check",
     skillId: S_aivoScience8QuestionToDecide, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-8-question-to-decide"],
@@ -188,10 +169,8 @@ const activities: Activity[] = [
   }, [
     "A classroom battery-powered fan stops spinning. Explanation A: The batteries are dead. Explanation B: The electric motor inside the fan burned out. Which diagnostic question best decides between Explanation A and Explanation B in a single test? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classroom battery-powered fan stops spinning. Explanation A: The batteries are dead. Explanation B: The electric motor inside the fan burned out. Which diagnostic question best decides between Explanation A and Explanation B in a single test? Answer with a single key word, number, tap, or card choice.",
-    "A classroom battery-powered fan stops spinning. Explanation A: The batteries are dead. Explanation B: The electric motor inside the fan burned out. Which diagnostic question best decides between Explanation A and Explanation B in a single test? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful competing-hypothesis matrix cards, diagnostic-question sorting mats, and evidence-branch diagrams on the desk, a classroom battery-powered fan stops spinning. Explanation A: The batteries are dead. Explanation B: The electric motor inside the fan burned out. Which diagnostic question best decides between Explanation A and Explanation B in a single test? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-question-to-decide-match", title: "The question that decides: sort and match",
     skillId: S_aivoScience8QuestionToDecide, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-8-question-to-decide"],
@@ -206,10 +185,8 @@ const activities: Activity[] = [
   }, [
     "For the phenomenon 'Amphibian counts dropped sharply in Cedar Marsh,' sort each student question into Decides between Chemical Runoff vs. Invasive Bullfrog Predation or Background question (does not separate the two). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "For the phenomenon 'Amphibian counts dropped sharply in Cedar Marsh,' sort each student question into Decides between Chemical Runoff vs. Invasive Bullfrog Predation or Background question (does not separate the two). Tap, slide, or name each matching pair.",
-    "For the phenomenon 'Amphibian counts dropped sharply in Cedar Marsh,' sort each student question into Decides between Chemical Runoff vs. Invasive Bullfrog Predation or Background question (does not separate the two). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful competing-hypothesis matrix cards, diagnostic-question sorting mats, and evidence-branch diagrams on the desk, for the phenomenon 'Amphibian counts dropped sharply in Cedar Marsh,' sort each student question into Decides between Chemical Runoff vs. Invasive Bullfrog Predation or Background question (does not separate the two). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-question-to-decide-check", title: "The question that decides: formative check",
     skillId: S_aivoScience8QuestionToDecide, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-8-question-to-decide","rubric-cards"],
@@ -219,10 +196,8 @@ const activities: Activity[] = [
   }, [
     "Two geologists debate why boulders sit scattered across a flat Illinois prairie. Hypothesis 1: Ancient continental glaciers carried and dropped them. Hypothesis 2: An ancient river flood rolled them there. Which question best discriminates between the two hypotheses? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two geologists debate why boulders sit scattered across a flat Illinois prairie. Hypothesis 1: Ancient continental glaciers carried and dropped them. Hypothesis 2: An ancient river flood rolled them there. Which question best discriminates between the two hypotheses? Answer with a single key word, number, tap, or card choice.",
-    "Two geologists debate why boulders sit scattered across a flat Illinois prairie. Hypothesis 1: Ancient continental glaciers carried and dropped them. Hypothesis 2: An ancient river flood rolled them there. Which question best discriminates between the two hypotheses? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful competing-hypothesis matrix cards, diagnostic-question sorting mats, and evidence-branch diagrams on the desk, two geologists debate why boulders sit scattered across a flat Illinois prairie. Hypothesis 1: Ancient continental glaciers carried and dropped them. Hypothesis 2: An ancient river flood rolled them there. Which question best discriminates between the two hypotheses? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-question-to-decide-reteach", title: "The question that decides: another way in",
     skillId: S_aivoScience8QuestionToDecide, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-8-question-to-decide","steps"],
@@ -231,10 +206,8 @@ const activities: Activity[] = [
   }, [
     "Test every candidate question with the 'Fork-in-the-Road' rule! Write down Hypothesis A on the left and Hypothesis B on the right. Now imagine running your question or measurement: would Hypothesis A predict Answer YES while Hypothesis B predicts Answer NO? If BOTH hypotheses predict the exact same answer—like how tall the trees are or when the park opened—it's background info, NOT a deciding question. Pick the question whose answer forces one explanation off the table! Follow the worked example step by step; replay or pause any part before continuing.",
     "Test every candidate question with the 'Fork-in-the-Road' rule! Write down Hypothesis A on the left and Hypothesis B on the right. Now imagine running your question or measurement: would Hypothesis A predict Answer YES while Hypothesis B predicts Answer NO? If BOTH hypotheses predict the exact same answer—like how tall the trees are or when the park opened—it's background info, NOT a deciding question. Pick the question whose answer forces one explanation off the table! Listen or read along; use a key word, tap, or card when ready.",
-    "Test every candidate question with the 'Fork-in-the-Road' rule! Write down Hypothesis A on the left and Hypothesis B on the right. Now imagine running your question or measurement: would Hypothesis A predict Answer YES while Hypothesis B predicts Answer NO? If BOTH hypotheses predict the exact same answer—like how tall the trees are or when the park opened—it's background info, NOT a deciding question. Pick the question whose answer forces one explanation off the table! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful competing-hypothesis matrix cards, diagnostic-question sorting mats, and evidence-branch diagrams mirroring the lesson board while reading aloud; no response is required yet. Say: Test every candidate question with the 'Fork-in-the-Road' rule! Write down Hypothesis A on the left and Hypothesis B on the right. Now imagine running your question or measurement: would Hypothesis A predict Answer YES while Hypothesis B predicts Answer NO? If BOTH hypotheses predict the exact same answer—like how tall the trees are or when the park opened—it's background info, NOT a deciding question. Pick the question whose answer forces one explanation off the table!",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-question-to-decide-transfer", title: "The question that decides: home-kitchen sourdough troubleshooting",
     skillId: S_aivoScience8QuestionToDecide, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g8-transfer","band:6-8"],
@@ -245,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Bread dough fails to rise. Explanation 1: The yeast packet is dead. Explanation 2: The kitchen room is too cold (14 C) for living yeast to ferment rapidly. Which single diagnostic question decides between the two explanations? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Bread dough fails to rise. Explanation 1: The yeast packet is dead. Explanation 2: The kitchen room is too cold (14 C) for living yeast to ferment rapidly. Which single diagnostic question decides between the two explanations? Answer with a single key word, number, tap, or card choice.",
-    "Bread dough fails to rise. Explanation 1: The yeast packet is dead. Explanation 2: The kitchen room is too cold (14 C) for living yeast to ferment rapidly. Which single diagnostic question decides between the two explanations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful competing-hypothesis matrix cards, diagnostic-question sorting mats, and evidence-branch diagrams on the desk, bread dough fails to rise. Explanation 1: The yeast packet is dead. Explanation 2: The kitchen room is too cold (14 C) for living yeast to ferment rapidly. Which single diagnostic question decides between the two explanations? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-question-to-decide-show", title: "The question that decides: show what you know",
     skillId: S_aivoScience8QuestionToDecide, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-8-question-to-decide","rubric-cards","help-cards"],
@@ -259,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "Metal streetlights near a coastal boardwalk are rusting rapidly. Hypothesis 1: Salty ocean spray is driving salt-accelerated corrosion. Hypothesis 2: Acidic exhaust from an adjacent bus depot is corroding the poles. Which diagnostic question best separates Hypothesis 1 from Hypothesis 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Metal streetlights near a coastal boardwalk are rusting rapidly. Hypothesis 1: Salty ocean spray is driving salt-accelerated corrosion. Hypothesis 2: Acidic exhaust from an adjacent bus depot is corroding the poles. Which diagnostic question best separates Hypothesis 1 from Hypothesis 2? Answer with a single key word, number, tap, or card choice.",
-    "Metal streetlights near a coastal boardwalk are rusting rapidly. Hypothesis 1: Salty ocean spray is driving salt-accelerated corrosion. Hypothesis 2: Acidic exhaust from an adjacent bus depot is corroding the poles. Which diagnostic question best separates Hypothesis 1 from Hypothesis 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful competing-hypothesis matrix cards, diagnostic-question sorting mats, and evidence-branch diagrams on the desk, metal streetlights near a coastal boardwalk are rusting rapidly. Hypothesis 1: Salty ocean spray is driving salt-accelerated corrosion. Hypothesis 2: Acidic exhaust from an adjacent bus depot is corroding the poles. Which diagnostic question best separates Hypothesis 1 from Hypothesis 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-read-relationships-from-graphs-instruction", title: "What the graph is really saying: worked example",
     skillId: S_aivoScience8ReadRelationshipsFromGraphs, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-science-8-read-relationships-from-graphs","steps"],
@@ -271,10 +240,8 @@ const activities: Activity[] = [
   }, [
     "Graphs let scientists see quantitative relationships at a glance, yet reading them rigorously requires checking the rate of change across equal horizontal intervals. A relationship is LINEAR if equal steps in x always produce the exact same step in y—plotted points fall along a straight line with a constant slope (like Dataset 1's steel spring stretching +3.0 cm for every +2 N, or 1.5 cm/N). A relationship is NONLINEAR if the vertical jump shrinks or grows across equal x steps, forming a curve (like Dataset 2's braking distance jumping +24 m, +40 m, and +56 m). Once a clear trend is established, you can INTERPOLATE an unmeasured value smoothly between recorded points—for instance, predicting 7.5 cm stretch at 5 N—while staying cautious about extrapolating far beyond measured data. Follow the worked example step by step; replay or pause any part before continuing.",
     "Graphs let scientists see quantitative relationships at a glance, yet reading them rigorously requires checking the rate of change across equal horizontal intervals. A relationship is LINEAR if equal steps in x always produce the exact same step in y—plotted points fall along a straight line with a constant slope (like Dataset 1's steel spring stretching +3.0 cm for every +2 N, or 1.5 cm/N). A relationship is NONLINEAR if the vertical jump shrinks or grows across equal x steps, forming a curve (like Dataset 2's braking distance jumping +24 m, +40 m, and +56 m). Once a clear trend is established, you can INTERPOLATE an unmeasured value smoothly between recorded points—for instance, predicting 7.5 cm stretch at 5 N—while staying cautious about extrapolating far beyond measured data. Listen or read along; use a key word, tap, or card when ready.",
-    "Graphs let scientists see quantitative relationships at a glance, yet reading them rigorously requires checking the rate of change across equal horizontal intervals. A relationship is LINEAR if equal steps in x always produce the exact same step in y—plotted points fall along a straight line with a constant slope (like Dataset 1's steel spring stretching +3.0 cm for every +2 N, or 1.5 cm/N). A relationship is NONLINEAR if the vertical jump shrinks or grows across equal x steps, forming a curve (like Dataset 2's braking distance jumping +24 m, +40 m, and +56 m). Once a clear trend is established, you can INTERPOLATE an unmeasured value smoothly between recorded points—for instance, predicting 7.5 cm stretch at 5 N—while staying cautious about extrapolating far beyond measured data. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate-grid overlays, straightedge slope rulers, and linear-vs-nonlinear dataset cards mirroring the lesson board while reading aloud; no response is required yet. Say: Graphs let scientists see quantitative relationships at a glance, yet reading them rigorously requires checking the rate of change across equal horizontal intervals. A relationship is LINEAR if equal steps in x always produce the exact same step in y—plotted points fall along a straight line with a constant slope (like Dataset 1's steel spring stretching +3.0 cm for every +2 N, or 1.5 cm/N). A relationship is NONLINEAR if the vertical jump shrinks or grows across equal x steps, forming a curve (like Dataset 2's braking distance jumping +24 m, +40 m, and +56 m). Once a clear trend is established, you can INTERPOLATE an unmeasured value smoothly between recorded points—for instance, predicting 7.5 cm stretch at 5 N—while staying cautious about extrapolating far beyond measured data.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-read-relationships-from-graphs-guided", title: "What the graph is really saying: guided practice",
     skillId: S_aivoScience8ReadRelationshipsFromGraphs, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-8-read-relationships-from-graphs","steps"],
@@ -284,10 +251,8 @@ const activities: Activity[] = [
   }, [
     "Use Dataset 1 and Dataset 2 in the Dual Lab Graph Dataset. How do the step differences prove Dataset 1 is linear while Dataset 2 is nonlinear, and what interpolated stretch is supported at 5 N? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use Dataset 1 and Dataset 2 in the Dual Lab Graph Dataset. How do the step differences prove Dataset 1 is linear while Dataset 2 is nonlinear, and what interpolated stretch is supported at 5 N? Answer with a single key word, number, tap, or card choice.",
-    "Use Dataset 1 and Dataset 2 in the Dual Lab Graph Dataset. How do the step differences prove Dataset 1 is linear while Dataset 2 is nonlinear, and what interpolated stretch is supported at 5 N? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-grid overlays, straightedge slope rulers, and linear-vs-nonlinear dataset cards on the desk, use Dataset 1 and Dataset 2 in the Dual Lab Graph Dataset. How do the step differences prove Dataset 1 is linear while Dataset 2 is nonlinear, and what interpolated stretch is supported at 5 N? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-read-relationships-from-graphs-independent", title: "What the graph is really saying: independent check",
     skillId: S_aivoScience8ReadRelationshipsFromGraphs, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-8-read-relationships-from-graphs"],
@@ -297,10 +262,8 @@ const activities: Activity[] = [
   }, [
     "A chemistry student plots maximum salt dissolved in 100 mL water against temperature: 10 C -> 18 g, 20 C -> 24 g, 30 C -> 30 g, 40 C -> 36 g. Is this graphed relationship linear over 10–40 C, and what is the best interpolated value at 25 C? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A chemistry student plots maximum salt dissolved in 100 mL water against temperature: 10 C -> 18 g, 20 C -> 24 g, 30 C -> 30 g, 40 C -> 36 g. Is this graphed relationship linear over 10–40 C, and what is the best interpolated value at 25 C? Answer with a single key word, number, tap, or card choice.",
-    "A chemistry student plots maximum salt dissolved in 100 mL water against temperature: 10 C -> 18 g, 20 C -> 24 g, 30 C -> 30 g, 40 C -> 36 g. Is this graphed relationship linear over 10–40 C, and what is the best interpolated value at 25 C? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-grid overlays, straightedge slope rulers, and linear-vs-nonlinear dataset cards on the desk, a chemistry student plots maximum salt dissolved in 100 mL water against temperature: 10 C -> 18 g, 20 C -> 24 g, 30 C -> 30 g, 40 C -> 36 g. Is this graphed relationship linear over 10–40 C, and what is the best interpolated value at 25 C? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-read-relationships-from-graphs-match", title: "What the graph is really saying: sort and match",
     skillId: S_aivoScience8ReadRelationshipsFromGraphs, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-science-8-read-relationships-from-graphs"],
@@ -315,10 +278,8 @@ const activities: Activity[] = [
   }, [
     "Sort each plotted data table into Linear relationship (constant rate of change) or Nonlinear relationship (changing rate of change). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each plotted data table into Linear relationship (constant rate of change) or Nonlinear relationship (changing rate of change). Tap, slide, or name each matching pair.",
-    "Sort each plotted data table into Linear relationship (constant rate of change) or Nonlinear relationship (changing rate of change). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful coordinate-grid overlays, straightedge slope rulers, and linear-vs-nonlinear dataset cards on the desk, sort each plotted data table into Linear relationship (constant rate of change) or Nonlinear relationship (changing rate of change). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-read-relationships-from-graphs-check", title: "What the graph is really saying: formative check",
     skillId: S_aivoScience8ReadRelationshipsFromGraphs, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-science-8-read-relationships-from-graphs","rubric-cards"],
@@ -328,10 +289,8 @@ const activities: Activity[] = [
   }, [
     "On Dataset 2 (Bicycle Braking Distance: 10 m/s -> 8 m, 20 m/s -> 32 m, 30 m/s -> 72 m), a student uses a straight ruler connecting (20, 32) and (30, 72) to guess 52 m at 25 m/s, while the smooth quadratic curve through the points passes through 50 m. Why is reading off the fitted curve better than assuming a straight line across a nonlinear graph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Dataset 2 (Bicycle Braking Distance: 10 m/s -> 8 m, 20 m/s -> 32 m, 30 m/s -> 72 m), a student uses a straight ruler connecting (20, 32) and (30, 72) to guess 52 m at 25 m/s, while the smooth quadratic curve through the points passes through 50 m. Why is reading off the fitted curve better than assuming a straight line across a nonlinear graph? Answer with a single key word, number, tap, or card choice.",
-    "On Dataset 2 (Bicycle Braking Distance: 10 m/s -> 8 m, 20 m/s -> 32 m, 30 m/s -> 72 m), a student uses a straight ruler connecting (20, 32) and (30, 72) to guess 52 m at 25 m/s, while the smooth quadratic curve through the points passes through 50 m. Why is reading off the fitted curve better than assuming a straight line across a nonlinear graph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-grid overlays, straightedge slope rulers, and linear-vs-nonlinear dataset cards on the desk, on Dataset 2 (Bicycle Braking Distance: 10 m/s -> 8 m, 20 m/s -> 32 m, 30 m/s -> 72 m), a student uses a straight ruler connecting (20, 32) and (30, 72) to guess 52 m at 25 m/s, while the smooth quadratic curve through the points passes through 50 m. Why is reading off the fitted curve better than assuming a straight line across a nonlinear graph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-read-relationships-from-graphs-reteach", title: "What the graph is really saying: another way in",
     skillId: S_aivoScience8ReadRelationshipsFromGraphs, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-science-8-read-relationships-from-graphs","steps"],
@@ -340,10 +299,8 @@ const activities: Activity[] = [
   }, [
     "Run a quick 'Equal-Steps Test' on any science graph or table: pick consecutive points spaced evenly along the x-axis, then subtract neighboring y-values. Same jump every time (like +6, +6, +6 or -9, -9, -9)? It is LINEAR—trace a straight line of best fit and use slope to interpolate cleanly between points! Shrinking or growing jumps (like +24, +40, +56)? It is NONLINEAR—follow the smooth curve through the plotted points rather than forcing a rigid straight line, and always double-check that your interpolated estimate sits logically between its left and right neighbors. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run a quick 'Equal-Steps Test' on any science graph or table: pick consecutive points spaced evenly along the x-axis, then subtract neighboring y-values. Same jump every time (like +6, +6, +6 or -9, -9, -9)? It is LINEAR—trace a straight line of best fit and use slope to interpolate cleanly between points! Shrinking or growing jumps (like +24, +40, +56)? It is NONLINEAR—follow the smooth curve through the plotted points rather than forcing a rigid straight line, and always double-check that your interpolated estimate sits logically between its left and right neighbors. Listen or read along; use a key word, tap, or card when ready.",
-    "Run a quick 'Equal-Steps Test' on any science graph or table: pick consecutive points spaced evenly along the x-axis, then subtract neighboring y-values. Same jump every time (like +6, +6, +6 or -9, -9, -9)? It is LINEAR—trace a straight line of best fit and use slope to interpolate cleanly between points! Shrinking or growing jumps (like +24, +40, +56)? It is NONLINEAR—follow the smooth curve through the plotted points rather than forcing a rigid straight line, and always double-check that your interpolated estimate sits logically between its left and right neighbors. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coordinate-grid overlays, straightedge slope rulers, and linear-vs-nonlinear dataset cards mirroring the lesson board while reading aloud; no response is required yet. Say: Run a quick 'Equal-Steps Test' on any science graph or table: pick consecutive points spaced evenly along the x-axis, then subtract neighboring y-values. Same jump every time (like +6, +6, +6 or -9, -9, -9)? It is LINEAR—trace a straight line of best fit and use slope to interpolate cleanly between points! Shrinking or growing jumps (like +24, +40, +56)? It is NONLINEAR—follow the smooth curve through the plotted points rather than forcing a rigid straight line, and always double-check that your interpolated estimate sits logically between its left and right neighbors.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-read-relationships-from-graphs-transfer", title: "What the graph is really saying: portable weather-station battery log",
     skillId: S_aivoScience8ReadRelationshipsFromGraphs, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g8-transfer","band:6-8"],
@@ -354,10 +311,8 @@ const activities: Activity[] = [
   }, [
     "A remote mountain sensor logs remaining battery charge evenly over time: 0 hr = 100%, 2 hr = 82%, 4 hr = 64%, 6 hr = 46%. Which relationship analysis and 3-hour interpolation are best supported? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A remote mountain sensor logs remaining battery charge evenly over time: 0 hr = 100%, 2 hr = 82%, 4 hr = 64%, 6 hr = 46%. Which relationship analysis and 3-hour interpolation are best supported? Answer with a single key word, number, tap, or card choice.",
-    "A remote mountain sensor logs remaining battery charge evenly over time: 0 hr = 100%, 2 hr = 82%, 4 hr = 64%, 6 hr = 46%. Which relationship analysis and 3-hour interpolation are best supported? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-grid overlays, straightedge slope rulers, and linear-vs-nonlinear dataset cards on the desk, a remote mountain sensor logs remaining battery charge evenly over time: 0 hr = 100%, 2 hr = 82%, 4 hr = 64%, 6 hr = 46%. Which relationship analysis and 3-hour interpolation are best supported? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-aivo-science-8-read-relationships-from-graphs-show", title: "What the graph is really saying: show what you know",
     skillId: S_aivoScience8ReadRelationshipsFromGraphs, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-science-8-read-relationships-from-graphs","rubric-cards","help-cards"],
@@ -368,10 +323,8 @@ const activities: Activity[] = [
   }, [
     "Two plotted lab experiments show: Graph A (Heating Water: 0 min -> 20 C, 2 min -> 26 C, 4 min -> 32 C, 6 min -> 38 C) and Graph B (Yeast Count: 0 hr -> 100, 1 hr -> 200, 2 hr -> 400, 3 hr -> 800). Which statement accurately evaluates linearity and interpolates Graph A at 5 minutes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two plotted lab experiments show: Graph A (Heating Water: 0 min -> 20 C, 2 min -> 26 C, 4 min -> 32 C, 6 min -> 38 C) and Graph B (Yeast Count: 0 hr -> 100, 1 hr -> 200, 2 hr -> 400, 3 hr -> 800). Which statement accurately evaluates linearity and interpolates Graph A at 5 minutes? Answer with a single key word, number, tap, or card choice.",
-    "Two plotted lab experiments show: Graph A (Heating Water: 0 min -> 20 C, 2 min -> 26 C, 4 min -> 32 C, 6 min -> 38 C) and Graph B (Yeast Count: 0 hr -> 100, 1 hr -> 200, 2 hr -> 400, 3 hr -> 800). Which statement accurately evaluates linearity and interpolates Graph A at 5 minutes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coordinate-grid overlays, straightedge slope rulers, and linear-vs-nonlinear dataset cards on the desk, two plotted lab experiments show: Graph A (Heating Water: 0 min -> 20 C, 2 min -> 26 C, 4 min -> 32 C, 6 min -> 38 C) and Graph B (Yeast Count: 0 hr -> 100, 1 hr -> 200, 2 hr -> 400, 3 hr -> 800). Which statement accurately evaluates linearity and interpolates Graph A at 5 minutes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ess1-1-g8-instruction", title: "Earth, Sun, and Moon system: worked example",
     skillId: S_ngssMsEss11G8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-1-g8","steps"],
@@ -380,10 +333,8 @@ const activities: Activity[] = [
   }, [
     "The repeating cycles of lunar phases, eclipses, and Earth's seasons all arise from the predictable three-dimensional geometry of the Earth-Sun-Moon system. Half of the Moon is always sunlit; lunar phases cycle every ~29.5 days purely because our viewing angle from Earth shows changing fractions of that lit half as the Moon orbits us. Eclipses require Sun-Earth-Moon alignment at New Moon (solar eclipse: Moon shadows Earth) or Full Moon (lunar eclipse: Earth shadows Moon)—and do not happen every month because the Moon's orbit tilts ~5 degrees. Finally, Earth's seasons are driven by its constant 23.5-degree axial tilt changing sunlight angle and daylight hours—NOT by Earth's distance from the Sun, since Earth is actually CLOSEST to the Sun during Northern Hemisphere winter! Follow the worked example step by step; replay or pause any part before continuing.",
     "The repeating cycles of lunar phases, eclipses, and Earth's seasons all arise from the predictable three-dimensional geometry of the Earth-Sun-Moon system. Half of the Moon is always sunlit; lunar phases cycle every ~29.5 days purely because our viewing angle from Earth shows changing fractions of that lit half as the Moon orbits us. Eclipses require Sun-Earth-Moon alignment at New Moon (solar eclipse: Moon shadows Earth) or Full Moon (lunar eclipse: Earth shadows Moon)—and do not happen every month because the Moon's orbit tilts ~5 degrees. Finally, Earth's seasons are driven by its constant 23.5-degree axial tilt changing sunlight angle and daylight hours—NOT by Earth's distance from the Sun, since Earth is actually CLOSEST to the Sun during Northern Hemisphere winter! Listen or read along; use a key word, tap, or card when ready.",
-    "The repeating cycles of lunar phases, eclipses, and Earth's seasons all arise from the predictable three-dimensional geometry of the Earth-Sun-Moon system. Half of the Moon is always sunlit; lunar phases cycle every ~29.5 days purely because our viewing angle from Earth shows changing fractions of that lit half as the Moon orbits us. Eclipses require Sun-Earth-Moon alignment at New Moon (solar eclipse: Moon shadows Earth) or Full Moon (lunar eclipse: Earth shadows Moon)—and do not happen every month because the Moon's orbit tilts ~5 degrees. Finally, Earth's seasons are driven by its constant 23.5-degree axial tilt changing sunlight angle and daylight hours—NOT by Earth's distance from the Sun, since Earth is actually CLOSEST to the Sun during Northern Hemisphere winter! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tilted 23.5-degree Earth globes, lamp Sun sources, Styrofoam Moon-phase spheres, and orbital-plane rings mirroring the lesson board while reading aloud; no response is required yet. Say: The repeating cycles of lunar phases, eclipses, and Earth's seasons all arise from the predictable three-dimensional geometry of the Earth-Sun-Moon system. Half of the Moon is always sunlit; lunar phases cycle every ~29.5 days purely because our viewing angle from Earth shows changing fractions of that lit half as the Moon orbits us. Eclipses require Sun-Earth-Moon alignment at New Moon (solar eclipse: Moon shadows Earth) or Full Moon (lunar eclipse: Earth shadows Moon)—and do not happen every month because the Moon's orbit tilts ~5 degrees. Finally, Earth's seasons are driven by its constant 23.5-degree axial tilt changing sunlight angle and daylight hours—NOT by Earth's distance from the Sun, since Earth is actually CLOSEST to the Sun during Northern Hemisphere winter!",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ess1-1-g8-guided", title: "Earth, Sun, and Moon system: guided practice",
     skillId: S_ngssMsEss11G8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-1-g8","steps"],
@@ -393,10 +344,8 @@ const activities: Activity[] = [
   }, [
     "Use the Earth-Sun-Moon System Orbital Reference Data. What single astronomical fact directly disproves the misconception that Northern Hemisphere summer occurs because Earth swings closer to the Sun? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Earth-Sun-Moon System Orbital Reference Data. What single astronomical fact directly disproves the misconception that Northern Hemisphere summer occurs because Earth swings closer to the Sun? Answer with a single key word, number, tap, or card choice.",
-    "Use the Earth-Sun-Moon System Orbital Reference Data. What single astronomical fact directly disproves the misconception that Northern Hemisphere summer occurs because Earth swings closer to the Sun? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tilted 23.5-degree Earth globes, lamp Sun sources, Styrofoam Moon-phase spheres, and orbital-plane rings on the desk, use the Earth-Sun-Moon System Orbital Reference Data. What single astronomical fact directly disproves the misconception that Northern Hemisphere summer occurs because Earth swings closer to the Sun? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ess1-1-g8-independent", title: "Earth, Sun, and Moon system: independent check",
     skillId: S_ngssMsEss11G8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-1-g8"],
@@ -406,10 +355,8 @@ const activities: Activity[] = [
   }, [
     "A student holds a lamp (Sun), a globe (Earth), and a white foam ball (Moon). When the foam ball is placed directly between the lamp and the globe, it casts a small dark shadow onto one narrow strip of the globe. Which event and lunar phase does this position model? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student holds a lamp (Sun), a globe (Earth), and a white foam ball (Moon). When the foam ball is placed directly between the lamp and the globe, it casts a small dark shadow onto one narrow strip of the globe. Which event and lunar phase does this position model? Answer with a single key word, number, tap, or card choice.",
-    "A student holds a lamp (Sun), a globe (Earth), and a white foam ball (Moon). When the foam ball is placed directly between the lamp and the globe, it casts a small dark shadow onto one narrow strip of the globe. Which event and lunar phase does this position model? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tilted 23.5-degree Earth globes, lamp Sun sources, Styrofoam Moon-phase spheres, and orbital-plane rings on the desk, a student holds a lamp (Sun), a globe (Earth), and a white foam ball (Moon). When the foam ball is placed directly between the lamp and the globe, it casts a small dark shadow onto one narrow strip of the globe. Which event and lunar phase does this position model? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ess1-1-g8-match", title: "Earth, Sun, and Moon system: sort and match",
     skillId: S_ngssMsEss11G8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-1-g8"],
@@ -424,10 +371,8 @@ const activities: Activity[] = [
   }, [
     "Match each Earth-Sun-Moon alignment or geometry feature to the cyclic phenomenon it explains. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Earth-Sun-Moon alignment or geometry feature to the cyclic phenomenon it explains. Tap, slide, or name each matching pair.",
-    "Match each Earth-Sun-Moon alignment or geometry feature to the cyclic phenomenon it explains. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful tilted 23.5-degree Earth globes, lamp Sun sources, Styrofoam Moon-phase spheres, and orbital-plane rings on the desk, match each Earth-Sun-Moon alignment or geometry feature to the cyclic phenomenon it explains. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ess1-1-g8-check", title: "Earth, Sun, and Moon system: formative check",
     skillId: S_ngssMsEss11G8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-1-g8","rubric-cards"],
@@ -437,10 +382,8 @@ const activities: Activity[] = [
   }, [
     "A seventh-grade friend says, 'A crescent moon happens because Earth's round shadow is covering most of the Moon.' Using your Earth-Sun-Moon model, how do you correct this confusion between phases and eclipses? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A seventh-grade friend says, 'A crescent moon happens because Earth's round shadow is covering most of the Moon.' Using your Earth-Sun-Moon model, how do you correct this confusion between phases and eclipses? Answer with a single key word, number, tap, or card choice.",
-    "A seventh-grade friend says, 'A crescent moon happens because Earth's round shadow is covering most of the Moon.' Using your Earth-Sun-Moon model, how do you correct this confusion between phases and eclipses? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tilted 23.5-degree Earth globes, lamp Sun sources, Styrofoam Moon-phase spheres, and orbital-plane rings on the desk, a seventh-grade friend says, 'A crescent moon happens because Earth's round shadow is covering most of the Moon.' Using your Earth-Sun-Moon model, how do you correct this confusion between phases and eclipses? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ess1-1-g8-reteach", title: "Earth, Sun, and Moon system: another way in",
     skillId: S_ngssMsEss11G8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ess1-1-g8","steps"],
@@ -449,10 +392,8 @@ const activities: Activity[] = [
   }, [
     "Lock in three crystal-clear geometry rules for the Earth-Sun-Moon system. Rule 1 (Phases): The Sun ALWAYS lights half the Moon; phases are viewing angles as the Moon orbits Earth—NOT Earth's shadow! Rule 2 (Eclipses): Shadows DO cause eclipses, ONLY at New Moon (solar: Sun-Moon-Earth) or Full Moon (lunar: Sun-Earth-Moon), and ONLY a few times per year thanks to the Moon's 5-degree orbital tilt. Rule 3 (Seasons): Tilt, not distance! Tilting toward the Sun raises the Sun higher overhead (concentrating rays on less ground area) and lengthens daylight hours. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lock in three crystal-clear geometry rules for the Earth-Sun-Moon system. Rule 1 (Phases): The Sun ALWAYS lights half the Moon; phases are viewing angles as the Moon orbits Earth—NOT Earth's shadow! Rule 2 (Eclipses): Shadows DO cause eclipses, ONLY at New Moon (solar: Sun-Moon-Earth) or Full Moon (lunar: Sun-Earth-Moon), and ONLY a few times per year thanks to the Moon's 5-degree orbital tilt. Rule 3 (Seasons): Tilt, not distance! Tilting toward the Sun raises the Sun higher overhead (concentrating rays on less ground area) and lengthens daylight hours. Listen or read along; use a key word, tap, or card when ready.",
-    "Lock in three crystal-clear geometry rules for the Earth-Sun-Moon system. Rule 1 (Phases): The Sun ALWAYS lights half the Moon; phases are viewing angles as the Moon orbits Earth—NOT Earth's shadow! Rule 2 (Eclipses): Shadows DO cause eclipses, ONLY at New Moon (solar: Sun-Moon-Earth) or Full Moon (lunar: Sun-Earth-Moon), and ONLY a few times per year thanks to the Moon's 5-degree orbital tilt. Rule 3 (Seasons): Tilt, not distance! Tilting toward the Sun raises the Sun higher overhead (concentrating rays on less ground area) and lengthens daylight hours. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tilted 23.5-degree Earth globes, lamp Sun sources, Styrofoam Moon-phase spheres, and orbital-plane rings mirroring the lesson board while reading aloud; no response is required yet. Say: Lock in three crystal-clear geometry rules for the Earth-Sun-Moon system. Rule 1 (Phases): The Sun ALWAYS lights half the Moon; phases are viewing angles as the Moon orbits Earth—NOT Earth's shadow! Rule 2 (Eclipses): Shadows DO cause eclipses, ONLY at New Moon (solar: Sun-Moon-Earth) or Full Moon (lunar: Sun-Earth-Moon), and ONLY a few times per year thanks to the Moon's 5-degree orbital tilt. Rule 3 (Seasons): Tilt, not distance! Tilting toward the Sun raises the Sun higher overhead (concentrating rays on less ground area) and lengthens daylight hours.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ess1-1-g8-transfer", title: "Earth, Sun, and Moon system: southern Hemisphere solstice observatory",
     skillId: S_ngssMsEss11G8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g8-transfer","band:6-8"],
@@ -463,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "On June 21, students in Chicago (42 degrees North) measure 15 hours of daylight and a high noon Sun, while students in Buenos Aires, Argentina (35 degrees South) bundle in winter coats with under 10 hours of daylight. How does the tilted-Earth orbital model explain both cities on the exact same day? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On June 21, students in Chicago (42 degrees North) measure 15 hours of daylight and a high noon Sun, while students in Buenos Aires, Argentina (35 degrees South) bundle in winter coats with under 10 hours of daylight. How does the tilted-Earth orbital model explain both cities on the exact same day? Answer with a single key word, number, tap, or card choice.",
-    "On June 21, students in Chicago (42 degrees North) measure 15 hours of daylight and a high noon Sun, while students in Buenos Aires, Argentina (35 degrees South) bundle in winter coats with under 10 hours of daylight. How does the tilted-Earth orbital model explain both cities on the exact same day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tilted 23.5-degree Earth globes, lamp Sun sources, Styrofoam Moon-phase spheres, and orbital-plane rings on the desk, on June 21, students in Chicago (42 degrees North) measure 15 hours of daylight and a high noon Sun, while students in Buenos Aires, Argentina (35 degrees South) bundle in winter coats with under 10 hours of daylight. How does the tilted-Earth orbital model explain both cities on the exact same day? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ess1-1-g8-show", title: "Earth, Sun, and Moon system: show what you know",
     skillId: S_ngssMsEss11G8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ess1-1-g8","rubric-cards","help-cards"],
@@ -477,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a planet had a 0-degree axial tilt (spinning perfectly upright relative to its orbit) and a moon orbiting in the exact same flat 0-degree plane as its orbit around its star. What would an Earth-Sun-Moon model predict for that planet? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a planet had a 0-degree axial tilt (spinning perfectly upright relative to its orbit) and a moon orbiting in the exact same flat 0-degree plane as its orbit around its star. What would an Earth-Sun-Moon model predict for that planet? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a planet had a 0-degree axial tilt (spinning perfectly upright relative to its orbit) and a moon orbiting in the exact same flat 0-degree plane as its orbit around its star. What would an Earth-Sun-Moon model predict for that planet? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tilted 23.5-degree Earth globes, lamp Sun sources, Styrofoam Moon-phase spheres, and orbital-plane rings on the desk, suppose a planet had a 0-degree axial tilt (spinning perfectly upright relative to its orbit) and a moon orbiting in the exact same flat 0-degree plane as its orbit around its star. What would an Earth-Sun-Moon model predict for that planet? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ps3-1-g8-instruction", title: "Kinetic energy and mass: worked example",
     skillId: S_ngssMsPs31G8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-1-g8","steps"],
@@ -489,10 +426,8 @@ const activities: Activity[] = [
   }, [
     "An object's kinetic energy (energy of motion, KE = 1/2 m v^2) depends on BOTH its mass and its speed—yet those two relationships look completely different on a graph! Holding speed steady (Graph A), plotting kinetic energy versus mass creates a straight line through the origin: doubling mass doubles kinetic energy (16 J to 32 J). Holding mass steady (Graph B), plotting kinetic energy versus speed creates a steep upward curve: doubling speed from 2.0 m/s to 4.0 m/s QUADRUPLES kinetic energy (4.0 J to 16.0 J), and tripling speed from 1.0 to 3.0 m/s multiplies kinetic energy by NINE (1.0 J to 9.0 J). That is why increasing speed raises crash impact energy far more dramatically than increasing mass by the same factor. Follow the worked example step by step; replay or pause any part before continuing.",
     "An object's kinetic energy (energy of motion, KE = 1/2 m v^2) depends on BOTH its mass and its speed—yet those two relationships look completely different on a graph! Holding speed steady (Graph A), plotting kinetic energy versus mass creates a straight line through the origin: doubling mass doubles kinetic energy (16 J to 32 J). Holding mass steady (Graph B), plotting kinetic energy versus speed creates a steep upward curve: doubling speed from 2.0 m/s to 4.0 m/s QUADRUPLES kinetic energy (4.0 J to 16.0 J), and tripling speed from 1.0 to 3.0 m/s multiplies kinetic energy by NINE (1.0 J to 9.0 J). That is why increasing speed raises crash impact energy far more dramatically than increasing mass by the same factor. Listen or read along; use a key word, tap, or card when ready.",
-    "An object's kinetic energy (energy of motion, KE = 1/2 m v^2) depends on BOTH its mass and its speed—yet those two relationships look completely different on a graph! Holding speed steady (Graph A), plotting kinetic energy versus mass creates a straight line through the origin: doubling mass doubles kinetic energy (16 J to 32 J). Holding mass steady (Graph B), plotting kinetic energy versus speed creates a steep upward curve: doubling speed from 2.0 m/s to 4.0 m/s QUADRUPLES kinetic energy (4.0 J to 16.0 J), and tripling speed from 1.0 to 3.0 m/s multiplies kinetic energy by NINE (1.0 J to 9.0 J). That is why increasing speed raises crash impact energy far more dramatically than increasing mass by the same factor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful photogate velocity tracks, kinetic-energy graphing boards, and mass-vs-speed scaling cards mirroring the lesson board while reading aloud; no response is required yet. Say: An object's kinetic energy (energy of motion, KE = 1/2 m v^2) depends on BOTH its mass and its speed—yet those two relationships look completely different on a graph! Holding speed steady (Graph A), plotting kinetic energy versus mass creates a straight line through the origin: doubling mass doubles kinetic energy (16 J to 32 J). Holding mass steady (Graph B), plotting kinetic energy versus speed creates a steep upward curve: doubling speed from 2.0 m/s to 4.0 m/s QUADRUPLES kinetic energy (4.0 J to 16.0 J), and tripling speed from 1.0 to 3.0 m/s multiplies kinetic energy by NINE (1.0 J to 9.0 J). That is why increasing speed raises crash impact energy far more dramatically than increasing mass by the same factor.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ps3-1-g8-guided", title: "Kinetic energy and mass: guided practice",
     skillId: S_ngssMsPs31G8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-1-g8","steps"],
@@ -502,10 +437,8 @@ const activities: Activity[] = [
   }, [
     "Compare Graph A and Graph B in the Kinetic Energy Graphical Lab Data. How does doubling mass (from 2.0 kg to 4.0 kg in Graph A) compare with doubling speed (from 2.0 m/s to 4.0 m/s in Graph B)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Graph A and Graph B in the Kinetic Energy Graphical Lab Data. How does doubling mass (from 2.0 kg to 4.0 kg in Graph A) compare with doubling speed (from 2.0 m/s to 4.0 m/s in Graph B)? Answer with a single key word, number, tap, or card choice.",
-    "Compare Graph A and Graph B in the Kinetic Energy Graphical Lab Data. How does doubling mass (from 2.0 kg to 4.0 kg in Graph A) compare with doubling speed (from 2.0 m/s to 4.0 m/s in Graph B)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful photogate velocity tracks, kinetic-energy graphing boards, and mass-vs-speed scaling cards on the desk, compare Graph A and Graph B in the Kinetic Energy Graphical Lab Data. How does doubling mass (from 2.0 kg to 4.0 kg in Graph A) compare with doubling speed (from 2.0 m/s to 4.0 m/s in Graph B)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ps3-1-g8-independent", title: "Kinetic energy and mass: independent check",
     skillId: S_ngssMsPs31G8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-1-g8"],
@@ -515,10 +448,8 @@ const activities: Activity[] = [
   }, [
     "A 1,000 kg compact car cruising at 10 m/s has 50,000 J of kinetic energy. How does its kinetic energy compare if you (1) double the vehicle mass to 2,000 kg at 10 m/s versus (2) double the speed to 20 m/s with the original 1,000 kg car? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 1,000 kg compact car cruising at 10 m/s has 50,000 J of kinetic energy. How does its kinetic energy compare if you (1) double the vehicle mass to 2,000 kg at 10 m/s versus (2) double the speed to 20 m/s with the original 1,000 kg car? Answer with a single key word, number, tap, or card choice.",
-    "A 1,000 kg compact car cruising at 10 m/s has 50,000 J of kinetic energy. How does its kinetic energy compare if you (1) double the vehicle mass to 2,000 kg at 10 m/s versus (2) double the speed to 20 m/s with the original 1,000 kg car? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful photogate velocity tracks, kinetic-energy graphing boards, and mass-vs-speed scaling cards on the desk, a 1,000 kg compact car cruising at 10 m/s has 50,000 J of kinetic energy. How does its kinetic energy compare if you (1) double the vehicle mass to 2,000 kg at 10 m/s versus (2) double the speed to 20 m/s with the original 1,000 kg car? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ps3-1-g8-match", title: "Kinetic energy and mass: sort and match",
     skillId: S_ngssMsPs31G8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-1-g8"],
@@ -533,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "Match each mass or speed adjustment to its exact scaling effect on kinetic energy. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each mass or speed adjustment to its exact scaling effect on kinetic energy. Tap, slide, or name each matching pair.",
-    "Match each mass or speed adjustment to its exact scaling effect on kinetic energy. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful photogate velocity tracks, kinetic-energy graphing boards, and mass-vs-speed scaling cards on the desk, match each mass or speed adjustment to its exact scaling effect on kinetic energy. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ps3-1-g8-check", title: "Kinetic energy and mass: formative check",
     skillId: S_ngssMsPs31G8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-1-g8","rubric-cards"],
@@ -546,10 +475,8 @@ const activities: Activity[] = [
   }, [
     "A student plots experimental KE versus speed for a 2.0 kg cart: (1 m/s, 1 J), (2 m/s, 4 J), (3 m/s, 9 J), (4 m/s, 16 J), and then draws a straight diagonal ruler line from (0, 0) to (4, 16) claiming KE is directly proportional to speed. What graphical feature proves that straight line misrepresents the data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student plots experimental KE versus speed for a 2.0 kg cart: (1 m/s, 1 J), (2 m/s, 4 J), (3 m/s, 9 J), (4 m/s, 16 J), and then draws a straight diagonal ruler line from (0, 0) to (4, 16) claiming KE is directly proportional to speed. What graphical feature proves that straight line misrepresents the data? Answer with a single key word, number, tap, or card choice.",
-    "A student plots experimental KE versus speed for a 2.0 kg cart: (1 m/s, 1 J), (2 m/s, 4 J), (3 m/s, 9 J), (4 m/s, 16 J), and then draws a straight diagonal ruler line from (0, 0) to (4, 16) claiming KE is directly proportional to speed. What graphical feature proves that straight line misrepresents the data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful photogate velocity tracks, kinetic-energy graphing boards, and mass-vs-speed scaling cards on the desk, a student plots experimental KE versus speed for a 2.0 kg cart: (1 m/s, 1 J), (2 m/s, 4 J), (3 m/s, 9 J), (4 m/s, 16 J), and then draws a straight diagonal ruler line from (0, 0) to (4, 16) claiming KE is directly proportional to speed. What graphical feature proves that straight line misrepresents the data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ps3-1-g8-reteach", title: "Kinetic energy and mass: another way in",
     skillId: S_ngssMsPs31G8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ps3-1-g8","steps"],
@@ -558,10 +485,8 @@ const activities: Activity[] = [
   }, [
     "Remember the 'Line vs. Curve' slogan for kinetic energy: Mass = Straight Line; Speed = Steep Squared Curve! Multiply mass by k -> KE multiplies by k. Multiply speed by k -> KE multiplies by k squared (k x k). Check real numbers to feel the gap: doubling speed gives 4x the energy (2 x 2), tripling speed gives 9x the energy (3 x 3), and halving speed slashes energy down to 1/4! Whenever you sketch or inspect a KE graph, verify straight equal steps for mass and accelerating curved jumps for speed. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the 'Line vs. Curve' slogan for kinetic energy: Mass = Straight Line; Speed = Steep Squared Curve! Multiply mass by k -> KE multiplies by k. Multiply speed by k -> KE multiplies by k squared (k x k). Check real numbers to feel the gap: doubling speed gives 4x the energy (2 x 2), tripling speed gives 9x the energy (3 x 3), and halving speed slashes energy down to 1/4! Whenever you sketch or inspect a KE graph, verify straight equal steps for mass and accelerating curved jumps for speed. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the 'Line vs. Curve' slogan for kinetic energy: Mass = Straight Line; Speed = Steep Squared Curve! Multiply mass by k -> KE multiplies by k. Multiply speed by k -> KE multiplies by k squared (k x k). Check real numbers to feel the gap: doubling speed gives 4x the energy (2 x 2), tripling speed gives 9x the energy (3 x 3), and halving speed slashes energy down to 1/4! Whenever you sketch or inspect a KE graph, verify straight equal steps for mass and accelerating curved jumps for speed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful photogate velocity tracks, kinetic-energy graphing boards, and mass-vs-speed scaling cards mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the 'Line vs. Curve' slogan for kinetic energy: Mass = Straight Line; Speed = Steep Squared Curve! Multiply mass by k -> KE multiplies by k. Multiply speed by k -> KE multiplies by k squared (k x k). Check real numbers to feel the gap: doubling speed gives 4x the energy (2 x 2), tripling speed gives 9x the energy (3 x 3), and halving speed slashes energy down to 1/4! Whenever you sketch or inspect a KE graph, verify straight equal steps for mass and accelerating curved jumps for speed.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ps3-1-g8-transfer", title: "Kinetic energy and mass: school-zone speed-limit safety brief",
     skillId: S_ngssMsPs31G8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:science-g8-transfer","band:6-8"],
@@ -572,10 +497,8 @@ const activities: Activity[] = [
   }, [
     "Traffic safety engineers lower a school-zone speed limit from 20 m/s down to 10 m/s (cutting speed in half). Using the KE-versus-speed graph relationship, how much does a car's impact kinetic energy drop? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Traffic safety engineers lower a school-zone speed limit from 20 m/s down to 10 m/s (cutting speed in half). Using the KE-versus-speed graph relationship, how much does a car's impact kinetic energy drop? Answer with a single key word, number, tap, or card choice.",
-    "Traffic safety engineers lower a school-zone speed limit from 20 m/s down to 10 m/s (cutting speed in half). Using the KE-versus-speed graph relationship, how much does a car's impact kinetic energy drop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful photogate velocity tracks, kinetic-energy graphing boards, and mass-vs-speed scaling cards on the desk, traffic safety engineers lower a school-zone speed limit from 20 m/s down to 10 m/s (cutting speed in half). Using the KE-versus-speed graph relationship, how much does a car's impact kinetic energy drop? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
-  remActivity({
+  ], "6-8", "science-g8", unclaimedLevels),
+  remWaveActivity({
     id: "science-g8-ngss-ms-ps3-1-g8-show", title: "Kinetic energy and mass: show what you know",
     skillId: S_ngssMsPs31G8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ps3-1-g8","rubric-cards","help-cards"],
@@ -586,9 +509,7 @@ const activities: Activity[] = [
   }, [
     "A 4.0 kg bowling ball rolls down a lane at 3.0 m/s with 18.0 J of kinetic energy. A bowler tests two alternatives: Ball X has mass 8.0 kg rolled at 3.0 m/s, and Ball Y has mass 4.0 kg rolled at 6.0 m/s. Which graphical interpretation and KE values are accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 4.0 kg bowling ball rolls down a lane at 3.0 m/s with 18.0 J of kinetic energy. A bowler tests two alternatives: Ball X has mass 8.0 kg rolled at 3.0 m/s, and Ball Y has mass 4.0 kg rolled at 6.0 m/s. Which graphical interpretation and KE values are accurate? Answer with a single key word, number, tap, or card choice.",
-    "A 4.0 kg bowling ball rolls down a lane at 3.0 m/s with 18.0 J of kinetic energy. A bowler tests two alternatives: Ball X has mass 8.0 kg rolled at 3.0 m/s, and Ball Y has mass 4.0 kg rolled at 6.0 m/s. Which graphical interpretation and KE values are accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful photogate velocity tracks, kinetic-energy graphing boards, and mass-vs-speed scaling cards on the desk, a 4.0 kg bowling ball rolls down a lane at 3.0 m/s with 18.0 J of kinetic energy. A bowler tests two alternatives: Ball X has mass 8.0 kg rolled at 3.0 m/s, and Ball Y has mass 4.0 kg rolled at 6.0 m/s. Which graphical interpretation and KE values are accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "science-g8"),
+  ], "6-8", "science-g8", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -608,7 +529,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Science · Grade 8 · Skill Lessons · Fall 2026", "6-8", "science-news critique rubrics, study-design evaluation cards, and bias-detection checklists; competing-hypothesis matrix cards, diagnostic-question sorting mats, and evidence-branch diagrams; coordinate-grid overlays, straightedge slope rulers, and linear-vs-nonlinear dataset cards"),
+  levelAdaptations: remWaveLevelAdaptations("Science · Grade 8 · Skill Lessons · Fall 2026", "6-8", "science-news critique rubrics, study-design evaluation cards, and bias-detection checklists; competing-hypothesis matrix cards, diagnostic-question sorting mats, and evidence-branch diagrams; coordinate-grid overlays, straightedge slope rulers, and linear-vs-nonlinear dataset cards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

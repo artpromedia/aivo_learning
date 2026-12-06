@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 14 skill(s) in `casel-sel-3-12`, `k12w1-sel-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -61,8 +60,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-casel-sm-goals-7", "Set and pursue goals", "Social-Emotional Learning · Grade 7 · Skill Lessons · Fall 2026 · Grade 7", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Set and pursue goals: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess recognition of feelings or strategies in scenarios. They have no separately authored concrete activity that observes participation without scoring a learner’s feelings."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-counter-procrastination-instruction", title: "Beat my procrastination pattern: worked example",
     skillId: S_aivoSel7CounterProcrastination, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-counter-procrastination","steps"],
@@ -70,10 +71,8 @@ const activities: Activity[] = [
   }, [
     "Procrastination is rarely about laziness—most seventh graders stall when a task feels huge, unclear, or boring. Common stalling patterns include endless desk organizing, checking notifications before opening the document, or waiting until you 'feel motivated.' Once you catch your own personal stall pattern, you can interrupt it with a tiny five-minute starter step: open the file, write the title and three messy bullet points, or solve just problem one during a short ten-minute focus block. Starting shrinks the wall far more reliably than waiting for a sudden burst of energy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Procrastination is rarely about laziness—most seventh graders stall when a task feels huge, unclear, or boring. Common stalling patterns include endless desk organizing, checking notifications before opening the document, or waiting until you 'feel motivated.' Once you catch your own personal stall pattern, you can interrupt it with a tiny five-minute starter step: open the file, write the title and three messy bullet points, or solve just problem one during a short ten-minute focus block. Starting shrinks the wall far more reliably than waiting for a sudden burst of energy. Listen or read along; use a key word, tap, or card when ready.",
-    "Procrastination is rarely about laziness—most seventh graders stall when a task feels huge, unclear, or boring. Common stalling patterns include endless desk organizing, checking notifications before opening the document, or waiting until you 'feel motivated.' Once you catch your own personal stall pattern, you can interrupt it with a tiny five-minute starter step: open the file, write the title and three messy bullet points, or solve just problem one during a short ten-minute focus block. Starting shrinks the wall far more reliably than waiting for a sudden burst of energy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful procrastination-pattern log, five-minute starter card, and focus-block checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Procrastination is rarely about laziness—most seventh graders stall when a task feels huge, unclear, or boring. Common stalling patterns include endless desk organizing, checking notifications before opening the document, or waiting until you 'feel motivated.' Once you catch your own personal stall pattern, you can interrupt it with a tiny five-minute starter step: open the file, write the title and three messy bullet points, or solve just problem one during a short ten-minute focus block. Starting shrinks the wall far more reliably than waiting for a sudden burst of energy.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-counter-procrastination-guided", title: "Beat my procrastination pattern: guided practice",
     skillId: S_aivoSel7CounterProcrastination, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-counter-procrastination","steps"],
@@ -82,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Every time Aiden has a seventh-grade history essay due, he spends forty minutes reorganizing his backpack, sharpening pencils, and switching playlists before opening his laptop. Which strategy directly interrupts Aiden's stalling pattern? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Every time Aiden has a seventh-grade history essay due, he spends forty minutes reorganizing his backpack, sharpening pencils, and switching playlists before opening his laptop. Which strategy directly interrupts Aiden's stalling pattern? Answer with a single key word, number, tap, or card choice.",
-    "Every time Aiden has a seventh-grade history essay due, he spends forty minutes reorganizing his backpack, sharpening pencils, and switching playlists before opening his laptop. Which strategy directly interrupts Aiden's stalling pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful procrastination-pattern log, five-minute starter card, and focus-block checklist on the desk, every time Aiden has a seventh-grade history essay due, he spends forty minutes reorganizing his backpack, sharpening pencils, and switching playlists before opening his laptop. Which strategy directly interrupts Aiden's stalling pattern? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-counter-procrastination-independent", title: "Beat my procrastination pattern: independent check",
     skillId: S_aivoSel7CounterProcrastination, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-counter-procrastination"],
@@ -95,10 +92,8 @@ const activities: Activity[] = [
   }, [
     "Whenever Maya sees twenty algebra practice problems, she opens three tabs to 'find the right study music' and never starts problem one. What tiny starter move breaks that loop effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Whenever Maya sees twenty algebra practice problems, she opens three tabs to 'find the right study music' and never starts problem one. What tiny starter move breaks that loop effectively? Answer with a single key word, number, tap, or card choice.",
-    "Whenever Maya sees twenty algebra practice problems, she opens three tabs to 'find the right study music' and never starts problem one. What tiny starter move breaks that loop effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful procrastination-pattern log, five-minute starter card, and focus-block checklist on the desk, whenever Maya sees twenty algebra practice problems, she opens three tabs to 'find the right study music' and never starts problem one. What tiny starter move breaks that loop effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-counter-procrastination-match", title: "Beat my procrastination pattern: sort and match",
     skillId: S_aivoSel7CounterProcrastination, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-counter-procrastination"],
@@ -113,10 +108,8 @@ const activities: Activity[] = [
   }, [
     "Match each procrastination pattern with a five-minute starter step built to counter it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each procrastination pattern with a five-minute starter step built to counter it. Tap, slide, or name each matching pair.",
-    "Match each procrastination pattern with a five-minute starter step built to counter it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful procrastination-pattern log, five-minute starter card, and focus-block checklist on the desk, match each procrastination pattern with a five-minute starter step built to counter it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-counter-procrastination-check", title: "Beat my procrastination pattern: formative check",
     skillId: S_aivoSel7CounterProcrastination, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-counter-procrastination","rubric-cards"],
@@ -126,10 +119,8 @@ const activities: Activity[] = [
   }, [
     "Why does a five-minute starter block often carry a student past the hardest part of a dreaded assignment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does a five-minute starter block often carry a student past the hardest part of a dreaded assignment? Answer with a single key word, number, tap, or card choice.",
-    "Why does a five-minute starter block often carry a student past the hardest part of a dreaded assignment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful procrastination-pattern log, five-minute starter card, and focus-block checklist on the desk, why does a five-minute starter block often carry a student past the hardest part of a dreaded assignment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-counter-procrastination-reteach", title: "Beat my procrastination pattern: another way in",
     skillId: S_aivoSel7CounterProcrastination, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-counter-procrastination","steps"],
@@ -137,10 +128,8 @@ const activities: Activity[] = [
   }, [
     "Treat procrastination like a predictable tripwire you can step around. Step 1: name your personal detour—do you scroll, snack, reorganize, or stare at a blank page? Step 2: shrink the first move until it feels almost laughably doable in five minutes—open the document, write one rough sentence, or copy the formula for question one. Step 3: work steadily for one short ten-minute focus block with zero multitasking. You are allowed to stop after five minutes—most days, starting was the only real barrier. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat procrastination like a predictable tripwire you can step around. Step 1: name your personal detour—do you scroll, snack, reorganize, or stare at a blank page? Step 2: shrink the first move until it feels almost laughably doable in five minutes—open the document, write one rough sentence, or copy the formula for question one. Step 3: work steadily for one short ten-minute focus block with zero multitasking. You are allowed to stop after five minutes—most days, starting was the only real barrier. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat procrastination like a predictable tripwire you can step around. Step 1: name your personal detour—do you scroll, snack, reorganize, or stare at a blank page? Step 2: shrink the first move until it feels almost laughably doable in five minutes—open the document, write one rough sentence, or copy the formula for question one. Step 3: work steadily for one short ten-minute focus block with zero multitasking. You are allowed to stop after five minutes—most days, starting was the only real barrier. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful procrastination-pattern log, five-minute starter card, and focus-block checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Treat procrastination like a predictable tripwire you can step around. Step 1: name your personal detour—do you scroll, snack, reorganize, or stare at a blank page? Step 2: shrink the first move until it feels almost laughably doable in five minutes—open the document, write one rough sentence, or copy the formula for question one. Step 3: work steadily for one short ten-minute focus block with zero multitasking. You are allowed to stop after five minutes—most days, starting was the only real barrier.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-counter-procrastination-transfer", title: "Beat my procrastination pattern: preparing a weekend science fair board",
     skillId: S_aivoSel7CounterProcrastination, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -151,10 +140,8 @@ const activities: Activity[] = [
   }, [
     "On Saturday morning, Lucas keeps delaying his tri-fold science board by reorganizing his art markers and checking group chats. Which action uses his counter-procrastination toolkit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Saturday morning, Lucas keeps delaying his tri-fold science board by reorganizing his art markers and checking group chats. Which action uses his counter-procrastination toolkit? Answer with a single key word, number, tap, or card choice.",
-    "On Saturday morning, Lucas keeps delaying his tri-fold science board by reorganizing his art markers and checking group chats. Which action uses his counter-procrastination toolkit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful procrastination-pattern log, five-minute starter card, and focus-block checklist on the desk, on Saturday morning, Lucas keeps delaying his tri-fold science board by reorganizing his art markers and checking group chats. Which action uses his counter-procrastination toolkit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-counter-procrastination-show", title: "Beat my procrastination pattern: show what you know",
     skillId: S_aivoSel7CounterProcrastination, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-counter-procrastination","rubric-cards","help-cards"],
@@ -165,10 +152,8 @@ const activities: Activity[] = [
   }, [
     "Which student reflection demonstrates catching a personal procrastination pattern and countering it with a concrete starter strategy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which student reflection demonstrates catching a personal procrastination pattern and countering it with a concrete starter strategy? Answer with a single key word, number, tap, or card choice.",
-    "Which student reflection demonstrates catching a personal procrastination pattern and countering it with a concrete starter strategy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful procrastination-pattern log, five-minute starter card, and focus-block checklist on the desk, which student reflection demonstrates catching a personal procrastination pattern and countering it with a concrete starter strategy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-exit-and-return-instruction", title: "Step out, come back steady: worked example",
     skillId: S_aivoSel7ExitAndReturn, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-exit-and-return","steps"],
@@ -176,10 +161,8 @@ const activities: Activity[] = [
   }, [
     "When a disagreement heats up—whether with a lab partner, teammate, sibling, or coach—pushing through while your voice shakes or anger surges usually produces words you regret later. Stepping out briefly is not quitting or running away; it is choosing regulation over wreckage. A complete exit-and-return routine has three parts: use a planned exit line or signal ('I need five minutes to cool off, then I'll come back'), actually regulate while away, and return as promised to finish the conversation calmly. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a disagreement heats up—whether with a lab partner, teammate, sibling, or coach—pushing through while your voice shakes or anger surges usually produces words you regret later. Stepping out briefly is not quitting or running away; it is choosing regulation over wreckage. A complete exit-and-return routine has three parts: use a planned exit line or signal ('I need five minutes to cool off, then I'll come back'), actually regulate while away, and return as promised to finish the conversation calmly. Listen or read along; use a key word, tap, or card when ready.",
-    "When a disagreement heats up—whether with a lab partner, teammate, sibling, or coach—pushing through while your voice shakes or anger surges usually produces words you regret later. Stepping out briefly is not quitting or running away; it is choosing regulation over wreckage. A complete exit-and-return routine has three parts: use a planned exit line or signal ('I need five minutes to cool off, then I'll come back'), actually regulate while away, and return as promised to finish the conversation calmly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful planned exit-line card, AAC step-out tile, and re-entry sentence stems mirroring the lesson board while reading aloud; no response is required yet. Say: When a disagreement heats up—whether with a lab partner, teammate, sibling, or coach—pushing through while your voice shakes or anger surges usually produces words you regret later. Stepping out briefly is not quitting or running away; it is choosing regulation over wreckage. A complete exit-and-return routine has three parts: use a planned exit line or signal ('I need five minutes to cool off, then I'll come back'), actually regulate while away, and return as promised to finish the conversation calmly.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-exit-and-return-guided", title: "Step out, come back steady: guided practice",
     skillId: S_aivoSel7ExitAndReturn, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-exit-and-return","steps"],
@@ -188,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "During a heated theater-crew argument about lighting cues, Jasmine feels her heart hammering and wants to yell back at Marco. She wants to pause without leaving Marco hanging. Which line runs the first half of an exit-and-return routine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a heated theater-crew argument about lighting cues, Jasmine feels her heart hammering and wants to yell back at Marco. She wants to pause without leaving Marco hanging. Which line runs the first half of an exit-and-return routine? Answer with a single key word, number, tap, or card choice.",
-    "During a heated theater-crew argument about lighting cues, Jasmine feels her heart hammering and wants to yell back at Marco. She wants to pause without leaving Marco hanging. Which line runs the first half of an exit-and-return routine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful planned exit-line card, AAC step-out tile, and re-entry sentence stems on the desk, during a heated theater-crew argument about lighting cues, Jasmine feels her heart hammering and wants to yell back at Marco. She wants to pause without leaving Marco hanging. Which line runs the first half of an exit-and-return routine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-exit-and-return-independent", title: "Step out, come back steady: independent check",
     skillId: S_aivoSel7ExitAndReturn, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-exit-and-return"],
@@ -201,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "Noah uses his agreed hand signal to step out of a tense group-project debate, walks to the water fountain, slows his exhales, and checks that his jaw feels relaxed. What completes the return phase of this skill? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Noah uses his agreed hand signal to step out of a tense group-project debate, walks to the water fountain, slows his exhales, and checks that his jaw feels relaxed. What completes the return phase of this skill? Answer with a single key word, number, tap, or card choice.",
-    "Noah uses his agreed hand signal to step out of a tense group-project debate, walks to the water fountain, slows his exhales, and checks that his jaw feels relaxed. What completes the return phase of this skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful planned exit-line card, AAC step-out tile, and re-entry sentence stems on the desk, noah uses his agreed hand signal to step out of a tense group-project debate, walks to the water fountain, slows his exhales, and checks that his jaw feels relaxed. What completes the return phase of this skill? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-exit-and-return-match", title: "Step out, come back steady: sort and match",
     skillId: S_aivoSel7ExitAndReturn, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-exit-and-return"],
@@ -219,10 +198,8 @@ const activities: Activity[] = [
   }, [
     "Match each moment in a heated disagreement with the exit-and-return move it calls for. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each moment in a heated disagreement with the exit-and-return move it calls for. Tap, slide, or name each matching pair.",
-    "Match each moment in a heated disagreement with the exit-and-return move it calls for. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful planned exit-line card, AAC step-out tile, and re-entry sentence stems on the desk, match each moment in a heated disagreement with the exit-and-return move it calls for. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-exit-and-return-check", title: "Step out, come back steady: formative check",
     skillId: S_aivoSel7ExitAndReturn, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-exit-and-return","rubric-cards"],
@@ -232,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "Why does telling the other person WHEN you will return—such as 'give me five minutes' or 'let's talk after lunch'—make stepping out work much better than silently disappearing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does telling the other person WHEN you will return—such as 'give me five minutes' or 'let's talk after lunch'—make stepping out work much better than silently disappearing? Answer with a single key word, number, tap, or card choice.",
-    "Why does telling the other person WHEN you will return—such as 'give me five minutes' or 'let's talk after lunch'—make stepping out work much better than silently disappearing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful planned exit-line card, AAC step-out tile, and re-entry sentence stems on the desk, why does telling the other person WHEN you will return—such as 'give me five minutes' or 'let's talk after lunch'—make stepping out work much better than silently disappearing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-exit-and-return-reteach", title: "Step out, come back steady: another way in",
     skillId: S_aivoSel7ExitAndReturn, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-exit-and-return","steps"],
@@ -243,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Think of exit-and-return as pressing Pause instead of pulling the plug. When you pull the plug—slamming doors, storming off, or ghosting—the problem stays hot and trust shrinks. When you press Pause, you say or signal three quick facts: (1) I need a brief cool-down, (2) here is when I will come back, and (3) while I am out, I actually reset my nervous system instead of rehearsing a sharper comeback. Coming back steady proves your word is solid. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of exit-and-return as pressing Pause instead of pulling the plug. When you pull the plug—slamming doors, storming off, or ghosting—the problem stays hot and trust shrinks. When you press Pause, you say or signal three quick facts: (1) I need a brief cool-down, (2) here is when I will come back, and (3) while I am out, I actually reset my nervous system instead of rehearsing a sharper comeback. Coming back steady proves your word is solid. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of exit-and-return as pressing Pause instead of pulling the plug. When you pull the plug—slamming doors, storming off, or ghosting—the problem stays hot and trust shrinks. When you press Pause, you say or signal three quick facts: (1) I need a brief cool-down, (2) here is when I will come back, and (3) while I am out, I actually reset my nervous system instead of rehearsing a sharper comeback. Coming back steady proves your word is solid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful planned exit-line card, AAC step-out tile, and re-entry sentence stems mirroring the lesson board while reading aloud; no response is required yet. Say: Think of exit-and-return as pressing Pause instead of pulling the plug. When you pull the plug—slamming doors, storming off, or ghosting—the problem stays hot and trust shrinks. When you press Pause, you say or signal three quick facts: (1) I need a brief cool-down, (2) here is when I will come back, and (3) while I am out, I actually reset my nervous system instead of rehearsing a sharper comeback. Coming back steady proves your word is solid.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-exit-and-return-transfer", title: "Step out, come back steady: at a family dinner disagreement",
     skillId: S_aivoSel7ExitAndReturn, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -257,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "At home, Elena and her older brother start clashing loudly over who left the kitchen messy before her soccer ride. Elena feels close to snapping. Which move applies exit-and-return respectfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, Elena and her older brother start clashing loudly over who left the kitchen messy before her soccer ride. Elena feels close to snapping. Which move applies exit-and-return respectfully? Answer with a single key word, number, tap, or card choice.",
-    "At home, Elena and her older brother start clashing loudly over who left the kitchen messy before her soccer ride. Elena feels close to snapping. Which move applies exit-and-return respectfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful planned exit-line card, AAC step-out tile, and re-entry sentence stems on the desk, at home, Elena and her older brother start clashing loudly over who left the kitchen messy before her soccer ride. Elena feels close to snapping. Which move applies exit-and-return respectfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-exit-and-return-show", title: "Step out, come back steady: show what you know",
     skillId: S_aivoSel7ExitAndReturn, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-exit-and-return","rubric-cards","help-cards"],
@@ -271,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "During a tense seventh-grade debate prep, Devon taps his planned 'Pause / Back in 5' card, steps into the corridor to steady his breath, and walks back in. Which full sequence demonstrates mastery of exit-and-return? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a tense seventh-grade debate prep, Devon taps his planned 'Pause / Back in 5' card, steps into the corridor to steady his breath, and walks back in. Which full sequence demonstrates mastery of exit-and-return? Answer with a single key word, number, tap, or card choice.",
-    "During a tense seventh-grade debate prep, Devon taps his planned 'Pause / Back in 5' card, steps into the corridor to steady his breath, and walks back in. Which full sequence demonstrates mastery of exit-and-return? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful planned exit-line card, AAC step-out tile, and re-entry sentence stems on the desk, during a tense seventh-grade debate prep, Devon taps his planned 'Pause / Back in 5' card, steps into the corridor to steady his breath, and walks back in. Which full sequence demonstrates mastery of exit-and-return? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-feeling-shaped-decision-instruction", title: "How a feeling steered me: worked example",
     skillId: S_aivoSel7FeelingShapedDecision, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-feeling-shaped-decision","steps"],
@@ -282,10 +251,8 @@ const activities: Activity[] = [
   }, [
     "Feelings are never right or wrong—they are rapid signals carrying useful information. At the same time, strong emotions like embarrassment, pride, frustration, or excitement often steer our decisions quietly behind the scenes. Tracing a recent choice backward helps you see that steering wheel clearly: name the feeling present in the moment, trace how it tilted what you picked, and map what a calmer, feeling-aware version of that same decision might have looked like. Seeing the pattern builds choice without judging the feeling. Follow the worked example step by step; replay or pause any part before continuing.",
     "Feelings are never right or wrong—they are rapid signals carrying useful information. At the same time, strong emotions like embarrassment, pride, frustration, or excitement often steer our decisions quietly behind the scenes. Tracing a recent choice backward helps you see that steering wheel clearly: name the feeling present in the moment, trace how it tilted what you picked, and map what a calmer, feeling-aware version of that same decision might have looked like. Seeing the pattern builds choice without judging the feeling. Listen or read along; use a key word, tap, or card when ready.",
-    "Feelings are never right or wrong—they are rapid signals carrying useful information. At the same time, strong emotions like embarrassment, pride, frustration, or excitement often steer our decisions quietly behind the scenes. Tracing a recent choice backward helps you see that steering wheel clearly: name the feeling present in the moment, trace how it tilted what you picked, and map what a calmer, feeling-aware version of that same decision might have looked like. Seeing the pattern builds choice without judging the feeling. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful decision-trace graphic organizer (feeling -> impulse -> choice -> alternate path) and reflection cards mirroring the lesson board while reading aloud; no response is required yet. Say: Feelings are never right or wrong—they are rapid signals carrying useful information. At the same time, strong emotions like embarrassment, pride, frustration, or excitement often steer our decisions quietly behind the scenes. Tracing a recent choice backward helps you see that steering wheel clearly: name the feeling present in the moment, trace how it tilted what you picked, and map what a calmer, feeling-aware version of that same decision might have looked like. Seeing the pattern builds choice without judging the feeling.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-feeling-shaped-decision-guided", title: "How a feeling steered me: guided practice",
     skillId: S_aivoSel7FeelingShapedDecision, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-feeling-shaped-decision","steps"],
@@ -294,10 +261,8 @@ const activities: Activity[] = [
   }, [
     "After getting teased lightly for missing a layup in seventh-grade gym, Malik felt embarrassed and immediately declined an invitation to play pickup basketball after school—even though he loves playing. Which trace accurately shows how his feeling shaped his decision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After getting teased lightly for missing a layup in seventh-grade gym, Malik felt embarrassed and immediately declined an invitation to play pickup basketball after school—even though he loves playing. Which trace accurately shows how his feeling shaped his decision? Answer with a single key word, number, tap, or card choice.",
-    "After getting teased lightly for missing a layup in seventh-grade gym, Malik felt embarrassed and immediately declined an invitation to play pickup basketball after school—even though he loves playing. Which trace accurately shows how his feeling shaped his decision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decision-trace graphic organizer (feeling -> impulse -> choice -> alternate path) and reflection cards on the desk, after getting teased lightly for missing a layup in seventh-grade gym, Malik felt embarrassed and immediately declined an invitation to play pickup basketball after school—even though he loves playing. Which trace accurately shows how his feeling shaped his decision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-feeling-shaped-decision-independent", title: "How a feeling steered me: independent check",
     skillId: S_aivoSel7FeelingShapedDecision, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-feeling-shaped-decision"],
@@ -307,10 +272,8 @@ const activities: Activity[] = [
   }, [
     "Feeling left out when her friends talked about a weekend movie without her, Priya snapped 'That movie looks boring anyway' and walked away before they could ask if she wanted to come Saturday. How might the decision have gone if she had noticed the hurt feeling first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Feeling left out when her friends talked about a weekend movie without her, Priya snapped 'That movie looks boring anyway' and walked away before they could ask if she wanted to come Saturday. How might the decision have gone if she had noticed the hurt feeling first? Answer with a single key word, number, tap, or card choice.",
-    "Feeling left out when her friends talked about a weekend movie without her, Priya snapped 'That movie looks boring anyway' and walked away before they could ask if she wanted to come Saturday. How might the decision have gone if she had noticed the hurt feeling first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decision-trace graphic organizer (feeling -> impulse -> choice -> alternate path) and reflection cards on the desk, feeling left out when her friends talked about a weekend movie without her, Priya snapped 'That movie looks boring anyway' and walked away before they could ask if she wanted to come Saturday. How might the decision have gone if she had noticed the hurt feeling first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-feeling-shaped-decision-match", title: "How a feeling steered me: sort and match",
     skillId: S_aivoSel7FeelingShapedDecision, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-feeling-shaped-decision"],
@@ -325,10 +288,8 @@ const activities: Activity[] = [
   }, [
     "Match each feeling behind a middle-school choice with the decision it steered and an alternative path. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each feeling behind a middle-school choice with the decision it steered and an alternative path. Tap, slide, or name each matching pair.",
-    "Match each feeling behind a middle-school choice with the decision it steered and an alternative path. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful decision-trace graphic organizer (feeling -> impulse -> choice -> alternate path) and reflection cards on the desk, match each feeling behind a middle-school choice with the decision it steered and an alternative path. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-feeling-shaped-decision-check", title: "How a feeling steered me: formative check",
     skillId: S_aivoSel7FeelingShapedDecision, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-feeling-shaped-decision","rubric-cards"],
@@ -338,10 +299,8 @@ const activities: Activity[] = [
   }, [
     "In advisory, Jordan reflects that feeling anxious about a solo music audition made him claim he was 'too busy' to sign up. Why is tracing this decision valuable even though anxiety itself is a completely valid feeling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In advisory, Jordan reflects that feeling anxious about a solo music audition made him claim he was 'too busy' to sign up. Why is tracing this decision valuable even though anxiety itself is a completely valid feeling? Answer with a single key word, number, tap, or card choice.",
-    "In advisory, Jordan reflects that feeling anxious about a solo music audition made him claim he was 'too busy' to sign up. Why is tracing this decision valuable even though anxiety itself is a completely valid feeling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decision-trace graphic organizer (feeling -> impulse -> choice -> alternate path) and reflection cards on the desk, in advisory, Jordan reflects that feeling anxious about a solo music audition made him claim he was 'too busy' to sign up. Why is tracing this decision valuable even though anxiety itself is a completely valid feeling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-feeling-shaped-decision-reteach", title: "How a feeling steered me: another way in",
     skillId: S_aivoSel7FeelingShapedDecision, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-feeling-shaped-decision","steps"],
@@ -349,10 +308,8 @@ const activities: Activity[] = [
   }, [
     "Imagine watching game film of one recent decision with two commentary tracks. Track 1 asks: 'What feeling was sitting in the driver's seat right then—frustration, pride, worry, excitement, or hurt?' Remember, the feeling itself makes sense; we never grade feelings as bad. Track 2 asks: 'If that feeling sat in the passenger seat instead of grabbing the wheel, what other move might I have tried?' Running this two-track replay after calm returns makes future choices much clearer. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine watching game film of one recent decision with two commentary tracks. Track 1 asks: 'What feeling was sitting in the driver's seat right then—frustration, pride, worry, excitement, or hurt?' Remember, the feeling itself makes sense; we never grade feelings as bad. Track 2 asks: 'If that feeling sat in the passenger seat instead of grabbing the wheel, what other move might I have tried?' Running this two-track replay after calm returns makes future choices much clearer. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine watching game film of one recent decision with two commentary tracks. Track 1 asks: 'What feeling was sitting in the driver's seat right then—frustration, pride, worry, excitement, or hurt?' Remember, the feeling itself makes sense; we never grade feelings as bad. Track 2 asks: 'If that feeling sat in the passenger seat instead of grabbing the wheel, what other move might I have tried?' Running this two-track replay after calm returns makes future choices much clearer. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful decision-trace graphic organizer (feeling -> impulse -> choice -> alternate path) and reflection cards mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine watching game film of one recent decision with two commentary tracks. Track 1 asks: 'What feeling was sitting in the driver's seat right then—frustration, pride, worry, excitement, or hurt?' Remember, the feeling itself makes sense; we never grade feelings as bad. Track 2 asks: 'If that feeling sat in the passenger seat instead of grabbing the wheel, what other move might I have tried?' Running this two-track replay after calm returns makes future choices much clearer.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-feeling-shaped-decision-transfer", title: "How a feeling steered me: at a neighborhood youth soccer tryout",
     skillId: S_aivoSel7FeelingShapedDecision, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -363,10 +320,8 @@ const activities: Activity[] = [
   }, [
     "At club soccer tryouts, Samir felt intimidated by taller players and played far back near the sideline instead of calling for passes. Later he reflected on how intimidation steered his positioning. Which alternate path shows strong self-awareness? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At club soccer tryouts, Samir felt intimidated by taller players and played far back near the sideline instead of calling for passes. Later he reflected on how intimidation steered his positioning. Which alternate path shows strong self-awareness? Answer with a single key word, number, tap, or card choice.",
-    "At club soccer tryouts, Samir felt intimidated by taller players and played far back near the sideline instead of calling for passes. Later he reflected on how intimidation steered his positioning. Which alternate path shows strong self-awareness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decision-trace graphic organizer (feeling -> impulse -> choice -> alternate path) and reflection cards on the desk, at club soccer tryouts, Samir felt intimidated by taller players and played far back near the sideline instead of calling for passes. Later he reflected on how intimidation steered his positioning. Which alternate path shows strong self-awareness? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-feeling-shaped-decision-show", title: "How a feeling steered me: show what you know",
     skillId: S_aivoSel7FeelingShapedDecision, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-feeling-shaped-decision","rubric-cards","help-cards"],
@@ -377,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "Which reflection best demonstrates tracing how a feeling shaped a decision and exploring how the decision might have gone without that feeling steering? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which reflection best demonstrates tracing how a feeling shaped a decision and exploring how the decision might have gone without that feeling steering? Answer with a single key word, number, tap, or card choice.",
-    "Which reflection best demonstrates tracing how a feeling shaped a decision and exploring how the decision might have gone without that feeling steering? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful decision-trace graphic organizer (feeling -> impulse -> choice -> alternate path) and reflection cards on the desk, which reflection best demonstrates tracing how a feeling shaped a decision and exploring how the decision might have gone without that feeling steering? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-include-communication-styles-instruction", title: "Include every communication style: worked example",
     skillId: S_aivoSel7IncludeCommunicationStyles, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-include-communication-styles","steps"],
@@ -388,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "In any middle-school classroom, classmates share ideas through different channels: spoken speech, typing or writing, AAC speech-generating devices, sign language, gestures, or brief written notes. Every channel carries equally thoughtful ideas—yet fast-talking group discussions can accidentally shut out anyone who types, signs, uses AAC, or needs three extra seconds to formulate a reply. Inclusive teams build simple group habits ahead of time—like pausing between speakers, sharing an agenda in text, and keeping a shared chat or whiteboard open—so every voice lands at full weight. Follow the worked example step by step; replay or pause any part before continuing.",
     "In any middle-school classroom, classmates share ideas through different channels: spoken speech, typing or writing, AAC speech-generating devices, sign language, gestures, or brief written notes. Every channel carries equally thoughtful ideas—yet fast-talking group discussions can accidentally shut out anyone who types, signs, uses AAC, or needs three extra seconds to formulate a reply. Inclusive teams build simple group habits ahead of time—like pausing between speakers, sharing an agenda in text, and keeping a shared chat or whiteboard open—so every voice lands at full weight. Listen or read along; use a key word, tap, or card when ready.",
-    "In any middle-school classroom, classmates share ideas through different channels: spoken speech, typing or writing, AAC speech-generating devices, sign language, gestures, or brief written notes. Every channel carries equally thoughtful ideas—yet fast-talking group discussions can accidentally shut out anyone who types, signs, uses AAC, or needs three extra seconds to formulate a reply. Inclusive teams build simple group habits ahead of time—like pausing between speakers, sharing an agenda in text, and keeping a shared chat or whiteboard open—so every voice lands at full weight. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful communication-access planning cards (speech, writing, AAC, signing, visual turn cues) and group charter sheet mirroring the lesson board while reading aloud; no response is required yet. Say: In any middle-school classroom, classmates share ideas through different channels: spoken speech, typing or writing, AAC speech-generating devices, sign language, gestures, or brief written notes. Every channel carries equally thoughtful ideas—yet fast-talking group discussions can accidentally shut out anyone who types, signs, uses AAC, or needs three extra seconds to formulate a reply. Inclusive teams build simple group habits ahead of time—like pausing between speakers, sharing an agenda in text, and keeping a shared chat or whiteboard open—so every voice lands at full weight.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-include-communication-styles-guided", title: "Include every communication style: guided practice",
     skillId: S_aivoSel7IncludeCommunicationStyles, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-include-communication-styles","steps"],
@@ -400,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "A four-person seventh-grade science group includes two fast speakers, one classmate who contributes via an AAC tablet, and one classmate who prefers jotting ideas before speaking. What group setup includes every communication style fairly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A four-person seventh-grade science group includes two fast speakers, one classmate who contributes via an AAC tablet, and one classmate who prefers jotting ideas before speaking. What group setup includes every communication style fairly? Answer with a single key word, number, tap, or card choice.",
-    "A four-person seventh-grade science group includes two fast speakers, one classmate who contributes via an AAC tablet, and one classmate who prefers jotting ideas before speaking. What group setup includes every communication style fairly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful communication-access planning cards (speech, writing, AAC, signing, visual turn cues) and group charter sheet on the desk, a four-person seventh-grade science group includes two fast speakers, one classmate who contributes via an AAC tablet, and one classmate who prefers jotting ideas before speaking. What group setup includes every communication style fairly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-include-communication-styles-independent", title: "Include every communication style: independent check",
     skillId: S_aivoSel7IncludeCommunicationStyles, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-include-communication-styles"],
@@ -413,10 +362,8 @@ const activities: Activity[] = [
   }, [
     "During a history seminar, Mateo signs with an ASL interpreter while his tablemates brainstorm causes of an event. Sometimes two peers talk at the exact same moment, making interpretation nearly impossible. Which adjustment supports Mateo best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a history seminar, Mateo signs with an ASL interpreter while his tablemates brainstorm causes of an event. Sometimes two peers talk at the exact same moment, making interpretation nearly impossible. Which adjustment supports Mateo best? Answer with a single key word, number, tap, or card choice.",
-    "During a history seminar, Mateo signs with an ASL interpreter while his tablemates brainstorm causes of an event. Sometimes two peers talk at the exact same moment, making interpretation nearly impossible. Which adjustment supports Mateo best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful communication-access planning cards (speech, writing, AAC, signing, visual turn cues) and group charter sheet on the desk, during a history seminar, Mateo signs with an ASL interpreter while his tablemates brainstorm causes of an event. Sometimes two peers talk at the exact same moment, making interpretation nearly impossible. Which adjustment supports Mateo best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-include-communication-styles-match", title: "Include every communication style: sort and match",
     skillId: S_aivoSel7IncludeCommunicationStyles, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-include-communication-styles"],
@@ -431,10 +378,8 @@ const activities: Activity[] = [
   }, [
     "Match each classmate's communication style with a concrete group habit that includes them fully. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each classmate's communication style with a concrete group habit that includes them fully. Tap, slide, or name each matching pair.",
-    "Match each classmate's communication style with a concrete group habit that includes them fully. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful communication-access planning cards (speech, writing, AAC, signing, visual turn cues) and group charter sheet on the desk, match each classmate's communication style with a concrete group habit that includes them fully. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-include-communication-styles-check", title: "Include every communication style: formative check",
     skillId: S_aivoSel7IncludeCommunicationStyles, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-include-communication-styles","rubric-cards"],
@@ -444,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "While Sophia composes a sentence on her AAC device during a book club discussion, a teammate jumps in and guesses the ending of her thought aloud. Why is pausing respectfully better than guessing for her? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While Sophia composes a sentence on her AAC device during a book club discussion, a teammate jumps in and guesses the ending of her thought aloud. Why is pausing respectfully better than guessing for her? Answer with a single key word, number, tap, or card choice.",
-    "While Sophia composes a sentence on her AAC device during a book club discussion, a teammate jumps in and guesses the ending of her thought aloud. Why is pausing respectfully better than guessing for her? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful communication-access planning cards (speech, writing, AAC, signing, visual turn cues) and group charter sheet on the desk, while Sophia composes a sentence on her AAC device during a book club discussion, a teammate jumps in and guesses the ending of her thought aloud. Why is pausing respectfully better than guessing for her? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-include-communication-styles-reteach", title: "Include every communication style: another way in",
     skillId: S_aivoSel7IncludeCommunicationStyles, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-include-communication-styles","steps"],
@@ -455,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "Inclusion is a design choice, not an afterthought. Before your group dives into brainstorming, run a 30-second Access Check: (1) Are we speaking one at a time with breathing room for AAC, signing, and thinking? (2) Do we have a text or visual lane—a shared doc, mini whiteboard, or sticky notes—alongside spoken talk? (3) Are we looking at and addressing every teammate directly rather than talking past them? When the setup fits everyone, the group gets smarter ideas. Follow the worked example step by step; replay or pause any part before continuing.",
     "Inclusion is a design choice, not an afterthought. Before your group dives into brainstorming, run a 30-second Access Check: (1) Are we speaking one at a time with breathing room for AAC, signing, and thinking? (2) Do we have a text or visual lane—a shared doc, mini whiteboard, or sticky notes—alongside spoken talk? (3) Are we looking at and addressing every teammate directly rather than talking past them? When the setup fits everyone, the group gets smarter ideas. Listen or read along; use a key word, tap, or card when ready.",
-    "Inclusion is a design choice, not an afterthought. Before your group dives into brainstorming, run a 30-second Access Check: (1) Are we speaking one at a time with breathing room for AAC, signing, and thinking? (2) Do we have a text or visual lane—a shared doc, mini whiteboard, or sticky notes—alongside spoken talk? (3) Are we looking at and addressing every teammate directly rather than talking past them? When the setup fits everyone, the group gets smarter ideas. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful communication-access planning cards (speech, writing, AAC, signing, visual turn cues) and group charter sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Inclusion is a design choice, not an afterthought. Before your group dives into brainstorming, run a 30-second Access Check: (1) Are we speaking one at a time with breathing room for AAC, signing, and thinking? (2) Do we have a text or visual lane—a shared doc, mini whiteboard, or sticky notes—alongside spoken talk? (3) Are we looking at and addressing every teammate directly rather than talking past them? When the setup fits everyone, the group gets smarter ideas.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-include-communication-styles-transfer", title: "Include every communication style: at a student-council planning huddle",
     skillId: S_aivoSel7IncludeCommunicationStyles, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -469,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "At a middle-school student council huddle planning spirit week, members include spoken talkers, a member who types into a shared tablet doc, and a member who uses sign. Which facilitation move makes the huddle truly inclusive? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a middle-school student council huddle planning spirit week, members include spoken talkers, a member who types into a shared tablet doc, and a member who uses sign. Which facilitation move makes the huddle truly inclusive? Answer with a single key word, number, tap, or card choice.",
-    "At a middle-school student council huddle planning spirit week, members include spoken talkers, a member who types into a shared tablet doc, and a member who uses sign. Which facilitation move makes the huddle truly inclusive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful communication-access planning cards (speech, writing, AAC, signing, visual turn cues) and group charter sheet on the desk, at a middle-school student council huddle planning spirit week, members include spoken talkers, a member who types into a shared tablet doc, and a member who uses sign. Which facilitation move makes the huddle truly inclusive? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-include-communication-styles-show", title: "Include every communication style: show what you know",
     skillId: S_aivoSel7IncludeCommunicationStyles, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-include-communication-styles","rubric-cards","help-cards"],
@@ -483,10 +422,8 @@ const activities: Activity[] = [
   }, [
     "Which team charter best demonstrates understanding multiple communication styles and planning concrete group inclusion for each? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which team charter best demonstrates understanding multiple communication styles and planning concrete group inclusion for each? Answer with a single key word, number, tap, or card choice.",
-    "Which team charter best demonstrates understanding multiple communication styles and planning concrete group inclusion for each? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful communication-access planning cards (speech, writing, AAC, signing, visual turn cues) and group charter sheet on the desk, which team charter best demonstrates understanding multiple communication styles and planning concrete group inclusion for each? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-keep-distant-friendship-instruction", title: "Keep a friendship across distance: worked example",
     skillId: S_aivoSel7KeepDistantFriendship, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-keep-distant-friendship","steps"],
@@ -494,10 +431,8 @@ const activities: Activity[] = [
   }, [
     "In middle school, friendships get stretched when someone changes schools, switches sports teams, moves neighborhoods, or lands in different lunch periods. Friendships rarely fade because people stopped caring—they fade because daily hallway bumps vanish and nobody plans a new rhythm. Keeping a friendship strong across distance takes small, dependable contact: picking a realistic routine (like a Sunday photo swap, Tuesday gaming match, or monthly library hangout), keeping check-ins low-pressure, and adapting when schedules shift. Follow the worked example step by step; replay or pause any part before continuing.",
     "In middle school, friendships get stretched when someone changes schools, switches sports teams, moves neighborhoods, or lands in different lunch periods. Friendships rarely fade because people stopped caring—they fade because daily hallway bumps vanish and nobody plans a new rhythm. Keeping a friendship strong across distance takes small, dependable contact: picking a realistic routine (like a Sunday photo swap, Tuesday gaming match, or monthly library hangout), keeping check-ins low-pressure, and adapting when schedules shift. Listen or read along; use a key word, tap, or card when ready.",
-    "In middle school, friendships get stretched when someone changes schools, switches sports teams, moves neighborhoods, or lands in different lunch periods. Friendships rarely fade because people stopped caring—they fade because daily hallway bumps vanish and nobody plans a new rhythm. Keeping a friendship strong across distance takes small, dependable contact: picking a realistic routine (like a Sunday photo swap, Tuesday gaming match, or monthly library hangout), keeping check-ins low-pressure, and adapting when schedules shift. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful friendship-maintenance calendar, low-pressure check-in prompts, and shared-activity menu mirroring the lesson board while reading aloud; no response is required yet. Say: In middle school, friendships get stretched when someone changes schools, switches sports teams, moves neighborhoods, or lands in different lunch periods. Friendships rarely fade because people stopped caring—they fade because daily hallway bumps vanish and nobody plans a new rhythm. Keeping a friendship strong across distance takes small, dependable contact: picking a realistic routine (like a Sunday photo swap, Tuesday gaming match, or monthly library hangout), keeping check-ins low-pressure, and adapting when schedules shift.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-keep-distant-friendship-guided", title: "Keep a friendship across distance: guided practice",
     skillId: S_aivoSel7KeepDistantFriendship, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-keep-distant-friendship","steps"],
@@ -506,10 +441,8 @@ const activities: Activity[] = [
   }, [
     "After sixth grade, Tessa transfers to a magnet school across town while her close friend Zoe stays at their old school. Both feel sad about missing daily bus rides, and two weeks pass with zero messages. What plan keeps the friendship steady? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After sixth grade, Tessa transfers to a magnet school across town while her close friend Zoe stays at their old school. Both feel sad about missing daily bus rides, and two weeks pass with zero messages. What plan keeps the friendship steady? Answer with a single key word, number, tap, or card choice.",
-    "After sixth grade, Tessa transfers to a magnet school across town while her close friend Zoe stays at their old school. Both feel sad about missing daily bus rides, and two weeks pass with zero messages. What plan keeps the friendship steady? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful friendship-maintenance calendar, low-pressure check-in prompts, and shared-activity menu on the desk, after sixth grade, Tessa transfers to a magnet school across town while her close friend Zoe stays at their old school. Both feel sad about missing daily bus rides, and two weeks pass with zero messages. What plan keeps the friendship steady? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-keep-distant-friendship-independent", title: "Keep a friendship across distance: independent check",
     skillId: S_aivoSel7KeepDistantFriendship, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-keep-distant-friendship"],
@@ -519,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "Leo moved off the travel basketball roster onto the school track team, so he no longer sees his friend Marcus four evenings a week. Which check-in keeps their connection alive realistically? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Leo moved off the travel basketball roster onto the school track team, so he no longer sees his friend Marcus four evenings a week. Which check-in keeps their connection alive realistically? Answer with a single key word, number, tap, or card choice.",
-    "Leo moved off the travel basketball roster onto the school track team, so he no longer sees his friend Marcus four evenings a week. Which check-in keeps their connection alive realistically? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful friendship-maintenance calendar, low-pressure check-in prompts, and shared-activity menu on the desk, leo moved off the travel basketball roster onto the school track team, so he no longer sees his friend Marcus four evenings a week. Which check-in keeps their connection alive realistically? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-keep-distant-friendship-match", title: "Keep a friendship across distance: sort and match",
     skillId: S_aivoSel7KeepDistantFriendship, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-keep-distant-friendship"],
@@ -537,10 +468,8 @@ const activities: Activity[] = [
   }, [
     "Sort each habit into whether it sustains a long-distance friendship or lets it drift. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each habit into whether it sustains a long-distance friendship or lets it drift. Tap, slide, or name each matching pair.",
-    "Sort each habit into whether it sustains a long-distance friendship or lets it drift. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful friendship-maintenance calendar, low-pressure check-in prompts, and shared-activity menu on the desk, sort each habit into whether it sustains a long-distance friendship or lets it drift. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-keep-distant-friendship-check", title: "Keep a friendship across distance: formative check",
     skillId: S_aivoSel7KeepDistantFriendship, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-keep-distant-friendship","rubric-cards"],
@@ -550,10 +479,8 @@ const activities: Activity[] = [
   }, [
     "When Amir texts his old teammate Devon, Devon replies two days later saying soccer and math kept him swamped. What is the healthiest read of Devon's reply? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When Amir texts his old teammate Devon, Devon replies two days later saying soccer and math kept him swamped. What is the healthiest read of Devon's reply? Answer with a single key word, number, tap, or card choice.",
-    "When Amir texts his old teammate Devon, Devon replies two days later saying soccer and math kept him swamped. What is the healthiest read of Devon's reply? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful friendship-maintenance calendar, low-pressure check-in prompts, and shared-activity menu on the desk, when Amir texts his old teammate Devon, Devon replies two days later saying soccer and math kept him swamped. What is the healthiest read of Devon's reply? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-keep-distant-friendship-reteach", title: "Keep a friendship across distance: another way in",
     skillId: S_aivoSel7KeepDistantFriendship, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-keep-distant-friendship","steps"],
@@ -561,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "When you share a school hallway, proximity does the work of staying in touch for free. Once distance shows up, intention replaces proximity. Build a simple three-part bridge: (1) Pick one realistic cadence—weekly text check-in, biweekly game night, or monthly hangout; (2) Mix tiny low-effort touches (sharing a book quote, meme, or doodle) with occasional real-time talks; (3) Give grace when replies take a day or two. Steady small sparks beat rare grand promises. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you share a school hallway, proximity does the work of staying in touch for free. Once distance shows up, intention replaces proximity. Build a simple three-part bridge: (1) Pick one realistic cadence—weekly text check-in, biweekly game night, or monthly hangout; (2) Mix tiny low-effort touches (sharing a book quote, meme, or doodle) with occasional real-time talks; (3) Give grace when replies take a day or two. Steady small sparks beat rare grand promises. Listen or read along; use a key word, tap, or card when ready.",
-    "When you share a school hallway, proximity does the work of staying in touch for free. Once distance shows up, intention replaces proximity. Build a simple three-part bridge: (1) Pick one realistic cadence—weekly text check-in, biweekly game night, or monthly hangout; (2) Mix tiny low-effort touches (sharing a book quote, meme, or doodle) with occasional real-time talks; (3) Give grace when replies take a day or two. Steady small sparks beat rare grand promises. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful friendship-maintenance calendar, low-pressure check-in prompts, and shared-activity menu mirroring the lesson board while reading aloud; no response is required yet. Say: When you share a school hallway, proximity does the work of staying in touch for free. Once distance shows up, intention replaces proximity. Build a simple three-part bridge: (1) Pick one realistic cadence—weekly text check-in, biweekly game night, or monthly hangout; (2) Mix tiny low-effort touches (sharing a book quote, meme, or doodle) with occasional real-time talks; (3) Give grace when replies take a day or two. Steady small sparks beat rare grand promises.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-keep-distant-friendship-transfer", title: "Keep a friendship across distance: after moving to a new neighborhood",
     skillId: S_aivoSel7KeepDistantFriendship, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -575,10 +500,8 @@ const activities: Activity[] = [
   }, [
     "Over the summer, Nadia moves forty minutes away from her longtime coding-club friend Priya. Both have packed seventh-grade schedules starting in September. Which maintenance plan is most sustainable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over the summer, Nadia moves forty minutes away from her longtime coding-club friend Priya. Both have packed seventh-grade schedules starting in September. Which maintenance plan is most sustainable? Answer with a single key word, number, tap, or card choice.",
-    "Over the summer, Nadia moves forty minutes away from her longtime coding-club friend Priya. Both have packed seventh-grade schedules starting in September. Which maintenance plan is most sustainable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful friendship-maintenance calendar, low-pressure check-in prompts, and shared-activity menu on the desk, over the summer, Nadia moves forty minutes away from her longtime coding-club friend Priya. Both have packed seventh-grade schedules starting in September. Which maintenance plan is most sustainable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-keep-distant-friendship-show", title: "Keep a friendship across distance: show what you know",
     skillId: S_aivoSel7KeepDistantFriendship, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-keep-distant-friendship","rubric-cards","help-cards"],
@@ -589,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "Which friendship plan shows mastery of maintaining a peer connection across a major change like switching schools or teams? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which friendship plan shows mastery of maintaining a peer connection across a major change like switching schools or teams? Answer with a single key word, number, tap, or card choice.",
-    "Which friendship plan shows mastery of maintaining a peer connection across a major change like switching schools or teams? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful friendship-maintenance calendar, low-pressure check-in prompts, and shared-activity menu on the desk, which friendship plan shows mastery of maintaining a peer connection across a major change like switching schools or teams? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-loyalty-versus-rules-instruction", title: "Friend or rule? Decide and defend: worked example",
     skillId: S_aivoSel7LoyaltyVersusRules, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-loyalty-versus-rules","steps"],
@@ -600,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "One of the toughest seventh-grade dilemmas happens when loyalty to a friend collides with a school rule, fairness, or someone else's safety. Real loyalty does not mean helping a friend do harm or lying yourself into serious trouble—sometimes caring about a friend means refusing to cover for cheating or speaking up when a leaked secret could hurt someone. To decide clearly, weigh four questions: Who could get hurt? What rule or trust is broken? Can I talk directly to my friend first? And can I stand behind my reasoning tomorrow? Follow the worked example step by step; replay or pause any part before continuing.",
     "One of the toughest seventh-grade dilemmas happens when loyalty to a friend collides with a school rule, fairness, or someone else's safety. Real loyalty does not mean helping a friend do harm or lying yourself into serious trouble—sometimes caring about a friend means refusing to cover for cheating or speaking up when a leaked secret could hurt someone. To decide clearly, weigh four questions: Who could get hurt? What rule or trust is broken? Can I talk directly to my friend first? And can I stand behind my reasoning tomorrow? Listen or read along; use a key word, tap, or card when ready.",
-    "One of the toughest seventh-grade dilemmas happens when loyalty to a friend collides with a school rule, fairness, or someone else's safety. Real loyalty does not mean helping a friend do harm or lying yourself into serious trouble—sometimes caring about a friend means refusing to cover for cheating or speaking up when a leaked secret could hurt someone. To decide clearly, weigh four questions: Who could get hurt? What rule or trust is broken? Can I talk directly to my friend first? And can I stand behind my reasoning tomorrow? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ethical dilemma cards, values-vs-harm weighing chart, and reasoning stems mirroring the lesson board while reading aloud; no response is required yet. Say: One of the toughest seventh-grade dilemmas happens when loyalty to a friend collides with a school rule, fairness, or someone else's safety. Real loyalty does not mean helping a friend do harm or lying yourself into serious trouble—sometimes caring about a friend means refusing to cover for cheating or speaking up when a leaked secret could hurt someone. To decide clearly, weigh four questions: Who could get hurt? What rule or trust is broken? Can I talk directly to my friend first? And can I stand behind my reasoning tomorrow?",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-loyalty-versus-rules-guided", title: "Friend or rule? Decide and defend: guided practice",
     skillId: S_aivoSel7LoyaltyVersusRules, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-loyalty-versus-rules","steps"],
@@ -612,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "Before a major seventh-grade science test, Owen discovers his close friend Eli snapped a photo of the teacher's answer key on the desk and offers to share it. Owen values loyalty AND fairness. Which decision balances honest reasoning with real friendship? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a major seventh-grade science test, Owen discovers his close friend Eli snapped a photo of the teacher's answer key on the desk and offers to share it. Owen values loyalty AND fairness. Which decision balances honest reasoning with real friendship? Answer with a single key word, number, tap, or card choice.",
-    "Before a major seventh-grade science test, Owen discovers his close friend Eli snapped a photo of the teacher's answer key on the desk and offers to share it. Owen values loyalty AND fairness. Which decision balances honest reasoning with real friendship? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ethical dilemma cards, values-vs-harm weighing chart, and reasoning stems on the desk, before a major seventh-grade science test, Owen discovers his close friend Eli snapped a photo of the teacher's answer key on the desk and offers to share it. Owen values loyalty AND fairness. Which decision balances honest reasoning with real friendship? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-loyalty-versus-rules-independent", title: "Friend or rule? Decide and defend: independent check",
     skillId: S_aivoSel7LoyaltyVersusRules, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-loyalty-versus-rules"],
@@ -625,10 +542,8 @@ const activities: Activity[] = [
   }, [
     "During lunch, Mia learns that her friend group is about to repost an embarrassing private screenshot of a classmate who trusted one of them with a secret. Mia worries speaking up might make her friends annoyed. Which action defends ethical reasoning over blind group loyalty? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During lunch, Mia learns that her friend group is about to repost an embarrassing private screenshot of a classmate who trusted one of them with a secret. Mia worries speaking up might make her friends annoyed. Which action defends ethical reasoning over blind group loyalty? Answer with a single key word, number, tap, or card choice.",
-    "During lunch, Mia learns that her friend group is about to repost an embarrassing private screenshot of a classmate who trusted one of them with a secret. Mia worries speaking up might make her friends annoyed. Which action defends ethical reasoning over blind group loyalty? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ethical dilemma cards, values-vs-harm weighing chart, and reasoning stems on the desk, during lunch, Mia learns that her friend group is about to repost an embarrassing private screenshot of a classmate who trusted one of them with a secret. Mia worries speaking up might make her friends annoyed. Which action defends ethical reasoning over blind group loyalty? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-loyalty-versus-rules-match", title: "Friend or rule? Decide and defend: sort and match",
     skillId: S_aivoSel7LoyaltyVersusRules, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-loyalty-versus-rules"],
@@ -643,10 +558,8 @@ const activities: Activity[] = [
   }, [
     "Sort each loyalty-versus-rules dilemma by the key principle that guides a responsible decision. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each loyalty-versus-rules dilemma by the key principle that guides a responsible decision. Tap, slide, or name each matching pair.",
-    "Sort each loyalty-versus-rules dilemma by the key principle that guides a responsible decision. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful ethical dilemma cards, values-vs-harm weighing chart, and reasoning stems on the desk, sort each loyalty-versus-rules dilemma by the key principle that guides a responsible decision. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-loyalty-versus-rules-check", title: "Friend or rule? Decide and defend: formative check",
     skillId: S_aivoSel7LoyaltyVersusRules, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-loyalty-versus-rules","rubric-cards"],
@@ -656,10 +569,8 @@ const activities: Activity[] = [
   }, [
     "Why is checking 'Who gets harmed if I stay silent or go along?' a stronger test than 'Will my friend be mad at me for five minutes?' Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is checking 'Who gets harmed if I stay silent or go along?' a stronger test than 'Will my friend be mad at me for five minutes?' Answer with a single key word, number, tap, or card choice.",
-    "Why is checking 'Who gets harmed if I stay silent or go along?' a stronger test than 'Will my friend be mad at me for five minutes?' Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ethical dilemma cards, values-vs-harm weighing chart, and reasoning stems on the desk, why is checking 'Who gets harmed if I stay silent or go along?' a stronger test than 'Will my friend be mad at me for five minutes?' Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-loyalty-versus-rules-reteach", title: "Friend or rule? Decide and defend: another way in",
     skillId: S_aivoSel7LoyaltyVersusRules, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-loyalty-versus-rules","steps"],
@@ -667,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "When loyalty and rules collide, pause and separate false loyalty from real loyalty. False loyalty says 'Cover for me no matter who gets hurt.' Real loyalty says 'I care about you enough to be honest with you—and I won't help hurt someone else.' Run a three-step check: (1) Is anyone's safety or dignity at risk? If yes, safety wins every time. (2) Can I talk straight to my friend first and urge them to fix it? (3) Can I explain my call clearly without hiding? If you can defend your reasoning out loud, you are on solid ground. Follow the worked example step by step; replay or pause any part before continuing.",
     "When loyalty and rules collide, pause and separate false loyalty from real loyalty. False loyalty says 'Cover for me no matter who gets hurt.' Real loyalty says 'I care about you enough to be honest with you—and I won't help hurt someone else.' Run a three-step check: (1) Is anyone's safety or dignity at risk? If yes, safety wins every time. (2) Can I talk straight to my friend first and urge them to fix it? (3) Can I explain my call clearly without hiding? If you can defend your reasoning out loud, you are on solid ground. Listen or read along; use a key word, tap, or card when ready.",
-    "When loyalty and rules collide, pause and separate false loyalty from real loyalty. False loyalty says 'Cover for me no matter who gets hurt.' Real loyalty says 'I care about you enough to be honest with you—and I won't help hurt someone else.' Run a three-step check: (1) Is anyone's safety or dignity at risk? If yes, safety wins every time. (2) Can I talk straight to my friend first and urge them to fix it? (3) Can I explain my call clearly without hiding? If you can defend your reasoning out loud, you are on solid ground. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ethical dilemma cards, values-vs-harm weighing chart, and reasoning stems mirroring the lesson board while reading aloud; no response is required yet. Say: When loyalty and rules collide, pause and separate false loyalty from real loyalty. False loyalty says 'Cover for me no matter who gets hurt.' Real loyalty says 'I care about you enough to be honest with you—and I won't help hurt someone else.' Run a three-step check: (1) Is anyone's safety or dignity at risk? If yes, safety wins every time. (2) Can I talk straight to my friend first and urge them to fix it? (3) Can I explain my call clearly without hiding? If you can defend your reasoning out loud, you are on solid ground.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-loyalty-versus-rules-transfer", title: "Friend or rule? Decide and defend: at a neighborhood robotics scrimmage",
     skillId: S_aivoSel7LoyaltyVersusRules, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -681,10 +590,8 @@ const activities: Activity[] = [
   }, [
     "At a weekend robotics scrimmage, Jamal sees his close teammate quietly swap in an oversize motor that breaks tournament rules right before inspection. Which move applies responsible loyalty-versus-rules reasoning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a weekend robotics scrimmage, Jamal sees his close teammate quietly swap in an oversize motor that breaks tournament rules right before inspection. Which move applies responsible loyalty-versus-rules reasoning? Answer with a single key word, number, tap, or card choice.",
-    "At a weekend robotics scrimmage, Jamal sees his close teammate quietly swap in an oversize motor that breaks tournament rules right before inspection. Which move applies responsible loyalty-versus-rules reasoning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ethical dilemma cards, values-vs-harm weighing chart, and reasoning stems on the desk, at a weekend robotics scrimmage, Jamal sees his close teammate quietly swap in an oversize motor that breaks tournament rules right before inspection. Which move applies responsible loyalty-versus-rules reasoning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-loyalty-versus-rules-show", title: "Friend or rule? Decide and defend: show what you know",
     skillId: S_aivoSel7LoyaltyVersusRules, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-loyalty-versus-rules","rubric-cards","help-cards"],
@@ -695,10 +602,8 @@ const activities: Activity[] = [
   }, [
     "Sasha finds out a close friend took another student's earbuds from a locker as a 'prank' and plans to keep them overnight. Which decision and justification show full mastery of navigating loyalty versus rules? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sasha finds out a close friend took another student's earbuds from a locker as a 'prank' and plans to keep them overnight. Which decision and justification show full mastery of navigating loyalty versus rules? Answer with a single key word, number, tap, or card choice.",
-    "Sasha finds out a close friend took another student's earbuds from a locker as a 'prank' and plans to keep them overnight. Which decision and justification show full mastery of navigating loyalty versus rules? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ethical dilemma cards, values-vs-harm weighing chart, and reasoning stems on the desk, sasha finds out a close friend took another student's earbuds from a locker as a 'prank' and plans to keep them overnight. Which decision and justification show full mastery of navigating loyalty versus rules? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-mediate-peer-dispute-instruction", title: "Mediate between two classmates: worked example",
     skillId: S_aivoSel7MediatePeerDispute, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-mediate-peer-dispute","steps"],
@@ -706,10 +611,8 @@ const activities: Activity[] = [
   }, [
     "When two classmates are locked in a dispute, jumping in to pick a winner usually makes both sides angrier. A trained peer mediator stays neutral and guides the conversation through four steady steps: (1) Each side speaks without interruption about what happened and what they need; (2) Restate—summarize each person's main point accurately so both know they were heard; (3) Generate options—brainstorm two or three workable fixes together; (4) Agree—pick one specific plan both people accept and confirm who does what next. Follow the worked example step by step; replay or pause any part before continuing.",
     "When two classmates are locked in a dispute, jumping in to pick a winner usually makes both sides angrier. A trained peer mediator stays neutral and guides the conversation through four steady steps: (1) Each side speaks without interruption about what happened and what they need; (2) Restate—summarize each person's main point accurately so both know they were heard; (3) Generate options—brainstorm two or three workable fixes together; (4) Agree—pick one specific plan both people accept and confirm who does what next. Listen or read along; use a key word, tap, or card when ready.",
-    "When two classmates are locked in a dispute, jumping in to pick a winner usually makes both sides angrier. A trained peer mediator stays neutral and guides the conversation through four steady steps: (1) Each side speaks without interruption about what happened and what they need; (2) Restate—summarize each person's main point accurately so both know they were heard; (3) Generate options—brainstorm two or three workable fixes together; (4) Agree—pick one specific plan both people accept and confirm who does what next. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-step peer-mediation checklist (Each Speaks, Restate, Options, Agree) and neutral cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: When two classmates are locked in a dispute, jumping in to pick a winner usually makes both sides angrier. A trained peer mediator stays neutral and guides the conversation through four steady steps: (1) Each side speaks without interruption about what happened and what they need; (2) Restate—summarize each person's main point accurately so both know they were heard; (3) Generate options—brainstorm two or three workable fixes together; (4) Agree—pick one specific plan both people accept and confirm who does what next.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-mediate-peer-dispute-guided", title: "Mediate between two classmates: guided practice",
     skillId: S_aivoSel7MediatePeerDispute, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-mediate-peer-dispute","steps"],
@@ -718,10 +621,8 @@ const activities: Activity[] = [
   }, [
     "In art studio, Leo and Hannah are arguing over the only heavy-duty linoleum cutter. As a neutral peer mediator, Sofia has already let Leo explain his side without interruption. What is Sofia's correct next step in the four-step mediation sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In art studio, Leo and Hannah are arguing over the only heavy-duty linoleum cutter. As a neutral peer mediator, Sofia has already let Leo explain his side without interruption. What is Sofia's correct next step in the four-step mediation sequence? Answer with a single key word, number, tap, or card choice.",
-    "In art studio, Leo and Hannah are arguing over the only heavy-duty linoleum cutter. As a neutral peer mediator, Sofia has already let Leo explain his side without interruption. What is Sofia's correct next step in the four-step mediation sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-step peer-mediation checklist (Each Speaks, Restate, Options, Agree) and neutral cue cards on the desk, in art studio, Leo and Hannah are arguing over the only heavy-duty linoleum cutter. As a neutral peer mediator, Sofia has already let Leo explain his side without interruption. What is Sofia's correct next step in the four-step mediation sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-mediate-peer-dispute-independent", title: "Mediate between two classmates: independent check",
     skillId: S_aivoSel7MediatePeerDispute, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-mediate-peer-dispute"],
@@ -731,10 +632,8 @@ const activities: Activity[] = [
   }, [
     "Ben is mediating a dispute between Priya and Devon over how to split slides for a social studies deck. Both have spoken and Ben restated their needs: Priya wants clear deadlines and Devon wants a topic he enjoys researching. What belongs in Step 3 (Generate options)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ben is mediating a dispute between Priya and Devon over how to split slides for a social studies deck. Both have spoken and Ben restated their needs: Priya wants clear deadlines and Devon wants a topic he enjoys researching. What belongs in Step 3 (Generate options)? Answer with a single key word, number, tap, or card choice.",
-    "Ben is mediating a dispute between Priya and Devon over how to split slides for a social studies deck. Both have spoken and Ben restated their needs: Priya wants clear deadlines and Devon wants a topic he enjoys researching. What belongs in Step 3 (Generate options)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-step peer-mediation checklist (Each Speaks, Restate, Options, Agree) and neutral cue cards on the desk, ben is mediating a dispute between Priya and Devon over how to split slides for a social studies deck. Both have spoken and Ben restated their needs: Priya wants clear deadlines and Devon wants a topic he enjoys researching. What belongs in Step 3 (Generate options)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-mediate-peer-dispute-match", title: "Mediate between two classmates: sort and match",
     skillId: S_aivoSel7MediatePeerDispute, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-mediate-peer-dispute"],
@@ -749,10 +648,8 @@ const activities: Activity[] = [
   }, [
     "Match each mediator line to the exact step of the four-step peer-mediation process. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each mediator line to the exact step of the four-step peer-mediation process. Tap, slide, or name each matching pair.",
-    "Match each mediator line to the exact step of the four-step peer-mediation process. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-step peer-mediation checklist (Each Speaks, Restate, Options, Agree) and neutral cue cards on the desk, match each mediator line to the exact step of the four-step peer-mediation process. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-mediate-peer-dispute-check", title: "Mediate between two classmates: formative check",
     skillId: S_aivoSel7MediatePeerDispute, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-mediate-peer-dispute","rubric-cards"],
@@ -762,10 +659,8 @@ const activities: Activity[] = [
   }, [
     "During mediation, a peer mediator accidentally says, 'Honestly, Eli, you started this by taking the ball.' Why does that comment break the mediator role? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During mediation, a peer mediator accidentally says, 'Honestly, Eli, you started this by taking the ball.' Why does that comment break the mediator role? Answer with a single key word, number, tap, or card choice.",
-    "During mediation, a peer mediator accidentally says, 'Honestly, Eli, you started this by taking the ball.' Why does that comment break the mediator role? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-step peer-mediation checklist (Each Speaks, Restate, Options, Agree) and neutral cue cards on the desk, during mediation, a peer mediator accidentally says, 'Honestly, Eli, you started this by taking the ball.' Why does that comment break the mediator role? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-mediate-peer-dispute-reteach", title: "Mediate between two classmates: another way in",
     skillId: S_aivoSel7MediatePeerDispute, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-mediate-peer-dispute","steps"],
@@ -773,10 +668,8 @@ const activities: Activity[] = [
   }, [
     "Think of a peer mediator as a referee for the conversation, not a judge handing out sentences. Keep the four steps on one sticky note: Hear Both -> Mirror Both -> Brainstorm -> Lock In. During Hear Both, guard uninterrupted turns (spoken, written, signed, or AAC). During Mirror Both, use neutral language with zero blame. During Brainstorm, invite ideas from the two classmates rather than imposing yours. During Lock In, confirm a concrete agreement both sides actually accept. Note: if a dispute involves bullying, threats, or physical harm, hand it straight to a trusted adult rather than mediating it yourself. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a peer mediator as a referee for the conversation, not a judge handing out sentences. Keep the four steps on one sticky note: Hear Both -> Mirror Both -> Brainstorm -> Lock In. During Hear Both, guard uninterrupted turns (spoken, written, signed, or AAC). During Mirror Both, use neutral language with zero blame. During Brainstorm, invite ideas from the two classmates rather than imposing yours. During Lock In, confirm a concrete agreement both sides actually accept. Note: if a dispute involves bullying, threats, or physical harm, hand it straight to a trusted adult rather than mediating it yourself. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a peer mediator as a referee for the conversation, not a judge handing out sentences. Keep the four steps on one sticky note: Hear Both -> Mirror Both -> Brainstorm -> Lock In. During Hear Both, guard uninterrupted turns (spoken, written, signed, or AAC). During Mirror Both, use neutral language with zero blame. During Brainstorm, invite ideas from the two classmates rather than imposing yours. During Lock In, confirm a concrete agreement both sides actually accept. Note: if a dispute involves bullying, threats, or physical harm, hand it straight to a trusted adult rather than mediating it yourself. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-step peer-mediation checklist (Each Speaks, Restate, Options, Agree) and neutral cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a peer mediator as a referee for the conversation, not a judge handing out sentences. Keep the four steps on one sticky note: Hear Both -> Mirror Both -> Brainstorm -> Lock In. During Hear Both, guard uninterrupted turns (spoken, written, signed, or AAC). During Mirror Both, use neutral language with zero blame. During Brainstorm, invite ideas from the two classmates rather than imposing yours. During Lock In, confirm a concrete agreement both sides actually accept. Note: if a dispute involves bullying, threats, or physical harm, hand it straight to a trusted adult rather than mediating it yourself.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-mediate-peer-dispute-transfer", title: "Mediate between two classmates: at the robotics practice table",
     skillId: S_aivoSel7MediatePeerDispute, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -787,10 +680,8 @@ const activities: Activity[] = [
   }, [
     "Two younger club members clash over who gets to drive the practice robot first during a 30-minute session. As an older student mediator, Amir runs the four steps cleanly. Which closing question completes Step 4 (Agree)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two younger club members clash over who gets to drive the practice robot first during a 30-minute session. As an older student mediator, Amir runs the four steps cleanly. Which closing question completes Step 4 (Agree)? Answer with a single key word, number, tap, or card choice.",
-    "Two younger club members clash over who gets to drive the practice robot first during a 30-minute session. As an older student mediator, Amir runs the four steps cleanly. Which closing question completes Step 4 (Agree)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-step peer-mediation checklist (Each Speaks, Restate, Options, Agree) and neutral cue cards on the desk, two younger club members clash over who gets to drive the practice robot first during a 30-minute session. As an older student mediator, Amir runs the four steps cleanly. Which closing question completes Step 4 (Agree)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-mediate-peer-dispute-show", title: "Mediate between two classmates: show what you know",
     skillId: S_aivoSel7MediatePeerDispute, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-mediate-peer-dispute","rubric-cards","help-cards"],
@@ -801,10 +692,8 @@ const activities: Activity[] = [
   }, [
     "Which sequence accurately demonstrates all four peer-mediation steps without taking a side? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sequence accurately demonstrates all four peer-mediation steps without taking a side? Answer with a single key word, number, tap, or card choice.",
-    "Which sequence accurately demonstrates all four peer-mediation steps without taking a side? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-step peer-mediation checklist (Each Speaks, Restate, Options, Agree) and neutral cue cards on the desk, which sequence accurately demonstrates all four peer-mediation steps without taking a side? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-pick-the-channel-instruction", title: "Pick the channel for hard talks: worked example",
     skillId: S_aivoSel7PickTheChannel, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-pick-the-channel","steps"],
@@ -812,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "Every message carries an emotional weight, and matching that weight to the right communication channel prevents unnecessary blowups. Quick logistics like 'Meet by door B at 3:15' belong in text. Hard conversations—such as repairing a misunderstanding, giving honest feedback to a friend, or clearing up hurt feelings—deserve face-to-face talk or a voice/video call where tone, pacing, and expressions come through (with written notes or AAC honored whenever live speech is not accessible). Walking in with one planned opening line keeps the talk steady from the very first sentence. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every message carries an emotional weight, and matching that weight to the right communication channel prevents unnecessary blowups. Quick logistics like 'Meet by door B at 3:15' belong in text. Hard conversations—such as repairing a misunderstanding, giving honest feedback to a friend, or clearing up hurt feelings—deserve face-to-face talk or a voice/video call where tone, pacing, and expressions come through (with written notes or AAC honored whenever live speech is not accessible). Walking in with one planned opening line keeps the talk steady from the very first sentence. Listen or read along; use a key word, tap, or card when ready.",
-    "Every message carries an emotional weight, and matching that weight to the right communication channel prevents unnecessary blowups. Quick logistics like 'Meet by door B at 3:15' belong in text. Hard conversations—such as repairing a misunderstanding, giving honest feedback to a friend, or clearing up hurt feelings—deserve face-to-face talk or a voice/video call where tone, pacing, and expressions come through (with written notes or AAC honored whenever live speech is not accessible). Walking in with one planned opening line keeps the talk steady from the very first sentence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful communication-channel matrix (text, voice call, face-to-face, written note) and opener planning cards mirroring the lesson board while reading aloud; no response is required yet. Say: Every message carries an emotional weight, and matching that weight to the right communication channel prevents unnecessary blowups. Quick logistics like 'Meet by door B at 3:15' belong in text. Hard conversations—such as repairing a misunderstanding, giving honest feedback to a friend, or clearing up hurt feelings—deserve face-to-face talk or a voice/video call where tone, pacing, and expressions come through (with written notes or AAC honored whenever live speech is not accessible). Walking in with one planned opening line keeps the talk steady from the very first sentence.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-pick-the-channel-guided", title: "Pick the channel for hard talks: guided practice",
     skillId: S_aivoSel7PickTheChannel, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-pick-the-channel","steps"],
@@ -824,10 +711,8 @@ const activities: Activity[] = [
   }, [
     "Maya felt stung when her close friend Nadia left her out of a weekend library study group and posted photos afterward. Maya wants to talk honestly without starting a text war. Which channel and planned opener fit best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya felt stung when her close friend Nadia left her out of a weekend library study group and posted photos afterward. Maya wants to talk honestly without starting a text war. Which channel and planned opener fit best? Answer with a single key word, number, tap, or card choice.",
-    "Maya felt stung when her close friend Nadia left her out of a weekend library study group and posted photos afterward. Maya wants to talk honestly without starting a text war. Which channel and planned opener fit best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful communication-channel matrix (text, voice call, face-to-face, written note) and opener planning cards on the desk, maya felt stung when her close friend Nadia left her out of a weekend library study group and posted photos afterward. Maya wants to talk honestly without starting a text war. Which channel and planned opener fit best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-pick-the-channel-independent", title: "Pick the channel for hard talks: independent check",
     skillId: S_aivoSel7PickTheChannel, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-pick-the-channel"],
@@ -837,10 +722,8 @@ const activities: Activity[] = [
   }, [
     "Diego needs to tell his science teacher that he is struggling to keep up with lab partner pace and needs a check-in. Which channel-and-opener combo fits this conversation well? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Diego needs to tell his science teacher that he is struggling to keep up with lab partner pace and needs a check-in. Which channel-and-opener combo fits this conversation well? Answer with a single key word, number, tap, or card choice.",
-    "Diego needs to tell his science teacher that he is struggling to keep up with lab partner pace and needs a check-in. Which channel-and-opener combo fits this conversation well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful communication-channel matrix (text, voice call, face-to-face, written note) and opener planning cards on the desk, diego needs to tell his science teacher that he is struggling to keep up with lab partner pace and needs a check-in. Which channel-and-opener combo fits this conversation well? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-pick-the-channel-match", title: "Pick the channel for hard talks: sort and match",
     skillId: S_aivoSel7PickTheChannel, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-pick-the-channel"],
@@ -855,10 +738,8 @@ const activities: Activity[] = [
   }, [
     "Match each middle-school message with the channel that fits its emotional weight best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each middle-school message with the channel that fits its emotional weight best. Tap, slide, or name each matching pair.",
-    "Match each middle-school message with the channel that fits its emotional weight best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful communication-channel matrix (text, voice call, face-to-face, written note) and opener planning cards on the desk, match each middle-school message with the channel that fits its emotional weight best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-pick-the-channel-check", title: "Pick the channel for hard talks: formative check",
     skillId: S_aivoSel7PickTheChannel, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-pick-the-channel","rubric-cards"],
@@ -868,10 +749,8 @@ const activities: Activity[] = [
   }, [
     "Why is preparing a planned opening line before a hard face-to-face talk so helpful? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is preparing a planned opening line before a hard face-to-face talk so helpful? Answer with a single key word, number, tap, or card choice.",
-    "Why is preparing a planned opening line before a hard face-to-face talk so helpful? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful communication-channel matrix (text, voice call, face-to-face, written note) and opener planning cards on the desk, why is preparing a planned opening line before a hard face-to-face talk so helpful? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-pick-the-channel-reteach", title: "Pick the channel for hard talks: another way in",
     skillId: S_aivoSel7PickTheChannel, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-pick-the-channel","steps"],
@@ -879,10 +758,8 @@ const activities: Activity[] = [
   }, [
     "Before sending a tough message, run the Channel Check: 'Is this quick logistics or real feelings?' Logistics go on text; feelings and repairs go to face-to-face, voice, video, or a pre-planned AAC/written conversation in private. Next, draft ONE calm opening sentence using 'I' language and a clear topic: 'Hey, do you have five minutes? I wanted to clear up what happened in rehearsal so it doesn't stay awkward.' A calm opener lowers defenses on both sides. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before sending a tough message, run the Channel Check: 'Is this quick logistics or real feelings?' Logistics go on text; feelings and repairs go to face-to-face, voice, video, or a pre-planned AAC/written conversation in private. Next, draft ONE calm opening sentence using 'I' language and a clear topic: 'Hey, do you have five minutes? I wanted to clear up what happened in rehearsal so it doesn't stay awkward.' A calm opener lowers defenses on both sides. Listen or read along; use a key word, tap, or card when ready.",
-    "Before sending a tough message, run the Channel Check: 'Is this quick logistics or real feelings?' Logistics go on text; feelings and repairs go to face-to-face, voice, video, or a pre-planned AAC/written conversation in private. Next, draft ONE calm opening sentence using 'I' language and a clear topic: 'Hey, do you have five minutes? I wanted to clear up what happened in rehearsal so it doesn't stay awkward.' A calm opener lowers defenses on both sides. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful communication-channel matrix (text, voice call, face-to-face, written note) and opener planning cards mirroring the lesson board while reading aloud; no response is required yet. Say: Before sending a tough message, run the Channel Check: 'Is this quick logistics or real feelings?' Logistics go on text; feelings and repairs go to face-to-face, voice, video, or a pre-planned AAC/written conversation in private. Next, draft ONE calm opening sentence using 'I' language and a clear topic: 'Hey, do you have five minutes? I wanted to clear up what happened in rehearsal so it doesn't stay awkward.' A calm opener lowers defenses on both sides.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-pick-the-channel-transfer", title: "Pick the channel for hard talks: after a youth-orchestra seating change",
     skillId: S_aivoSel7PickTheChannel, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -893,10 +770,8 @@ const activities: Activity[] = [
   }, [
     "After orchestra chair placements change, Chloe feels awkward around her stand partner Liam, who moved up to first chair and thinks Chloe is angry with him. Which channel and opener clear the air cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After orchestra chair placements change, Chloe feels awkward around her stand partner Liam, who moved up to first chair and thinks Chloe is angry with him. Which channel and opener clear the air cleanly? Answer with a single key word, number, tap, or card choice.",
-    "After orchestra chair placements change, Chloe feels awkward around her stand partner Liam, who moved up to first chair and thinks Chloe is angry with him. Which channel and opener clear the air cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful communication-channel matrix (text, voice call, face-to-face, written note) and opener planning cards on the desk, after orchestra chair placements change, Chloe feels awkward around her stand partner Liam, who moved up to first chair and thinks Chloe is angry with him. Which channel and opener clear the air cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-pick-the-channel-show", title: "Pick the channel for hard talks: show what you know",
     skillId: S_aivoSel7PickTheChannel, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-pick-the-channel","rubric-cards","help-cards"],
@@ -907,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "Eli wants to tell a close friend that a recurring joke about Eli's stutter has started bothering him. Which plan demonstrates full mastery of picking the right channel and opening line? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Eli wants to tell a close friend that a recurring joke about Eli's stutter has started bothering him. Which plan demonstrates full mastery of picking the right channel and opening line? Answer with a single key word, number, tap, or card choice.",
-    "Eli wants to tell a close friend that a recurring joke about Eli's stutter has started bothering him. Which plan demonstrates full mastery of picking the right channel and opening line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful communication-channel matrix (text, voice call, face-to-face, written note) and opener planning cards on the desk, eli wants to tell a close friend that a recurring joke about Eli's stutter has started bothering him. Which plan demonstrates full mastery of picking the right channel and opening line? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rank-top-stressors-instruction", title: "Rank my stressors: worked example",
     skillId: S_aivoSel7RankTopStressors, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-rank-top-stressors","steps"],
@@ -918,10 +791,8 @@ const activities: Activity[] = [
   }, [
     "When life feels stressful in seventh grade, everything can merge into one heavy cloud called 'school is too much.' Keeping a simple two-week stress log turns that fog into concrete patterns you can actually rank by weight. Once your top stressors are ranked, sort each one into two honest columns: stressors you CAN change or influence (like starting study prep earlier, muting late-night alerts, or asking for extended directions) versus stressors you CANNOT directly control (like weather, another student's mood, or a district schedule). Spending your energy on the changeable column brings real relief. Follow the worked example step by step; replay or pause any part before continuing.",
     "When life feels stressful in seventh grade, everything can merge into one heavy cloud called 'school is too much.' Keeping a simple two-week stress log turns that fog into concrete patterns you can actually rank by weight. Once your top stressors are ranked, sort each one into two honest columns: stressors you CAN change or influence (like starting study prep earlier, muting late-night alerts, or asking for extended directions) versus stressors you CANNOT directly control (like weather, another student's mood, or a district schedule). Spending your energy on the changeable column brings real relief. Listen or read along; use a key word, tap, or card when ready.",
-    "When life feels stressful in seventh grade, everything can merge into one heavy cloud called 'school is too much.' Keeping a simple two-week stress log turns that fog into concrete patterns you can actually rank by weight. Once your top stressors are ranked, sort each one into two honest columns: stressors you CAN change or influence (like starting study prep earlier, muting late-night alerts, or asking for extended directions) versus stressors you CANNOT directly control (like weather, another student's mood, or a district schedule). Spending your energy on the changeable column brings real relief. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-week stressor log, ranking strip (high to low impact), and Control Circle chart (can change vs. cannot change) mirroring the lesson board while reading aloud; no response is required yet. Say: When life feels stressful in seventh grade, everything can merge into one heavy cloud called 'school is too much.' Keeping a simple two-week stress log turns that fog into concrete patterns you can actually rank by weight. Once your top stressors are ranked, sort each one into two honest columns: stressors you CAN change or influence (like starting study prep earlier, muting late-night alerts, or asking for extended directions) versus stressors you CANNOT directly control (like weather, another student's mood, or a district schedule). Spending your energy on the changeable column brings real relief.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rank-top-stressors-guided", title: "Rank my stressors: guided practice",
     skillId: S_aivoSel7RankTopStressors, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-rank-top-stressors","steps"],
@@ -930,10 +801,8 @@ const activities: Activity[] = [
   }, [
     "After logging stress for two weeks, Hannah lists her top four stressors: (1) staying up past 11:00 p.m. scrolling, (2) loud hallway crowds between periods, (3) unexpected fire drills, and (4) rushing math homework on the morning bus. Which items belong in her 'Can Change or Influence' column? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After logging stress for two weeks, Hannah lists her top four stressors: (1) staying up past 11:00 p.m. scrolling, (2) loud hallway crowds between periods, (3) unexpected fire drills, and (4) rushing math homework on the morning bus. Which items belong in her 'Can Change or Influence' column? Answer with a single key word, number, tap, or card choice.",
-    "After logging stress for two weeks, Hannah lists her top four stressors: (1) staying up past 11:00 p.m. scrolling, (2) loud hallway crowds between periods, (3) unexpected fire drills, and (4) rushing math homework on the morning bus. Which items belong in her 'Can Change or Influence' column? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week stressor log, ranking strip (high to low impact), and Control Circle chart (can change vs. cannot change) on the desk, after logging stress for two weeks, Hannah lists her top four stressors: (1) staying up past 11:00 p.m. scrolling, (2) loud hallway crowds between periods, (3) unexpected fire drills, and (4) rushing math homework on the morning bus. Which items belong in her 'Can Change or Influence' column? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rank-top-stressors-independent", title: "Rank my stressors: independent check",
     skillId: S_aivoSel7RankTopStressors, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-rank-top-stressors"],
@@ -943,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "Samir reviews his two-week log and notices 'math quiz days' appeared five times at high intensity, while 'forgetting my gym socks' appeared once at low intensity. How should Samir rank and use this log? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Samir reviews his two-week log and notices 'math quiz days' appeared five times at high intensity, while 'forgetting my gym socks' appeared once at low intensity. How should Samir rank and use this log? Answer with a single key word, number, tap, or card choice.",
-    "Samir reviews his two-week log and notices 'math quiz days' appeared five times at high intensity, while 'forgetting my gym socks' appeared once at low intensity. How should Samir rank and use this log? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week stressor log, ranking strip (high to low impact), and Control Circle chart (can change vs. cannot change) on the desk, samir reviews his two-week log and notices 'math quiz days' appeared five times at high intensity, while 'forgetting my gym socks' appeared once at low intensity. How should Samir rank and use this log? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rank-top-stressors-match", title: "Rank my stressors: sort and match",
     skillId: S_aivoSel7RankTopStressors, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-rank-top-stressors"],
@@ -961,10 +828,8 @@ const activities: Activity[] = [
   }, [
     "Sort each seventh-grade stressor into whether a student can directly change it, partially influence it, or cannot control it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each seventh-grade stressor into whether a student can directly change it, partially influence it, or cannot control it. Tap, slide, or name each matching pair.",
-    "Sort each seventh-grade stressor into whether a student can directly change it, partially influence it, or cannot control it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-week stressor log, ranking strip (high to low impact), and Control Circle chart (can change vs. cannot change) on the desk, sort each seventh-grade stressor into whether a student can directly change it, partially influence it, or cannot control it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rank-top-stressors-check", title: "Rank my stressors: formative check",
     skillId: S_aivoSel7RankTopStressors, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-rank-top-stressors","rubric-cards"],
@@ -974,10 +839,8 @@ const activities: Activity[] = [
   }, [
     "Why does marking which top stressors you CANNOT control still help lower your overall stress load? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does marking which top stressors you CANNOT control still help lower your overall stress load? Answer with a single key word, number, tap, or card choice.",
-    "Why does marking which top stressors you CANNOT control still help lower your overall stress load? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week stressor log, ranking strip (high to low impact), and Control Circle chart (can change vs. cannot change) on the desk, why does marking which top stressors you CANNOT control still help lower your overall stress load? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rank-top-stressors-reteach", title: "Rank my stressors: another way in",
     skillId: S_aivoSel7RankTopStressors, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-rank-top-stressors","steps"],
@@ -985,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "Think of your two-week stress log like a mechanic's diagnostic report. Step 1: count frequency and weight—which three items drained you most often over fourteen days? Put those at the top of your ranked list. Step 2: draw two boxes—'My Lever' (things my own routine, boundaries, or help-seeking can shift) and 'Not My Lever' (other people's moods, school calendars, weather). Put your action energy on 'My Lever' and your calming tools on 'Not My Lever.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your two-week stress log like a mechanic's diagnostic report. Step 1: count frequency and weight—which three items drained you most often over fourteen days? Put those at the top of your ranked list. Step 2: draw two boxes—'My Lever' (things my own routine, boundaries, or help-seeking can shift) and 'Not My Lever' (other people's moods, school calendars, weather). Put your action energy on 'My Lever' and your calming tools on 'Not My Lever.' Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your two-week stress log like a mechanic's diagnostic report. Step 1: count frequency and weight—which three items drained you most often over fourteen days? Put those at the top of your ranked list. Step 2: draw two boxes—'My Lever' (things my own routine, boundaries, or help-seeking can shift) and 'Not My Lever' (other people's moods, school calendars, weather). Put your action energy on 'My Lever' and your calming tools on 'Not My Lever.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-week stressor log, ranking strip (high to low impact), and Control Circle chart (can change vs. cannot change) mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your two-week stress log like a mechanic's diagnostic report. Step 1: count frequency and weight—which three items drained you most often over fourteen days? Put those at the top of your ranked list. Step 2: draw two boxes—'My Lever' (things my own routine, boundaries, or help-seeking can shift) and 'Not My Lever' (other people's moods, school calendars, weather). Put your action energy on 'My Lever' and your calming tools on 'Not My Lever.'",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rank-top-stressors-transfer", title: "Rank my stressors: planning for spring tournament season",
     skillId: S_aivoSel7RankTopStressors, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -999,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "During two weeks of spring robotics and track overlap, Elena logs three top stressors: coach's changing meet dates, skipping afternoon snacks so she crashes by 5:00 p.m., and leaving lab notes unorganized. Which part is squarely inside Elena's control? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During two weeks of spring robotics and track overlap, Elena logs three top stressors: coach's changing meet dates, skipping afternoon snacks so she crashes by 5:00 p.m., and leaving lab notes unorganized. Which part is squarely inside Elena's control? Answer with a single key word, number, tap, or card choice.",
-    "During two weeks of spring robotics and track overlap, Elena logs three top stressors: coach's changing meet dates, skipping afternoon snacks so she crashes by 5:00 p.m., and leaving lab notes unorganized. Which part is squarely inside Elena's control? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week stressor log, ranking strip (high to low impact), and Control Circle chart (can change vs. cannot change) on the desk, during two weeks of spring robotics and track overlap, Elena logs three top stressors: coach's changing meet dates, skipping afternoon snacks so she crashes by 5:00 p.m., and leaving lab notes unorganized. Which part is squarely inside Elena's control? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rank-top-stressors-show", title: "Rank my stressors: show what you know",
     skillId: S_aivoSel7RankTopStressors, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-rank-top-stressors","rubric-cards","help-cards"],
@@ -1013,10 +872,8 @@ const activities: Activity[] = [
   }, [
     "Which two-week summary best demonstrates ranking logged stressors by weight and accurately marking which ones are changeable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which two-week summary best demonstrates ranking logged stressors by weight and accurately marking which ones are changeable? Answer with a single key word, number, tap, or card choice.",
-    "Which two-week summary best demonstrates ranking logged stressors by weight and accurately marking which ones are changeable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week stressor log, ranking strip (high to low impact), and Control Circle chart (can change vs. cannot change) on the desk, which two-week summary best demonstrates ranking logged stressors by weight and accurately marking which ones are changeable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rewrite-fixed-statement-instruction", title: "Rewrite 'I'm just bad at it': worked example",
     skillId: S_aivoSel7RewriteFixedStatement, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-rewrite-fixed-statement","steps"],
@@ -1024,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "When a seventh grader hits a hard unit, it is easy for the brain to stamp a permanent label on the whole subject: 'I'm just bad at math,' 'I can't write,' or 'I'm awful at speaking.' Those fixed statements sound like facts, yet they hide all the evidence of what you CAN do and blur the exact spot where you got stuck. Rewriting a fixed claim is NOT fake cheerleading ('I'm a genius!'); it means replacing a sweeping label with a specific, evidence-based statement: name what already works, pinpoint the narrow snag, and name one realistic next step. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a seventh grader hits a hard unit, it is easy for the brain to stamp a permanent label on the whole subject: 'I'm just bad at math,' 'I can't write,' or 'I'm awful at speaking.' Those fixed statements sound like facts, yet they hide all the evidence of what you CAN do and blur the exact spot where you got stuck. Rewriting a fixed claim is NOT fake cheerleading ('I'm a genius!'); it means replacing a sweeping label with a specific, evidence-based statement: name what already works, pinpoint the narrow snag, and name one realistic next step. Listen or read along; use a key word, tap, or card when ready.",
-    "When a seventh grader hits a hard unit, it is easy for the brain to stamp a permanent label on the whole subject: 'I'm just bad at math,' 'I can't write,' or 'I'm awful at speaking.' Those fixed statements sound like facts, yet they hide all the evidence of what you CAN do and blur the exact spot where you got stuck. Rewriting a fixed claim is NOT fake cheerleading ('I'm a genius!'); it means replacing a sweeping label with a specific, evidence-based statement: name what already works, pinpoint the narrow snag, and name one realistic next step. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fixed-vs-evidence sentence strips, recent-work evidence log, and growth-rewrite frame cards mirroring the lesson board while reading aloud; no response is required yet. Say: When a seventh grader hits a hard unit, it is easy for the brain to stamp a permanent label on the whole subject: 'I'm just bad at math,' 'I can't write,' or 'I'm awful at speaking.' Those fixed statements sound like facts, yet they hide all the evidence of what you CAN do and blur the exact spot where you got stuck. Rewriting a fixed claim is NOT fake cheerleading ('I'm a genius!'); it means replacing a sweeping label with a specific, evidence-based statement: name what already works, pinpoint the narrow snag, and name one realistic next step.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rewrite-fixed-statement-guided", title: "Rewrite 'I'm just bad at it': guided practice",
     skillId: S_aivoSel7RewriteFixedStatement, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-rewrite-fixed-statement","steps"],
@@ -1036,10 +891,8 @@ const activities: Activity[] = [
   }, [
     "After missing four problems on a ratios quiz, Lucas mutters, 'I'm just terrible at math—my brain isn't wired for it.' Looking at his paper, he got all six table-ratio problems right and missed only multi-step percent-change word problems. Which rewrite turns his fixed claim into an accurate, evidence-based statement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After missing four problems on a ratios quiz, Lucas mutters, 'I'm just terrible at math—my brain isn't wired for it.' Looking at his paper, he got all six table-ratio problems right and missed only multi-step percent-change word problems. Which rewrite turns his fixed claim into an accurate, evidence-based statement? Answer with a single key word, number, tap, or card choice.",
-    "After missing four problems on a ratios quiz, Lucas mutters, 'I'm just terrible at math—my brain isn't wired for it.' Looking at his paper, he got all six table-ratio problems right and missed only multi-step percent-change word problems. Which rewrite turns his fixed claim into an accurate, evidence-based statement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fixed-vs-evidence sentence strips, recent-work evidence log, and growth-rewrite frame cards on the desk, after missing four problems on a ratios quiz, Lucas mutters, 'I'm just terrible at math—my brain isn't wired for it.' Looking at his paper, he got all six table-ratio problems right and missed only multi-step percent-change word problems. Which rewrite turns his fixed claim into an accurate, evidence-based statement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rewrite-fixed-statement-independent", title: "Rewrite 'I'm just bad at it': independent check",
     skillId: S_aivoSel7RewriteFixedStatement, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-rewrite-fixed-statement"],
@@ -1049,10 +902,8 @@ const activities: Activity[] = [
   }, [
     "After stumbling through two sentences during an English read-aloud, Priya writes in her journal, 'I'm hopeless at reading in front of people.' She actually read clearly whenever she got to preview unfamiliar vocabulary first. Which evidence-based rewrite fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After stumbling through two sentences during an English read-aloud, Priya writes in her journal, 'I'm hopeless at reading in front of people.' She actually read clearly whenever she got to preview unfamiliar vocabulary first. Which evidence-based rewrite fits best? Answer with a single key word, number, tap, or card choice.",
-    "After stumbling through two sentences during an English read-aloud, Priya writes in her journal, 'I'm hopeless at reading in front of people.' She actually read clearly whenever she got to preview unfamiliar vocabulary first. Which evidence-based rewrite fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fixed-vs-evidence sentence strips, recent-work evidence log, and growth-rewrite frame cards on the desk, after stumbling through two sentences during an English read-aloud, Priya writes in her journal, 'I'm hopeless at reading in front of people.' She actually read clearly whenever she got to preview unfamiliar vocabulary first. Which evidence-based rewrite fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rewrite-fixed-statement-match", title: "Rewrite 'I'm just bad at it': sort and match",
     skillId: S_aivoSel7RewriteFixedStatement, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-rewrite-fixed-statement"],
@@ -1067,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Match each sweeping fixed statement with its specific, evidence-based rewrite. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each sweeping fixed statement with its specific, evidence-based rewrite. Tap, slide, or name each matching pair.",
-    "Match each sweeping fixed statement with its specific, evidence-based rewrite. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fixed-vs-evidence sentence strips, recent-work evidence log, and growth-rewrite frame cards on the desk, match each sweeping fixed statement with its specific, evidence-based rewrite. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rewrite-fixed-statement-check", title: "Rewrite 'I'm just bad at it': formative check",
     skillId: S_aivoSel7RewriteFixedStatement, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-rewrite-fixed-statement","rubric-cards"],
@@ -1080,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Why is an evidence-based rewrite ('I haven't mastered graphing slopes yet, though my equation solving is solid') more useful than empty hype ('I'm amazing at everything')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is an evidence-based rewrite ('I haven't mastered graphing slopes yet, though my equation solving is solid') more useful than empty hype ('I'm amazing at everything')? Answer with a single key word, number, tap, or card choice.",
-    "Why is an evidence-based rewrite ('I haven't mastered graphing slopes yet, though my equation solving is solid') more useful than empty hype ('I'm amazing at everything')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fixed-vs-evidence sentence strips, recent-work evidence log, and growth-rewrite frame cards on the desk, why is an evidence-based rewrite ('I haven't mastered graphing slopes yet, though my equation solving is solid') more useful than empty hype ('I'm amazing at everything')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rewrite-fixed-statement-reteach", title: "Rewrite 'I'm just bad at it': another way in",
     skillId: S_aivoSel7RewriteFixedStatement, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-rewrite-fixed-statement","steps"],
@@ -1091,10 +938,8 @@ const activities: Activity[] = [
   }, [
     "When you hear a fixed label ('always,' 'never,' 'just bad at'), run a quick three-question Evidence Audit: (1) What specific part actually tripped me up—not the entire subject? (2) What piece of real evidence shows something I already handle or improved on? (3) What single concrete move could test progress next week? Swap the giant label for a microscope sentence: '[Specific strength] is working; [specific sub-skill] is where I'm building next.' Follow the worked example step by step; replay or pause any part before continuing.",
     "When you hear a fixed label ('always,' 'never,' 'just bad at'), run a quick three-question Evidence Audit: (1) What specific part actually tripped me up—not the entire subject? (2) What piece of real evidence shows something I already handle or improved on? (3) What single concrete move could test progress next week? Swap the giant label for a microscope sentence: '[Specific strength] is working; [specific sub-skill] is where I'm building next.' Listen or read along; use a key word, tap, or card when ready.",
-    "When you hear a fixed label ('always,' 'never,' 'just bad at'), run a quick three-question Evidence Audit: (1) What specific part actually tripped me up—not the entire subject? (2) What piece of real evidence shows something I already handle or improved on? (3) What single concrete move could test progress next week? Swap the giant label for a microscope sentence: '[Specific strength] is working; [specific sub-skill] is where I'm building next.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fixed-vs-evidence sentence strips, recent-work evidence log, and growth-rewrite frame cards mirroring the lesson board while reading aloud; no response is required yet. Say: When you hear a fixed label ('always,' 'never,' 'just bad at'), run a quick three-question Evidence Audit: (1) What specific part actually tripped me up—not the entire subject? (2) What piece of real evidence shows something I already handle or improved on? (3) What single concrete move could test progress next week? Swap the giant label for a microscope sentence: '[Specific strength] is working; [specific sub-skill] is where I'm building next.'",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rewrite-fixed-statement-transfer", title: "Rewrite 'I'm just bad at it': at spring track conditioning",
     skillId: S_aivoSel7RewriteFixedStatement, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -1105,10 +950,8 @@ const activities: Activity[] = [
   }, [
     "After finishing near the back in his first 800-meter practice run, Devon thinks, 'I'm just not an athlete.' His split times actually show a strong first lap followed by fading because he sprinted too fast at the start. Which evidence-based statement rewrites his fixed thought? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After finishing near the back in his first 800-meter practice run, Devon thinks, 'I'm just not an athlete.' His split times actually show a strong first lap followed by fading because he sprinted too fast at the start. Which evidence-based statement rewrites his fixed thought? Answer with a single key word, number, tap, or card choice.",
-    "After finishing near the back in his first 800-meter practice run, Devon thinks, 'I'm just not an athlete.' His split times actually show a strong first lap followed by fading because he sprinted too fast at the start. Which evidence-based statement rewrites his fixed thought? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fixed-vs-evidence sentence strips, recent-work evidence log, and growth-rewrite frame cards on the desk, after finishing near the back in his first 800-meter practice run, Devon thinks, 'I'm just not an athlete.' His split times actually show a strong first lap followed by fading because he sprinted too fast at the start. Which evidence-based statement rewrites his fixed thought? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-rewrite-fixed-statement-show", title: "Rewrite 'I'm just bad at it': show what you know",
     skillId: S_aivoSel7RewriteFixedStatement, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-rewrite-fixed-statement","rubric-cards","help-cards"],
@@ -1119,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "Maya says, 'I'm just bad at essays' after receiving feedback that her introduction was engaging while her body paragraphs lacked quoted evidence. Which statement demonstrates rewriting a fixed ability claim into a specific, evidence-based one? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya says, 'I'm just bad at essays' after receiving feedback that her introduction was engaging while her body paragraphs lacked quoted evidence. Which statement demonstrates rewriting a fixed ability claim into a specific, evidence-based one? Answer with a single key word, number, tap, or card choice.",
-    "Maya says, 'I'm just bad at essays' after receiving feedback that her introduction was engaging while her body paragraphs lacked quoted evidence. Which statement demonstrates rewriting a fixed ability claim into a specific, evidence-based one? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fixed-vs-evidence sentence strips, recent-work evidence log, and growth-rewrite frame cards on the desk, maya says, 'I'm just bad at essays' after receiving feedback that her introduction was engaging while her body paragraphs lacked quoted evidence. Which statement demonstrates rewriting a fixed ability claim into a specific, evidence-based one? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-short-vs-long-term-instruction", title: "Short-term vs long-term: worked example",
     skillId: S_aivoSel7ShortVsLongTerm, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-short-vs-long-term","steps"],
@@ -1130,10 +971,8 @@ const activities: Activity[] = [
   }, [
     "Middle-school dilemmas feel tricky because the short-term payoff and the long-term payoff often pull in opposite directions. Staying up two extra hours gaming feels great at 10:00 p.m., while dragging through a math exam tomorrow feels miserable. Splitting a choice onto a Now-versus-Later chart lays every tradeoff out in daylight: what happens in the next hour, and what happens next week or next semester? Weighing both columns lets you choose intentionally—and justify why one side should win. Follow the worked example step by step; replay or pause any part before continuing.",
     "Middle-school dilemmas feel tricky because the short-term payoff and the long-term payoff often pull in opposite directions. Staying up two extra hours gaming feels great at 10:00 p.m., while dragging through a math exam tomorrow feels miserable. Splitting a choice onto a Now-versus-Later chart lays every tradeoff out in daylight: what happens in the next hour, and what happens next week or next semester? Weighing both columns lets you choose intentionally—and justify why one side should win. Listen or read along; use a key word, tap, or card when ready.",
-    "Middle-school dilemmas feel tricky because the short-term payoff and the long-term payoff often pull in opposite directions. Staying up two extra hours gaming feels great at 10:00 p.m., while dragging through a math exam tomorrow feels miserable. Splitting a choice onto a Now-versus-Later chart lays every tradeoff out in daylight: what happens in the next hour, and what happens next week or next semester? Weighing both columns lets you choose intentionally—and justify why one side should win. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Now-vs-Later consequence T-chart, realistic dilemma deck, and decision-justification strips mirroring the lesson board while reading aloud; no response is required yet. Say: Middle-school dilemmas feel tricky because the short-term payoff and the long-term payoff often pull in opposite directions. Staying up two extra hours gaming feels great at 10:00 p.m., while dragging through a math exam tomorrow feels miserable. Splitting a choice onto a Now-versus-Later chart lays every tradeoff out in daylight: what happens in the next hour, and what happens next week or next semester? Weighing both columns lets you choose intentionally—and justify why one side should win.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-short-vs-long-term-guided", title: "Short-term vs long-term: guided practice",
     skillId: S_aivoSel7ShortVsLongTerm, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-short-vs-long-term","steps"],
@@ -1142,10 +981,8 @@ const activities: Activity[] = [
   }, [
     "On Thursday night, Kai has a major science lab report due Friday morning, and his friends just launched a brand-new online tournament. He lays out Now versus Later: joining the tournament brings immediate fun tonight, while finishing the report protects his quarter grade and Friday afternoon freedom. Which choice and justification show balanced consequence thinking? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Thursday night, Kai has a major science lab report due Friday morning, and his friends just launched a brand-new online tournament. He lays out Now versus Later: joining the tournament brings immediate fun tonight, while finishing the report protects his quarter grade and Friday afternoon freedom. Which choice and justification show balanced consequence thinking? Answer with a single key word, number, tap, or card choice.",
-    "On Thursday night, Kai has a major science lab report due Friday morning, and his friends just launched a brand-new online tournament. He lays out Now versus Later: joining the tournament brings immediate fun tonight, while finishing the report protects his quarter grade and Friday afternoon freedom. Which choice and justification show balanced consequence thinking? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Now-vs-Later consequence T-chart, realistic dilemma deck, and decision-justification strips on the desk, on Thursday night, Kai has a major science lab report due Friday morning, and his friends just launched a brand-new online tournament. He lays out Now versus Later: joining the tournament brings immediate fun tonight, while finishing the report protects his quarter grade and Friday afternoon freedom. Which choice and justification show balanced consequence thinking? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-short-vs-long-term-independent", title: "Short-term vs long-term: independent check",
     skillId: S_aivoSel7ShortVsLongTerm, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-short-vs-long-term"],
@@ -1155,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "Zoe saved sixty dollars toward a sturdy skateboard she has wanted for months. At the mall, friends spot trendy hoodies on flash sale for fifty-five dollars. How does comparing short-term and long-term consequences help Zoe decide? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Zoe saved sixty dollars toward a sturdy skateboard she has wanted for months. At the mall, friends spot trendy hoodies on flash sale for fifty-five dollars. How does comparing short-term and long-term consequences help Zoe decide? Answer with a single key word, number, tap, or card choice.",
-    "Zoe saved sixty dollars toward a sturdy skateboard she has wanted for months. At the mall, friends spot trendy hoodies on flash sale for fifty-five dollars. How does comparing short-term and long-term consequences help Zoe decide? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Now-vs-Later consequence T-chart, realistic dilemma deck, and decision-justification strips on the desk, zoe saved sixty dollars toward a sturdy skateboard she has wanted for months. At the mall, friends spot trendy hoodies on flash sale for fifty-five dollars. How does comparing short-term and long-term consequences help Zoe decide? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-short-vs-long-term-match", title: "Short-term vs long-term: sort and match",
     skillId: S_aivoSel7ShortVsLongTerm, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-short-vs-long-term"],
@@ -1173,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Sort each consequence of skipping band practice to hang out at the park into Short-Term (Now) or Long-Term (Later). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each consequence of skipping band practice to hang out at the park into Short-Term (Now) or Long-Term (Later). Tap, slide, or name each matching pair.",
-    "Sort each consequence of skipping band practice to hang out at the park into Short-Term (Now) or Long-Term (Later). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Now-vs-Later consequence T-chart, realistic dilemma deck, and decision-justification strips on the desk, sort each consequence of skipping band practice to hang out at the park into Short-Term (Now) or Long-Term (Later). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-short-vs-long-term-check", title: "Short-term vs long-term: formative check",
     skillId: S_aivoSel7ShortVsLongTerm, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-short-vs-long-term","rubric-cards"],
@@ -1186,10 +1019,8 @@ const activities: Activity[] = [
   }, [
     "Sometimes a short-term cost (like feeling awkward for two minutes while asking a teacher for help) produces a strong long-term gain. Which example illustrates accepting a small short-term discomfort for a larger long-term payoff? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sometimes a short-term cost (like feeling awkward for two minutes while asking a teacher for help) produces a strong long-term gain. Which example illustrates accepting a small short-term discomfort for a larger long-term payoff? Answer with a single key word, number, tap, or card choice.",
-    "Sometimes a short-term cost (like feeling awkward for two minutes while asking a teacher for help) produces a strong long-term gain. Which example illustrates accepting a small short-term discomfort for a larger long-term payoff? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Now-vs-Later consequence T-chart, realistic dilemma deck, and decision-justification strips on the desk, sometimes a short-term cost (like feeling awkward for two minutes while asking a teacher for help) produces a strong long-term gain. Which example illustrates accepting a small short-term discomfort for a larger long-term payoff? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-short-vs-long-term-reteach", title: "Short-term vs long-term: another way in",
     skillId: S_aivoSel7ShortVsLongTerm, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-short-vs-long-term","steps"],
@@ -1197,10 +1028,8 @@ const activities: Activity[] = [
   }, [
     "When a tempting choice pops up, grab a mental magnifying glass and zoom to two dates: Tonight (Next Hour) and Next Week (or Next Month). List one real upside and one real cost in EACH column—be honest about why the tempting choice looks appealing right now! Then ask: 'Will my next-week self thank me or groan at me for this?' Choosing with both timelines visible turns impulse into real leadership over your own life. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a tempting choice pops up, grab a mental magnifying glass and zoom to two dates: Tonight (Next Hour) and Next Week (or Next Month). List one real upside and one real cost in EACH column—be honest about why the tempting choice looks appealing right now! Then ask: 'Will my next-week self thank me or groan at me for this?' Choosing with both timelines visible turns impulse into real leadership over your own life. Listen or read along; use a key word, tap, or card when ready.",
-    "When a tempting choice pops up, grab a mental magnifying glass and zoom to two dates: Tonight (Next Hour) and Next Week (or Next Month). List one real upside and one real cost in EACH column—be honest about why the tempting choice looks appealing right now! Then ask: 'Will my next-week self thank me or groan at me for this?' Choosing with both timelines visible turns impulse into real leadership over your own life. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Now-vs-Later consequence T-chart, realistic dilemma deck, and decision-justification strips mirroring the lesson board while reading aloud; no response is required yet. Say: When a tempting choice pops up, grab a mental magnifying glass and zoom to two dates: Tonight (Next Hour) and Next Week (or Next Month). List one real upside and one real cost in EACH column—be honest about why the tempting choice looks appealing right now! Then ask: 'Will my next-week self thank me or groan at me for this?' Choosing with both timelines visible turns impulse into real leadership over your own life.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-short-vs-long-term-transfer", title: "Short-term vs long-term: managing an after-school babysitting offer",
     skillId: S_aivoSel7ShortVsLongTerm, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -1211,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "A neighbor offers Jamal twenty-five dollars to babysit on a night when he already promised to help his robotics team prepare for Saturday's qualifier. Which decision shows careful short-term versus long-term weighing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A neighbor offers Jamal twenty-five dollars to babysit on a night when he already promised to help his robotics team prepare for Saturday's qualifier. Which decision shows careful short-term versus long-term weighing? Answer with a single key word, number, tap, or card choice.",
-    "A neighbor offers Jamal twenty-five dollars to babysit on a night when he already promised to help his robotics team prepare for Saturday's qualifier. Which decision shows careful short-term versus long-term weighing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Now-vs-Later consequence T-chart, realistic dilemma deck, and decision-justification strips on the desk, a neighbor offers Jamal twenty-five dollars to babysit on a night when he already promised to help his robotics team prepare for Saturday's qualifier. Which decision shows careful short-term versus long-term weighing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-short-vs-long-term-show", title: "Short-term vs long-term: show what you know",
     skillId: S_aivoSel7ShortVsLongTerm, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-short-vs-long-term","rubric-cards","help-cards"],
@@ -1225,10 +1052,8 @@ const activities: Activity[] = [
   }, [
     "A seventh grader is deciding whether to cut corners on a group research presentation tonight or spend forty extra minutes verifying sources. Which explanation demonstrates full mastery of short-term versus long-term analysis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A seventh grader is deciding whether to cut corners on a group research presentation tonight or spend forty extra minutes verifying sources. Which explanation demonstrates full mastery of short-term versus long-term analysis? Answer with a single key word, number, tap, or card choice.",
-    "A seventh grader is deciding whether to cut corners on a group research presentation tonight or spend forty extra minutes verifying sources. Which explanation demonstrates full mastery of short-term versus long-term analysis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Now-vs-Later consequence T-chart, realistic dilemma deck, and decision-justification strips on the desk, a seventh grader is deciding whether to cut corners on a group research presentation tonight or spend forty extra minutes verifying sources. Which explanation demonstrates full mastery of short-term versus long-term analysis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-steelman-restate-instruction", title: "Restate the other side fairly: worked example",
     skillId: S_aivoSel7SteelmanRestate, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-steelman-restate","steps"],
@@ -1236,10 +1061,8 @@ const activities: Activity[] = [
   }, [
     "When you disagree with someone in middle school—about school phone rules, team strategy, or a book character—it is tempting to shrink their argument into a silly caricature ('You just hate fun!'). That is a strawman, and it shuts down real listening. Steelmanning does the opposite: you restate the other person's viewpoint so fairly, clearly, and accurately that THEY would nod and say, 'Yes, that's actually what I meant.' Restating fairly does NOT mean you changed your own opinion; it proves you understood theirs before replying. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you disagree with someone in middle school—about school phone rules, team strategy, or a book character—it is tempting to shrink their argument into a silly caricature ('You just hate fun!'). That is a strawman, and it shuts down real listening. Steelmanning does the opposite: you restate the other person's viewpoint so fairly, clearly, and accurately that THEY would nod and say, 'Yes, that's actually what I meant.' Restating fairly does NOT mean you changed your own opinion; it proves you understood theirs before replying. Listen or read along; use a key word, tap, or card when ready.",
-    "When you disagree with someone in middle school—about school phone rules, team strategy, or a book character—it is tempting to shrink their argument into a silly caricature ('You just hate fun!'). That is a strawman, and it shuts down real listening. Steelmanning does the opposite: you restate the other person's viewpoint so fairly, clearly, and accurately that THEY would nod and say, 'Yes, that's actually what I meant.' Restating fairly does NOT mean you changed your own opinion; it proves you understood theirs before replying. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column viewpoint cards, steelman check stems, and classroom debate topics mirroring the lesson board while reading aloud; no response is required yet. Say: When you disagree with someone in middle school—about school phone rules, team strategy, or a book character—it is tempting to shrink their argument into a silly caricature ('You just hate fun!'). That is a strawman, and it shuts down real listening. Steelmanning does the opposite: you restate the other person's viewpoint so fairly, clearly, and accurately that THEY would nod and say, 'Yes, that's actually what I meant.' Restating fairly does NOT mean you changed your own opinion; it proves you understood theirs before replying.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-steelman-restate-guided", title: "Restate the other side fairly: guided practice",
     skillId: S_aivoSel7SteelmanRestate, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-steelman-restate","steps"],
@@ -1248,10 +1071,8 @@ const activities: Activity[] = [
   }, [
     "In a seventh-grade advisory debate, Marcus argues that phones should be collected during class because buzzing notifications pull focus away from lab partners. Sofia disagrees—she thinks students should practice managing phones themselves. Which restatement by Sofia would Marcus actually accept as fair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a seventh-grade advisory debate, Marcus argues that phones should be collected during class because buzzing notifications pull focus away from lab partners. Sofia disagrees—she thinks students should practice managing phones themselves. Which restatement by Sofia would Marcus actually accept as fair? Answer with a single key word, number, tap, or card choice.",
-    "In a seventh-grade advisory debate, Marcus argues that phones should be collected during class because buzzing notifications pull focus away from lab partners. Sofia disagrees—she thinks students should practice managing phones themselves. Which restatement by Sofia would Marcus actually accept as fair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column viewpoint cards, steelman check stems, and classroom debate topics on the desk, in a seventh-grade advisory debate, Marcus argues that phones should be collected during class because buzzing notifications pull focus away from lab partners. Sofia disagrees—she thinks students should practice managing phones themselves. Which restatement by Sofia would Marcus actually accept as fair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-steelman-restate-independent", title: "Restate the other side fairly: independent check",
     skillId: S_aivoSel7SteelmanRestate, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-steelman-restate"],
@@ -1261,10 +1082,8 @@ const activities: Activity[] = [
   }, [
     "During club planning, Elena argues that their robotics team should spend the extra budget on spare batteries instead of matching team hoodies, because dying batteries cost them two matches last season. Devon really wants the hoodies. Which steelman restatement shows Devon genuinely heard Elena? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During club planning, Elena argues that their robotics team should spend the extra budget on spare batteries instead of matching team hoodies, because dying batteries cost them two matches last season. Devon really wants the hoodies. Which steelman restatement shows Devon genuinely heard Elena? Answer with a single key word, number, tap, or card choice.",
-    "During club planning, Elena argues that their robotics team should spend the extra budget on spare batteries instead of matching team hoodies, because dying batteries cost them two matches last season. Devon really wants the hoodies. Which steelman restatement shows Devon genuinely heard Elena? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column viewpoint cards, steelman check stems, and classroom debate topics on the desk, during club planning, Elena argues that their robotics team should spend the extra budget on spare batteries instead of matching team hoodies, because dying batteries cost them two matches last season. Devon really wants the hoodies. Which steelman restatement shows Devon genuinely heard Elena? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-steelman-restate-match", title: "Restate the other side fairly: sort and match",
     skillId: S_aivoSel7SteelmanRestate, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-steelman-restate"],
@@ -1279,10 +1098,8 @@ const activities: Activity[] = [
   }, [
     "Sort each response to a disagreement into Fair Steelman Restatement or Distorted Strawman. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each response to a disagreement into Fair Steelman Restatement or Distorted Strawman. Tap, slide, or name each matching pair.",
-    "Sort each response to a disagreement into Fair Steelman Restatement or Distorted Strawman. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column viewpoint cards, steelman check stems, and classroom debate topics on the desk, sort each response to a disagreement into Fair Steelman Restatement or Distorted Strawman. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-steelman-restate-check", title: "Restate the other side fairly: formative check",
     skillId: S_aivoSel7SteelmanRestate, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-steelman-restate","rubric-cards"],
@@ -1292,10 +1109,8 @@ const activities: Activity[] = [
   }, [
     "After Priya steelmans Amir's argument for holding the dance outdoors, Amir nods and says, 'Yeah, exactly.' Does Priya now have to vote for an outdoor dance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After Priya steelmans Amir's argument for holding the dance outdoors, Amir nods and says, 'Yeah, exactly.' Does Priya now have to vote for an outdoor dance? Answer with a single key word, number, tap, or card choice.",
-    "After Priya steelmans Amir's argument for holding the dance outdoors, Amir nods and says, 'Yeah, exactly.' Does Priya now have to vote for an outdoor dance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column viewpoint cards, steelman check stems, and classroom debate topics on the desk, after Priya steelmans Amir's argument for holding the dance outdoors, Amir nods and says, 'Yeah, exactly.' Does Priya now have to vote for an outdoor dance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-steelman-restate-reteach", title: "Restate the other side fairly: another way in",
     skillId: S_aivoSel7SteelmanRestate, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-steelman-restate","steps"],
@@ -1303,10 +1118,8 @@ const activities: Activity[] = [
   }, [
     "Think of steelmanning like passing a 'Sign-Off Test.' Before giving your rebuttal, pause and summarize the other person's BEST reason in plain, respectful words—strip out mocking adjectives like 'just,' 'obviously,' or 'ridiculous.' End with a quick check: 'Did I get your point right?' Once the other person says 'Yes,' you have earned a real hearing for your own side, whether you speak, write, sign, or use AAC. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of steelmanning like passing a 'Sign-Off Test.' Before giving your rebuttal, pause and summarize the other person's BEST reason in plain, respectful words—strip out mocking adjectives like 'just,' 'obviously,' or 'ridiculous.' End with a quick check: 'Did I get your point right?' Once the other person says 'Yes,' you have earned a real hearing for your own side, whether you speak, write, sign, or use AAC. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of steelmanning like passing a 'Sign-Off Test.' Before giving your rebuttal, pause and summarize the other person's BEST reason in plain, respectful words—strip out mocking adjectives like 'just,' 'obviously,' or 'ridiculous.' End with a quick check: 'Did I get your point right?' Once the other person says 'Yes,' you have earned a real hearing for your own side, whether you speak, write, sign, or use AAC. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column viewpoint cards, steelman check stems, and classroom debate topics mirroring the lesson board while reading aloud; no response is required yet. Say: Think of steelmanning like passing a 'Sign-Off Test.' Before giving your rebuttal, pause and summarize the other person's BEST reason in plain, respectful words—strip out mocking adjectives like 'just,' 'obviously,' or 'ridiculous.' End with a quick check: 'Did I get your point right?' Once the other person says 'Yes,' you have earned a real hearing for your own side, whether you speak, write, sign, or use AAC.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-steelman-restate-transfer", title: "Restate the other side fairly: at a neighborhood community-center meeting",
     skillId: S_aivoSel7SteelmanRestate, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -1317,10 +1130,8 @@ const activities: Activity[] = [
   }, [
     "At a youth council meeting, a neighbor argues that the park skate ramp should close at dusk because nearby families with young kids struggle to sleep with board noise at 9:30 p.m. Mateo wants the ramp open later. Which opening shows Mateo steelmanning before proposing a compromise? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a youth council meeting, a neighbor argues that the park skate ramp should close at dusk because nearby families with young kids struggle to sleep with board noise at 9:30 p.m. Mateo wants the ramp open later. Which opening shows Mateo steelmanning before proposing a compromise? Answer with a single key word, number, tap, or card choice.",
-    "At a youth council meeting, a neighbor argues that the park skate ramp should close at dusk because nearby families with young kids struggle to sleep with board noise at 9:30 p.m. Mateo wants the ramp open later. Which opening shows Mateo steelmanning before proposing a compromise? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column viewpoint cards, steelman check stems, and classroom debate topics on the desk, at a youth council meeting, a neighbor argues that the park skate ramp should close at dusk because nearby families with young kids struggle to sleep with board noise at 9:30 p.m. Mateo wants the ramp open later. Which opening shows Mateo steelmanning before proposing a compromise? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-steelman-restate-show", title: "Restate the other side fairly: show what you know",
     skillId: S_aivoSel7SteelmanRestate, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-steelman-restate","rubric-cards","help-cards"],
@@ -1331,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "Your lab partner argues that the group should submit a clean typed report instead of filming a video because editing video takes too long and risks missing the Friday deadline. You strongly prefer filming a video. Which restatement passes the steelman test? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your lab partner argues that the group should submit a clean typed report instead of filming a video because editing video takes too long and risks missing the Friday deadline. You strongly prefer filming a video. Which restatement passes the steelman test? Answer with a single key word, number, tap, or card choice.",
-    "Your lab partner argues that the group should submit a clean typed report instead of filming a video because editing video takes too long and risks missing the Friday deadline. You strongly prefer filming a video. Which restatement passes the steelman test? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column viewpoint cards, steelman check stems, and classroom debate topics on the desk, your lab partner argues that the group should submit a clean typed report instead of filming a video because editing video takes too long and risks missing the Friday deadline. You strongly prefer filming a video. Which restatement passes the steelman test? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-two-tone-rewrite-instruction", title: "Same message, two tones: worked example",
     skillId: S_aivoSel7TwoToneRewrite, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-two-tone-rewrite","steps"],
@@ -1342,10 +1151,8 @@ const activities: Activity[] = [
   }, [
     "The exact same core facts can land like a slammed door or an open invitation depending on tone—your word choice, punctuation, and whether you blame or ask. In seventh grade, emails to teachers, texts to group-project partners, and messages to coaches get misread constantly when rushed words sound blunt or sarcastic. Rewriting one message in two distinct tones—and predicting how a real reader will react to each—trains you to choose the tone that gets the outcome you actually want. Follow the worked example step by step; replay or pause any part before continuing.",
     "The exact same core facts can land like a slammed door or an open invitation depending on tone—your word choice, punctuation, and whether you blame or ask. In seventh grade, emails to teachers, texts to group-project partners, and messages to coaches get misread constantly when rushed words sound blunt or sarcastic. Rewriting one message in two distinct tones—and predicting how a real reader will react to each—trains you to choose the tone that gets the outcome you actually want. Listen or read along; use a key word, tap, or card when ready.",
-    "The exact same core facts can land like a slammed door or an open invitation depending on tone—your word choice, punctuation, and whether you blame or ask. In seventh grade, emails to teachers, texts to group-project partners, and messages to coaches get misread constantly when rushed words sound blunt or sarcastic. Rewriting one message in two distinct tones—and predicting how a real reader will react to each—trains you to choose the tone that gets the outcome you actually want. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tone-spectrum cards (sharp/defensive vs. calm/collaborative) and message-rewrite slips mirroring the lesson board while reading aloud; no response is required yet. Say: The exact same core facts can land like a slammed door or an open invitation depending on tone—your word choice, punctuation, and whether you blame or ask. In seventh grade, emails to teachers, texts to group-project partners, and messages to coaches get misread constantly when rushed words sound blunt or sarcastic. Rewriting one message in two distinct tones—and predicting how a real reader will react to each—trains you to choose the tone that gets the outcome you actually want.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-two-tone-rewrite-guided", title: "Same message, two tones: guided practice",
     skillId: S_aivoSel7TwoToneRewrite, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-two-tone-rewrite","steps"],
@@ -1354,10 +1161,8 @@ const activities: Activity[] = [
   }, [
     "Noah wants his lab partner to upload her graph before 7:00 p.m. He drafts Version A: 'Are you EVER going to upload your graph? Everyone else already finished.' and Version B: 'Hey, I'm putting the slides together at 7:00—could you drop your graph in the folder by then or let me know if you need a hand?' How will each tone most likely land? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Noah wants his lab partner to upload her graph before 7:00 p.m. He drafts Version A: 'Are you EVER going to upload your graph? Everyone else already finished.' and Version B: 'Hey, I'm putting the slides together at 7:00—could you drop your graph in the folder by then or let me know if you need a hand?' How will each tone most likely land? Answer with a single key word, number, tap, or card choice.",
-    "Noah wants his lab partner to upload her graph before 7:00 p.m. He drafts Version A: 'Are you EVER going to upload your graph? Everyone else already finished.' and Version B: 'Hey, I'm putting the slides together at 7:00—could you drop your graph in the folder by then or let me know if you need a hand?' How will each tone most likely land? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tone-spectrum cards (sharp/defensive vs. calm/collaborative) and message-rewrite slips on the desk, noah wants his lab partner to upload her graph before 7:00 p.m. He drafts Version A: 'Are you EVER going to upload your graph? Everyone else already finished.' and Version B: 'Hey, I'm putting the slides together at 7:00—could you drop your graph in the folder by then or let me know if you need a hand?' How will each tone most likely land? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-two-tone-rewrite-independent", title: "Same message, two tones: independent check",
     skillId: S_aivoSel7TwoToneRewrite, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-two-tone-rewrite"],
@@ -1367,10 +1172,8 @@ const activities: Activity[] = [
   }, [
     "Chloe wants to ask her math teacher why she lost two points on question five. Version 1 reads: 'Why did you mark #5 wrong?? My answer looks right.' Which Version 2 rewrite shifts to a collaborative tone likely to earn a clear, helpful explanation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Chloe wants to ask her math teacher why she lost two points on question five. Version 1 reads: 'Why did you mark #5 wrong?? My answer looks right.' Which Version 2 rewrite shifts to a collaborative tone likely to earn a clear, helpful explanation? Answer with a single key word, number, tap, or card choice.",
-    "Chloe wants to ask her math teacher why she lost two points on question five. Version 1 reads: 'Why did you mark #5 wrong?? My answer looks right.' Which Version 2 rewrite shifts to a collaborative tone likely to earn a clear, helpful explanation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tone-spectrum cards (sharp/defensive vs. calm/collaborative) and message-rewrite slips on the desk, chloe wants to ask her math teacher why she lost two points on question five. Version 1 reads: 'Why did you mark #5 wrong?? My answer looks right.' Which Version 2 rewrite shifts to a collaborative tone likely to earn a clear, helpful explanation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-two-tone-rewrite-match", title: "Same message, two tones: sort and match",
     skillId: S_aivoSel7TwoToneRewrite, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-two-tone-rewrite"],
@@ -1385,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Match each message phrasing with the tone and likely reader reaction it creates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each message phrasing with the tone and likely reader reaction it creates. Tap, slide, or name each matching pair.",
-    "Match each message phrasing with the tone and likely reader reaction it creates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful tone-spectrum cards (sharp/defensive vs. calm/collaborative) and message-rewrite slips on the desk, match each message phrasing with the tone and likely reader reaction it creates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-two-tone-rewrite-check", title: "Same message, two tones: formative check",
     skillId: S_aivoSel7TwoToneRewrite, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-two-tone-rewrite","rubric-cards"],
@@ -1398,10 +1199,8 @@ const activities: Activity[] = [
   }, [
     "Wait—why is rewriting the SAME message in two contrasting tones (such as blunt/irritated versus direct/respectful) a practical editing habit before hitting Send? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Wait—why is rewriting the SAME message in two contrasting tones (such as blunt/irritated versus direct/respectful) a practical editing habit before hitting Send? Answer with a single key word, number, tap, or card choice.",
-    "Wait—why is rewriting the SAME message in two contrasting tones (such as blunt/irritated versus direct/respectful) a practical editing habit before hitting Send? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tone-spectrum cards (sharp/defensive vs. calm/collaborative) and message-rewrite slips on the desk, wait—why is rewriting the SAME message in two contrasting tones (such as blunt/irritated versus direct/respectful) a practical editing habit before hitting Send? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-two-tone-rewrite-reteach", title: "Same message, two tones: another way in",
     skillId: S_aivoSel7TwoToneRewrite, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-7-two-tone-rewrite","steps"],
@@ -1409,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "Think of tone like the volume knob and lighting on a message: the facts stay the same, while the atmosphere changes completely. Try writing Draft 1 fast to get your honest point out, then rewrite Draft 2 with three tone switches: swap 'you always/never' for specific facts, drop all-caps or extra question marks, and end with a clear next step. Then read both drafts as if YOU just received them on a tired Tuesday afternoon—your gut prediction tells you which version builds cooperation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of tone like the volume knob and lighting on a message: the facts stay the same, while the atmosphere changes completely. Try writing Draft 1 fast to get your honest point out, then rewrite Draft 2 with three tone switches: swap 'you always/never' for specific facts, drop all-caps or extra question marks, and end with a clear next step. Then read both drafts as if YOU just received them on a tired Tuesday afternoon—your gut prediction tells you which version builds cooperation. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of tone like the volume knob and lighting on a message: the facts stay the same, while the atmosphere changes completely. Try writing Draft 1 fast to get your honest point out, then rewrite Draft 2 with three tone switches: swap 'you always/never' for specific facts, drop all-caps or extra question marks, and end with a clear next step. Then read both drafts as if YOU just received them on a tired Tuesday afternoon—your gut prediction tells you which version builds cooperation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tone-spectrum cards (sharp/defensive vs. calm/collaborative) and message-rewrite slips mirroring the lesson board while reading aloud; no response is required yet. Say: Think of tone like the volume knob and lighting on a message: the facts stay the same, while the atmosphere changes completely. Try writing Draft 1 fast to get your honest point out, then rewrite Draft 2 with three tone switches: swap 'you always/never' for specific facts, drop all-caps or extra question marks, and end with a clear next step. Then read both drafts as if YOU just received them on a tired Tuesday afternoon—your gut prediction tells you which version builds cooperation.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-two-tone-rewrite-transfer", title: "Same message, two tones: emailing a community volunteer coordinator",
     skillId: S_aivoSel7TwoToneRewrite, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -1423,10 +1220,8 @@ const activities: Activity[] = [
   }, [
     "Samir cannot make Saturday's park cleanup shift because of a sudden family commitment. Draft A says: 'Can't come Saturday, take me off the list.' Draft B says: 'Hi Mr. Rivera, a family conflict came up for this Saturday's shift—I'm sorry for the short notice, and I'd love to sign up for next Saturday instead.' Which prediction best compares how each email lands? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Samir cannot make Saturday's park cleanup shift because of a sudden family commitment. Draft A says: 'Can't come Saturday, take me off the list.' Draft B says: 'Hi Mr. Rivera, a family conflict came up for this Saturday's shift—I'm sorry for the short notice, and I'd love to sign up for next Saturday instead.' Which prediction best compares how each email lands? Answer with a single key word, number, tap, or card choice.",
-    "Samir cannot make Saturday's park cleanup shift because of a sudden family commitment. Draft A says: 'Can't come Saturday, take me off the list.' Draft B says: 'Hi Mr. Rivera, a family conflict came up for this Saturday's shift—I'm sorry for the short notice, and I'd love to sign up for next Saturday instead.' Which prediction best compares how each email lands? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tone-spectrum cards (sharp/defensive vs. calm/collaborative) and message-rewrite slips on the desk, samir cannot make Saturday's park cleanup shift because of a sudden family commitment. Draft A says: 'Can't come Saturday, take me off the list.' Draft B says: 'Hi Mr. Rivera, a family conflict came up for this Saturday's shift—I'm sorry for the short notice, and I'd love to sign up for next Saturday instead.' Which prediction best compares how each email lands? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-aivo-sel-7-two-tone-rewrite-show", title: "Same message, two tones: show what you know",
     skillId: S_aivoSel7TwoToneRewrite, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-7-two-tone-rewrite","rubric-cards","help-cards"],
@@ -1437,10 +1232,8 @@ const activities: Activity[] = [
   }, [
     "A student needs to tell a friend they cannot lend their favorite jacket this week. Which pair accurately contrasts two tones for the same message and predicts each impact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student needs to tell a friend they cannot lend their favorite jacket this week. Which pair accurately contrasts two tones for the same message and predicts each impact? Answer with a single key word, number, tap, or card choice.",
-    "A student needs to tell a friend they cannot lend their favorite jacket this week. Which pair accurately contrasts two tones for the same message and predicts each impact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tone-spectrum cards (sharp/defensive vs. calm/collaborative) and message-rewrite slips on the desk, a student needs to tell a friend they cannot lend their favorite jacket this week. Which pair accurately contrasts two tones for the same message and predicts each impact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-casel-sm-goals-7-instruction", title: "Set and pursue goals: worked example",
     skillId: S_caselSmGoals7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-casel-sm-goals-7","steps"],
@@ -1448,10 +1241,8 @@ const activities: Activity[] = [
   }, [
     "Setting a realistic middle-school goal is only half the story; real progress comes from breaking the goal into one repeatable habit, tracking simple data for two weeks, and letting the numbers guide your next tweak. Instead of saying 'I failed' when a streak breaks, treat your two-week tally like a scientist: notice WHICH days you hit the habit, which days slipped, and what barrier showed up right beforehand. Adjusting the time, cue, or size of the step based on real data turns good intentions into habits that actually stick. Follow the worked example step by step; replay or pause any part before continuing.",
     "Setting a realistic middle-school goal is only half the story; real progress comes from breaking the goal into one repeatable habit, tracking simple data for two weeks, and letting the numbers guide your next tweak. Instead of saying 'I failed' when a streak breaks, treat your two-week tally like a scientist: notice WHICH days you hit the habit, which days slipped, and what barrier showed up right beforehand. Adjusting the time, cue, or size of the step based on real data turns good intentions into habits that actually stick. Listen or read along; use a key word, tap, or card when ready.",
-    "Setting a realistic middle-school goal is only half the story; real progress comes from breaking the goal into one repeatable habit, tracking simple data for two weeks, and letting the numbers guide your next tweak. Instead of saying 'I failed' when a streak breaks, treat your two-week tally like a scientist: notice WHICH days you hit the habit, which days slipped, and what barrier showed up right beforehand. Adjusting the time, cue, or size of the step based on real data turns good intentions into habits that actually stick. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-week habit data grid, goal-step breakdown card, and midpoint adjustment log mirroring the lesson board while reading aloud; no response is required yet. Say: Setting a realistic middle-school goal is only half the story; real progress comes from breaking the goal into one repeatable habit, tracking simple data for two weeks, and letting the numbers guide your next tweak. Instead of saying 'I failed' when a streak breaks, treat your two-week tally like a scientist: notice WHICH days you hit the habit, which days slipped, and what barrier showed up right beforehand. Adjusting the time, cue, or size of the step based on real data turns good intentions into habits that actually stick.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-casel-sm-goals-7-guided", title: "Set and pursue goals: guided practice",
     skillId: S_caselSmGoals7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-casel-sm-goals-7","steps"],
@@ -1460,10 +1251,8 @@ const activities: Activity[] = [
   }, [
     "For two weeks, Priya sets a goal to read fifteen pages of her independent novel every day and checks off each day on a grid. Her data shows 10/10 hits on weekdays right after dinner, and 0/4 hits on Saturday and Sunday when her schedule has no anchor. What data-based adjustment fits her numbers best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For two weeks, Priya sets a goal to read fifteen pages of her independent novel every day and checks off each day on a grid. Her data shows 10/10 hits on weekdays right after dinner, and 0/4 hits on Saturday and Sunday when her schedule has no anchor. What data-based adjustment fits her numbers best? Answer with a single key word, number, tap, or card choice.",
-    "For two weeks, Priya sets a goal to read fifteen pages of her independent novel every day and checks off each day on a grid. Her data shows 10/10 hits on weekdays right after dinner, and 0/4 hits on Saturday and Sunday when her schedule has no anchor. What data-based adjustment fits her numbers best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week habit data grid, goal-step breakdown card, and midpoint adjustment log on the desk, for two weeks, Priya sets a goal to read fifteen pages of her independent novel every day and checks off each day on a grid. Her data shows 10/10 hits on weekdays right after dinner, and 0/4 hits on Saturday and Sunday when her schedule has no anchor. What data-based adjustment fits her numbers best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-casel-sm-goals-7-independent", title: "Set and pursue goals: independent check",
     skillId: S_caselSmGoals7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-casel-sm-goals-7"],
@@ -1473,10 +1262,8 @@ const activities: Activity[] = [
   }, [
     "Owen tracks a goal to pack his backpack the night before school for fourteen days. Week 1 shows 2/7 nights packed because he gets sleepy by 9:30 p.m. He shifts his cue to right after clearing dinner dishes at 7:00 p.m., and Week 2 climbs to 6/7 nights. What does Owen's data show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Owen tracks a goal to pack his backpack the night before school for fourteen days. Week 1 shows 2/7 nights packed because he gets sleepy by 9:30 p.m. He shifts his cue to right after clearing dinner dishes at 7:00 p.m., and Week 2 climbs to 6/7 nights. What does Owen's data show? Answer with a single key word, number, tap, or card choice.",
-    "Owen tracks a goal to pack his backpack the night before school for fourteen days. Week 1 shows 2/7 nights packed because he gets sleepy by 9:30 p.m. He shifts his cue to right after clearing dinner dishes at 7:00 p.m., and Week 2 climbs to 6/7 nights. What does Owen's data show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week habit data grid, goal-step breakdown card, and midpoint adjustment log on the desk, owen tracks a goal to pack his backpack the night before school for fourteen days. Week 1 shows 2/7 nights packed because he gets sleepy by 9:30 p.m. He shifts his cue to right after clearing dinner dishes at 7:00 p.m., and Week 2 climbs to 6/7 nights. What does Owen's data show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-casel-sm-goals-7-match", title: "Set and pursue goals: sort and match",
     skillId: S_caselSmGoals7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-casel-sm-goals-7"],
@@ -1491,10 +1278,8 @@ const activities: Activity[] = [
   }, [
     "Match each two-week habit data pattern with the smart plan adjustment it points toward. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each two-week habit data pattern with the smart plan adjustment it points toward. Tap, slide, or name each matching pair.",
-    "Match each two-week habit data pattern with the smart plan adjustment it points toward. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-week habit data grid, goal-step breakdown card, and midpoint adjustment log on the desk, match each two-week habit data pattern with the smart plan adjustment it points toward. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-casel-sm-goals-7-check", title: "Set and pursue goals: formative check",
     skillId: S_caselSmGoals7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-casel-sm-goals-7","rubric-cards"],
@@ -1504,10 +1289,8 @@ const activities: Activity[] = [
   }, [
     "After two weeks of tracking a goal to review Spanish vocabulary daily, Maya's numbers show 4/14 days completed—only on days she rode the bus alone. Why is reading 4/14 as useful data better than calling herself unmotivated? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After two weeks of tracking a goal to review Spanish vocabulary daily, Maya's numbers show 4/14 days completed—only on days she rode the bus alone. Why is reading 4/14 as useful data better than calling herself unmotivated? Answer with a single key word, number, tap, or card choice.",
-    "After two weeks of tracking a goal to review Spanish vocabulary daily, Maya's numbers show 4/14 days completed—only on days she rode the bus alone. Why is reading 4/14 as useful data better than calling herself unmotivated? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week habit data grid, goal-step breakdown card, and midpoint adjustment log on the desk, after two weeks of tracking a goal to review Spanish vocabulary daily, Maya's numbers show 4/14 days completed—only on days she rode the bus alone. Why is reading 4/14 as useful data better than calling herself unmotivated? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-casel-sm-goals-7-reteach", title: "Set and pursue goals: another way in",
     skillId: S_caselSmGoals7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-casel-sm-goals-7","steps"],
@@ -1515,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Use the Goal -> Data -> Tweak loop. Step 1 (Goal): shrink your big goal into one tiny, countable daily or weekly habit (checkmarks, tally marks, or minutes). Step 2 (Data): record simple yes/no marks for two full weeks—honest blanks are gold, never shame. Step 3 (Tweak): look at your pattern like a coach. Keep what worked on your green days, and tweak ONE dial—timing, step size, or reminder cue—for the red days. Small data-driven tweaks beat willpower every time. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the Goal -> Data -> Tweak loop. Step 1 (Goal): shrink your big goal into one tiny, countable daily or weekly habit (checkmarks, tally marks, or minutes). Step 2 (Data): record simple yes/no marks for two full weeks—honest blanks are gold, never shame. Step 3 (Tweak): look at your pattern like a coach. Keep what worked on your green days, and tweak ONE dial—timing, step size, or reminder cue—for the red days. Small data-driven tweaks beat willpower every time. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the Goal -> Data -> Tweak loop. Step 1 (Goal): shrink your big goal into one tiny, countable daily or weekly habit (checkmarks, tally marks, or minutes). Step 2 (Data): record simple yes/no marks for two full weeks—honest blanks are gold, never shame. Step 3 (Tweak): look at your pattern like a coach. Keep what worked on your green days, and tweak ONE dial—timing, step size, or reminder cue—for the red days. Small data-driven tweaks beat willpower every time. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-week habit data grid, goal-step breakdown card, and midpoint adjustment log mirroring the lesson board while reading aloud; no response is required yet. Say: Use the Goal -> Data -> Tweak loop. Step 1 (Goal): shrink your big goal into one tiny, countable daily or weekly habit (checkmarks, tally marks, or minutes). Step 2 (Data): record simple yes/no marks for two full weeks—honest blanks are gold, never shame. Step 3 (Tweak): look at your pattern like a coach. Keep what worked on your green days, and tweak ONE dial—timing, step size, or reminder cue—for the red days. Small data-driven tweaks beat willpower every time.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-casel-sm-goals-7-transfer", title: "Set and pursue goals: building a home guitar practice routine",
     skillId: S_caselSmGoals7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g7-transfer","band:6-8"],
@@ -1529,10 +1310,8 @@ const activities: Activity[] = [
   }, [
     "During a two-week guitar goal, Mateo tallies 1/7 days in Week 1 when his guitar stays zipped inside a closet case. After setting it on a stand beside his desk, Week 2 jumps to 5/7 days. Which conclusion applies this habit-tracking skill? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a two-week guitar goal, Mateo tallies 1/7 days in Week 1 when his guitar stays zipped inside a closet case. After setting it on a stand beside his desk, Week 2 jumps to 5/7 days. Which conclusion applies this habit-tracking skill? Answer with a single key word, number, tap, or card choice.",
-    "During a two-week guitar goal, Mateo tallies 1/7 days in Week 1 when his guitar stays zipped inside a closet case. After setting it on a stand beside his desk, Week 2 jumps to 5/7 days. Which conclusion applies this habit-tracking skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week habit data grid, goal-step breakdown card, and midpoint adjustment log on the desk, during a two-week guitar goal, Mateo tallies 1/7 days in Week 1 when his guitar stays zipped inside a closet case. After setting it on a stand beside his desk, Week 2 jumps to 5/7 days. Which conclusion applies this habit-tracking skill? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
-  remActivity({
+  ], "6-8", "sel-g7", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g7-casel-sm-goals-7-show", title: "Set and pursue goals: show what you know",
     skillId: S_caselSmGoals7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-casel-sm-goals-7","rubric-cards","help-cards"],
@@ -1543,9 +1322,7 @@ const activities: Activity[] = [
   }, [
     "Which two-week goal summary demonstrates tracking simple habit data and adjusting the plan intelligently from the numbers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which two-week goal summary demonstrates tracking simple habit data and adjusting the plan intelligently from the numbers? Answer with a single key word, number, tap, or card choice.",
-    "Which two-week goal summary demonstrates tracking simple habit data and adjusting the plan intelligently from the numbers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week habit data grid, goal-step breakdown card, and midpoint adjustment log on the desk, which two-week goal summary demonstrates tracking simple habit data and adjusting the plan intelligently from the numbers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "sel-g7"),
+  ], "6-8", "sel-g7", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1565,7 +1342,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social-Emotional Learning · Grade 7 · Skill Lessons · Fall 2026", "6-8", "procrastination-pattern log, five-minute starter card, and focus-block checklist; planned exit-line card, AAC step-out tile, and re-entry sentence stems; decision-trace graphic organizer (feeling -> impulse -> choice -> alternate path) and reflection cards"),
+  levelAdaptations: remWaveLevelAdaptations("Social-Emotional Learning · Grade 7 · Skill Lessons · Fall 2026", "6-8", "procrastination-pattern log, five-minute starter card, and focus-block checklist; planned exit-line card, AAC step-out tile, and re-entry sentence stems; decision-trace graphic organizer (feeling -> impulse -> choice -> alternate path) and reflection cards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

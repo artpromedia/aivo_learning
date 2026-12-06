@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 17 skill(s) in `c3-social-studies-3-8`, `k12w1-social-studies-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -67,8 +66,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-c3-4-d2-his-2", "Compare perspectives on a historical event", "Social Studies · Grade 4 · Skill Lessons · Fall 2026 · Grade 4", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Compare perspectives on a historical event: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess specific ideas about people, places, rules or sources. They have no separately authored concrete activity whose observed response can be connected to those ideas."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-ad-tricks-spot-instruction", title: "See through the ad: worked example",
     skillId: S_aivoSocialStudies4AdTricksSpot, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-ad-tricks-spot","steps"],
@@ -77,10 +78,8 @@ const activities: Activity[] = [
   }, [
     "Advertisements mix plain product facts with persuasion tricks meant to nudge your emotions before you think carefully. Two common tricks show up in almost every store flyer: a limited-time push ('FINAL DAY ONLY' or 'Almost gone') tries to make you buy right away without comparing options, and an everyone-has-one push ('Every fourth grader already carries a pack' or 'Join millions of smart kids') suggests you will feel left out unless you buy. When we read Advertisement A like a sharp consumer, we underline the tricks in yellow and keep only the verifiable facts in blue: 'This pack sells 10 click-top gel pens in a clear snap case for $8.00.' Stripping away the push lets you judge whether the product truly fits your needs and budget. Follow the worked example step by step; replay or pause any part before continuing.",
     "Advertisements mix plain product facts with persuasion tricks meant to nudge your emotions before you think carefully. Two common tricks show up in almost every store flyer: a limited-time push ('FINAL DAY ONLY' or 'Almost gone') tries to make you buy right away without comparing options, and an everyone-has-one push ('Every fourth grader already carries a pack' or 'Join millions of smart kids') suggests you will feel left out unless you buy. When we read Advertisement A like a sharp consumer, we underline the tricks in yellow and keep only the verifiable facts in blue: 'This pack sells 10 click-top gel pens in a clear snap case for $8.00.' Stripping away the push lets you judge whether the product truly fits your needs and budget. Listen or read along; use a key word, tap, or card when ready.",
-    "Advertisements mix plain product facts with persuasion tricks meant to nudge your emotions before you think carefully. Two common tricks show up in almost every store flyer: a limited-time push ('FINAL DAY ONLY' or 'Almost gone') tries to make you buy right away without comparing options, and an everyone-has-one push ('Every fourth grader already carries a pack' or 'Join millions of smart kids') suggests you will feel left out unless you buy. When we read Advertisement A like a sharp consumer, we underline the tricks in yellow and keep only the verifiable facts in blue: 'This pack sells 10 click-top gel pens in a clear snap case for $8.00.' Stripping away the push lets you judge whether the product truly fits your needs and budget. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two printed sample advertisements, two-color highlighters (blue for facts, yellow for persuasion tricks), and a fact-restatement card mirroring the lesson board while reading aloud; no response is required yet. Say: Advertisements mix plain product facts with persuasion tricks meant to nudge your emotions before you think carefully. Two common tricks show up in almost every store flyer: a limited-time push ('FINAL DAY ONLY' or 'Almost gone') tries to make you buy right away without comparing options, and an everyone-has-one push ('Every fourth grader already carries a pack' or 'Join millions of smart kids') suggests you will feel left out unless you buy. When we read Advertisement A like a sharp consumer, we underline the tricks in yellow and keep only the verifiable facts in blue: 'This pack sells 10 click-top gel pens in a clear snap case for $8.00.' Stripping away the push lets you judge whether the product truly fits your needs and budget.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-ad-tricks-spot-guided", title: "See through the ad: guided practice",
     skillId: S_aivoSocialStudies4AdTricksSpot, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-ad-tricks-spot","steps"],
@@ -90,10 +89,8 @@ const activities: Activity[] = [
   }, [
     "Read Advertisement A for ColorBurst Gel Pens. Which pair correctly names the two persuasion tricks used in the opening lines? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read Advertisement A for ColorBurst Gel Pens. Which pair correctly names the two persuasion tricks used in the opening lines? Answer with a single key word, number, tap, or card choice.",
-    "Read Advertisement A for ColorBurst Gel Pens. Which pair correctly names the two persuasion tricks used in the opening lines? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two printed sample advertisements, two-color highlighters (blue for facts, yellow for persuasion tricks), and a fact-restatement card on the desk, read Advertisement A for ColorBurst Gel Pens. Which pair correctly names the two persuasion tricks used in the opening lines? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-ad-tricks-spot-independent", title: "See through the ad: independent check",
     skillId: S_aivoSocialStudies4AdTricksSpot, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-ad-tricks-spot"],
@@ -103,10 +100,8 @@ const activities: Activity[] = [
   }, [
     "Suppose you want to strip every persuasion trick out of Advertisement B for the GlacierGrip Water Bottle and write a single fact-only sentence. Which restatement includes only verifiable product facts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose you want to strip every persuasion trick out of Advertisement B for the GlacierGrip Water Bottle and write a single fact-only sentence. Which restatement includes only verifiable product facts? Answer with a single key word, number, tap, or card choice.",
-    "Suppose you want to strip every persuasion trick out of Advertisement B for the GlacierGrip Water Bottle and write a single fact-only sentence. Which restatement includes only verifiable product facts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two printed sample advertisements, two-color highlighters (blue for facts, yellow for persuasion tricks), and a fact-restatement card on the desk, suppose you want to strip every persuasion trick out of Advertisement B for the GlacierGrip Water Bottle and write a single fact-only sentence. Which restatement includes only verifiable product facts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-ad-tricks-spot-match", title: "See through the ad: sort and match",
     skillId: S_aivoSocialStudies4AdTricksSpot, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-ad-tricks-spot"],
@@ -121,10 +116,8 @@ const activities: Activity[] = [
   }, [
     "Sort each line from a youth sports flyer into the exact persuasion trick it uses or label it as a plain product fact. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each line from a youth sports flyer into the exact persuasion trick it uses or label it as a plain product fact. Tap, slide, or name each matching pair.",
-    "Sort each line from a youth sports flyer into the exact persuasion trick it uses or label it as a plain product fact. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two printed sample advertisements, two-color highlighters (blue for facts, yellow for persuasion tricks), and a fact-restatement card on the desk, sort each line from a youth sports flyer into the exact persuasion trick it uses or label it as a plain product fact. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-ad-tricks-spot-check", title: "See through the ad: formative check",
     skillId: S_aivoSocialStudies4AdTricksSpot, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-ad-tricks-spot","rubric-cards"],
@@ -134,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "A poster for SkyZoom Backpacks reads: 'Weekend flash deal—ends Sunday! Don't be the only student without one! Two zippered compartments and padded straps for $24.00.' Which analysis accurately identifies both the tricks and the plain facts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A poster for SkyZoom Backpacks reads: 'Weekend flash deal—ends Sunday! Don't be the only student without one! Two zippered compartments and padded straps for $24.00.' Which analysis accurately identifies both the tricks and the plain facts? Answer with a single key word, number, tap, or card choice.",
-    "A poster for SkyZoom Backpacks reads: 'Weekend flash deal—ends Sunday! Don't be the only student without one! Two zippered compartments and padded straps for $24.00.' Which analysis accurately identifies both the tricks and the plain facts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two printed sample advertisements, two-color highlighters (blue for facts, yellow for persuasion tricks), and a fact-restatement card on the desk, a poster for SkyZoom Backpacks reads: 'Weekend flash deal—ends Sunday! Don't be the only student without one! Two zippered compartments and padded straps for $24.00.' Which analysis accurately identifies both the tricks and the plain facts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-ad-tricks-spot-reteach", title: "See through the ad: another way in",
     skillId: S_aivoSocialStudies4AdTricksSpot, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-ad-tricks-spot","steps"],
@@ -146,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "Use a quick two-column Ad Filter whenever you see a commercial or poster. Label the left column 'Push Words' and toss in any phrase that pressures the clock ('Today only', 'Almost gone') or pressures your desire to fit in ('Everyone owns it', 'Join the crowd'). Label the right column 'Just the Facts' and write down only what you could measure, count, or check on a receipt—size, material, piece count, and price. Reading the right column out loud turns a flashy pitch into calm, useful information. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a quick two-column Ad Filter whenever you see a commercial or poster. Label the left column 'Push Words' and toss in any phrase that pressures the clock ('Today only', 'Almost gone') or pressures your desire to fit in ('Everyone owns it', 'Join the crowd'). Label the right column 'Just the Facts' and write down only what you could measure, count, or check on a receipt—size, material, piece count, and price. Reading the right column out loud turns a flashy pitch into calm, useful information. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a quick two-column Ad Filter whenever you see a commercial or poster. Label the left column 'Push Words' and toss in any phrase that pressures the clock ('Today only', 'Almost gone') or pressures your desire to fit in ('Everyone owns it', 'Join the crowd'). Label the right column 'Just the Facts' and write down only what you could measure, count, or check on a receipt—size, material, piece count, and price. Reading the right column out loud turns a flashy pitch into calm, useful information. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two printed sample advertisements, two-color highlighters (blue for facts, yellow for persuasion tricks), and a fact-restatement card mirroring the lesson board while reading aloud; no response is required yet. Say: Use a quick two-column Ad Filter whenever you see a commercial or poster. Label the left column 'Push Words' and toss in any phrase that pressures the clock ('Today only', 'Almost gone') or pressures your desire to fit in ('Everyone owns it', 'Join the crowd'). Label the right column 'Just the Facts' and write down only what you could measure, count, or check on a receipt—size, material, piece count, and price. Reading the right column out loud turns a flashy pitch into calm, useful information.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-ad-tricks-spot-transfer", title: "See through the ad: book fair flyer at home",
     skillId: S_aivoSocialStudies4AdTricksSpot, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -160,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "At a school book fair, a flyer promotes a comic bundle: 'One-day blowout—vanishes after lunch! Every reader in Grade 4 is grabbing this set! Four paperback comics, 96 pages each, $16.00.' Which statement gives a fact-only summary for a parent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a school book fair, a flyer promotes a comic bundle: 'One-day blowout—vanishes after lunch! Every reader in Grade 4 is grabbing this set! Four paperback comics, 96 pages each, $16.00.' Which statement gives a fact-only summary for a parent? Answer with a single key word, number, tap, or card choice.",
-    "At a school book fair, a flyer promotes a comic bundle: 'One-day blowout—vanishes after lunch! Every reader in Grade 4 is grabbing this set! Four paperback comics, 96 pages each, $16.00.' Which statement gives a fact-only summary for a parent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two printed sample advertisements, two-color highlighters (blue for facts, yellow for persuasion tricks), and a fact-restatement card on the desk, at a school book fair, a flyer promotes a comic bundle: 'One-day blowout—vanishes after lunch! Every reader in Grade 4 is grabbing this set! Four paperback comics, 96 pages each, $16.00.' Which statement gives a fact-only summary for a parent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-ad-tricks-spot-show", title: "See through the ad: show what you know",
     skillId: S_aivoSocialStudies4AdTricksSpot, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-ad-tricks-spot","rubric-cards","help-cards"],
@@ -174,10 +161,8 @@ const activities: Activity[] = [
   }, [
     "A cereal box banner says: 'Limited-edition batch—almost gone! Millions of families start their morning with CrunchOats! Net weight 16 ounces, whole-grain oats, 2 grams of sugar per serving, $4.50.' Which choice accurately spots both persuasion tricks and restates just the facts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cereal box banner says: 'Limited-edition batch—almost gone! Millions of families start their morning with CrunchOats! Net weight 16 ounces, whole-grain oats, 2 grams of sugar per serving, $4.50.' Which choice accurately spots both persuasion tricks and restates just the facts? Answer with a single key word, number, tap, or card choice.",
-    "A cereal box banner says: 'Limited-edition batch—almost gone! Millions of families start their morning with CrunchOats! Net weight 16 ounces, whole-grain oats, 2 grams of sugar per serving, $4.50.' Which choice accurately spots both persuasion tricks and restates just the facts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two printed sample advertisements, two-color highlighters (blue for facts, yellow for persuasion tricks), and a fact-restatement card on the desk, a cereal box banner says: 'Limited-edition batch—almost gone! Millions of families start their morning with CrunchOats! Net weight 16 ounces, whole-grain oats, 2 grams of sugar per serving, $4.50.' Which choice accurately spots both persuasion tricks and restates just the facts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-change-environment-costs-instruction", title: "Big changes to the land: worth it?: worked example",
     skillId: S_aivoSocialStudies4ChangeEnvironmentCosts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-change-environment-costs","steps"],
@@ -186,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "People reshape physical environments—by building dams, digging shipping canals, or channeling river water through irrigation ditches—to solve real human problems like drought, flooding, or costly travel. Yet every large change to land or water carries both benefits and costs. In the Red Cedar Dam brief, the concrete dam and canals brought clear benefits: stored drinking water, clean electricity, and irrigated farmland where orchards could thrive. At the same time, the project created real costs: flooded valley land behind the dam, drier downstream wetlands, and blocked paths for migrating trout. Geographers weigh both sides honestly before deciding whether a project was worth its trade-offs or how to reduce harm. Follow the worked example step by step; replay or pause any part before continuing.",
     "People reshape physical environments—by building dams, digging shipping canals, or channeling river water through irrigation ditches—to solve real human problems like drought, flooding, or costly travel. Yet every large change to land or water carries both benefits and costs. In the Red Cedar Dam brief, the concrete dam and canals brought clear benefits: stored drinking water, clean electricity, and irrigated farmland where orchards could thrive. At the same time, the project created real costs: flooded valley land behind the dam, drier downstream wetlands, and blocked paths for migrating trout. Geographers weigh both sides honestly before deciding whether a project was worth its trade-offs or how to reduce harm. Listen or read along; use a key word, tap, or card when ready.",
-    "People reshape physical environments—by building dams, digging shipping canals, or channeling river water through irrigation ditches—to solve real human problems like drought, flooding, or costly travel. Yet every large change to land or water carries both benefits and costs. In the Red Cedar Dam brief, the concrete dam and canals brought clear benefits: stored drinking water, clean electricity, and irrigated farmland where orchards could thrive. At the same time, the project created real costs: flooded valley land behind the dam, drier downstream wetlands, and blocked paths for migrating trout. Geographers weigh both sides honestly before deciding whether a project was worth its trade-offs or how to reduce harm. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column benefit-and-cost chart, regional watershed map, and environmental project profile cards mirroring the lesson board while reading aloud; no response is required yet. Say: People reshape physical environments—by building dams, digging shipping canals, or channeling river water through irrigation ditches—to solve real human problems like drought, flooding, or costly travel. Yet every large change to land or water carries both benefits and costs. In the Red Cedar Dam brief, the concrete dam and canals brought clear benefits: stored drinking water, clean electricity, and irrigated farmland where orchards could thrive. At the same time, the project created real costs: flooded valley land behind the dam, drier downstream wetlands, and blocked paths for migrating trout. Geographers weigh both sides honestly before deciding whether a project was worth its trade-offs or how to reduce harm.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-change-environment-costs-guided", title: "Big changes to the land: worth it?: guided practice",
     skillId: S_aivoSocialStudies4ChangeEnvironmentCosts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-change-environment-costs","steps"],
@@ -199,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "Using the Red Cedar Dam & Irrigation Canals brief, which option pairs one accurate benefit of the project with one accurate cost? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Red Cedar Dam & Irrigation Canals brief, which option pairs one accurate benefit of the project with one accurate cost? Answer with a single key word, number, tap, or card choice.",
-    "Using the Red Cedar Dam & Irrigation Canals brief, which option pairs one accurate benefit of the project with one accurate cost? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column benefit-and-cost chart, regional watershed map, and environmental project profile cards on the desk, using the Red Cedar Dam & Irrigation Canals brief, which option pairs one accurate benefit of the project with one accurate cost? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-change-environment-costs-independent", title: "Big changes to the land: worth it?: independent check",
     skillId: S_aivoSocialStudies4ChangeEnvironmentCosts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-change-environment-costs"],
@@ -212,10 +193,8 @@ const activities: Activity[] = [
   }, [
     "A state builds a 40-mile shipping canal linking an inland farming town to a coastal port. Barges can now carry grain at half the cost of mountain wagons, but digging the canal drained two freshwater marshes that migrating ducks used each spring. Which statement captures both sides of this environmental change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A state builds a 40-mile shipping canal linking an inland farming town to a coastal port. Barges can now carry grain at half the cost of mountain wagons, but digging the canal drained two freshwater marshes that migrating ducks used each spring. Which statement captures both sides of this environmental change? Answer with a single key word, number, tap, or card choice.",
-    "A state builds a 40-mile shipping canal linking an inland farming town to a coastal port. Barges can now carry grain at half the cost of mountain wagons, but digging the canal drained two freshwater marshes that migrating ducks used each spring. Which statement captures both sides of this environmental change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column benefit-and-cost chart, regional watershed map, and environmental project profile cards on the desk, a state builds a 40-mile shipping canal linking an inland farming town to a coastal port. Barges can now carry grain at half the cost of mountain wagons, but digging the canal drained two freshwater marshes that migrating ducks used each spring. Which statement captures both sides of this environmental change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-change-environment-costs-match", title: "Big changes to the land: worth it?: sort and match",
     skillId: S_aivoSocialStudies4ChangeEnvironmentCosts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-change-environment-costs"],
@@ -230,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "Classify each outcome of building a river dam and valley irrigation canals as either a benefit or an environmental/human cost. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each outcome of building a river dam and valley irrigation canals as either a benefit or an environmental/human cost. Tap, slide, or name each matching pair.",
-    "Classify each outcome of building a river dam and valley irrigation canals as either a benefit or an environmental/human cost. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column benefit-and-cost chart, regional watershed map, and environmental project profile cards on the desk, classify each outcome of building a river dam and valley irrigation canals as either a benefit or an environmental/human cost. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-change-environment-costs-check", title: "Big changes to the land: worth it?: formative check",
     skillId: S_aivoSocialStudies4ChangeEnvironmentCosts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-change-environment-costs","rubric-cards"],
@@ -243,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "A student writes a report on desert irrigation canals and concludes: 'Bringing river water into dry plains is completely good because farmers can grow alfalfa and melons.' What essential part of geographic analysis is missing from the report? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes a report on desert irrigation canals and concludes: 'Bringing river water into dry plains is completely good because farmers can grow alfalfa and melons.' What essential part of geographic analysis is missing from the report? Answer with a single key word, number, tap, or card choice.",
-    "A student writes a report on desert irrigation canals and concludes: 'Bringing river water into dry plains is completely good because farmers can grow alfalfa and melons.' What essential part of geographic analysis is missing from the report? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column benefit-and-cost chart, regional watershed map, and environmental project profile cards on the desk, a student writes a report on desert irrigation canals and concludes: 'Bringing river water into dry plains is completely good because farmers can grow alfalfa and melons.' What essential part of geographic analysis is missing from the report? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-change-environment-costs-reteach", title: "Big changes to the land: worth it?: another way in",
     skillId: S_aivoSocialStudies4ChangeEnvironmentCosts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-change-environment-costs","steps"],
@@ -255,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "Imagine setting a large engineering project—a dam, a canal, or an irrigation network—onto a two-pan balance scale. First, state in one plain sentence what people physically altered ('People built a concrete wall across a river to hold back a lake'). Next, fill the left pan with one concrete benefit: what human problem did that change solve (drinking water, power, farming, or barge travel)? Then fill the right pan with one concrete cost: what habitat, waterway, or land use got disrupted? A balanced geographic explanation always fills both pans. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine setting a large engineering project—a dam, a canal, or an irrigation network—onto a two-pan balance scale. First, state in one plain sentence what people physically altered ('People built a concrete wall across a river to hold back a lake'). Next, fill the left pan with one concrete benefit: what human problem did that change solve (drinking water, power, farming, or barge travel)? Then fill the right pan with one concrete cost: what habitat, waterway, or land use got disrupted? A balanced geographic explanation always fills both pans. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine setting a large engineering project—a dam, a canal, or an irrigation network—onto a two-pan balance scale. First, state in one plain sentence what people physically altered ('People built a concrete wall across a river to hold back a lake'). Next, fill the left pan with one concrete benefit: what human problem did that change solve (drinking water, power, farming, or barge travel)? Then fill the right pan with one concrete cost: what habitat, waterway, or land use got disrupted? A balanced geographic explanation always fills both pans. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column benefit-and-cost chart, regional watershed map, and environmental project profile cards mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine setting a large engineering project—a dam, a canal, or an irrigation network—onto a two-pan balance scale. First, state in one plain sentence what people physically altered ('People built a concrete wall across a river to hold back a lake'). Next, fill the left pan with one concrete benefit: what human problem did that change solve (drinking water, power, farming, or barge travel)? Then fill the right pan with one concrete cost: what habitat, waterway, or land use got disrupted? A balanced geographic explanation always fills both pans.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-change-environment-costs-transfer", title: "Big changes to the land: worth it?: county river-levee hearing",
     skillId: S_aivoSocialStudies4ChangeEnvironmentCosts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -269,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "A riverside town proposes raising tall earthen levees along three miles of riverbank to keep spring floodwaters out of downtown basements. Engineers note that narrowing the river between walls will push higher water onto farmland two miles downstream and remove shade trees along the bank. Which summary accurately frames the decision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A riverside town proposes raising tall earthen levees along three miles of riverbank to keep spring floodwaters out of downtown basements. Engineers note that narrowing the river between walls will push higher water onto farmland two miles downstream and remove shade trees along the bank. Which summary accurately frames the decision? Answer with a single key word, number, tap, or card choice.",
-    "A riverside town proposes raising tall earthen levees along three miles of riverbank to keep spring floodwaters out of downtown basements. Engineers note that narrowing the river between walls will push higher water onto farmland two miles downstream and remove shade trees along the bank. Which summary accurately frames the decision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column benefit-and-cost chart, regional watershed map, and environmental project profile cards on the desk, a riverside town proposes raising tall earthen levees along three miles of riverbank to keep spring floodwaters out of downtown basements. Engineers note that narrowing the river between walls will push higher water onto farmland two miles downstream and remove shade trees along the bank. Which summary accurately frames the decision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-change-environment-costs-show", title: "Big changes to the land: worth it?: show what you know",
     skillId: S_aivoSocialStudies4ChangeEnvironmentCosts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-change-environment-costs","rubric-cards","help-cards"],
@@ -283,10 +254,8 @@ const activities: Activity[] = [
   }, [
     "Farmers in an arid basin pump deep underground water through sprinklers to grow corn all summer. Crop harvests double and local grocery stores get fresh produce, yet the underground water table drops six feet every five years and nearby spring-fed creeks go dry. Which statement best evaluates this environmental change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Farmers in an arid basin pump deep underground water through sprinklers to grow corn all summer. Crop harvests double and local grocery stores get fresh produce, yet the underground water table drops six feet every five years and nearby spring-fed creeks go dry. Which statement best evaluates this environmental change? Answer with a single key word, number, tap, or card choice.",
-    "Farmers in an arid basin pump deep underground water through sprinklers to grow corn all summer. Crop harvests double and local grocery stores get fresh produce, yet the underground water table drops six feet every five years and nearby spring-fed creeks go dry. Which statement best evaluates this environmental change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column benefit-and-cost chart, regional watershed map, and environmental project profile cards on the desk, farmers in an arid basin pump deep underground water through sprinklers to grow corn all summer. Crop harvests double and local grocery stores get fresh produce, yet the underground water table drops six feet every five years and nearby spring-fed creeks go dry. Which statement best evaluates this environmental change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-competition-prices-instruction", title: "What rivals do to prices: worked example",
     skillId: S_aivoSocialStudies4CompetitionPrices, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-competition-prices","steps"],
@@ -295,10 +264,8 @@ const activities: Activity[] = [
   }, [
     "In a market economy, competition happens when two or more sellers try to win the same buyers. Look closely at the Maple Street bike-shop comparison. In Scenario 1, WheelWorks was the only shop in town, so riders had no local alternative even when prices stayed high ($28) and wait times stretched to five days. In Scenario 2, once Spoke & Gear opened across the street, buyers suddenly had a choice. To keep customers from walking over to its rival, WheelWorks lowered its price to $21 AND boosted quality by including free chain oiling. Competition pushes sellers to cut prices, improve quality, or provide better service to earn shoppers' business. Follow the worked example step by step; replay or pause any part before continuing.",
     "In a market economy, competition happens when two or more sellers try to win the same buyers. Look closely at the Maple Street bike-shop comparison. In Scenario 1, WheelWorks was the only shop in town, so riders had no local alternative even when prices stayed high ($28) and wait times stretched to five days. In Scenario 2, once Spoke & Gear opened across the street, buyers suddenly had a choice. To keep customers from walking over to its rival, WheelWorks lowered its price to $21 AND boosted quality by including free chain oiling. Competition pushes sellers to cut prices, improve quality, or provide better service to earn shoppers' business. Listen or read along; use a key word, tap, or card when ready.",
-    "In a market economy, competition happens when two or more sellers try to win the same buyers. Look closely at the Maple Street bike-shop comparison. In Scenario 1, WheelWorks was the only shop in town, so riders had no local alternative even when prices stayed high ($28) and wait times stretched to five days. In Scenario 2, once Spoke & Gear opened across the street, buyers suddenly had a choice. To keep customers from walking over to its rival, WheelWorks lowered its price to $21 AND boosted quality by including free chain oiling. Competition pushes sellers to cut prices, improve quality, or provide better service to earn shoppers' business. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-scenario seller comparison cards, price-and-quality ledger slips, and a supply-store roleplay mat mirroring the lesson board while reading aloud; no response is required yet. Say: In a market economy, competition happens when two or more sellers try to win the same buyers. Look closely at the Maple Street bike-shop comparison. In Scenario 1, WheelWorks was the only shop in town, so riders had no local alternative even when prices stayed high ($28) and wait times stretched to five days. In Scenario 2, once Spoke & Gear opened across the street, buyers suddenly had a choice. To keep customers from walking over to its rival, WheelWorks lowered its price to $21 AND boosted quality by including free chain oiling. Competition pushes sellers to cut prices, improve quality, or provide better service to earn shoppers' business.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-competition-prices-guided", title: "What rivals do to prices: guided practice",
     skillId: S_aivoSocialStudies4CompetitionPrices, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-competition-prices","steps"],
@@ -308,10 +275,8 @@ const activities: Activity[] = [
   }, [
     "Compare Scenario 1 and Scenario 2 on Maple Street. What caused WheelWorks to lower its tune-up price from $28 to $21 and add free chain oiling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Scenario 1 and Scenario 2 on Maple Street. What caused WheelWorks to lower its tune-up price from $28 to $21 and add free chain oiling? Answer with a single key word, number, tap, or card choice.",
-    "Compare Scenario 1 and Scenario 2 on Maple Street. What caused WheelWorks to lower its tune-up price from $28 to $21 and add free chain oiling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-scenario seller comparison cards, price-and-quality ledger slips, and a supply-store roleplay mat on the desk, compare Scenario 1 and Scenario 2 on Maple Street. What caused WheelWorks to lower its tune-up price from $28 to $21 and add free chain oiling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-competition-prices-independent", title: "What rivals do to prices: independent check",
     skillId: S_aivoSocialStudies4CompetitionPrices, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-competition-prices"],
@@ -321,10 +286,8 @@ const activities: Activity[] = [
   }, [
     "At a Saturday farmers market, Sunny Berry Stand is the only booth selling strawberries and charges $6 a pint, even though some berries are bruised. The next weekend, two neighboring farms open strawberry booths next door selling fresh unbruised berries for $4.50 a pint. What is Sunny Berry Stand's most likely business response? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a Saturday farmers market, Sunny Berry Stand is the only booth selling strawberries and charges $6 a pint, even though some berries are bruised. The next weekend, two neighboring farms open strawberry booths next door selling fresh unbruised berries for $4.50 a pint. What is Sunny Berry Stand's most likely business response? Answer with a single key word, number, tap, or card choice.",
-    "At a Saturday farmers market, Sunny Berry Stand is the only booth selling strawberries and charges $6 a pint, even though some berries are bruised. The next weekend, two neighboring farms open strawberry booths next door selling fresh unbruised berries for $4.50 a pint. What is Sunny Berry Stand's most likely business response? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-scenario seller comparison cards, price-and-quality ledger slips, and a supply-store roleplay mat on the desk, at a Saturday farmers market, Sunny Berry Stand is the only booth selling strawberries and charges $6 a pint, even though some berries are bruised. The next weekend, two neighboring farms open strawberry booths next door selling fresh unbruised berries for $4.50 a pint. What is Sunny Berry Stand's most likely business response? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-competition-prices-match", title: "What rivals do to prices: sort and match",
     skillId: S_aivoSocialStudies4CompetitionPrices, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-competition-prices"],
@@ -339,10 +302,8 @@ const activities: Activity[] = [
   }, [
     "Match each marketplace situation to the likely effect on prices or product quality. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each marketplace situation to the likely effect on prices or product quality. Tap, slide, or name each matching pair.",
-    "Match each marketplace situation to the likely effect on prices or product quality. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-scenario seller comparison cards, price-and-quality ledger slips, and a supply-store roleplay mat on the desk, match each marketplace situation to the likely effect on prices or product quality. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-competition-prices-check", title: "What rivals do to prices: formative check",
     skillId: S_aivoSocialStudies4CompetitionPrices, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-competition-prices","rubric-cards"],
@@ -352,10 +313,8 @@ const activities: Activity[] = [
   }, [
     "Two neighborhood lawn-care teams both charge $20 per yard. Team Green starts trimming sidewalk edges for free while keeping its $20 rate, and several families switch to Team Green. How does this scenario show competition working even when prices stay equal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two neighborhood lawn-care teams both charge $20 per yard. Team Green starts trimming sidewalk edges for free while keeping its $20 rate, and several families switch to Team Green. How does this scenario show competition working even when prices stay equal? Answer with a single key word, number, tap, or card choice.",
-    "Two neighborhood lawn-care teams both charge $20 per yard. Team Green starts trimming sidewalk edges for free while keeping its $20 rate, and several families switch to Team Green. How does this scenario show competition working even when prices stay equal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-scenario seller comparison cards, price-and-quality ledger slips, and a supply-store roleplay mat on the desk, two neighborhood lawn-care teams both charge $20 per yard. Team Green starts trimming sidewalk edges for free while keeping its $20 rate, and several families switch to Team Green. How does this scenario show competition working even when prices stay equal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-competition-prices-reteach", title: "What rivals do to prices: another way in",
     skillId: S_aivoSocialStudies4CompetitionPrices, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-competition-prices","steps"],
@@ -364,10 +323,8 @@ const activities: Activity[] = [
   }, [
     "Picture buyers standing at a fork in the road between Seller A and Seller B. When only Seller A exists, buyers have no second path, so Seller A feels little pressure to lower prices or upgrade quality. As soon as Seller B opens on the other branch, buyers ask two questions: 'Which costs less?' and 'Which gives me better quality?' That constant comparison forces both sellers to sharpen their offers—either trimming prices, using better ingredients, or giving friendlier service—just to stay in the running. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture buyers standing at a fork in the road between Seller A and Seller B. When only Seller A exists, buyers have no second path, so Seller A feels little pressure to lower prices or upgrade quality. As soon as Seller B opens on the other branch, buyers ask two questions: 'Which costs less?' and 'Which gives me better quality?' That constant comparison forces both sellers to sharpen their offers—either trimming prices, using better ingredients, or giving friendlier service—just to stay in the running. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture buyers standing at a fork in the road between Seller A and Seller B. When only Seller A exists, buyers have no second path, so Seller A feels little pressure to lower prices or upgrade quality. As soon as Seller B opens on the other branch, buyers ask two questions: 'Which costs less?' and 'Which gives me better quality?' That constant comparison forces both sellers to sharpen their offers—either trimming prices, using better ingredients, or giving friendlier service—just to stay in the running. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-scenario seller comparison cards, price-and-quality ledger slips, and a supply-store roleplay mat mirroring the lesson board while reading aloud; no response is required yet. Say: Picture buyers standing at a fork in the road between Seller A and Seller B. When only Seller A exists, buyers have no second path, so Seller A feels little pressure to lower prices or upgrade quality. As soon as Seller B opens on the other branch, buyers ask two questions: 'Which costs less?' and 'Which gives me better quality?' That constant comparison forces both sellers to sharpen their offers—either trimming prices, using better ingredients, or giving friendlier service—just to stay in the running.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-competition-prices-transfer", title: "What rivals do to prices: school carnival snack booths",
     skillId: S_aivoSocialStudies4CompetitionPrices, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -378,10 +335,8 @@ const activities: Activity[] = [
   }, [
     "During a neighborhood block party, Lemon Squeeze was the sole lemonade table and sold small cups for $3. At noon, Citrus Crew sets up ten feet away selling chilled lemonade with real lemon slices for $2. Which prediction best explains what Lemon Squeeze will likely do next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a neighborhood block party, Lemon Squeeze was the sole lemonade table and sold small cups for $3. At noon, Citrus Crew sets up ten feet away selling chilled lemonade with real lemon slices for $2. Which prediction best explains what Lemon Squeeze will likely do next? Answer with a single key word, number, tap, or card choice.",
-    "During a neighborhood block party, Lemon Squeeze was the sole lemonade table and sold small cups for $3. At noon, Citrus Crew sets up ten feet away selling chilled lemonade with real lemon slices for $2. Which prediction best explains what Lemon Squeeze will likely do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-scenario seller comparison cards, price-and-quality ledger slips, and a supply-store roleplay mat on the desk, during a neighborhood block party, Lemon Squeeze was the sole lemonade table and sold small cups for $3. At noon, Citrus Crew sets up ten feet away selling chilled lemonade with real lemon slices for $2. Which prediction best explains what Lemon Squeeze will likely do next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-competition-prices-show", title: "What rivals do to prices: show what you know",
     skillId: S_aivoSocialStudies4CompetitionPrices, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-competition-prices","rubric-cards","help-cards"],
@@ -392,10 +347,8 @@ const activities: Activity[] = [
   }, [
     "Compare Town East (one ice-cream parlor selling single scoops for $5 with two flavors) and Town West (three competing ice-cream parlors on Main Street selling single scoops for $3.25 with twelve homemade flavors). Which explanation best accounts for the difference and predicts what happens if a fourth parlor opens in Town West at $2.95? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Town East (one ice-cream parlor selling single scoops for $5 with two flavors) and Town West (three competing ice-cream parlors on Main Street selling single scoops for $3.25 with twelve homemade flavors). Which explanation best accounts for the difference and predicts what happens if a fourth parlor opens in Town West at $2.95? Answer with a single key word, number, tap, or card choice.",
-    "Compare Town East (one ice-cream parlor selling single scoops for $5 with two flavors) and Town West (three competing ice-cream parlors on Main Street selling single scoops for $3.25 with twelve homemade flavors). Which explanation best accounts for the difference and predicts what happens if a fourth parlor opens in Town West at $2.95? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-scenario seller comparison cards, price-and-quality ledger slips, and a supply-store roleplay mat on the desk, compare Town East (one ice-cream parlor selling single scoops for $5 with two flavors) and Town West (three competing ice-cream parlors on Main Street selling single scoops for $3.25 with twelve homemade flavors). Which explanation best accounts for the difference and predicts what happens if a fourth parlor opens in Town West at $2.95? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-idea-to-rule-instruction", title: "From idea to rule: worked example",
     skillId: S_aivoSocialStudies4IdeaToRule, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-idea-to-rule","steps"],
@@ -404,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "Fair classroom and school rules rarely appear out of thin air—they travel through three clear civic stages: proposal, discussion, and vote. First, someone puts an idea into a written proposal that states what will change and why. Second, during discussion, everyone affected asks questions, spots problems, and revises the draft so it works for the whole group—just like Oakridge students shrinking two reading tables down to one corner table. Third, the group holds a vote to see whether a majority agrees. Just as in state and national lawmaking, an idea can pause or stop at ANY stage if it is unclear, unsafe, fails to resolve objections during discussion, or does not win a majority vote. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fair classroom and school rules rarely appear out of thin air—they travel through three clear civic stages: proposal, discussion, and vote. First, someone puts an idea into a written proposal that states what will change and why. Second, during discussion, everyone affected asks questions, spots problems, and revises the draft so it works for the whole group—just like Oakridge students shrinking two reading tables down to one corner table. Third, the group holds a vote to see whether a majority agrees. Just as in state and national lawmaking, an idea can pause or stop at ANY stage if it is unclear, unsafe, fails to resolve objections during discussion, or does not win a majority vote. Listen or read along; use a key word, tap, or card when ready.",
-    "Fair classroom and school rules rarely appear out of thin air—they travel through three clear civic stages: proposal, discussion, and vote. First, someone puts an idea into a written proposal that states what will change and why. Second, during discussion, everyone affected asks questions, spots problems, and revises the draft so it works for the whole group—just like Oakridge students shrinking two reading tables down to one corner table. Third, the group holds a vote to see whether a majority agrees. Just as in state and national lawmaking, an idea can pause or stop at ANY stage if it is unclear, unsafe, fails to resolve objections during discussion, or does not win a majority vote. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-stage rule-making flowchart (Proposal, Discussion, Vote), classroom bill slips, and stop-sign checkpoint cards mirroring the lesson board while reading aloud; no response is required yet. Say: Fair classroom and school rules rarely appear out of thin air—they travel through three clear civic stages: proposal, discussion, and vote. First, someone puts an idea into a written proposal that states what will change and why. Second, during discussion, everyone affected asks questions, spots problems, and revises the draft so it works for the whole group—just like Oakridge students shrinking two reading tables down to one corner table. Third, the group holds a vote to see whether a majority agrees. Just as in state and national lawmaking, an idea can pause or stop at ANY stage if it is unclear, unsafe, fails to resolve objections during discussion, or does not win a majority vote.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-idea-to-rule-guided", title: "From idea to rule: guided practice",
     skillId: S_aivoSocialStudies4IdeaToRule, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-idea-to-rule","steps"],
@@ -417,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Oakridge Fourth-Grade Rule Trace. What happened during Stage 2 (Discussion) that helped the idea survive and move toward a vote? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Oakridge Fourth-Grade Rule Trace. What happened during Stage 2 (Discussion) that helped the idea survive and move toward a vote? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Oakridge Fourth-Grade Rule Trace. What happened during Stage 2 (Discussion) that helped the idea survive and move toward a vote? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage rule-making flowchart (Proposal, Discussion, Vote), classroom bill slips, and stop-sign checkpoint cards on the desk, look at the Oakridge Fourth-Grade Rule Trace. What happened during Stage 2 (Discussion) that helped the idea survive and move toward a vote? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-idea-to-rule-independent", title: "From idea to rule: independent check",
     skillId: S_aivoSocialStudies4IdeaToRule, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-idea-to-rule"],
@@ -430,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "A fourth grader proposes letting students bring pet frogs to class every Friday. Which checkpoint reason would most accurately stop this idea right at Stage 1 (Proposal) or Stage 2 (Discussion)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fourth grader proposes letting students bring pet frogs to class every Friday. Which checkpoint reason would most accurately stop this idea right at Stage 1 (Proposal) or Stage 2 (Discussion)? Answer with a single key word, number, tap, or card choice.",
-    "A fourth grader proposes letting students bring pet frogs to class every Friday. Which checkpoint reason would most accurately stop this idea right at Stage 1 (Proposal) or Stage 2 (Discussion)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage rule-making flowchart (Proposal, Discussion, Vote), classroom bill slips, and stop-sign checkpoint cards on the desk, a fourth grader proposes letting students bring pet frogs to class every Friday. Which checkpoint reason would most accurately stop this idea right at Stage 1 (Proposal) or Stage 2 (Discussion)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-idea-to-rule-match", title: "From idea to rule: sort and match",
     skillId: S_aivoSocialStudies4IdeaToRule, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-idea-to-rule"],
@@ -448,10 +395,8 @@ const activities: Activity[] = [
   }, [
     "Match each checkpoint event to the rule-making stage where it occurs and could stop or reshape the idea. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each checkpoint event to the rule-making stage where it occurs and could stop or reshape the idea. Tap, slide, or name each matching pair.",
-    "Match each checkpoint event to the rule-making stage where it occurs and could stop or reshape the idea. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-stage rule-making flowchart (Proposal, Discussion, Vote), classroom bill slips, and stop-sign checkpoint cards on the desk, match each checkpoint event to the rule-making stage where it occurs and could stop or reshape the idea. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-idea-to-rule-check", title: "From idea to rule: formative check",
     skillId: S_aivoSocialStudies4IdeaToRule, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-idea-to-rule","rubric-cards"],
@@ -461,10 +406,8 @@ const activities: Activity[] = [
   }, [
     "In Room 204, Maria proposes rotating classroom line-leader jobs every Monday. Her classmates discuss it, agree the plan is fair, and hold a secret ballot where 10 vote yes and 14 vote no. What happens next under democratic rule-making? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Room 204, Maria proposes rotating classroom line-leader jobs every Monday. Her classmates discuss it, agree the plan is fair, and hold a secret ballot where 10 vote yes and 14 vote no. What happens next under democratic rule-making? Answer with a single key word, number, tap, or card choice.",
-    "In Room 204, Maria proposes rotating classroom line-leader jobs every Monday. Her classmates discuss it, agree the plan is fair, and hold a secret ballot where 10 vote yes and 14 vote no. What happens next under democratic rule-making? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage rule-making flowchart (Proposal, Discussion, Vote), classroom bill slips, and stop-sign checkpoint cards on the desk, in Room 204, Maria proposes rotating classroom line-leader jobs every Monday. Her classmates discuss it, agree the plan is fair, and hold a secret ballot where 10 vote yes and 14 vote no. What happens next under democratic rule-making? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-idea-to-rule-reteach", title: "From idea to rule: another way in",
     skillId: S_aivoSocialStudies4IdeaToRule, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-idea-to-rule","steps"],
@@ -473,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "Think of turning an idea into a rule like passing through three gates on a path: Gate 1 is Proposal (put the plan clearly in words so everyone understands it). Gate 2 is Discussion (test the plan with questions and fix weak spots together). Gate 3 is Vote (let the group decide by majority). At Gate 1, an unclear or unsafe plan stops; at Gate 2, unsolved objections send it back for editing; at Gate 3, too few yes votes stop it from becoming a rule. Passing all three gates makes the final rule legitimate and fair. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of turning an idea into a rule like passing through three gates on a path: Gate 1 is Proposal (put the plan clearly in words so everyone understands it). Gate 2 is Discussion (test the plan with questions and fix weak spots together). Gate 3 is Vote (let the group decide by majority). At Gate 1, an unclear or unsafe plan stops; at Gate 2, unsolved objections send it back for editing; at Gate 3, too few yes votes stop it from becoming a rule. Passing all three gates makes the final rule legitimate and fair. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of turning an idea into a rule like passing through three gates on a path: Gate 1 is Proposal (put the plan clearly in words so everyone understands it). Gate 2 is Discussion (test the plan with questions and fix weak spots together). Gate 3 is Vote (let the group decide by majority). At Gate 1, an unclear or unsafe plan stops; at Gate 2, unsolved objections send it back for editing; at Gate 3, too few yes votes stop it from becoming a rule. Passing all three gates makes the final rule legitimate and fair. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-stage rule-making flowchart (Proposal, Discussion, Vote), classroom bill slips, and stop-sign checkpoint cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of turning an idea into a rule like passing through three gates on a path: Gate 1 is Proposal (put the plan clearly in words so everyone understands it). Gate 2 is Discussion (test the plan with questions and fix weak spots together). Gate 3 is Vote (let the group decide by majority). At Gate 1, an unclear or unsafe plan stops; at Gate 2, unsolved objections send it back for editing; at Gate 3, too few yes votes stop it from becoming a rule. Passing all three gates makes the final rule legitimate and fair.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-idea-to-rule-transfer", title: "From idea to rule: after-school robotics club",
     skillId: S_aivoSocialStudies4IdeaToRule, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -487,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "Members of an after-school club want a new rule about sharing battery chargers. Jonah writes the plan, everyone debates how many minutes each team gets and edits the draft to 20-minute turns, and then 14 of 18 members vote yes. Which order correctly traces the three stages? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Members of an after-school club want a new rule about sharing battery chargers. Jonah writes the plan, everyone debates how many minutes each team gets and edits the draft to 20-minute turns, and then 14 of 18 members vote yes. Which order correctly traces the three stages? Answer with a single key word, number, tap, or card choice.",
-    "Members of an after-school club want a new rule about sharing battery chargers. Jonah writes the plan, everyone debates how many minutes each team gets and edits the draft to 20-minute turns, and then 14 of 18 members vote yes. Which order correctly traces the three stages? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage rule-making flowchart (Proposal, Discussion, Vote), classroom bill slips, and stop-sign checkpoint cards on the desk, members of an after-school club want a new rule about sharing battery chargers. Jonah writes the plan, everyone debates how many minutes each team gets and edits the draft to 20-minute turns, and then 14 of 18 members vote yes. Which order correctly traces the three stages? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-idea-to-rule-show", title: "From idea to rule: show what you know",
     skillId: S_aivoSocialStudies4IdeaToRule, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-idea-to-rule","rubric-cards","help-cards"],
@@ -501,10 +440,8 @@ const activities: Activity[] = [
   }, [
     "A fifth-period library crew wants to extend book checkout from one week to two weeks. They draft a clear plan, hold a class meeting where classmates worry popular graphic novels will run out so they add a 'one graphic novel per student' limit, and hold a vote that passes 21 to 5. Which statement accurately traces the rule and names what could have stopped it at Discussion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fifth-period library crew wants to extend book checkout from one week to two weeks. They draft a clear plan, hold a class meeting where classmates worry popular graphic novels will run out so they add a 'one graphic novel per student' limit, and hold a vote that passes 21 to 5. Which statement accurately traces the rule and names what could have stopped it at Discussion? Answer with a single key word, number, tap, or card choice.",
-    "A fifth-period library crew wants to extend book checkout from one week to two weeks. They draft a clear plan, hold a class meeting where classmates worry popular graphic novels will run out so they add a 'one graphic novel per student' limit, and hold a vote that passes 21 to 5. Which statement accurately traces the rule and names what could have stopped it at Discussion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage rule-making flowchart (Proposal, Discussion, Vote), classroom bill slips, and stop-sign checkpoint cards on the desk, a fifth-period library crew wants to extend book checkout from one week to two weeks. They draft a clear plan, hold a class meeting where classmates worry popular graphic novels will run out so they add a 'one graphic novel per student' limit, and hold a vote that passes 21 to 5. Which statement accurately traces the rule and names what could have stopped it at Discussion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-latitude-longitude-cities-instruction", title: "Find cities by coordinates: worked example",
     skillId: S_aivoSocialStudies4LatitudeLongitudeCities, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-latitude-longitude-cities","steps"],
@@ -513,10 +450,8 @@ const activities: Activity[] = [
   }, [
     "Geographers pinpoint any city on Earth with two numbers called coordinates: latitude first, then longitude. Latitude measures degrees North (N) or South (S) of the Equator (0°), telling you whether a city sits in the Northern or Southern Hemisphere. Longitude measures degrees East (E) or West (W) of the Prime Meridian (0°), telling you whether it sits in the Eastern or Western Hemisphere. Take Lima, Peru at 12° S, 77° W: the 'S' places it south of the Equator (Southern Hemisphere), the 'W' places it west of the Prime Meridian (Western Hemisphere), and following those two grid lines on a world map lands right on the west coast of South America. Always read the N/S and E/W letters first to narrow your search to one quarter of the globe. Follow the worked example step by step; replay or pause any part before continuing.",
     "Geographers pinpoint any city on Earth with two numbers called coordinates: latitude first, then longitude. Latitude measures degrees North (N) or South (S) of the Equator (0°), telling you whether a city sits in the Northern or Southern Hemisphere. Longitude measures degrees East (E) or West (W) of the Prime Meridian (0°), telling you whether it sits in the Eastern or Western Hemisphere. Take Lima, Peru at 12° S, 77° W: the 'S' places it south of the Equator (Southern Hemisphere), the 'W' places it west of the Prime Meridian (Western Hemisphere), and following those two grid lines on a world map lands right on the west coast of South America. Always read the N/S and E/W letters first to narrow your search to one quarter of the globe. Listen or read along; use a key word, tap, or card when ready.",
-    "Geographers pinpoint any city on Earth with two numbers called coordinates: latitude first, then longitude. Latitude measures degrees North (N) or South (S) of the Equator (0°), telling you whether a city sits in the Northern or Southern Hemisphere. Longitude measures degrees East (E) or West (W) of the Prime Meridian (0°), telling you whether it sits in the Eastern or Western Hemisphere. Take Lima, Peru at 12° S, 77° W: the 'S' places it south of the Equator (Southern Hemisphere), the 'W' places it west of the Prime Meridian (Western Hemisphere), and following those two grid lines on a world map lands right on the west coast of South America. Always read the N/S and E/W letters first to narrow your search to one quarter of the globe. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world political-grid map with highlighted Equator and Prime Meridian, coordinate city cards, and four-hemisphere quadrant mat mirroring the lesson board while reading aloud; no response is required yet. Say: Geographers pinpoint any city on Earth with two numbers called coordinates: latitude first, then longitude. Latitude measures degrees North (N) or South (S) of the Equator (0°), telling you whether a city sits in the Northern or Southern Hemisphere. Longitude measures degrees East (E) or West (W) of the Prime Meridian (0°), telling you whether it sits in the Eastern or Western Hemisphere. Take Lima, Peru at 12° S, 77° W: the 'S' places it south of the Equator (Southern Hemisphere), the 'W' places it west of the Prime Meridian (Western Hemisphere), and following those two grid lines on a world map lands right on the west coast of South America. Always read the N/S and E/W letters first to narrow your search to one quarter of the globe.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-latitude-longitude-cities-guided", title: "Find cities by coordinates: guided practice",
     skillId: S_aivoSocialStudies4LatitudeLongitudeCities, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-latitude-longitude-cities","steps"],
@@ -526,10 +461,8 @@ const activities: Activity[] = [
   }, [
     "Check Tokyo, Japan in the Coordinate Reference Table (36° N, 140° E). Which hemispheres and continent accurately locate Tokyo? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check Tokyo, Japan in the Coordinate Reference Table (36° N, 140° E). Which hemispheres and continent accurately locate Tokyo? Answer with a single key word, number, tap, or card choice.",
-    "Check Tokyo, Japan in the Coordinate Reference Table (36° N, 140° E). Which hemispheres and continent accurately locate Tokyo? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world political-grid map with highlighted Equator and Prime Meridian, coordinate city cards, and four-hemisphere quadrant mat on the desk, check Tokyo, Japan in the Coordinate Reference Table (36° N, 140° E). Which hemispheres and continent accurately locate Tokyo? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-latitude-longitude-cities-independent", title: "Find cities by coordinates: independent check",
     skillId: S_aivoSocialStudies4LatitudeLongitudeCities, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-latitude-longitude-cities"],
@@ -539,10 +472,8 @@ const activities: Activity[] = [
   }, [
     "Look at the coordinates for Sydney, Australia (34° S, 151° E). How do those coordinates position Sydney relative to Earth's two zero lines? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the coordinates for Sydney, Australia (34° S, 151° E). How do those coordinates position Sydney relative to Earth's two zero lines? Answer with a single key word, number, tap, or card choice.",
-    "Look at the coordinates for Sydney, Australia (34° S, 151° E). How do those coordinates position Sydney relative to Earth's two zero lines? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world political-grid map with highlighted Equator and Prime Meridian, coordinate city cards, and four-hemisphere quadrant mat on the desk, look at the coordinates for Sydney, Australia (34° S, 151° E). How do those coordinates position Sydney relative to Earth's two zero lines? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-latitude-longitude-cities-match", title: "Find cities by coordinates: sort and match",
     skillId: S_aivoSocialStudies4LatitudeLongitudeCities, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-latitude-longitude-cities"],
@@ -557,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "Match each world city's coordinates to its correct hemisphere pair and continent. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each world city's coordinates to its correct hemisphere pair and continent. Tap, slide, or name each matching pair.",
-    "Match each world city's coordinates to its correct hemisphere pair and continent. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful world political-grid map with highlighted Equator and Prime Meridian, coordinate city cards, and four-hemisphere quadrant mat on the desk, match each world city's coordinates to its correct hemisphere pair and continent. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-latitude-longitude-cities-check", title: "Find cities by coordinates: formative check",
     skillId: S_aivoSocialStudies4LatitudeLongitudeCities, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-latitude-longitude-cities","rubric-cards"],
@@ -570,10 +499,8 @@ const activities: Activity[] = [
   }, [
     "A classmate inspects Cairo (30° N, 31° E) and says, 'Because Cairo is in Africa, it must be in the Southern Hemisphere.' What coordinate evidence corrects that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate inspects Cairo (30° N, 31° E) and says, 'Because Cairo is in Africa, it must be in the Southern Hemisphere.' What coordinate evidence corrects that claim? Answer with a single key word, number, tap, or card choice.",
-    "A classmate inspects Cairo (30° N, 31° E) and says, 'Because Cairo is in Africa, it must be in the Southern Hemisphere.' What coordinate evidence corrects that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world political-grid map with highlighted Equator and Prime Meridian, coordinate city cards, and four-hemisphere quadrant mat on the desk, a classmate inspects Cairo (30° N, 31° E) and says, 'Because Cairo is in Africa, it must be in the Southern Hemisphere.' What coordinate evidence corrects that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-latitude-longitude-cities-reteach", title: "Find cities by coordinates: another way in",
     skillId: S_aivoSocialStudies4LatitudeLongitudeCities, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-latitude-longitude-cities","steps"],
@@ -582,10 +509,8 @@ const activities: Activity[] = [
   }, [
     "Draw a giant plus sign (+) over a blank page to build a four-box hemisphere map. Label the horizontal line 'Equator (0°)' with N above and S below. Label the vertical line 'Prime Meridian (0°)' with W on the left and E on the right. Whenever you get a city coordinate like 19° N, 99° W, finger-tap the N half first, then slide to the W side—now you are inside the top-left box (Northern and Western Hemispheres). Check which continent fills that box near 19° N, 99° W, and you land directly on Mexico City in North America. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a giant plus sign (+) over a blank page to build a four-box hemisphere map. Label the horizontal line 'Equator (0°)' with N above and S below. Label the vertical line 'Prime Meridian (0°)' with W on the left and E on the right. Whenever you get a city coordinate like 19° N, 99° W, finger-tap the N half first, then slide to the W side—now you are inside the top-left box (Northern and Western Hemispheres). Check which continent fills that box near 19° N, 99° W, and you land directly on Mexico City in North America. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a giant plus sign (+) over a blank page to build a four-box hemisphere map. Label the horizontal line 'Equator (0°)' with N above and S below. Label the vertical line 'Prime Meridian (0°)' with W on the left and E on the right. Whenever you get a city coordinate like 19° N, 99° W, finger-tap the N half first, then slide to the W side—now you are inside the top-left box (Northern and Western Hemispheres). Check which continent fills that box near 19° N, 99° W, and you land directly on Mexico City in North America. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful world political-grid map with highlighted Equator and Prime Meridian, coordinate city cards, and four-hemisphere quadrant mat mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a giant plus sign (+) over a blank page to build a four-box hemisphere map. Label the horizontal line 'Equator (0°)' with N above and S below. Label the vertical line 'Prime Meridian (0°)' with W on the left and E on the right. Whenever you get a city coordinate like 19° N, 99° W, finger-tap the N half first, then slide to the W side—now you are inside the top-left box (Northern and Western Hemispheres). Check which continent fills that box near 19° N, 99° W, and you land directly on Mexico City in North America.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-latitude-longitude-cities-transfer", title: "Find cities by coordinates: global pen-pal map wall",
     skillId: S_aivoSocialStudies4LatitudeLongitudeCities, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -596,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Your class receives a postcard from a pen-pal school in Buenos Aires at 35° S, 58° W. Which hemisphere pair and continent should you pin on the hallway map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class receives a postcard from a pen-pal school in Buenos Aires at 35° S, 58° W. Which hemisphere pair and continent should you pin on the hallway map? Answer with a single key word, number, tap, or card choice.",
-    "Your class receives a postcard from a pen-pal school in Buenos Aires at 35° S, 58° W. Which hemisphere pair and continent should you pin on the hallway map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world political-grid map with highlighted Equator and Prime Meridian, coordinate city cards, and four-hemisphere quadrant mat on the desk, your class receives a postcard from a pen-pal school in Buenos Aires at 35° S, 58° W. Which hemisphere pair and continent should you pin on the hallway map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-latitude-longitude-cities-show", title: "Find cities by coordinates: show what you know",
     skillId: S_aivoSocialStudies4LatitudeLongitudeCities, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-latitude-longitude-cities","rubric-cards","help-cards"],
@@ -610,10 +533,8 @@ const activities: Activity[] = [
   }, [
     "An international weather station logs a city at 1° S, 37° E (Nairobi) and another at 42° N, 88° W (Chicago). Which statement accurately places both cities using their coordinates? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An international weather station logs a city at 1° S, 37° E (Nairobi) and another at 42° N, 88° W (Chicago). Which statement accurately places both cities using their coordinates? Answer with a single key word, number, tap, or card choice.",
-    "An international weather station logs a city at 1° S, 37° E (Nairobi) and another at 42° N, 88° W (Chicago). Which statement accurately places both cities using their coordinates? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful world political-grid map with highlighted Equator and Prime Meridian, coordinate city cards, and four-hemisphere quadrant mat on the desk, an international weather station logs a city at 1° S, 37° E (Nairobi) and another at 42° N, 88° W (Chicago). Which statement accurately places both cities using their coordinates? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-opportunity-cost-choice-instruction", title: "The next-best thing given up: worked example",
     skillId: S_aivoSocialStudies4OpportunityCostChoice, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-opportunity-cost-choice","steps"],
@@ -622,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you have limited time or money, picking one option means giving up something else. Economists have a precise name for what you give up: your opportunity cost is ONLY your single next-best alternative—the option ranked #2 that you would have picked if your #1 choice were unavailable. Look at Maya's Saturday priority ladder: she chooses #1 (the soccer scrimmage). Even though she skips both painting a birdhouse (#2) and organizing comics (#3), she never had enough time to do BOTH of those in one hour anyway! Therefore, Maya's true opportunity cost is solely painting a birdhouse—her next-best option given up. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you have limited time or money, picking one option means giving up something else. Economists have a precise name for what you give up: your opportunity cost is ONLY your single next-best alternative—the option ranked #2 that you would have picked if your #1 choice were unavailable. Look at Maya's Saturday priority ladder: she chooses #1 (the soccer scrimmage). Even though she skips both painting a birdhouse (#2) and organizing comics (#3), she never had enough time to do BOTH of those in one hour anyway! Therefore, Maya's true opportunity cost is solely painting a birdhouse—her next-best option given up. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you have limited time or money, picking one option means giving up something else. Economists have a precise name for what you give up: your opportunity cost is ONLY your single next-best alternative—the option ranked #2 that you would have picked if your #1 choice were unavailable. Look at Maya's Saturday priority ladder: she chooses #1 (the soccer scrimmage). Even though she skips both painting a birdhouse (#2) and organizing comics (#3), she never had enough time to do BOTH of those in one hour anyway! Therefore, Maya's true opportunity cost is solely painting a birdhouse—her next-best option given up. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-slot priority ladder cards, decision scenario slips, and an opportunity-cost highlight frame mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you have limited time or money, picking one option means giving up something else. Economists have a precise name for what you give up: your opportunity cost is ONLY your single next-best alternative—the option ranked #2 that you would have picked if your #1 choice were unavailable. Look at Maya's Saturday priority ladder: she chooses #1 (the soccer scrimmage). Even though she skips both painting a birdhouse (#2) and organizing comics (#3), she never had enough time to do BOTH of those in one hour anyway! Therefore, Maya's true opportunity cost is solely painting a birdhouse—her next-best option given up.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-opportunity-cost-choice-guided", title: "The next-best thing given up: guided practice",
     skillId: S_aivoSocialStudies4OpportunityCostChoice, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-opportunity-cost-choice","steps"],
@@ -635,10 +554,8 @@ const activities: Activity[] = [
   }, [
     "Look at Maya's Saturday Priority Ladder. Because Maya chose the soccer scrimmage (#1), what is her exact opportunity cost? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Maya's Saturday Priority Ladder. Because Maya chose the soccer scrimmage (#1), what is her exact opportunity cost? Answer with a single key word, number, tap, or card choice.",
-    "Look at Maya's Saturday Priority Ladder. Because Maya chose the soccer scrimmage (#1), what is her exact opportunity cost? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-slot priority ladder cards, decision scenario slips, and an opportunity-cost highlight frame on the desk, look at Maya's Saturday Priority Ladder. Because Maya chose the soccer scrimmage (#1), what is her exact opportunity cost? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-opportunity-cost-choice-independent", title: "The next-best thing given up: independent check",
     skillId: S_aivoSocialStudies4OpportunityCostChoice, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-opportunity-cost-choice"],
@@ -648,10 +565,8 @@ const activities: Activity[] = [
   }, [
     "Devon saved $15 and ranks three items he wants: 1st) a chapter-book trilogy, 2nd) a sketchbook with colored pencils, 3rd) a glow-in-the-dark yo-yo. He buys the chapter-book trilogy. Which statement accurately identifies his opportunity cost and separates it from the other skipped option? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon saved $15 and ranks three items he wants: 1st) a chapter-book trilogy, 2nd) a sketchbook with colored pencils, 3rd) a glow-in-the-dark yo-yo. He buys the chapter-book trilogy. Which statement accurately identifies his opportunity cost and separates it from the other skipped option? Answer with a single key word, number, tap, or card choice.",
-    "Devon saved $15 and ranks three items he wants: 1st) a chapter-book trilogy, 2nd) a sketchbook with colored pencils, 3rd) a glow-in-the-dark yo-yo. He buys the chapter-book trilogy. Which statement accurately identifies his opportunity cost and separates it from the other skipped option? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-slot priority ladder cards, decision scenario slips, and an opportunity-cost highlight frame on the desk, devon saved $15 and ranks three items he wants: 1st) a chapter-book trilogy, 2nd) a sketchbook with colored pencils, 3rd) a glow-in-the-dark yo-yo. He buys the chapter-book trilogy. Which statement accurately identifies his opportunity cost and separates it from the other skipped option? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-opportunity-cost-choice-match", title: "The next-best thing given up: sort and match",
     skillId: S_aivoSocialStudies4OpportunityCostChoice, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-opportunity-cost-choice"],
@@ -666,10 +581,8 @@ const activities: Activity[] = [
   }, [
     "In a scenario where Eli has 30 free minutes and ranks Reading (#1), Drawing (#2), and Jump-Roping (#3), match each item to its economic role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "In a scenario where Eli has 30 free minutes and ranks Reading (#1), Drawing (#2), and Jump-Roping (#3), match each item to its economic role. Tap, slide, or name each matching pair.",
-    "In a scenario where Eli has 30 free minutes and ranks Reading (#1), Drawing (#2), and Jump-Roping (#3), match each item to its economic role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-slot priority ladder cards, decision scenario slips, and an opportunity-cost highlight frame on the desk, in a scenario where Eli has 30 free minutes and ranks Reading (#1), Drawing (#2), and Jump-Roping (#3), match each item to its economic role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-opportunity-cost-choice-check", title: "The next-best thing given up: formative check",
     skillId: S_aivoSocialStudies4OpportunityCostChoice, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-opportunity-cost-choice","rubric-cards"],
@@ -679,10 +592,8 @@ const activities: Activity[] = [
   }, [
     "Sofia can join only one Wednesday club. She ranks Robotics 1st, Choir 2nd, and Chess 3rd, and signs up for Robotics. Her friend says, 'Your opportunity cost is Choir plus Chess.' Why is her friend mistaken? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sofia can join only one Wednesday club. She ranks Robotics 1st, Choir 2nd, and Chess 3rd, and signs up for Robotics. Her friend says, 'Your opportunity cost is Choir plus Chess.' Why is her friend mistaken? Answer with a single key word, number, tap, or card choice.",
-    "Sofia can join only one Wednesday club. She ranks Robotics 1st, Choir 2nd, and Chess 3rd, and signs up for Robotics. Her friend says, 'Your opportunity cost is Choir plus Chess.' Why is her friend mistaken? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-slot priority ladder cards, decision scenario slips, and an opportunity-cost highlight frame on the desk, sofia can join only one Wednesday club. She ranks Robotics 1st, Choir 2nd, and Chess 3rd, and signs up for Robotics. Her friend says, 'Your opportunity cost is Choir plus Chess.' Why is her friend mistaken? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-opportunity-cost-choice-reteach", title: "The next-best thing given up: another way in",
     skillId: S_aivoSocialStudies4OpportunityCostChoice, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-opportunity-cost-choice","steps"],
@@ -691,10 +602,8 @@ const activities: Activity[] = [
   }, [
     "Build a simple 1-2-3 podium for any decision. Place the option you actually choose on Step #1. Place the runner-up—the exact thing you would have chosen if #1 disappeared—on Step #2. Place the third option on Step #3. Now draw a bold circle ONLY around Step #2 and label it 'Opportunity Cost'. Remind yourself why Step #3 stays outside the circle: you only had enough time or money for ONE choice, so you only truly gave up the runner-up on Step #2. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a simple 1-2-3 podium for any decision. Place the option you actually choose on Step #1. Place the runner-up—the exact thing you would have chosen if #1 disappeared—on Step #2. Place the third option on Step #3. Now draw a bold circle ONLY around Step #2 and label it 'Opportunity Cost'. Remind yourself why Step #3 stays outside the circle: you only had enough time or money for ONE choice, so you only truly gave up the runner-up on Step #2. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a simple 1-2-3 podium for any decision. Place the option you actually choose on Step #1. Place the runner-up—the exact thing you would have chosen if #1 disappeared—on Step #2. Place the third option on Step #3. Now draw a bold circle ONLY around Step #2 and label it 'Opportunity Cost'. Remind yourself why Step #3 stays outside the circle: you only had enough time or money for ONE choice, so you only truly gave up the runner-up on Step #2. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-slot priority ladder cards, decision scenario slips, and an opportunity-cost highlight frame mirroring the lesson board while reading aloud; no response is required yet. Say: Build a simple 1-2-3 podium for any decision. Place the option you actually choose on Step #1. Place the runner-up—the exact thing you would have chosen if #1 disappeared—on Step #2. Place the third option on Step #3. Now draw a bold circle ONLY around Step #2 and label it 'Opportunity Cost'. Remind yourself why Step #3 stays outside the circle: you only had enough time or money for ONE choice, so you only truly gave up the runner-up on Step #2.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-opportunity-cost-choice-transfer", title: "The next-best thing given up: family weekend trip vote",
     skillId: S_aivoSocialStudies4OpportunityCostChoice, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -705,10 +614,8 @@ const activities: Activity[] = [
   }, [
     "Your family has time for one Sunday outing and ranks three destinations: 1st) the state history museum, 2nd) the botanical garden, 3rd) the miniature golf course. Everyone goes to the history museum. What is the family's opportunity cost? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your family has time for one Sunday outing and ranks three destinations: 1st) the state history museum, 2nd) the botanical garden, 3rd) the miniature golf course. Everyone goes to the history museum. What is the family's opportunity cost? Answer with a single key word, number, tap, or card choice.",
-    "Your family has time for one Sunday outing and ranks three destinations: 1st) the state history museum, 2nd) the botanical garden, 3rd) the miniature golf course. Everyone goes to the history museum. What is the family's opportunity cost? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-slot priority ladder cards, decision scenario slips, and an opportunity-cost highlight frame on the desk, your family has time for one Sunday outing and ranks three destinations: 1st) the state history museum, 2nd) the botanical garden, 3rd) the miniature golf course. Everyone goes to the history museum. What is the family's opportunity cost? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-opportunity-cost-choice-show", title: "The next-best thing given up: show what you know",
     skillId: S_aivoSocialStudies4OpportunityCostChoice, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-opportunity-cost-choice","rubric-cards","help-cards"],
@@ -719,10 +626,8 @@ const activities: Activity[] = [
   }, [
     "Amara earns one $10 gift card and ranks her choices: 1st) a tabletop puzzle, 2nd) a packet of wildflower seeds, 3rd) a set of metallic stickers. After she buys the puzzle, which choice correctly names her opportunity cost and explains why the stickers are not part of it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Amara earns one $10 gift card and ranks her choices: 1st) a tabletop puzzle, 2nd) a packet of wildflower seeds, 3rd) a set of metallic stickers. After she buys the puzzle, which choice correctly names her opportunity cost and explains why the stickers are not part of it? Answer with a single key word, number, tap, or card choice.",
-    "Amara earns one $10 gift card and ranks her choices: 1st) a tabletop puzzle, 2nd) a packet of wildflower seeds, 3rd) a set of metallic stickers. After she buys the puzzle, which choice correctly names her opportunity cost and explains why the stickers are not part of it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-slot priority ladder cards, decision scenario slips, and an opportunity-cost highlight frame on the desk, amara earns one $10 gift card and ranks her choices: 1st) a tabletop puzzle, 2nd) a packet of wildflower seeds, 3rd) a set of metallic stickers. After she buys the puzzle, which choice correctly names her opportunity cost and explains why the stickers are not part of it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-push-pull-migration-instruction", title: "Pushed out, pulled in: worked example",
     skillId: S_aivoSocialStudies4PushPullMigration, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-push-pull-migration","steps"],
@@ -731,10 +636,8 @@ const activities: Activity[] = [
   }, [
     "Historians understand why people move from one place to another by sorting causes into push factors and pull factors. A push factor is a hardship or problem in a person's home area that pushes them to leave—such as severe drought, ruined harvests, scarce jobs, or unsafe conditions. A pull factor is an attraction or opportunity in a new place that draws people toward it—such as steady factory or orchard wages, fertile land, family members already living there, or good schools. In the 1930s Plains migration, dust storms and failed farms pushed families away from home, while irrigated valleys and advertised harvest jobs pulled them toward western towns. Almost every real migration combines both pushes and pulls. Follow the worked example step by step; replay or pause any part before continuing.",
     "Historians understand why people move from one place to another by sorting causes into push factors and pull factors. A push factor is a hardship or problem in a person's home area that pushes them to leave—such as severe drought, ruined harvests, scarce jobs, or unsafe conditions. A pull factor is an attraction or opportunity in a new place that draws people toward it—such as steady factory or orchard wages, fertile land, family members already living there, or good schools. In the 1930s Plains migration, dust storms and failed farms pushed families away from home, while irrigated valleys and advertised harvest jobs pulled them toward western towns. Almost every real migration combines both pushes and pulls. Listen or read along; use a key word, tap, or card when ready.",
-    "Historians understand why people move from one place to another by sorting causes into push factors and pull factors. A push factor is a hardship or problem in a person's home area that pushes them to leave—such as severe drought, ruined harvests, scarce jobs, or unsafe conditions. A pull factor is an attraction or opportunity in a new place that draws people toward it—such as steady factory or orchard wages, fertile land, family members already living there, or good schools. In the 1930s Plains migration, dust storms and failed farms pushed families away from home, while irrigated valleys and advertised harvest jobs pulled them toward western towns. Almost every real migration combines both pushes and pulls. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Push and Pull sorting mat, regional migration story cards, and arrow strips on a state map mirroring the lesson board while reading aloud; no response is required yet. Say: Historians understand why people move from one place to another by sorting causes into push factors and pull factors. A push factor is a hardship or problem in a person's home area that pushes them to leave—such as severe drought, ruined harvests, scarce jobs, or unsafe conditions. A pull factor is an attraction or opportunity in a new place that draws people toward it—such as steady factory or orchard wages, fertile land, family members already living there, or good schools. In the 1930s Plains migration, dust storms and failed farms pushed families away from home, while irrigated valleys and advertised harvest jobs pulled them toward western towns. Almost every real migration combines both pushes and pulls.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-push-pull-migration-guided", title: "Pushed out, pulled in: guided practice",
     skillId: S_aivoSocialStudies4PushPullMigration, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-push-pull-migration","steps"],
@@ -744,10 +647,8 @@ const activities: Activity[] = [
   }, [
     "Read the 1930s Plains-to-Western-Valleys case. Which pair accurately separates one push factor from one pull factor? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the 1930s Plains-to-Western-Valleys case. Which pair accurately separates one push factor from one pull factor? Answer with a single key word, number, tap, or card choice.",
-    "Read the 1930s Plains-to-Western-Valleys case. Which pair accurately separates one push factor from one pull factor? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Push and Pull sorting mat, regional migration story cards, and arrow strips on a state map on the desk, read the 1930s Plains-to-Western-Valleys case. Which pair accurately separates one push factor from one pull factor? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-push-pull-migration-independent", title: "Pushed out, pulled in: independent check",
     skillId: S_aivoSocialStudies4PushPullMigration, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-push-pull-migration"],
@@ -757,10 +658,8 @@ const activities: Activity[] = [
   }, [
     "In the late 1800s, many rural families moved from rocky mountain farms into growing river-valley mill cities within their state. Small hillside farms no longer produced enough income to support large families, while new textile mills offered year-round paychecks and neighborhood schools. Which statement accurately identifies the pull factor? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the late 1800s, many rural families moved from rocky mountain farms into growing river-valley mill cities within their state. Small hillside farms no longer produced enough income to support large families, while new textile mills offered year-round paychecks and neighborhood schools. Which statement accurately identifies the pull factor? Answer with a single key word, number, tap, or card choice.",
-    "In the late 1800s, many rural families moved from rocky mountain farms into growing river-valley mill cities within their state. Small hillside farms no longer produced enough income to support large families, while new textile mills offered year-round paychecks and neighborhood schools. Which statement accurately identifies the pull factor? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Push and Pull sorting mat, regional migration story cards, and arrow strips on a state map on the desk, in the late 1800s, many rural families moved from rocky mountain farms into growing river-valley mill cities within their state. Small hillside farms no longer produced enough income to support large families, while new textile mills offered year-round paychecks and neighborhood schools. Which statement accurately identifies the pull factor? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-push-pull-migration-match", title: "Pushed out, pulled in: sort and match",
     skillId: S_aivoSocialStudies4PushPullMigration, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-push-pull-migration"],
@@ -775,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "Sort each historical migration card into the Push Factor column (drives people to leave) or the Pull Factor column (attracts people to a new place). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each historical migration card into the Push Factor column (drives people to leave) or the Pull Factor column (attracts people to a new place). Tap, slide, or name each matching pair.",
-    "Sort each historical migration card into the Push Factor column (drives people to leave) or the Pull Factor column (attracts people to a new place). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column Push and Pull sorting mat, regional migration story cards, and arrow strips on a state map on the desk, sort each historical migration card into the Push Factor column (drives people to leave) or the Pull Factor column (attracts people to a new place). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-push-pull-migration-check", title: "Pushed out, pulled in: formative check",
     skillId: S_aivoSocialStudies4PushPullMigration, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-push-pull-migration","rubric-cards"],
@@ -788,10 +685,8 @@ const activities: Activity[] = [
   }, [
     "A classmate places 'Higher factory wages in the port city' into the Push Factor column because 'wages pushed people to pack their bags.' How would you gently correct that sorting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate places 'Higher factory wages in the port city' into the Push Factor column because 'wages pushed people to pack their bags.' How would you gently correct that sorting? Answer with a single key word, number, tap, or card choice.",
-    "A classmate places 'Higher factory wages in the port city' into the Push Factor column because 'wages pushed people to pack their bags.' How would you gently correct that sorting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Push and Pull sorting mat, regional migration story cards, and arrow strips on a state map on the desk, a classmate places 'Higher factory wages in the port city' into the Push Factor column because 'wages pushed people to pack their bags.' How would you gently correct that sorting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-push-pull-migration-reteach", title: "Pushed out, pulled in: another way in",
     skillId: S_aivoSocialStudies4PushPullMigration, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-push-pull-migration","steps"],
@@ -800,10 +695,8 @@ const activities: Activity[] = [
   }, [
     "Picture a heavy suitcase on wheels between an old town on the left and a new town on the right. Stand behind the suitcase in the old town and PUSH it away whenever something bad happens at home—drought, flooding, lost jobs, or overcrowding. Now walk to the new town on the right and PULL the suitcase toward you whenever something promising waits ahead—new jobs, fertile land, safety, or relatives nearby. Checking whether a clue happens in the old home (push) or the new destination (pull) keeps the two columns crystal clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a heavy suitcase on wheels between an old town on the left and a new town on the right. Stand behind the suitcase in the old town and PUSH it away whenever something bad happens at home—drought, flooding, lost jobs, or overcrowding. Now walk to the new town on the right and PULL the suitcase toward you whenever something promising waits ahead—new jobs, fertile land, safety, or relatives nearby. Checking whether a clue happens in the old home (push) or the new destination (pull) keeps the two columns crystal clear. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a heavy suitcase on wheels between an old town on the left and a new town on the right. Stand behind the suitcase in the old town and PUSH it away whenever something bad happens at home—drought, flooding, lost jobs, or overcrowding. Now walk to the new town on the right and PULL the suitcase toward you whenever something promising waits ahead—new jobs, fertile land, safety, or relatives nearby. Checking whether a clue happens in the old home (push) or the new destination (pull) keeps the two columns crystal clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Push and Pull sorting mat, regional migration story cards, and arrow strips on a state map mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a heavy suitcase on wheels between an old town on the left and a new town on the right. Stand behind the suitcase in the old town and PUSH it away whenever something bad happens at home—drought, flooding, lost jobs, or overcrowding. Now walk to the new town on the right and PULL the suitcase toward you whenever something promising waits ahead—new jobs, fertile land, safety, or relatives nearby. Checking whether a clue happens in the old home (push) or the new destination (pull) keeps the two columns crystal clear.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-push-pull-migration-transfer", title: "Pushed out, pulled in: state history museum exhibit",
     skillId: S_aivoSocialStudies4PushPullMigration, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -814,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "An exhibit describes how lumber-town families in 1912 relocated to a coastal shipyard after a wildfire destroyed the local sawmill and the shipyard advertised free worker housing and steady wages. Which pair labels both migration causes correctly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An exhibit describes how lumber-town families in 1912 relocated to a coastal shipyard after a wildfire destroyed the local sawmill and the shipyard advertised free worker housing and steady wages. Which pair labels both migration causes correctly? Answer with a single key word, number, tap, or card choice.",
-    "An exhibit describes how lumber-town families in 1912 relocated to a coastal shipyard after a wildfire destroyed the local sawmill and the shipyard advertised free worker housing and steady wages. Which pair labels both migration causes correctly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Push and Pull sorting mat, regional migration story cards, and arrow strips on a state map on the desk, an exhibit describes how lumber-town families in 1912 relocated to a coastal shipyard after a wildfire destroyed the local sawmill and the shipyard advertised free worker housing and steady wages. Which pair labels both migration causes correctly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-push-pull-migration-show", title: "Pushed out, pulled in: show what you know",
     skillId: S_aivoSocialStudies4PushPullMigration, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-push-pull-migration","rubric-cards","help-cards"],
@@ -828,10 +719,8 @@ const activities: Activity[] = [
   }, [
     "In 1885, heavy river flooding washed out crops for three seasons in Oak Bend, while fifty miles away a newly built canal town offered dry building lots, a brick schoolhouse, and grain-warehouse jobs. Which explanation best identifies one push factor and one pull factor behind families moving to the canal town? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 1885, heavy river flooding washed out crops for three seasons in Oak Bend, while fifty miles away a newly built canal town offered dry building lots, a brick schoolhouse, and grain-warehouse jobs. Which explanation best identifies one push factor and one pull factor behind families moving to the canal town? Answer with a single key word, number, tap, or card choice.",
-    "In 1885, heavy river flooding washed out crops for three seasons in Oak Bend, while fifty miles away a newly built canal town offered dry building lots, a brick schoolhouse, and grain-warehouse jobs. Which explanation best identifies one push factor and one pull factor behind families moving to the canal town? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Push and Pull sorting mat, regional migration story cards, and arrow strips on a state map on the desk, in 1885, heavy river flooding washed out crops for three seasons in Oak Bend, while fifty miles away a newly built canal town offered dry building lots, a brick schoolhouse, and grain-warehouse jobs. Which explanation best identifies one push factor and one pull factor behind families moving to the canal town? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-resources-shape-work-instruction", title: "A region's resources, a region's jobs: worked example",
     skillId: S_aivoSocialStudies4ResourcesShapeWork, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-resources-shape-work","steps"],
@@ -840,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "What a region has in nature—its natural resources like rich soil, ocean bays, thick timber, or underground minerals—strongly shapes the jobs people do there. Look at the Prairie Heartland profile: flat terrain and deep topsoil make large-scale grain farming, tractor repair, and flour milling common local careers. Now compare that to the Rocky Harbor Coast: thin rocky ground is tough for big cornfields, yet sheltered deep bays and cold fish-rich waters support commercial fishing, boatbuilding, and seafood packing. Once you identify a region's main natural resources, you can predict the industries and jobs likely to grow around them. Follow the worked example step by step; replay or pause any part before continuing.",
     "What a region has in nature—its natural resources like rich soil, ocean bays, thick timber, or underground minerals—strongly shapes the jobs people do there. Look at the Prairie Heartland profile: flat terrain and deep topsoil make large-scale grain farming, tractor repair, and flour milling common local careers. Now compare that to the Rocky Harbor Coast: thin rocky ground is tough for big cornfields, yet sheltered deep bays and cold fish-rich waters support commercial fishing, boatbuilding, and seafood packing. Once you identify a region's main natural resources, you can predict the industries and jobs likely to grow around them. Listen or read along; use a key word, tap, or card when ready.",
-    "What a region has in nature—its natural resources like rich soil, ocean bays, thick timber, or underground minerals—strongly shapes the jobs people do there. Look at the Prairie Heartland profile: flat terrain and deep topsoil make large-scale grain farming, tractor repair, and flour milling common local careers. Now compare that to the Rocky Harbor Coast: thin rocky ground is tough for big cornfields, yet sheltered deep bays and cold fish-rich waters support commercial fishing, boatbuilding, and seafood packing. Once you identify a region's main natural resources, you can predict the industries and jobs likely to grow around them. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful regional resource profile cards, occupation matching tokens, and a state natural-resources map mirroring the lesson board while reading aloud; no response is required yet. Say: What a region has in nature—its natural resources like rich soil, ocean bays, thick timber, or underground minerals—strongly shapes the jobs people do there. Look at the Prairie Heartland profile: flat terrain and deep topsoil make large-scale grain farming, tractor repair, and flour milling common local careers. Now compare that to the Rocky Harbor Coast: thin rocky ground is tough for big cornfields, yet sheltered deep bays and cold fish-rich waters support commercial fishing, boatbuilding, and seafood packing. Once you identify a region's main natural resources, you can predict the industries and jobs likely to grow around them.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-resources-shape-work-guided", title: "A region's resources, a region's jobs: guided practice",
     skillId: S_aivoSocialStudies4ResourcesShapeWork, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-resources-shape-work","steps"],
@@ -853,10 +740,8 @@ const activities: Activity[] = [
   }, [
     "Check the Evergreen Ridge profile (miles of tall pine and fir forests and snow-fed rivers). Which cluster of jobs links most directly to those natural resources? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the Evergreen Ridge profile (miles of tall pine and fir forests and snow-fed rivers). Which cluster of jobs links most directly to those natural resources? Answer with a single key word, number, tap, or card choice.",
-    "Check the Evergreen Ridge profile (miles of tall pine and fir forests and snow-fed rivers). Which cluster of jobs links most directly to those natural resources? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional resource profile cards, occupation matching tokens, and a state natural-resources map on the desk, check the Evergreen Ridge profile (miles of tall pine and fir forests and snow-fed rivers). Which cluster of jobs links most directly to those natural resources? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-resources-shape-work-independent", title: "A region's resources, a region's jobs: independent check",
     skillId: S_aivoSocialStudies4ResourcesShapeWork, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-resources-shape-work"],
@@ -866,10 +751,8 @@ const activities: Activity[] = [
   }, [
     "A newly mapped region called Copper Basin has rugged dry hills rich in copper ore and abundant year-round sunshine, but no ocean coast or dense forests. Which industry prediction is best supported by its resources? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A newly mapped region called Copper Basin has rugged dry hills rich in copper ore and abundant year-round sunshine, but no ocean coast or dense forests. Which industry prediction is best supported by its resources? Answer with a single key word, number, tap, or card choice.",
-    "A newly mapped region called Copper Basin has rugged dry hills rich in copper ore and abundant year-round sunshine, but no ocean coast or dense forests. Which industry prediction is best supported by its resources? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional resource profile cards, occupation matching tokens, and a state natural-resources map on the desk, a newly mapped region called Copper Basin has rugged dry hills rich in copper ore and abundant year-round sunshine, but no ocean coast or dense forests. Which industry prediction is best supported by its resources? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-resources-shape-work-match", title: "A region's resources, a region's jobs: sort and match",
     skillId: S_aivoSocialStudies4ResourcesShapeWork, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-resources-shape-work"],
@@ -884,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "Connect each regional natural resource to the common local industry it most directly supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each regional natural resource to the common local industry it most directly supports. Tap, slide, or name each matching pair.",
-    "Connect each regional natural resource to the common local industry it most directly supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful regional resource profile cards, occupation matching tokens, and a state natural-resources map on the desk, connect each regional natural resource to the common local industry it most directly supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-resources-shape-work-check", title: "A region's resources, a region's jobs: formative check",
     skillId: S_aivoSocialStudies4ResourcesShapeWork, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-resources-shape-work","rubric-cards"],
@@ -897,10 +778,8 @@ const activities: Activity[] = [
   }, [
     "Compare two regions: the fertile River Delta and the forested Pine Highlands. Why do the two regions develop different main industries? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two regions: the fertile River Delta and the forested Pine Highlands. Why do the two regions develop different main industries? Answer with a single key word, number, tap, or card choice.",
-    "Compare two regions: the fertile River Delta and the forested Pine Highlands. Why do the two regions develop different main industries? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional resource profile cards, occupation matching tokens, and a state natural-resources map on the desk, compare two regions: the fertile River Delta and the forested Pine Highlands. Why do the two regions develop different main industries? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-resources-shape-work-reteach", title: "A region's resources, a region's jobs: another way in",
     skillId: S_aivoSocialStudies4ResourcesShapeWork, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-resources-shape-work","steps"],
@@ -909,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "Use a simple 'Resource -> Work' bridge whenever you read about a place. Step 1: Circle the biggest natural gift in the landscape (soil, fish-filled water, trees, wind, minerals, or oil). Step 2: Ask, 'How do people harvest, process, or transport that gift?' For example: fertile soil -> farming, grain hauling, food packing; ocean bays -> fishing, dock shipping, boat repair. Every solid job prediction names the exact natural resource that anchors it. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a simple 'Resource -> Work' bridge whenever you read about a place. Step 1: Circle the biggest natural gift in the landscape (soil, fish-filled water, trees, wind, minerals, or oil). Step 2: Ask, 'How do people harvest, process, or transport that gift?' For example: fertile soil -> farming, grain hauling, food packing; ocean bays -> fishing, dock shipping, boat repair. Every solid job prediction names the exact natural resource that anchors it. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a simple 'Resource -> Work' bridge whenever you read about a place. Step 1: Circle the biggest natural gift in the landscape (soil, fish-filled water, trees, wind, minerals, or oil). Step 2: Ask, 'How do people harvest, process, or transport that gift?' For example: fertile soil -> farming, grain hauling, food packing; ocean bays -> fishing, dock shipping, boat repair. Every solid job prediction names the exact natural resource that anchors it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful regional resource profile cards, occupation matching tokens, and a state natural-resources map mirroring the lesson board while reading aloud; no response is required yet. Say: Use a simple 'Resource -> Work' bridge whenever you read about a place. Step 1: Circle the biggest natural gift in the landscape (soil, fish-filled water, trees, wind, minerals, or oil). Step 2: Ask, 'How do people harvest, process, or transport that gift?' For example: fertile soil -> farming, grain hauling, food packing; ocean bays -> fishing, dock shipping, boat repair. Every solid job prediction names the exact natural resource that anchors it.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-resources-shape-work-transfer", title: "A region's resources, a region's jobs: regional career fair booth",
     skillId: S_aivoSocialStudies4ResourcesShapeWork, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -923,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "At a state career fair, a display describes High Wind Plateau: treeless open rangeland with strong steady winds 300 days a year and grassy pastures. Which pair of local industries fits High Wind Plateau best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a state career fair, a display describes High Wind Plateau: treeless open rangeland with strong steady winds 300 days a year and grassy pastures. Which pair of local industries fits High Wind Plateau best? Answer with a single key word, number, tap, or card choice.",
-    "At a state career fair, a display describes High Wind Plateau: treeless open rangeland with strong steady winds 300 days a year and grassy pastures. Which pair of local industries fits High Wind Plateau best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional resource profile cards, occupation matching tokens, and a state natural-resources map on the desk, at a state career fair, a display describes High Wind Plateau: treeless open rangeland with strong steady winds 300 days a year and grassy pastures. Which pair of local industries fits High Wind Plateau best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-resources-shape-work-show", title: "A region's resources, a region's jobs: show what you know",
     skillId: S_aivoSocialStudies4ResourcesShapeWork, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-resources-shape-work","rubric-cards","help-cards"],
@@ -937,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "A student compares Coastal Bay (deep ocean harbor, rich fisheries) with Sun Valley (fertile irrigated soil, warm sunny summers), then predicts work for a third region called Granite Peaks (steep granite cliffs, snowy winter slopes, clear mountain lakes). Which statement connects all three regions accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student compares Coastal Bay (deep ocean harbor, rich fisheries) with Sun Valley (fertile irrigated soil, warm sunny summers), then predicts work for a third region called Granite Peaks (steep granite cliffs, snowy winter slopes, clear mountain lakes). Which statement connects all three regions accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student compares Coastal Bay (deep ocean harbor, rich fisheries) with Sun Valley (fertile irrigated soil, warm sunny summers), then predicts work for a third region called Granite Peaks (steep granite cliffs, snowy winter slopes, clear mountain lakes). Which statement connects all three regions accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful regional resource profile cards, occupation matching tokens, and a state natural-resources map on the desk, a student compares Coastal Bay (deep ocean harbor, rich fisheries) with Sun Valley (fertile irrigated soil, warm sunny summers), then predicts work for a third region called Granite Peaks (steep granite cliffs, snowy winter slopes, clear mountain lakes). Which statement connects all three regions accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-rights-responsibilities-instruction", title: "Rights and responsibilities in action: worked example",
     skillId: S_aivoSocialStudies4RightsResponsibilities, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-rights-responsibilities","steps"],
@@ -949,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "Rights and responsibilities travel together like two sides of the same coin. A right protects what you are free to do or enjoy as a community member—for instance, sharing your opinion at a neighborhood meeting or checking out books from the public library. A responsibility is the duty you carry so your neighbors can enjoy the exact same rights—such as listening politely while another neighbor speaks, returning borrowed books undamaged so the next reader can use them, and obeying traffic signals to keep streets safe. Without shared responsibilities, everyone's community rights quickly break down. Follow the worked example step by step; replay or pause any part before continuing.",
     "Rights and responsibilities travel together like two sides of the same coin. A right protects what you are free to do or enjoy as a community member—for instance, sharing your opinion at a neighborhood meeting or checking out books from the public library. A responsibility is the duty you carry so your neighbors can enjoy the exact same rights—such as listening politely while another neighbor speaks, returning borrowed books undamaged so the next reader can use them, and obeying traffic signals to keep streets safe. Without shared responsibilities, everyone's community rights quickly break down. Listen or read along; use a key word, tap, or card when ready.",
-    "Rights and responsibilities travel together like two sides of the same coin. A right protects what you are free to do or enjoy as a community member—for instance, sharing your opinion at a neighborhood meeting or checking out books from the public library. A responsibility is the duty you carry so your neighbors can enjoy the exact same rights—such as listening politely while another neighbor speaks, returning borrowed books undamaged so the next reader can use them, and obeying traffic signals to keep streets safe. Without shared responsibilities, everyone's community rights quickly break down. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Rights and Responsibilities card deck, community scenario strips, and civic-pair mats mirroring the lesson board while reading aloud; no response is required yet. Say: Rights and responsibilities travel together like two sides of the same coin. A right protects what you are free to do or enjoy as a community member—for instance, sharing your opinion at a neighborhood meeting or checking out books from the public library. A responsibility is the duty you carry so your neighbors can enjoy the exact same rights—such as listening politely while another neighbor speaks, returning borrowed books undamaged so the next reader can use them, and obeying traffic signals to keep streets safe. Without shared responsibilities, everyone's community rights quickly break down.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-rights-responsibilities-guided", title: "Rights and responsibilities in action: guided practice",
     skillId: S_aivoSocialStudies4RightsResponsibilities, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-rights-responsibilities","steps"],
@@ -962,10 +833,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Cedar Grove Community Civic Guide. Which everyday action pairs a community right with the responsibility that travels directly with it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Cedar Grove Community Civic Guide. Which everyday action pairs a community right with the responsibility that travels directly with it? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Cedar Grove Community Civic Guide. Which everyday action pairs a community right with the responsibility that travels directly with it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Rights and Responsibilities card deck, community scenario strips, and civic-pair mats on the desk, look at the Cedar Grove Community Civic Guide. Which everyday action pairs a community right with the responsibility that travels directly with it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-rights-responsibilities-independent", title: "Rights and responsibilities in action: independent check",
     skillId: S_aivoSocialStudies4RightsResponsibilities, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-rights-responsibilities"],
@@ -975,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "During a neighborhood council meeting about building a new skatepark, Priya gets two minutes at the microphone to share why she wants beginner ramps. Afterward, she sits quietly while an older neighbor shares concerns about evening noise. Which civic pair is Priya demonstrating? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a neighborhood council meeting about building a new skatepark, Priya gets two minutes at the microphone to share why she wants beginner ramps. Afterward, she sits quietly while an older neighbor shares concerns about evening noise. Which civic pair is Priya demonstrating? Answer with a single key word, number, tap, or card choice.",
-    "During a neighborhood council meeting about building a new skatepark, Priya gets two minutes at the microphone to share why she wants beginner ramps. Afterward, she sits quietly while an older neighbor shares concerns about evening noise. Which civic pair is Priya demonstrating? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Rights and Responsibilities card deck, community scenario strips, and civic-pair mats on the desk, during a neighborhood council meeting about building a new skatepark, Priya gets two minutes at the microphone to share why she wants beginner ramps. Afterward, she sits quietly while an older neighbor shares concerns about evening noise. Which civic pair is Priya demonstrating? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-rights-responsibilities-match", title: "Rights and responsibilities in action: sort and match",
     skillId: S_aivoSocialStudies4RightsResponsibilities, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-rights-responsibilities"],
@@ -993,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "Sort each everyday community action into whether it demonstrates exercising a Right or carrying out a Responsibility. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each everyday community action into whether it demonstrates exercising a Right or carrying out a Responsibility. Tap, slide, or name each matching pair.",
-    "Sort each everyday community action into whether it demonstrates exercising a Right or carrying out a Responsibility. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column Rights and Responsibilities card deck, community scenario strips, and civic-pair mats on the desk, sort each everyday community action into whether it demonstrates exercising a Right or carrying out a Responsibility. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-rights-responsibilities-check", title: "Rights and responsibilities in action: formative check",
     skillId: S_aivoSocialStudies4RightsResponsibilities, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-rights-responsibilities","rubric-cards"],
@@ -1006,10 +871,8 @@ const activities: Activity[] = [
   }, [
     "Marcus says, 'My right to ride my bike on the neighborhood greenway means I can weave around walkers without ringing my bell.' Why does Marcus's view miss half of civic membership? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Marcus says, 'My right to ride my bike on the neighborhood greenway means I can weave around walkers without ringing my bell.' Why does Marcus's view miss half of civic membership? Answer with a single key word, number, tap, or card choice.",
-    "Marcus says, 'My right to ride my bike on the neighborhood greenway means I can weave around walkers without ringing my bell.' Why does Marcus's view miss half of civic membership? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Rights and Responsibilities card deck, community scenario strips, and civic-pair mats on the desk, marcus says, 'My right to ride my bike on the neighborhood greenway means I can weave around walkers without ringing my bell.' Why does Marcus's view miss half of civic membership? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-rights-responsibilities-reteach", title: "Rights and responsibilities in action: another way in",
     skillId: S_aivoSocialStudies4RightsResponsibilities, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-rights-responsibilities","steps"],
@@ -1018,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you spot a community scenario, run a two-question Civic Check. Question 1: 'What freedom or shared protection is someone enjoying here?' That names the RIGHT (such as speaking up, using a public park, or attending school safely). Question 2: 'What careful habit keeps that freedom working for everyone else too?' That names the RESPONSIBILITY (listening politely, packing out trash, obeying safety rules). Pairing every 'I may...' right with an 'I should...' responsibility makes community life fair. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you spot a community scenario, run a two-question Civic Check. Question 1: 'What freedom or shared protection is someone enjoying here?' That names the RIGHT (such as speaking up, using a public park, or attending school safely). Question 2: 'What careful habit keeps that freedom working for everyone else too?' That names the RESPONSIBILITY (listening politely, packing out trash, obeying safety rules). Pairing every 'I may...' right with an 'I should...' responsibility makes community life fair. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you spot a community scenario, run a two-question Civic Check. Question 1: 'What freedom or shared protection is someone enjoying here?' That names the RIGHT (such as speaking up, using a public park, or attending school safely). Question 2: 'What careful habit keeps that freedom working for everyone else too?' That names the RESPONSIBILITY (listening politely, packing out trash, obeying safety rules). Pairing every 'I may...' right with an 'I should...' responsibility makes community life fair. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Rights and Responsibilities card deck, community scenario strips, and civic-pair mats mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you spot a community scenario, run a two-question Civic Check. Question 1: 'What freedom or shared protection is someone enjoying here?' That names the RIGHT (such as speaking up, using a public park, or attending school safely). Question 2: 'What careful habit keeps that freedom working for everyone else too?' That names the RESPONSIBILITY (listening politely, packing out trash, obeying safety rules). Pairing every 'I may...' right with an 'I should...' responsibility makes community life fair.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-rights-responsibilities-transfer", title: "Rights and responsibilities in action: public recreation pool",
     skillId: S_aivoSocialStudies4RightsResponsibilities, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -1032,10 +893,8 @@ const activities: Activity[] = [
   }, [
     "Everyone in Riverview has the right to swim during open public hours at the town pool. Which action best shows a matching community responsibility in action? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Everyone in Riverview has the right to swim during open public hours at the town pool. Which action best shows a matching community responsibility in action? Answer with a single key word, number, tap, or card choice.",
-    "Everyone in Riverview has the right to swim during open public hours at the town pool. Which action best shows a matching community responsibility in action? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Rights and Responsibilities card deck, community scenario strips, and civic-pair mats on the desk, everyone in Riverview has the right to swim during open public hours at the town pool. Which action best shows a matching community responsibility in action? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-rights-responsibilities-show", title: "Rights and responsibilities in action: show what you know",
     skillId: S_aivoSocialStudies4RightsResponsibilities, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-rights-responsibilities","rubric-cards","help-cards"],
@@ -1046,10 +905,8 @@ const activities: Activity[] = [
   }, [
     "A fourth grader prepares two examples for a civic poster: one showing a community right in action and one showing a community responsibility in action. Which pair is complete and accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fourth grader prepares two examples for a civic poster: one showing a community right in action and one showing a community responsibility in action. Which pair is complete and accurate? Answer with a single key word, number, tap, or card choice.",
-    "A fourth grader prepares two examples for a civic poster: one showing a community right in action and one showing a community responsibility in action. Which pair is complete and accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Rights and Responsibilities card deck, community scenario strips, and civic-pair mats on the desk, a fourth grader prepares two examples for a civic poster: one showing a community right in action and one showing a community responsibility in action. Which pair is complete and accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-eras-timeline-instruction", title: "My state's story in eras: worked example",
     skillId: S_aivoSocialStudies4StateErasTimeline, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-state-eras-timeline","steps"],
@@ -1058,10 +915,8 @@ const activities: Activity[] = [
   }, [
     "Historians organize a state's long story into major eras on a timeline so we can see how communities changed over centuries. Four key eras shape a state timeline: Indigenous Nations before outside settlement, Newcomers and Settlement, Statehood and Growth, and Today. Look closely at the continuous ribbon running along the entire bottom of our timeline model: Indigenous nations did NOT disappear when settlers arrived or when statehood began! Sovereign Indigenous nations have lived on these lands from the earliest era straight through settlement, statehood, and right into today as active citizens, governments, and neighbors. Placing dated event cards into the right era while keeping that continuous Indigenous strand visible tells a truthful, complete state story. Follow the worked example step by step; replay or pause any part before continuing.",
     "Historians organize a state's long story into major eras on a timeline so we can see how communities changed over centuries. Four key eras shape a state timeline: Indigenous Nations before outside settlement, Newcomers and Settlement, Statehood and Growth, and Today. Look closely at the continuous ribbon running along the entire bottom of our timeline model: Indigenous nations did NOT disappear when settlers arrived or when statehood began! Sovereign Indigenous nations have lived on these lands from the earliest era straight through settlement, statehood, and right into today as active citizens, governments, and neighbors. Placing dated event cards into the right era while keeping that continuous Indigenous strand visible tells a truthful, complete state story. Listen or read along; use a key word, tap, or card when ready.",
-    "Historians organize a state's long story into major eras on a timeline so we can see how communities changed over centuries. Four key eras shape a state timeline: Indigenous Nations before outside settlement, Newcomers and Settlement, Statehood and Growth, and Today. Look closely at the continuous ribbon running along the entire bottom of our timeline model: Indigenous nations did NOT disappear when settlers arrived or when statehood began! Sovereign Indigenous nations have lived on these lands from the earliest era straight through settlement, statehood, and right into today as active citizens, governments, and neighbors. Placing dated event cards into the right era while keeping that continuous Indigenous strand visible tells a truthful, complete state story. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful horizontal four-era timeline strip, continuous Indigenous-nations ribbon band, and dated state event cards mirroring the lesson board while reading aloud; no response is required yet. Say: Historians organize a state's long story into major eras on a timeline so we can see how communities changed over centuries. Four key eras shape a state timeline: Indigenous Nations before outside settlement, Newcomers and Settlement, Statehood and Growth, and Today. Look closely at the continuous ribbon running along the entire bottom of our timeline model: Indigenous nations did NOT disappear when settlers arrived or when statehood began! Sovereign Indigenous nations have lived on these lands from the earliest era straight through settlement, statehood, and right into today as active citizens, governments, and neighbors. Placing dated event cards into the right era while keeping that continuous Indigenous strand visible tells a truthful, complete state story.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-eras-timeline-guided", title: "My state's story in eras: guided practice",
     skillId: S_aivoSocialStudies4StateErasTimeline, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-state-eras-timeline","steps"],
@@ -1071,10 +926,8 @@ const activities: Activity[] = [
   }, [
     "Look at the State History Era Timeline Model. Why is the Indigenous Nations strand drawn as a continuous band stretching through every era all the way to Today? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the State History Era Timeline Model. Why is the Indigenous Nations strand drawn as a continuous band stretching through every era all the way to Today? Answer with a single key word, number, tap, or card choice.",
-    "Look at the State History Era Timeline Model. Why is the Indigenous Nations strand drawn as a continuous band stretching through every era all the way to Today? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal four-era timeline strip, continuous Indigenous-nations ribbon band, and dated state event cards on the desk, look at the State History Era Timeline Model. Why is the Indigenous Nations strand drawn as a continuous band stretching through every era all the way to Today? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-eras-timeline-independent", title: "My state's story in eras: independent check",
     skillId: S_aivoSocialStudies4StateErasTimeline, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-eras-timeline"],
@@ -1084,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "You draw a state event card that reads: 'In 1848, voters approve the state's first constitution and Congress admits the territory as a new state in the Union.' Into which era on the timeline does this card belong? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You draw a state event card that reads: 'In 1848, voters approve the state's first constitution and Congress admits the territory as a new state in the Union.' Into which era on the timeline does this card belong? Answer with a single key word, number, tap, or card choice.",
-    "You draw a state event card that reads: 'In 1848, voters approve the state's first constitution and Congress admits the territory as a new state in the Union.' Into which era on the timeline does this card belong? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal four-era timeline strip, continuous Indigenous-nations ribbon band, and dated state event cards on the desk, you draw a state event card that reads: 'In 1848, voters approve the state's first constitution and Congress admits the territory as a new state in the Union.' Into which era on the timeline does this card belong? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-eras-timeline-match", title: "My state's story in eras: sort and match",
     skillId: S_aivoSocialStudies4StateErasTimeline, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-eras-timeline"],
@@ -1102,10 +953,8 @@ const activities: Activity[] = [
   }, [
     "Place each state history event card into its matching era on the illustrated timeline. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Place each state history event card into its matching era on the illustrated timeline. Tap, slide, or name each matching pair.",
-    "Place each state history event card into its matching era on the illustrated timeline. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful horizontal four-era timeline strip, continuous Indigenous-nations ribbon band, and dated state event cards on the desk, place each state history event card into its matching era on the illustrated timeline. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-eras-timeline-check", title: "My state's story in eras: formative check",
     skillId: S_aivoSocialStudies4StateErasTimeline, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-eras-timeline","rubric-cards"],
@@ -1115,10 +964,8 @@ const activities: Activity[] = [
   }, [
     "A classmate draws a state timeline with four separate boxes in this order: '1. Statehood -> 2. Indigenous Nations -> 3. Today -> 4. Newcomers & Settlement' and stops the Indigenous Nations box completely after Box 2. Which two corrections fix this timeline? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate draws a state timeline with four separate boxes in this order: '1. Statehood -> 2. Indigenous Nations -> 3. Today -> 4. Newcomers & Settlement' and stops the Indigenous Nations box completely after Box 2. Which two corrections fix this timeline? Answer with a single key word, number, tap, or card choice.",
-    "A classmate draws a state timeline with four separate boxes in this order: '1. Statehood -> 2. Indigenous Nations -> 3. Today -> 4. Newcomers & Settlement' and stops the Indigenous Nations box completely after Box 2. Which two corrections fix this timeline? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal four-era timeline strip, continuous Indigenous-nations ribbon band, and dated state event cards on the desk, a classmate draws a state timeline with four separate boxes in this order: '1. Statehood -> 2. Indigenous Nations -> 3. Today -> 4. Newcomers & Settlement' and stops the Indigenous Nations box completely after Box 2. Which two corrections fix this timeline? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-eras-timeline-reteach", title: "My state's story in eras: another way in",
     skillId: S_aivoSocialStudies4StateErasTimeline, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-state-eras-timeline","steps"],
@@ -1127,10 +974,8 @@ const activities: Activity[] = [
   }, [
     "Lay four index cards left-to-right from oldest to newest: (1) Indigenous Nations Before European Arrival, (2) Newcomers & Settlement, (3) Statehood & Growth, and (4) Today. Next, tape one long colored ribbon right underneath ALL FOUR cards labeled 'Indigenous Nations: Past to Present' so you visually see that Indigenous history never cuts off when later eras begin. When you get an event card, ask 'Did this happen before newcomers arrived, during early towns, when the state joined the Union, or in modern life?' and place it above the matching card. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay four index cards left-to-right from oldest to newest: (1) Indigenous Nations Before European Arrival, (2) Newcomers & Settlement, (3) Statehood & Growth, and (4) Today. Next, tape one long colored ribbon right underneath ALL FOUR cards labeled 'Indigenous Nations: Past to Present' so you visually see that Indigenous history never cuts off when later eras begin. When you get an event card, ask 'Did this happen before newcomers arrived, during early towns, when the state joined the Union, or in modern life?' and place it above the matching card. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay four index cards left-to-right from oldest to newest: (1) Indigenous Nations Before European Arrival, (2) Newcomers & Settlement, (3) Statehood & Growth, and (4) Today. Next, tape one long colored ribbon right underneath ALL FOUR cards labeled 'Indigenous Nations: Past to Present' so you visually see that Indigenous history never cuts off when later eras begin. When you get an event card, ask 'Did this happen before newcomers arrived, during early towns, when the state joined the Union, or in modern life?' and place it above the matching card. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful horizontal four-era timeline strip, continuous Indigenous-nations ribbon band, and dated state event cards mirroring the lesson board while reading aloud; no response is required yet. Say: Lay four index cards left-to-right from oldest to newest: (1) Indigenous Nations Before European Arrival, (2) Newcomers & Settlement, (3) Statehood & Growth, and (4) Today. Next, tape one long colored ribbon right underneath ALL FOUR cards labeled 'Indigenous Nations: Past to Present' so you visually see that Indigenous history never cuts off when later eras begin. When you get an event card, ask 'Did this happen before newcomers arrived, during early towns, when the state joined the Union, or in modern life?' and place it above the matching card.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-eras-timeline-transfer", title: "My state's story in eras: local history library display",
     skillId: S_aivoSocialStudies4StateErasTimeline, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -1141,10 +986,8 @@ const activities: Activity[] = [
   }, [
     "A town museum displays four unlabeled plaques: (A) a 2022 state robotics championship trophy, (B) an 1819 settler ferry landing map, (C) a 1,000-year-old Indigenous pottery vessel, and (D) an 1858 first governor's oath. Which order arranges them from earliest era to most recent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town museum displays four unlabeled plaques: (A) a 2022 state robotics championship trophy, (B) an 1819 settler ferry landing map, (C) a 1,000-year-old Indigenous pottery vessel, and (D) an 1858 first governor's oath. Which order arranges them from earliest era to most recent? Answer with a single key word, number, tap, or card choice.",
-    "A town museum displays four unlabeled plaques: (A) a 2022 state robotics championship trophy, (B) an 1819 settler ferry landing map, (C) a 1,000-year-old Indigenous pottery vessel, and (D) an 1858 first governor's oath. Which order arranges them from earliest era to most recent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal four-era timeline strip, continuous Indigenous-nations ribbon band, and dated state event cards on the desk, a town museum displays four unlabeled plaques: (A) a 2022 state robotics championship trophy, (B) an 1819 settler ferry landing map, (C) a 1,000-year-old Indigenous pottery vessel, and (D) an 1858 first governor's oath. Which order arranges them from earliest era to most recent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-eras-timeline-show", title: "My state's story in eras: show what you know",
     skillId: S_aivoSocialStudies4StateErasTimeline, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-eras-timeline","rubric-cards","help-cards"],
@@ -1155,10 +998,8 @@ const activities: Activity[] = [
   }, [
     "You are creating an illustrated state-era timeline and receive this event card: 'This spring, a state-recognized tribal council opens a new language-immersion school alongside state public schools.' How should your timeline order the eras and handle this card? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are creating an illustrated state-era timeline and receive this event card: 'This spring, a state-recognized tribal council opens a new language-immersion school alongside state public schools.' How should your timeline order the eras and handle this card? Answer with a single key word, number, tap, or card choice.",
-    "You are creating an illustrated state-era timeline and receive this event card: 'This spring, a state-recognized tribal council opens a new language-immersion school alongside state public schools.' How should your timeline order the eras and handle this card? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful horizontal four-era timeline strip, continuous Indigenous-nations ribbon band, and dated state event cards on the desk, you are creating an illustrated state-era timeline and receive this event card: 'This spring, a state-recognized tribal council opens a new language-immersion school alongside state public schools.' How should your timeline order the eras and handle this card? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-government-parts-instruction", title: "The parts of state government: worked example",
     skillId: S_aivoSocialStudies4StateGovernmentParts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-state-government-parts","steps"],
@@ -1167,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Just like the United States national government, every state divides power among three distinct parts so no single person holds total control. The state legislature—made up of elected representatives and senators—writes, debates, and votes on state bills and approves how state taxes are spent. The governor leads the executive branch, signing bills into law (or vetoing them) and directing state agencies like highway crews and state parks. State courts form the judicial branch, where judges and juries interpret the state constitution and resolve disputes fairly under state law. Matching any civic headline to who writes laws, who carries them out, or who judges disputes lets you identify the right branch immediately. Follow the worked example step by step; replay or pause any part before continuing.",
     "Just like the United States national government, every state divides power among three distinct parts so no single person holds total control. The state legislature—made up of elected representatives and senators—writes, debates, and votes on state bills and approves how state taxes are spent. The governor leads the executive branch, signing bills into law (or vetoing them) and directing state agencies like highway crews and state parks. State courts form the judicial branch, where judges and juries interpret the state constitution and resolve disputes fairly under state law. Matching any civic headline to who writes laws, who carries them out, or who judges disputes lets you identify the right branch immediately. Listen or read along; use a key word, tap, or card when ready.",
-    "Just like the United States national government, every state divides power among three distinct parts so no single person holds total control. The state legislature—made up of elected representatives and senators—writes, debates, and votes on state bills and approves how state taxes are spent. The governor leads the executive branch, signing bills into law (or vetoing them) and directing state agencies like highway crews and state parks. State courts form the judicial branch, where judges and juries interpret the state constitution and resolve disputes fairly under state law. Matching any civic headline to who writes laws, who carries them out, or who judges disputes lets you identify the right branch immediately. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-branch state government reference cards (Governor, State Legislature, State Courts) and civic-action slips mirroring the lesson board while reading aloud; no response is required yet. Say: Just like the United States national government, every state divides power among three distinct parts so no single person holds total control. The state legislature—made up of elected representatives and senators—writes, debates, and votes on state bills and approves how state taxes are spent. The governor leads the executive branch, signing bills into law (or vetoing them) and directing state agencies like highway crews and state parks. State courts form the judicial branch, where judges and juries interpret the state constitution and resolve disputes fairly under state law. Matching any civic headline to who writes laws, who carries them out, or who judges disputes lets you identify the right branch immediately.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-government-parts-guided", title: "The parts of state government: guided practice",
     skillId: S_aivoSocialStudies4StateGovernmentParts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-state-government-parts","steps"],
@@ -1180,10 +1019,8 @@ const activities: Activity[] = [
   }, [
     "After lawmakers pass a new bill requiring reflective markers along state bike paths, the bill arrives on a desk to be signed into law or vetoed. Which part of state government carries out this job? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After lawmakers pass a new bill requiring reflective markers along state bike paths, the bill arrives on a desk to be signed into law or vetoed. Which part of state government carries out this job? Answer with a single key word, number, tap, or card choice.",
-    "After lawmakers pass a new bill requiring reflective markers along state bike paths, the bill arrives on a desk to be signed into law or vetoed. Which part of state government carries out this job? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-branch state government reference cards (Governor, State Legislature, State Courts) and civic-action slips on the desk, after lawmakers pass a new bill requiring reflective markers along state bike paths, the bill arrives on a desk to be signed into law or vetoed. Which part of state government carries out this job? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-government-parts-independent", title: "The parts of state government: independent check",
     skillId: S_aivoSocialStudies4StateGovernmentParts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-government-parts"],
@@ -1193,10 +1030,8 @@ const activities: Activity[] = [
   }, [
     "Two neighboring counties disagree over whether a newly passed state water rule matches the wording of the state constitution, and they bring a lawsuit for an official ruling. Which part of state government handles this situation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two neighboring counties disagree over whether a newly passed state water rule matches the wording of the state constitution, and they bring a lawsuit for an official ruling. Which part of state government handles this situation? Answer with a single key word, number, tap, or card choice.",
-    "Two neighboring counties disagree over whether a newly passed state water rule matches the wording of the state constitution, and they bring a lawsuit for an official ruling. Which part of state government handles this situation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-branch state government reference cards (Governor, State Legislature, State Courts) and civic-action slips on the desk, two neighboring counties disagree over whether a newly passed state water rule matches the wording of the state constitution, and they bring a lawsuit for an official ruling. Which part of state government handles this situation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-government-parts-match", title: "The parts of state government: sort and match",
     skillId: S_aivoSocialStudies4StateGovernmentParts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-government-parts"],
@@ -1211,10 +1046,8 @@ const activities: Activity[] = [
   }, [
     "Match each state government action to the branch or official responsible for doing it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each state government action to the branch or official responsible for doing it. Tap, slide, or name each matching pair.",
-    "Match each state government action to the branch or official responsible for doing it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-branch state government reference cards (Governor, State Legislature, State Courts) and civic-action slips on the desk, match each state government action to the branch or official responsible for doing it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-government-parts-check", title: "The parts of state government: formative check",
     skillId: S_aivoSocialStudies4StateGovernmentParts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-government-parts","rubric-cards"],
@@ -1224,10 +1057,8 @@ const activities: Activity[] = [
   }, [
     "A fourth grader asks, 'If the governor sees a highway safety problem, can the governor simply write and pass a new state traffic law alone?' Which answer accurately describes how state government parts work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fourth grader asks, 'If the governor sees a highway safety problem, can the governor simply write and pass a new state traffic law alone?' Which answer accurately describes how state government parts work? Answer with a single key word, number, tap, or card choice.",
-    "A fourth grader asks, 'If the governor sees a highway safety problem, can the governor simply write and pass a new state traffic law alone?' Which answer accurately describes how state government parts work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-branch state government reference cards (Governor, State Legislature, State Courts) and civic-action slips on the desk, a fourth grader asks, 'If the governor sees a highway safety problem, can the governor simply write and pass a new state traffic law alone?' Which answer accurately describes how state government parts work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-government-parts-reteach", title: "The parts of state government: another way in",
     skillId: S_aivoSocialStudies4StateGovernmentParts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-state-government-parts","steps"],
@@ -1236,10 +1067,8 @@ const activities: Activity[] = [
   }, [
     "Use three action verbs to lock in the three parts of state government: MAKE, CARRY OUT, and JUDGE. The State Legislature MAKES laws (lawmakers debate and vote). The Governor CARRIES OUT laws (signs or vetoes bills and leads state agencies like highways and parks). State Courts JUDGE laws (judges and juries settle disputes and check laws against the state constitution). Whenever you read a real state news scenario, spot the main verb—making, carrying out, or judging—and point right to that branch. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use three action verbs to lock in the three parts of state government: MAKE, CARRY OUT, and JUDGE. The State Legislature MAKES laws (lawmakers debate and vote). The Governor CARRIES OUT laws (signs or vetoes bills and leads state agencies like highways and parks). State Courts JUDGE laws (judges and juries settle disputes and check laws against the state constitution). Whenever you read a real state news scenario, spot the main verb—making, carrying out, or judging—and point right to that branch. Listen or read along; use a key word, tap, or card when ready.",
-    "Use three action verbs to lock in the three parts of state government: MAKE, CARRY OUT, and JUDGE. The State Legislature MAKES laws (lawmakers debate and vote). The Governor CARRIES OUT laws (signs or vetoes bills and leads state agencies like highways and parks). State Courts JUDGE laws (judges and juries settle disputes and check laws against the state constitution). Whenever you read a real state news scenario, spot the main verb—making, carrying out, or judging—and point right to that branch. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-branch state government reference cards (Governor, State Legislature, State Courts) and civic-action slips mirroring the lesson board while reading aloud; no response is required yet. Say: Use three action verbs to lock in the three parts of state government: MAKE, CARRY OUT, and JUDGE. The State Legislature MAKES laws (lawmakers debate and vote). The Governor CARRIES OUT laws (signs or vetoes bills and leads state agencies like highways and parks). State Courts JUDGE laws (judges and juries settle disputes and check laws against the state constitution). Whenever you read a real state news scenario, spot the main verb—making, carrying out, or judging—and point right to that branch.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-government-parts-transfer", title: "The parts of state government: state capitol field trip",
     skillId: S_aivoSocialStudies4StateGovernmentParts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -1250,10 +1079,8 @@ const activities: Activity[] = [
   }, [
     "During a tour of the state capitol, your class watches elected senators and representatives debate whether to make the monarch butterfly the official state insect and hold a roll-call vote. Which part of state government are you observing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a tour of the state capitol, your class watches elected senators and representatives debate whether to make the monarch butterfly the official state insect and hold a roll-call vote. Which part of state government are you observing? Answer with a single key word, number, tap, or card choice.",
-    "During a tour of the state capitol, your class watches elected senators and representatives debate whether to make the monarch butterfly the official state insect and hold a roll-call vote. Which part of state government are you observing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-branch state government reference cards (Governor, State Legislature, State Courts) and civic-action slips on the desk, during a tour of the state capitol, your class watches elected senators and representatives debate whether to make the monarch butterfly the official state insect and hold a roll-call vote. Which part of state government are you observing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-government-parts-show", title: "The parts of state government: show what you know",
     skillId: S_aivoSocialStudies4StateGovernmentParts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-government-parts","rubric-cards","help-cards"],
@@ -1264,10 +1091,8 @@ const activities: Activity[] = [
   }, [
     "Read these three state headlines: (1) Elected lawmakers vote to expand state park trails; (2) The state's chief executive signs the bill and directs park rangers to build the trails; (3) Judges hear a case over a property boundary beside the trail. Which matching order names the three parts of state government? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read these three state headlines: (1) Elected lawmakers vote to expand state park trails; (2) The state's chief executive signs the bill and directs park rangers to build the trails; (3) Judges hear a case over a property boundary beside the trail. Which matching order names the three parts of state government? Answer with a single key word, number, tap, or card choice.",
-    "Read these three state headlines: (1) Elected lawmakers vote to expand state park trails; (2) The state's chief executive signs the bill and directs park rangers to build the trails; (3) Judges hear a case over a property boundary beside the trail. Which matching order names the three parts of state government? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-branch state government reference cards (Governor, State Legislature, State Courts) and civic-action slips on the desk, read these three state headlines: (1) Elected lawmakers vote to expand state park trails; (2) The state's chief executive signs the bill and directs park rangers to build the trails; (3) Judges hear a case over a property boundary beside the trail. Which matching order names the three parts of state government? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-landforms-settlement-instruction", title: "Landforms behind my state's towns: worked example",
     skillId: S_aivoSocialStudies4StateLandformsSettlement, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-state-landforms-settlement","steps"],
@@ -1276,10 +1101,8 @@ const activities: Activity[] = [
   }, [
     "A physical map uses colors, shading, and symbols to show Earth's natural features—mountains, river valleys, coastal bays, plains, and deserts. When you lay a town map over a physical map, a strong geographic pattern jumps out: people settle where landforms provide water, level building ground, fertile soil, or easy travel routes. In the Cascade & Riverbend map summary, fourteen towns clustered along the Wide River valley for drinking water, farming soil, and boat transport, while six port towns grew beside the sheltered Coastal Bay. Meanwhile, steep granite peaks and dry alkaline flats held far fewer people because building roads, farming, and finding fresh water there is much harder. Follow the worked example step by step; replay or pause any part before continuing.",
     "A physical map uses colors, shading, and symbols to show Earth's natural features—mountains, river valleys, coastal bays, plains, and deserts. When you lay a town map over a physical map, a strong geographic pattern jumps out: people settle where landforms provide water, level building ground, fertile soil, or easy travel routes. In the Cascade & Riverbend map summary, fourteen towns clustered along the Wide River valley for drinking water, farming soil, and boat transport, while six port towns grew beside the sheltered Coastal Bay. Meanwhile, steep granite peaks and dry alkaline flats held far fewer people because building roads, farming, and finding fresh water there is much harder. Listen or read along; use a key word, tap, or card when ready.",
-    "A physical map uses colors, shading, and symbols to show Earth's natural features—mountains, river valleys, coastal bays, plains, and deserts. When you lay a town map over a physical map, a strong geographic pattern jumps out: people settle where landforms provide water, level building ground, fertile soil, or easy travel routes. In the Cascade & Riverbend map summary, fourteen towns clustered along the Wide River valley for drinking water, farming soil, and boat transport, while six port towns grew beside the sheltered Coastal Bay. Meanwhile, steep granite peaks and dry alkaline flats held far fewer people because building roads, farming, and finding fresh water there is much harder. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful state physical-relief map with legend, clear settlement-dot overlay, and landform-to-town T-chart mirroring the lesson board while reading aloud; no response is required yet. Say: A physical map uses colors, shading, and symbols to show Earth's natural features—mountains, river valleys, coastal bays, plains, and deserts. When you lay a town map over a physical map, a strong geographic pattern jumps out: people settle where landforms provide water, level building ground, fertile soil, or easy travel routes. In the Cascade & Riverbend map summary, fourteen towns clustered along the Wide River valley for drinking water, farming soil, and boat transport, while six port towns grew beside the sheltered Coastal Bay. Meanwhile, steep granite peaks and dry alkaline flats held far fewer people because building roads, farming, and finding fresh water there is much harder.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-landforms-settlement-guided", title: "Landforms behind my state's towns: guided practice",
     skillId: S_aivoSocialStudies4StateLandformsSettlement, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-state-landforms-settlement","steps"],
@@ -1289,10 +1112,8 @@ const activities: Activity[] = [
   }, [
     "Study the Cascade & Riverbend Physical Map Summary. Which two landforms clearly attracted the heaviest town settlement, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Study the Cascade & Riverbend Physical Map Summary. Which two landforms clearly attracted the heaviest town settlement, and why? Answer with a single key word, number, tap, or card choice.",
-    "Study the Cascade & Riverbend Physical Map Summary. Which two landforms clearly attracted the heaviest town settlement, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state physical-relief map with legend, clear settlement-dot overlay, and landform-to-town T-chart on the desk, study the Cascade & Riverbend Physical Map Summary. Which two landforms clearly attracted the heaviest town settlement, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-landforms-settlement-independent", title: "Landforms behind my state's towns: independent check",
     skillId: S_aivoSocialStudies4StateLandformsSettlement, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-landforms-settlement"],
@@ -1302,10 +1123,8 @@ const activities: Activity[] = [
   }, [
     "On a physical map of a neighboring state, dark brown shading marks a rugged 11,000-foot mountain chain with only one winding pass, while light green shading marks a broad river plain intersecting two navigable streams. Where would geographers expect the state's largest trading city to have grown? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a physical map of a neighboring state, dark brown shading marks a rugged 11,000-foot mountain chain with only one winding pass, while light green shading marks a broad river plain intersecting two navigable streams. Where would geographers expect the state's largest trading city to have grown? Answer with a single key word, number, tap, or card choice.",
-    "On a physical map of a neighboring state, dark brown shading marks a rugged 11,000-foot mountain chain with only one winding pass, while light green shading marks a broad river plain intersecting two navigable streams. Where would geographers expect the state's largest trading city to have grown? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state physical-relief map with legend, clear settlement-dot overlay, and landform-to-town T-chart on the desk, on a physical map of a neighboring state, dark brown shading marks a rugged 11,000-foot mountain chain with only one winding pass, while light green shading marks a broad river plain intersecting two navigable streams. Where would geographers expect the state's largest trading city to have grown? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-landforms-settlement-match", title: "Landforms behind my state's towns: sort and match",
     skillId: S_aivoSocialStudies4StateLandformsSettlement, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-landforms-settlement"],
@@ -1320,10 +1139,8 @@ const activities: Activity[] = [
   }, [
     "Match each physical-map landform to the way it most likely shaped human settlement. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each physical-map landform to the way it most likely shaped human settlement. Tap, slide, or name each matching pair.",
-    "Match each physical-map landform to the way it most likely shaped human settlement. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful state physical-relief map with legend, clear settlement-dot overlay, and landform-to-town T-chart on the desk, match each physical-map landform to the way it most likely shaped human settlement. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-landforms-settlement-check", title: "Landforms behind my state's towns: formative check",
     skillId: S_aivoSocialStudies4StateLandformsSettlement, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-landforms-settlement","rubric-cards"],
@@ -1333,10 +1150,8 @@ const activities: Activity[] = [
   }, [
     "A physical map shows three towns lined up neatly along the base of a mountain ridge right where swift mountain rivers flatten out into a valley. What landform explanation best accounts for that line of towns? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A physical map shows three towns lined up neatly along the base of a mountain ridge right where swift mountain rivers flatten out into a valley. What landform explanation best accounts for that line of towns? Answer with a single key word, number, tap, or card choice.",
-    "A physical map shows three towns lined up neatly along the base of a mountain ridge right where swift mountain rivers flatten out into a valley. What landform explanation best accounts for that line of towns? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state physical-relief map with legend, clear settlement-dot overlay, and landform-to-town T-chart on the desk, a physical map shows three towns lined up neatly along the base of a mountain ridge right where swift mountain rivers flatten out into a valley. What landform explanation best accounts for that line of towns? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-landforms-settlement-reteach", title: "Landforms behind my state's towns: another way in",
     skillId: S_aivoSocialStudies4StateLandformsSettlement, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-state-landforms-settlement","steps"],
@@ -1345,10 +1160,8 @@ const activities: Activity[] = [
   }, [
     "Read a physical map like an early town builder packing a checklist of three needs: Water, Flat Ground, and a Travel Path. First, check the map legend so you know what green lowlands, blue rivers/bays, and brown mountain ridges represent. Next, point to two landforms on the map and run the checklist on each one. A river valley checks Water, Flat Ground, and Travel Path—so towns bloom there! A steep rocky ridge fails Flat Ground and Travel Path—so few towns appear until engineers blast passes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read a physical map like an early town builder packing a checklist of three needs: Water, Flat Ground, and a Travel Path. First, check the map legend so you know what green lowlands, blue rivers/bays, and brown mountain ridges represent. Next, point to two landforms on the map and run the checklist on each one. A river valley checks Water, Flat Ground, and Travel Path—so towns bloom there! A steep rocky ridge fails Flat Ground and Travel Path—so few towns appear until engineers blast passes. Listen or read along; use a key word, tap, or card when ready.",
-    "Read a physical map like an early town builder packing a checklist of three needs: Water, Flat Ground, and a Travel Path. First, check the map legend so you know what green lowlands, blue rivers/bays, and brown mountain ridges represent. Next, point to two landforms on the map and run the checklist on each one. A river valley checks Water, Flat Ground, and Travel Path—so towns bloom there! A steep rocky ridge fails Flat Ground and Travel Path—so few towns appear until engineers blast passes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful state physical-relief map with legend, clear settlement-dot overlay, and landform-to-town T-chart mirroring the lesson board while reading aloud; no response is required yet. Say: Read a physical map like an early town builder packing a checklist of three needs: Water, Flat Ground, and a Travel Path. First, check the map legend so you know what green lowlands, blue rivers/bays, and brown mountain ridges represent. Next, point to two landforms on the map and run the checklist on each one. A river valley checks Water, Flat Ground, and Travel Path—so towns bloom there! A steep rocky ridge fails Flat Ground and Travel Path—so few towns appear until engineers blast passes.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-landforms-settlement-transfer", title: "Landforms behind my state's towns: state park trail overlook",
     skillId: S_aivoSocialStudies4StateLandformsSettlement, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -1359,10 +1172,8 @@ const activities: Activity[] = [
   }, [
     "From a scenic overlook, you study a physical map of a coastal peninsula. A rocky cliff shoreline faces pounding ocean surf on the west, while a calm sandy bay with a freshwater creek inlet lies on the east. Where did the historic fishing town most likely form? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "From a scenic overlook, you study a physical map of a coastal peninsula. A rocky cliff shoreline faces pounding ocean surf on the west, while a calm sandy bay with a freshwater creek inlet lies on the east. Where did the historic fishing town most likely form? Answer with a single key word, number, tap, or card choice.",
-    "From a scenic overlook, you study a physical map of a coastal peninsula. A rocky cliff shoreline faces pounding ocean surf on the west, while a calm sandy bay with a freshwater creek inlet lies on the east. Where did the historic fishing town most likely form? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state physical-relief map with legend, clear settlement-dot overlay, and landform-to-town T-chart on the desk, from a scenic overlook, you study a physical map of a coastal peninsula. A rocky cliff shoreline faces pounding ocean surf on the west, while a calm sandy bay with a freshwater creek inlet lies on the east. Where did the historic fishing town most likely form? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-state-landforms-settlement-show", title: "Landforms behind my state's towns: show what you know",
     skillId: S_aivoSocialStudies4StateLandformsSettlement, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-state-landforms-settlement","rubric-cards","help-cards"],
@@ -1373,10 +1184,8 @@ const activities: Activity[] = [
   }, [
     "Inspect a physical map showing the Fertile Delta Plains (green lowlands along a wide river), Cedar Harbor (deep coastal bay), and Dry Mesa (high rocky plateau with no streams). Which statement accurately names two landforms and explains how one shaped settlement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect a physical map showing the Fertile Delta Plains (green lowlands along a wide river), Cedar Harbor (deep coastal bay), and Dry Mesa (high rocky plateau with no streams). Which statement accurately names two landforms and explains how one shaped settlement? Answer with a single key word, number, tap, or card choice.",
-    "Inspect a physical map showing the Fertile Delta Plains (green lowlands along a wide river), Cedar Harbor (deep coastal bay), and Dry Mesa (high rocky plateau with no streams). Which statement accurately names two landforms and explains how one shaped settlement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state physical-relief map with legend, clear settlement-dot overlay, and landform-to-town T-chart on the desk, inspect a physical map showing the Fertile Delta Plains (green lowlands along a wide river), Cedar Harbor (deep coastal bay), and Dry Mesa (high rocky plateau with no streams). Which statement accurately names two landforms and explains how one shaped settlement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-two-accounts-compare-instruction", title: "Two tellings of a state event: worked example",
     skillId: S_aivoSocialStudies4TwoAccountsCompare, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-two-accounts-compare","steps"],
@@ -1385,10 +1194,8 @@ const activities: Activity[] = [
   }, [
     "When two people witness the exact same historical event in their state, their accounts often agree on core facts yet tell very different stories. Compare Account A and Account B from June 14, 1884 in Riverbend. Both sources agree on the core event: the new steam railroad arrived in Riverbend on June 14. Yet the grain merchant celebrates quicker shipping and doubled trade, while the stagecoach driver focuses on frightened horses, scorching cinders, and losing passengers. Historians look at each teller's role and daily stake to explain why two accounts highlight different details—comparing both gives us a fuller picture than reading just one. Follow the worked example step by step; replay or pause any part before continuing.",
     "When two people witness the exact same historical event in their state, their accounts often agree on core facts yet tell very different stories. Compare Account A and Account B from June 14, 1884 in Riverbend. Both sources agree on the core event: the new steam railroad arrived in Riverbend on June 14. Yet the grain merchant celebrates quicker shipping and doubled trade, while the stagecoach driver focuses on frightened horses, scorching cinders, and losing passengers. Historians look at each teller's role and daily stake to explain why two accounts highlight different details—comparing both gives us a fuller picture than reading just one. Listen or read along; use a key word, tap, or card when ready.",
-    "When two people witness the exact same historical event in their state, their accounts often agree on core facts yet tell very different stories. Compare Account A and Account B from June 14, 1884 in Riverbend. Both sources agree on the core event: the new steam railroad arrived in Riverbend on June 14. Yet the grain merchant celebrates quicker shipping and doubled trade, while the stagecoach driver focuses on frightened horses, scorching cinders, and losing passengers. Historians look at each teller's role and daily stake to explain why two accounts highlight different details—comparing both gives us a fuller picture than reading just one. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired primary-source excerpt cards, two-circle Venn diagram mat, and speaker-role clue strips mirroring the lesson board while reading aloud; no response is required yet. Say: When two people witness the exact same historical event in their state, their accounts often agree on core facts yet tell very different stories. Compare Account A and Account B from June 14, 1884 in Riverbend. Both sources agree on the core event: the new steam railroad arrived in Riverbend on June 14. Yet the grain merchant celebrates quicker shipping and doubled trade, while the stagecoach driver focuses on frightened horses, scorching cinders, and losing passengers. Historians look at each teller's role and daily stake to explain why two accounts highlight different details—comparing both gives us a fuller picture than reading just one.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-two-accounts-compare-guided", title: "Two tellings of a state event: guided practice",
     skillId: S_aivoSocialStudies4TwoAccountsCompare, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-two-accounts-compare","steps"],
@@ -1398,10 +1205,8 @@ const activities: Activity[] = [
   }, [
     "Compare Account A and Account B about the Riverbend railroad opening. What is one clear difference in what the two accounts tell? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Account A and Account B about the Riverbend railroad opening. What is one clear difference in what the two accounts tell? Answer with a single key word, number, tap, or card choice.",
-    "Compare Account A and Account B about the Riverbend railroad opening. What is one clear difference in what the two accounts tell? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired primary-source excerpt cards, two-circle Venn diagram mat, and speaker-role clue strips on the desk, compare Account A and Account B about the Riverbend railroad opening. What is one clear difference in what the two accounts tell? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-two-accounts-compare-independent", title: "Two tellings of a state event: independent check",
     skillId: S_aivoSocialStudies4TwoAccountsCompare, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-two-accounts-compare"],
@@ -1411,10 +1216,8 @@ const activities: Activity[] = [
   }, [
     "Why do the grain merchant (Account A) and the stagecoach driver (Account B) remember the exact same June 14 train arrival so differently? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do the grain merchant (Account A) and the stagecoach driver (Account B) remember the exact same June 14 train arrival so differently? Answer with a single key word, number, tap, or card choice.",
-    "Why do the grain merchant (Account A) and the stagecoach driver (Account B) remember the exact same June 14 train arrival so differently? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired primary-source excerpt cards, two-circle Venn diagram mat, and speaker-role clue strips on the desk, why do the grain merchant (Account A) and the stagecoach driver (Account B) remember the exact same June 14 train arrival so differently? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-two-accounts-compare-match", title: "Two tellings of a state event: sort and match",
     skillId: S_aivoSocialStudies4TwoAccountsCompare, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-two-accounts-compare"],
@@ -1429,10 +1232,8 @@ const activities: Activity[] = [
   }, [
     "Sort each detail from the Riverbend 1884 sources into whether it appears in Both Accounts, Account A Only (Merchant), or Account B Only (Stagecoach Driver). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each detail from the Riverbend 1884 sources into whether it appears in Both Accounts, Account A Only (Merchant), or Account B Only (Stagecoach Driver). Tap, slide, or name each matching pair.",
-    "Sort each detail from the Riverbend 1884 sources into whether it appears in Both Accounts, Account A Only (Merchant), or Account B Only (Stagecoach Driver). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired primary-source excerpt cards, two-circle Venn diagram mat, and speaker-role clue strips on the desk, sort each detail from the Riverbend 1884 sources into whether it appears in Both Accounts, Account A Only (Merchant), or Account B Only (Stagecoach Driver). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-two-accounts-compare-check", title: "Two tellings of a state event: formative check",
     skillId: S_aivoSocialStudies4TwoAccountsCompare, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-two-accounts-compare","rubric-cards"],
@@ -1442,10 +1243,8 @@ const activities: Activity[] = [
   }, [
     "Two 1921 town records describe a new paved highway replacing a narrow dirt bridge. A fruit grower writes, 'Our peach crates finally reach market unbruised!' A toll-ferry owner writes, 'Not a single wagon paid to cross my river boat this week.' What explains the contrast between these two accounts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two 1921 town records describe a new paved highway replacing a narrow dirt bridge. A fruit grower writes, 'Our peach crates finally reach market unbruised!' A toll-ferry owner writes, 'Not a single wagon paid to cross my river boat this week.' What explains the contrast between these two accounts? Answer with a single key word, number, tap, or card choice.",
-    "Two 1921 town records describe a new paved highway replacing a narrow dirt bridge. A fruit grower writes, 'Our peach crates finally reach market unbruised!' A toll-ferry owner writes, 'Not a single wagon paid to cross my river boat this week.' What explains the contrast between these two accounts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired primary-source excerpt cards, two-circle Venn diagram mat, and speaker-role clue strips on the desk, two 1921 town records describe a new paved highway replacing a narrow dirt bridge. A fruit grower writes, 'Our peach crates finally reach market unbruised!' A toll-ferry owner writes, 'Not a single wagon paid to cross my river boat this week.' What explains the contrast between these two accounts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-two-accounts-compare-reteach", title: "Two tellings of a state event: another way in",
     skillId: S_aivoSocialStudies4TwoAccountsCompare, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-two-accounts-compare","steps"],
@@ -1454,10 +1253,8 @@ const activities: Activity[] = [
   }, [
     "Draw a simple two-ring Venn diagram whenever you compare two accounts of one state event. Put the shared fact both sources confirm inside the middle overlap (for instance, 'Train reached Riverbend on June 14, 1884'). Put what only Speaker 1 emphasizes in the left ring, and what only Speaker 2 emphasizes in the right ring. Finally, write each speaker's role or job right above their ring. Looking at the role labels immediately explains why each person noticed different gains or worries. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a simple two-ring Venn diagram whenever you compare two accounts of one state event. Put the shared fact both sources confirm inside the middle overlap (for instance, 'Train reached Riverbend on June 14, 1884'). Put what only Speaker 1 emphasizes in the left ring, and what only Speaker 2 emphasizes in the right ring. Finally, write each speaker's role or job right above their ring. Looking at the role labels immediately explains why each person noticed different gains or worries. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a simple two-ring Venn diagram whenever you compare two accounts of one state event. Put the shared fact both sources confirm inside the middle overlap (for instance, 'Train reached Riverbend on June 14, 1884'). Put what only Speaker 1 emphasizes in the left ring, and what only Speaker 2 emphasizes in the right ring. Finally, write each speaker's role or job right above their ring. Looking at the role labels immediately explains why each person noticed different gains or worries. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired primary-source excerpt cards, two-circle Venn diagram mat, and speaker-role clue strips mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a simple two-ring Venn diagram whenever you compare two accounts of one state event. Put the shared fact both sources confirm inside the middle overlap (for instance, 'Train reached Riverbend on June 14, 1884'). Put what only Speaker 1 emphasizes in the left ring, and what only Speaker 2 emphasizes in the right ring. Finally, write each speaker's role or job right above their ring. Looking at the role labels immediately explains why each person noticed different gains or worries.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-two-accounts-compare-transfer", title: "Two tellings of a state event: state park centennial display",
     skillId: S_aivoSocialStudies4TwoAccountsCompare, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -1468,10 +1265,8 @@ const activities: Activity[] = [
   }, [
     "Two 1936 letters describe the creation of Pine Hollow State Park. A city camper writes, 'Families finally have shaded trails and clean picnic shelters to visit!' A local timber contractor writes, 'Putting those acres inside park fences closed off trees our crew hoped to harvest.' Which statement compares the accounts accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two 1936 letters describe the creation of Pine Hollow State Park. A city camper writes, 'Families finally have shaded trails and clean picnic shelters to visit!' A local timber contractor writes, 'Putting those acres inside park fences closed off trees our crew hoped to harvest.' Which statement compares the accounts accurately? Answer with a single key word, number, tap, or card choice.",
-    "Two 1936 letters describe the creation of Pine Hollow State Park. A city camper writes, 'Families finally have shaded trails and clean picnic shelters to visit!' A local timber contractor writes, 'Putting those acres inside park fences closed off trees our crew hoped to harvest.' Which statement compares the accounts accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired primary-source excerpt cards, two-circle Venn diagram mat, and speaker-role clue strips on the desk, two 1936 letters describe the creation of Pine Hollow State Park. A city camper writes, 'Families finally have shaded trails and clean picnic shelters to visit!' A local timber contractor writes, 'Putting those acres inside park fences closed off trees our crew hoped to harvest.' Which statement compares the accounts accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-two-accounts-compare-show", title: "Two tellings of a state event: show what you know",
     skillId: S_aivoSocialStudies4TwoAccountsCompare, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-two-accounts-compare","rubric-cards","help-cards"],
@@ -1482,10 +1277,8 @@ const activities: Activity[] = [
   }, [
     "Read two accounts of an 1898 town electric streetcar launch: (1) A factory worker writes, 'I now ride ten blocks dry and warm instead of walking through sleet.' (2) A livery-stable owner writes, 'Overhead wires clutter Main Street, and fewer visitors are renting buggies.' Which comparison best points out a difference and gives a reason for it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read two accounts of an 1898 town electric streetcar launch: (1) A factory worker writes, 'I now ride ten blocks dry and warm instead of walking through sleet.' (2) A livery-stable owner writes, 'Overhead wires clutter Main Street, and fewer visitors are renting buggies.' Which comparison best points out a difference and gives a reason for it? Answer with a single key word, number, tap, or card choice.",
-    "Read two accounts of an 1898 town electric streetcar launch: (1) A factory worker writes, 'I now ride ten blocks dry and warm instead of walking through sleet.' (2) A livery-stable owner writes, 'Overhead wires clutter Main Street, and fewer visitors are renting buggies.' Which comparison best points out a difference and gives a reason for it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired primary-source excerpt cards, two-circle Venn diagram mat, and speaker-role clue strips on the desk, read two accounts of an 1898 town electric streetcar launch: (1) A factory worker writes, 'I now ride ten blocks dry and warm instead of walking through sleet.' (2) A livery-stable owner writes, 'Overhead wires clutter Main Street, and fewer visitors are renting buggies.' Which comparison best points out a difference and gives a reason for it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-unit-price-deal-instruction", title: "Price per unit wins: worked example",
     skillId: S_aivoSocialStudies4UnitPriceDeal, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-unit-price-deal","steps"],
@@ -1494,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "A lower total sticker price does not always mean a better bargain—to compare two package sizes fairly, find the unit price, or the cost of ONE single item. Divide the total price by the number of units inside the package: Unit Price = Total Price ÷ Number of Units. In the granola-bar guide, the 6-pack costs less upfront ($3.00 vs. $4.00), yet dividing shows $3.00 ÷ 6 = $0.50 per bar, whereas the 10-pack is $4.00 ÷ 10 = $0.40 per bar. Paying $0.40 instead of $0.50 per bar makes the 10-pack the better deal. Always compute both unit prices before choosing, because occasionally a smaller pack actually wins! Follow the worked example step by step; replay or pause any part before continuing.",
     "A lower total sticker price does not always mean a better bargain—to compare two package sizes fairly, find the unit price, or the cost of ONE single item. Divide the total price by the number of units inside the package: Unit Price = Total Price ÷ Number of Units. In the granola-bar guide, the 6-pack costs less upfront ($3.00 vs. $4.00), yet dividing shows $3.00 ÷ 6 = $0.50 per bar, whereas the 10-pack is $4.00 ÷ 10 = $0.40 per bar. Paying $0.40 instead of $0.50 per bar makes the 10-pack the better deal. Always compute both unit prices before choosing, because occasionally a smaller pack actually wins! Listen or read along; use a key word, tap, or card when ready.",
-    "A lower total sticker price does not always mean a better bargain—to compare two package sizes fairly, find the unit price, or the cost of ONE single item. Divide the total price by the number of units inside the package: Unit Price = Total Price ÷ Number of Units. In the granola-bar guide, the 6-pack costs less upfront ($3.00 vs. $4.00), yet dividing shows $3.00 ÷ 6 = $0.50 per bar, whereas the 10-pack is $4.00 ÷ 10 = $0.40 per bar. Paying $0.40 instead of $0.50 per bar makes the 10-pack the better deal. Always compute both unit prices before choosing, because occasionally a smaller pack actually wins! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-price division strips, grocery package comparison cards, and play coins or base-ten decimal models mirroring the lesson board while reading aloud; no response is required yet. Say: A lower total sticker price does not always mean a better bargain—to compare two package sizes fairly, find the unit price, or the cost of ONE single item. Divide the total price by the number of units inside the package: Unit Price = Total Price ÷ Number of Units. In the granola-bar guide, the 6-pack costs less upfront ($3.00 vs. $4.00), yet dividing shows $3.00 ÷ 6 = $0.50 per bar, whereas the 10-pack is $4.00 ÷ 10 = $0.40 per bar. Paying $0.40 instead of $0.50 per bar makes the 10-pack the better deal. Always compute both unit prices before choosing, because occasionally a smaller pack actually wins!",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-unit-price-deal-guided", title: "Price per unit wins: guided practice",
     skillId: S_aivoSocialStudies4UnitPriceDeal, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-unit-price-deal","steps"],
@@ -1507,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "A school-supply aisle sells a 4-pack of notebooks for $6.00 and an 8-pack of the same notebooks for $10.00. Which choice finds both unit prices accurately and names the better deal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school-supply aisle sells a 4-pack of notebooks for $6.00 and an 8-pack of the same notebooks for $10.00. Which choice finds both unit prices accurately and names the better deal? Answer with a single key word, number, tap, or card choice.",
-    "A school-supply aisle sells a 4-pack of notebooks for $6.00 and an 8-pack of the same notebooks for $10.00. Which choice finds both unit prices accurately and names the better deal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-price division strips, grocery package comparison cards, and play coins or base-ten decimal models on the desk, a school-supply aisle sells a 4-pack of notebooks for $6.00 and an 8-pack of the same notebooks for $10.00. Which choice finds both unit prices accurately and names the better deal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-unit-price-deal-independent", title: "Price per unit wins: independent check",
     skillId: S_aivoSocialStudies4UnitPriceDeal, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-unit-price-deal"],
@@ -1520,10 +1309,8 @@ const activities: Activity[] = [
   }, [
     "Your teacher compares glue-stick packs: Box A has 5 glue sticks for $4.00, and Box B has 12 glue sticks for $7.20. Which package gives the better unit price, supported by the math? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your teacher compares glue-stick packs: Box A has 5 glue sticks for $4.00, and Box B has 12 glue sticks for $7.20. Which package gives the better unit price, supported by the math? Answer with a single key word, number, tap, or card choice.",
-    "Your teacher compares glue-stick packs: Box A has 5 glue sticks for $4.00, and Box B has 12 glue sticks for $7.20. Which package gives the better unit price, supported by the math? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-price division strips, grocery package comparison cards, and play coins or base-ten decimal models on the desk, your teacher compares glue-stick packs: Box A has 5 glue sticks for $4.00, and Box B has 12 glue sticks for $7.20. Which package gives the better unit price, supported by the math? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-unit-price-deal-match", title: "Price per unit wins: sort and match",
     skillId: S_aivoSocialStudies4UnitPriceDeal, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-unit-price-deal"],
@@ -1538,10 +1325,8 @@ const activities: Activity[] = [
   }, [
     "Match each package price tag to its exact unit price (total price divided by item count). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each package price tag to its exact unit price (total price divided by item count). Tap, slide, or name each matching pair.",
-    "Match each package price tag to its exact unit price (total price divided by item count). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful unit-price division strips, grocery package comparison cards, and play coins or base-ten decimal models on the desk, match each package price tag to its exact unit price (total price divided by item count). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-unit-price-deal-check", title: "Price per unit wins: formative check",
     skillId: S_aivoSocialStudies4UnitPriceDeal, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-unit-price-deal","rubric-cards"],
@@ -1551,10 +1336,8 @@ const activities: Activity[] = [
   }, [
     "At a produce stand, a 6-apple bag costs $3.60 and a 10-apple bag costs $6.50. A shopper grabs the 10-apple bag saying, 'The bigger bag is always cheaper per apple.' What does the unit-price math show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a produce stand, a 6-apple bag costs $3.60 and a 10-apple bag costs $6.50. A shopper grabs the 10-apple bag saying, 'The bigger bag is always cheaper per apple.' What does the unit-price math show? Answer with a single key word, number, tap, or card choice.",
-    "At a produce stand, a 6-apple bag costs $3.60 and a 10-apple bag costs $6.50. A shopper grabs the 10-apple bag saying, 'The bigger bag is always cheaper per apple.' What does the unit-price math show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-price division strips, grocery package comparison cards, and play coins or base-ten decimal models on the desk, at a produce stand, a 6-apple bag costs $3.60 and a 10-apple bag costs $6.50. A shopper grabs the 10-apple bag saying, 'The bigger bag is always cheaper per apple.' What does the unit-price math show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-unit-price-deal-reteach", title: "Price per unit wins: another way in",
     skillId: S_aivoSocialStudies4UnitPriceDeal, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-unit-price-deal","steps"],
@@ -1563,10 +1346,8 @@ const activities: Activity[] = [
   }, [
     "Think of unit price as 'One-Item Cost'. Write a fraction-style bar with DOLLARS on top and COUNT on the bottom: Price ÷ Count. If 4 cans cost $3.20, turn $3.20 into 320 cents and divide 320 ÷ 4 = 80 cents ($0.80 per can). Converting dollars to cents makes whole-number division super clear! Compute the cents-per-item for Package 1, compute the cents-per-item for Package 2, and pick the lower per-item number—never assume the bigger or smaller box wins without dividing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of unit price as 'One-Item Cost'. Write a fraction-style bar with DOLLARS on top and COUNT on the bottom: Price ÷ Count. If 4 cans cost $3.20, turn $3.20 into 320 cents and divide 320 ÷ 4 = 80 cents ($0.80 per can). Converting dollars to cents makes whole-number division super clear! Compute the cents-per-item for Package 1, compute the cents-per-item for Package 2, and pick the lower per-item number—never assume the bigger or smaller box wins without dividing. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of unit price as 'One-Item Cost'. Write a fraction-style bar with DOLLARS on top and COUNT on the bottom: Price ÷ Count. If 4 cans cost $3.20, turn $3.20 into 320 cents and divide 320 ÷ 4 = 80 cents ($0.80 per can). Converting dollars to cents makes whole-number division super clear! Compute the cents-per-item for Package 1, compute the cents-per-item for Package 2, and pick the lower per-item number—never assume the bigger or smaller box wins without dividing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful unit-price division strips, grocery package comparison cards, and play coins or base-ten decimal models mirroring the lesson board while reading aloud; no response is required yet. Say: Think of unit price as 'One-Item Cost'. Write a fraction-style bar with DOLLARS on top and COUNT on the bottom: Price ÷ Count. If 4 cans cost $3.20, turn $3.20 into 320 cents and divide 320 ÷ 4 = 80 cents ($0.80 per can). Converting dollars to cents makes whole-number division super clear! Compute the cents-per-item for Package 1, compute the cents-per-item for Package 2, and pick the lower per-item number—never assume the bigger or smaller box wins without dividing.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-unit-price-deal-transfer", title: "Price per unit wins: neighborhood pet-supply aisle",
     skillId: S_aivoSocialStudies4UnitPriceDeal, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -1577,10 +1358,8 @@ const activities: Activity[] = [
   }, [
     "You are buying canned cat food for a shelter drive. Pack X offers 4 cans for $3.20, and Pack Y offers 10 cans for $7.50. Which option is the better value per can? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are buying canned cat food for a shelter drive. Pack X offers 4 cans for $3.20, and Pack Y offers 10 cans for $7.50. Which option is the better value per can? Answer with a single key word, number, tap, or card choice.",
-    "You are buying canned cat food for a shelter drive. Pack X offers 4 cans for $3.20, and Pack Y offers 10 cans for $7.50. Which option is the better value per can? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-price division strips, grocery package comparison cards, and play coins or base-ten decimal models on the desk, you are buying canned cat food for a shelter drive. Pack X offers 4 cans for $3.20, and Pack Y offers 10 cans for $7.50. Which option is the better value per can? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-unit-price-deal-show", title: "Price per unit wins: show what you know",
     skillId: S_aivoSocialStudies4UnitPriceDeal, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-unit-price-deal","rubric-cards","help-cards"],
@@ -1591,10 +1370,8 @@ const activities: Activity[] = [
   }, [
     "Compare two boxes of washable markers: Small Box holds 6 markers for $4.80, and Studio Box holds 9 markers for $6.30. Which choice identifies the better deal and justifies it with accurate per-unit math? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two boxes of washable markers: Small Box holds 6 markers for $4.80, and Studio Box holds 9 markers for $6.30. Which choice identifies the better deal and justifies it with accurate per-unit math? Answer with a single key word, number, tap, or card choice.",
-    "Compare two boxes of washable markers: Small Box holds 6 markers for $4.80, and Studio Box holds 9 markers for $6.30. Which choice identifies the better deal and justifies it with accurate per-unit math? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful unit-price division strips, grocery package comparison cards, and play coins or base-ten decimal models on the desk, compare two boxes of washable markers: Small Box holds 6 markers for $4.80, and Studio Box holds 9 markers for $6.30. Which choice identifies the better deal and justifies it with accurate per-unit math? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-weeks-to-goal-instruction", title: "How many weeks to my goal: worked example",
     skillId: S_aivoSocialStudies4WeeksToGoal, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-weeks-to-goal","steps"],
@@ -1603,10 +1380,8 @@ const activities: Activity[] = [
   }, [
     "A clear savings plan turns a big purchase into steady weekly steps. First, subtract any money you already have from your goal price to find the remaining amount needed. Second, divide that remaining amount by how much you plan to save each week: Weeks Needed = Remaining Goal ÷ Weekly Savings. If the division leaves a remainder—like saving $5 a week toward a $36 helmet, where 7 weeks gives only $35—round UP to the next full week (8 weeks) so you have enough cash at the register. And notice how changing your weekly amount changes your timeline: boosting weekly savings from $6 to $9 shrinks a 6-week wait down to 4 weeks! Follow the worked example step by step; replay or pause any part before continuing.",
     "A clear savings plan turns a big purchase into steady weekly steps. First, subtract any money you already have from your goal price to find the remaining amount needed. Second, divide that remaining amount by how much you plan to save each week: Weeks Needed = Remaining Goal ÷ Weekly Savings. If the division leaves a remainder—like saving $5 a week toward a $36 helmet, where 7 weeks gives only $35—round UP to the next full week (8 weeks) so you have enough cash at the register. And notice how changing your weekly amount changes your timeline: boosting weekly savings from $6 to $9 shrinks a 6-week wait down to 4 weeks! Listen or read along; use a key word, tap, or card when ready.",
-    "A clear savings plan turns a big purchase into steady weekly steps. First, subtract any money you already have from your goal price to find the remaining amount needed. Second, divide that remaining amount by how much you plan to save each week: Weeks Needed = Remaining Goal ÷ Weekly Savings. If the division leaves a remainder—like saving $5 a week toward a $36 helmet, where 7 weeks gives only $35—round UP to the next full week (8 weeks) so you have enough cash at the register. And notice how changing your weekly amount changes your timeline: boosting weekly savings from $6 to $9 shrinks a 6-week wait down to 4 weeks! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful weekly savings ladder grid, goal-tracker cards, and play dollar bills mirroring the lesson board while reading aloud; no response is required yet. Say: A clear savings plan turns a big purchase into steady weekly steps. First, subtract any money you already have from your goal price to find the remaining amount needed. Second, divide that remaining amount by how much you plan to save each week: Weeks Needed = Remaining Goal ÷ Weekly Savings. If the division leaves a remainder—like saving $5 a week toward a $36 helmet, where 7 weeks gives only $35—round UP to the next full week (8 weeks) so you have enough cash at the register. And notice how changing your weekly amount changes your timeline: boosting weekly savings from $6 to $9 shrinks a 6-week wait down to 4 weeks!",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-weeks-to-goal-guided", title: "How many weeks to my goal: guided practice",
     skillId: S_aivoSocialStudies4WeeksToGoal, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-weeks-to-goal","steps"],
@@ -1616,10 +1391,8 @@ const activities: Activity[] = [
   }, [
     "Elena wants to buy a $45 watercolor art kit, starts with $0, and plans to save $5 every week from chores. How many weeks will she need to reach her $45 goal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena wants to buy a $45 watercolor art kit, starts with $0, and plans to save $5 every week from chores. How many weeks will she need to reach her $45 goal? Answer with a single key word, number, tap, or card choice.",
-    "Elena wants to buy a $45 watercolor art kit, starts with $0, and plans to save $5 every week from chores. How many weeks will she need to reach her $45 goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weekly savings ladder grid, goal-tracker cards, and play dollar bills on the desk, elena wants to buy a $45 watercolor art kit, starts with $0, and plans to save $5 every week from chores. How many weeks will she need to reach her $45 goal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-weeks-to-goal-independent", title: "How many weeks to my goal: independent check",
     skillId: S_aivoSocialStudies4WeeksToGoal, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-weeks-to-goal"],
@@ -1629,10 +1402,8 @@ const activities: Activity[] = [
   }, [
     "Mateo wants a $48 pair of soccer cleats and already has $12 saved in his envelope. If he saves $6 every week from now on, how many more weeks will it take to reach $48? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Mateo wants a $48 pair of soccer cleats and already has $12 saved in his envelope. If he saves $6 every week from now on, how many more weeks will it take to reach $48? Answer with a single key word, number, tap, or card choice.",
-    "Mateo wants a $48 pair of soccer cleats and already has $12 saved in his envelope. If he saves $6 every week from now on, how many more weeks will it take to reach $48? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weekly savings ladder grid, goal-tracker cards, and play dollar bills on the desk, mateo wants a $48 pair of soccer cleats and already has $12 saved in his envelope. If he saves $6 every week from now on, how many more weeks will it take to reach $48? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-weeks-to-goal-match", title: "How many weeks to my goal: sort and match",
     skillId: S_aivoSocialStudies4WeeksToGoal, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-weeks-to-goal"],
@@ -1647,10 +1418,8 @@ const activities: Activity[] = [
   }, [
     "Match each savings goal and weekly savings amount (starting from $0) to the exact number of weeks needed. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each savings goal and weekly savings amount (starting from $0) to the exact number of weeks needed. Tap, slide, or name each matching pair.",
-    "Match each savings goal and weekly savings amount (starting from $0) to the exact number of weeks needed. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful weekly savings ladder grid, goal-tracker cards, and play dollar bills on the desk, match each savings goal and weekly savings amount (starting from $0) to the exact number of weeks needed. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-weeks-to-goal-check", title: "How many weeks to my goal: formative check",
     skillId: S_aivoSocialStudies4WeeksToGoal, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-weeks-to-goal","rubric-cards"],
@@ -1660,10 +1429,8 @@ const activities: Activity[] = [
   }, [
     "Jada is saving for a $60 beginner telescope from $0. Under Plan 1, she saves $6 per week (10 weeks). She switches to Plan 2 and saves $10 per week instead. How does changing her weekly savings affect her timeline? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Jada is saving for a $60 beginner telescope from $0. Under Plan 1, she saves $6 per week (10 weeks). She switches to Plan 2 and saves $10 per week instead. How does changing her weekly savings affect her timeline? Answer with a single key word, number, tap, or card choice.",
-    "Jada is saving for a $60 beginner telescope from $0. Under Plan 1, she saves $6 per week (10 weeks). She switches to Plan 2 and saves $10 per week instead. How does changing her weekly savings affect her timeline? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weekly savings ladder grid, goal-tracker cards, and play dollar bills on the desk, jada is saving for a $60 beginner telescope from $0. Under Plan 1, she saves $6 per week (10 weeks). She switches to Plan 2 and saves $10 per week instead. How does changing her weekly savings affect her timeline? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-weeks-to-goal-reteach", title: "How many weeks to my goal: another way in",
     skillId: S_aivoSocialStudies4WeeksToGoal, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-4-weeks-to-goal","steps"],
@@ -1672,10 +1439,8 @@ const activities: Activity[] = [
   }, [
     "Draw a weekly stepping-stone strip and write your weekly savings on every stone—for example, +$6, +$6, +$6—while keeping a running total underneath ($6, $12, $18, $24, $30, $36). Stop as soon as the running total hits or passes your goal! Count the stones to find the exact number of weeks. If you already saved some money at the start, write that starting amount on Stone 0 before adding weekly stones. Whenever your weekly amount goes up, each step grows wider, so you need fewer stones to cross the finish line. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a weekly stepping-stone strip and write your weekly savings on every stone—for example, +$6, +$6, +$6—while keeping a running total underneath ($6, $12, $18, $24, $30, $36). Stop as soon as the running total hits or passes your goal! Count the stones to find the exact number of weeks. If you already saved some money at the start, write that starting amount on Stone 0 before adding weekly stones. Whenever your weekly amount goes up, each step grows wider, so you need fewer stones to cross the finish line. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a weekly stepping-stone strip and write your weekly savings on every stone—for example, +$6, +$6, +$6—while keeping a running total underneath ($6, $12, $18, $24, $30, $36). Stop as soon as the running total hits or passes your goal! Count the stones to find the exact number of weeks. If you already saved some money at the start, write that starting amount on Stone 0 before adding weekly stones. Whenever your weekly amount goes up, each step grows wider, so you need fewer stones to cross the finish line. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful weekly savings ladder grid, goal-tracker cards, and play dollar bills mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a weekly stepping-stone strip and write your weekly savings on every stone—for example, +$6, +$6, +$6—while keeping a running total underneath ($6, $12, $18, $24, $30, $36). Stop as soon as the running total hits or passes your goal! Count the stones to find the exact number of weeks. If you already saved some money at the start, write that starting amount on Stone 0 before adding weekly stones. Whenever your weekly amount goes up, each step grows wider, so you need fewer stones to cross the finish line.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-weeks-to-goal-transfer", title: "How many weeks to my goal: school garden club budget",
     skillId: S_aivoSocialStudies4WeeksToGoal, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -1686,10 +1451,8 @@ const activities: Activity[] = [
   }, [
     "Your school garden club needs $54 to buy rain-barrel parts and starts with $0. At $6 per week from recycling cans, it takes 9 weeks. If the club expands its effort and collects $9 per week, how many weeks will it take now? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your school garden club needs $54 to buy rain-barrel parts and starts with $0. At $6 per week from recycling cans, it takes 9 weeks. If the club expands its effort and collects $9 per week, how many weeks will it take now? Answer with a single key word, number, tap, or card choice.",
-    "Your school garden club needs $54 to buy rain-barrel parts and starts with $0. At $6 per week from recycling cans, it takes 9 weeks. If the club expands its effort and collects $9 per week, how many weeks will it take now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weekly savings ladder grid, goal-tracker cards, and play dollar bills on the desk, your school garden club needs $54 to buy rain-barrel parts and starts with $0. At $6 per week from recycling cans, it takes 9 weeks. If the club expands its effort and collects $9 per week, how many weeks will it take now? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-aivo-social-studies-4-weeks-to-goal-show", title: "How many weeks to my goal: show what you know",
     skillId: S_aivoSocialStudies4WeeksToGoal, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-4-weeks-to-goal","rubric-cards","help-cards"],
@@ -1700,10 +1463,8 @@ const activities: Activity[] = [
   }, [
     "Noah wants a $32 camping lantern and starts with $0. He tests two plans: saving $5 per week versus saving $8 per week. Which calculation correctly determines the full weeks needed under each plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Noah wants a $32 camping lantern and starts with $0. He tests two plans: saving $5 per week versus saving $8 per week. Which calculation correctly determines the full weeks needed under each plan? Answer with a single key word, number, tap, or card choice.",
-    "Noah wants a $32 camping lantern and starts with $0. He tests two plans: saving $5 per week versus saving $8 per week. Which calculation correctly determines the full weeks needed under each plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weekly savings ladder grid, goal-tracker cards, and play dollar bills on the desk, noah wants a $32 camping lantern and starts with $0. He tests two plans: saving $5 per week versus saving $8 per week. Which calculation correctly determines the full weeks needed under each plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-eco-1-instruction", title: "Describe scarcity and choice: worked example",
     skillId: S_c34D2Eco1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-c3-4-d2-eco-1","steps"],
@@ -1712,10 +1473,8 @@ const activities: Activity[] = [
   }, [
     "Economics starts with scarcity: we never have unlimited time, money, or classroom space to do everything we want at once. Because resources are scarce, every choice asks us to compare what we gain (benefits) against what we give up (costs). Look at the Saturday Morning chart: both Option A and Option B carry a real benefit AND a real cost. Listing one benefit and one cost for EACH option before picking helps you avoid one-sided thinking. When you explain your final decision—whether you choose the $16 garden job or basketball—a strong economic explanation names both what you gain and what you accept giving up. Follow the worked example step by step; replay or pause any part before continuing.",
     "Economics starts with scarcity: we never have unlimited time, money, or classroom space to do everything we want at once. Because resources are scarce, every choice asks us to compare what we gain (benefits) against what we give up (costs). Look at the Saturday Morning chart: both Option A and Option B carry a real benefit AND a real cost. Listing one benefit and one cost for EACH option before picking helps you avoid one-sided thinking. When you explain your final decision—whether you choose the $16 garden job or basketball—a strong economic explanation names both what you gain and what you accept giving up. Listen or read along; use a key word, tap, or card when ready.",
-    "Economics starts with scarcity: we never have unlimited time, money, or classroom space to do everything we want at once. Because resources are scarce, every choice asks us to compare what we gain (benefits) against what we give up (costs). Look at the Saturday Morning chart: both Option A and Option B carry a real benefit AND a real cost. Listing one benefit and one cost for EACH option before picking helps you avoid one-sided thinking. When you explain your final decision—whether you choose the $16 garden job or basketball—a strong economic explanation names both what you gain and what you accept giving up. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-option Cost-Benefit T-chart, scarcity decision cards, and gain-versus-give-up sentence frames mirroring the lesson board while reading aloud; no response is required yet. Say: Economics starts with scarcity: we never have unlimited time, money, or classroom space to do everything we want at once. Because resources are scarce, every choice asks us to compare what we gain (benefits) against what we give up (costs). Look at the Saturday Morning chart: both Option A and Option B carry a real benefit AND a real cost. Listing one benefit and one cost for EACH option before picking helps you avoid one-sided thinking. When you explain your final decision—whether you choose the $16 garden job or basketball—a strong economic explanation names both what you gain and what you accept giving up.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-eco-1-guided", title: "Describe scarcity and choice: guided practice",
     skillId: S_c34D2Eco1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-4-d2-eco-1","steps"],
@@ -1725,10 +1484,8 @@ const activities: Activity[] = [
   }, [
     "Review the Saturday Morning Scarcity Decision Chart. Why is it helpful to list a benefit and a cost for BOTH Option A and Option B before deciding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Saturday Morning Scarcity Decision Chart. Why is it helpful to list a benefit and a cost for BOTH Option A and Option B before deciding? Answer with a single key word, number, tap, or card choice.",
-    "Review the Saturday Morning Scarcity Decision Chart. Why is it helpful to list a benefit and a cost for BOTH Option A and Option B before deciding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-option Cost-Benefit T-chart, scarcity decision cards, and gain-versus-give-up sentence frames on the desk, review the Saturday Morning Scarcity Decision Chart. Why is it helpful to list a benefit and a cost for BOTH Option A and Option B before deciding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-eco-1-independent", title: "Describe scarcity and choice: independent check",
     skillId: S_c34D2Eco1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-c3-4-d2-eco-1"],
@@ -1738,10 +1495,8 @@ const activities: Activity[] = [
   }, [
     "You have $12 left at the museum gift shop and face two choices: buy a hardcover dinosaur encyclopedia ($12) or buy a wooden fossil-dig kit ($12). Which analysis properly compares benefits and costs for both options? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You have $12 left at the museum gift shop and face two choices: buy a hardcover dinosaur encyclopedia ($12) or buy a wooden fossil-dig kit ($12). Which analysis properly compares benefits and costs for both options? Answer with a single key word, number, tap, or card choice.",
-    "You have $12 left at the museum gift shop and face two choices: buy a hardcover dinosaur encyclopedia ($12) or buy a wooden fossil-dig kit ($12). Which analysis properly compares benefits and costs for both options? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-option Cost-Benefit T-chart, scarcity decision cards, and gain-versus-give-up sentence frames on the desk, you have $12 left at the museum gift shop and face two choices: buy a hardcover dinosaur encyclopedia ($12) or buy a wooden fossil-dig kit ($12). Which analysis properly compares benefits and costs for both options? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-eco-1-match", title: "Describe scarcity and choice: sort and match",
     skillId: S_c34D2Eco1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-c3-4-d2-eco-1"],
@@ -1756,10 +1511,8 @@ const activities: Activity[] = [
   }, [
     "In a choice between spending $10 on a movie ticket versus saving $10 for a bike bell, sort each statement into Benefit or Cost. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "In a choice between spending $10 on a movie ticket versus saving $10 for a bike bell, sort each statement into Benefit or Cost. Tap, slide, or name each matching pair.",
-    "In a choice between spending $10 on a movie ticket versus saving $10 for a bike bell, sort each statement into Benefit or Cost. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-option Cost-Benefit T-chart, scarcity decision cards, and gain-versus-give-up sentence frames on the desk, in a choice between spending $10 on a movie ticket versus saving $10 for a bike bell, sort each statement into Benefit or Cost. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-eco-1-check", title: "Describe scarcity and choice: formative check",
     skillId: S_c34D2Eco1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-c3-4-d2-eco-1","rubric-cards"],
@@ -1769,10 +1522,8 @@ const activities: Activity[] = [
   }, [
     "Owen decides to join after-school pottery instead of swim practice because he only has one open afternoon. He explains: 'I picked pottery because clay is fun.' How can Owen strengthen his economic explanation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Owen decides to join after-school pottery instead of swim practice because he only has one open afternoon. He explains: 'I picked pottery because clay is fun.' How can Owen strengthen his economic explanation? Answer with a single key word, number, tap, or card choice.",
-    "Owen decides to join after-school pottery instead of swim practice because he only has one open afternoon. He explains: 'I picked pottery because clay is fun.' How can Owen strengthen his economic explanation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-option Cost-Benefit T-chart, scarcity decision cards, and gain-versus-give-up sentence frames on the desk, owen decides to join after-school pottery instead of swim practice because he only has one open afternoon. He explains: 'I picked pottery because clay is fun.' How can Owen strengthen his economic explanation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-eco-1-reteach", title: "Describe scarcity and choice: another way in",
     skillId: S_c34D2Eco1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-c3-4-d2-eco-1","steps"],
@@ -1781,10 +1532,8 @@ const activities: Activity[] = [
   }, [
     "Fold a sheet of paper into four squares before making a tough choice. Top-left: Option 1 Benefit (+). Bottom-left: Option 1 Cost (−). Top-right: Option 2 Benefit (+). Bottom-right: Option 2 Cost (−). Remember why you even need the chart: scarcity (limited dollars, minutes, or space) stops you from grabbing both. Once all four boxes are filled, complete this explanation frame: 'Because my [time/money] is limited, I choose ___ to gain ___, even though I give up ___.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Fold a sheet of paper into four squares before making a tough choice. Top-left: Option 1 Benefit (+). Bottom-left: Option 1 Cost (−). Top-right: Option 2 Benefit (+). Bottom-right: Option 2 Cost (−). Remember why you even need the chart: scarcity (limited dollars, minutes, or space) stops you from grabbing both. Once all four boxes are filled, complete this explanation frame: 'Because my [time/money] is limited, I choose ___ to gain ___, even though I give up ___.' Listen or read along; use a key word, tap, or card when ready.",
-    "Fold a sheet of paper into four squares before making a tough choice. Top-left: Option 1 Benefit (+). Bottom-left: Option 1 Cost (−). Top-right: Option 2 Benefit (+). Bottom-right: Option 2 Cost (−). Remember why you even need the chart: scarcity (limited dollars, minutes, or space) stops you from grabbing both. Once all four boxes are filled, complete this explanation frame: 'Because my [time/money] is limited, I choose ___ to gain ___, even though I give up ___.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-option Cost-Benefit T-chart, scarcity decision cards, and gain-versus-give-up sentence frames mirroring the lesson board while reading aloud; no response is required yet. Say: Fold a sheet of paper into four squares before making a tough choice. Top-left: Option 1 Benefit (+). Bottom-left: Option 1 Cost (−). Top-right: Option 2 Benefit (+). Bottom-right: Option 2 Cost (−). Remember why you even need the chart: scarcity (limited dollars, minutes, or space) stops you from grabbing both. Once all four boxes are filled, complete this explanation frame: 'Because my [time/money] is limited, I choose ___ to gain ___, even though I give up ___.'",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-eco-1-transfer", title: "Describe scarcity and choice: class field-trip committee",
     skillId: S_c34D2Eco1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -1795,10 +1544,8 @@ const activities: Activity[] = [
   }, [
     "A fourth-grade class has bus funding for one spring field trip: the Science Dome (hands-on planetarium show, 50-minute bus ride each way) or the River Nature Center (live wetland hike, 15-minute bus ride, might rain). Which decision statement shows clear cost-benefit reasoning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fourth-grade class has bus funding for one spring field trip: the Science Dome (hands-on planetarium show, 50-minute bus ride each way) or the River Nature Center (live wetland hike, 15-minute bus ride, might rain). Which decision statement shows clear cost-benefit reasoning? Answer with a single key word, number, tap, or card choice.",
-    "A fourth-grade class has bus funding for one spring field trip: the Science Dome (hands-on planetarium show, 50-minute bus ride each way) or the River Nature Center (live wetland hike, 15-minute bus ride, might rain). Which decision statement shows clear cost-benefit reasoning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-option Cost-Benefit T-chart, scarcity decision cards, and gain-versus-give-up sentence frames on the desk, a fourth-grade class has bus funding for one spring field trip: the Science Dome (hands-on planetarium show, 50-minute bus ride each way) or the River Nature Center (live wetland hike, 15-minute bus ride, might rain). Which decision statement shows clear cost-benefit reasoning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-eco-1-show", title: "Describe scarcity and choice: show what you know",
     skillId: S_c34D2Eco1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-c3-4-d2-eco-1","rubric-cards","help-cards"],
@@ -1809,10 +1556,8 @@ const activities: Activity[] = [
   }, [
     "Lena has 45 minutes before dinner and must pick between finishing her math practice now or riding scooters with neighbors until dinner (and doing math right before bedtime). Which response best models scarcity and cost-benefit analysis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Lena has 45 minutes before dinner and must pick between finishing her math practice now or riding scooters with neighbors until dinner (and doing math right before bedtime). Which response best models scarcity and cost-benefit analysis? Answer with a single key word, number, tap, or card choice.",
-    "Lena has 45 minutes before dinner and must pick between finishing her math practice now or riding scooters with neighbors until dinner (and doing math right before bedtime). Which response best models scarcity and cost-benefit analysis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-option Cost-Benefit T-chart, scarcity decision cards, and gain-versus-give-up sentence frames on the desk, lena has 45 minutes before dinner and must pick between finishing her math practice now or riding scooters with neighbors until dinner (and doing math right before bedtime). Which response best models scarcity and cost-benefit analysis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-his-2-instruction", title: "Compare perspectives on a historical event: worked example",
     skillId: S_c34D2His2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-c3-4-d2-his-2","steps"],
@@ -1821,10 +1566,8 @@ const activities: Activity[] = [
   }, [
     "People living through the very same historical period rarely experience an event identically—their perspectives are shaped by their communities, daily needs, and what they stand to gain or lose. Notice how both viewpoints at Ash Creek in July 1852 keep the core historical facts identical: forty covered wagons camped for three days by the creek to water oxen and fix wheels. Yet to the young wagon traveler, the stop feels like welcome relief and survival on a hard journey. To the Cheyenne elder whose nation depends on Ash Creek's clean water, timber, and buffalo grass, repeated wagon camps mean damaged resources and disrupted seasonal life. Holding the facts steady while examining both lived experiences explains WHY historical perspectives differed so deeply. Follow the worked example step by step; replay or pause any part before continuing.",
     "People living through the very same historical period rarely experience an event identically—their perspectives are shaped by their communities, daily needs, and what they stand to gain or lose. Notice how both viewpoints at Ash Creek in July 1852 keep the core historical facts identical: forty covered wagons camped for three days by the creek to water oxen and fix wheels. Yet to the young wagon traveler, the stop feels like welcome relief and survival on a hard journey. To the Cheyenne elder whose nation depends on Ash Creek's clean water, timber, and buffalo grass, repeated wagon camps mean damaged resources and disrupted seasonal life. Holding the facts steady while examining both lived experiences explains WHY historical perspectives differed so deeply. Listen or read along; use a key word, tap, or card when ready.",
-    "People living through the very same historical period rarely experience an event identically—their perspectives are shaped by their communities, daily needs, and what they stand to gain or lose. Notice how both viewpoints at Ash Creek in July 1852 keep the core historical facts identical: forty covered wagons camped for three days by the creek to water oxen and fix wheels. Yet to the young wagon traveler, the stop feels like welcome relief and survival on a hard journey. To the Cheyenne elder whose nation depends on Ash Creek's clean water, timber, and buffalo grass, repeated wagon camps mean damaged resources and disrupted seasonal life. Holding the facts steady while examining both lived experiences explains WHY historical perspectives differed so deeply. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired historical perspective cards, shared-facts anchor strip, and viewpoint comparison frames mirroring the lesson board while reading aloud; no response is required yet. Say: People living through the very same historical period rarely experience an event identically—their perspectives are shaped by their communities, daily needs, and what they stand to gain or lose. Notice how both viewpoints at Ash Creek in July 1852 keep the core historical facts identical: forty covered wagons camped for three days by the creek to water oxen and fix wheels. Yet to the young wagon traveler, the stop feels like welcome relief and survival on a hard journey. To the Cheyenne elder whose nation depends on Ash Creek's clean water, timber, and buffalo grass, repeated wagon camps mean damaged resources and disrupted seasonal life. Holding the facts steady while examining both lived experiences explains WHY historical perspectives differed so deeply.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-his-2-guided", title: "Compare perspectives on a historical event: guided practice",
     skillId: S_c34D2His2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-4-d2-his-2","steps"],
@@ -1834,10 +1577,8 @@ const activities: Activity[] = [
   }, [
     "Look at the 1852 Ash Creek stimulus. Which statement accurately keeps the shared historical facts the same while contrasting the two perspectives? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the 1852 Ash Creek stimulus. Which statement accurately keeps the shared historical facts the same while contrasting the two perspectives? Answer with a single key word, number, tap, or card choice.",
-    "Look at the 1852 Ash Creek stimulus. Which statement accurately keeps the shared historical facts the same while contrasting the two perspectives? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical perspective cards, shared-facts anchor strip, and viewpoint comparison frames on the desk, look at the 1852 Ash Creek stimulus. Which statement accurately keeps the shared historical facts the same while contrasting the two perspectives? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-his-2-independent", title: "Compare perspectives on a historical event: independent check",
     skillId: S_c34D2His2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-c3-4-d2-his-2"],
@@ -1847,10 +1588,8 @@ const activities: Activity[] = [
   }, [
     "In 1892, a factory town installs loud electric arc streetlights that glow all night along Mill Street. A night-shift baker welcomes the bright sidewalks that make walking home at 2:00 a.m. safer, while an upstairs tenement parent complains that harsh glare shines through bedroom windows and keeps infants awake. Why did these two neighbors hold different perspectives? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 1892, a factory town installs loud electric arc streetlights that glow all night along Mill Street. A night-shift baker welcomes the bright sidewalks that make walking home at 2:00 a.m. safer, while an upstairs tenement parent complains that harsh glare shines through bedroom windows and keeps infants awake. Why did these two neighbors hold different perspectives? Answer with a single key word, number, tap, or card choice.",
-    "In 1892, a factory town installs loud electric arc streetlights that glow all night along Mill Street. A night-shift baker welcomes the bright sidewalks that make walking home at 2:00 a.m. safer, while an upstairs tenement parent complains that harsh glare shines through bedroom windows and keeps infants awake. Why did these two neighbors hold different perspectives? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical perspective cards, shared-facts anchor strip, and viewpoint comparison frames on the desk, in 1892, a factory town installs loud electric arc streetlights that glow all night along Mill Street. A night-shift baker welcomes the bright sidewalks that make walking home at 2:00 a.m. safer, while an upstairs tenement parent complains that harsh glare shines through bedroom windows and keeps infants awake. Why did these two neighbors hold different perspectives? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-his-2-match", title: "Compare perspectives on a historical event: sort and match",
     skillId: S_c34D2His2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-c3-4-d2-his-2"],
@@ -1865,10 +1604,8 @@ const activities: Activity[] = [
   }, [
     "For an 1849 gold-rush supply town where food prices tripled overnight, sort each reaction by whose perspective it matches while keeping the price jump constant. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "For an 1849 gold-rush supply town where food prices tripled overnight, sort each reaction by whose perspective it matches while keeping the price jump constant. Tap, slide, or name each matching pair.",
-    "For an 1849 gold-rush supply town where food prices tripled overnight, sort each reaction by whose perspective it matches while keeping the price jump constant. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired historical perspective cards, shared-facts anchor strip, and viewpoint comparison frames on the desk, for an 1849 gold-rush supply town where food prices tripled overnight, sort each reaction by whose perspective it matches while keeping the price jump constant. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-his-2-check", title: "Compare perspectives on a historical event: formative check",
     skillId: S_c34D2His2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-c3-4-d2-his-2","rubric-cards"],
@@ -1878,10 +1615,8 @@ const activities: Activity[] = [
   }, [
     "A student tries to retell the 1852 Ash Creek stop from two perspectives: for the traveler she writes 'forty wagons rested at the creek in July,' and for the Cheyenne elder she writes 'two wagons passed by in winter snow.' What historical writing rule did the student break? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student tries to retell the 1852 Ash Creek stop from two perspectives: for the traveler she writes 'forty wagons rested at the creek in July,' and for the Cheyenne elder she writes 'two wagons passed by in winter snow.' What historical writing rule did the student break? Answer with a single key word, number, tap, or card choice.",
-    "A student tries to retell the 1852 Ash Creek stop from two perspectives: for the traveler she writes 'forty wagons rested at the creek in July,' and for the Cheyenne elder she writes 'two wagons passed by in winter snow.' What historical writing rule did the student break? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical perspective cards, shared-facts anchor strip, and viewpoint comparison frames on the desk, a student tries to retell the 1852 Ash Creek stop from two perspectives: for the traveler she writes 'forty wagons rested at the creek in July,' and for the Cheyenne elder she writes 'two wagons passed by in winter snow.' What historical writing rule did the student break? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-his-2-reteach", title: "Compare perspectives on a historical event: another way in",
     skillId: S_c34D2His2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-c3-4-d2-his-2","steps"],
@@ -1890,10 +1625,8 @@ const activities: Activity[] = [
   }, [
     "Think of a historical event like a statue standing in the middle of a room—the statue (the core facts: who, what, when, where) NEVER changes shape! What changes is where each historical person stands around it. First, write the unchanging Shared Facts inside a center box. Second, step into Person A's shoes and ask: 'What daily need, hope, or worry shapes how they see this event?' Third, walk to Person B's shoes and ask the exact same question. Keeping the center box identical while explaining each person's real-life stakes produces true historical perspective-taking. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a historical event like a statue standing in the middle of a room—the statue (the core facts: who, what, when, where) NEVER changes shape! What changes is where each historical person stands around it. First, write the unchanging Shared Facts inside a center box. Second, step into Person A's shoes and ask: 'What daily need, hope, or worry shapes how they see this event?' Third, walk to Person B's shoes and ask the exact same question. Keeping the center box identical while explaining each person's real-life stakes produces true historical perspective-taking. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a historical event like a statue standing in the middle of a room—the statue (the core facts: who, what, when, where) NEVER changes shape! What changes is where each historical person stands around it. First, write the unchanging Shared Facts inside a center box. Second, step into Person A's shoes and ask: 'What daily need, hope, or worry shapes how they see this event?' Third, walk to Person B's shoes and ask the exact same question. Keeping the center box identical while explaining each person's real-life stakes produces true historical perspective-taking. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired historical perspective cards, shared-facts anchor strip, and viewpoint comparison frames mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a historical event like a statue standing in the middle of a room—the statue (the core facts: who, what, when, where) NEVER changes shape! What changes is where each historical person stands around it. First, write the unchanging Shared Facts inside a center box. Second, step into Person A's shoes and ask: 'What daily need, hope, or worry shapes how they see this event?' Third, walk to Person B's shoes and ask the exact same question. Keeping the center box identical while explaining each person's real-life stakes produces true historical perspective-taking.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-his-2-transfer", title: "Compare perspectives on a historical event: local canal-bridge bicentennial",
     skillId: S_c34D2His2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g4-transfer","band:3-5"],
@@ -1904,10 +1637,8 @@ const activities: Activity[] = [
   }, [
     "In 1835, a state built a low stone bridge across Cedar River so farm wagons could cross year-round without waiting for ferries, though tall-masted river sailboats could no longer pass upriver. Which pair keeps the facts consistent while showing two accurate perspectives? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 1835, a state built a low stone bridge across Cedar River so farm wagons could cross year-round without waiting for ferries, though tall-masted river sailboats could no longer pass upriver. Which pair keeps the facts consistent while showing two accurate perspectives? Answer with a single key word, number, tap, or card choice.",
-    "In 1835, a state built a low stone bridge across Cedar River so farm wagons could cross year-round without waiting for ferries, though tall-masted river sailboats could no longer pass upriver. Which pair keeps the facts consistent while showing two accurate perspectives? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical perspective cards, shared-facts anchor strip, and viewpoint comparison frames on the desk, in 1835, a state built a low stone bridge across Cedar River so farm wagons could cross year-round without waiting for ferries, though tall-masted river sailboats could no longer pass upriver. Which pair keeps the facts consistent while showing two accurate perspectives? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
-  remActivity({
+  ], "3-5", "social-studies-g4", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g4-c3-4-d2-his-2-show", title: "Compare perspectives on a historical event: show what you know",
     skillId: S_c34D2His2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-c3-4-d2-his-2","rubric-cards","help-cards"],
@@ -1918,9 +1649,7 @@ const activities: Activity[] = [
   }, [
     "In 1908, a coastal town replaced its wooden boardwalk with a wide stone seawall after two fierce hurricanes. A shopkeeper on Front Street cheered the wall for protecting storefronts from storm surge, while a clam digger worried the stone wall blocked easy beach access and shifted shoreline sand. Which explanation best accounts for both perspectives? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 1908, a coastal town replaced its wooden boardwalk with a wide stone seawall after two fierce hurricanes. A shopkeeper on Front Street cheered the wall for protecting storefronts from storm surge, while a clam digger worried the stone wall blocked easy beach access and shifted shoreline sand. Which explanation best accounts for both perspectives? Answer with a single key word, number, tap, or card choice.",
-    "In 1908, a coastal town replaced its wooden boardwalk with a wide stone seawall after two fierce hurricanes. A shopkeeper on Front Street cheered the wall for protecting storefronts from storm surge, while a clam digger worried the stone wall blocked easy beach access and shifted shoreline sand. Which explanation best accounts for both perspectives? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired historical perspective cards, shared-facts anchor strip, and viewpoint comparison frames on the desk, in 1908, a coastal town replaced its wooden boardwalk with a wide stone seawall after two fierce hurricanes. A shopkeeper on Front Street cheered the wall for protecting storefronts from storm surge, while a clam digger worried the stone wall blocked easy beach access and shifted shoreline sand. Which explanation best accounts for both perspectives? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "social-studies-g4"),
+  ], "3-5", "social-studies-g4", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1940,7 +1669,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social Studies · Grade 4 · Skill Lessons · Fall 2026", "3-5", "two printed sample advertisements, two-color highlighters (blue for facts, yellow for persuasion tricks), and a fact-restatement card; two-column benefit-and-cost chart, regional watershed map, and environmental project profile cards; two-scenario seller comparison cards, price-and-quality ledger slips, and a supply-store roleplay mat"),
+  levelAdaptations: remWaveLevelAdaptations("Social Studies · Grade 4 · Skill Lessons · Fall 2026", "3-5", "two printed sample advertisements, two-color highlighters (blue for facts, yellow for persuasion tricks), and a fact-restatement card; two-column benefit-and-cost chart, regional watershed map, and environmental project profile cards; two-scenario seller comparison cards, price-and-quality ledger slips, and a supply-store roleplay mat", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 10 skill(s) in `k12w2-engineering-k-8`, `ngss-engineering-design-6-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -53,8 +52,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-ms-ets1-3", "Analyze data from tests to identify best features", "STEM and Engineering · Grade 7 · Skill Lessons · Fall 2026 · Grade 7", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Analyze data from tests to identify best features: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-analyze-bicycle-gears-instruction", title: "Predict a bicycle gear turn: worked example",
     skillId: S_aivoEngineering7AnalyzeBicycleGears, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-analyze-bicycle-gears","steps"],
@@ -63,10 +64,8 @@ const activities: Activity[] = [
   }, [
     "A bicycle integrates multiple simple machines into one human-powered system: crank arms and pedals form a wheel and axle, hand brakes operate as levers, mounting bolts act as screws, and a roller chain links the front chainring to the rear cog so both sprockets spin in the exact same direction. To predict rear-wheel turns per single pedal revolution, divide front chainring teeth by rear cog teeth: Gear Ratio = Front Teeth / Rear Teeth. A high ratio like 48T / 16T = 3.0 rolls the bike 6.3 m per crank turn on level roads but demands firm pedal force, whereas a low ratio like 28T / 28T = 1.0 trades road distance per turn for greater climbing force on steep hills. Follow the worked example step by step; replay or pause any part before continuing.",
     "A bicycle integrates multiple simple machines into one human-powered system: crank arms and pedals form a wheel and axle, hand brakes operate as levers, mounting bolts act as screws, and a roller chain links the front chainring to the rear cog so both sprockets spin in the exact same direction. To predict rear-wheel turns per single pedal revolution, divide front chainring teeth by rear cog teeth: Gear Ratio = Front Teeth / Rear Teeth. A high ratio like 48T / 16T = 3.0 rolls the bike 6.3 m per crank turn on level roads but demands firm pedal force, whereas a low ratio like 28T / 28T = 1.0 trades road distance per turn for greater climbing force on steep hills. Listen or read along; use a key word, tap, or card when ready.",
-    "A bicycle integrates multiple simple machines into one human-powered system: crank arms and pedals form a wheel and axle, hand brakes operate as levers, mounting bolts act as screws, and a roller chain links the front chainring to the rear cog so both sprockets spin in the exact same direction. To predict rear-wheel turns per single pedal revolution, divide front chainring teeth by rear cog teeth: Gear Ratio = Front Teeth / Rear Teeth. A high ratio like 48T / 16T = 3.0 rolls the bike 6.3 m per crank turn on level roads but demands firm pedal force, whereas a low ratio like 28T / 28T = 1.0 trades road distance per turn for greater climbing force on steep hills. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a bicycle drivetrain diagram, front chainring and rear cassette tooth-count charts, masking-tape rotation markers, and a wheel-travel worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: A bicycle integrates multiple simple machines into one human-powered system: crank arms and pedals form a wheel and axle, hand brakes operate as levers, mounting bolts act as screws, and a roller chain links the front chainring to the rear cog so both sprockets spin in the exact same direction. To predict rear-wheel turns per single pedal revolution, divide front chainring teeth by rear cog teeth: Gear Ratio = Front Teeth / Rear Teeth. A high ratio like 48T / 16T = 3.0 rolls the bike 6.3 m per crank turn on level roads but demands firm pedal force, whereas a low ratio like 28T / 28T = 1.0 trades road distance per turn for greater climbing force on steep hills.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-analyze-bicycle-gears-guided", title: "Predict a bicycle gear turn: guided practice",
     skillId: S_aivoEngineering7AnalyzeBicycleGears, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-analyze-bicycle-gears","steps"],
@@ -76,10 +75,8 @@ const activities: Activity[] = [
   }, [
     "Using the Commuter Bicycle Drivetrain Spec Table, a rider shifts into Cruise Gear (42T front, 21T rear) and turns the pedals 5 complete forward revolutions. How does the rear wheel move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Commuter Bicycle Drivetrain Spec Table, a rider shifts into Cruise Gear (42T front, 21T rear) and turns the pedals 5 complete forward revolutions. How does the rear wheel move? Answer with a single key word, number, tap, or card choice.",
-    "Using the Commuter Bicycle Drivetrain Spec Table, a rider shifts into Cruise Gear (42T front, 21T rear) and turns the pedals 5 complete forward revolutions. How does the rear wheel move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a bicycle drivetrain diagram, front chainring and rear cassette tooth-count charts, masking-tape rotation markers, and a wheel-travel worksheet on the desk, using the Commuter Bicycle Drivetrain Spec Table, a rider shifts into Cruise Gear (42T front, 21T rear) and turns the pedals 5 complete forward revolutions. How does the rear wheel move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-analyze-bicycle-gears-independent", title: "Predict a bicycle gear turn: independent check",
     skillId: S_aivoEngineering7AnalyzeBicycleGears, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-analyze-bicycle-gears"],
@@ -89,10 +86,8 @@ const activities: Activity[] = [
   }, [
     "A cyclist rides in High Flat-Road Gear (48T front, 16T rear) from the Commuter Bicycle Drivetrain Spec Table and makes 4 full pedal cranks. How many rear-wheel revolutions and how much travel distance result? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A cyclist rides in High Flat-Road Gear (48T front, 16T rear) from the Commuter Bicycle Drivetrain Spec Table and makes 4 full pedal cranks. How many rear-wheel revolutions and how much travel distance result? Answer with a single key word, number, tap, or card choice.",
-    "A cyclist rides in High Flat-Road Gear (48T front, 16T rear) from the Commuter Bicycle Drivetrain Spec Table and makes 4 full pedal cranks. How many rear-wheel revolutions and how much travel distance result? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a bicycle drivetrain diagram, front chainring and rear cassette tooth-count charts, masking-tape rotation markers, and a wheel-travel worksheet on the desk, a cyclist rides in High Flat-Road Gear (48T front, 16T rear) from the Commuter Bicycle Drivetrain Spec Table and makes 4 full pedal cranks. How many rear-wheel revolutions and how much travel distance result? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-analyze-bicycle-gears-match", title: "Predict a bicycle gear turn: sort and match",
     skillId: S_aivoEngineering7AnalyzeBicycleGears, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-analyze-bicycle-gears"],
@@ -107,10 +102,8 @@ const activities: Activity[] = [
   }, [
     "Match each bicycle component or gear pairing to its simple-machine role or drivetrain behavior. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each bicycle component or gear pairing to its simple-machine role or drivetrain behavior. Tap, slide, or name each matching pair.",
-    "Match each bicycle component or gear pairing to its simple-machine role or drivetrain behavior. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a bicycle drivetrain diagram, front chainring and rear cassette tooth-count charts, masking-tape rotation markers, and a wheel-travel worksheet on the desk, match each bicycle component or gear pairing to its simple-machine role or drivetrain behavior. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-analyze-bicycle-gears-check", title: "Predict a bicycle gear turn: formative check",
     skillId: S_aivoEngineering7AnalyzeBicycleGears, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-analyze-bicycle-gears","rubric-cards"],
@@ -120,10 +113,8 @@ const activities: Activity[] = [
   }, [
     "Approaching a steep uphill grade, a rider shifts from 48T front / 16T rear down to 24T front / 32T rear. What is the new wheel-turn ratio, and why does pedaling feel easier? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Approaching a steep uphill grade, a rider shifts from 48T front / 16T rear down to 24T front / 32T rear. What is the new wheel-turn ratio, and why does pedaling feel easier? Answer with a single key word, number, tap, or card choice.",
-    "Approaching a steep uphill grade, a rider shifts from 48T front / 16T rear down to 24T front / 32T rear. What is the new wheel-turn ratio, and why does pedaling feel easier? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a bicycle drivetrain diagram, front chainring and rear cassette tooth-count charts, masking-tape rotation markers, and a wheel-travel worksheet on the desk, approaching a steep uphill grade, a rider shifts from 48T front / 16T rear down to 24T front / 32T rear. What is the new wheel-turn ratio, and why does pedaling feel easier? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-analyze-bicycle-gears-reteach", title: "Predict a bicycle gear turn: another way in",
     skillId: S_aivoEngineering7AnalyzeBicycleGears, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-analyze-bicycle-gears","steps"],
@@ -132,10 +123,8 @@ const activities: Activity[] = [
   }, [
     "Track the roller chain one link at a time. Each link pulled forward by a front tooth pulls exactly one tooth on the rear cog in the same direction. If the front chainring has 48 teeth and the rear cog has 16 teeth, one full pedal turn pulls 48 chain links—spinning the smaller 16-tooth rear cog 48 / 16 = 3 full times. Larger rear cogs need more chain links to finish one wheel revolution, giving you mechanical advantage when climbing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Track the roller chain one link at a time. Each link pulled forward by a front tooth pulls exactly one tooth on the rear cog in the same direction. If the front chainring has 48 teeth and the rear cog has 16 teeth, one full pedal turn pulls 48 chain links—spinning the smaller 16-tooth rear cog 48 / 16 = 3 full times. Larger rear cogs need more chain links to finish one wheel revolution, giving you mechanical advantage when climbing. Listen or read along; use a key word, tap, or card when ready.",
-    "Track the roller chain one link at a time. Each link pulled forward by a front tooth pulls exactly one tooth on the rear cog in the same direction. If the front chainring has 48 teeth and the rear cog has 16 teeth, one full pedal turn pulls 48 chain links—spinning the smaller 16-tooth rear cog 48 / 16 = 3 full times. Larger rear cogs need more chain links to finish one wheel revolution, giving you mechanical advantage when climbing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a bicycle drivetrain diagram, front chainring and rear cassette tooth-count charts, masking-tape rotation markers, and a wheel-travel worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Track the roller chain one link at a time. Each link pulled forward by a front tooth pulls exactly one tooth on the rear cog in the same direction. If the front chainring has 48 teeth and the rear cog has 16 teeth, one full pedal turn pulls 48 chain links—spinning the smaller 16-tooth rear cog 48 / 16 = 3 full times. Larger rear cogs need more chain links to finish one wheel revolution, giving you mechanical advantage when climbing.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-analyze-bicycle-gears-transfer", title: "Predict a bicycle gear turn: school-supply cargo trike",
     skillId: S_aivoEngineering7AnalyzeBicycleGears, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g7-transfer","band:6-8"],
@@ -146,10 +135,8 @@ const activities: Activity[] = [
   }, [
     "A campus cargo trike currently uses a 36T front sprocket and an 18T rear sprocket (2.0 ratio), making ramp climbs hard with heavy boxes. Mechanics swap only the rear sprocket to 27T. What new ratio results? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A campus cargo trike currently uses a 36T front sprocket and an 18T rear sprocket (2.0 ratio), making ramp climbs hard with heavy boxes. Mechanics swap only the rear sprocket to 27T. What new ratio results? Answer with a single key word, number, tap, or card choice.",
-    "A campus cargo trike currently uses a 36T front sprocket and an 18T rear sprocket (2.0 ratio), making ramp climbs hard with heavy boxes. Mechanics swap only the rear sprocket to 27T. What new ratio results? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a bicycle drivetrain diagram, front chainring and rear cassette tooth-count charts, masking-tape rotation markers, and a wheel-travel worksheet on the desk, a campus cargo trike currently uses a 36T front sprocket and an 18T rear sprocket (2.0 ratio), making ramp climbs hard with heavy boxes. Mechanics swap only the rear sprocket to 27T. What new ratio results? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-analyze-bicycle-gears-show", title: "Predict a bicycle gear turn: show what you know",
     skillId: S_aivoEngineering7AnalyzeBicycleGears, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-analyze-bicycle-gears","rubric-cards","help-cards"],
@@ -160,10 +147,8 @@ const activities: Activity[] = [
   }, [
     "Compare Drivetrain X (45T front / 15T rear) and Drivetrain Y (30T front / 20T rear) over 6 complete pedal revolutions. Which quantitative comparison is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Drivetrain X (45T front / 15T rear) and Drivetrain Y (30T front / 20T rear) over 6 complete pedal revolutions. Which quantitative comparison is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Compare Drivetrain X (45T front / 15T rear) and Drivetrain Y (30T front / 20T rear) over 6 complete pedal revolutions. Which quantitative comparison is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a bicycle drivetrain diagram, front chainring and rear cassette tooth-count charts, masking-tape rotation markers, and a wheel-travel worksheet on the desk, compare Drivetrain X (45T front / 15T rear) and Drivetrain Y (30T front / 20T rear) over 6 complete pedal revolutions. Which quantitative comparison is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-build-voltage-divider-instruction", title: "Predict a resistor junction reading: worked example",
     skillId: S_aivoEngineering7BuildVoltageDivider, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-build-voltage-divider","steps"],
@@ -172,10 +157,8 @@ const activities: Activity[] = [
   }, [
     "A two-resistor voltage divider taps a predictable fraction of a power supply's voltage at the middle junction between two series resistors. Because the same current flows through both R1 (top resistor to +V_in) and R2 (bottom resistor to 0 V ground), the supply voltage splits in exact proportion to their resistances: V_out = V_in × [R2 / (R1 + R2)]. When R1 and R2 match (Pair A), the junction reads exactly half the supply (6.0 V). Making bottom resistor R2 a larger share of the total resistance raises junction voltage toward V_in (Pair C, 9.0 V), while making R2 a smaller share pulls junction voltage closer to 0 V (Pair B, 3.0 V). Follow the worked example step by step; replay or pause any part before continuing.",
     "A two-resistor voltage divider taps a predictable fraction of a power supply's voltage at the middle junction between two series resistors. Because the same current flows through both R1 (top resistor to +V_in) and R2 (bottom resistor to 0 V ground), the supply voltage splits in exact proportion to their resistances: V_out = V_in × [R2 / (R1 + R2)]. When R1 and R2 match (Pair A), the junction reads exactly half the supply (6.0 V). Making bottom resistor R2 a larger share of the total resistance raises junction voltage toward V_in (Pair C, 9.0 V), while making R2 a smaller share pulls junction voltage closer to 0 V (Pair B, 3.0 V). Listen or read along; use a key word, tap, or card when ready.",
-    "A two-resistor voltage divider taps a predictable fraction of a power supply's voltage at the middle junction between two series resistors. Because the same current flows through both R1 (top resistor to +V_in) and R2 (bottom resistor to 0 V ground), the supply voltage splits in exact proportion to their resistances: V_out = V_in × [R2 / (R1 + R2)]. When R1 and R2 match (Pair A), the junction reads exactly half the supply (6.0 V). Making bottom resistor R2 a larger share of the total resistance raises junction voltage toward V_in (Pair C, 9.0 V), while making R2 a smaller share pulls junction voltage closer to 0 V (Pair B, 3.0 V). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a solderless breadboard, 12.0 V DC bench supply, assorted fixed resistors (1 kΩ, 2 kΩ, 3 kΩ, 4 kΩ, 10 kΩ, 20 kΩ), jumper wires, and a digital voltmeter mirroring the lesson board while reading aloud; no response is required yet. Say: A two-resistor voltage divider taps a predictable fraction of a power supply's voltage at the middle junction between two series resistors. Because the same current flows through both R1 (top resistor to +V_in) and R2 (bottom resistor to 0 V ground), the supply voltage splits in exact proportion to their resistances: V_out = V_in × [R2 / (R1 + R2)]. When R1 and R2 match (Pair A), the junction reads exactly half the supply (6.0 V). Making bottom resistor R2 a larger share of the total resistance raises junction voltage toward V_in (Pair C, 9.0 V), while making R2 a smaller share pulls junction voltage closer to 0 V (Pair B, 3.0 V).",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-build-voltage-divider-guided", title: "Predict a resistor junction reading: guided practice",
     skillId: S_aivoEngineering7BuildVoltageDivider, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-build-voltage-divider","steps"],
@@ -185,10 +168,8 @@ const activities: Activity[] = [
   }, [
     "Look at Pair B and Pair C on the Voltage-Divider Reference Bench Log. Both use a 1 kΩ resistor and a 3 kΩ resistor on a 12.0 V supply, yet Pair B outputs 3.0 V and Pair C outputs 9.0 V. Why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Pair B and Pair C on the Voltage-Divider Reference Bench Log. Both use a 1 kΩ resistor and a 3 kΩ resistor on a 12.0 V supply, yet Pair B outputs 3.0 V and Pair C outputs 9.0 V. Why? Answer with a single key word, number, tap, or card choice.",
-    "Look at Pair B and Pair C on the Voltage-Divider Reference Bench Log. Both use a 1 kΩ resistor and a 3 kΩ resistor on a 12.0 V supply, yet Pair B outputs 3.0 V and Pair C outputs 9.0 V. Why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a solderless breadboard, 12.0 V DC bench supply, assorted fixed resistors (1 kΩ, 2 kΩ, 3 kΩ, 4 kΩ, 10 kΩ, 20 kΩ), jumper wires, and a digital voltmeter on the desk, look at Pair B and Pair C on the Voltage-Divider Reference Bench Log. Both use a 1 kΩ resistor and a 3 kΩ resistor on a 12.0 V supply, yet Pair B outputs 3.0 V and Pair C outputs 9.0 V. Why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-build-voltage-divider-independent", title: "Predict a resistor junction reading: independent check",
     skillId: S_aivoEngineering7BuildVoltageDivider, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-build-voltage-divider"],
@@ -198,10 +179,8 @@ const activities: Activity[] = [
   }, [
     "You need a 3.0 V signal from a 9.0 V battery using a two-resistor voltage divider (R1 on top to +9 V, R2 on bottom to ground). Which resistor pair achieves 3.0 V at the middle junction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You need a 3.0 V signal from a 9.0 V battery using a two-resistor voltage divider (R1 on top to +9 V, R2 on bottom to ground). Which resistor pair achieves 3.0 V at the middle junction? Answer with a single key word, number, tap, or card choice.",
-    "You need a 3.0 V signal from a 9.0 V battery using a two-resistor voltage divider (R1 on top to +9 V, R2 on bottom to ground). Which resistor pair achieves 3.0 V at the middle junction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a solderless breadboard, 12.0 V DC bench supply, assorted fixed resistors (1 kΩ, 2 kΩ, 3 kΩ, 4 kΩ, 10 kΩ, 20 kΩ), jumper wires, and a digital voltmeter on the desk, you need a 3.0 V signal from a 9.0 V battery using a two-resistor voltage divider (R1 on top to +9 V, R2 on bottom to ground). Which resistor pair achieves 3.0 V at the middle junction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-build-voltage-divider-match", title: "Predict a resistor junction reading: sort and match",
     skillId: S_aivoEngineering7BuildVoltageDivider, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-build-voltage-divider"],
@@ -216,10 +195,8 @@ const activities: Activity[] = [
   }, [
     "Match each voltage-divider resistor pair (powered by a 12.0 V supply, R1 on top, R2 to ground) to its predicted junction voltage. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each voltage-divider resistor pair (powered by a 12.0 V supply, R1 on top, R2 to ground) to its predicted junction voltage. Tap, slide, or name each matching pair.",
-    "Match each voltage-divider resistor pair (powered by a 12.0 V supply, R1 on top, R2 to ground) to its predicted junction voltage. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a solderless breadboard, 12.0 V DC bench supply, assorted fixed resistors (1 kΩ, 2 kΩ, 3 kΩ, 4 kΩ, 10 kΩ, 20 kΩ), jumper wires, and a digital voltmeter on the desk, match each voltage-divider resistor pair (powered by a 12.0 V supply, R1 on top, R2 to ground) to its predicted junction voltage. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-build-voltage-divider-check", title: "Predict a resistor junction reading: formative check",
     skillId: S_aivoEngineering7BuildVoltageDivider, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-build-voltage-divider","rubric-cards"],
@@ -229,10 +206,8 @@ const activities: Activity[] = [
   }, [
     "A student replaces Pair A (R1 = 1 kΩ, R2 = 1 kΩ on 12.0 V) with R1 = 10 kΩ and R2 = 10 kΩ. How do the junction voltage and wasted supply current change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student replaces Pair A (R1 = 1 kΩ, R2 = 1 kΩ on 12.0 V) with R1 = 10 kΩ and R2 = 10 kΩ. How do the junction voltage and wasted supply current change? Answer with a single key word, number, tap, or card choice.",
-    "A student replaces Pair A (R1 = 1 kΩ, R2 = 1 kΩ on 12.0 V) with R1 = 10 kΩ and R2 = 10 kΩ. How do the junction voltage and wasted supply current change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a solderless breadboard, 12.0 V DC bench supply, assorted fixed resistors (1 kΩ, 2 kΩ, 3 kΩ, 4 kΩ, 10 kΩ, 20 kΩ), jumper wires, and a digital voltmeter on the desk, a student replaces Pair A (R1 = 1 kΩ, R2 = 1 kΩ on 12.0 V) with R1 = 10 kΩ and R2 = 10 kΩ. How do the junction voltage and wasted supply current change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-build-voltage-divider-reteach", title: "Predict a resistor junction reading: another way in",
     skillId: S_aivoEngineering7BuildVoltageDivider, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-build-voltage-divider","steps"],
@@ -241,10 +216,8 @@ const activities: Activity[] = [
   }, [
     "Read a voltage divider as a simple fraction bar made of resistance units. Add R1 + R2 to find the total number of equal pieces across the supply voltage. Each piece holds V_in / (R1 + R2) volts. Because your voltmeter measures from the middle junction down to 0 V ground—across R2—multiply the volts-per-piece by R2. For example, on a 12 V supply with R1 = 2 kΩ and R2 = 4 kΩ, there are 6 pieces of 2 V each, and R2 holds 4 pieces = 8.0 V. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read a voltage divider as a simple fraction bar made of resistance units. Add R1 + R2 to find the total number of equal pieces across the supply voltage. Each piece holds V_in / (R1 + R2) volts. Because your voltmeter measures from the middle junction down to 0 V ground—across R2—multiply the volts-per-piece by R2. For example, on a 12 V supply with R1 = 2 kΩ and R2 = 4 kΩ, there are 6 pieces of 2 V each, and R2 holds 4 pieces = 8.0 V. Listen or read along; use a key word, tap, or card when ready.",
-    "Read a voltage divider as a simple fraction bar made of resistance units. Add R1 + R2 to find the total number of equal pieces across the supply voltage. Each piece holds V_in / (R1 + R2) volts. Because your voltmeter measures from the middle junction down to 0 V ground—across R2—multiply the volts-per-piece by R2. For example, on a 12 V supply with R1 = 2 kΩ and R2 = 4 kΩ, there are 6 pieces of 2 V each, and R2 holds 4 pieces = 8.0 V. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a solderless breadboard, 12.0 V DC bench supply, assorted fixed resistors (1 kΩ, 2 kΩ, 3 kΩ, 4 kΩ, 10 kΩ, 20 kΩ), jumper wires, and a digital voltmeter mirroring the lesson board while reading aloud; no response is required yet. Say: Read a voltage divider as a simple fraction bar made of resistance units. Add R1 + R2 to find the total number of equal pieces across the supply voltage. Each piece holds V_in / (R1 + R2) volts. Because your voltmeter measures from the middle junction down to 0 V ground—across R2—multiply the volts-per-piece by R2. For example, on a 12 V supply with R1 = 2 kΩ and R2 = 4 kΩ, there are 6 pieces of 2 V each, and R2 holds 4 pieces = 8.0 V.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-build-voltage-divider-transfer", title: "Predict a resistor junction reading: microcontroller battery monitor",
     skillId: S_aivoEngineering7BuildVoltageDivider, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g7-transfer","band:6-8"],
@@ -255,10 +228,8 @@ const activities: Activity[] = [
   }, [
     "A 10.0 V robotics battery must be scaled down to exactly 2.0 V so a sensitive microcontroller pin can read it safely. Which top (R1) and bottom (R2) resistor combination creates a 2.0 V junction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 10.0 V robotics battery must be scaled down to exactly 2.0 V so a sensitive microcontroller pin can read it safely. Which top (R1) and bottom (R2) resistor combination creates a 2.0 V junction? Answer with a single key word, number, tap, or card choice.",
-    "A 10.0 V robotics battery must be scaled down to exactly 2.0 V so a sensitive microcontroller pin can read it safely. Which top (R1) and bottom (R2) resistor combination creates a 2.0 V junction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a solderless breadboard, 12.0 V DC bench supply, assorted fixed resistors (1 kΩ, 2 kΩ, 3 kΩ, 4 kΩ, 10 kΩ, 20 kΩ), jumper wires, and a digital voltmeter on the desk, a 10.0 V robotics battery must be scaled down to exactly 2.0 V so a sensitive microcontroller pin can read it safely. Which top (R1) and bottom (R2) resistor combination creates a 2.0 V junction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-build-voltage-divider-show", title: "Predict a resistor junction reading: show what you know",
     skillId: S_aivoEngineering7BuildVoltageDivider, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-build-voltage-divider","rubric-cards","help-cards"],
@@ -269,10 +240,8 @@ const activities: Activity[] = [
   }, [
     "Before touching probes to a breadboard powered by 6.0 V with top resistor R1 = 10 kΩ and bottom resistor R2 = 20 kΩ, predict the middle junction voltage relative to ground. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before touching probes to a breadboard powered by 6.0 V with top resistor R1 = 10 kΩ and bottom resistor R2 = 20 kΩ, predict the middle junction voltage relative to ground. Answer with a single key word, number, tap, or card choice.",
-    "Before touching probes to a breadboard powered by 6.0 V with top resistor R1 = 10 kΩ and bottom resistor R2 = 20 kΩ, predict the middle junction voltage relative to ground. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a solderless breadboard, 12.0 V DC bench supply, assorted fixed resistors (1 kΩ, 2 kΩ, 3 kΩ, 4 kΩ, 10 kΩ, 20 kΩ), jumper wires, and a digital voltmeter on the desk, before touching probes to a breadboard powered by 6.0 V with top resistor R1 = 10 kΩ and bottom resistor R2 = 20 kΩ, predict the middle junction voltage relative to ground. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-chain-three-machines-instruction", title: "Trace a three-stage marble path: worked example",
     skillId: S_aivoEngineering7ChainThreeMachines, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-chain-three-machines","steps"],
@@ -281,10 +250,8 @@ const activities: Activity[] = [
   }, [
     "A reliable multi-stage machine works like a relay race where each simple machine's output—its force, travel distance, and alignment—must satisfy the input threshold of the next stage. Instead of rebuilding an entire contraption when a marble stalls, engineers test each stage independently and log pass rates across repeated runs. In the blueprint log, Stages 1 and 3 already succeed 5 out of 5 times, isolating the bottleneck strictly to the Stage 2 lever interface: its 8 cm scoop arm versus 16 cm pin arm gives an MA of 0.5, delivering only 6 g-force to a pin that needs 10 g-force. Follow the worked example step by step; replay or pause any part before continuing.",
     "A reliable multi-stage machine works like a relay race where each simple machine's output—its force, travel distance, and alignment—must satisfy the input threshold of the next stage. Instead of rebuilding an entire contraption when a marble stalls, engineers test each stage independently and log pass rates across repeated runs. In the blueprint log, Stages 1 and 3 already succeed 5 out of 5 times, isolating the bottleneck strictly to the Stage 2 lever interface: its 8 cm scoop arm versus 16 cm pin arm gives an MA of 0.5, delivering only 6 g-force to a pin that needs 10 g-force. Listen or read along; use a key word, tap, or card when ready.",
-    "A reliable multi-stage machine works like a relay race where each simple machine's output—its force, travel distance, and alignment—must satisfy the input threshold of the next stage. Instead of rebuilding an entire contraption when a marble stalls, engineers test each stage independently and log pass rates across repeated runs. In the blueprint log, Stages 1 and 3 already succeed 5 out of 5 times, isolating the bottleneck strictly to the Stage 2 lever interface: its 8 cm scoop arm versus 16 cm pin arm gives an MA of 0.5, delivering only 6 g-force to a pin that needs 10 g-force. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful grooved marble ramps, wooden craft-stick levers, movable pulleys, string, latch pins, 12 g steel marbles, 30 g counterweights, and a reliability log mirroring the lesson board while reading aloud; no response is required yet. Say: A reliable multi-stage machine works like a relay race where each simple machine's output—its force, travel distance, and alignment—must satisfy the input threshold of the next stage. Instead of rebuilding an entire contraption when a marble stalls, engineers test each stage independently and log pass rates across repeated runs. In the blueprint log, Stages 1 and 3 already succeed 5 out of 5 times, isolating the bottleneck strictly to the Stage 2 lever interface: its 8 cm scoop arm versus 16 cm pin arm gives an MA of 0.5, delivering only 6 g-force to a pin that needs 10 g-force.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-chain-three-machines-guided", title: "Trace a three-stage marble path: guided practice",
     skillId: S_aivoEngineering7ChainThreeMachines, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-chain-three-machines","steps"],
@@ -294,10 +261,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Three-Stage Marble Transfer Blueprint & 5-Run Reliability Log. Why did Stage 2 stall on all five runs even though Stage 1 delivered the marble accurately every time? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Three-Stage Marble Transfer Blueprint & 5-Run Reliability Log. Why did Stage 2 stall on all five runs even though Stage 1 delivered the marble accurately every time? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Three-Stage Marble Transfer Blueprint & 5-Run Reliability Log. Why did Stage 2 stall on all five runs even though Stage 1 delivered the marble accurately every time? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grooved marble ramps, wooden craft-stick levers, movable pulleys, string, latch pins, 12 g steel marbles, 30 g counterweights, and a reliability log on the desk, inspect the Three-Stage Marble Transfer Blueprint & 5-Run Reliability Log. Why did Stage 2 stall on all five runs even though Stage 1 delivered the marble accurately every time? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-chain-three-machines-independent", title: "Trace a three-stage marble path: independent check",
     skillId: S_aivoEngineering7ChainThreeMachines, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-chain-three-machines"],
@@ -307,10 +272,8 @@ const activities: Activity[] = [
   }, [
     "To fix Stage 2 in the Three-Stage Marble Transfer Blueprint without disturbing Stages 1 or 3, a team slides the fulcrum so the scoop arm is 16 cm and the latch-pin arm is 8 cm (scoop drops 3.0 cm). What force and lift now reach the latch pin? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "To fix Stage 2 in the Three-Stage Marble Transfer Blueprint without disturbing Stages 1 or 3, a team slides the fulcrum so the scoop arm is 16 cm and the latch-pin arm is 8 cm (scoop drops 3.0 cm). What force and lift now reach the latch pin? Answer with a single key word, number, tap, or card choice.",
-    "To fix Stage 2 in the Three-Stage Marble Transfer Blueprint without disturbing Stages 1 or 3, a team slides the fulcrum so the scoop arm is 16 cm and the latch-pin arm is 8 cm (scoop drops 3.0 cm). What force and lift now reach the latch pin? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grooved marble ramps, wooden craft-stick levers, movable pulleys, string, latch pins, 12 g steel marbles, 30 g counterweights, and a reliability log on the desk, to fix Stage 2 in the Three-Stage Marble Transfer Blueprint without disturbing Stages 1 or 3, a team slides the fulcrum so the scoop arm is 16 cm and the latch-pin arm is 8 cm (scoop drops 3.0 cm). What force and lift now reach the latch pin? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-chain-three-machines-match", title: "Trace a three-stage marble path: sort and match",
     skillId: S_aivoEngineering7ChainThreeMachines, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-chain-three-machines"],
@@ -325,10 +288,8 @@ const activities: Activity[] = [
   }, [
     "Match each stage-to-stage failure observed during a multi-machine marble test to the targeted engineering fix. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each stage-to-stage failure observed during a multi-machine marble test to the targeted engineering fix. Tap, slide, or name each matching pair.",
-    "Match each stage-to-stage failure observed during a multi-machine marble test to the targeted engineering fix. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful grooved marble ramps, wooden craft-stick levers, movable pulleys, string, latch pins, 12 g steel marbles, 30 g counterweights, and a reliability log on the desk, match each stage-to-stage failure observed during a multi-machine marble test to the targeted engineering fix. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-chain-three-machines-check", title: "Trace a three-stage marble path: formative check",
     skillId: S_aivoEngineering7ChainThreeMachines, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-chain-three-machines","rubric-cards"],
@@ -338,10 +299,8 @@ const activities: Activity[] = [
   }, [
     "A student chains an inclined plane (Stage 1), a wheel-and-axle windlass (Stage 2), and a wedge gate (Stage 3). During testing, Stage 1 triggers Stage 2 cleanly 4/5 times, and Stage 3 triggers cleanly whenever tested alone, yet Stage 2's spinning drum stops halfway before sliding the Stage 3 wedge. Which troubleshooting plan is most systematic? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student chains an inclined plane (Stage 1), a wheel-and-axle windlass (Stage 2), and a wedge gate (Stage 3). During testing, Stage 1 triggers Stage 2 cleanly 4/5 times, and Stage 3 triggers cleanly whenever tested alone, yet Stage 2's spinning drum stops halfway before sliding the Stage 3 wedge. Which troubleshooting plan is most systematic? Answer with a single key word, number, tap, or card choice.",
-    "A student chains an inclined plane (Stage 1), a wheel-and-axle windlass (Stage 2), and a wedge gate (Stage 3). During testing, Stage 1 triggers Stage 2 cleanly 4/5 times, and Stage 3 triggers cleanly whenever tested alone, yet Stage 2's spinning drum stops halfway before sliding the Stage 3 wedge. Which troubleshooting plan is most systematic? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grooved marble ramps, wooden craft-stick levers, movable pulleys, string, latch pins, 12 g steel marbles, 30 g counterweights, and a reliability log on the desk, a student chains an inclined plane (Stage 1), a wheel-and-axle windlass (Stage 2), and a wedge gate (Stage 3). During testing, Stage 1 triggers Stage 2 cleanly 4/5 times, and Stage 3 triggers cleanly whenever tested alone, yet Stage 2's spinning drum stops halfway before sliding the Stage 3 wedge. Which troubleshooting plan is most systematic? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-chain-three-machines-reteach", title: "Trace a three-stage marble path: another way in",
     skillId: S_aivoEngineering7ChainThreeMachines, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-chain-three-machines","steps"],
@@ -350,10 +309,8 @@ const activities: Activity[] = [
   }, [
     "Draw a simple arrow diagram of your three-stage machine showing Output -> Input at every handoff: Stage 1 (rolling kinetic energy & mass) -> Stage 2 (downward scoop push converted to upward pin pull) -> Stage 3 (falling counterweight tilting chute). Check two numbers at every handoff arrow: Is there enough FORCE to trigger the next part, and is there enough TRAVEL DISTANCE to finish the trigger? Fixing one weak handoff raises reliability faster than random tinkering. Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a simple arrow diagram of your three-stage machine showing Output -> Input at every handoff: Stage 1 (rolling kinetic energy & mass) -> Stage 2 (downward scoop push converted to upward pin pull) -> Stage 3 (falling counterweight tilting chute). Check two numbers at every handoff arrow: Is there enough FORCE to trigger the next part, and is there enough TRAVEL DISTANCE to finish the trigger? Fixing one weak handoff raises reliability faster than random tinkering. Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a simple arrow diagram of your three-stage machine showing Output -> Input at every handoff: Stage 1 (rolling kinetic energy & mass) -> Stage 2 (downward scoop push converted to upward pin pull) -> Stage 3 (falling counterweight tilting chute). Check two numbers at every handoff arrow: Is there enough FORCE to trigger the next part, and is there enough TRAVEL DISTANCE to finish the trigger? Fixing one weak handoff raises reliability faster than random tinkering. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful grooved marble ramps, wooden craft-stick levers, movable pulleys, string, latch pins, 12 g steel marbles, 30 g counterweights, and a reliability log mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a simple arrow diagram of your three-stage machine showing Output -> Input at every handoff: Stage 1 (rolling kinetic energy & mass) -> Stage 2 (downward scoop push converted to upward pin pull) -> Stage 3 (falling counterweight tilting chute). Check two numbers at every handoff arrow: Is there enough FORCE to trigger the next part, and is there enough TRAVEL DISTANCE to finish the trigger? Fixing one weak handoff raises reliability faster than random tinkering.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-chain-three-machines-transfer", title: "Trace a three-stage marble path: automated greenhouse watering latch",
     skillId: S_aivoEngineering7ChainThreeMachines, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g7-transfer","band:6-8"],
@@ -364,10 +321,8 @@ const activities: Activity[] = [
   }, [
     "Students build a three-stage rain-bucket plant waterer: funnel ramp fills a tipping lever bucket (Stage 1 -> 2), which pulls a pulley cord lifting a rubber stopper (Stage 2 -> 3). If the stopper needs 15 N to unseat and the bucket pulls with 12 N, which single change creates reliable margin? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students build a three-stage rain-bucket plant waterer: funnel ramp fills a tipping lever bucket (Stage 1 -> 2), which pulls a pulley cord lifting a rubber stopper (Stage 2 -> 3). If the stopper needs 15 N to unseat and the bucket pulls with 12 N, which single change creates reliable margin? Answer with a single key word, number, tap, or card choice.",
-    "Students build a three-stage rain-bucket plant waterer: funnel ramp fills a tipping lever bucket (Stage 1 -> 2), which pulls a pulley cord lifting a rubber stopper (Stage 2 -> 3). If the stopper needs 15 N to unseat and the bucket pulls with 12 N, which single change creates reliable margin? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grooved marble ramps, wooden craft-stick levers, movable pulleys, string, latch pins, 12 g steel marbles, 30 g counterweights, and a reliability log on the desk, students build a three-stage rain-bucket plant waterer: funnel ramp fills a tipping lever bucket (Stage 1 -> 2), which pulls a pulley cord lifting a rubber stopper (Stage 2 -> 3). If the stopper needs 15 N to unseat and the bucket pulls with 12 N, which single change creates reliable margin? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-chain-three-machines-show", title: "Trace a three-stage marble path: show what you know",
     skillId: S_aivoEngineering7ChainThreeMachines, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-chain-three-machines","rubric-cards","help-cards"],
@@ -378,10 +333,8 @@ const activities: Activity[] = [
   }, [
     "After adjusting the fulcrum in the Three-Stage Marble Transfer Blueprint, a student wants to confirm that the chain genuinely meets the reliability goal. Which test protocol provides solid engineering evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After adjusting the fulcrum in the Three-Stage Marble Transfer Blueprint, a student wants to confirm that the chain genuinely meets the reliability goal. Which test protocol provides solid engineering evidence? Answer with a single key word, number, tap, or card choice.",
-    "After adjusting the fulcrum in the Three-Stage Marble Transfer Blueprint, a student wants to confirm that the chain genuinely meets the reliability goal. Which test protocol provides solid engineering evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful grooved marble ramps, wooden craft-stick levers, movable pulleys, string, latch pins, 12 g steel marbles, 30 g counterweights, and a reliability log on the desk, after adjusting the fulcrum in the Three-Stage Marble Transfer Blueprint, a student wants to confirm that the chain genuinely meets the reliability goal. Which test protocol provides solid engineering evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-compare-column-sections-instruction", title: "Check which column shape buckles first: worked example",
     skillId: S_aivoEngineering7CompareColumnSections, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-compare-column-sections","steps"],
@@ -390,10 +343,8 @@ const activities: Activity[] = [
   }, [
     "Tall, slender columns compressed from above rarely crush like chalk—instead they fail by buckling, suddenly bowing or creasing sideways. Because buckling depends heavily on cross-sectional geometry, reshaping the exact same sheet of cardstock dramatically multiplies its load capacity without adding a single gram of extra paper! A fair structural comparison holds material grade, sheet mass, height, and centered loading constant while changing ONLY cross-section shape. In the buckling log, the hollow circular cylinder carries 2,400 g—twelve times the flat strip and over double the triangle—because its continuous curved wall distributes material evenly in every direction with no wide flat faces to crease early. Follow the worked example step by step; replay or pause any part before continuing.",
     "Tall, slender columns compressed from above rarely crush like chalk—instead they fail by buckling, suddenly bowing or creasing sideways. Because buckling depends heavily on cross-sectional geometry, reshaping the exact same sheet of cardstock dramatically multiplies its load capacity without adding a single gram of extra paper! A fair structural comparison holds material grade, sheet mass, height, and centered loading constant while changing ONLY cross-section shape. In the buckling log, the hollow circular cylinder carries 2,400 g—twelve times the flat strip and over double the triangle—because its continuous curved wall distributes material evenly in every direction with no wide flat faces to crease early. Listen or read along; use a key word, tap, or card when ready.",
-    "Tall, slender columns compressed from above rarely crush like chalk—instead they fail by buckling, suddenly bowing or creasing sideways. Because buckling depends heavily on cross-sectional geometry, reshaping the exact same sheet of cardstock dramatically multiplies its load capacity without adding a single gram of extra paper! A fair structural comparison holds material grade, sheet mass, height, and centered loading constant while changing ONLY cross-section shape. In the buckling log, the hollow circular cylinder carries 2,400 g—twelve times the flat strip and over double the triangle—because its continuous curved wall distributes material evenly in every direction with no wide flat faces to crease early. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful identical 21.6 cm × 28 cm sheets of 110 gsm cardstock, masking tape measured to 1 cm seams, flat loading plate, 100 g brass weights, and buckling test log mirroring the lesson board while reading aloud; no response is required yet. Say: Tall, slender columns compressed from above rarely crush like chalk—instead they fail by buckling, suddenly bowing or creasing sideways. Because buckling depends heavily on cross-sectional geometry, reshaping the exact same sheet of cardstock dramatically multiplies its load capacity without adding a single gram of extra paper! A fair structural comparison holds material grade, sheet mass, height, and centered loading constant while changing ONLY cross-section shape. In the buckling log, the hollow circular cylinder carries 2,400 g—twelve times the flat strip and over double the triangle—because its continuous curved wall distributes material evenly in every direction with no wide flat faces to crease early.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-compare-column-sections-guided", title: "Check which column shape buckles first: guided practice",
     skillId: S_aivoEngineering7CompareColumnSections, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-compare-column-sections","steps"],
@@ -403,10 +354,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Paper-Column Buckling Lab Data. Why did the hollow circular cylinder (2,400 g) outlast the hollow triangular prism (1,100 g) even though both used identical 21.6 cm × 28 cm sheets? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Paper-Column Buckling Lab Data. Why did the hollow circular cylinder (2,400 g) outlast the hollow triangular prism (1,100 g) even though both used identical 21.6 cm × 28 cm sheets? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Paper-Column Buckling Lab Data. Why did the hollow circular cylinder (2,400 g) outlast the hollow triangular prism (1,100 g) even though both used identical 21.6 cm × 28 cm sheets? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful identical 21.6 cm × 28 cm sheets of 110 gsm cardstock, masking tape measured to 1 cm seams, flat loading plate, 100 g brass weights, and buckling test log on the desk, examine the Paper-Column Buckling Lab Data. Why did the hollow circular cylinder (2,400 g) outlast the hollow triangular prism (1,100 g) even though both used identical 21.6 cm × 28 cm sheets? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-compare-column-sections-independent", title: "Check which column shape buckles first: independent check",
     skillId: S_aivoEngineering7CompareColumnSections, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-compare-column-sections"],
@@ -416,10 +365,8 @@ const activities: Activity[] = [
   }, [
     "A student wants to compare a hollow square column against a hollow cylinder, so they build the square from one sheet of copy paper and the cylinder from two taped sheets of thick poster board. What is the main flaw in that test? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wants to compare a hollow square column against a hollow cylinder, so they build the square from one sheet of copy paper and the cylinder from two taped sheets of thick poster board. What is the main flaw in that test? Answer with a single key word, number, tap, or card choice.",
-    "A student wants to compare a hollow square column against a hollow cylinder, so they build the square from one sheet of copy paper and the cylinder from two taped sheets of thick poster board. What is the main flaw in that test? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful identical 21.6 cm × 28 cm sheets of 110 gsm cardstock, masking tape measured to 1 cm seams, flat loading plate, 100 g brass weights, and buckling test log on the desk, a student wants to compare a hollow square column against a hollow cylinder, so they build the square from one sheet of copy paper and the cylinder from two taped sheets of thick poster board. What is the main flaw in that test? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-compare-column-sections-match", title: "Check which column shape buckles first: sort and match",
     skillId: S_aivoEngineering7CompareColumnSections, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-compare-column-sections"],
@@ -434,10 +381,8 @@ const activities: Activity[] = [
   }, [
     "Match each column cross-section or testing choice to its structural or experimental outcome. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each column cross-section or testing choice to its structural or experimental outcome. Tap, slide, or name each matching pair.",
-    "Match each column cross-section or testing choice to its structural or experimental outcome. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful identical 21.6 cm × 28 cm sheets of 110 gsm cardstock, masking tape measured to 1 cm seams, flat loading plate, 100 g brass weights, and buckling test log on the desk, match each column cross-section or testing choice to its structural or experimental outcome. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-compare-column-sections-check", title: "Check which column shape buckles first: formative check",
     skillId: S_aivoEngineering7CompareColumnSections, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-compare-column-sections","rubric-cards"],
@@ -447,10 +392,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a team builds a second hollow circular cylinder from the exact same 110 gsm cardstock, rolled to the same 8.6 cm diameter, except they trim its height in half from 21.6 cm down to 10.8 cm. How will its buckling load compare to the 21.6 cm cylinder? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a team builds a second hollow circular cylinder from the exact same 110 gsm cardstock, rolled to the same 8.6 cm diameter, except they trim its height in half from 21.6 cm down to 10.8 cm. How will its buckling load compare to the 21.6 cm cylinder? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a team builds a second hollow circular cylinder from the exact same 110 gsm cardstock, rolled to the same 8.6 cm diameter, except they trim its height in half from 21.6 cm down to 10.8 cm. How will its buckling load compare to the 21.6 cm cylinder? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful identical 21.6 cm × 28 cm sheets of 110 gsm cardstock, masking tape measured to 1 cm seams, flat loading plate, 100 g brass weights, and buckling test log on the desk, suppose a team builds a second hollow circular cylinder from the exact same 110 gsm cardstock, rolled to the same 8.6 cm diameter, except they trim its height in half from 21.6 cm down to 10.8 cm. How will its buckling load compare to the 21.6 cm cylinder? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-compare-column-sections-reteach", title: "Check which column shape buckles first: another way in",
     skillId: S_aivoEngineering7CompareColumnSections, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-compare-column-sections","steps"],
@@ -459,10 +402,8 @@ const activities: Activity[] = [
   }, [
     "Think of standing on an empty aluminum soda can versus a crumpled flat strip of the same aluminum. The cylinder carries an impressive vertical load because every square millimeter of metal curves smoothly around the hollow core, pushing outward against bending in all 360 degrees. Once even one tiny dent flattens part of that wall—just like the wide flat panels on a thin-walled triangular tube—the wall creases inward and collapses right away. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of standing on an empty aluminum soda can versus a crumpled flat strip of the same aluminum. The cylinder carries an impressive vertical load because every square millimeter of metal curves smoothly around the hollow core, pushing outward against bending in all 360 degrees. Once even one tiny dent flattens part of that wall—just like the wide flat panels on a thin-walled triangular tube—the wall creases inward and collapses right away. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of standing on an empty aluminum soda can versus a crumpled flat strip of the same aluminum. The cylinder carries an impressive vertical load because every square millimeter of metal curves smoothly around the hollow core, pushing outward against bending in all 360 degrees. Once even one tiny dent flattens part of that wall—just like the wide flat panels on a thin-walled triangular tube—the wall creases inward and collapses right away. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful identical 21.6 cm × 28 cm sheets of 110 gsm cardstock, masking tape measured to 1 cm seams, flat loading plate, 100 g brass weights, and buckling test log mirroring the lesson board while reading aloud; no response is required yet. Say: Think of standing on an empty aluminum soda can versus a crumpled flat strip of the same aluminum. The cylinder carries an impressive vertical load because every square millimeter of metal curves smoothly around the hollow core, pushing outward against bending in all 360 degrees. Once even one tiny dent flattens part of that wall—just like the wide flat panels on a thin-walled triangular tube—the wall creases inward and collapses right away.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-compare-column-sections-transfer", title: "Check which column shape buckles first: highway overpass pier design",
     skillId: S_aivoEngineering7CompareColumnSections, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g7-transfer","band:6-8"],
@@ -473,10 +414,8 @@ const activities: Activity[] = [
   }, [
     "Bridge engineers choose hollow cylindrical concrete-and-steel piers instead of thin flat slabs for a tall valley viaduct using the same volume of concrete per meter of height. What structural advantage drives that choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Bridge engineers choose hollow cylindrical concrete-and-steel piers instead of thin flat slabs for a tall valley viaduct using the same volume of concrete per meter of height. What structural advantage drives that choice? Answer with a single key word, number, tap, or card choice.",
-    "Bridge engineers choose hollow cylindrical concrete-and-steel piers instead of thin flat slabs for a tall valley viaduct using the same volume of concrete per meter of height. What structural advantage drives that choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful identical 21.6 cm × 28 cm sheets of 110 gsm cardstock, masking tape measured to 1 cm seams, flat loading plate, 100 g brass weights, and buckling test log on the desk, bridge engineers choose hollow cylindrical concrete-and-steel piers instead of thin flat slabs for a tall valley viaduct using the same volume of concrete per meter of height. What structural advantage drives that choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-compare-column-sections-show", title: "Check which column shape buckles first: show what you know",
     skillId: S_aivoEngineering7CompareColumnSections, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-compare-column-sections","rubric-cards","help-cards"],
@@ -487,10 +426,8 @@ const activities: Activity[] = [
   }, [
     "A student tests three 20 cm columns made from identical single sheets: Shape 1 buckles at 950 g, Shape 2 buckles at 1,450 g, and Shape 3 buckles at 2,250 g. Which label sequence best matches Shapes 1, 2, and 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student tests three 20 cm columns made from identical single sheets: Shape 1 buckles at 950 g, Shape 2 buckles at 1,450 g, and Shape 3 buckles at 2,250 g. Which label sequence best matches Shapes 1, 2, and 3? Answer with a single key word, number, tap, or card choice.",
-    "A student tests three 20 cm columns made from identical single sheets: Shape 1 buckles at 950 g, Shape 2 buckles at 1,450 g, and Shape 3 buckles at 2,250 g. Which label sequence best matches Shapes 1, 2, and 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful identical 21.6 cm × 28 cm sheets of 110 gsm cardstock, masking tape measured to 1 cm seams, flat loading plate, 100 g brass weights, and buckling test log on the desk, a student tests three 20 cm columns made from identical single sheets: Shape 1 buckles at 950 g, Shape 2 buckles at 1,450 g, and Shape 3 buckles at 2,250 g. Which label sequence best matches Shapes 1, 2, and 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-dim-with-resistance-instruction", title: "Control current with a slider: worked example",
     skillId: S_aivoEngineering7DimWithResistance, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-dim-with-resistance","steps"],
@@ -499,10 +436,8 @@ const activities: Activity[] = [
   }, [
     "A potentiometer or graphite pencil-lead track dims an LED by varying the length of resistive material placed in series with the circuit. Pushing the sliding probe farther from the entry clip forces electric current through a longer stretch of graphite, increasing total circuit resistance. Because the voltage left across the resistors stays steady at 3.0 V (5.0 V supply minus the red LED's 2.0 V drop), Ohm's law (I = V / R) lowers current steadily from 20.0 mA at 0 cm down to 6.7 mA at 12 cm, dimming the LED smoothly. The fixed 150 Ω safety resistor ensures current never climbs above the LED's 20 mA safe limit even when the slider touches 0 cm. Follow the worked example step by step; replay or pause any part before continuing.",
     "A potentiometer or graphite pencil-lead track dims an LED by varying the length of resistive material placed in series with the circuit. Pushing the sliding probe farther from the entry clip forces electric current through a longer stretch of graphite, increasing total circuit resistance. Because the voltage left across the resistors stays steady at 3.0 V (5.0 V supply minus the red LED's 2.0 V drop), Ohm's law (I = V / R) lowers current steadily from 20.0 mA at 0 cm down to 6.7 mA at 12 cm, dimming the LED smoothly. The fixed 150 Ω safety resistor ensures current never climbs above the LED's 20 mA safe limit even when the slider touches 0 cm. Listen or read along; use a key word, tap, or card when ready.",
-    "A potentiometer or graphite pencil-lead track dims an LED by varying the length of resistive material placed in series with the circuit. Pushing the sliding probe farther from the entry clip forces electric current through a longer stretch of graphite, increasing total circuit resistance. Because the voltage left across the resistors stays steady at 3.0 V (5.0 V supply minus the red LED's 2.0 V drop), Ohm's law (I = V / R) lowers current steadily from 20.0 mA at 0 cm down to 6.7 mA at 12 cm, dimming the LED smoothly. The fixed 150 Ω safety resistor ensures current never climbs above the LED's 20 mA safe limit even when the slider touches 0 cm. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 5.0 V power supply, 150 Ω fixed protective resistor, red LED (2.0 V forward drop), thick 6B graphite track on index card, sliding metal probe, and milliammeter mirroring the lesson board while reading aloud; no response is required yet. Say: A potentiometer or graphite pencil-lead track dims an LED by varying the length of resistive material placed in series with the circuit. Pushing the sliding probe farther from the entry clip forces electric current through a longer stretch of graphite, increasing total circuit resistance. Because the voltage left across the resistors stays steady at 3.0 V (5.0 V supply minus the red LED's 2.0 V drop), Ohm's law (I = V / R) lowers current steadily from 20.0 mA at 0 cm down to 6.7 mA at 12 cm, dimming the LED smoothly. The fixed 150 Ω safety resistor ensures current never climbs above the LED's 20 mA safe limit even when the slider touches 0 cm.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-dim-with-resistance-guided", title: "Control current with a slider: guided practice",
     skillId: S_aivoEngineering7DimWithResistance, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-dim-with-resistance","steps"],
@@ -512,10 +447,8 @@ const activities: Activity[] = [
   }, [
     "Check the Graphite Dimmer Track Bench Log. As you slide the probe from the 4 cm mark out to the 12 cm mark, how do track resistance, circuit current, and LED brightness change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the Graphite Dimmer Track Bench Log. As you slide the probe from the 4 cm mark out to the 12 cm mark, how do track resistance, circuit current, and LED brightness change? Answer with a single key word, number, tap, or card choice.",
-    "Check the Graphite Dimmer Track Bench Log. As you slide the probe from the 4 cm mark out to the 12 cm mark, how do track resistance, circuit current, and LED brightness change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 5.0 V power supply, 150 Ω fixed protective resistor, red LED (2.0 V forward drop), thick 6B graphite track on index card, sliding metal probe, and milliammeter on the desk, check the Graphite Dimmer Track Bench Log. As you slide the probe from the 4 cm mark out to the 12 cm mark, how do track resistance, circuit current, and LED brightness change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-dim-with-resistance-independent", title: "Control current with a slider: independent check",
     skillId: S_aivoEngineering7DimWithResistance, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-dim-with-resistance"],
@@ -525,10 +458,8 @@ const activities: Activity[] = [
   }, [
     "Why did the engineer include a fixed 150 Ω resistor in series with the graphite track in the Graphite Dimmer Track Bench Log? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did the engineer include a fixed 150 Ω resistor in series with the graphite track in the Graphite Dimmer Track Bench Log? Answer with a single key word, number, tap, or card choice.",
-    "Why did the engineer include a fixed 150 Ω resistor in series with the graphite track in the Graphite Dimmer Track Bench Log? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 5.0 V power supply, 150 Ω fixed protective resistor, red LED (2.0 V forward drop), thick 6B graphite track on index card, sliding metal probe, and milliammeter on the desk, why did the engineer include a fixed 150 Ω resistor in series with the graphite track in the Graphite Dimmer Track Bench Log? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-dim-with-resistance-match", title: "Control current with a slider: sort and match",
     skillId: S_aivoEngineering7DimWithResistance, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-dim-with-resistance"],
@@ -543,10 +474,8 @@ const activities: Activity[] = [
   }, [
     "Match each adjustment on a graphite track or rotary potentiometer dimmer to its electrical result. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each adjustment on a graphite track or rotary potentiometer dimmer to its electrical result. Tap, slide, or name each matching pair.",
-    "Match each adjustment on a graphite track or rotary potentiometer dimmer to its electrical result. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a 5.0 V power supply, 150 Ω fixed protective resistor, red LED (2.0 V forward drop), thick 6B graphite track on index card, sliding metal probe, and milliammeter on the desk, match each adjustment on a graphite track or rotary potentiometer dimmer to its electrical result. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-dim-with-resistance-check", title: "Control current with a slider: formative check",
     skillId: S_aivoEngineering7DimWithResistance, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-dim-with-resistance","rubric-cards"],
@@ -556,10 +485,8 @@ const activities: Activity[] = [
   }, [
     "Using the same 25 Ω/cm graphite track and 150 Ω safety resistor on the 5.0 V red-LED setup (3.0 V across total resistance), what current will the milliammeter show if you place the slider halfway at 6 cm? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the same 25 Ω/cm graphite track and 150 Ω safety resistor on the 5.0 V red-LED setup (3.0 V across total resistance), what current will the milliammeter show if you place the slider halfway at 6 cm? Answer with a single key word, number, tap, or card choice.",
-    "Using the same 25 Ω/cm graphite track and 150 Ω safety resistor on the 5.0 V red-LED setup (3.0 V across total resistance), what current will the milliammeter show if you place the slider halfway at 6 cm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 5.0 V power supply, 150 Ω fixed protective resistor, red LED (2.0 V forward drop), thick 6B graphite track on index card, sliding metal probe, and milliammeter on the desk, using the same 25 Ω/cm graphite track and 150 Ω safety resistor on the 5.0 V red-LED setup (3.0 V across total resistance), what current will the milliammeter show if you place the slider halfway at 6 cm? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-dim-with-resistance-reteach", title: "Control current with a slider: another way in",
     skillId: S_aivoEngineering7DimWithResistance, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-dim-with-resistance","steps"],
@@ -568,10 +495,8 @@ const activities: Activity[] = [
   }, [
     "Think of electric current moving through a pencil-lead strip like water flowing through a long, narrow sponge tube. Making the sponge path twice as long doubles the resistance to flow, so less water comes out the far end each second. In the exact same way, sliding your probe away from the input clip inserts more resistive graphite into the circuit, reducing milliamps and softening the LED glow without ever needing to swap batteries. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of electric current moving through a pencil-lead strip like water flowing through a long, narrow sponge tube. Making the sponge path twice as long doubles the resistance to flow, so less water comes out the far end each second. In the exact same way, sliding your probe away from the input clip inserts more resistive graphite into the circuit, reducing milliamps and softening the LED glow without ever needing to swap batteries. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of electric current moving through a pencil-lead strip like water flowing through a long, narrow sponge tube. Making the sponge path twice as long doubles the resistance to flow, so less water comes out the far end each second. In the exact same way, sliding your probe away from the input clip inserts more resistive graphite into the circuit, reducing milliamps and softening the LED glow without ever needing to swap batteries. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a 5.0 V power supply, 150 Ω fixed protective resistor, red LED (2.0 V forward drop), thick 6B graphite track on index card, sliding metal probe, and milliammeter mirroring the lesson board while reading aloud; no response is required yet. Say: Think of electric current moving through a pencil-lead strip like water flowing through a long, narrow sponge tube. Making the sponge path twice as long doubles the resistance to flow, so less water comes out the far end each second. In the exact same way, sliding your probe away from the input clip inserts more resistive graphite into the circuit, reducing milliamps and softening the LED glow without ever needing to swap batteries.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-dim-with-resistance-transfer", title: "Control current with a slider: stage-lighting control console",
     skillId: S_aivoEngineering7DimWithResistance, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g7-transfer","band:6-8"],
@@ -582,10 +507,8 @@ const activities: Activity[] = [
   }, [
     "A school auditorium technician glides a linear dimmer fader from the 'Low' end toward the 'Bright' end on a low-voltage LED rehearsal board. Inside a simple series rheostat dimmer, what is the fader doing to the resistive element? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school auditorium technician glides a linear dimmer fader from the 'Low' end toward the 'Bright' end on a low-voltage LED rehearsal board. Inside a simple series rheostat dimmer, what is the fader doing to the resistive element? Answer with a single key word, number, tap, or card choice.",
-    "A school auditorium technician glides a linear dimmer fader from the 'Low' end toward the 'Bright' end on a low-voltage LED rehearsal board. Inside a simple series rheostat dimmer, what is the fader doing to the resistive element? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 5.0 V power supply, 150 Ω fixed protective resistor, red LED (2.0 V forward drop), thick 6B graphite track on index card, sliding metal probe, and milliammeter on the desk, a school auditorium technician glides a linear dimmer fader from the 'Low' end toward the 'Bright' end on a low-voltage LED rehearsal board. Inside a simple series rheostat dimmer, what is the fader doing to the resistive element? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-dim-with-resistance-show", title: "Control current with a slider: show what you know",
     skillId: S_aivoEngineering7DimWithResistance, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-dim-with-resistance","rubric-cards","help-cards"],
@@ -596,10 +519,8 @@ const activities: Activity[] = [
   }, [
     "A student builds a dimmer using a 10 cm graphite strip (40 Ω/cm) in series with a 100 Ω safety resistor and a red LED (3.0 V across total resistance). Compare slider positions at 0 cm and 5 cm. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student builds a dimmer using a 10 cm graphite strip (40 Ω/cm) in series with a 100 Ω safety resistor and a red LED (3.0 V across total resistance). Compare slider positions at 0 cm and 5 cm. Answer with a single key word, number, tap, or card choice.",
-    "A student builds a dimmer using a 10 cm graphite strip (40 Ω/cm) in series with a 100 Ω safety resistor and a red LED (3.0 V across total resistance). Compare slider positions at 0 cm and 5 cm. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a 5.0 V power supply, 150 Ω fixed protective resistor, red LED (2.0 V forward drop), thick 6B graphite track on index card, sliding metal probe, and milliammeter on the desk, a student builds a dimmer using a 10 cm graphite strip (40 Ω/cm) in series with a 100 Ω safety resistor and a red LED (3.0 V across total resistance). Compare slider positions at 0 cm and 5 cm. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-measure-torque-arm-instruction", title: "Use a longer handle for the same turn: worked example",
     skillId: S_aivoEngineering7MeasureTorqueArm, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-measure-torque-arm","steps"],
@@ -608,10 +529,8 @@ const activities: Activity[] = [
   }, [
     "Turning a stuck lid, wrench bolt, or hinged door depends on torque—not force alone. Torque equals the perpendicular force applied multiplied by the lever-arm distance from the center of rotation: τ = F × r. Because loosening a stuck lid requires a fixed threshold torque (3.6 N·m in our log), pull force and lever arm follow an exact inverse relationship: F = τ / r. Doubling the handle from 10 cm to 20 cm cuts the needed spring-scale pull in half from 36 N to 18 N, and quadrupling it to 40 cm lowers the needed pull to just 9 N—provided you keep your pull perpendicular (90°) to the handle. Follow the worked example step by step; replay or pause any part before continuing.",
     "Turning a stuck lid, wrench bolt, or hinged door depends on torque—not force alone. Torque equals the perpendicular force applied multiplied by the lever-arm distance from the center of rotation: τ = F × r. Because loosening a stuck lid requires a fixed threshold torque (3.6 N·m in our log), pull force and lever arm follow an exact inverse relationship: F = τ / r. Doubling the handle from 10 cm to 20 cm cuts the needed spring-scale pull in half from 36 N to 18 N, and quadrupling it to 40 cm lowers the needed pull to just 9 N—provided you keep your pull perpendicular (90°) to the handle. Listen or read along; use a key word, tap, or card when ready.",
-    "Turning a stuck lid, wrench bolt, or hinged door depends on torque—not force alone. Torque equals the perpendicular force applied multiplied by the lever-arm distance from the center of rotation: τ = F × r. Because loosening a stuck lid requires a fixed threshold torque (3.6 N·m in our log), pull force and lever arm follow an exact inverse relationship: F = τ / r. Doubling the handle from 10 cm to 20 cm cuts the needed spring-scale pull in half from 36 N to 18 N, and quadrupling it to 40 cm lowers the needed pull to just 9 N—provided you keep your pull perpendicular (90°) to the handle. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a tight jar lid fitted with a notched wooden strap wrench, a 50 N spring scale, metric tape, protractor, and torque-arm data table mirroring the lesson board while reading aloud; no response is required yet. Say: Turning a stuck lid, wrench bolt, or hinged door depends on torque—not force alone. Torque equals the perpendicular force applied multiplied by the lever-arm distance from the center of rotation: τ = F × r. Because loosening a stuck lid requires a fixed threshold torque (3.6 N·m in our log), pull force and lever arm follow an exact inverse relationship: F = τ / r. Doubling the handle from 10 cm to 20 cm cuts the needed spring-scale pull in half from 36 N to 18 N, and quadrupling it to 40 cm lowers the needed pull to just 9 N—provided you keep your pull perpendicular (90°) to the handle.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-measure-torque-arm-guided", title: "Use a longer handle for the same turn: guided practice",
     skillId: S_aivoEngineering7MeasureTorqueArm, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-measure-torque-arm","steps"],
@@ -621,10 +540,8 @@ const activities: Activity[] = [
   }, [
     "Check the Jar-Lid Torque Wrench Bench Log. What happens to the required perpendicular pull force when you double the lever arm from 20 cm to 40 cm? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the Jar-Lid Torque Wrench Bench Log. What happens to the required perpendicular pull force when you double the lever arm from 20 cm to 40 cm? Answer with a single key word, number, tap, or card choice.",
-    "Check the Jar-Lid Torque Wrench Bench Log. What happens to the required perpendicular pull force when you double the lever arm from 20 cm to 40 cm? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a tight jar lid fitted with a notched wooden strap wrench, a 50 N spring scale, metric tape, protractor, and torque-arm data table on the desk, check the Jar-Lid Torque Wrench Bench Log. What happens to the required perpendicular pull force when you double the lever arm from 20 cm to 40 cm? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-measure-torque-arm-independent", title: "Use a longer handle for the same turn: independent check",
     skillId: S_aivoEngineering7MeasureTorqueArm, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-measure-torque-arm"],
@@ -634,10 +551,8 @@ const activities: Activity[] = [
   }, [
     "During the 20 cm trial in the Jar-Lid Torque Wrench Bench Log, a student accidentally pulls the spring scale at a shallow 45° angle along the handle instead of at 90°. How will the scale reading change when the lid finally turns? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During the 20 cm trial in the Jar-Lid Torque Wrench Bench Log, a student accidentally pulls the spring scale at a shallow 45° angle along the handle instead of at 90°. How will the scale reading change when the lid finally turns? Answer with a single key word, number, tap, or card choice.",
-    "During the 20 cm trial in the Jar-Lid Torque Wrench Bench Log, a student accidentally pulls the spring scale at a shallow 45° angle along the handle instead of at 90°. How will the scale reading change when the lid finally turns? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a tight jar lid fitted with a notched wooden strap wrench, a 50 N spring scale, metric tape, protractor, and torque-arm data table on the desk, during the 20 cm trial in the Jar-Lid Torque Wrench Bench Log, a student accidentally pulls the spring scale at a shallow 45° angle along the handle instead of at 90°. How will the scale reading change when the lid finally turns? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-measure-torque-arm-match", title: "Use a longer handle for the same turn: sort and match",
     skillId: S_aivoEngineering7MeasureTorqueArm, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-measure-torque-arm"],
@@ -652,10 +567,8 @@ const activities: Activity[] = [
   }, [
     "Match each handle adjustment (for a stuck bolt requiring a constant 12 N·m torque) to the perpendicular force needed. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each handle adjustment (for a stuck bolt requiring a constant 12 N·m torque) to the perpendicular force needed. Tap, slide, or name each matching pair.",
-    "Match each handle adjustment (for a stuck bolt requiring a constant 12 N·m torque) to the perpendicular force needed. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a tight jar lid fitted with a notched wooden strap wrench, a 50 N spring scale, metric tape, protractor, and torque-arm data table on the desk, match each handle adjustment (for a stuck bolt requiring a constant 12 N·m torque) to the perpendicular force needed. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-measure-torque-arm-check", title: "Use a longer handle for the same turn: formative check",
     skillId: S_aivoEngineering7MeasureTorqueArm, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-measure-torque-arm","rubric-cards"],
@@ -665,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "A stuck irrigation valve opens when a mechanic pulls 24 N perpendicularly at a distance of 15 cm from the axle. If they attach an extension pipe and pull perpendicularly 45 cm from the axle, what force is needed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A stuck irrigation valve opens when a mechanic pulls 24 N perpendicularly at a distance of 15 cm from the axle. If they attach an extension pipe and pull perpendicularly 45 cm from the axle, what force is needed? Answer with a single key word, number, tap, or card choice.",
-    "A stuck irrigation valve opens when a mechanic pulls 24 N perpendicularly at a distance of 15 cm from the axle. If they attach an extension pipe and pull perpendicularly 45 cm from the axle, what force is needed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a tight jar lid fitted with a notched wooden strap wrench, a 50 N spring scale, metric tape, protractor, and torque-arm data table on the desk, a stuck irrigation valve opens when a mechanic pulls 24 N perpendicularly at a distance of 15 cm from the axle. If they attach an extension pipe and pull perpendicularly 45 cm from the axle, what force is needed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-measure-torque-arm-reteach", title: "Use a longer handle for the same turn: another way in",
     skillId: S_aivoEngineering7MeasureTorqueArm, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-measure-torque-arm","steps"],
@@ -677,10 +588,8 @@ const activities: Activity[] = [
   }, [
     "Test torque on any classroom door right now in your mind. Push gently near the door handle (far from the hinges) and the heavy door swings open effortlessly. Now push at the exact same spot right next to the hinges (short lever arm) and you must shove far harder to get the same swing! Whenever the turning job stays fixed, Force × Distance stays constant—so multiplying distance by 2 divides force by 2, and multiplying distance by 3 divides force by 3. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test torque on any classroom door right now in your mind. Push gently near the door handle (far from the hinges) and the heavy door swings open effortlessly. Now push at the exact same spot right next to the hinges (short lever arm) and you must shove far harder to get the same swing! Whenever the turning job stays fixed, Force × Distance stays constant—so multiplying distance by 2 divides force by 2, and multiplying distance by 3 divides force by 3. Listen or read along; use a key word, tap, or card when ready.",
-    "Test torque on any classroom door right now in your mind. Push gently near the door handle (far from the hinges) and the heavy door swings open effortlessly. Now push at the exact same spot right next to the hinges (short lever arm) and you must shove far harder to get the same swing! Whenever the turning job stays fixed, Force × Distance stays constant—so multiplying distance by 2 divides force by 2, and multiplying distance by 3 divides force by 3. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a tight jar lid fitted with a notched wooden strap wrench, a 50 N spring scale, metric tape, protractor, and torque-arm data table mirroring the lesson board while reading aloud; no response is required yet. Say: Test torque on any classroom door right now in your mind. Push gently near the door handle (far from the hinges) and the heavy door swings open effortlessly. Now push at the exact same spot right next to the hinges (short lever arm) and you must shove far harder to get the same swing! Whenever the turning job stays fixed, Force × Distance stays constant—so multiplying distance by 2 divides force by 2, and multiplying distance by 3 divides force by 3.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-measure-torque-arm-transfer", title: "Use a longer handle for the same turn: bicycle wheel-axle maintenance",
     skillId: S_aivoEngineering7MeasureTorqueArm, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g7-transfer","band:6-8"],
@@ -691,10 +600,8 @@ const activities: Activity[] = [
   }, [
     "A tight bicycle hub nut requires 48 N·m of torque to loosen. A student owns a short 0.20 m wrench and a long 0.40 m breaker wrench. How much perpendicular force does each wrench require? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tight bicycle hub nut requires 48 N·m of torque to loosen. A student owns a short 0.20 m wrench and a long 0.40 m breaker wrench. How much perpendicular force does each wrench require? Answer with a single key word, number, tap, or card choice.",
-    "A tight bicycle hub nut requires 48 N·m of torque to loosen. A student owns a short 0.20 m wrench and a long 0.40 m breaker wrench. How much perpendicular force does each wrench require? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a tight jar lid fitted with a notched wooden strap wrench, a 50 N spring scale, metric tape, protractor, and torque-arm data table on the desk, a tight bicycle hub nut requires 48 N·m of torque to loosen. A student owns a short 0.20 m wrench and a long 0.40 m breaker wrench. How much perpendicular force does each wrench require? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-measure-torque-arm-show", title: "Use a longer handle for the same turn: show what you know",
     skillId: S_aivoEngineering7MeasureTorqueArm, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-measure-torque-arm","rubric-cards","help-cards"],
@@ -705,10 +612,8 @@ const activities: Activity[] = [
   }, [
     "A student records 30 N at 12 cm (0.12 m) to twist a stuck cap loose and predicts 15 N at 24 cm (0.24 m), then tests and reads 15.2 N on the spring scale. Which conclusion best fits their lab evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student records 30 N at 12 cm (0.12 m) to twist a stuck cap loose and predicts 15 N at 24 cm (0.24 m), then tests and reads 15.2 N on the spring scale. Which conclusion best fits their lab evidence? Answer with a single key word, number, tap, or card choice.",
-    "A student records 30 N at 12 cm (0.12 m) to twist a stuck cap loose and predicts 15 N at 24 cm (0.24 m), then tests and reads 15.2 N on the spring scale. Which conclusion best fits their lab evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a tight jar lid fitted with a notched wooden strap wrench, a 50 N spring scale, metric tape, protractor, and torque-arm data table on the desk, a student records 30 N at 12 cm (0.12 m) to twist a stuck cap loose and predicts 15 N at 24 cm (0.24 m), then tests and reads 15.2 N on the spring scale. Which conclusion best fits their lab evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-raise-strength-ratio-instruction", title: "Improve strength without adding much mass: worked example",
     skillId: S_aivoEngineering7RaiseStrengthRatio, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-raise-strength-ratio","steps"],
@@ -717,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "Structural engineers rarely chase raw strength at any weight—extra dead mass drives up material cost and adds weight the bridge itself must hold. Instead, they track the strength-to-weight ratio: Max Load Supported divided by Bridge Mass. Look closely at Version 2 in our Balsa Bridge Iteration Log: doubling every stick raised total load from 1,200 g to 2,000 g, yet doubling bridge mass to 80 g actually DROPPED the ratio from 30 down to 25! In Versions 3 and 4, diagnosing the exact failure zone—triangulating the web, bracing only the buckling top chord, and trimming dead overhang—pushed the ratio from 30 all the way up to 70. Follow the worked example step by step; replay or pause any part before continuing.",
     "Structural engineers rarely chase raw strength at any weight—extra dead mass drives up material cost and adds weight the bridge itself must hold. Instead, they track the strength-to-weight ratio: Max Load Supported divided by Bridge Mass. Look closely at Version 2 in our Balsa Bridge Iteration Log: doubling every stick raised total load from 1,200 g to 2,000 g, yet doubling bridge mass to 80 g actually DROPPED the ratio from 30 down to 25! In Versions 3 and 4, diagnosing the exact failure zone—triangulating the web, bracing only the buckling top chord, and trimming dead overhang—pushed the ratio from 30 all the way up to 70. Listen or read along; use a key word, tap, or card when ready.",
-    "Structural engineers rarely chase raw strength at any weight—extra dead mass drives up material cost and adds weight the bridge itself must hold. Instead, they track the strength-to-weight ratio: Max Load Supported divided by Bridge Mass. Look closely at Version 2 in our Balsa Bridge Iteration Log: doubling every stick raised total load from 1,200 g to 2,000 g, yet doubling bridge mass to 80 g actually DROPPED the ratio from 30 down to 25! In Versions 3 and 4, diagnosing the exact failure zone—triangulating the web, bracing only the buckling top chord, and trimming dead overhang—pushed the ratio from 30 all the way up to 70. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful balsa wood strips, white glue, digital gram scale, bridge load bucket with sand/weights, cardstock gussets, and structural efficiency log mirroring the lesson board while reading aloud; no response is required yet. Say: Structural engineers rarely chase raw strength at any weight—extra dead mass drives up material cost and adds weight the bridge itself must hold. Instead, they track the strength-to-weight ratio: Max Load Supported divided by Bridge Mass. Look closely at Version 2 in our Balsa Bridge Iteration Log: doubling every stick raised total load from 1,200 g to 2,000 g, yet doubling bridge mass to 80 g actually DROPPED the ratio from 30 down to 25! In Versions 3 and 4, diagnosing the exact failure zone—triangulating the web, bracing only the buckling top chord, and trimming dead overhang—pushed the ratio from 30 all the way up to 70.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-raise-strength-ratio-guided", title: "Improve strength without adding much mass: guided practice",
     skillId: S_aivoEngineering7RaiseStrengthRatio, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-raise-strength-ratio","steps"],
@@ -730,10 +633,8 @@ const activities: Activity[] = [
   }, [
     "Compare Version 1 and Version 2 in the Balsa Bridge Iteration Log. Why did Version 2's strength-to-weight ratio drop from 30 to 25 even though it held 800 g more load? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Version 1 and Version 2 in the Balsa Bridge Iteration Log. Why did Version 2's strength-to-weight ratio drop from 30 to 25 even though it held 800 g more load? Answer with a single key word, number, tap, or card choice.",
-    "Compare Version 1 and Version 2 in the Balsa Bridge Iteration Log. Why did Version 2's strength-to-weight ratio drop from 30 to 25 even though it held 800 g more load? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful balsa wood strips, white glue, digital gram scale, bridge load bucket with sand/weights, cardstock gussets, and structural efficiency log on the desk, compare Version 1 and Version 2 in the Balsa Bridge Iteration Log. Why did Version 2's strength-to-weight ratio drop from 30 to 25 even though it held 800 g more load? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-raise-strength-ratio-independent", title: "Improve strength without adding much mass: independent check",
     skillId: S_aivoEngineering7RaiseStrengthRatio, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-raise-strength-ratio"],
@@ -743,10 +644,8 @@ const activities: Activity[] = [
   }, [
     "In Version 4 of the Balsa Bridge Iteration Log, the team trimmed unstressed overhang sticks while adding small cardstock joint gussets, keeping mass at 40 g and raising max load to 2,800 g. Why is that redesign smarter than Version 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Version 4 of the Balsa Bridge Iteration Log, the team trimmed unstressed overhang sticks while adding small cardstock joint gussets, keeping mass at 40 g and raising max load to 2,800 g. Why is that redesign smarter than Version 2? Answer with a single key word, number, tap, or card choice.",
-    "In Version 4 of the Balsa Bridge Iteration Log, the team trimmed unstressed overhang sticks while adding small cardstock joint gussets, keeping mass at 40 g and raising max load to 2,800 g. Why is that redesign smarter than Version 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful balsa wood strips, white glue, digital gram scale, bridge load bucket with sand/weights, cardstock gussets, and structural efficiency log on the desk, in Version 4 of the Balsa Bridge Iteration Log, the team trimmed unstressed overhang sticks while adding small cardstock joint gussets, keeping mass at 40 g and raising max load to 2,800 g. Why is that redesign smarter than Version 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-raise-strength-ratio-match", title: "Improve strength without adding much mass: sort and match",
     skillId: S_aivoEngineering7RaiseStrengthRatio, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-raise-strength-ratio"],
@@ -761,10 +660,8 @@ const activities: Activity[] = [
   }, [
     "Classify each balsa-bridge redesign move by whether it typically raises or lowers the strength-to-weight ratio. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each balsa-bridge redesign move by whether it typically raises or lowers the strength-to-weight ratio. Tap, slide, or name each matching pair.",
-    "Classify each balsa-bridge redesign move by whether it typically raises or lowers the strength-to-weight ratio. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful balsa wood strips, white glue, digital gram scale, bridge load bucket with sand/weights, cardstock gussets, and structural efficiency log on the desk, classify each balsa-bridge redesign move by whether it typically raises or lowers the strength-to-weight ratio. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-raise-strength-ratio-check", title: "Improve strength without adding much mass: formative check",
     skillId: S_aivoEngineering7RaiseStrengthRatio, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-raise-strength-ratio","rubric-cards"],
@@ -774,10 +671,8 @@ const activities: Activity[] = [
   }, [
     "Two teams compete for the highest strength-to-weight ratio: Bridge X weighs 50 g and carries 2,250 g; Bridge Y weighs 30 g and carries 1,650 g. Which bridge wins the efficiency metric, and by how much? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two teams compete for the highest strength-to-weight ratio: Bridge X weighs 50 g and carries 2,250 g; Bridge Y weighs 30 g and carries 1,650 g. Which bridge wins the efficiency metric, and by how much? Answer with a single key word, number, tap, or card choice.",
-    "Two teams compete for the highest strength-to-weight ratio: Bridge X weighs 50 g and carries 2,250 g; Bridge Y weighs 30 g and carries 1,650 g. Which bridge wins the efficiency metric, and by how much? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful balsa wood strips, white glue, digital gram scale, bridge load bucket with sand/weights, cardstock gussets, and structural efficiency log on the desk, two teams compete for the highest strength-to-weight ratio: Bridge X weighs 50 g and carries 2,250 g; Bridge Y weighs 30 g and carries 1,650 g. Which bridge wins the efficiency metric, and by how much? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-raise-strength-ratio-reteach", title: "Improve strength without adding much mass: another way in",
     skillId: S_aivoEngineering7RaiseStrengthRatio, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-raise-strength-ratio","steps"],
@@ -786,10 +681,8 @@ const activities: Activity[] = [
   }, [
     "Treat every gram of your bridge like an employee on a project payroll. Ask two questions after each load test: (1) Which sticks were sitting idle carrying almost zero force? Trim them away! (2) Exactly which single stick or joint broke first? Add just 2–3 grams of gusset or diagonal bracing strictly at that failure point. Cutting idle grams while reinforcing the weakest link pushes Load / Mass sharply upward. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat every gram of your bridge like an employee on a project payroll. Ask two questions after each load test: (1) Which sticks were sitting idle carrying almost zero force? Trim them away! (2) Exactly which single stick or joint broke first? Add just 2–3 grams of gusset or diagonal bracing strictly at that failure point. Cutting idle grams while reinforcing the weakest link pushes Load / Mass sharply upward. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat every gram of your bridge like an employee on a project payroll. Ask two questions after each load test: (1) Which sticks were sitting idle carrying almost zero force? Trim them away! (2) Exactly which single stick or joint broke first? Add just 2–3 grams of gusset or diagonal bracing strictly at that failure point. Cutting idle grams while reinforcing the weakest link pushes Load / Mass sharply upward. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful balsa wood strips, white glue, digital gram scale, bridge load bucket with sand/weights, cardstock gussets, and structural efficiency log mirroring the lesson board while reading aloud; no response is required yet. Say: Treat every gram of your bridge like an employee on a project payroll. Ask two questions after each load test: (1) Which sticks were sitting idle carrying almost zero force? Trim them away! (2) Exactly which single stick or joint broke first? Add just 2–3 grams of gusset or diagonal bracing strictly at that failure point. Cutting idle grams while reinforcing the weakest link pushes Load / Mass sharply upward.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-raise-strength-ratio-transfer", title: "Improve strength without adding much mass: delivery drone frame redesign",
     skillId: S_aivoEngineering7RaiseStrengthRatio, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g7-transfer","band:6-8"],
@@ -800,10 +693,8 @@ const activities: Activity[] = [
   }, [
     "Aerospace students redesign a 120 g delivery-drone frame that carries a 1,800 g payload (ratio 15:1) by milling triangular cutouts out of unstressed strut cores, cutting frame mass to 90 g while keeping payload capacity at 1,800 g. What is the new strength-to-weight ratio? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Aerospace students redesign a 120 g delivery-drone frame that carries a 1,800 g payload (ratio 15:1) by milling triangular cutouts out of unstressed strut cores, cutting frame mass to 90 g while keeping payload capacity at 1,800 g. What is the new strength-to-weight ratio? Answer with a single key word, number, tap, or card choice.",
-    "Aerospace students redesign a 120 g delivery-drone frame that carries a 1,800 g payload (ratio 15:1) by milling triangular cutouts out of unstressed strut cores, cutting frame mass to 90 g while keeping payload capacity at 1,800 g. What is the new strength-to-weight ratio? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful balsa wood strips, white glue, digital gram scale, bridge load bucket with sand/weights, cardstock gussets, and structural efficiency log on the desk, aerospace students redesign a 120 g delivery-drone frame that carries a 1,800 g payload (ratio 15:1) by milling triangular cutouts out of unstressed strut cores, cutting frame mass to 90 g while keeping payload capacity at 1,800 g. What is the new strength-to-weight ratio? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-raise-strength-ratio-show", title: "Improve strength without adding much mass: show what you know",
     skillId: S_aivoEngineering7RaiseStrengthRatio, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-raise-strength-ratio","rubric-cards","help-cards"],
@@ -814,10 +705,8 @@ const activities: Activity[] = [
   }, [
     "A team's Version A truss weighs 60 g and holds 2,400 g (ratio 40). After inspecting the broken top chord, they trim 12 g of dead end wood and add 2 g of lateral top-chord bracing (Version B: 50 g, holds 2,600 g). Which summary matches the data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A team's Version A truss weighs 60 g and holds 2,400 g (ratio 40). After inspecting the broken top chord, they trim 12 g of dead end wood and add 2 g of lateral top-chord bracing (Version B: 50 g, holds 2,600 g). Which summary matches the data? Answer with a single key word, number, tap, or card choice.",
-    "A team's Version A truss weighs 60 g and holds 2,400 g (ratio 40). After inspecting the broken top chord, they trim 12 g of dead end wood and add 2 g of lateral top-chord bracing (Version B: 50 g, holds 2,600 g). Which summary matches the data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful balsa wood strips, white glue, digital gram scale, bridge load bucket with sand/weights, cardstock gussets, and structural efficiency log on the desk, a team's Version A truss weighs 60 g and holds 2,400 g (ratio 40). After inspecting the broken top chord, they trim 12 g of dead end wood and add 2 g of lateral top-chord bracing (Version B: 50 g, holds 2,600 g). Which summary matches the data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-survive-shake-table-instruction", title: "Keep a model steady through shaking: worked example",
     skillId: S_aivoEngineering7SurviveShakeTable, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-survive-shake-table","steps"],
@@ -826,10 +715,8 @@ const activities: Activity[] = [
   }, [
     "Earthquake ground waves accelerate building foundations sideways, subjecting frames to horizontal shear forces that fold unbraced rectangles into flat parallelograms (racking) or whip top-heavy roofs off their base. Engineers counter seismic shaking with four proven strategies: diagonal cross-bracing (turning flexible rectangles into rigid triangles), anchored wide foundations, keeping heavy masses low rather than on upper floors, and base-isolation pads that absorb ground motion before it enters the frame. Crucially, changing ONE feature at a time under an identical shake profile—as in Tests 1 through 4—lets you log exactly which feature prevented each failure mode. Follow the worked example step by step; replay or pause any part before continuing.",
     "Earthquake ground waves accelerate building foundations sideways, subjecting frames to horizontal shear forces that fold unbraced rectangles into flat parallelograms (racking) or whip top-heavy roofs off their base. Engineers counter seismic shaking with four proven strategies: diagonal cross-bracing (turning flexible rectangles into rigid triangles), anchored wide foundations, keeping heavy masses low rather than on upper floors, and base-isolation pads that absorb ground motion before it enters the frame. Crucially, changing ONE feature at a time under an identical shake profile—as in Tests 1 through 4—lets you log exactly which feature prevented each failure mode. Listen or read along; use a key word, tap, or card when ready.",
-    "Earthquake ground waves accelerate building foundations sideways, subjecting frames to horizontal shear forces that fold unbraced rectangles into flat parallelograms (racking) or whip top-heavy roofs off their base. Engineers counter seismic shaking with four proven strategies: diagonal cross-bracing (turning flexible rectangles into rigid triangles), anchored wide foundations, keeping heavy masses low rather than on upper floors, and base-isolation pads that absorb ground motion before it enters the frame. Crucially, changing ONE feature at a time under an identical shake profile—as in Tests 1 through 4—lets you log exactly which feature prevented each failure mode. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a manual or motorized horizontal shake table, wooden dowels, hot-glue/cardstock gussets, rubber base-isolation pads, 150 g roof mass, and seismic test log mirroring the lesson board while reading aloud; no response is required yet. Say: Earthquake ground waves accelerate building foundations sideways, subjecting frames to horizontal shear forces that fold unbraced rectangles into flat parallelograms (racking) or whip top-heavy roofs off their base. Engineers counter seismic shaking with four proven strategies: diagonal cross-bracing (turning flexible rectangles into rigid triangles), anchored wide foundations, keeping heavy masses low rather than on upper floors, and base-isolation pads that absorb ground motion before it enters the frame. Crucially, changing ONE feature at a time under an identical shake profile—as in Tests 1 through 4—lets you log exactly which feature prevented each failure mode.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-survive-shake-table-guided", title: "Keep a model steady through shaking: guided practice",
     skillId: S_aivoEngineering7SurviveShakeTable, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-survive-shake-table","steps"],
@@ -839,10 +726,8 @@ const activities: Activity[] = [
   }, [
     "Study Tests 1 and 2 on the Shake-Table Seismic Test Log. What specific problem did diagonal X-bracing solve, and what new failure mode appeared in Test 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Study Tests 1 and 2 on the Shake-Table Seismic Test Log. What specific problem did diagonal X-bracing solve, and what new failure mode appeared in Test 2? Answer with a single key word, number, tap, or card choice.",
-    "Study Tests 1 and 2 on the Shake-Table Seismic Test Log. What specific problem did diagonal X-bracing solve, and what new failure mode appeared in Test 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a manual or motorized horizontal shake table, wooden dowels, hot-glue/cardstock gussets, rubber base-isolation pads, 150 g roof mass, and seismic test log on the desk, study Tests 1 and 2 on the Shake-Table Seismic Test Log. What specific problem did diagonal X-bracing solve, and what new failure mode appeared in Test 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-survive-shake-table-independent", title: "Keep a model steady through shaking: independent check",
     skillId: S_aivoEngineering7SurviveShakeTable, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-survive-shake-table"],
@@ -852,10 +737,8 @@ const activities: Activity[] = [
   }, [
     "Compare Test 3 (bolted foundation, 4.0 mm roof sway) and Test 4 (rubber base-isolation pads, 1.5 mm roof sway) on the Shake-Table Seismic Test Log. How did the rubber base pads cut roof sway by more than half? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Test 3 (bolted foundation, 4.0 mm roof sway) and Test 4 (rubber base-isolation pads, 1.5 mm roof sway) on the Shake-Table Seismic Test Log. How did the rubber base pads cut roof sway by more than half? Answer with a single key word, number, tap, or card choice.",
-    "Compare Test 3 (bolted foundation, 4.0 mm roof sway) and Test 4 (rubber base-isolation pads, 1.5 mm roof sway) on the Shake-Table Seismic Test Log. How did the rubber base pads cut roof sway by more than half? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a manual or motorized horizontal shake table, wooden dowels, hot-glue/cardstock gussets, rubber base-isolation pads, 150 g roof mass, and seismic test log on the desk, compare Test 3 (bolted foundation, 4.0 mm roof sway) and Test 4 (rubber base-isolation pads, 1.5 mm roof sway) on the Shake-Table Seismic Test Log. How did the rubber base pads cut roof sway by more than half? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-survive-shake-table-match", title: "Keep a model steady through shaking: sort and match",
     skillId: S_aivoEngineering7SurviveShakeTable, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-survive-shake-table"],
@@ -870,10 +753,8 @@ const activities: Activity[] = [
   }, [
     "Match each seismic design feature to the earthquake failure mode it directly prevents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each seismic design feature to the earthquake failure mode it directly prevents. Tap, slide, or name each matching pair.",
-    "Match each seismic design feature to the earthquake failure mode it directly prevents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a manual or motorized horizontal shake table, wooden dowels, hot-glue/cardstock gussets, rubber base-isolation pads, 150 g roof mass, and seismic test log on the desk, match each seismic design feature to the earthquake failure mode it directly prevents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-survive-shake-table-check", title: "Keep a model steady through shaking: formative check",
     skillId: S_aivoEngineering7SurviveShakeTable, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-survive-shake-table","rubric-cards"],
@@ -883,10 +764,8 @@ const activities: Activity[] = [
   }, [
     "A student tests an unbraced 3-story tower that collapses at cycle 4, then simultaneously adds X-bracing, widens the base, moves the roof weight to floor 1, AND softens the shake-table setting. The tower survives 20 cycles. Why can't the student log which single feature fixed the problem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student tests an unbraced 3-story tower that collapses at cycle 4, then simultaneously adds X-bracing, widens the base, moves the roof weight to floor 1, AND softens the shake-table setting. The tower survives 20 cycles. Why can't the student log which single feature fixed the problem? Answer with a single key word, number, tap, or card choice.",
-    "A student tests an unbraced 3-story tower that collapses at cycle 4, then simultaneously adds X-bracing, widens the base, moves the roof weight to floor 1, AND softens the shake-table setting. The tower survives 20 cycles. Why can't the student log which single feature fixed the problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a manual or motorized horizontal shake table, wooden dowels, hot-glue/cardstock gussets, rubber base-isolation pads, 150 g roof mass, and seismic test log on the desk, a student tests an unbraced 3-story tower that collapses at cycle 4, then simultaneously adds X-bracing, widens the base, moves the roof weight to floor 1, AND softens the shake-table setting. The tower survives 20 cycles. Why can't the student log which single feature fixed the problem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-survive-shake-table-reteach", title: "Keep a model steady through shaking: another way in",
     skillId: S_aivoEngineering7SurviveShakeTable, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-survive-shake-table","steps"],
@@ -895,10 +774,8 @@ const activities: Activity[] = [
   }, [
     "Hold an empty cardboard box open at both ends and push sideways on its top edge—it folds sideways like a flat diamond! Now tape two diagonal strips across the open square to form triangles and push again: it locks solid! In an earthquake, ground jolts shove a building's feet sideways while its roof tries to stay put. First lock rectangles with diagonal triangles, next secure or isolate the base, and always keep the shake-table test setting identical between revisions. Follow the worked example step by step; replay or pause any part before continuing.",
     "Hold an empty cardboard box open at both ends and push sideways on its top edge—it folds sideways like a flat diamond! Now tape two diagonal strips across the open square to form triangles and push again: it locks solid! In an earthquake, ground jolts shove a building's feet sideways while its roof tries to stay put. First lock rectangles with diagonal triangles, next secure or isolate the base, and always keep the shake-table test setting identical between revisions. Listen or read along; use a key word, tap, or card when ready.",
-    "Hold an empty cardboard box open at both ends and push sideways on its top edge—it folds sideways like a flat diamond! Now tape two diagonal strips across the open square to form triangles and push again: it locks solid! In an earthquake, ground jolts shove a building's feet sideways while its roof tries to stay put. First lock rectangles with diagonal triangles, next secure or isolate the base, and always keep the shake-table test setting identical between revisions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a manual or motorized horizontal shake table, wooden dowels, hot-glue/cardstock gussets, rubber base-isolation pads, 150 g roof mass, and seismic test log mirroring the lesson board while reading aloud; no response is required yet. Say: Hold an empty cardboard box open at both ends and push sideways on its top edge—it folds sideways like a flat diamond! Now tape two diagonal strips across the open square to form triangles and push again: it locks solid! In an earthquake, ground jolts shove a building's feet sideways while its roof tries to stay put. First lock rectangles with diagonal triangles, next secure or isolate the base, and always keep the shake-table test setting identical between revisions.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-survive-shake-table-transfer", title: "Keep a model steady through shaking: hospital seismic retrofit",
     skillId: S_aivoEngineering7SurviveShakeTable, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g7-transfer","band:6-8"],
@@ -909,10 +786,8 @@ const activities: Activity[] = [
   }, [
     "Civil engineers retrofit an older brick-and-frame school gym in an earthquake zone that has open unbraced walls and heavy HVAC units mounted on the roof. Which combination of upgrades addresses both seismic risks directly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Civil engineers retrofit an older brick-and-frame school gym in an earthquake zone that has open unbraced walls and heavy HVAC units mounted on the roof. Which combination of upgrades addresses both seismic risks directly? Answer with a single key word, number, tap, or card choice.",
-    "Civil engineers retrofit an older brick-and-frame school gym in an earthquake zone that has open unbraced walls and heavy HVAC units mounted on the roof. Which combination of upgrades addresses both seismic risks directly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a manual or motorized horizontal shake table, wooden dowels, hot-glue/cardstock gussets, rubber base-isolation pads, 150 g roof mass, and seismic test log on the desk, civil engineers retrofit an older brick-and-frame school gym in an earthquake zone that has open unbraced walls and heavy HVAC units mounted on the roof. Which combination of upgrades addresses both seismic risks directly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-survive-shake-table-show", title: "Keep a model steady through shaking: show what you know",
     skillId: S_aivoEngineering7SurviveShakeTable, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-survive-shake-table","rubric-cards","help-cards"],
@@ -923,10 +798,8 @@ const activities: Activity[] = [
   }, [
     "Look at two seismic redesign logs tested at identical 2.5 Hz shaking. Team K changed one variable per test (baseline -> X-bracing -> anchored wide base) and recorded sway at each step. Team L rebuilt the entire tower differently once and wrote 'seems stronger.' Which log provides defensible engineering evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at two seismic redesign logs tested at identical 2.5 Hz shaking. Team K changed one variable per test (baseline -> X-bracing -> anchored wide base) and recorded sway at each step. Team L rebuilt the entire tower differently once and wrote 'seems stronger.' Which log provides defensible engineering evidence? Answer with a single key word, number, tap, or card choice.",
-    "Look at two seismic redesign logs tested at identical 2.5 Hz shaking. Team K changed one variable per test (baseline -> X-bracing -> anchored wide base) and recorded sway at each step. Team L rebuilt the entire tower differently once and wrote 'seems stronger.' Which log provides defensible engineering evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a manual or motorized horizontal shake table, wooden dowels, hot-glue/cardstock gussets, rubber base-isolation pads, 150 g roof mass, and seismic test log on the desk, look at two seismic redesign logs tested at identical 2.5 Hz shaking. Team K changed one variable per test (baseline -> X-bracing -> anchored wide base) and recorded sway at each step. Team L rebuilt the entire tower differently once and wrote 'seems stronger.' Which log provides defensible engineering evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-verify-ohms-law-instruction", title: "Check the voltage-current slope: worked example",
     skillId: S_aivoEngineering7VerifyOhmsLaw, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-verify-ohms-law","steps"],
@@ -935,10 +808,8 @@ const activities: Activity[] = [
   }, [
     "Ohm's law states that for an ohmic conductor at constant temperature, voltage is directly proportional to current: V = I × R, meaning the ratio R = V / I stays constant across every voltage setting. When you graph Voltage V on the y-axis against Current I on the x-axis, an ohmic resistor produces a straight line passing through the origin (0, 0) whose constant slope ΔV / ΔI equals its resistance in ohms. In our bench table, Component X holds a constant slope of 50 Ω from 1.5 V to 6.0 V, verifying Ohm's law, whereas Component Y curves upward from 15 Ω to 30 Ω as its glowing metal filament heats up. Follow the worked example step by step; replay or pause any part before continuing.",
     "Ohm's law states that for an ohmic conductor at constant temperature, voltage is directly proportional to current: V = I × R, meaning the ratio R = V / I stays constant across every voltage setting. When you graph Voltage V on the y-axis against Current I on the x-axis, an ohmic resistor produces a straight line passing through the origin (0, 0) whose constant slope ΔV / ΔI equals its resistance in ohms. In our bench table, Component X holds a constant slope of 50 Ω from 1.5 V to 6.0 V, verifying Ohm's law, whereas Component Y curves upward from 15 Ω to 30 Ω as its glowing metal filament heats up. Listen or read along; use a key word, tap, or card when ready.",
-    "Ohm's law states that for an ohmic conductor at constant temperature, voltage is directly proportional to current: V = I × R, meaning the ratio R = V / I stays constant across every voltage setting. When you graph Voltage V on the y-axis against Current I on the x-axis, an ohmic resistor produces a straight line passing through the origin (0, 0) whose constant slope ΔV / ΔI equals its resistance in ohms. In our bench table, Component X holds a constant slope of 50 Ω from 1.5 V to 6.0 V, verifying Ohm's law, whereas Component Y curves upward from 15 Ω to 30 Ω as its glowing metal filament heats up. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a variable 0–9 V DC power supply, carbon-film test resistor, miniature filament bulb, voltmeter, ammeter, and V-vs-I graphing grid mirroring the lesson board while reading aloud; no response is required yet. Say: Ohm's law states that for an ohmic conductor at constant temperature, voltage is directly proportional to current: V = I × R, meaning the ratio R = V / I stays constant across every voltage setting. When you graph Voltage V on the y-axis against Current I on the x-axis, an ohmic resistor produces a straight line passing through the origin (0, 0) whose constant slope ΔV / ΔI equals its resistance in ohms. In our bench table, Component X holds a constant slope of 50 Ω from 1.5 V to 6.0 V, verifying Ohm's law, whereas Component Y curves upward from 15 Ω to 30 Ω as its glowing metal filament heats up.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-verify-ohms-law-guided", title: "Check the voltage-current slope: guided practice",
     skillId: S_aivoEngineering7VerifyOhmsLaw, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-verify-ohms-law","steps"],
@@ -948,10 +819,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Voltage-Current Bench Data Table. How does the V-versus-I graph of Component X prove that it obeys Ohm's law with a constant resistance of 50 Ω? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Voltage-Current Bench Data Table. How does the V-versus-I graph of Component X prove that it obeys Ohm's law with a constant resistance of 50 Ω? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Voltage-Current Bench Data Table. How does the V-versus-I graph of Component X prove that it obeys Ohm's law with a constant resistance of 50 Ω? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a variable 0–9 V DC power supply, carbon-film test resistor, miniature filament bulb, voltmeter, ammeter, and V-vs-I graphing grid on the desk, inspect the Voltage-Current Bench Data Table. How does the V-versus-I graph of Component X prove that it obeys Ohm's law with a constant resistance of 50 Ω? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-verify-ohms-law-independent", title: "Check the voltage-current slope: independent check",
     skillId: S_aivoEngineering7VerifyOhmsLaw, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-verify-ohms-law"],
@@ -961,10 +830,8 @@ const activities: Activity[] = [
   }, [
     "Compare Component Y's readings in the Voltage-Current Bench Data Table from 1.5 V to 6.0 V. Why does Component Y NOT yield a single straight line on a V-versus-I graph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Component Y's readings in the Voltage-Current Bench Data Table from 1.5 V to 6.0 V. Why does Component Y NOT yield a single straight line on a V-versus-I graph? Answer with a single key word, number, tap, or card choice.",
-    "Compare Component Y's readings in the Voltage-Current Bench Data Table from 1.5 V to 6.0 V. Why does Component Y NOT yield a single straight line on a V-versus-I graph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a variable 0–9 V DC power supply, carbon-film test resistor, miniature filament bulb, voltmeter, ammeter, and V-vs-I graphing grid on the desk, compare Component Y's readings in the Voltage-Current Bench Data Table from 1.5 V to 6.0 V. Why does Component Y NOT yield a single straight line on a V-versus-I graph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-verify-ohms-law-match", title: "Check the voltage-current slope: sort and match",
     skillId: S_aivoEngineering7VerifyOhmsLaw, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-verify-ohms-law"],
@@ -979,10 +846,8 @@ const activities: Activity[] = [
   }, [
     "Match each V-versus-I graph pattern (Voltage on y-axis, Current on x-axis) to what it reveals about the tested component. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each V-versus-I graph pattern (Voltage on y-axis, Current on x-axis) to what it reveals about the tested component. Tap, slide, or name each matching pair.",
-    "Match each V-versus-I graph pattern (Voltage on y-axis, Current on x-axis) to what it reveals about the tested component. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a variable 0–9 V DC power supply, carbon-film test resistor, miniature filament bulb, voltmeter, ammeter, and V-vs-I graphing grid on the desk, match each V-versus-I graph pattern (Voltage on y-axis, Current on x-axis) to what it reveals about the tested component. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-verify-ohms-law-check", title: "Check the voltage-current slope: formative check",
     skillId: S_aivoEngineering7VerifyOhmsLaw, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-verify-ohms-law","rubric-cards"],
@@ -992,10 +857,8 @@ const activities: Activity[] = [
   }, [
     "An ohmic resistor obeys Ohm's law with a constant V-versus-I slope of 25 Ω. If you raise the supply voltage from 5.0 V to 7.5 V, what currents will the ammeter record at those two settings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An ohmic resistor obeys Ohm's law with a constant V-versus-I slope of 25 Ω. If you raise the supply voltage from 5.0 V to 7.5 V, what currents will the ammeter record at those two settings? Answer with a single key word, number, tap, or card choice.",
-    "An ohmic resistor obeys Ohm's law with a constant V-versus-I slope of 25 Ω. If you raise the supply voltage from 5.0 V to 7.5 V, what currents will the ammeter record at those two settings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a variable 0–9 V DC power supply, carbon-film test resistor, miniature filament bulb, voltmeter, ammeter, and V-vs-I graphing grid on the desk, an ohmic resistor obeys Ohm's law with a constant V-versus-I slope of 25 Ω. If you raise the supply voltage from 5.0 V to 7.5 V, what currents will the ammeter record at those two settings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-verify-ohms-law-reteach", title: "Check the voltage-current slope: another way in",
     skillId: S_aivoEngineering7VerifyOhmsLaw, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-7-verify-ohms-law","steps"],
@@ -1004,10 +867,8 @@ const activities: Activity[] = [
   }, [
     "Always check which variable sits on which axis before reading resistance from a graph! When Voltage (V) is on the vertical y-axis and Current (I in amperes, not milliamps) is on the horizontal x-axis, slope = rise / run = V / I = R. Double-check units: if your meter reads 60 mA, convert to 0.060 A before dividing 3.0 V / 0.060 A = 50 Ω. If every tested point gives the same V / I ratio, the line is straight and the resistor is ohmic. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always check which variable sits on which axis before reading resistance from a graph! When Voltage (V) is on the vertical y-axis and Current (I in amperes, not milliamps) is on the horizontal x-axis, slope = rise / run = V / I = R. Double-check units: if your meter reads 60 mA, convert to 0.060 A before dividing 3.0 V / 0.060 A = 50 Ω. If every tested point gives the same V / I ratio, the line is straight and the resistor is ohmic. Listen or read along; use a key word, tap, or card when ready.",
-    "Always check which variable sits on which axis before reading resistance from a graph! When Voltage (V) is on the vertical y-axis and Current (I in amperes, not milliamps) is on the horizontal x-axis, slope = rise / run = V / I = R. Double-check units: if your meter reads 60 mA, convert to 0.060 A before dividing 3.0 V / 0.060 A = 50 Ω. If every tested point gives the same V / I ratio, the line is straight and the resistor is ohmic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a variable 0–9 V DC power supply, carbon-film test resistor, miniature filament bulb, voltmeter, ammeter, and V-vs-I graphing grid mirroring the lesson board while reading aloud; no response is required yet. Say: Always check which variable sits on which axis before reading resistance from a graph! When Voltage (V) is on the vertical y-axis and Current (I in amperes, not milliamps) is on the horizontal x-axis, slope = rise / run = V / I = R. Double-check units: if your meter reads 60 mA, convert to 0.060 A before dividing 3.0 V / 0.060 A = 50 Ω. If every tested point gives the same V / I ratio, the line is straight and the resistor is ohmic.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-verify-ohms-law-transfer", title: "Check the voltage-current slope: 3D-printer heater-cartridge check",
     skillId: S_aivoEngineering7VerifyOhmsLaw, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g7-transfer","band:6-8"],
@@ -1018,10 +879,8 @@ const activities: Activity[] = [
   }, [
     "A technician plots Voltage (y-axis) vs. Current (x-axis) for a replacement 3D-printer cartridge. Between 0 V and 2 V the slope is 40 Ω, yet by 8 V the glowing coil's slope reaches 65 Ω. What does that upward bend tell the technician? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A technician plots Voltage (y-axis) vs. Current (x-axis) for a replacement 3D-printer cartridge. Between 0 V and 2 V the slope is 40 Ω, yet by 8 V the glowing coil's slope reaches 65 Ω. What does that upward bend tell the technician? Answer with a single key word, number, tap, or card choice.",
-    "A technician plots Voltage (y-axis) vs. Current (x-axis) for a replacement 3D-printer cartridge. Between 0 V and 2 V the slope is 40 Ω, yet by 8 V the glowing coil's slope reaches 65 Ω. What does that upward bend tell the technician? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a variable 0–9 V DC power supply, carbon-film test resistor, miniature filament bulb, voltmeter, ammeter, and V-vs-I graphing grid on the desk, a technician plots Voltage (y-axis) vs. Current (x-axis) for a replacement 3D-printer cartridge. Between 0 V and 2 V the slope is 40 Ω, yet by 8 V the glowing coil's slope reaches 65 Ω. What does that upward bend tell the technician? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-aivo-engineering-7-verify-ohms-law-show", title: "Check the voltage-current slope: show what you know",
     skillId: S_aivoEngineering7VerifyOhmsLaw, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-7-verify-ohms-law","rubric-cards","help-cards"],
@@ -1032,10 +891,8 @@ const activities: Activity[] = [
   }, [
     "A student plots a component's V (y-axis) vs. I (x-axis) points: (0 A, 0 V), (0.04 A, 3.2 V), (0.08 A, 6.4 V), and (0.12 A, 9.6 V). Which statement accurately interprets this graph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student plots a component's V (y-axis) vs. I (x-axis) points: (0 A, 0 V), (0.04 A, 3.2 V), (0.08 A, 6.4 V), and (0.12 A, 9.6 V). Which statement accurately interprets this graph? Answer with a single key word, number, tap, or card choice.",
-    "A student plots a component's V (y-axis) vs. I (x-axis) points: (0 A, 0 V), (0.04 A, 3.2 V), (0.08 A, 6.4 V), and (0.12 A, 9.6 V). Which statement accurately interprets this graph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a variable 0–9 V DC power supply, carbon-film test resistor, miniature filament bulb, voltmeter, ammeter, and V-vs-I graphing grid on the desk, a student plots a component's V (y-axis) vs. I (x-axis) points: (0 A, 0 V), (0.04 A, 3.2 V), (0.08 A, 6.4 V), and (0.12 A, 9.6 V). Which statement accurately interprets this graph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-ngss-ms-ets1-3-instruction", title: "Analyze data from tests to identify best features: worked example",
     skillId: S_ngssMsEts13, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-3","steps"],
@@ -1044,10 +901,8 @@ const activities: Activity[] = [
   }, [
     "Under NGSS MS-ETS1-3, engineers rarely declare a single first prototype 'finished' when each candidate shines on different metrics. Instead, they analyze side-by-side test data to trace WHICH specific physical feature produced each strong result, then synthesize a new hybrid design combining those winning subsystems. In our Solar-Oven Comparison Data, NO single prototype meets every target: Prototype 2 hits 84 °C thanks to its angled reflector, while Prototype 3 achieves top wind stability and minimal heat loss (-4 °C) thanks to its wide foam-insulated cube and double-pane window. Combining Prototype 2's reflector panels with Prototype 3's insulated wide base targets all four criteria at once. Follow the worked example step by step; replay or pause any part before continuing.",
     "Under NGSS MS-ETS1-3, engineers rarely declare a single first prototype 'finished' when each candidate shines on different metrics. Instead, they analyze side-by-side test data to trace WHICH specific physical feature produced each strong result, then synthesize a new hybrid design combining those winning subsystems. In our Solar-Oven Comparison Data, NO single prototype meets every target: Prototype 2 hits 84 °C thanks to its angled reflector, while Prototype 3 achieves top wind stability and minimal heat loss (-4 °C) thanks to its wide foam-insulated cube and double-pane window. Combining Prototype 2's reflector panels with Prototype 3's insulated wide base targets all four criteria at once. Listen or read along; use a key word, tap, or card when ready.",
-    "Under NGSS MS-ETS1-3, engineers rarely declare a single first prototype 'finished' when each candidate shines on different metrics. Instead, they analyze side-by-side test data to trace WHICH specific physical feature produced each strong result, then synthesize a new hybrid design combining those winning subsystems. In our Solar-Oven Comparison Data, NO single prototype meets every target: Prototype 2 hits 84 °C thanks to its angled reflector, while Prototype 3 achieves top wind stability and minimal heat loss (-4 °C) thanks to its wide foam-insulated cube and double-pane window. Combining Prototype 2's reflector panels with Prototype 3's insulated wide base targets all four criteria at once. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-prototype test data matrices, subsystem feature cards, solar-oven performance logs, and hybrid redesign planning sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Under NGSS MS-ETS1-3, engineers rarely declare a single first prototype 'finished' when each candidate shines on different metrics. Instead, they analyze side-by-side test data to trace WHICH specific physical feature produced each strong result, then synthesize a new hybrid design combining those winning subsystems. In our Solar-Oven Comparison Data, NO single prototype meets every target: Prototype 2 hits 84 °C thanks to its angled reflector, while Prototype 3 achieves top wind stability and minimal heat loss (-4 °C) thanks to its wide foam-insulated cube and double-pane window. Combining Prototype 2's reflector panels with Prototype 3's insulated wide base targets all four criteria at once.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-ngss-ms-ets1-3-guided", title: "Analyze data from tests to identify best features: guided practice",
     skillId: S_ngssMsEts13, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-3","steps"],
@@ -1057,10 +912,8 @@ const activities: Activity[] = [
   }, [
     "Review the Solar-Oven Prototype Comparison Data. Why does none of the three initial prototypes satisfy every success target on its own? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Solar-Oven Prototype Comparison Data. Why does none of the three initial prototypes satisfy every success target on its own? Answer with a single key word, number, tap, or card choice.",
-    "Review the Solar-Oven Prototype Comparison Data. Why does none of the three initial prototypes satisfy every success target on its own? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-prototype test data matrices, subsystem feature cards, solar-oven performance logs, and hybrid redesign planning sheets on the desk, review the Solar-Oven Prototype Comparison Data. Why does none of the three initial prototypes satisfy every success target on its own? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-ngss-ms-ets1-3-independent", title: "Analyze data from tests to identify best features: independent check",
     skillId: S_ngssMsEts13, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-3"],
@@ -1070,10 +923,8 @@ const activities: Activity[] = [
   }, [
     "Using the Solar-Oven Prototype Comparison Data, which hybrid redesign combines the data-backed best features of Prototypes 2 and 3 to meet all four targets? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Solar-Oven Prototype Comparison Data, which hybrid redesign combines the data-backed best features of Prototypes 2 and 3 to meet all four targets? Answer with a single key word, number, tap, or card choice.",
-    "Using the Solar-Oven Prototype Comparison Data, which hybrid redesign combines the data-backed best features of Prototypes 2 and 3 to meet all four targets? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-prototype test data matrices, subsystem feature cards, solar-oven performance logs, and hybrid redesign planning sheets on the desk, using the Solar-Oven Prototype Comparison Data, which hybrid redesign combines the data-backed best features of Prototypes 2 and 3 to meet all four targets? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-ngss-ms-ets1-3-match", title: "Analyze data from tests to identify best features: sort and match",
     skillId: S_ngssMsEts13, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-3"],
@@ -1088,10 +939,8 @@ const activities: Activity[] = [
   }, [
     "Match each winning test metric from the Solar-Oven Prototype Comparison Data to the specific design feature responsible for it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each winning test metric from the Solar-Oven Prototype Comparison Data to the specific design feature responsible for it. Tap, slide, or name each matching pair.",
-    "Match each winning test metric from the Solar-Oven Prototype Comparison Data to the specific design feature responsible for it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-prototype test data matrices, subsystem feature cards, solar-oven performance logs, and hybrid redesign planning sheets on the desk, match each winning test metric from the Solar-Oven Prototype Comparison Data to the specific design feature responsible for it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-ngss-ms-ets1-3-check", title: "Analyze data from tests to identify best features: formative check",
     skillId: S_ngssMsEts13, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-3","rubric-cards"],
@@ -1101,10 +950,8 @@ const activities: Activity[] = [
   }, [
     "After building the Prototype 2 + Prototype 3 hybrid solar oven, why must the engineering team run the full temperature, wind, and cloud-cover test suite again? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After building the Prototype 2 + Prototype 3 hybrid solar oven, why must the engineering team run the full temperature, wind, and cloud-cover test suite again? Answer with a single key word, number, tap, or card choice.",
-    "After building the Prototype 2 + Prototype 3 hybrid solar oven, why must the engineering team run the full temperature, wind, and cloud-cover test suite again? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-prototype test data matrices, subsystem feature cards, solar-oven performance logs, and hybrid redesign planning sheets on the desk, after building the Prototype 2 + Prototype 3 hybrid solar oven, why must the engineering team run the full temperature, wind, and cloud-cover test suite again? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-ngss-ms-ets1-3-reteach", title: "Analyze data from tests to identify best features: another way in",
     skillId: S_ngssMsEts13, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-ms-ets1-3","steps"],
@@ -1113,10 +960,8 @@ const activities: Activity[] = [
   }, [
     "Build a two-column 'Keep vs. Replace' map from your test table. Circle the highest-performing number in every column (best temperature, best wind stability, best insulation) and trace an arrow from each circled number back to the physical part that caused it. Keep those winning parts, drop the weak parts, check that their combined cost stays inside budget, and test the hybrid prototype to verify no new trade-off popped up. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a two-column 'Keep vs. Replace' map from your test table. Circle the highest-performing number in every column (best temperature, best wind stability, best insulation) and trace an arrow from each circled number back to the physical part that caused it. Keep those winning parts, drop the weak parts, check that their combined cost stays inside budget, and test the hybrid prototype to verify no new trade-off popped up. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a two-column 'Keep vs. Replace' map from your test table. Circle the highest-performing number in every column (best temperature, best wind stability, best insulation) and trace an arrow from each circled number back to the physical part that caused it. Keep those winning parts, drop the weak parts, check that their combined cost stays inside budget, and test the hybrid prototype to verify no new trade-off popped up. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-prototype test data matrices, subsystem feature cards, solar-oven performance logs, and hybrid redesign planning sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Build a two-column 'Keep vs. Replace' map from your test table. Circle the highest-performing number in every column (best temperature, best wind stability, best insulation) and trace an arrow from each circled number back to the physical part that caused it. Keep those winning parts, drop the weak parts, check that their combined cost stays inside budget, and test the hybrid prototype to verify no new trade-off popped up.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-ngss-ms-ets1-3-transfer", title: "Analyze data from tests to identify best features: stormwater sidewalk filter test",
     skillId: S_ngssMsEts13, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g7-transfer","band:6-8"],
@@ -1127,10 +972,8 @@ const activities: Activity[] = [
   }, [
     "Students test three storm-drain filters: Filter A (fine cloth: traps 95% grit, clogs fast, $8), Filter B (gravel basket: traps 55% grit, drains freely, $6), Filter C (steel rim frame: rigid in floods, traps 20% grit, $9). How should they synthesize a superior Filter D? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students test three storm-drain filters: Filter A (fine cloth: traps 95% grit, clogs fast, $8), Filter B (gravel basket: traps 55% grit, drains freely, $6), Filter C (steel rim frame: rigid in floods, traps 20% grit, $9). How should they synthesize a superior Filter D? Answer with a single key word, number, tap, or card choice.",
-    "Students test three storm-drain filters: Filter A (fine cloth: traps 95% grit, clogs fast, $8), Filter B (gravel basket: traps 55% grit, drains freely, $6), Filter C (steel rim frame: rigid in floods, traps 20% grit, $9). How should they synthesize a superior Filter D? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-prototype test data matrices, subsystem feature cards, solar-oven performance logs, and hybrid redesign planning sheets on the desk, students test three storm-drain filters: Filter A (fine cloth: traps 95% grit, clogs fast, $8), Filter B (gravel basket: traps 55% grit, drains freely, $6), Filter C (steel rim frame: rigid in floods, traps 20% grit, $9). How should they synthesize a superior Filter D? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
-  remActivity({
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g7-ngss-ms-ets1-3-show", title: "Analyze data from tests to identify best features: show what you know",
     skillId: S_ngssMsEts13, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-ms-ets1-3","rubric-cards","help-cards"],
@@ -1141,9 +984,7 @@ const activities: Activity[] = [
   }, [
     "Three water-bottle carriers are tested (Targets: hold 1 kg, strap comfort >= 4/5, waterproof, <= $7): Carrier 1 ($4, holds 1.2 kg, comfort 2/5, waterproof), Carrier 2 ($6, holds 0.6 kg, comfort 5/5, absorbs water), Carrier 3 ($5, holds 1.1 kg, comfort 3/5, absorbs water). Which synthesis plan best uses the test evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three water-bottle carriers are tested (Targets: hold 1 kg, strap comfort >= 4/5, waterproof, <= $7): Carrier 1 ($4, holds 1.2 kg, comfort 2/5, waterproof), Carrier 2 ($6, holds 0.6 kg, comfort 5/5, absorbs water), Carrier 3 ($5, holds 1.1 kg, comfort 3/5, absorbs water). Which synthesis plan best uses the test evidence? Answer with a single key word, number, tap, or card choice.",
-    "Three water-bottle carriers are tested (Targets: hold 1 kg, strap comfort >= 4/5, waterproof, <= $7): Carrier 1 ($4, holds 1.2 kg, comfort 2/5, waterproof), Carrier 2 ($6, holds 0.6 kg, comfort 5/5, absorbs water), Carrier 3 ($5, holds 1.1 kg, comfort 3/5, absorbs water). Which synthesis plan best uses the test evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-prototype test data matrices, subsystem feature cards, solar-oven performance logs, and hybrid redesign planning sheets on the desk, three water-bottle carriers are tested (Targets: hold 1 kg, strap comfort >= 4/5, waterproof, <= $7): Carrier 1 ($4, holds 1.2 kg, comfort 2/5, waterproof), Carrier 2 ($6, holds 0.6 kg, comfort 5/5, absorbs water), Carrier 3 ($5, holds 1.1 kg, comfort 3/5, absorbs water). Which synthesis plan best uses the test evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "stem-engineering-g7"),
+  ], "6-8", "stem-engineering-g7", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1163,7 +1004,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Grade 7 · Skill Lessons · Fall 2026", "6-8", "a bicycle drivetrain diagram, front chainring and rear cassette tooth-count charts, masking-tape rotation markers, and a wheel-travel worksheet; a solderless breadboard, 12.0 V DC bench supply, assorted fixed resistors (1 kΩ, 2 kΩ, 3 kΩ, 4 kΩ, 10 kΩ, 20 kΩ), jumper wires, and a digital voltmeter; grooved marble ramps, wooden craft-stick levers, movable pulleys, string, latch pins, 12 g steel marbles, 30 g counterweights, and a reliability log"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Grade 7 · Skill Lessons · Fall 2026", "6-8", "a bicycle drivetrain diagram, front chainring and rear cassette tooth-count charts, masking-tape rotation markers, and a wheel-travel worksheet; a solderless breadboard, 12.0 V DC bench supply, assorted fixed resistors (1 kΩ, 2 kΩ, 3 kΩ, 4 kΩ, 10 kΩ, 20 kΩ), jumper wires, and a digital voltmeter; grooved marble ramps, wooden craft-stick levers, movable pulleys, string, latch pins, 12 g steel marbles, 30 g counterweights, and a reliability log", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

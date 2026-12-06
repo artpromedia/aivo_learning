@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 17 skill(s) in `k12w2-geography-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -67,8 +66,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-geography-10-run-site-selection", "Rank locations for a proposed facility", "Geography · Grade 10 · Skill Lessons · Fall 2026 · Grade 10", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Rank locations for a proposed facility: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities ask for responses about features or spatial relationships from maps and descriptions. No separately authored object-based spatial task aligns with the evidence in this pack."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-coastal-processes-instruction", title: "Track a coastline's sediment budget: worked example",
     skillId: S_aivoGeography10AnalyzeCoastalProcesses, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-analyze-coastal-processes","steps"],
@@ -77,10 +78,8 @@ const activities: Activity[] = [
   }, [
     "A coastline acts as an open sediment budget where beach width grows only when sand inputs from rivers and updrift beaches exceed losses from waves and currents. When waves strike a shoreline at an oblique angle, swash runs up diagonally while gravity pulls backwash straight seaward, creating a zigzag conveyor called longshore drift. At Cape Shoal, northeast waves push sand southward along the barrier island, so building the 2006 stone groin trapped moving sand on its northern updrift side (+36 m at N1) while starving beaches immediately downdrift to the south (−22 m at S1). Simultaneously, the 2008 Cedar River dam cut regional sand input by 60%, placing the entire coastal cell into long-term deficit even beyond the groin's local shadow. Follow the worked example step by step; replay or pause any part before continuing.",
     "A coastline acts as an open sediment budget where beach width grows only when sand inputs from rivers and updrift beaches exceed losses from waves and currents. When waves strike a shoreline at an oblique angle, swash runs up diagonally while gravity pulls backwash straight seaward, creating a zigzag conveyor called longshore drift. At Cape Shoal, northeast waves push sand southward along the barrier island, so building the 2006 stone groin trapped moving sand on its northern updrift side (+36 m at N1) while starving beaches immediately downdrift to the south (−22 m at S1). Simultaneously, the 2008 Cedar River dam cut regional sand input by 60%, placing the entire coastal cell into long-term deficit even beyond the groin's local shadow. Listen or read along; use a key word, tap, or card when ready.",
-    "A coastline acts as an open sediment budget where beach width grows only when sand inputs from rivers and updrift beaches exceed losses from waves and currents. When waves strike a shoreline at an oblique angle, swash runs up diagonally while gravity pulls backwash straight seaward, creating a zigzag conveyor called longshore drift. At Cape Shoal, northeast waves push sand southward along the barrier island, so building the 2006 stone groin trapped moving sand on its northern updrift side (+36 m at N1) while starving beaches immediately downdrift to the south (−22 m at S1). Simultaneously, the 2008 Cedar River dam cut regional sand input by 60%, placing the entire coastal cell into long-term deficit even beyond the groin's local shadow. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-date shoreline transect maps, longshore-drift vector diagrams, and watershed sediment-budget worksheets mirroring the lesson board while reading aloud; no response is required yet. Say: A coastline acts as an open sediment budget where beach width grows only when sand inputs from rivers and updrift beaches exceed losses from waves and currents. When waves strike a shoreline at an oblique angle, swash runs up diagonally while gravity pulls backwash straight seaward, creating a zigzag conveyor called longshore drift. At Cape Shoal, northeast waves push sand southward along the barrier island, so building the 2006 stone groin trapped moving sand on its northern updrift side (+36 m at N1) while starving beaches immediately downdrift to the south (−22 m at S1). Simultaneously, the 2008 Cedar River dam cut regional sand input by 60%, placing the entire coastal cell into long-term deficit even beyond the groin's local shadow.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-coastal-processes-guided", title: "Track a coastline's sediment budget: guided practice",
     skillId: S_aivoGeography10AnalyzeCoastalProcesses, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-analyze-coastal-processes","steps"],
@@ -90,10 +89,8 @@ const activities: Activity[] = [
   }, [
     "Using the 2004 and 2024 Cape Shoal transect measurements, what spatial pattern directly confirms that net longshore drift flows southward rather than northward? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the 2004 and 2024 Cape Shoal transect measurements, what spatial pattern directly confirms that net longshore drift flows southward rather than northward? Answer with a single key word, number, tap, or card choice.",
-    "Using the 2004 and 2024 Cape Shoal transect measurements, what spatial pattern directly confirms that net longshore drift flows southward rather than northward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-date shoreline transect maps, longshore-drift vector diagrams, and watershed sediment-budget worksheets on the desk, using the 2004 and 2024 Cape Shoal transect measurements, what spatial pattern directly confirms that net longshore drift flows southward rather than northward? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-coastal-processes-independent", title: "Track a coastline's sediment budget: independent check",
     skillId: S_aivoGeography10AnalyzeCoastalProcesses, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-coastal-processes"],
@@ -103,10 +100,8 @@ const activities: Activity[] = [
   }, [
     "Beyond local sand trapping by the 2006 groin, how does the 2008 Cedar River dam 35 km inland alter Cape Shoal's overall sediment budget? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Beyond local sand trapping by the 2006 groin, how does the 2008 Cedar River dam 35 km inland alter Cape Shoal's overall sediment budget? Answer with a single key word, number, tap, or card choice.",
-    "Beyond local sand trapping by the 2006 groin, how does the 2008 Cedar River dam 35 km inland alter Cape Shoal's overall sediment budget? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-date shoreline transect maps, longshore-drift vector diagrams, and watershed sediment-budget worksheets on the desk, beyond local sand trapping by the 2006 groin, how does the 2008 Cedar River dam 35 km inland alter Cape Shoal's overall sediment budget? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-coastal-processes-match", title: "Track a coastline's sediment budget: sort and match",
     skillId: S_aivoGeography10AnalyzeCoastalProcesses, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-coastal-processes"],
@@ -121,10 +116,8 @@ const activities: Activity[] = [
   }, [
     "Match each physical or engineered factor at Cape Shoal to its effect on the coastal sediment budget. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each physical or engineered factor at Cape Shoal to its effect on the coastal sediment budget. Tap, slide, or name each matching pair.",
-    "Match each physical or engineered factor at Cape Shoal to its effect on the coastal sediment budget. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-date shoreline transect maps, longshore-drift vector diagrams, and watershed sediment-budget worksheets on the desk, match each physical or engineered factor at Cape Shoal to its effect on the coastal sediment budget. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-coastal-processes-check", title: "Track a coastline's sediment budget: formative check",
     skillId: S_aivoGeography10AnalyzeCoastalProcesses, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-coastal-processes","rubric-cards"],
@@ -134,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "A beachfront homeowner south of the groin proposes building a second stone groin 300 m south of the first to rescue Station S1. What downdrift consequence does sediment-budget analysis predict? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A beachfront homeowner south of the groin proposes building a second stone groin 300 m south of the first to rescue Station S1. What downdrift consequence does sediment-budget analysis predict? Answer with a single key word, number, tap, or card choice.",
-    "A beachfront homeowner south of the groin proposes building a second stone groin 300 m south of the first to rescue Station S1. What downdrift consequence does sediment-budget analysis predict? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-date shoreline transect maps, longshore-drift vector diagrams, and watershed sediment-budget worksheets on the desk, a beachfront homeowner south of the groin proposes building a second stone groin 300 m south of the first to rescue Station S1. What downdrift consequence does sediment-budget analysis predict? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-coastal-processes-reteach", title: "Track a coastline's sediment budget: another way in",
     skillId: S_aivoGeography10AnalyzeCoastalProcesses, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-analyze-coastal-processes","steps"],
@@ -146,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "Read every multi-date coastal map with a two-part ledger: Transport Direction and Total Supply. First find where sand piled up against a jetty or groin—that tells you the updrift direction sediment is coming from, while the shrinking beach on the far side is downdrift. Second check upstream sources (rivers, eroding bluffs): cutting a river's sand load with a dam shrinks the whole coastal cell's budget, meaning hard structures only redistribute a shrinking pile of sand. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read every multi-date coastal map with a two-part ledger: Transport Direction and Total Supply. First find where sand piled up against a jetty or groin—that tells you the updrift direction sediment is coming from, while the shrinking beach on the far side is downdrift. Second check upstream sources (rivers, eroding bluffs): cutting a river's sand load with a dam shrinks the whole coastal cell's budget, meaning hard structures only redistribute a shrinking pile of sand. Listen or read along; use a key word, tap, or card when ready.",
-    "Read every multi-date coastal map with a two-part ledger: Transport Direction and Total Supply. First find where sand piled up against a jetty or groin—that tells you the updrift direction sediment is coming from, while the shrinking beach on the far side is downdrift. Second check upstream sources (rivers, eroding bluffs): cutting a river's sand load with a dam shrinks the whole coastal cell's budget, meaning hard structures only redistribute a shrinking pile of sand. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-date shoreline transect maps, longshore-drift vector diagrams, and watershed sediment-budget worksheets mirroring the lesson board while reading aloud; no response is required yet. Say: Read every multi-date coastal map with a two-part ledger: Transport Direction and Total Supply. First find where sand piled up against a jetty or groin—that tells you the updrift direction sediment is coming from, while the shrinking beach on the far side is downdrift. Second check upstream sources (rivers, eroding bluffs): cutting a river's sand load with a dam shrinks the whole coastal cell's budget, meaning hard structures only redistribute a shrinking pile of sand.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-coastal-processes-transfer", title: "Track a coastline's sediment budget: coastal highway engineering briefing",
     skillId: S_aivoGeography10AnalyzeCoastalProcesses, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -160,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "Aerial imagery from 1995 and 2020 along a Pacific coast harbor shows a new breakwater extending seaward: beaches 200 m west of the breakwater widened by 32 m, beaches 200 m east retreated 26 m toward a coastal highway, and a lagoon mouth to the east silted closed less often. What net transport direction and mechanism explain this shift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Aerial imagery from 1995 and 2020 along a Pacific coast harbor shows a new breakwater extending seaward: beaches 200 m west of the breakwater widened by 32 m, beaches 200 m east retreated 26 m toward a coastal highway, and a lagoon mouth to the east silted closed less often. What net transport direction and mechanism explain this shift? Answer with a single key word, number, tap, or card choice.",
-    "Aerial imagery from 1995 and 2020 along a Pacific coast harbor shows a new breakwater extending seaward: beaches 200 m west of the breakwater widened by 32 m, beaches 200 m east retreated 26 m toward a coastal highway, and a lagoon mouth to the east silted closed less often. What net transport direction and mechanism explain this shift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-date shoreline transect maps, longshore-drift vector diagrams, and watershed sediment-budget worksheets on the desk, aerial imagery from 1995 and 2020 along a Pacific coast harbor shows a new breakwater extending seaward: beaches 200 m west of the breakwater widened by 32 m, beaches 200 m east retreated 26 m toward a coastal highway, and a lagoon mouth to the east silted closed less often. What net transport direction and mechanism explain this shift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-coastal-processes-show", title: "Track a coastline's sediment budget: show what you know",
     skillId: S_aivoGeography10AnalyzeCoastalProcesses, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-coastal-processes","rubric-cards","help-cards"],
@@ -174,10 +161,8 @@ const activities: Activity[] = [
   }, [
     "Compare two dated maps of Spit Point (2000 and 2025): a sand spit grew 450 m northward into a bay, southern headland cliffs retreated 14 m, and no rivers enter the bay. Which sediment-budget synthesis explains why sand accumulated at the northern tip while the southern coast lost land? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two dated maps of Spit Point (2000 and 2025): a sand spit grew 450 m northward into a bay, southern headland cliffs retreated 14 m, and no rivers enter the bay. Which sediment-budget synthesis explains why sand accumulated at the northern tip while the southern coast lost land? Answer with a single key word, number, tap, or card choice.",
-    "Compare two dated maps of Spit Point (2000 and 2025): a sand spit grew 450 m northward into a bay, southern headland cliffs retreated 14 m, and no rivers enter the bay. Which sediment-budget synthesis explains why sand accumulated at the northern tip while the southern coast lost land? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-date shoreline transect maps, longshore-drift vector diagrams, and watershed sediment-budget worksheets on the desk, compare two dated maps of Spit Point (2000 and 2025): a sand spit grew 450 m northward into a bay, southern headland cliffs retreated 14 m, and no rivers enter the bay. Which sediment-budget synthesis explains why sand accumulated at the northern tip while the southern coast lost land? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-resource-dependence-instruction", title: "Test dependence on one export: worked example",
     skillId: S_aivoGeography10AnalyzeResourceDependence, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-analyze-resource-dependence","steps"],
@@ -186,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "Countries whose export earnings and public budgets hinge on a single primary commodity—such as copper, crude oil, or cocoa—experience severe macroeconomic vulnerability known as resource dependence. In the 2011–2016 copper ledger, a 45% global price drop from $8,800 to $4,840 per metric ton slashed state mining revenues by 55% (from $1,200M to $540M) because corporate profits and royalties fell simultaneously. That global price shock rapidly reached ordinary households through two distinct channels: first, fiscal contraction trimmed public health and rural-road capital budgets by $320M (−34%); second, shrinking foreign-currency inflows triggered a 48% currency depreciation that inflated household prices for imported fuel, medicine, and fertilizer. Follow the worked example step by step; replay or pause any part before continuing.",
     "Countries whose export earnings and public budgets hinge on a single primary commodity—such as copper, crude oil, or cocoa—experience severe macroeconomic vulnerability known as resource dependence. In the 2011–2016 copper ledger, a 45% global price drop from $8,800 to $4,840 per metric ton slashed state mining revenues by 55% (from $1,200M to $540M) because corporate profits and royalties fell simultaneously. That global price shock rapidly reached ordinary households through two distinct channels: first, fiscal contraction trimmed public health and rural-road capital budgets by $320M (−34%); second, shrinking foreign-currency inflows triggered a 48% currency depreciation that inflated household prices for imported fuel, medicine, and fertilizer. Listen or read along; use a key word, tap, or card when ready.",
-    "Countries whose export earnings and public budgets hinge on a single primary commodity—such as copper, crude oil, or cocoa—experience severe macroeconomic vulnerability known as resource dependence. In the 2011–2016 copper ledger, a 45% global price drop from $8,800 to $4,840 per metric ton slashed state mining revenues by 55% (from $1,200M to $540M) because corporate profits and royalties fell simultaneously. That global price shock rapidly reached ordinary households through two distinct channels: first, fiscal contraction trimmed public health and rural-road capital budgets by $320M (−34%); second, shrinking foreign-currency inflows triggered a 48% currency depreciation that inflated household prices for imported fuel, medicine, and fertilizer. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful national commodity export tables, fiscal-revenue time series, and economic-vulnerability chain organizers mirroring the lesson board while reading aloud; no response is required yet. Say: Countries whose export earnings and public budgets hinge on a single primary commodity—such as copper, crude oil, or cocoa—experience severe macroeconomic vulnerability known as resource dependence. In the 2011–2016 copper ledger, a 45% global price drop from $8,800 to $4,840 per metric ton slashed state mining revenues by 55% (from $1,200M to $540M) because corporate profits and royalties fell simultaneously. That global price shock rapidly reached ordinary households through two distinct channels: first, fiscal contraction trimmed public health and rural-road capital budgets by $320M (−34%); second, shrinking foreign-currency inflows triggered a 48% currency depreciation that inflated household prices for imported fuel, medicine, and fertilizer.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-resource-dependence-guided", title: "Test dependence on one export: guided practice",
     skillId: S_aivoGeography10AnalyzeResourceDependence, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-analyze-resource-dependence","steps"],
@@ -199,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "Tracing the 2011–2016 copper dataset, through which two concrete channels did a global commodity price drop reach ordinary households and public services? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tracing the 2011–2016 copper dataset, through which two concrete channels did a global commodity price drop reach ordinary households and public services? Answer with a single key word, number, tap, or card choice.",
-    "Tracing the 2011–2016 copper dataset, through which two concrete channels did a global commodity price drop reach ordinary households and public services? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful national commodity export tables, fiscal-revenue time series, and economic-vulnerability chain organizers on the desk, tracing the 2011–2016 copper dataset, through which two concrete channels did a global commodity price drop reach ordinary households and public services? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-resource-dependence-independent", title: "Test dependence on one export: independent check",
     skillId: S_aivoGeography10AnalyzeResourceDependence, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-resource-dependence"],
@@ -212,10 +193,8 @@ const activities: Activity[] = [
   }, [
     "Why did state mining revenue fall by a steeper percentage (−55%) than the copper price itself (−45%) between 2011 and 2016? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did state mining revenue fall by a steeper percentage (−55%) than the copper price itself (−45%) between 2011 and 2016? Answer with a single key word, number, tap, or card choice.",
-    "Why did state mining revenue fall by a steeper percentage (−55%) than the copper price itself (−45%) between 2011 and 2016? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful national commodity export tables, fiscal-revenue time series, and economic-vulnerability chain organizers on the desk, why did state mining revenue fall by a steeper percentage (−55%) than the copper price itself (−45%) between 2011 and 2016? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-resource-dependence-match", title: "Test dependence on one export: sort and match",
     skillId: S_aivoGeography10AnalyzeResourceDependence, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-resource-dependence"],
@@ -230,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "Order and match each stage of a commodity-price shock to its economic mechanism in a single-resource economy. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Order and match each stage of a commodity-price shock to its economic mechanism in a single-resource economy. Tap, slide, or name each matching pair.",
-    "Order and match each stage of a commodity-price shock to its economic mechanism in a single-resource economy. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful national commodity export tables, fiscal-revenue time series, and economic-vulnerability chain organizers on the desk, order and match each stage of a commodity-price shock to its economic mechanism in a single-resource economy. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-resource-dependence-check", title: "Test dependence on one export: formative check",
     skillId: S_aivoGeography10AnalyzeResourceDependence, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-resource-dependence","rubric-cards"],
@@ -243,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "An analyst notices copper's share of total exports dipped from 74% to 68% in 2016 and celebrates that the economy has successfully diversified. Why does the ledger caution against that conclusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An analyst notices copper's share of total exports dipped from 74% to 68% in 2016 and celebrates that the economy has successfully diversified. Why does the ledger caution against that conclusion? Answer with a single key word, number, tap, or card choice.",
-    "An analyst notices copper's share of total exports dipped from 74% to 68% in 2016 and celebrates that the economy has successfully diversified. Why does the ledger caution against that conclusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful national commodity export tables, fiscal-revenue time series, and economic-vulnerability chain organizers on the desk, an analyst notices copper's share of total exports dipped from 74% to 68% in 2016 and celebrates that the economy has successfully diversified. Why does the ledger caution against that conclusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-resource-dependence-reteach", title: "Test dependence on one export: another way in",
     skillId: S_aivoGeography10AnalyzeResourceDependence, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-analyze-resource-dependence","steps"],
@@ -255,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "Trace a single-resource shock as a four-link domino chain: (1) Global price or reserve fall -> (2) Export earnings and foreign currency shrink -> (3) Government royalties drop AND the local currency weakens -> (4) Public services (clinics, roads, schools) face budget cuts while households pay more for imported food, fuel, and medicine. Also guard against a common trap: a commodity's percentage share of exports can dip simply because its price crashed—always check dollar totals and non-resource output before claiming diversification. Follow the worked example step by step; replay or pause any part before continuing.",
     "Trace a single-resource shock as a four-link domino chain: (1) Global price or reserve fall -> (2) Export earnings and foreign currency shrink -> (3) Government royalties drop AND the local currency weakens -> (4) Public services (clinics, roads, schools) face budget cuts while households pay more for imported food, fuel, and medicine. Also guard against a common trap: a commodity's percentage share of exports can dip simply because its price crashed—always check dollar totals and non-resource output before claiming diversification. Listen or read along; use a key word, tap, or card when ready.",
-    "Trace a single-resource shock as a four-link domino chain: (1) Global price or reserve fall -> (2) Export earnings and foreign currency shrink -> (3) Government royalties drop AND the local currency weakens -> (4) Public services (clinics, roads, schools) face budget cuts while households pay more for imported food, fuel, and medicine. Also guard against a common trap: a commodity's percentage share of exports can dip simply because its price crashed—always check dollar totals and non-resource output before claiming diversification. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful national commodity export tables, fiscal-revenue time series, and economic-vulnerability chain organizers mirroring the lesson board while reading aloud; no response is required yet. Say: Trace a single-resource shock as a four-link domino chain: (1) Global price or reserve fall -> (2) Export earnings and foreign currency shrink -> (3) Government royalties drop AND the local currency weakens -> (4) Public services (clinics, roads, schools) face budget cuts while households pay more for imported food, fuel, and medicine. Also guard against a common trap: a commodity's percentage share of exports can dip simply because its price crashed—always check dollar totals and non-resource output before claiming diversification.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-resource-dependence-transfer", title: "Test dependence on one export: sovereign wealth fund panel",
     skillId: S_aivoGeography10AnalyzeResourceDependence, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -269,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "An oil-exporting nation (82% of exports from crude oil) saves 30% of boom-year oil royalties into a diversified stabilization fund and invests in food-processing and solar manufacturing. When crude oil drops 40% five years later, how do these policies change the household impact compared with an unbuffered exporter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An oil-exporting nation (82% of exports from crude oil) saves 30% of boom-year oil royalties into a diversified stabilization fund and invests in food-processing and solar manufacturing. When crude oil drops 40% five years later, how do these policies change the household impact compared with an unbuffered exporter? Answer with a single key word, number, tap, or card choice.",
-    "An oil-exporting nation (82% of exports from crude oil) saves 30% of boom-year oil royalties into a diversified stabilization fund and invests in food-processing and solar manufacturing. When crude oil drops 40% five years later, how do these policies change the household impact compared with an unbuffered exporter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful national commodity export tables, fiscal-revenue time series, and economic-vulnerability chain organizers on the desk, an oil-exporting nation (82% of exports from crude oil) saves 30% of boom-year oil royalties into a diversified stabilization fund and invests in food-processing and solar manufacturing. When crude oil drops 40% five years later, how do these policies change the household impact compared with an unbuffered exporter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-resource-dependence-show", title: "Test dependence on one export: show what you know",
     skillId: S_aivoGeography10AnalyzeResourceDependence, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-resource-dependence","rubric-cards","help-cards"],
@@ -283,10 +254,8 @@ const activities: Activity[] = [
   }, [
     "Country K relies on natural gas for 78% of exports and 61% of state revenue. Over three years, proven gas reserves decline 25% due to field depletion even as global gas prices stay flat; state gas revenue falls from $4.0B to $2.9B and municipal water-system maintenance drops 28%. Which analysis accurately explains this dataset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Country K relies on natural gas for 78% of exports and 61% of state revenue. Over three years, proven gas reserves decline 25% due to field depletion even as global gas prices stay flat; state gas revenue falls from $4.0B to $2.9B and municipal water-system maintenance drops 28%. Which analysis accurately explains this dataset? Answer with a single key word, number, tap, or card choice.",
-    "Country K relies on natural gas for 78% of exports and 61% of state revenue. Over three years, proven gas reserves decline 25% due to field depletion even as global gas prices stay flat; state gas revenue falls from $4.0B to $2.9B and municipal water-system maintenance drops 28%. Which analysis accurately explains this dataset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful national commodity export tables, fiscal-revenue time series, and economic-vulnerability chain organizers on the desk, country K relies on natural gas for 78% of exports and 61% of state revenue. Over three years, proven gas reserves decline 25% due to field depletion even as global gas prices stay flat; state gas revenue falls from $4.0B to $2.9B and municipal water-system maintenance drops 28%. Which analysis accurately explains this dataset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-supranational-region-instruction", title: "Test what holds a trade bloc together: worked example",
     skillId: S_aivoGeography10AnalyzeSupranationalRegion, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-analyze-supranational-region","steps"],
@@ -295,10 +264,8 @@ const activities: Activity[] = [
   }, [
     "A supranational organization is a regional alliance in which three or more sovereign states voluntarily pool selected powers to gain collective economic, security, or regulatory leverage they could not achieve alone. Analyzing a bloc like the European Union requires weighing centripetal forces (what binds members together) against centrifugal strains (what pulls member priorities apart). Tariff-free intra-bloc trade (>60% of exports), harmonized standards, Schengen freight mobility, and Cohesion Fund infrastructure transfers create deep interdependence, yet pooling sovereignty also generates predictable structural friction: a single central-bank interest rate fits booming and indebted economies awkwardly, external border costs land unevenly on frontline coastal states, and uniform regulations collide with national political identities. Follow the worked example step by step; replay or pause any part before continuing.",
     "A supranational organization is a regional alliance in which three or more sovereign states voluntarily pool selected powers to gain collective economic, security, or regulatory leverage they could not achieve alone. Analyzing a bloc like the European Union requires weighing centripetal forces (what binds members together) against centrifugal strains (what pulls member priorities apart). Tariff-free intra-bloc trade (>60% of exports), harmonized standards, Schengen freight mobility, and Cohesion Fund infrastructure transfers create deep interdependence, yet pooling sovereignty also generates predictable structural friction: a single central-bank interest rate fits booming and indebted economies awkwardly, external border costs land unevenly on frontline coastal states, and uniform regulations collide with national political identities. Listen or read along; use a key word, tap, or card when ready.",
-    "A supranational organization is a regional alliance in which three or more sovereign states voluntarily pool selected powers to gain collective economic, security, or regulatory leverage they could not achieve alone. Analyzing a bloc like the European Union requires weighing centripetal forces (what binds members together) against centrifugal strains (what pulls member priorities apart). Tariff-free intra-bloc trade (>60% of exports), harmonized standards, Schengen freight mobility, and Cohesion Fund infrastructure transfers create deep interdependence, yet pooling sovereignty also generates predictable structural friction: a single central-bank interest rate fits booming and indebted economies awkwardly, external border costs land unevenly on frontline coastal states, and uniform regulations collide with national political identities. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful supranational treaty summaries, EU Single Market vs. Eurozone maps, and centripetal-centrifugal comparison tables mirroring the lesson board while reading aloud; no response is required yet. Say: A supranational organization is a regional alliance in which three or more sovereign states voluntarily pool selected powers to gain collective economic, security, or regulatory leverage they could not achieve alone. Analyzing a bloc like the European Union requires weighing centripetal forces (what binds members together) against centrifugal strains (what pulls member priorities apart). Tariff-free intra-bloc trade (>60% of exports), harmonized standards, Schengen freight mobility, and Cohesion Fund infrastructure transfers create deep interdependence, yet pooling sovereignty also generates predictable structural friction: a single central-bank interest rate fits booming and indebted economies awkwardly, external border costs land unevenly on frontline coastal states, and uniform regulations collide with national political identities.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-supranational-region-guided", title: "Test what holds a trade bloc together: guided practice",
     skillId: S_aivoGeography10AnalyzeSupranationalRegion, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-analyze-supranational-region","steps"],
@@ -308,10 +275,8 @@ const activities: Activity[] = [
   }, [
     "In the European Union regional audit, which institutional mismatch explains why Eurozone monetary policy frequently creates strain among member states? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the European Union regional audit, which institutional mismatch explains why Eurozone monetary policy frequently creates strain among member states? Answer with a single key word, number, tap, or card choice.",
-    "In the European Union regional audit, which institutional mismatch explains why Eurozone monetary policy frequently creates strain among member states? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supranational treaty summaries, EU Single Market vs. Eurozone maps, and centripetal-centrifugal comparison tables on the desk, in the European Union regional audit, which institutional mismatch explains why Eurozone monetary policy frequently creates strain among member states? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-supranational-region-independent", title: "Test what holds a trade bloc together: independent check",
     skillId: S_aivoGeography10AnalyzeSupranationalRegion, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-supranational-region"],
@@ -321,10 +286,8 @@ const activities: Activity[] = [
   }, [
     "What geographic role do EU Cohesion Funds play in maintaining political support across a 27-nation bloc with wide income gaps? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What geographic role do EU Cohesion Funds play in maintaining political support across a 27-nation bloc with wide income gaps? Answer with a single key word, number, tap, or card choice.",
-    "What geographic role do EU Cohesion Funds play in maintaining political support across a 27-nation bloc with wide income gaps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supranational treaty summaries, EU Single Market vs. Eurozone maps, and centripetal-centrifugal comparison tables on the desk, what geographic role do EU Cohesion Funds play in maintaining political support across a 27-nation bloc with wide income gaps? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-supranational-region-match", title: "Test what holds a trade bloc together: sort and match",
     skillId: S_aivoGeography10AnalyzeSupranationalRegion, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-supranational-region"],
@@ -339,10 +302,8 @@ const activities: Activity[] = [
   }, [
     "Classify each feature of the European Union audit as a centripetal force binding members or a centrifugal strain pulling member priorities apart. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each feature of the European Union audit as a centripetal force binding members or a centrifugal strain pulling member priorities apart. Tap, slide, or name each matching pair.",
-    "Classify each feature of the European Union audit as a centripetal force binding members or a centrifugal strain pulling member priorities apart. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful supranational treaty summaries, EU Single Market vs. Eurozone maps, and centripetal-centrifugal comparison tables on the desk, classify each feature of the European Union audit as a centripetal force binding members or a centrifugal strain pulling member priorities apart. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-supranational-region-check", title: "Test what holds a trade bloc together: formative check",
     skillId: S_aivoGeography10AnalyzeSupranationalRegion, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-supranational-region","rubric-cards"],
@@ -352,10 +313,8 @@ const activities: Activity[] = [
   }, [
     "A student argues that because Schengen eliminates routine internal border checks, external border geography no longer matters inside the European Union. Which evidence from the audit counters that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student argues that because Schengen eliminates routine internal border checks, external border geography no longer matters inside the European Union. Which evidence from the audit counters that claim? Answer with a single key word, number, tap, or card choice.",
-    "A student argues that because Schengen eliminates routine internal border checks, external border geography no longer matters inside the European Union. Which evidence from the audit counters that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supranational treaty summaries, EU Single Market vs. Eurozone maps, and centripetal-centrifugal comparison tables on the desk, a student argues that because Schengen eliminates routine internal border checks, external border geography no longer matters inside the European Union. Which evidence from the audit counters that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-supranational-region-reteach", title: "Test what holds a trade bloc together: another way in",
     skillId: S_aivoGeography10AnalyzeSupranationalRegion, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-analyze-supranational-region","steps"],
@@ -364,10 +323,8 @@ const activities: Activity[] = [
   }, [
     "Every supranational bloc—from the EU to ASEAN, Mercosur, or the African Continental Free Trade Area—lives inside a permanent tug-of-war between integration gains and sovereignty trade-offs. Build a two-column balance sheet: on the Left (Centripetal), list concrete rules that lower friction or share benefits (tariff removal, common inspection standards, shared infrastructure funds); on the Right (Centrifugal), pinpoint asymmetric costs (one policy fitting unequal economies poorly, uneven border burdens, or domestic pushback against shared rules). Follow the worked example step by step; replay or pause any part before continuing.",
     "Every supranational bloc—from the EU to ASEAN, Mercosur, or the African Continental Free Trade Area—lives inside a permanent tug-of-war between integration gains and sovereignty trade-offs. Build a two-column balance sheet: on the Left (Centripetal), list concrete rules that lower friction or share benefits (tariff removal, common inspection standards, shared infrastructure funds); on the Right (Centrifugal), pinpoint asymmetric costs (one policy fitting unequal economies poorly, uneven border burdens, or domestic pushback against shared rules). Listen or read along; use a key word, tap, or card when ready.",
-    "Every supranational bloc—from the EU to ASEAN, Mercosur, or the African Continental Free Trade Area—lives inside a permanent tug-of-war between integration gains and sovereignty trade-offs. Build a two-column balance sheet: on the Left (Centripetal), list concrete rules that lower friction or share benefits (tariff removal, common inspection standards, shared infrastructure funds); on the Right (Centrifugal), pinpoint asymmetric costs (one policy fitting unequal economies poorly, uneven border burdens, or domestic pushback against shared rules). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful supranational treaty summaries, EU Single Market vs. Eurozone maps, and centripetal-centrifugal comparison tables mirroring the lesson board while reading aloud; no response is required yet. Say: Every supranational bloc—from the EU to ASEAN, Mercosur, or the African Continental Free Trade Area—lives inside a permanent tug-of-war between integration gains and sovereignty trade-offs. Build a two-column balance sheet: on the Left (Centripetal), list concrete rules that lower friction or share benefits (tariff removal, common inspection standards, shared infrastructure funds); on the Right (Centrifugal), pinpoint asymmetric costs (one policy fitting unequal economies poorly, uneven border burdens, or domestic pushback against shared rules).",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-supranational-region-transfer", title: "Test what holds a trade bloc together: trade-policy seminar",
     skillId: S_aivoGeography10AnalyzeSupranationalRegion, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -378,10 +335,8 @@ const activities: Activity[] = [
   }, [
     "In the United States–Mexico–Canada Agreement (USMCA), zero-tariff supply chains let auto parts cross borders multiple times before final assembly, boosting continental competitiveness—yet rules requiring 75% North American content and higher Mexican auto-wage floors sparked tense disputes among member governments. Which analysis interprets USMCA accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the United States–Mexico–Canada Agreement (USMCA), zero-tariff supply chains let auto parts cross borders multiple times before final assembly, boosting continental competitiveness—yet rules requiring 75% North American content and higher Mexican auto-wage floors sparked tense disputes among member governments. Which analysis interprets USMCA accurately? Answer with a single key word, number, tap, or card choice.",
-    "In the United States–Mexico–Canada Agreement (USMCA), zero-tariff supply chains let auto parts cross borders multiple times before final assembly, boosting continental competitiveness—yet rules requiring 75% North American content and higher Mexican auto-wage floors sparked tense disputes among member governments. Which analysis interprets USMCA accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supranational treaty summaries, EU Single Market vs. Eurozone maps, and centripetal-centrifugal comparison tables on the desk, in the United States–Mexico–Canada Agreement (USMCA), zero-tariff supply chains let auto parts cross borders multiple times before final assembly, boosting continental competitiveness—yet rules requiring 75% North American content and higher Mexican auto-wage floors sparked tense disputes among member governments. Which analysis interprets USMCA accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-analyze-supranational-region-show", title: "Test what holds a trade bloc together: show what you know",
     skillId: S_aivoGeography10AnalyzeSupranationalRegion, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-analyze-supranational-region","rubric-cards","help-cards"],
@@ -392,10 +347,8 @@ const activities: Activity[] = [
   }, [
     "Ten Southeast Asian nations in ASEAN maintain low intra-regional tariffs and joint disaster-response coordination while strictly upholding non-interference in each member's domestic politics—making consensus slow during regional maritime or transboundary haze crises. Which evaluation captures what holds ASEAN together and what strains it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ten Southeast Asian nations in ASEAN maintain low intra-regional tariffs and joint disaster-response coordination while strictly upholding non-interference in each member's domestic politics—making consensus slow during regional maritime or transboundary haze crises. Which evaluation captures what holds ASEAN together and what strains it? Answer with a single key word, number, tap, or card choice.",
-    "Ten Southeast Asian nations in ASEAN maintain low intra-regional tariffs and joint disaster-response coordination while strictly upholding non-interference in each member's domestic politics—making consensus slow during regional maritime or transboundary haze crises. Which evaluation captures what holds ASEAN together and what strains it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supranational treaty summaries, EU Single Market vs. Eurozone maps, and centripetal-centrifugal comparison tables on the desk, ten Southeast Asian nations in ASEAN maintain low intra-regional tariffs and joint disaster-response coordination while strictly upholding non-interference in each member's domestic politics—making consensus slow during regional maritime or transboundary haze crises. Which evaluation captures what holds ASEAN together and what strains it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-apply-buffer-analysis-instruction", title: "Count what lies inside a distance band: worked example",
     skillId: S_aivoGeography10ApplyBufferAnalysis, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-apply-buffer-analysis","steps"],
@@ -404,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "Buffer analysis is a core GIS proximity operation that draws a fixed-distance zone around a point, line, or polygon—such as a highway, river, or clinic—and counts every mapped feature falling inside that band. Accuracy depends on enforcing the inclusion threshold consistently: under a 500 m inclusive buffer (`<= 500 m`) along Interstate 90, five sites qualify—Oakview (180 m), Pine Senior Living (240 m), River Elementary (310 m), Cedar Duplexes (490 m), and Maple Rowhomes sitting right on the boundary at 500 m—totaling 240 residential households plus one elementary school. Birch Condos (520 m), Hilltop Estates (680 m), and Westbrook Courts (740 m) lie outside the band. Geographers also recognize buffer limits: a straight-line Euclidean buffer measures air distance (useful for noise or exhaust plumes), whereas walking access requires street-network distance. Follow the worked example step by step; replay or pause any part before continuing.",
     "Buffer analysis is a core GIS proximity operation that draws a fixed-distance zone around a point, line, or polygon—such as a highway, river, or clinic—and counts every mapped feature falling inside that band. Accuracy depends on enforcing the inclusion threshold consistently: under a 500 m inclusive buffer (`<= 500 m`) along Interstate 90, five sites qualify—Oakview (180 m), Pine Senior Living (240 m), River Elementary (310 m), Cedar Duplexes (490 m), and Maple Rowhomes sitting right on the boundary at 500 m—totaling 240 residential households plus one elementary school. Birch Condos (520 m), Hilltop Estates (680 m), and Westbrook Courts (740 m) lie outside the band. Geographers also recognize buffer limits: a straight-line Euclidean buffer measures air distance (useful for noise or exhaust plumes), whereas walking access requires street-network distance. Listen or read along; use a key word, tap, or card when ready.",
-    "Buffer analysis is a core GIS proximity operation that draws a fixed-distance zone around a point, line, or polygon—such as a highway, river, or clinic—and counts every mapped feature falling inside that band. Accuracy depends on enforcing the inclusion threshold consistently: under a 500 m inclusive buffer (`<= 500 m`) along Interstate 90, five sites qualify—Oakview (180 m), Pine Senior Living (240 m), River Elementary (310 m), Cedar Duplexes (490 m), and Maple Rowhomes sitting right on the boundary at 500 m—totaling 240 residential households plus one elementary school. Birch Condos (520 m), Hilltop Estates (680 m), and Westbrook Courts (740 m) lie outside the band. Geographers also recognize buffer limits: a straight-line Euclidean buffer measures air distance (useful for noise or exhaust plumes), whereas walking access requires street-network distance. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful GIS distance-buffer overlays, scaled compass dividers, and parcel-distance attribute tables mirroring the lesson board while reading aloud; no response is required yet. Say: Buffer analysis is a core GIS proximity operation that draws a fixed-distance zone around a point, line, or polygon—such as a highway, river, or clinic—and counts every mapped feature falling inside that band. Accuracy depends on enforcing the inclusion threshold consistently: under a 500 m inclusive buffer (`<= 500 m`) along Interstate 90, five sites qualify—Oakview (180 m), Pine Senior Living (240 m), River Elementary (310 m), Cedar Duplexes (490 m), and Maple Rowhomes sitting right on the boundary at 500 m—totaling 240 residential households plus one elementary school. Birch Condos (520 m), Hilltop Estates (680 m), and Westbrook Courts (740 m) lie outside the band. Geographers also recognize buffer limits: a straight-line Euclidean buffer measures air distance (useful for noise or exhaust plumes), whereas walking access requires street-network distance.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-apply-buffer-analysis-guided", title: "Count what lies inside a distance band: guided practice",
     skillId: S_aivoGeography10ApplyBufferAnalysis, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-apply-buffer-analysis","steps"],
@@ -417,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Applying the inclusive 500 m buffer rule (`<= 500 m`) to the Interstate 90 table, how many mapped sites and how many total residential households lie inside the buffer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Applying the inclusive 500 m buffer rule (`<= 500 m`) to the Interstate 90 table, how many mapped sites and how many total residential households lie inside the buffer? Answer with a single key word, number, tap, or card choice.",
-    "Applying the inclusive 500 m buffer rule (`<= 500 m`) to the Interstate 90 table, how many mapped sites and how many total residential households lie inside the buffer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful GIS distance-buffer overlays, scaled compass dividers, and parcel-distance attribute tables on the desk, applying the inclusive 500 m buffer rule (`<= 500 m`) to the Interstate 90 table, how many mapped sites and how many total residential households lie inside the buffer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-apply-buffer-analysis-independent", title: "Count what lies inside a distance band: independent check",
     skillId: S_aivoGeography10ApplyBufferAnalysis, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-apply-buffer-analysis"],
@@ -430,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "Suppose budget cuts force the city to fund sound-wall window retrofits only inside a tighter 300 m inclusive buffer (`<= 300 m`). How many residential households qualify, and which major non-residential site drops out? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose budget cuts force the city to fund sound-wall window retrofits only inside a tighter 300 m inclusive buffer (`<= 300 m`). How many residential households qualify, and which major non-residential site drops out? Answer with a single key word, number, tap, or card choice.",
-    "Suppose budget cuts force the city to fund sound-wall window retrofits only inside a tighter 300 m inclusive buffer (`<= 300 m`). How many residential households qualify, and which major non-residential site drops out? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful GIS distance-buffer overlays, scaled compass dividers, and parcel-distance attribute tables on the desk, suppose budget cuts force the city to fund sound-wall window retrofits only inside a tighter 300 m inclusive buffer (`<= 300 m`). How many residential households qualify, and which major non-residential site drops out? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-apply-buffer-analysis-match", title: "Count what lies inside a distance band: sort and match",
     skillId: S_aivoGeography10ApplyBufferAnalysis, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-apply-buffer-analysis"],
@@ -448,10 +395,8 @@ const activities: Activity[] = [
   }, [
     "Classify each site from the Interstate 90 GIS table according to which distance band it falls into. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each site from the Interstate 90 GIS table according to which distance band it falls into. Tap, slide, or name each matching pair.",
-    "Classify each site from the Interstate 90 GIS table according to which distance band it falls into. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful GIS distance-buffer overlays, scaled compass dividers, and parcel-distance attribute tables on the desk, classify each site from the Interstate 90 GIS table according to which distance band it falls into. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-apply-buffer-analysis-check", title: "Count what lies inside a distance band: formative check",
     skillId: S_aivoGeography10ApplyBufferAnalysis, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-apply-buffer-analysis","rubric-cards"],
@@ -461,10 +406,8 @@ const activities: Activity[] = [
   }, [
     "A city planner uses a 500 m straight-line circular buffer around a train station to claim that residents of a neighborhood 350 m straight east across a fenced freight yard have a 5-minute walk. Why is a straight-line buffer flawed for that task? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city planner uses a 500 m straight-line circular buffer around a train station to claim that residents of a neighborhood 350 m straight east across a fenced freight yard have a 5-minute walk. Why is a straight-line buffer flawed for that task? Answer with a single key word, number, tap, or card choice.",
-    "A city planner uses a 500 m straight-line circular buffer around a train station to claim that residents of a neighborhood 350 m straight east across a fenced freight yard have a 5-minute walk. Why is a straight-line buffer flawed for that task? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful GIS distance-buffer overlays, scaled compass dividers, and parcel-distance attribute tables on the desk, a city planner uses a 500 m straight-line circular buffer around a train station to claim that residents of a neighborhood 350 m straight east across a fenced freight yard have a 5-minute walk. Why is a straight-line buffer flawed for that task? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-apply-buffer-analysis-reteach", title: "Count what lies inside a distance band: another way in",
     skillId: S_aivoGeography10ApplyBufferAnalysis, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-apply-buffer-analysis","steps"],
@@ -473,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "Execute a GIS buffer count in three clean steps: (1) Lock the rule—is the cutoff strictly less than `<` or inclusive `<=`? (2) Filter every feature row against that number without rounding nearby misses (520 m is outside a 500 m band, whereas 500 m stays inside an inclusive band); (3) Sum the exact attribute asked (feature count versus household sum) and double-check whether straight-line air distance fits the physical process (noise, smoke) or whether a street-network buffer is needed (walking to transit). Follow the worked example step by step; replay or pause any part before continuing.",
     "Execute a GIS buffer count in three clean steps: (1) Lock the rule—is the cutoff strictly less than `<` or inclusive `<=`? (2) Filter every feature row against that number without rounding nearby misses (520 m is outside a 500 m band, whereas 500 m stays inside an inclusive band); (3) Sum the exact attribute asked (feature count versus household sum) and double-check whether straight-line air distance fits the physical process (noise, smoke) or whether a street-network buffer is needed (walking to transit). Listen or read along; use a key word, tap, or card when ready.",
-    "Execute a GIS buffer count in three clean steps: (1) Lock the rule—is the cutoff strictly less than `<` or inclusive `<=`? (2) Filter every feature row against that number without rounding nearby misses (520 m is outside a 500 m band, whereas 500 m stays inside an inclusive band); (3) Sum the exact attribute asked (feature count versus household sum) and double-check whether straight-line air distance fits the physical process (noise, smoke) or whether a street-network buffer is needed (walking to transit). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful GIS distance-buffer overlays, scaled compass dividers, and parcel-distance attribute tables mirroring the lesson board while reading aloud; no response is required yet. Say: Execute a GIS buffer count in three clean steps: (1) Lock the rule—is the cutoff strictly less than `<` or inclusive `<=`? (2) Filter every feature row against that number without rounding nearby misses (520 m is outside a 500 m band, whereas 500 m stays inside an inclusive band); (3) Sum the exact attribute asked (feature count versus household sum) and double-check whether straight-line air distance fits the physical process (noise, smoke) or whether a street-network buffer is needed (walking to transit).",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-apply-buffer-analysis-transfer", title: "Count what lies inside a distance band: watershed riparian setback review",
     skillId: S_aivoGeography10ApplyBufferAnalysis, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -487,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "A county proposes a 100 m inclusive riparian no-fertilizer buffer (`<= 100 m`) along Willow Creek. Mapped farm parcels sit at these closest distances to the creek bank: Parcel 1 (45 m, 18 acres), Parcel 2 (95 m, 24 acres), Parcel 3 (100 m, 12 acres), Parcel 4 (115 m, 30 acres), Parcel 5 (160 m, 22 acres). How many parcels and total acres fall inside the rule? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A county proposes a 100 m inclusive riparian no-fertilizer buffer (`<= 100 m`) along Willow Creek. Mapped farm parcels sit at these closest distances to the creek bank: Parcel 1 (45 m, 18 acres), Parcel 2 (95 m, 24 acres), Parcel 3 (100 m, 12 acres), Parcel 4 (115 m, 30 acres), Parcel 5 (160 m, 22 acres). How many parcels and total acres fall inside the rule? Answer with a single key word, number, tap, or card choice.",
-    "A county proposes a 100 m inclusive riparian no-fertilizer buffer (`<= 100 m`) along Willow Creek. Mapped farm parcels sit at these closest distances to the creek bank: Parcel 1 (45 m, 18 acres), Parcel 2 (95 m, 24 acres), Parcel 3 (100 m, 12 acres), Parcel 4 (115 m, 30 acres), Parcel 5 (160 m, 22 acres). How many parcels and total acres fall inside the rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful GIS distance-buffer overlays, scaled compass dividers, and parcel-distance attribute tables on the desk, a county proposes a 100 m inclusive riparian no-fertilizer buffer (`<= 100 m`) along Willow Creek. Mapped farm parcels sit at these closest distances to the creek bank: Parcel 1 (45 m, 18 acres), Parcel 2 (95 m, 24 acres), Parcel 3 (100 m, 12 acres), Parcel 4 (115 m, 30 acres), Parcel 5 (160 m, 22 acres). How many parcels and total acres fall inside the rule? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-apply-buffer-analysis-show", title: "Count what lies inside a distance band: show what you know",
     skillId: S_aivoGeography10ApplyBufferAnalysis, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-apply-buffer-analysis","rubric-cards","help-cards"],
@@ -501,10 +440,8 @@ const activities: Activity[] = [
   }, [
     "Emergency managers map a 400 m inclusive flood evacuation buffer (`<= 400 m`) around a levee breach: Cluster W (120 m, 65 homes), Cluster X (390 m, 45 homes), Cluster Y (410 m, 80 homes), Cluster Z (260 m, 50 homes). Which report gives the exact buffer count and notes an important boundary caution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Emergency managers map a 400 m inclusive flood evacuation buffer (`<= 400 m`) around a levee breach: Cluster W (120 m, 65 homes), Cluster X (390 m, 45 homes), Cluster Y (410 m, 80 homes), Cluster Z (260 m, 50 homes). Which report gives the exact buffer count and notes an important boundary caution? Answer with a single key word, number, tap, or card choice.",
-    "Emergency managers map a 400 m inclusive flood evacuation buffer (`<= 400 m`) around a levee breach: Cluster W (120 m, 65 homes), Cluster X (390 m, 45 homes), Cluster Y (410 m, 80 homes), Cluster Z (260 m, 50 homes). Which report gives the exact buffer count and notes an important boundary caution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful GIS distance-buffer overlays, scaled compass dividers, and parcel-distance attribute tables on the desk, emergency managers map a 400 m inclusive flood evacuation buffer (`<= 400 m`) around a levee breach: Cluster W (120 m, 65 homes), Cluster X (390 m, 45 homes), Cluster Y (410 m, 80 homes), Cluster Z (260 m, 50 homes). Which report gives the exact buffer count and notes an important boundary caution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-adapt-mitigate-instruction", title: "Match climate responses to local needs: worked example",
     skillId: S_aivoGeography10ClassifyAdaptMitigate, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-classify-adapt-mitigate","steps"],
@@ -513,10 +450,8 @@ const activities: Activity[] = [
   }, [
     "Climate geography separates two distinct yet complementary responses: mitigation reduces or removes the greenhouse-gas emissions driving global warming, whereas adaptation reduces a specific place's vulnerability and exposure to climate hazards already unfolding. Matching actions to local geography is critical: a coal-heavy industrial metro achieves the greatest mitigation impact by retiring coal units for utility-scale renewables and electrifying freight rail, whereas a low-lying coastal delta facing immediate saltwater intrusion prioritizes adaptation such as salt-tolerant rice varieties and cyclone shelters. Some nature-based solutions deliver dual co-benefits—rewetting drained peatlands or restoring coastal mangroves locks away carbon (mitigation) while buffering communities from fires and storm surge (adaptation). Follow the worked example step by step; replay or pause any part before continuing.",
     "Climate geography separates two distinct yet complementary responses: mitigation reduces or removes the greenhouse-gas emissions driving global warming, whereas adaptation reduces a specific place's vulnerability and exposure to climate hazards already unfolding. Matching actions to local geography is critical: a coal-heavy industrial metro achieves the greatest mitigation impact by retiring coal units for utility-scale renewables and electrifying freight rail, whereas a low-lying coastal delta facing immediate saltwater intrusion prioritizes adaptation such as salt-tolerant rice varieties and cyclone shelters. Some nature-based solutions deliver dual co-benefits—rewetting drained peatlands or restoring coastal mangroves locks away carbon (mitigation) while buffering communities from fires and storm surge (adaptation). Listen or read along; use a key word, tap, or card when ready.",
-    "Climate geography separates two distinct yet complementary responses: mitigation reduces or removes the greenhouse-gas emissions driving global warming, whereas adaptation reduces a specific place's vulnerability and exposure to climate hazards already unfolding. Matching actions to local geography is critical: a coal-heavy industrial metro achieves the greatest mitigation impact by retiring coal units for utility-scale renewables and electrifying freight rail, whereas a low-lying coastal delta facing immediate saltwater intrusion prioritizes adaptation such as salt-tolerant rice varieties and cyclone shelters. Some nature-based solutions deliver dual co-benefits—rewetting drained peatlands or restoring coastal mangroves locks away carbon (mitigation) while buffering communities from fires and storm surge (adaptation). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful climate-action portfolio cards, regional hazard profiles, and Adaptation–Mitigation–Dual sorting matrices mirroring the lesson board while reading aloud; no response is required yet. Say: Climate geography separates two distinct yet complementary responses: mitigation reduces or removes the greenhouse-gas emissions driving global warming, whereas adaptation reduces a specific place's vulnerability and exposure to climate hazards already unfolding. Matching actions to local geography is critical: a coal-heavy industrial metro achieves the greatest mitigation impact by retiring coal units for utility-scale renewables and electrifying freight rail, whereas a low-lying coastal delta facing immediate saltwater intrusion prioritizes adaptation such as salt-tolerant rice varieties and cyclone shelters. Some nature-based solutions deliver dual co-benefits—rewetting drained peatlands or restoring coastal mangroves locks away carbon (mitigation) while buffering communities from fires and storm surge (adaptation).",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-adapt-mitigate-guided", title: "Match climate responses to local needs: guided practice",
     skillId: S_aivoGeography10ClassifyAdaptMitigate, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-classify-adapt-mitigate","steps"],
@@ -526,10 +461,8 @@ const activities: Activity[] = [
   }, [
     "Using the four-region portfolio, which strategy is correctly classified as adaptation and well-matched to Region 1 (low-lying coastal delta)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the four-region portfolio, which strategy is correctly classified as adaptation and well-matched to Region 1 (low-lying coastal delta)? Answer with a single key word, number, tap, or card choice.",
-    "Using the four-region portfolio, which strategy is correctly classified as adaptation and well-matched to Region 1 (low-lying coastal delta)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful climate-action portfolio cards, regional hazard profiles, and Adaptation–Mitigation–Dual sorting matrices on the desk, using the four-region portfolio, which strategy is correctly classified as adaptation and well-matched to Region 1 (low-lying coastal delta)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-adapt-mitigate-independent", title: "Match climate responses to local needs: independent check",
     skillId: S_aivoGeography10ClassifyAdaptMitigate, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-classify-adapt-mitigate"],
@@ -539,10 +472,8 @@ const activities: Activity[] = [
   }, [
     "Why does rewetting drained peatlands in Region 4 qualify as a rare dual-benefit (mitigation plus adaptation) geographic strategy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does rewetting drained peatlands in Region 4 qualify as a rare dual-benefit (mitigation plus adaptation) geographic strategy? Answer with a single key word, number, tap, or card choice.",
-    "Why does rewetting drained peatlands in Region 4 qualify as a rare dual-benefit (mitigation plus adaptation) geographic strategy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful climate-action portfolio cards, regional hazard profiles, and Adaptation–Mitigation–Dual sorting matrices on the desk, why does rewetting drained peatlands in Region 4 qualify as a rare dual-benefit (mitigation plus adaptation) geographic strategy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-adapt-mitigate-match", title: "Match climate responses to local needs: sort and match",
     skillId: S_aivoGeography10ClassifyAdaptMitigate, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-classify-adapt-mitigate"],
@@ -557,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "Classify each regional climate response as primarily mitigation, primarily adaptation, or a dual-benefit action. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each regional climate response as primarily mitigation, primarily adaptation, or a dual-benefit action. Tap, slide, or name each matching pair.",
-    "Classify each regional climate response as primarily mitigation, primarily adaptation, or a dual-benefit action. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful climate-action portfolio cards, regional hazard profiles, and Adaptation–Mitigation–Dual sorting matrices on the desk, classify each regional climate response as primarily mitigation, primarily adaptation, or a dual-benefit action. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-adapt-mitigate-check", title: "Match climate responses to local needs: formative check",
     skillId: S_aivoGeography10ClassifyAdaptMitigate, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-classify-adapt-mitigate","rubric-cards"],
@@ -570,10 +499,8 @@ const activities: Activity[] = [
   }, [
     "A city planner in Region 3 classifies 'building shaded misting canopies at bus stops during 44°C heatwaves' as climate mitigation. How should a geographer correct that classification? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city planner in Region 3 classifies 'building shaded misting canopies at bus stops during 44°C heatwaves' as climate mitigation. How should a geographer correct that classification? Answer with a single key word, number, tap, or card choice.",
-    "A city planner in Region 3 classifies 'building shaded misting canopies at bus stops during 44°C heatwaves' as climate mitigation. How should a geographer correct that classification? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful climate-action portfolio cards, regional hazard profiles, and Adaptation–Mitigation–Dual sorting matrices on the desk, a city planner in Region 3 classifies 'building shaded misting canopies at bus stops during 44°C heatwaves' as climate mitigation. How should a geographer correct that classification? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-adapt-mitigate-reteach", title: "Match climate responses to local needs: another way in",
     skillId: S_aivoGeography10ClassifyAdaptMitigate, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-classify-adapt-mitigate","steps"],
@@ -582,10 +509,8 @@ const activities: Activity[] = [
   }, [
     "Ask one sharp test question to classify any climate action: 'Does this mainly shrink the global cause (greenhouse gases in the air), or does it shield local people and infrastructure from the local consequence (floods, heat, drought)?' Shrinks the cause = Mitigation (clean power, transit electrification, methane capture). Shields from local harm = Adaptation (seawalls, salt-tolerant crops, heat alerts, drip irrigation). Does both cleanly = Dual benefit (urban tree canopies shading heat islands while storing carbon, or restored mangroves/peatlands). Follow the worked example step by step; replay or pause any part before continuing.",
     "Ask one sharp test question to classify any climate action: 'Does this mainly shrink the global cause (greenhouse gases in the air), or does it shield local people and infrastructure from the local consequence (floods, heat, drought)?' Shrinks the cause = Mitigation (clean power, transit electrification, methane capture). Shields from local harm = Adaptation (seawalls, salt-tolerant crops, heat alerts, drip irrigation). Does both cleanly = Dual benefit (urban tree canopies shading heat islands while storing carbon, or restored mangroves/peatlands). Listen or read along; use a key word, tap, or card when ready.",
-    "Ask one sharp test question to classify any climate action: 'Does this mainly shrink the global cause (greenhouse gases in the air), or does it shield local people and infrastructure from the local consequence (floods, heat, drought)?' Shrinks the cause = Mitigation (clean power, transit electrification, methane capture). Shields from local harm = Adaptation (seawalls, salt-tolerant crops, heat alerts, drip irrigation). Does both cleanly = Dual benefit (urban tree canopies shading heat islands while storing carbon, or restored mangroves/peatlands). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful climate-action portfolio cards, regional hazard profiles, and Adaptation–Mitigation–Dual sorting matrices mirroring the lesson board while reading aloud; no response is required yet. Say: Ask one sharp test question to classify any climate action: 'Does this mainly shrink the global cause (greenhouse gases in the air), or does it shield local people and infrastructure from the local consequence (floods, heat, drought)?' Shrinks the cause = Mitigation (clean power, transit electrification, methane capture). Shields from local harm = Adaptation (seawalls, salt-tolerant crops, heat alerts, drip irrigation). Does both cleanly = Dual benefit (urban tree canopies shading heat islands while storing carbon, or restored mangroves/peatlands).",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-adapt-mitigate-transfer", title: "Match climate responses to local needs: island nation climate finance summit",
     skillId: S_aivoGeography10ClassifyAdaptMitigate, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -596,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "A small Pacific atoll nation emits less than 0.01% of global CO2 yet faces saltwater seepage into its freshwater lens and eroding coastal roads. Which funding balance matches its geographic reality? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A small Pacific atoll nation emits less than 0.01% of global CO2 yet faces saltwater seepage into its freshwater lens and eroding coastal roads. Which funding balance matches its geographic reality? Answer with a single key word, number, tap, or card choice.",
-    "A small Pacific atoll nation emits less than 0.01% of global CO2 yet faces saltwater seepage into its freshwater lens and eroding coastal roads. Which funding balance matches its geographic reality? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful climate-action portfolio cards, regional hazard profiles, and Adaptation–Mitigation–Dual sorting matrices on the desk, a small Pacific atoll nation emits less than 0.01% of global CO2 yet faces saltwater seepage into its freshwater lens and eroding coastal roads. Which funding balance matches its geographic reality? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-adapt-mitigate-show", title: "Match climate responses to local needs: show what you know",
     skillId: S_aivoGeography10ClassifyAdaptMitigate, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-classify-adapt-mitigate","rubric-cards","help-cards"],
@@ -610,10 +533,8 @@ const activities: Activity[] = [
   }, [
     "A state climate board reviews two proposals: Action P converts a regional coal-and-diesel freight network to renewable-powered electric rail; Action Q redesigns coastal storm drains and installs tidal backflow valves in flood-prone neighborhoods. Which evaluation classifies and matches both actions accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A state climate board reviews two proposals: Action P converts a regional coal-and-diesel freight network to renewable-powered electric rail; Action Q redesigns coastal storm drains and installs tidal backflow valves in flood-prone neighborhoods. Which evaluation classifies and matches both actions accurately? Answer with a single key word, number, tap, or card choice.",
-    "A state climate board reviews two proposals: Action P converts a regional coal-and-diesel freight network to renewable-powered electric rail; Action Q redesigns coastal storm drains and installs tidal backflow valves in flood-prone neighborhoods. Which evaluation classifies and matches both actions accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful climate-action portfolio cards, regional hazard profiles, and Adaptation–Mitigation–Dual sorting matrices on the desk, a state climate board reviews two proposals: Action P converts a regional coal-and-diesel freight network to renewable-powered electric rail; Action Q redesigns coastal storm drains and installs tidal backflow valves in flood-prone neighborhoods. Which evaluation classifies and matches both actions accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-distribution-pattern-instruction", title: "Distinguish spatial patterns: worked example",
     skillId: S_aivoGeography10ClassifyDistributionPattern, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-classify-distribution-pattern","steps"],
@@ -622,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "Geographers classify mapped point distributions into three fundamental geometric patterns—clustered (agglomerated), dispersed (uniform/regular), and linear—and treat each geometry as a clue pointing toward underlying human or physical processes. Map A's tight biotech cluster reflects agglomeration economies: labs pay high rents to share specialized university talent, venture investors, and clinical trials within walking distance. Map B's evenly spaced farmsteads show a dispersed distribution driven by uniform land-parcel geometry (square-mile Township-and-Range tracts) and equal access to flat arable soil. Map C's ribbon of oasis towns illustrates a linear distribution constrained by a narrow water and transport corridor. Follow the worked example step by step; replay or pause any part before continuing.",
     "Geographers classify mapped point distributions into three fundamental geometric patterns—clustered (agglomerated), dispersed (uniform/regular), and linear—and treat each geometry as a clue pointing toward underlying human or physical processes. Map A's tight biotech cluster reflects agglomeration economies: labs pay high rents to share specialized university talent, venture investors, and clinical trials within walking distance. Map B's evenly spaced farmsteads show a dispersed distribution driven by uniform land-parcel geometry (square-mile Township-and-Range tracts) and equal access to flat arable soil. Map C's ribbon of oasis towns illustrates a linear distribution constrained by a narrow water and transport corridor. Listen or read along; use a key word, tap, or card when ready.",
-    "Geographers classify mapped point distributions into three fundamental geometric patterns—clustered (agglomerated), dispersed (uniform/regular), and linear—and treat each geometry as a clue pointing toward underlying human or physical processes. Map A's tight biotech cluster reflects agglomeration economies: labs pay high rents to share specialized university talent, venture investors, and clinical trials within walking distance. Map B's evenly spaced farmsteads show a dispersed distribution driven by uniform land-parcel geometry (square-mile Township-and-Range tracts) and equal access to flat arable soil. Map C's ribbon of oasis towns illustrates a linear distribution constrained by a narrow water and transport corridor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful point-distribution map cards, spatial-pattern diagnostic keys, and regional land-survey overlays mirroring the lesson board while reading aloud; no response is required yet. Say: Geographers classify mapped point distributions into three fundamental geometric patterns—clustered (agglomerated), dispersed (uniform/regular), and linear—and treat each geometry as a clue pointing toward underlying human or physical processes. Map A's tight biotech cluster reflects agglomeration economies: labs pay high rents to share specialized university talent, venture investors, and clinical trials within walking distance. Map B's evenly spaced farmsteads show a dispersed distribution driven by uniform land-parcel geometry (square-mile Township-and-Range tracts) and equal access to flat arable soil. Map C's ribbon of oasis towns illustrates a linear distribution constrained by a narrow water and transport corridor.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-distribution-pattern-guided", title: "Distinguish spatial patterns: guided practice",
     skillId: S_aivoGeography10ClassifyDistributionPattern, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-classify-distribution-pattern","steps"],
@@ -635,10 +554,8 @@ const activities: Activity[] = [
   }, [
     "Comparing the three spatial distribution logs, which pattern classification and causal explanation match Map A (Biotech Research Labs)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing the three spatial distribution logs, which pattern classification and causal explanation match Map A (Biotech Research Labs)? Answer with a single key word, number, tap, or card choice.",
-    "Comparing the three spatial distribution logs, which pattern classification and causal explanation match Map A (Biotech Research Labs)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful point-distribution map cards, spatial-pattern diagnostic keys, and regional land-survey overlays on the desk, comparing the three spatial distribution logs, which pattern classification and causal explanation match Map A (Biotech Research Labs)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-distribution-pattern-independent", title: "Distinguish spatial patterns: independent check",
     skillId: S_aivoGeography10ClassifyDistributionPattern, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-classify-distribution-pattern"],
@@ -648,10 +565,8 @@ const activities: Activity[] = [
   }, [
     "Why do Map B's western Kansas farmsteads display an unusually regular dispersed distribution (~1.6 km spacing) rather than clustering around a single hilltop? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do Map B's western Kansas farmsteads display an unusually regular dispersed distribution (~1.6 km spacing) rather than clustering around a single hilltop? Answer with a single key word, number, tap, or card choice.",
-    "Why do Map B's western Kansas farmsteads display an unusually regular dispersed distribution (~1.6 km spacing) rather than clustering around a single hilltop? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful point-distribution map cards, spatial-pattern diagnostic keys, and regional land-survey overlays on the desk, why do Map B's western Kansas farmsteads display an unusually regular dispersed distribution (~1.6 km spacing) rather than clustering around a single hilltop? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-distribution-pattern-match", title: "Distinguish spatial patterns: sort and match",
     skillId: S_aivoGeography10ClassifyDistributionPattern, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-classify-distribution-pattern"],
@@ -666,10 +581,8 @@ const activities: Activity[] = [
   }, [
     "Match each mapped real-world distribution to its geometric spatial pattern and primary geographic cause. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each mapped real-world distribution to its geometric spatial pattern and primary geographic cause. Tap, slide, or name each matching pair.",
-    "Match each mapped real-world distribution to its geometric spatial pattern and primary geographic cause. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful point-distribution map cards, spatial-pattern diagnostic keys, and regional land-survey overlays on the desk, match each mapped real-world distribution to its geometric spatial pattern and primary geographic cause. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-distribution-pattern-check", title: "Distinguish spatial patterns: formative check",
     skillId: S_aivoGeography10ClassifyDistributionPattern, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-classify-distribution-pattern","rubric-cards"],
@@ -679,10 +592,8 @@ const activities: Activity[] = [
   }, [
     "A map shows fire hydrants spaced precisely every 150 meters along a single straight avenue through an otherwise undeveloped pine forest. Why could changing map scale shift how an observer describes that pattern? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A map shows fire hydrants spaced precisely every 150 meters along a single straight avenue through an otherwise undeveloped pine forest. Why could changing map scale shift how an observer describes that pattern? Answer with a single key word, number, tap, or card choice.",
-    "A map shows fire hydrants spaced precisely every 150 meters along a single straight avenue through an otherwise undeveloped pine forest. Why could changing map scale shift how an observer describes that pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful point-distribution map cards, spatial-pattern diagnostic keys, and regional land-survey overlays on the desk, a map shows fire hydrants spaced precisely every 150 meters along a single straight avenue through an otherwise undeveloped pine forest. Why could changing map scale shift how an observer describes that pattern? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-distribution-pattern-reteach", title: "Distinguish spatial patterns: another way in",
     skillId: S_aivoGeography10ClassifyDistributionPattern, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-classify-distribution-pattern","steps"],
@@ -691,10 +602,8 @@ const activities: Activity[] = [
   }, [
     "Never stop at naming a spatial pattern—always pair Shape + Cause. Clustered (tightly bunched knots) usually signals agglomeration benefits, shared anchor infrastructure, or localized resources like mineral veins. Dispersed (spread evenly with wide gaps) signals competition for land/customers, uniform survey grids, or homogeneous farmland. Linear (beads on a string) signals alignment along rivers, coastlines, valleys, fault springs, or transport corridors. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never stop at naming a spatial pattern—always pair Shape + Cause. Clustered (tightly bunched knots) usually signals agglomeration benefits, shared anchor infrastructure, or localized resources like mineral veins. Dispersed (spread evenly with wide gaps) signals competition for land/customers, uniform survey grids, or homogeneous farmland. Linear (beads on a string) signals alignment along rivers, coastlines, valleys, fault springs, or transport corridors. Listen or read along; use a key word, tap, or card when ready.",
-    "Never stop at naming a spatial pattern—always pair Shape + Cause. Clustered (tightly bunched knots) usually signals agglomeration benefits, shared anchor infrastructure, or localized resources like mineral veins. Dispersed (spread evenly with wide gaps) signals competition for land/customers, uniform survey grids, or homogeneous farmland. Linear (beads on a string) signals alignment along rivers, coastlines, valleys, fault springs, or transport corridors. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful point-distribution map cards, spatial-pattern diagnostic keys, and regional land-survey overlays mirroring the lesson board while reading aloud; no response is required yet. Say: Never stop at naming a spatial pattern—always pair Shape + Cause. Clustered (tightly bunched knots) usually signals agglomeration benefits, shared anchor infrastructure, or localized resources like mineral veins. Dispersed (spread evenly with wide gaps) signals competition for land/customers, uniform survey grids, or homogeneous farmland. Linear (beads on a string) signals alignment along rivers, coastlines, valleys, fault springs, or transport corridors.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-distribution-pattern-transfer", title: "Distinguish spatial patterns: retail site-planning studio",
     skillId: S_aivoGeography10ClassifyDistributionPattern, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -705,10 +614,8 @@ const activities: Activity[] = [
   }, [
     "A GIS layer of independent coffee roasters across a metro area shows 26 shops packed into two walkable arts districts while a separate layer of rural grain elevators forms a straight southeast line across three counties. Which classifications and explanations fit these two layers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A GIS layer of independent coffee roasters across a metro area shows 26 shops packed into two walkable arts districts while a separate layer of rural grain elevators forms a straight southeast line across three counties. Which classifications and explanations fit these two layers? Answer with a single key word, number, tap, or card choice.",
-    "A GIS layer of independent coffee roasters across a metro area shows 26 shops packed into two walkable arts districts while a separate layer of rural grain elevators forms a straight southeast line across three counties. Which classifications and explanations fit these two layers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful point-distribution map cards, spatial-pattern diagnostic keys, and regional land-survey overlays on the desk, a GIS layer of independent coffee roasters across a metro area shows 26 shops packed into two walkable arts districts while a separate layer of rural grain elevators forms a straight southeast line across three counties. Which classifications and explanations fit these two layers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-classify-distribution-pattern-show", title: "Distinguish spatial patterns: show what you know",
     skillId: S_aivoGeography10ClassifyDistributionPattern, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-classify-distribution-pattern","rubric-cards","help-cards"],
@@ -719,10 +626,8 @@ const activities: Activity[] = [
   }, [
     "An archaeologist maps three feature layers across an arid basin: (1) ancient stone watchtowers spaced evenly 4 km apart along a flat frontier plain, (2) pottery kilns grouped densely beside one clay pit, and (3) caravan wells forming a curving arc along a mountain foothill spring line. Which classification names all three patterns and causes accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An archaeologist maps three feature layers across an arid basin: (1) ancient stone watchtowers spaced evenly 4 km apart along a flat frontier plain, (2) pottery kilns grouped densely beside one clay pit, and (3) caravan wells forming a curving arc along a mountain foothill spring line. Which classification names all three patterns and causes accurately? Answer with a single key word, number, tap, or card choice.",
-    "An archaeologist maps three feature layers across an arid basin: (1) ancient stone watchtowers spaced evenly 4 km apart along a flat frontier plain, (2) pottery kilns grouped densely beside one clay pit, and (3) caravan wells forming a curving arc along a mountain foothill spring line. Which classification names all three patterns and causes accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful point-distribution map cards, spatial-pattern diagnostic keys, and regional land-survey overlays on the desk, an archaeologist maps three feature layers across an arid basin: (1) ancient stone watchtowers spaced evenly 4 km apart along a flat frontier plain, (2) pottery kilns grouped densely beside one clay pit, and (3) caravan wells forming a curving arc along a mountain foothill spring line. Which classification names all three patterns and causes accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-density-totals-instruction", title: "Put population and area on a fair footing: worked example",
     skillId: S_aivoGeography10CompareDensityTotals, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-compare-density-totals","steps"],
@@ -731,10 +636,8 @@ const activities: Activity[] = [
   }, [
     "Comparing raw population totals across districts of unequal physical size creates optical illusions—a huge sprawling province can hold more people yet feel far emptier than a compact coastal district. Arithmetic population density (total population ÷ total land area) puts places on a fair spatial footing: District Valley holds the largest raw population (540,000) yet has the lowest density (540,000 ÷ 2,700 = 200 people/km²), whereas District Harbor holds only 180,000 people yet packs 1,200 people/km² (180,000 ÷ 150)—six times denser than Valley! Going deeper, physiological density (population ÷ arable land) exposes food-land pressure: District North and District Ridge share identical arithmetic density (300/km²), yet Ridge's steep terrain puts 2,000 people per arable km² versus North's 600. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing raw population totals across districts of unequal physical size creates optical illusions—a huge sprawling province can hold more people yet feel far emptier than a compact coastal district. Arithmetic population density (total population ÷ total land area) puts places on a fair spatial footing: District Valley holds the largest raw population (540,000) yet has the lowest density (540,000 ÷ 2,700 = 200 people/km²), whereas District Harbor holds only 180,000 people yet packs 1,200 people/km² (180,000 ÷ 150)—six times denser than Valley! Going deeper, physiological density (population ÷ arable land) exposes food-land pressure: District North and District Ridge share identical arithmetic density (300/km²), yet Ridge's steep terrain puts 2,000 people per arable km² versus North's 600. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing raw population totals across districts of unequal physical size creates optical illusions—a huge sprawling province can hold more people yet feel far emptier than a compact coastal district. Arithmetic population density (total population ÷ total land area) puts places on a fair spatial footing: District Valley holds the largest raw population (540,000) yet has the lowest density (540,000 ÷ 2,700 = 200 people/km²), whereas District Harbor holds only 180,000 people yet packs 1,200 people/km² (180,000 ÷ 150)—six times denser than Valley! Going deeper, physiological density (population ÷ arable land) exposes food-land pressure: District North and District Ridge share identical arithmetic density (300/km²), yet Ridge's steep terrain puts 2,000 people per arable km² versus North's 600. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful district population-area tables, arithmetic vs. physiological density worksheets, and choropleth map pairs mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing raw population totals across districts of unequal physical size creates optical illusions—a huge sprawling province can hold more people yet feel far emptier than a compact coastal district. Arithmetic population density (total population ÷ total land area) puts places on a fair spatial footing: District Valley holds the largest raw population (540,000) yet has the lowest density (540,000 ÷ 2,700 = 200 people/km²), whereas District Harbor holds only 180,000 people yet packs 1,200 people/km² (180,000 ÷ 150)—six times denser than Valley! Going deeper, physiological density (population ÷ arable land) exposes food-land pressure: District North and District Ridge share identical arithmetic density (300/km²), yet Ridge's steep terrain puts 2,000 people per arable km² versus North's 600.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-density-totals-guided", title: "Put population and area on a fair footing: guided practice",
     skillId: S_aivoGeography10CompareDensityTotals, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-compare-density-totals","steps"],
@@ -744,10 +647,8 @@ const activities: Activity[] = [
   }, [
     "Calculating arithmetic population density (people ÷ total km²) from the four-district table, which district is the most densely populated and which is the least densely populated? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Calculating arithmetic population density (people ÷ total km²) from the four-district table, which district is the most densely populated and which is the least densely populated? Answer with a single key word, number, tap, or card choice.",
-    "Calculating arithmetic population density (people ÷ total km²) from the four-district table, which district is the most densely populated and which is the least densely populated? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful district population-area tables, arithmetic vs. physiological density worksheets, and choropleth map pairs on the desk, calculating arithmetic population density (people ÷ total km²) from the four-district table, which district is the most densely populated and which is the least densely populated? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-density-totals-independent", title: "Put population and area on a fair footing: independent check",
     skillId: S_aivoGeography10CompareDensityTotals, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-density-totals"],
@@ -757,10 +658,8 @@ const activities: Activity[] = [
   }, [
     "District North (420,000 / 1,400 km²) and District Ridge (90,000 / 300 km²) share the exact same arithmetic density of 300 people/km². What hidden contrast appears when you compute physiological density (people ÷ arable km²)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "District North (420,000 / 1,400 km²) and District Ridge (90,000 / 300 km²) share the exact same arithmetic density of 300 people/km². What hidden contrast appears when you compute physiological density (people ÷ arable km²)? Answer with a single key word, number, tap, or card choice.",
-    "District North (420,000 / 1,400 km²) and District Ridge (90,000 / 300 km²) share the exact same arithmetic density of 300 people/km². What hidden contrast appears when you compute physiological density (people ÷ arable km²)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful district population-area tables, arithmetic vs. physiological density worksheets, and choropleth map pairs on the desk, district North (420,000 / 1,400 km²) and District Ridge (90,000 / 300 km²) share the exact same arithmetic density of 300 people/km². What hidden contrast appears when you compute physiological density (people ÷ arable km²)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-density-totals-match", title: "Put population and area on a fair footing: sort and match",
     skillId: S_aivoGeography10CompareDensityTotals, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-density-totals"],
@@ -775,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "Match each regional planning decision to whether raw population totals, arithmetic density, or physiological density is the best metric to guide it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each regional planning decision to whether raw population totals, arithmetic density, or physiological density is the best metric to guide it. Tap, slide, or name each matching pair.",
-    "Match each regional planning decision to whether raw population totals, arithmetic density, or physiological density is the best metric to guide it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful district population-area tables, arithmetic vs. physiological density worksheets, and choropleth map pairs on the desk, match each regional planning decision to whether raw population totals, arithmetic density, or physiological density is the best metric to guide it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-density-totals-check", title: "Put population and area on a fair footing: formative check",
     skillId: S_aivoGeography10CompareDensityTotals, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-density-totals","rubric-cards"],
@@ -788,10 +685,8 @@ const activities: Activity[] = [
   }, [
     "A civic blog publishes a shaded choropleth map using raw population totals and shades District Valley (540,000) dark red as 'severely overcrowded' while leaving District Harbor (180,000) pale yellow. Why is that map misleading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A civic blog publishes a shaded choropleth map using raw population totals and shades District Valley (540,000) dark red as 'severely overcrowded' while leaving District Harbor (180,000) pale yellow. Why is that map misleading? Answer with a single key word, number, tap, or card choice.",
-    "A civic blog publishes a shaded choropleth map using raw population totals and shades District Valley (540,000) dark red as 'severely overcrowded' while leaving District Harbor (180,000) pale yellow. Why is that map misleading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful district population-area tables, arithmetic vs. physiological density worksheets, and choropleth map pairs on the desk, a civic blog publishes a shaded choropleth map using raw population totals and shades District Valley (540,000) dark red as 'severely overcrowded' while leaving District Harbor (180,000) pale yellow. Why is that map misleading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-density-totals-reteach", title: "Put population and area on a fair footing: another way in",
     skillId: S_aivoGeography10CompareDensityTotals, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-compare-density-totals","steps"],
@@ -800,10 +695,8 @@ const activities: Activity[] = [
   }, [
     "Pick your denominator based on the question you are answering. Need to buy supplies, ballots, or vaccine doses? Use raw population totals—every person needs one unit regardless of district area. Need to judge crowding, transit feasibility, or choropleth shading across unequal territories? Divide population by total land area (arithmetic density). Need to evaluate pressure on local food-growing soil in mountainous or desert nations like Egypt or Japan? Divide population by arable land (physiological density). Follow the worked example step by step; replay or pause any part before continuing.",
     "Pick your denominator based on the question you are answering. Need to buy supplies, ballots, or vaccine doses? Use raw population totals—every person needs one unit regardless of district area. Need to judge crowding, transit feasibility, or choropleth shading across unequal territories? Divide population by total land area (arithmetic density). Need to evaluate pressure on local food-growing soil in mountainous or desert nations like Egypt or Japan? Divide population by arable land (physiological density). Listen or read along; use a key word, tap, or card when ready.",
-    "Pick your denominator based on the question you are answering. Need to buy supplies, ballots, or vaccine doses? Use raw population totals—every person needs one unit regardless of district area. Need to judge crowding, transit feasibility, or choropleth shading across unequal territories? Divide population by total land area (arithmetic density). Need to evaluate pressure on local food-growing soil in mountainous or desert nations like Egypt or Japan? Divide population by arable land (physiological density). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful district population-area tables, arithmetic vs. physiological density worksheets, and choropleth map pairs mirroring the lesson board while reading aloud; no response is required yet. Say: Pick your denominator based on the question you are answering. Need to buy supplies, ballots, or vaccine doses? Use raw population totals—every person needs one unit regardless of district area. Need to judge crowding, transit feasibility, or choropleth shading across unequal territories? Divide population by total land area (arithmetic density). Need to evaluate pressure on local food-growing soil in mountainous or desert nations like Egypt or Japan? Divide population by arable land (physiological density).",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-density-totals-transfer", title: "Put population and area on a fair footing: state emergency logistics office",
     skillId: S_aivoGeography10CompareDensityTotals, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -814,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "County Pine has 240,000 residents across 8,000 km² (30/km²), while County Bay has 160,000 residents across 200 km² (800/km²). Officials must both (a) ship one emergency radio per household and (b) decide where a single 2 km-radius walk-in cooling shelter reaches more residents. Which metric guides each decision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "County Pine has 240,000 residents across 8,000 km² (30/km²), while County Bay has 160,000 residents across 200 km² (800/km²). Officials must both (a) ship one emergency radio per household and (b) decide where a single 2 km-radius walk-in cooling shelter reaches more residents. Which metric guides each decision? Answer with a single key word, number, tap, or card choice.",
-    "County Pine has 240,000 residents across 8,000 km² (30/km²), while County Bay has 160,000 residents across 200 km² (800/km²). Officials must both (a) ship one emergency radio per household and (b) decide where a single 2 km-radius walk-in cooling shelter reaches more residents. Which metric guides each decision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful district population-area tables, arithmetic vs. physiological density worksheets, and choropleth map pairs on the desk, county Pine has 240,000 residents across 8,000 km² (30/km²), while County Bay has 160,000 residents across 200 km² (800/km²). Officials must both (a) ship one emergency radio per household and (b) decide where a single 2 km-radius walk-in cooling shelter reaches more residents. Which metric guides each decision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-density-totals-show", title: "Put population and area on a fair footing: show what you know",
     skillId: S_aivoGeography10CompareDensityTotals, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-density-totals","rubric-cards","help-cards"],
@@ -828,10 +719,8 @@ const activities: Activity[] = [
   }, [
     "Compare two island nations: Nation M has 6,000,000 people across 30,000 km² (6,000 km² arable); Nation N has 2,400,000 people across 4,000 km² (2,000 km² arable). Which calculation and comparison accurately weighs raw totals against both density types? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two island nations: Nation M has 6,000,000 people across 30,000 km² (6,000 km² arable); Nation N has 2,400,000 people across 4,000 km² (2,000 km² arable). Which calculation and comparison accurately weighs raw totals against both density types? Answer with a single key word, number, tap, or card choice.",
-    "Compare two island nations: Nation M has 6,000,000 people across 30,000 km² (6,000 km² arable); Nation N has 2,400,000 people across 4,000 km² (2,000 km² arable). Which calculation and comparison accurately weighs raw totals against both density types? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful district population-area tables, arithmetic vs. physiological density worksheets, and choropleth map pairs on the desk, compare two island nations: Nation M has 6,000,000 people across 30,000 km² (6,000 km² arable); Nation N has 2,400,000 people across 4,000 km² (2,000 km² arable). Which calculation and comparison accurately weighs raw totals against both density types? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-mental-maps-instruction", title: "Compare maps people carry in mind: worked example",
     skillId: S_aivoGeography10CompareMentalMaps, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-compare-mental-maps","steps"],
@@ -840,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "A mental map (cognitive map) is the internalized spatial representation a person carries in mind, shaped continuously by their daily activity space, travel mode, routine purposes, and perceived barriers. Comparing two people's accounts of the exact same 12 downtown blocks reveals that neither sketch is 'broken'—each maps selective spatial intelligence. The bus-commuting nurse magnifies pedestrian nodes, transit transfers, and sidewalk hazards (Kevin Lynch's paths, nodes, and landmarks) directly tied to walking safely to shifts, while leaving highway logistics blank; the suburban delivery driver maps interstate portals, low-clearance edges, and loading alleys precisely while compressing pedestrian civic spaces outside their driving route. Follow the worked example step by step; replay or pause any part before continuing.",
     "A mental map (cognitive map) is the internalized spatial representation a person carries in mind, shaped continuously by their daily activity space, travel mode, routine purposes, and perceived barriers. Comparing two people's accounts of the exact same 12 downtown blocks reveals that neither sketch is 'broken'—each maps selective spatial intelligence. The bus-commuting nurse magnifies pedestrian nodes, transit transfers, and sidewalk hazards (Kevin Lynch's paths, nodes, and landmarks) directly tied to walking safely to shifts, while leaving highway logistics blank; the suburban delivery driver maps interstate portals, low-clearance edges, and loading alleys precisely while compressing pedestrian civic spaces outside their driving route. Listen or read along; use a key word, tap, or card when ready.",
-    "A mental map (cognitive map) is the internalized spatial representation a person carries in mind, shaped continuously by their daily activity space, travel mode, routine purposes, and perceived barriers. Comparing two people's accounts of the exact same 12 downtown blocks reveals that neither sketch is 'broken'—each maps selective spatial intelligence. The bus-commuting nurse magnifies pedestrian nodes, transit transfers, and sidewalk hazards (Kevin Lynch's paths, nodes, and landmarks) directly tied to walking safely to shifts, while leaving highway logistics blank; the suburban delivery driver maps interstate portals, low-clearance edges, and loading alleys precisely while compressing pedestrian civic spaces outside their driving route. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired resident sketch-map accounts, Lynch five-element keys (paths, edges, districts, nodes, landmarks), and activity-space sheets mirroring the lesson board while reading aloud; no response is required yet. Say: A mental map (cognitive map) is the internalized spatial representation a person carries in mind, shaped continuously by their daily activity space, travel mode, routine purposes, and perceived barriers. Comparing two people's accounts of the exact same 12 downtown blocks reveals that neither sketch is 'broken'—each maps selective spatial intelligence. The bus-commuting nurse magnifies pedestrian nodes, transit transfers, and sidewalk hazards (Kevin Lynch's paths, nodes, and landmarks) directly tied to walking safely to shifts, while leaving highway logistics blank; the suburban delivery driver maps interstate portals, low-clearance edges, and loading alleys precisely while compressing pedestrian civic spaces outside their driving route.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-mental-maps-guided", title: "Compare maps people carry in mind: guided practice",
     skillId: S_aivoGeography10CompareMentalMaps, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-compare-mental-maps","steps"],
@@ -853,10 +740,8 @@ const activities: Activity[] = [
   }, [
     "Comparing Account A and Account B of Riverfront City's downtown, what explains why the nurse omitted interstate ramps while the delivery driver omitted the pedestrian plaza and library? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing Account A and Account B of Riverfront City's downtown, what explains why the nurse omitted interstate ramps while the delivery driver omitted the pedestrian plaza and library? Answer with a single key word, number, tap, or card choice.",
-    "Comparing Account A and Account B of Riverfront City's downtown, what explains why the nurse omitted interstate ramps while the delivery driver omitted the pedestrian plaza and library? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired resident sketch-map accounts, Lynch five-element keys (paths, edges, districts, nodes, landmarks), and activity-space sheets on the desk, comparing Account A and Account B of Riverfront City's downtown, what explains why the nurse omitted interstate ramps while the delivery driver omitted the pedestrian plaza and library? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-mental-maps-independent", title: "Compare maps people carry in mind: independent check",
     skillId: S_aivoGeography10CompareMentalMaps, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-mental-maps"],
@@ -866,10 +751,8 @@ const activities: Activity[] = [
   }, [
     "In Account B, why does the delivery driver mark the 3.1-meter railroad overpass prominently even though the hospital nurse never mentions it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Account B, why does the delivery driver mark the 3.1-meter railroad overpass prominently even though the hospital nurse never mentions it? Answer with a single key word, number, tap, or card choice.",
-    "In Account B, why does the delivery driver mark the 3.1-meter railroad overpass prominently even though the hospital nurse never mentions it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired resident sketch-map accounts, Lynch five-element keys (paths, edges, districts, nodes, landmarks), and activity-space sheets on the desk, in Account B, why does the delivery driver mark the 3.1-meter railroad overpass prominently even though the hospital nurse never mentions it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-mental-maps-match", title: "Compare maps people carry in mind: sort and match",
     skillId: S_aivoGeography10CompareMentalMaps, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-mental-maps"],
@@ -884,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "Match each detail from the two Riverfront City mental maps to the cognitive-geography element or factor it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each detail from the two Riverfront City mental maps to the cognitive-geography element or factor it demonstrates. Tap, slide, or name each matching pair.",
-    "Match each detail from the two Riverfront City mental maps to the cognitive-geography element or factor it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired resident sketch-map accounts, Lynch five-element keys (paths, edges, districts, nodes, landmarks), and activity-space sheets on the desk, match each detail from the two Riverfront City mental maps to the cognitive-geography element or factor it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-mental-maps-check", title: "Compare maps people carry in mind: formative check",
     skillId: S_aivoGeography10CompareMentalMaps, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-mental-maps","rubric-cards"],
@@ -897,10 +778,8 @@ const activities: Activity[] = [
   }, [
     "A city planning intern dismisses Account A as inaccurate because the nurse drew the four blocks near the hospital twice as large as the warehouse district. How should a senior geographer interpret that distortion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city planning intern dismisses Account A as inaccurate because the nurse drew the four blocks near the hospital twice as large as the warehouse district. How should a senior geographer interpret that distortion? Answer with a single key word, number, tap, or card choice.",
-    "A city planning intern dismisses Account A as inaccurate because the nurse drew the four blocks near the hospital twice as large as the warehouse district. How should a senior geographer interpret that distortion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired resident sketch-map accounts, Lynch five-element keys (paths, edges, districts, nodes, landmarks), and activity-space sheets on the desk, a city planning intern dismisses Account A as inaccurate because the nurse drew the four blocks near the hospital twice as large as the warehouse district. How should a senior geographer interpret that distortion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-mental-maps-reteach", title: "Compare maps people carry in mind: another way in",
     skillId: S_aivoGeography10CompareMentalMaps, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-compare-mental-maps","steps"],
@@ -909,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "When comparing two mental maps of the same place, never grade one sketch against a GIS street grid as 'right' or 'wrong.' Instead run a three-part comparison: (1) Shared anchors—which prominent landmarks or paths appear on both maps? (2) Divergent details and scale—what does Person A enlarge or omit compared to Person B? (3) Geographic cause—link those differences straight back to activity space, mobility mode (bus, wheelchair, bike, truck), work schedule, or safety concerns. Follow the worked example step by step; replay or pause any part before continuing.",
     "When comparing two mental maps of the same place, never grade one sketch against a GIS street grid as 'right' or 'wrong.' Instead run a three-part comparison: (1) Shared anchors—which prominent landmarks or paths appear on both maps? (2) Divergent details and scale—what does Person A enlarge or omit compared to Person B? (3) Geographic cause—link those differences straight back to activity space, mobility mode (bus, wheelchair, bike, truck), work schedule, or safety concerns. Listen or read along; use a key word, tap, or card when ready.",
-    "When comparing two mental maps of the same place, never grade one sketch against a GIS street grid as 'right' or 'wrong.' Instead run a three-part comparison: (1) Shared anchors—which prominent landmarks or paths appear on both maps? (2) Divergent details and scale—what does Person A enlarge or omit compared to Person B? (3) Geographic cause—link those differences straight back to activity space, mobility mode (bus, wheelchair, bike, truck), work schedule, or safety concerns. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired resident sketch-map accounts, Lynch five-element keys (paths, edges, districts, nodes, landmarks), and activity-space sheets mirroring the lesson board while reading aloud; no response is required yet. Say: When comparing two mental maps of the same place, never grade one sketch against a GIS street grid as 'right' or 'wrong.' Instead run a three-part comparison: (1) Shared anchors—which prominent landmarks or paths appear on both maps? (2) Divergent details and scale—what does Person A enlarge or omit compared to Person B? (3) Geographic cause—link those differences straight back to activity space, mobility mode (bus, wheelchair, bike, truck), work schedule, or safety concerns.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-mental-maps-transfer", title: "Compare maps people carry in mind: high-school campus accessibility audit",
     skillId: S_aivoGeography10CompareMentalMaps, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -923,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "Two students sketch the same high-school campus: a student who uses a motorized wheelchair maps every elevator, automatic door button, smooth curb ramp, and crowded narrow hallway bottleneck, whereas a cross-country runner sketches exterior stair shortcuts, track gates, and athletic fields while omitting elevators. What insight does pairing both mental maps give school planners? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two students sketch the same high-school campus: a student who uses a motorized wheelchair maps every elevator, automatic door button, smooth curb ramp, and crowded narrow hallway bottleneck, whereas a cross-country runner sketches exterior stair shortcuts, track gates, and athletic fields while omitting elevators. What insight does pairing both mental maps give school planners? Answer with a single key word, number, tap, or card choice.",
-    "Two students sketch the same high-school campus: a student who uses a motorized wheelchair maps every elevator, automatic door button, smooth curb ramp, and crowded narrow hallway bottleneck, whereas a cross-country runner sketches exterior stair shortcuts, track gates, and athletic fields while omitting elevators. What insight does pairing both mental maps give school planners? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired resident sketch-map accounts, Lynch five-element keys (paths, edges, districts, nodes, landmarks), and activity-space sheets on the desk, two students sketch the same high-school campus: a student who uses a motorized wheelchair maps every elevator, automatic door button, smooth curb ramp, and crowded narrow hallway bottleneck, whereas a cross-country runner sketches exterior stair shortcuts, track gates, and athletic fields while omitting elevators. What insight does pairing both mental maps give school planners? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-mental-maps-show", title: "Compare maps people carry in mind: show what you know",
     skillId: S_aivoGeography10CompareMentalMaps, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-mental-maps","rubric-cards","help-cards"],
@@ -937,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "Planners collect mental maps of a coastal town from a year-round commercial fisher (highlights tide channels, boatyard cranes, bait shop, storm flood markers; leaves out resort hotels) and a weekend tourist (highlights boardwalk cafes, beach parking lots, lighthouse; leaves out working docks). Which explanation analyzes their differences rigorously? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Planners collect mental maps of a coastal town from a year-round commercial fisher (highlights tide channels, boatyard cranes, bait shop, storm flood markers; leaves out resort hotels) and a weekend tourist (highlights boardwalk cafes, beach parking lots, lighthouse; leaves out working docks). Which explanation analyzes their differences rigorously? Answer with a single key word, number, tap, or card choice.",
-    "Planners collect mental maps of a coastal town from a year-round commercial fisher (highlights tide channels, boatyard cranes, bait shop, storm flood markers; leaves out resort hotels) and a weekend tourist (highlights boardwalk cafes, beach parking lots, lighthouse; leaves out working docks). Which explanation analyzes their differences rigorously? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired resident sketch-map accounts, Lynch five-element keys (paths, edges, districts, nodes, landmarks), and activity-space sheets on the desk, planners collect mental maps of a coastal town from a year-round commercial fisher (highlights tide channels, boatyard cranes, bait shop, storm flood markers; leaves out resort hotels) and a weekend tourist (highlights boardwalk cafes, beach parking lots, lighthouse; leaves out working docks). Which explanation analyzes their differences rigorously? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-urban-models-instruction", title: "Test a city diagram against neighborhoods: worked example",
     skillId: S_aivoGeography10CompareUrbanModels, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-compare-urban-models","steps"],
@@ -949,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "Urban geographers test classic land-use models against real cities as competing hypotheses rather than assuming one diagram fits everywhere. Ernest Burgess's Concentric Zone Model predicts neat circular rings radiating outward by bid-rent and age of housing (CBD -> transition zone -> working-class -> middle-class -> commuter ring). Homer Hoyt's Sector Model improves on circles where transport corridors and amenities steer land use into pie-shaped wedges—matching Portview's 14 km northwest rail-river industrial wedge and northeast bluff high-income corridor far better than Burgess's rings. Yet even Hoyt's single-CBD sector diagram breaks down at Portview's western beltway interchange, where a standalone tech-and-medical edge city confirms Harris and Ullman's Multiple Nuclei Model. Follow the worked example step by step; replay or pause any part before continuing.",
     "Urban geographers test classic land-use models against real cities as competing hypotheses rather than assuming one diagram fits everywhere. Ernest Burgess's Concentric Zone Model predicts neat circular rings radiating outward by bid-rent and age of housing (CBD -> transition zone -> working-class -> middle-class -> commuter ring). Homer Hoyt's Sector Model improves on circles where transport corridors and amenities steer land use into pie-shaped wedges—matching Portview's 14 km northwest rail-river industrial wedge and northeast bluff high-income corridor far better than Burgess's rings. Yet even Hoyt's single-CBD sector diagram breaks down at Portview's western beltway interchange, where a standalone tech-and-medical edge city confirms Harris and Ullman's Multiple Nuclei Model. Listen or read along; use a key word, tap, or card when ready.",
-    "Urban geographers test classic land-use models against real cities as competing hypotheses rather than assuming one diagram fits everywhere. Ernest Burgess's Concentric Zone Model predicts neat circular rings radiating outward by bid-rent and age of housing (CBD -> transition zone -> working-class -> middle-class -> commuter ring). Homer Hoyt's Sector Model improves on circles where transport corridors and amenities steer land use into pie-shaped wedges—matching Portview's 14 km northwest rail-river industrial wedge and northeast bluff high-income corridor far better than Burgess's rings. Yet even Hoyt's single-CBD sector diagram breaks down at Portview's western beltway interchange, where a standalone tech-and-medical edge city confirms Harris and Ullman's Multiple Nuclei Model. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Burgess concentric-zone diagrams, Hoyt sector wedges, Harris-Ullman multiple-nuclei overlays, and city transect profiles mirroring the lesson board while reading aloud; no response is required yet. Say: Urban geographers test classic land-use models against real cities as competing hypotheses rather than assuming one diagram fits everywhere. Ernest Burgess's Concentric Zone Model predicts neat circular rings radiating outward by bid-rent and age of housing (CBD -> transition zone -> working-class -> middle-class -> commuter ring). Homer Hoyt's Sector Model improves on circles where transport corridors and amenities steer land use into pie-shaped wedges—matching Portview's 14 km northwest rail-river industrial wedge and northeast bluff high-income corridor far better than Burgess's rings. Yet even Hoyt's single-CBD sector diagram breaks down at Portview's western beltway interchange, where a standalone tech-and-medical edge city confirms Harris and Ullman's Multiple Nuclei Model.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-urban-models-guided", title: "Test a city diagram against neighborhoods: guided practice",
     skillId: S_aivoGeography10CompareUrbanModels, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-compare-urban-models","steps"],
@@ -962,10 +833,8 @@ const activities: Activity[] = [
   }, [
     "Testing Burgess's Concentric Zone Model against Hoyt's Sector Model on Portview Metro, which mapped feature favors the Sector Model over concentric rings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Testing Burgess's Concentric Zone Model against Hoyt's Sector Model on Portview Metro, which mapped feature favors the Sector Model over concentric rings? Answer with a single key word, number, tap, or card choice.",
-    "Testing Burgess's Concentric Zone Model against Hoyt's Sector Model on Portview Metro, which mapped feature favors the Sector Model over concentric rings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Burgess concentric-zone diagrams, Hoyt sector wedges, Harris-Ullman multiple-nuclei overlays, and city transect profiles on the desk, testing Burgess's Concentric Zone Model against Hoyt's Sector Model on Portview Metro, which mapped feature favors the Sector Model over concentric rings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-urban-models-independent", title: "Test a city diagram against neighborhoods: independent check",
     skillId: S_aivoGeography10CompareUrbanModels, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-urban-models"],
@@ -975,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "Even though Hoyt's Sector Model fits Portview's industrial and bluff corridors better than concentric rings, where does the Sector Model itself break down in the transect audit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Even though Hoyt's Sector Model fits Portview's industrial and bluff corridors better than concentric rings, where does the Sector Model itself break down in the transect audit? Answer with a single key word, number, tap, or card choice.",
-    "Even though Hoyt's Sector Model fits Portview's industrial and bluff corridors better than concentric rings, where does the Sector Model itself break down in the transect audit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Burgess concentric-zone diagrams, Hoyt sector wedges, Harris-Ullman multiple-nuclei overlays, and city transect profiles on the desk, even though Hoyt's Sector Model fits Portview's industrial and bluff corridors better than concentric rings, where does the Sector Model itself break down in the transect audit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-urban-models-match", title: "Test a city diagram against neighborhoods: sort and match",
     skillId: S_aivoGeography10CompareUrbanModels, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-urban-models"],
@@ -993,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "Match each land-use pattern in Portview Metro to the urban structure model that best explains it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each land-use pattern in Portview Metro to the urban structure model that best explains it. Tap, slide, or name each matching pair.",
-    "Match each land-use pattern in Portview Metro to the urban structure model that best explains it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Burgess concentric-zone diagrams, Hoyt sector wedges, Harris-Ullman multiple-nuclei overlays, and city transect profiles on the desk, match each land-use pattern in Portview Metro to the urban structure model that best explains it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-urban-models-check", title: "Test a city diagram against neighborhoods: formative check",
     skillId: S_aivoGeography10CompareUrbanModels, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-urban-models","rubric-cards"],
@@ -1006,10 +871,8 @@ const activities: Activity[] = [
   }, [
     "A student tests Burgess's 1925 Chicago model on a rapidly growing post-1970 Sun Belt city like Phoenix or Atlanta and finds low-density highway office parks scattered across five suburban freeway junctions. Why does Burgess's model fit poorly there? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student tests Burgess's 1925 Chicago model on a rapidly growing post-1970 Sun Belt city like Phoenix or Atlanta and finds low-density highway office parks scattered across five suburban freeway junctions. Why does Burgess's model fit poorly there? Answer with a single key word, number, tap, or card choice.",
-    "A student tests Burgess's 1925 Chicago model on a rapidly growing post-1970 Sun Belt city like Phoenix or Atlanta and finds low-density highway office parks scattered across five suburban freeway junctions. Why does Burgess's model fit poorly there? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Burgess concentric-zone diagrams, Hoyt sector wedges, Harris-Ullman multiple-nuclei overlays, and city transect profiles on the desk, a student tests Burgess's 1925 Chicago model on a rapidly growing post-1970 Sun Belt city like Phoenix or Atlanta and finds low-density highway office parks scattered across five suburban freeway junctions. Why does Burgess's model fit poorly there? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-urban-models-reteach", title: "Test a city diagram against neighborhoods: another way in",
     skillId: S_aivoGeography10CompareUrbanModels, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-compare-urban-models","steps"],
@@ -1018,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "Compare urban structure models like a three-step diagnostic test on any real city map: (1) Check Concentric Rings—do housing age and density still step down broadly from the historic CBD? (2) Check Sectors—do railways, rivers, highways, or scenic ridges pull factories and affluent housing into outward wedges? (3) Check Multiple Nuclei—have airports, universities, or beltway interchanges spawned independent job centers? Pointing out BOTH where the stronger model fits AND where real geography breaks it is peak AP urban analysis. Follow the worked example step by step; replay or pause any part before continuing.",
     "Compare urban structure models like a three-step diagnostic test on any real city map: (1) Check Concentric Rings—do housing age and density still step down broadly from the historic CBD? (2) Check Sectors—do railways, rivers, highways, or scenic ridges pull factories and affluent housing into outward wedges? (3) Check Multiple Nuclei—have airports, universities, or beltway interchanges spawned independent job centers? Pointing out BOTH where the stronger model fits AND where real geography breaks it is peak AP urban analysis. Listen or read along; use a key word, tap, or card when ready.",
-    "Compare urban structure models like a three-step diagnostic test on any real city map: (1) Check Concentric Rings—do housing age and density still step down broadly from the historic CBD? (2) Check Sectors—do railways, rivers, highways, or scenic ridges pull factories and affluent housing into outward wedges? (3) Check Multiple Nuclei—have airports, universities, or beltway interchanges spawned independent job centers? Pointing out BOTH where the stronger model fits AND where real geography breaks it is peak AP urban analysis. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Burgess concentric-zone diagrams, Hoyt sector wedges, Harris-Ullman multiple-nuclei overlays, and city transect profiles mirroring the lesson board while reading aloud; no response is required yet. Say: Compare urban structure models like a three-step diagnostic test on any real city map: (1) Check Concentric Rings—do housing age and density still step down broadly from the historic CBD? (2) Check Sectors—do railways, rivers, highways, or scenic ridges pull factories and affluent housing into outward wedges? (3) Check Multiple Nuclei—have airports, universities, or beltway interchanges spawned independent job centers? Pointing out BOTH where the stronger model fits AND where real geography breaks it is peak AP urban analysis.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-urban-models-transfer", title: "Test a city diagram against neighborhoods: metropolitan transit planning workshop",
     skillId: S_aivoGeography10CompareUrbanModels, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -1032,10 +893,8 @@ const activities: Activity[] = [
   }, [
     "In a Latin American metropolis (following the Griffin–Ford model), an elite commercial spine runs outward from the historic central plaza to a suburban mall, flanked by high-income residential sectors, while self-built informal settlements ring the steep outer periphery. How does testing North American concentric rings against this city reveal a key regional inversion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a Latin American metropolis (following the Griffin–Ford model), an elite commercial spine runs outward from the historic central plaza to a suburban mall, flanked by high-income residential sectors, while self-built informal settlements ring the steep outer periphery. How does testing North American concentric rings against this city reveal a key regional inversion? Answer with a single key word, number, tap, or card choice.",
-    "In a Latin American metropolis (following the Griffin–Ford model), an elite commercial spine runs outward from the historic central plaza to a suburban mall, flanked by high-income residential sectors, while self-built informal settlements ring the steep outer periphery. How does testing North American concentric rings against this city reveal a key regional inversion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Burgess concentric-zone diagrams, Hoyt sector wedges, Harris-Ullman multiple-nuclei overlays, and city transect profiles on the desk, in a Latin American metropolis (following the Griffin–Ford model), an elite commercial spine runs outward from the historic central plaza to a suburban mall, flanked by high-income residential sectors, while self-built informal settlements ring the steep outer periphery. How does testing North American concentric rings against this city reveal a key regional inversion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-compare-urban-models-show", title: "Test a city diagram against neighborhoods: show what you know",
     skillId: S_aivoGeography10CompareUrbanModels, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-compare-urban-models","rubric-cards","help-cards"],
@@ -1046,10 +905,8 @@ const activities: Activity[] = [
   }, [
     "Auditing a real port city, a team finds: (a) a dense downtown harbor core; (b) warehouses stretching east along a rail valley; (c) affluent homes climbing west along mountain views; and (d) an independent aerospace-airport hub 20 km south. Which conclusion evaluates competing models most rigorously? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Auditing a real port city, a team finds: (a) a dense downtown harbor core; (b) warehouses stretching east along a rail valley; (c) affluent homes climbing west along mountain views; and (d) an independent aerospace-airport hub 20 km south. Which conclusion evaluates competing models most rigorously? Answer with a single key word, number, tap, or card choice.",
-    "Auditing a real port city, a team finds: (a) a dense downtown harbor core; (b) warehouses stretching east along a rail valley; (c) affluent homes climbing west along mountain views; and (d) an independent aerospace-airport hub 20 km south. Which conclusion evaluates competing models most rigorously? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Burgess concentric-zone diagrams, Hoyt sector wedges, Harris-Ullman multiple-nuclei overlays, and city transect profiles on the desk, auditing a real port city, a team finds: (a) a dense downtown harbor core; (b) warehouses stretching east along a rail valley; (c) affluent homes climbing west along mountain views; and (d) an independent aerospace-airport hub 20 km south. Which conclusion evaluates competing models most rigorously? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-conduct-field-survey-instruction", title: "Collect observations at several locations: worked example",
     skillId: S_aivoGeography10ConductFieldSurvey, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-conduct-field-survey","steps"],
@@ -1058,10 +915,8 @@ const activities: Activity[] = [
   }, [
     "Primary geographic fieldwork generates original spatial data that maps cannot reveal from satellite imagery alone—provided observers apply a strict, standardized counting rule across every site. In this downtown pedestrian survey, holding observation length (15 minutes), weather, sightlines, and commute times constant allows valid site-to-site comparison: mapped proportional symbols clearly cluster heavy weekday rush-hour foot traffic at the Light-Rail Station (mean 154) and High School–Library hub (mean 128), while flagging safety risk at Corner B where half of walkers cross mid-block without signals. Equally vital is honoring the survey's sampling limits: two clear weekday commute windows cannot prove weekend market foot traffic or rainy-winter totals. Follow the worked example step by step; replay or pause any part before continuing.",
     "Primary geographic fieldwork generates original spatial data that maps cannot reveal from satellite imagery alone—provided observers apply a strict, standardized counting rule across every site. In this downtown pedestrian survey, holding observation length (15 minutes), weather, sightlines, and commute times constant allows valid site-to-site comparison: mapped proportional symbols clearly cluster heavy weekday rush-hour foot traffic at the Light-Rail Station (mean 154) and High School–Library hub (mean 128), while flagging safety risk at Corner B where half of walkers cross mid-block without signals. Equally vital is honoring the survey's sampling limits: two clear weekday commute windows cannot prove weekend market foot traffic or rainy-winter totals. Listen or read along; use a key word, tap, or card when ready.",
-    "Primary geographic fieldwork generates original spatial data that maps cannot reveal from satellite imagery alone—provided observers apply a strict, standardized counting rule across every site. In this downtown pedestrian survey, holding observation length (15 minutes), weather, sightlines, and commute times constant allows valid site-to-site comparison: mapped proportional symbols clearly cluster heavy weekday rush-hour foot traffic at the Light-Rail Station (mean 154) and High School–Library hub (mean 128), while flagging safety risk at Corner B where half of walkers cross mid-block without signals. Equally vital is honoring the survey's sampling limits: two clear weekday commute windows cannot prove weekend market foot traffic or rainy-winter totals. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful standardized field-tally clipboards, intersection base maps, and spatial-sampling protocol cards mirroring the lesson board while reading aloud; no response is required yet. Say: Primary geographic fieldwork generates original spatial data that maps cannot reveal from satellite imagery alone—provided observers apply a strict, standardized counting rule across every site. In this downtown pedestrian survey, holding observation length (15 minutes), weather, sightlines, and commute times constant allows valid site-to-site comparison: mapped proportional symbols clearly cluster heavy weekday rush-hour foot traffic at the Light-Rail Station (mean 154) and High School–Library hub (mean 128), while flagging safety risk at Corner B where half of walkers cross mid-block without signals. Equally vital is honoring the survey's sampling limits: two clear weekday commute windows cannot prove weekend market foot traffic or rainy-winter totals.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-conduct-field-survey-guided", title: "Collect observations at several locations: guided practice",
     skillId: S_aivoGeography10ConductFieldSurvey, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-conduct-field-survey","steps"],
@@ -1071,10 +926,8 @@ const activities: Activity[] = [
   }, [
     "Why did the survey team require every observer to count for an identical 15-minute window at 8:15 a.m. and 4:15 p.m. on Tuesday and Thursday rather than letting each observer pick any convenient hour? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did the survey team require every observer to count for an identical 15-minute window at 8:15 a.m. and 4:15 p.m. on Tuesday and Thursday rather than letting each observer pick any convenient hour? Answer with a single key word, number, tap, or card choice.",
-    "Why did the survey team require every observer to count for an identical 15-minute window at 8:15 a.m. and 4:15 p.m. on Tuesday and Thursday rather than letting each observer pick any convenient hour? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standardized field-tally clipboards, intersection base maps, and spatial-sampling protocol cards on the desk, why did the survey team require every observer to count for an identical 15-minute window at 8:15 a.m. and 4:15 p.m. on Tuesday and Thursday rather than letting each observer pick any convenient hour? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-conduct-field-survey-independent", title: "Collect observations at several locations: independent check",
     skillId: S_aivoGeography10ConductFieldSurvey, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-conduct-field-survey"],
@@ -1084,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "Which conclusion is well-supported by mapping the four-corner field survey results, without overclaiming beyond the data collected? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which conclusion is well-supported by mapping the four-corner field survey results, without overclaiming beyond the data collected? Answer with a single key word, number, tap, or card choice.",
-    "Which conclusion is well-supported by mapping the four-corner field survey results, without overclaiming beyond the data collected? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standardized field-tally clipboards, intersection base maps, and spatial-sampling protocol cards on the desk, which conclusion is well-supported by mapping the four-corner field survey results, without overclaiming beyond the data collected? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-conduct-field-survey-match", title: "Collect observations at several locations: sort and match",
     skillId: S_aivoGeography10ConductFieldSurvey, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-conduct-field-survey"],
@@ -1102,10 +953,8 @@ const activities: Activity[] = [
   }, [
     "Match each methodological step or limitation in the downtown foot-traffic survey to its fieldwork principle. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each methodological step or limitation in the downtown foot-traffic survey to its fieldwork principle. Tap, slide, or name each matching pair.",
-    "Match each methodological step or limitation in the downtown foot-traffic survey to its fieldwork principle. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful standardized field-tally clipboards, intersection base maps, and spatial-sampling protocol cards on the desk, match each methodological step or limitation in the downtown foot-traffic survey to its fieldwork principle. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-conduct-field-survey-check", title: "Collect observations at several locations: formative check",
     skillId: S_aivoGeography10ConductFieldSurvey, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-conduct-field-survey","rubric-cards"],
@@ -1115,10 +964,8 @@ const activities: Activity[] = [
   }, [
     "One observer counted cyclists riding on the street at Corner A while another observer counted only walkers on the sidewalk at Corner C. How does that inconsistency damage the final map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "One observer counted cyclists riding on the street at Corner A while another observer counted only walkers on the sidewalk at Corner C. How does that inconsistency damage the final map? Answer with a single key word, number, tap, or card choice.",
-    "One observer counted cyclists riding on the street at Corner A while another observer counted only walkers on the sidewalk at Corner C. How does that inconsistency damage the final map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standardized field-tally clipboards, intersection base maps, and spatial-sampling protocol cards on the desk, one observer counted cyclists riding on the street at Corner A while another observer counted only walkers on the sidewalk at Corner C. How does that inconsistency damage the final map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-conduct-field-survey-reteach", title: "Collect observations at several locations: another way in",
     skillId: S_aivoGeography10ConductFieldSurvey, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-conduct-field-survey","steps"],
@@ -1127,10 +974,8 @@ const activities: Activity[] = [
   }, [
     "A trustworthy geographic field survey rests on three pillars: (1) Common Rule—every observer uses the exact same definition of what counts, the same duration, and matched time windows; (2) Spatial Mapping—plot your averages on a base map beside land uses (transit stops, schools, factories) to spot why counts cluster; (3) Honest Scope—state clearly what your mapped pattern supports (such as weekday commute demand) and what extra sampling (weekends, night, winter) would be needed before generalizing further. Follow the worked example step by step; replay or pause any part before continuing.",
     "A trustworthy geographic field survey rests on three pillars: (1) Common Rule—every observer uses the exact same definition of what counts, the same duration, and matched time windows; (2) Spatial Mapping—plot your averages on a base map beside land uses (transit stops, schools, factories) to spot why counts cluster; (3) Honest Scope—state clearly what your mapped pattern supports (such as weekday commute demand) and what extra sampling (weekends, night, winter) would be needed before generalizing further. Listen or read along; use a key word, tap, or card when ready.",
-    "A trustworthy geographic field survey rests on three pillars: (1) Common Rule—every observer uses the exact same definition of what counts, the same duration, and matched time windows; (2) Spatial Mapping—plot your averages on a base map beside land uses (transit stops, schools, factories) to spot why counts cluster; (3) Honest Scope—state clearly what your mapped pattern supports (such as weekday commute demand) and what extra sampling (weekends, night, winter) would be needed before generalizing further. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful standardized field-tally clipboards, intersection base maps, and spatial-sampling protocol cards mirroring the lesson board while reading aloud; no response is required yet. Say: A trustworthy geographic field survey rests on three pillars: (1) Common Rule—every observer uses the exact same definition of what counts, the same duration, and matched time windows; (2) Spatial Mapping—plot your averages on a base map beside land uses (transit stops, schools, factories) to spot why counts cluster; (3) Honest Scope—state clearly what your mapped pattern supports (such as weekday commute demand) and what extra sampling (weekends, night, winter) would be needed before generalizing further.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-conduct-field-survey-transfer", title: "Collect observations at several locations: campus storm-drain litter audit",
     skillId: S_aivoGeography10ConductFieldSurvey, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -1141,10 +986,8 @@ const activities: Activity[] = [
   }, [
     "A high-school geography class maps plastic litter along four campus paths using a 50-meter tape and a shared rule counting only items larger than a bottle cap after lunch on Monday and Wednesday: Cafeteria Walkway averaged 46 pieces, Bus Loop averaged 39, Science Courtyard averaged 6, and Track Bleachers averaged 28. Which claim stays disciplined to this survey? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A high-school geography class maps plastic litter along four campus paths using a 50-meter tape and a shared rule counting only items larger than a bottle cap after lunch on Monday and Wednesday: Cafeteria Walkway averaged 46 pieces, Bus Loop averaged 39, Science Courtyard averaged 6, and Track Bleachers averaged 28. Which claim stays disciplined to this survey? Answer with a single key word, number, tap, or card choice.",
-    "A high-school geography class maps plastic litter along four campus paths using a 50-meter tape and a shared rule counting only items larger than a bottle cap after lunch on Monday and Wednesday: Cafeteria Walkway averaged 46 pieces, Bus Loop averaged 39, Science Courtyard averaged 6, and Track Bleachers averaged 28. Which claim stays disciplined to this survey? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standardized field-tally clipboards, intersection base maps, and spatial-sampling protocol cards on the desk, a high-school geography class maps plastic litter along four campus paths using a 50-meter tape and a shared rule counting only items larger than a bottle cap after lunch on Monday and Wednesday: Cafeteria Walkway averaged 46 pieces, Bus Loop averaged 39, Science Courtyard averaged 6, and Track Bleachers averaged 28. Which claim stays disciplined to this survey? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-conduct-field-survey-show", title: "Collect observations at several locations: show what you know",
     skillId: S_aivoGeography10ConductFieldSurvey, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-conduct-field-survey","rubric-cards","help-cards"],
@@ -1155,10 +998,8 @@ const activities: Activity[] = [
   }, [
     "Students count occupied bike-rack spaces across five neighborhood parks at 10:00 a.m. on two sunny Saturdays and map three times more bikes at lakeside trail parks than interior residential parks. A councilor asks if this proves commuters ride bikes to work through the lakeside parks on Mondays. How should the team reply? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students count occupied bike-rack spaces across five neighborhood parks at 10:00 a.m. on two sunny Saturdays and map three times more bikes at lakeside trail parks than interior residential parks. A councilor asks if this proves commuters ride bikes to work through the lakeside parks on Mondays. How should the team reply? Answer with a single key word, number, tap, or card choice.",
-    "Students count occupied bike-rack spaces across five neighborhood parks at 10:00 a.m. on two sunny Saturdays and map three times more bikes at lakeside trail parks than interior residential parks. A councilor asks if this proves commuters ride bikes to work through the lakeside parks on Mondays. How should the team reply? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful standardized field-tally clipboards, intersection base maps, and spatial-sampling protocol cards on the desk, students count occupied bike-rack spaces across five neighborhood parks at 10:00 a.m. on two sunny Saturdays and map three times more bikes at lakeside trail parks than interior residential parks. A councilor asks if this proves commuters ride bikes to work through the lakeside parks on Mondays. How should the team reply? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-diagram-cycle-coupling-instruction", title: "Trace water and carbon through a landscape: worked example",
     skillId: S_aivoGeography10DiagramCycleCoupling, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-diagram-cycle-coupling","steps"],
@@ -1167,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Earth's carbon and water cycles do not run on separate tracks; they are tightly coupled across every watershed so that altering water movement immediately reroutes carbon flows. Inside living trees, transpiration and photosynthesis share the exact same leaf pores (stomata): when drought limits soil water, forests absorb less atmospheric carbon. Across soils and wetlands, high water tables keep peat oxygen-starved so carbon stays locked underground for millennia, while flowing streams carry dissolved organic carbon seaward. Human land-use shifts disrupt both cycles simultaneously—draining a peatland for farmland lowers water storage and exposes ancient peat to oxygen (turning a sink into a CO2 source), while clear-cutting upland slopes cuts evapotranspiration and washes soil carbon into floodwaters. Follow the worked example step by step; replay or pause any part before continuing.",
     "Earth's carbon and water cycles do not run on separate tracks; they are tightly coupled across every watershed so that altering water movement immediately reroutes carbon flows. Inside living trees, transpiration and photosynthesis share the exact same leaf pores (stomata): when drought limits soil water, forests absorb less atmospheric carbon. Across soils and wetlands, high water tables keep peat oxygen-starved so carbon stays locked underground for millennia, while flowing streams carry dissolved organic carbon seaward. Human land-use shifts disrupt both cycles simultaneously—draining a peatland for farmland lowers water storage and exposes ancient peat to oxygen (turning a sink into a CO2 source), while clear-cutting upland slopes cuts evapotranspiration and washes soil carbon into floodwaters. Listen or read along; use a key word, tap, or card when ready.",
-    "Earth's carbon and water cycles do not run on separate tracks; they are tightly coupled across every watershed so that altering water movement immediately reroutes carbon flows. Inside living trees, transpiration and photosynthesis share the exact same leaf pores (stomata): when drought limits soil water, forests absorb less atmospheric carbon. Across soils and wetlands, high water tables keep peat oxygen-starved so carbon stays locked underground for millennia, while flowing streams carry dissolved organic carbon seaward. Human land-use shifts disrupt both cycles simultaneously—draining a peatland for farmland lowers water storage and exposes ancient peat to oxygen (turning a sink into a CO2 source), while clear-cutting upland slopes cuts evapotranspiration and washes soil carbon into floodwaters. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coupled carbon-water watershed diagrams, peatland-profile overlays, and biogeochemical feedback cards mirroring the lesson board while reading aloud; no response is required yet. Say: Earth's carbon and water cycles do not run on separate tracks; they are tightly coupled across every watershed so that altering water movement immediately reroutes carbon flows. Inside living trees, transpiration and photosynthesis share the exact same leaf pores (stomata): when drought limits soil water, forests absorb less atmospheric carbon. Across soils and wetlands, high water tables keep peat oxygen-starved so carbon stays locked underground for millennia, while flowing streams carry dissolved organic carbon seaward. Human land-use shifts disrupt both cycles simultaneously—draining a peatland for farmland lowers water storage and exposes ancient peat to oxygen (turning a sink into a CO2 source), while clear-cutting upland slopes cuts evapotranspiration and washes soil carbon into floodwaters.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-diagram-cycle-coupling-guided", title: "Trace water and carbon through a landscape: guided practice",
     skillId: S_aivoGeography10DiagramCycleCoupling, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-diagram-cycle-coupling","steps"],
@@ -1180,10 +1019,8 @@ const activities: Activity[] = [
   }, [
     "Using the watershed coupling profile, how does Human Perturbation A (draining a boreal peatland with ditches) alter BOTH the water cycle and the carbon cycle at the same point? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the watershed coupling profile, how does Human Perturbation A (draining a boreal peatland with ditches) alter BOTH the water cycle and the carbon cycle at the same point? Answer with a single key word, number, tap, or card choice.",
-    "Using the watershed coupling profile, how does Human Perturbation A (draining a boreal peatland with ditches) alter BOTH the water cycle and the carbon cycle at the same point? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coupled carbon-water watershed diagrams, peatland-profile overlays, and biogeochemical feedback cards on the desk, using the watershed coupling profile, how does Human Perturbation A (draining a boreal peatland with ditches) alter BOTH the water cycle and the carbon cycle at the same point? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-diagram-cycle-coupling-independent", title: "Trace water and carbon through a landscape: independent check",
     skillId: S_aivoGeography10DiagramCycleCoupling, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-diagram-cycle-coupling"],
@@ -1193,10 +1030,8 @@ const activities: Activity[] = [
   }, [
     "During a severe multi-month summer drought across a temperate forest watershed, how does stomatal coupling link water stress directly to atmospheric carbon levels? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a severe multi-month summer drought across a temperate forest watershed, how does stomatal coupling link water stress directly to atmospheric carbon levels? Answer with a single key word, number, tap, or card choice.",
-    "During a severe multi-month summer drought across a temperate forest watershed, how does stomatal coupling link water stress directly to atmospheric carbon levels? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coupled carbon-water watershed diagrams, peatland-profile overlays, and biogeochemical feedback cards on the desk, during a severe multi-month summer drought across a temperate forest watershed, how does stomatal coupling link water stress directly to atmospheric carbon levels? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-diagram-cycle-coupling-match", title: "Trace water and carbon through a landscape: sort and match",
     skillId: S_aivoGeography10DiagramCycleCoupling, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-diagram-cycle-coupling"],
@@ -1211,10 +1046,8 @@ const activities: Activity[] = [
   }, [
     "Match each coupled watershed process to the exact water-carbon interaction it illustrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each coupled watershed process to the exact water-carbon interaction it illustrates. Tap, slide, or name each matching pair.",
-    "Match each coupled watershed process to the exact water-carbon interaction it illustrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful coupled carbon-water watershed diagrams, peatland-profile overlays, and biogeochemical feedback cards on the desk, match each coupled watershed process to the exact water-carbon interaction it illustrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-diagram-cycle-coupling-check", title: "Trace water and carbon through a landscape: formative check",
     skillId: S_aivoGeography10DiagramCycleCoupling, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-diagram-cycle-coupling","rubric-cards"],
@@ -1224,10 +1057,8 @@ const activities: Activity[] = [
   }, [
     "A student draws the water cycle on the left page and the carbon cycle on the right page with zero arrows connecting them. Which two concrete arrows must be added to fix the diagram? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student draws the water cycle on the left page and the carbon cycle on the right page with zero arrows connecting them. Which two concrete arrows must be added to fix the diagram? Answer with a single key word, number, tap, or card choice.",
-    "A student draws the water cycle on the left page and the carbon cycle on the right page with zero arrows connecting them. Which two concrete arrows must be added to fix the diagram? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coupled carbon-water watershed diagrams, peatland-profile overlays, and biogeochemical feedback cards on the desk, a student draws the water cycle on the left page and the carbon cycle on the right page with zero arrows connecting them. Which two concrete arrows must be added to fix the diagram? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-diagram-cycle-coupling-reteach", title: "Trace water and carbon through a landscape: another way in",
     skillId: S_aivoGeography10DiagramCycleCoupling, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-diagram-cycle-coupling","steps"],
@@ -1236,10 +1067,8 @@ const activities: Activity[] = [
   }, [
     "To trace water-carbon coupling across any landscape, mark three contact points where one cycle turns a dial on the other: (1) Leaves—water availability controls stomata, which control CO2 uptake; (2) Wetlands—standing water starves microbes of oxygen so dead plants lock up carbon instead of rotting into CO2; (3) Rivers—runoff washes dissolved organic carbon from soils toward coasts. Then mark how human actions like draining marshes or clear-cutting watersheds strike those exact contact points. Follow the worked example step by step; replay or pause any part before continuing.",
     "To trace water-carbon coupling across any landscape, mark three contact points where one cycle turns a dial on the other: (1) Leaves—water availability controls stomata, which control CO2 uptake; (2) Wetlands—standing water starves microbes of oxygen so dead plants lock up carbon instead of rotting into CO2; (3) Rivers—runoff washes dissolved organic carbon from soils toward coasts. Then mark how human actions like draining marshes or clear-cutting watersheds strike those exact contact points. Listen or read along; use a key word, tap, or card when ready.",
-    "To trace water-carbon coupling across any landscape, mark three contact points where one cycle turns a dial on the other: (1) Leaves—water availability controls stomata, which control CO2 uptake; (2) Wetlands—standing water starves microbes of oxygen so dead plants lock up carbon instead of rotting into CO2; (3) Rivers—runoff washes dissolved organic carbon from soils toward coasts. Then mark how human actions like draining marshes or clear-cutting watersheds strike those exact contact points. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coupled carbon-water watershed diagrams, peatland-profile overlays, and biogeochemical feedback cards mirroring the lesson board while reading aloud; no response is required yet. Say: To trace water-carbon coupling across any landscape, mark three contact points where one cycle turns a dial on the other: (1) Leaves—water availability controls stomata, which control CO2 uptake; (2) Wetlands—standing water starves microbes of oxygen so dead plants lock up carbon instead of rotting into CO2; (3) Rivers—runoff washes dissolved organic carbon from soils toward coasts. Then mark how human actions like draining marshes or clear-cutting watersheds strike those exact contact points.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-diagram-cycle-coupling-transfer", title: "Trace water and carbon through a landscape: arctic permafrost research station",
     skillId: S_aivoGeography10DiagramCycleCoupling, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -1250,10 +1079,8 @@ const activities: Activity[] = [
   }, [
     "As Arctic warming thaws ice-rich permafrost, meltwater pools into sunken thermokarst lakes while drained ridges dry out and expose ancient frozen organic soils to microbes. How does this thaw illustrate coupled water-carbon feedbacks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "As Arctic warming thaws ice-rich permafrost, meltwater pools into sunken thermokarst lakes while drained ridges dry out and expose ancient frozen organic soils to microbes. How does this thaw illustrate coupled water-carbon feedbacks? Answer with a single key word, number, tap, or card choice.",
-    "As Arctic warming thaws ice-rich permafrost, meltwater pools into sunken thermokarst lakes while drained ridges dry out and expose ancient frozen organic soils to microbes. How does this thaw illustrate coupled water-carbon feedbacks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coupled carbon-water watershed diagrams, peatland-profile overlays, and biogeochemical feedback cards on the desk, as Arctic warming thaws ice-rich permafrost, meltwater pools into sunken thermokarst lakes while drained ridges dry out and expose ancient frozen organic soils to microbes. How does this thaw illustrate coupled water-carbon feedbacks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-diagram-cycle-coupling-show", title: "Trace water and carbon through a landscape: show what you know",
     skillId: S_aivoGeography10DiagramCycleCoupling, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-diagram-cycle-coupling","rubric-cards","help-cards"],
@@ -1264,10 +1091,8 @@ const activities: Activity[] = [
   }, [
     "A river-basin planner must diagram two human alterations to coupled water-carbon flows: (1) reforesting degraded pasture slopes and (2) paving an upstream floodplain marsh into a warehouse park. Which comparison traces both water and carbon consequences accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A river-basin planner must diagram two human alterations to coupled water-carbon flows: (1) reforesting degraded pasture slopes and (2) paving an upstream floodplain marsh into a warehouse park. Which comparison traces both water and carbon consequences accurately? Answer with a single key word, number, tap, or card choice.",
-    "A river-basin planner must diagram two human alterations to coupled water-carbon flows: (1) reforesting degraded pasture slopes and (2) paving an upstream floodplain marsh into a warehouse park. Which comparison traces both water and carbon consequences accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coupled carbon-water watershed diagrams, peatland-profile overlays, and biogeochemical feedback cards on the desk, a river-basin planner must diagram two human alterations to coupled water-carbon flows: (1) reforesting degraded pasture slopes and (2) paving an upstream floodplain marsh into a warehouse park. Which comparison traces both water and carbon consequences accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-coastal-defense-instruction", title: "Compare coastal protection designs: worked example",
     skillId: S_aivoGeography10EvaluateCoastalDefense, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-evaluate-coastal-defense","steps"],
@@ -1276,10 +1101,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating coastal protection designs requires scoring hard engineered structures ('gray infrastructure') against nature-based buffers ('green infrastructure') across clear criteria: upfront and lifecycle cost, available land footprint, ecological trade-offs, who gets protected versus displaced, and resilience to sea-level rise. In Bayport Estuary, Option A's concrete seawall shields tight harbor docks immediately without land buyouts, yet costs $42M, scours seaward marshes through wave reflection, and fails catastrophically if overtopped. Option B's restored salt marsh and setback levee costs far less ($25M including 18 voluntary buyouts), dampens wave energy while rebuilding shellfish habitat, yet needs 120 m of width and 5–7 years to mature—explaining why coastal planners increasingly combine hybrid designs matched to each shoreline segment. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluating coastal protection designs requires scoring hard engineered structures ('gray infrastructure') against nature-based buffers ('green infrastructure') across clear criteria: upfront and lifecycle cost, available land footprint, ecological trade-offs, who gets protected versus displaced, and resilience to sea-level rise. In Bayport Estuary, Option A's concrete seawall shields tight harbor docks immediately without land buyouts, yet costs $42M, scours seaward marshes through wave reflection, and fails catastrophically if overtopped. Option B's restored salt marsh and setback levee costs far less ($25M including 18 voluntary buyouts), dampens wave energy while rebuilding shellfish habitat, yet needs 120 m of width and 5–7 years to mature—explaining why coastal planners increasingly combine hybrid designs matched to each shoreline segment. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluating coastal protection designs requires scoring hard engineered structures ('gray infrastructure') against nature-based buffers ('green infrastructure') across clear criteria: upfront and lifecycle cost, available land footprint, ecological trade-offs, who gets protected versus displaced, and resilience to sea-level rise. In Bayport Estuary, Option A's concrete seawall shields tight harbor docks immediately without land buyouts, yet costs $42M, scours seaward marshes through wave reflection, and fails catastrophically if overtopped. Option B's restored salt marsh and setback levee costs far less ($25M including 18 voluntary buyouts), dampens wave energy while rebuilding shellfish habitat, yet needs 120 m of width and 5–7 years to mature—explaining why coastal planners increasingly combine hybrid designs matched to each shoreline segment. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coastal defense decision matrices, storm-surge attenuation profiles, and shoreline zoning maps mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluating coastal protection designs requires scoring hard engineered structures ('gray infrastructure') against nature-based buffers ('green infrastructure') across clear criteria: upfront and lifecycle cost, available land footprint, ecological trade-offs, who gets protected versus displaced, and resilience to sea-level rise. In Bayport Estuary, Option A's concrete seawall shields tight harbor docks immediately without land buyouts, yet costs $42M, scours seaward marshes through wave reflection, and fails catastrophically if overtopped. Option B's restored salt marsh and setback levee costs far less ($25M including 18 voluntary buyouts), dampens wave energy while rebuilding shellfish habitat, yet needs 120 m of width and 5–7 years to mature—explaining why coastal planners increasingly combine hybrid designs matched to each shoreline segment.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-coastal-defense-guided", title: "Compare coastal protection designs: guided practice",
     skillId: S_aivoGeography10EvaluateCoastalDefense, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-evaluate-coastal-defense","steps"],
@@ -1289,10 +1112,8 @@ const activities: Activity[] = [
   }, [
     "Weighing Option A against Option B across Bayport Estuary's criteria, why might the town struggle to deploy Option B's salt-marsh living shoreline directly in front of the compact commercial fishing docks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Weighing Option A against Option B across Bayport Estuary's criteria, why might the town struggle to deploy Option B's salt-marsh living shoreline directly in front of the compact commercial fishing docks? Answer with a single key word, number, tap, or card choice.",
-    "Weighing Option A against Option B across Bayport Estuary's criteria, why might the town struggle to deploy Option B's salt-marsh living shoreline directly in front of the compact commercial fishing docks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coastal defense decision matrices, storm-surge attenuation profiles, and shoreline zoning maps on the desk, weighing Option A against Option B across Bayport Estuary's criteria, why might the town struggle to deploy Option B's salt-marsh living shoreline directly in front of the compact commercial fishing docks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-coastal-defense-independent", title: "Compare coastal protection designs: independent check",
     skillId: S_aivoGeography10EvaluateCoastalDefense, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-evaluate-coastal-defense"],
@@ -1302,10 +1123,8 @@ const activities: Activity[] = [
   }, [
     "What long-term physical advantage does Option B's restored salt marsh hold over Option A's rigid concrete seawall as sea level rises +0.5 m through 2060? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What long-term physical advantage does Option B's restored salt marsh hold over Option A's rigid concrete seawall as sea level rises +0.5 m through 2060? Answer with a single key word, number, tap, or card choice.",
-    "What long-term physical advantage does Option B's restored salt marsh hold over Option A's rigid concrete seawall as sea level rises +0.5 m through 2060? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coastal defense decision matrices, storm-surge attenuation profiles, and shoreline zoning maps on the desk, what long-term physical advantage does Option B's restored salt marsh hold over Option A's rigid concrete seawall as sea level rises +0.5 m through 2060? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-coastal-defense-match", title: "Compare coastal protection designs: sort and match",
     skillId: S_aivoGeography10EvaluateCoastalDefense, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-evaluate-coastal-defense"],
@@ -1320,10 +1139,8 @@ const activities: Activity[] = [
   }, [
     "Match each design attribute from Bayport Estuary's decision matrix to the coastal protection option it characterizes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each design attribute from Bayport Estuary's decision matrix to the coastal protection option it characterizes. Tap, slide, or name each matching pair.",
-    "Match each design attribute from Bayport Estuary's decision matrix to the coastal protection option it characterizes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful coastal defense decision matrices, storm-surge attenuation profiles, and shoreline zoning maps on the desk, match each design attribute from Bayport Estuary's decision matrix to the coastal protection option it characterizes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-coastal-defense-check", title: "Compare coastal protection designs: formative check",
     skillId: S_aivoGeography10EvaluateCoastalDefense, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-evaluate-coastal-defense","rubric-cards"],
@@ -1333,10 +1150,8 @@ const activities: Activity[] = [
   }, [
     "A resident argues Bayport should pick a single uniform solution for the entire 2.2 km shoreline so every block gets treated identically. Why does a spatial hybrid recommendation often outperform a one-size-fits-all choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A resident argues Bayport should pick a single uniform solution for the entire 2.2 km shoreline so every block gets treated identically. Why does a spatial hybrid recommendation often outperform a one-size-fits-all choice? Answer with a single key word, number, tap, or card choice.",
-    "A resident argues Bayport should pick a single uniform solution for the entire 2.2 km shoreline so every block gets treated identically. Why does a spatial hybrid recommendation often outperform a one-size-fits-all choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coastal defense decision matrices, storm-surge attenuation profiles, and shoreline zoning maps on the desk, a resident argues Bayport should pick a single uniform solution for the entire 2.2 km shoreline so every block gets treated identically. Why does a spatial hybrid recommendation often outperform a one-size-fits-all choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-coastal-defense-reteach", title: "Compare coastal protection designs: another way in",
     skillId: S_aivoGeography10EvaluateCoastalDefense, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-evaluate-coastal-defense","steps"],
@@ -1345,10 +1160,8 @@ const activities: Activity[] = [
   }, [
     "Compare coastal defense designs with a five-criteria scorecard: (1) Lifecycle Cost, (2) Land Footprint & Displacement (who stays or relocates?), (3) Protection Timing & Overtopping Risk, (4) Downdrift/Ecological Impact, and (5) Adaptability to Future Sea-Level Rise. Concrete walls buy narrow-footprint immediate defense at high cost and downdrift scour; wetland buffers deliver cheaper, wave-absorbing resilience and habitat where space allows. Always specify WHICH people and shoreline stretches each design protects. Follow the worked example step by step; replay or pause any part before continuing.",
     "Compare coastal defense designs with a five-criteria scorecard: (1) Lifecycle Cost, (2) Land Footprint & Displacement (who stays or relocates?), (3) Protection Timing & Overtopping Risk, (4) Downdrift/Ecological Impact, and (5) Adaptability to Future Sea-Level Rise. Concrete walls buy narrow-footprint immediate defense at high cost and downdrift scour; wetland buffers deliver cheaper, wave-absorbing resilience and habitat where space allows. Always specify WHICH people and shoreline stretches each design protects. Listen or read along; use a key word, tap, or card when ready.",
-    "Compare coastal defense designs with a five-criteria scorecard: (1) Lifecycle Cost, (2) Land Footprint & Displacement (who stays or relocates?), (3) Protection Timing & Overtopping Risk, (4) Downdrift/Ecological Impact, and (5) Adaptability to Future Sea-Level Rise. Concrete walls buy narrow-footprint immediate defense at high cost and downdrift scour; wetland buffers deliver cheaper, wave-absorbing resilience and habitat where space allows. Always specify WHICH people and shoreline stretches each design protects. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful coastal defense decision matrices, storm-surge attenuation profiles, and shoreline zoning maps mirroring the lesson board while reading aloud; no response is required yet. Say: Compare coastal defense designs with a five-criteria scorecard: (1) Lifecycle Cost, (2) Land Footprint & Displacement (who stays or relocates?), (3) Protection Timing & Overtopping Risk, (4) Downdrift/Ecological Impact, and (5) Adaptability to Future Sea-Level Rise. Concrete walls buy narrow-footprint immediate defense at high cost and downdrift scour; wetland buffers deliver cheaper, wave-absorbing resilience and habitat where space allows. Always specify WHICH people and shoreline stretches each design protects.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-coastal-defense-transfer", title: "Compare coastal protection designs: tropical coastal tourism town board",
     skillId: S_aivoGeography10EvaluateCoastalDefense, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -1359,10 +1172,8 @@ const activities: Activity[] = [
   }, [
     "A resort bay faces coral-reef bleaching and seasonal cyclone surges. Hotel owners debate pouring a concrete breakwater wall right along the sand beach versus funding offshore artificial reef-crest restoration paired with coastal dune-grass setbacks. Which evaluation weighs criteria fairly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A resort bay faces coral-reef bleaching and seasonal cyclone surges. Hotel owners debate pouring a concrete breakwater wall right along the sand beach versus funding offshore artificial reef-crest restoration paired with coastal dune-grass setbacks. Which evaluation weighs criteria fairly? Answer with a single key word, number, tap, or card choice.",
-    "A resort bay faces coral-reef bleaching and seasonal cyclone surges. Hotel owners debate pouring a concrete breakwater wall right along the sand beach versus funding offshore artificial reef-crest restoration paired with coastal dune-grass setbacks. Which evaluation weighs criteria fairly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coastal defense decision matrices, storm-surge attenuation profiles, and shoreline zoning maps on the desk, a resort bay faces coral-reef bleaching and seasonal cyclone surges. Hotel owners debate pouring a concrete breakwater wall right along the sand beach versus funding offshore artificial reef-crest restoration paired with coastal dune-grass setbacks. Which evaluation weighs criteria fairly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-coastal-defense-show", title: "Compare coastal protection designs: show what you know",
     skillId: S_aivoGeography10EvaluateCoastalDefense, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-evaluate-coastal-defense","rubric-cards","help-cards"],
@@ -1373,10 +1184,8 @@ const activities: Activity[] = [
   }, [
     "Bayport's town council asks for your final advisory brief weighing Option A ($42M seawall) vs. Option B ($25M marsh + 18 voluntary buyouts) for protecting the harbor, 250 homes, and highway causeway. Which recommendation demonstrates complete criteria-based geographic evaluation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Bayport's town council asks for your final advisory brief weighing Option A ($42M seawall) vs. Option B ($25M marsh + 18 voluntary buyouts) for protecting the harbor, 250 homes, and highway causeway. Which recommendation demonstrates complete criteria-based geographic evaluation? Answer with a single key word, number, tap, or card choice.",
-    "Bayport's town council asks for your final advisory brief weighing Option A ($42M seawall) vs. Option B ($25M marsh + 18 voluntary buyouts) for protecting the harbor, 250 homes, and highway causeway. Which recommendation demonstrates complete criteria-based geographic evaluation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful coastal defense decision matrices, storm-surge attenuation profiles, and shoreline zoning maps on the desk, bayport's town council asks for your final advisory brief weighing Option A ($42M seawall) vs. Option B ($25M marsh + 18 voluntary buyouts) for protecting the harbor, 250 homes, and highway causeway. Which recommendation demonstrates complete criteria-based geographic evaluation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-policy-spatially-instruction", title: "Map who a public policy reaches: worked example",
     skillId: S_aivoGeography10EvaluatePolicySpatially, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-evaluate-policy-spatially","steps"],
@@ -1385,10 +1194,8 @@ const activities: Activity[] = [
   }, [
     "A public policy can look impressive in a citywide summary while still producing glaring spatial inequity on the map. Evaluating a transit expansion or zoning ordinance spatially means pairing an explicit service-access rule (here, living within a 400-meter street walk of a Bus Rapid Transit station) with ward-level demographic need. Although the proposed BRT route serves 56.6% of all 90,000 residents citywide—including 84% of Downtown and 62% of auto-oriented West Hills—mapping access against car-free rates exposes a stark mismatch: Ward 2 (Eastside Apartments) has both the city's largest population (30,000) and highest car-free share (42%), yet only 18% of its residents (5,400) fall inside the service rule, leaving 24,600 Eastside residents outside the corridor's reach. Follow the worked example step by step; replay or pause any part before continuing.",
     "A public policy can look impressive in a citywide summary while still producing glaring spatial inequity on the map. Evaluating a transit expansion or zoning ordinance spatially means pairing an explicit service-access rule (here, living within a 400-meter street walk of a Bus Rapid Transit station) with ward-level demographic need. Although the proposed BRT route serves 56.6% of all 90,000 residents citywide—including 84% of Downtown and 62% of auto-oriented West Hills—mapping access against car-free rates exposes a stark mismatch: Ward 2 (Eastside Apartments) has both the city's largest population (30,000) and highest car-free share (42%), yet only 18% of its residents (5,400) fall inside the service rule, leaving 24,600 Eastside residents outside the corridor's reach. Listen or read along; use a key word, tap, or card when ready.",
-    "A public policy can look impressive in a citywide summary while still producing glaring spatial inequity on the map. Evaluating a transit expansion or zoning ordinance spatially means pairing an explicit service-access rule (here, living within a 400-meter street walk of a Bus Rapid Transit station) with ward-level demographic need. Although the proposed BRT route serves 56.6% of all 90,000 residents citywide—including 84% of Downtown and 62% of auto-oriented West Hills—mapping access against car-free rates exposes a stark mismatch: Ward 2 (Eastside Apartments) has both the city's largest population (30,000) and highest car-free share (42%), yet only 18% of its residents (5,400) fall inside the service rule, leaving 24,600 Eastside residents outside the corridor's reach. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful municipal BRT route maps, 400-meter walk-shed polygons, and ward-level car-free demographic tables mirroring the lesson board while reading aloud; no response is required yet. Say: A public policy can look impressive in a citywide summary while still producing glaring spatial inequity on the map. Evaluating a transit expansion or zoning ordinance spatially means pairing an explicit service-access rule (here, living within a 400-meter street walk of a Bus Rapid Transit station) with ward-level demographic need. Although the proposed BRT route serves 56.6% of all 90,000 residents citywide—including 84% of Downtown and 62% of auto-oriented West Hills—mapping access against car-free rates exposes a stark mismatch: Ward 2 (Eastside Apartments) has both the city's largest population (30,000) and highest car-free share (42%), yet only 18% of its residents (5,400) fall inside the service rule, leaving 24,600 Eastside residents outside the corridor's reach.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-policy-spatially-guided", title: "Map who a public policy reaches: guided practice",
     skillId: S_aivoGeography10EvaluatePolicySpatially, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-evaluate-policy-spatially","steps"],
@@ -1398,10 +1205,8 @@ const activities: Activity[] = [
   }, [
     "Examining the BRT equity audit table, which spatial mismatch undermines the claim that the proposed corridor serves transit-dependent residents fairly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examining the BRT equity audit table, which spatial mismatch undermines the claim that the proposed corridor serves transit-dependent residents fairly? Answer with a single key word, number, tap, or card choice.",
-    "Examining the BRT equity audit table, which spatial mismatch undermines the claim that the proposed corridor serves transit-dependent residents fairly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal BRT route maps, 400-meter walk-shed polygons, and ward-level car-free demographic tables on the desk, examining the BRT equity audit table, which spatial mismatch undermines the claim that the proposed corridor serves transit-dependent residents fairly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-policy-spatially-independent", title: "Map who a public policy reaches: independent check",
     skillId: S_aivoGeography10EvaluatePolicySpatially, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-evaluate-policy-spatially"],
@@ -1411,10 +1216,8 @@ const activities: Activity[] = [
   }, [
     "Based on the 400 m service rule in the table, exactly how many residents in Ward 2 (Eastside Apartments) remain outside the proposed BRT corridor's reach? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Based on the 400 m service rule in the table, exactly how many residents in Ward 2 (Eastside Apartments) remain outside the proposed BRT corridor's reach? Answer with a single key word, number, tap, or card choice.",
-    "Based on the 400 m service rule in the table, exactly how many residents in Ward 2 (Eastside Apartments) remain outside the proposed BRT corridor's reach? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal BRT route maps, 400-meter walk-shed polygons, and ward-level car-free demographic tables on the desk, based on the 400 m service rule in the table, exactly how many residents in Ward 2 (Eastside Apartments) remain outside the proposed BRT corridor's reach? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-policy-spatially-match", title: "Map who a public policy reaches: sort and match",
     skillId: S_aivoGeography10EvaluatePolicySpatially, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-evaluate-policy-spatially"],
@@ -1429,10 +1232,8 @@ const activities: Activity[] = [
   }, [
     "Match each metric or critique from the BRT spatial policy audit to its analytical role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each metric or critique from the BRT spatial policy audit to its analytical role. Tap, slide, or name each matching pair.",
-    "Match each metric or critique from the BRT spatial policy audit to its analytical role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful municipal BRT route maps, 400-meter walk-shed polygons, and ward-level car-free demographic tables on the desk, match each metric or critique from the BRT spatial policy audit to its analytical role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-policy-spatially-check", title: "Map who a public policy reaches: formative check",
     skillId: S_aivoGeography10EvaluatePolicySpatially, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-evaluate-policy-spatially","rubric-cards"],
@@ -1442,10 +1243,8 @@ const activities: Activity[] = [
   }, [
     "Transit officials argue the route is equitable because it serves 62% of West Hills (Ward 4) and 76% of the University Corridor (Ward 3). What flaw in that justification does overlaying car-free rates expose? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Transit officials argue the route is equitable because it serves 62% of West Hills (Ward 4) and 76% of the University Corridor (Ward 3). What flaw in that justification does overlaying car-free rates expose? Answer with a single key word, number, tap, or card choice.",
-    "Transit officials argue the route is equitable because it serves 62% of West Hills (Ward 4) and 76% of the University Corridor (Ward 3). What flaw in that justification does overlaying car-free rates expose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal BRT route maps, 400-meter walk-shed polygons, and ward-level car-free demographic tables on the desk, transit officials argue the route is equitable because it serves 62% of West Hills (Ward 4) and 76% of the University Corridor (Ward 3). What flaw in that justification does overlaying car-free rates expose? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-policy-spatially-reteach", title: "Map who a public policy reaches: another way in",
     skillId: S_aivoGeography10EvaluatePolicySpatially, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-evaluate-policy-spatially","steps"],
@@ -1454,10 +1253,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate any public policy spatially in four steps: (1) State the exact geographic access rule (walk distance, zoning parcel boundary, clinic radius); (2) Map who falls inside versus outside that rule across neighborhoods; (3) Overlay a need indicator (car-free households, lower-income blocks, rent-burdened tracts) to test whether coverage matches need; (4) Propose a concrete geographic redesign—like rerouting a branch or adding feeder stops—to close the specific spatial gap you uncovered. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluate any public policy spatially in four steps: (1) State the exact geographic access rule (walk distance, zoning parcel boundary, clinic radius); (2) Map who falls inside versus outside that rule across neighborhoods; (3) Overlay a need indicator (car-free households, lower-income blocks, rent-burdened tracts) to test whether coverage matches need; (4) Propose a concrete geographic redesign—like rerouting a branch or adding feeder stops—to close the specific spatial gap you uncovered. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluate any public policy spatially in four steps: (1) State the exact geographic access rule (walk distance, zoning parcel boundary, clinic radius); (2) Map who falls inside versus outside that rule across neighborhoods; (3) Overlay a need indicator (car-free households, lower-income blocks, rent-burdened tracts) to test whether coverage matches need; (4) Propose a concrete geographic redesign—like rerouting a branch or adding feeder stops—to close the specific spatial gap you uncovered. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful municipal BRT route maps, 400-meter walk-shed polygons, and ward-level car-free demographic tables mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluate any public policy spatially in four steps: (1) State the exact geographic access rule (walk distance, zoning parcel boundary, clinic radius); (2) Map who falls inside versus outside that rule across neighborhoods; (3) Overlay a need indicator (car-free households, lower-income blocks, rent-burdened tracts) to test whether coverage matches need; (4) Propose a concrete geographic redesign—like rerouting a branch or adding feeder stops—to close the specific spatial gap you uncovered.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-policy-spatially-transfer", title: "Map who a public policy reaches: city zoning board hearing",
     skillId: S_aivoGeography10EvaluatePolicySpatially, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -1468,10 +1265,8 @@ const activities: Activity[] = [
   }, [
     "A city passes an affordable-housing zoning rule allowing fourplex apartments within 500 m of public parks. Spatial audit shows 78% of park-buffer parcels lie in high-land-cost hillside districts with strict historic preservation blocks, while flat transit corridors near job centers remain locked in single-family zoning. What does this spatial evaluation reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city passes an affordable-housing zoning rule allowing fourplex apartments within 500 m of public parks. Spatial audit shows 78% of park-buffer parcels lie in high-land-cost hillside districts with strict historic preservation blocks, while flat transit corridors near job centers remain locked in single-family zoning. What does this spatial evaluation reveal? Answer with a single key word, number, tap, or card choice.",
-    "A city passes an affordable-housing zoning rule allowing fourplex apartments within 500 m of public parks. Spatial audit shows 78% of park-buffer parcels lie in high-land-cost hillside districts with strict historic preservation blocks, while flat transit corridors near job centers remain locked in single-family zoning. What does this spatial evaluation reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal BRT route maps, 400-meter walk-shed polygons, and ward-level car-free demographic tables on the desk, a city passes an affordable-housing zoning rule allowing fourplex apartments within 500 m of public parks. Spatial audit shows 78% of park-buffer parcels lie in high-land-cost hillside districts with strict historic preservation blocks, while flat transit corridors near job centers remain locked in single-family zoning. What does this spatial evaluation reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-evaluate-policy-spatially-show", title: "Map who a public policy reaches: show what you know",
     skillId: S_aivoGeography10EvaluatePolicySpatially, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-evaluate-policy-spatially","rubric-cards","help-cards"],
@@ -1482,10 +1277,8 @@ const activities: Activity[] = [
   }, [
     "A county opens two weekend mobile health clinics under a 'within 5 km drive' rule: Clinic 1 sits near an affluent highway mall serving 90% of North County (4% uninsured); Clinic 2 sits at an empty fairground serving 25% of South County (29% uninsured). Which policy evaluation accurately uses spatial access and need? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A county opens two weekend mobile health clinics under a 'within 5 km drive' rule: Clinic 1 sits near an affluent highway mall serving 90% of North County (4% uninsured); Clinic 2 sits at an empty fairground serving 25% of South County (29% uninsured). Which policy evaluation accurately uses spatial access and need? Answer with a single key word, number, tap, or card choice.",
-    "A county opens two weekend mobile health clinics under a 'within 5 km drive' rule: Clinic 1 sits near an affluent highway mall serving 90% of North County (4% uninsured); Clinic 2 sits at an empty fairground serving 25% of South County (29% uninsured). Which policy evaluation accurately uses spatial access and need? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal BRT route maps, 400-meter walk-shed polygons, and ward-level car-free demographic tables on the desk, a county opens two weekend mobile health clinics under a 'within 5 km drive' rule: Clinic 1 sits near an affluent highway mall serving 90% of North County (4% uninsured); Clinic 2 sits at an empty fairground serving 25% of South County (29% uninsured). Which policy evaluation accurately uses spatial access and need? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-explain-enso-effects-instruction", title: "Read weather shifts during an El Niño: worked example",
     skillId: S_aivoGeography10ExplainEnsoEffects, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-explain-enso-effects","steps"],
@@ -1494,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "El Niño–Southern Oscillation (ENSO) is a coupled ocean-atmosphere cycle in the tropical Pacific whose shifting warm water reshapes atmospheric jet streams—and therefore weather—across multiple continents via teleconnections. Under neutral conditions, trade winds pile warm water near Indonesia and pull cold, nutrient-rich water upward off Peru. During a strong El Niño, weakened trade winds let warm water slosh eastward across the Pacific: atmospheric convection migrates east, drenching arid coastal Peru (+240% rain) while collapsing its cold-water fishery, leaving Indonesia and eastern Australia parched (−48% rain), and steering wet winter storm tracks across Southern California and the U.S. Gulf Coast (+65%). Critically, geographers also check exceptions—even within South America, the eastern Amazon dries (−32%), while Central Europe shows no reliable single El Niño signal. Follow the worked example step by step; replay or pause any part before continuing.",
     "El Niño–Southern Oscillation (ENSO) is a coupled ocean-atmosphere cycle in the tropical Pacific whose shifting warm water reshapes atmospheric jet streams—and therefore weather—across multiple continents via teleconnections. Under neutral conditions, trade winds pile warm water near Indonesia and pull cold, nutrient-rich water upward off Peru. During a strong El Niño, weakened trade winds let warm water slosh eastward across the Pacific: atmospheric convection migrates east, drenching arid coastal Peru (+240% rain) while collapsing its cold-water fishery, leaving Indonesia and eastern Australia parched (−48% rain), and steering wet winter storm tracks across Southern California and the U.S. Gulf Coast (+65%). Critically, geographers also check exceptions—even within South America, the eastern Amazon dries (−32%), while Central Europe shows no reliable single El Niño signal. Listen or read along; use a key word, tap, or card when ready.",
-    "El Niño–Southern Oscillation (ENSO) is a coupled ocean-atmosphere cycle in the tropical Pacific whose shifting warm water reshapes atmospheric jet streams—and therefore weather—across multiple continents via teleconnections. Under neutral conditions, trade winds pile warm water near Indonesia and pull cold, nutrient-rich water upward off Peru. During a strong El Niño, weakened trade winds let warm water slosh eastward across the Pacific: atmospheric convection migrates east, drenching arid coastal Peru (+240% rain) while collapsing its cold-water fishery, leaving Indonesia and eastern Australia parched (−48% rain), and steering wet winter storm tracks across Southern California and the U.S. Gulf Coast (+65%). Critically, geographers also check exceptions—even within South America, the eastern Amazon dries (−32%), while Central Europe shows no reliable single El Niño signal. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Pacific SST anomaly maps, Walker circulation cross-sections, and multi-continent El Niño rainfall-temperature tables mirroring the lesson board while reading aloud; no response is required yet. Say: El Niño–Southern Oscillation (ENSO) is a coupled ocean-atmosphere cycle in the tropical Pacific whose shifting warm water reshapes atmospheric jet streams—and therefore weather—across multiple continents via teleconnections. Under neutral conditions, trade winds pile warm water near Indonesia and pull cold, nutrient-rich water upward off Peru. During a strong El Niño, weakened trade winds let warm water slosh eastward across the Pacific: atmospheric convection migrates east, drenching arid coastal Peru (+240% rain) while collapsing its cold-water fishery, leaving Indonesia and eastern Australia parched (−48% rain), and steering wet winter storm tracks across Southern California and the U.S. Gulf Coast (+65%). Critically, geographers also check exceptions—even within South America, the eastern Amazon dries (−32%), while Central Europe shows no reliable single El Niño signal.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-explain-enso-effects-guided", title: "Read weather shifts during an El Niño: guided practice",
     skillId: S_aivoGeography10ExplainEnsoEffects, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-explain-enso-effects","steps"],
@@ -1507,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Tracing the coupled ocean-atmosphere dataset, why does a single strong El Niño simultaneously trigger flooding along coastal Peru (+240% rain) and severe drought across Indonesia and eastern Australia (−48% rain)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tracing the coupled ocean-atmosphere dataset, why does a single strong El Niño simultaneously trigger flooding along coastal Peru (+240% rain) and severe drought across Indonesia and eastern Australia (−48% rain)? Answer with a single key word, number, tap, or card choice.",
-    "Tracing the coupled ocean-atmosphere dataset, why does a single strong El Niño simultaneously trigger flooding along coastal Peru (+240% rain) and severe drought across Indonesia and eastern Australia (−48% rain)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pacific SST anomaly maps, Walker circulation cross-sections, and multi-continent El Niño rainfall-temperature tables on the desk, tracing the coupled ocean-atmosphere dataset, why does a single strong El Niño simultaneously trigger flooding along coastal Peru (+240% rain) and severe drought across Indonesia and eastern Australia (−48% rain)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-explain-enso-effects-independent", title: "Read weather shifts during an El Niño: independent check",
     skillId: S_aivoGeography10ExplainEnsoEffects, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-explain-enso-effects"],
@@ -1520,10 +1309,8 @@ const activities: Activity[] = [
   }, [
     "Beyond rainfall shifts, why did coastal Peru's anchoveta fishing industry suffer a major collapse during strong El Niño years in the dataset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Beyond rainfall shifts, why did coastal Peru's anchoveta fishing industry suffer a major collapse during strong El Niño years in the dataset? Answer with a single key word, number, tap, or card choice.",
-    "Beyond rainfall shifts, why did coastal Peru's anchoveta fishing industry suffer a major collapse during strong El Niño years in the dataset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pacific SST anomaly maps, Walker circulation cross-sections, and multi-continent El Niño rainfall-temperature tables on the desk, beyond rainfall shifts, why did coastal Peru's anchoveta fishing industry suffer a major collapse during strong El Niño years in the dataset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-explain-enso-effects-match", title: "Read weather shifts during an El Niño: sort and match",
     skillId: S_aivoGeography10ExplainEnsoEffects, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-explain-enso-effects"],
@@ -1538,10 +1325,8 @@ const activities: Activity[] = [
   }, [
     "Match each regional anomaly from the strong El Niño dataset to its continent and physical pattern. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each regional anomaly from the strong El Niño dataset to its continent and physical pattern. Tap, slide, or name each matching pair.",
-    "Match each regional anomaly from the strong El Niño dataset to its continent and physical pattern. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Pacific SST anomaly maps, Walker circulation cross-sections, and multi-continent El Niño rainfall-temperature tables on the desk, match each regional anomaly from the strong El Niño dataset to its continent and physical pattern. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-explain-enso-effects-check", title: "Read weather shifts during an El Niño: formative check",
     skillId: S_aivoGeography10ExplainEnsoEffects, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-explain-enso-effects","rubric-cards"],
@@ -1551,10 +1336,8 @@ const activities: Activity[] = [
   }, [
     "A news graphic claims 'El Niño makes the entire Southern Hemisphere wet and the entire Northern Hemisphere dry.' Which evidence directly refutes that oversimplification? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A news graphic claims 'El Niño makes the entire Southern Hemisphere wet and the entire Northern Hemisphere dry.' Which evidence directly refutes that oversimplification? Answer with a single key word, number, tap, or card choice.",
-    "A news graphic claims 'El Niño makes the entire Southern Hemisphere wet and the entire Northern Hemisphere dry.' Which evidence directly refutes that oversimplification? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pacific SST anomaly maps, Walker circulation cross-sections, and multi-continent El Niño rainfall-temperature tables on the desk, a news graphic claims 'El Niño makes the entire Southern Hemisphere wet and the entire Northern Hemisphere dry.' Which evidence directly refutes that oversimplification? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-explain-enso-effects-reteach", title: "Read weather shifts during an El Niño: another way in",
     skillId: S_aivoGeography10ExplainEnsoEffects, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-explain-enso-effects","steps"],
@@ -1563,10 +1346,8 @@ const activities: Activity[] = [
   }, [
     "Picture the equatorial Pacific as a giant bathtub tilted by trade winds. Normally winds push warm, rainy water west toward Indonesia while cold nutrient water rises off Peru. During El Niño, the winds relax and warm water sloshes east—dragging heavy rain eastward to Peru, leaving Indonesia and eastern Australia dry, and bending North America's winter jet stream south so California and the Gulf soak while northern states stay mild. Always cite concrete departures on at least two continents AND note that not every place fits one simple rule (such as Central Europe or the drying eastern Amazon). Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture the equatorial Pacific as a giant bathtub tilted by trade winds. Normally winds push warm, rainy water west toward Indonesia while cold nutrient water rises off Peru. During El Niño, the winds relax and warm water sloshes east—dragging heavy rain eastward to Peru, leaving Indonesia and eastern Australia dry, and bending North America's winter jet stream south so California and the Gulf soak while northern states stay mild. Always cite concrete departures on at least two continents AND note that not every place fits one simple rule (such as Central Europe or the drying eastern Amazon). Listen or read along; use a key word, tap, or card when ready.",
-    "Picture the equatorial Pacific as a giant bathtub tilted by trade winds. Normally winds push warm, rainy water west toward Indonesia while cold nutrient water rises off Peru. During El Niño, the winds relax and warm water sloshes east—dragging heavy rain eastward to Peru, leaving Indonesia and eastern Australia dry, and bending North America's winter jet stream south so California and the Gulf soak while northern states stay mild. Always cite concrete departures on at least two continents AND note that not every place fits one simple rule (such as Central Europe or the drying eastern Amazon). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Pacific SST anomaly maps, Walker circulation cross-sections, and multi-continent El Niño rainfall-temperature tables mirroring the lesson board while reading aloud; no response is required yet. Say: Picture the equatorial Pacific as a giant bathtub tilted by trade winds. Normally winds push warm, rainy water west toward Indonesia while cold nutrient water rises off Peru. During El Niño, the winds relax and warm water sloshes east—dragging heavy rain eastward to Peru, leaving Indonesia and eastern Australia dry, and bending North America's winter jet stream south so California and the Gulf soak while northern states stay mild. Always cite concrete departures on at least two continents AND note that not every place fits one simple rule (such as Central Europe or the drying eastern Amazon).",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-explain-enso-effects-transfer", title: "Read weather shifts during an El Niño: global agricultural commodities desk",
     skillId: S_aivoGeography10ExplainEnsoEffects, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -1577,10 +1358,8 @@ const activities: Activity[] = [
   }, [
     "In June, ocean buoys across the eastern equatorial Pacific record sea-surface temperatures +2.6°C above normal and weakening trade winds, forecasting a strong El Niño winter. Which pair of multi-continent risk preparations matches historical teleconnections? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In June, ocean buoys across the eastern equatorial Pacific record sea-surface temperatures +2.6°C above normal and weakening trade winds, forecasting a strong El Niño winter. Which pair of multi-continent risk preparations matches historical teleconnections? Answer with a single key word, number, tap, or card choice.",
-    "In June, ocean buoys across the eastern equatorial Pacific record sea-surface temperatures +2.6°C above normal and weakening trade winds, forecasting a strong El Niño winter. Which pair of multi-continent risk preparations matches historical teleconnections? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pacific SST anomaly maps, Walker circulation cross-sections, and multi-continent El Niño rainfall-temperature tables on the desk, in June, ocean buoys across the eastern equatorial Pacific record sea-surface temperatures +2.6°C above normal and weakening trade winds, forecasting a strong El Niño winter. Which pair of multi-continent risk preparations matches historical teleconnections? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-explain-enso-effects-show", title: "Read weather shifts during an El Niño: show what you know",
     skillId: S_aivoGeography10ExplainEnsoEffects, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-explain-enso-effects","rubric-cards","help-cards"],
@@ -1591,10 +1370,8 @@ const activities: Activity[] = [
   }, [
     "Compare weather logs from a strong El Niño winter across three sites: Site 1 (Lima, Peru: heavy floods, +210% rain), Site 2 (Queensland, Australia: severe pasture drought, −44% rain), and Site 3 (Warsaw, Poland: near-average winter rain, +3%). Which explanation accounts accurately for all three sites? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare weather logs from a strong El Niño winter across three sites: Site 1 (Lima, Peru: heavy floods, +210% rain), Site 2 (Queensland, Australia: severe pasture drought, −44% rain), and Site 3 (Warsaw, Poland: near-average winter rain, +3%). Which explanation accounts accurately for all three sites? Answer with a single key word, number, tap, or card choice.",
-    "Compare weather logs from a strong El Niño winter across three sites: Site 1 (Lima, Peru: heavy floods, +210% rain), Site 2 (Queensland, Australia: severe pasture drought, −44% rain), and Site 3 (Warsaw, Poland: near-average winter rain, +3%). Which explanation accounts accurately for all three sites? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pacific SST anomaly maps, Walker circulation cross-sections, and multi-continent El Niño rainfall-temperature tables on the desk, compare weather logs from a strong El Niño winter across three sites: Site 1 (Lima, Peru: heavy floods, +210% rain), Site 2 (Queensland, Australia: severe pasture drought, −44% rain), and Site 3 (Warsaw, Poland: near-average winter rain, +3%). Which explanation accounts accurately for all three sites? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-probe-region-averages-instruction", title: "Find the variation inside a regional average: worked example",
     skillId: S_aivoGeography10ProbeRegionAverages, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-probe-region-averages","steps"],
@@ -1603,10 +1380,8 @@ const activities: Activity[] = [
   }, [
     "A regional average compresses diverse communities into a single headline figure—and geographers probe inside that summary to check whether it truly represents most sub-areas or disguises sharp internal inequality. In the Tri-River Economic Region, the published averages ($68,000 household income and 82% broadband) are arithmetically exact across five equal-size counties, yet NOT ONE SINGLE COUNTY sits close to $68,000! Two affluent metropolitan counties ($96,000 and $104,000; 95%–97% broadband) pull the regional mean dramatically upward, masking three lower-income rural and post-industrial counties ($44,000–$52,000; 69%–78% broadband). Treating the regional average as representative of every resident commits the ecological fallacy—and can disqualify struggling sub-areas from targeted funding. Follow the worked example step by step; replay or pause any part before continuing.",
     "A regional average compresses diverse communities into a single headline figure—and geographers probe inside that summary to check whether it truly represents most sub-areas or disguises sharp internal inequality. In the Tri-River Economic Region, the published averages ($68,000 household income and 82% broadband) are arithmetically exact across five equal-size counties, yet NOT ONE SINGLE COUNTY sits close to $68,000! Two affluent metropolitan counties ($96,000 and $104,000; 95%–97% broadband) pull the regional mean dramatically upward, masking three lower-income rural and post-industrial counties ($44,000–$52,000; 69%–78% broadband). Treating the regional average as representative of every resident commits the ecological fallacy—and can disqualify struggling sub-areas from targeted funding. Listen or read along; use a key word, tap, or card when ready.",
-    "A regional average compresses diverse communities into a single headline figure—and geographers probe inside that summary to check whether it truly represents most sub-areas or disguises sharp internal inequality. In the Tri-River Economic Region, the published averages ($68,000 household income and 82% broadband) are arithmetically exact across five equal-size counties, yet NOT ONE SINGLE COUNTY sits close to $68,000! Two affluent metropolitan counties ($96,000 and $104,000; 95%–97% broadband) pull the regional mean dramatically upward, masking three lower-income rural and post-industrial counties ($44,000–$52,000; 69%–78% broadband). Treating the regional average as representative of every resident commits the ecological fallacy—and can disqualify struggling sub-areas from targeted funding. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful disaggregated county indicator tables, box-plot spread cards, and MAUP/scale-aggregation briefs mirroring the lesson board while reading aloud; no response is required yet. Say: A regional average compresses diverse communities into a single headline figure—and geographers probe inside that summary to check whether it truly represents most sub-areas or disguises sharp internal inequality. In the Tri-River Economic Region, the published averages ($68,000 household income and 82% broadband) are arithmetically exact across five equal-size counties, yet NOT ONE SINGLE COUNTY sits close to $68,000! Two affluent metropolitan counties ($96,000 and $104,000; 95%–97% broadband) pull the regional mean dramatically upward, masking three lower-income rural and post-industrial counties ($44,000–$52,000; 69%–78% broadband). Treating the regional average as representative of every resident commits the ecological fallacy—and can disqualify struggling sub-areas from targeted funding.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-probe-region-averages-guided", title: "Find the variation inside a regional average: guided practice",
     skillId: S_aivoGeography10ProbeRegionAverages, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-probe-region-averages","steps"],
@@ -1616,10 +1391,8 @@ const activities: Activity[] = [
   }, [
     "Inspecting the five-county disaggregation table, why does the Tri-River Region's $68,000 average household income mislead policymakers about typical living conditions inside the region? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspecting the five-county disaggregation table, why does the Tri-River Region's $68,000 average household income mislead policymakers about typical living conditions inside the region? Answer with a single key word, number, tap, or card choice.",
-    "Inspecting the five-county disaggregation table, why does the Tri-River Region's $68,000 average household income mislead policymakers about typical living conditions inside the region? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful disaggregated county indicator tables, box-plot spread cards, and MAUP/scale-aggregation briefs on the desk, inspecting the five-county disaggregation table, why does the Tri-River Region's $68,000 average household income mislead policymakers about typical living conditions inside the region? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-probe-region-averages-independent", title: "Find the variation inside a regional average: independent check",
     skillId: S_aivoGeography10ProbeRegionAverages, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-probe-region-averages"],
@@ -1629,10 +1402,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a federal broadband grant excludes any region whose average broadband coverage exceeds 80%. How does using the Tri-River regional average (82%) produce an inequitable policy outcome? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a federal broadband grant excludes any region whose average broadband coverage exceeds 80%. How does using the Tri-River regional average (82%) produce an inequitable policy outcome? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a federal broadband grant excludes any region whose average broadband coverage exceeds 80%. How does using the Tri-River regional average (82%) produce an inequitable policy outcome? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful disaggregated county indicator tables, box-plot spread cards, and MAUP/scale-aggregation briefs on the desk, suppose a federal broadband grant excludes any region whose average broadband coverage exceeds 80%. How does using the Tri-River regional average (82%) produce an inequitable policy outcome? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-probe-region-averages-match", title: "Find the variation inside a regional average: sort and match",
     skillId: S_aivoGeography10ProbeRegionAverages, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-probe-region-averages"],
@@ -1647,10 +1418,8 @@ const activities: Activity[] = [
   }, [
     "Match each statistical observation from the Tri-River audit to the geographic data concept it exemplifies. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each statistical observation from the Tri-River audit to the geographic data concept it exemplifies. Tap, slide, or name each matching pair.",
-    "Match each statistical observation from the Tri-River audit to the geographic data concept it exemplifies. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful disaggregated county indicator tables, box-plot spread cards, and MAUP/scale-aggregation briefs on the desk, match each statistical observation from the Tri-River audit to the geographic data concept it exemplifies. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-probe-region-averages-check", title: "Find the variation inside a regional average: formative check",
     skillId: S_aivoGeography10ProbeRegionAverages, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-probe-region-averages","rubric-cards"],
@@ -1660,10 +1429,8 @@ const activities: Activity[] = [
   }, [
     "When DOES a regional mean summarize its sub-areas faithfully without hiding serious internal differences? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When DOES a regional mean summarize its sub-areas faithfully without hiding serious internal differences? Answer with a single key word, number, tap, or card choice.",
-    "When DOES a regional mean summarize its sub-areas faithfully without hiding serious internal differences? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful disaggregated county indicator tables, box-plot spread cards, and MAUP/scale-aggregation briefs on the desk, when DOES a regional mean summarize its sub-areas faithfully without hiding serious internal differences? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-probe-region-averages-reteach", title: "Find the variation inside a regional average: another way in",
     skillId: S_aivoGeography10ProbeRegionAverages, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-probe-region-averages","steps"],
@@ -1672,10 +1439,8 @@ const activities: Activity[] = [
   }, [
     "Never take a regional average at face value—always ask two probe questions: (1) Spread: What are the lowest and highest sub-areas hidden inside this mean? (2) Distribution: Do most places cluster near the average, or are two opposite extremes averaging out into a 'phantom middle' where nobody actually lives? Whenever a policy allocates grants, clinics, or school funding, disaggregating down to counties or census tracts exposes who the regional headline left behind. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never take a regional average at face value—always ask two probe questions: (1) Spread: What are the lowest and highest sub-areas hidden inside this mean? (2) Distribution: Do most places cluster near the average, or are two opposite extremes averaging out into a 'phantom middle' where nobody actually lives? Whenever a policy allocates grants, clinics, or school funding, disaggregating down to counties or census tracts exposes who the regional headline left behind. Listen or read along; use a key word, tap, or card when ready.",
-    "Never take a regional average at face value—always ask two probe questions: (1) Spread: What are the lowest and highest sub-areas hidden inside this mean? (2) Distribution: Do most places cluster near the average, or are two opposite extremes averaging out into a 'phantom middle' where nobody actually lives? Whenever a policy allocates grants, clinics, or school funding, disaggregating down to counties or census tracts exposes who the regional headline left behind. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful disaggregated county indicator tables, box-plot spread cards, and MAUP/scale-aggregation briefs mirroring the lesson board while reading aloud; no response is required yet. Say: Never take a regional average at face value—always ask two probe questions: (1) Spread: What are the lowest and highest sub-areas hidden inside this mean? (2) Distribution: Do most places cluster near the average, or are two opposite extremes averaging out into a 'phantom middle' where nobody actually lives? Whenever a policy allocates grants, clinics, or school funding, disaggregating down to counties or census tracts exposes who the regional headline left behind.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-probe-region-averages-transfer", title: "Find the variation inside a regional average: state public-health briefing",
     skillId: S_aivoGeography10ProbeRegionAverages, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -1686,10 +1451,8 @@ const activities: Activity[] = [
   }, [
     "A six-district mountain state celebrates a statewide maternal-care distance average of 18 km to the nearest hospital. Disaggregated county data show two urban districts average 4 km and 6 km, while four rural mountain districts average 24 km, 25 km, 25 km, and 24 km. Which finding probes the state average accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A six-district mountain state celebrates a statewide maternal-care distance average of 18 km to the nearest hospital. Disaggregated county data show two urban districts average 4 km and 6 km, while four rural mountain districts average 24 km, 25 km, 25 km, and 24 km. Which finding probes the state average accurately? Answer with a single key word, number, tap, or card choice.",
-    "A six-district mountain state celebrates a statewide maternal-care distance average of 18 km to the nearest hospital. Disaggregated county data show two urban districts average 4 km and 6 km, while four rural mountain districts average 24 km, 25 km, 25 km, and 24 km. Which finding probes the state average accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful disaggregated county indicator tables, box-plot spread cards, and MAUP/scale-aggregation briefs on the desk, a six-district mountain state celebrates a statewide maternal-care distance average of 18 km to the nearest hospital. Disaggregated county data show two urban districts average 4 km and 6 km, while four rural mountain districts average 24 km, 25 km, 25 km, and 24 km. Which finding probes the state average accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-probe-region-averages-show", title: "Find the variation inside a regional average: show what you know",
     skillId: S_aivoGeography10ProbeRegionAverages, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-probe-region-averages","rubric-cards","help-cards"],
@@ -1700,10 +1463,8 @@ const activities: Activity[] = [
   }, [
     "A national tourism report states that Coastal Province enjoys a comfortable 'average annual rainfall of 900 mm.' Checking four equally weighted sub-zones reveals Windward Slopes (2,100 mm), North Coast (1,100 mm), Leeward Valley (220 mm), and Rain-Shadow Basin (180 mm). Which evaluation best explains what the regional average hides? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A national tourism report states that Coastal Province enjoys a comfortable 'average annual rainfall of 900 mm.' Checking four equally weighted sub-zones reveals Windward Slopes (2,100 mm), North Coast (1,100 mm), Leeward Valley (220 mm), and Rain-Shadow Basin (180 mm). Which evaluation best explains what the regional average hides? Answer with a single key word, number, tap, or card choice.",
-    "A national tourism report states that Coastal Province enjoys a comfortable 'average annual rainfall of 900 mm.' Checking four equally weighted sub-zones reveals Windward Slopes (2,100 mm), North Coast (1,100 mm), Leeward Valley (220 mm), and Rain-Shadow Basin (180 mm). Which evaluation best explains what the regional average hides? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful disaggregated county indicator tables, box-plot spread cards, and MAUP/scale-aggregation briefs on the desk, a national tourism report states that Coastal Province enjoys a comfortable 'average annual rainfall of 900 mm.' Checking four equally weighted sub-zones reveals Windward Slopes (2,100 mm), North Coast (1,100 mm), Leeward Valley (220 mm), and Rain-Shadow Basin (180 mm). Which evaluation best explains what the regional average hides? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-project-population-change-instruction", title: "Age a population forward: worked example",
     skillId: S_aivoGeography10ProjectPopulationChange, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-project-population-change","steps"],
@@ -1712,10 +1473,8 @@ const activities: Activity[] = [
   }, [
     "A population pyramid is a built-in time machine: because nearly every ten-year-old alive today will be a twenty-year-old ten years from now (adjusted for modest mortality and migration), geographers can project a country's age structure one decade forward simply by sliding each 10-year cohort up one rung. Advancing Country V's 2025 cohorts to 2035 reveals two dramatic planning consequences: first, today's massive 50–59 bulge (8.4M) moves into retirement ages 60–69, driving a steep surge in pension obligations and geriatric healthcare demand; second, today's tiny 0–9 base (3.2M) becomes 2035's 10–19 secondary-school cohort—41% smaller than today's 5.4M teenagers—forcing school consolidations and tightening the supply of future entry-level workers. Follow the worked example step by step; replay or pause any part before continuing.",
     "A population pyramid is a built-in time machine: because nearly every ten-year-old alive today will be a twenty-year-old ten years from now (adjusted for modest mortality and migration), geographers can project a country's age structure one decade forward simply by sliding each 10-year cohort up one rung. Advancing Country V's 2025 cohorts to 2035 reveals two dramatic planning consequences: first, today's massive 50–59 bulge (8.4M) moves into retirement ages 60–69, driving a steep surge in pension obligations and geriatric healthcare demand; second, today's tiny 0–9 base (3.2M) becomes 2035's 10–19 secondary-school cohort—41% smaller than today's 5.4M teenagers—forcing school consolidations and tightening the supply of future entry-level workers. Listen or read along; use a key word, tap, or card when ready.",
-    "A population pyramid is a built-in time machine: because nearly every ten-year-old alive today will be a twenty-year-old ten years from now (adjusted for modest mortality and migration), geographers can project a country's age structure one decade forward simply by sliding each 10-year cohort up one rung. Advancing Country V's 2025 cohorts to 2035 reveals two dramatic planning consequences: first, today's massive 50–59 bulge (8.4M) moves into retirement ages 60–69, driving a steep surge in pension obligations and geriatric healthcare demand; second, today's tiny 0–9 base (3.2M) becomes 2035's 10–19 secondary-school cohort—41% smaller than today's 5.4M teenagers—forcing school consolidations and tightening the supply of future entry-level workers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ten-year cohort population pyramids, age-shifting transparencies, and dependency-ratio service worksheets mirroring the lesson board while reading aloud; no response is required yet. Say: A population pyramid is a built-in time machine: because nearly every ten-year-old alive today will be a twenty-year-old ten years from now (adjusted for modest mortality and migration), geographers can project a country's age structure one decade forward simply by sliding each 10-year cohort up one rung. Advancing Country V's 2025 cohorts to 2035 reveals two dramatic planning consequences: first, today's massive 50–59 bulge (8.4M) moves into retirement ages 60–69, driving a steep surge in pension obligations and geriatric healthcare demand; second, today's tiny 0–9 base (3.2M) becomes 2035's 10–19 secondary-school cohort—41% smaller than today's 5.4M teenagers—forcing school consolidations and tightening the supply of future entry-level workers.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-project-population-change-guided", title: "Age a population forward: guided practice",
     skillId: S_aivoGeography10ProjectPopulationChange, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-project-population-change","steps"],
@@ -1725,10 +1484,8 @@ const activities: Activity[] = [
   }, [
     "Sliding Country V's 2025 cohorts forward one decade to 2035, what major shift occurs in the 10–19 secondary-school age group? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sliding Country V's 2025 cohorts forward one decade to 2035, what major shift occurs in the 10–19 secondary-school age group? Answer with a single key word, number, tap, or card choice.",
-    "Sliding Country V's 2025 cohorts forward one decade to 2035, what major shift occurs in the 10–19 secondary-school age group? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ten-year cohort population pyramids, age-shifting transparencies, and dependency-ratio service worksheets on the desk, sliding Country V's 2025 cohorts forward one decade to 2035, what major shift occurs in the 10–19 secondary-school age group? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-project-population-change-independent", title: "Age a population forward: independent check",
     skillId: S_aivoGeography10ProjectPopulationChange, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-project-population-change"],
@@ -1738,10 +1495,8 @@ const activities: Activity[] = [
   }, [
     "Which two simultaneous service and fiscal pressures will Country V's 2035 government confront as the 8.4M cohort (50–59 in 2025) ages into 60–69 while new 20–29 labor entrants shrink? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which two simultaneous service and fiscal pressures will Country V's 2035 government confront as the 8.4M cohort (50–59 in 2025) ages into 60–69 while new 20–29 labor entrants shrink? Answer with a single key word, number, tap, or card choice.",
-    "Which two simultaneous service and fiscal pressures will Country V's 2035 government confront as the 8.4M cohort (50–59 in 2025) ages into 60–69 while new 20–29 labor entrants shrink? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ten-year cohort population pyramids, age-shifting transparencies, and dependency-ratio service worksheets on the desk, which two simultaneous service and fiscal pressures will Country V's 2035 government confront as the 8.4M cohort (50–59 in 2025) ages into 60–69 while new 20–29 labor entrants shrink? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-project-population-change-match", title: "Age a population forward: sort and match",
     skillId: S_aivoGeography10ProjectPopulationChange, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-project-population-change"],
@@ -1756,10 +1511,8 @@ const activities: Activity[] = [
   }, [
     "Match each 2025-to-2035 cohort movement in Country V's pyramid to its most likely public-service or labor-market consequence. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each 2025-to-2035 cohort movement in Country V's pyramid to its most likely public-service or labor-market consequence. Tap, slide, or name each matching pair.",
-    "Match each 2025-to-2035 cohort movement in Country V's pyramid to its most likely public-service or labor-market consequence. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful ten-year cohort population pyramids, age-shifting transparencies, and dependency-ratio service worksheets on the desk, match each 2025-to-2035 cohort movement in Country V's pyramid to its most likely public-service or labor-market consequence. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-project-population-change-check", title: "Age a population forward: formative check",
     skillId: S_aivoGeography10ProjectPopulationChange, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-project-population-change","rubric-cards"],
@@ -1769,10 +1522,8 @@ const activities: Activity[] = [
   }, [
     "A municipal planner in Country V proposes borrowing funds in 2025 to construct twelve brand-new large high schools scheduled to open in 2035. Why does the 10-year cohort projection warn against that investment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A municipal planner in Country V proposes borrowing funds in 2025 to construct twelve brand-new large high schools scheduled to open in 2035. Why does the 10-year cohort projection warn against that investment? Answer with a single key word, number, tap, or card choice.",
-    "A municipal planner in Country V proposes borrowing funds in 2025 to construct twelve brand-new large high schools scheduled to open in 2035. Why does the 10-year cohort projection warn against that investment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ten-year cohort population pyramids, age-shifting transparencies, and dependency-ratio service worksheets on the desk, a municipal planner in Country V proposes borrowing funds in 2025 to construct twelve brand-new large high schools scheduled to open in 2035. Why does the 10-year cohort projection warn against that investment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-project-population-change-reteach", title: "Age a population forward: another way in",
     skillId: S_aivoGeography10ProjectPopulationChange, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-project-population-change","steps"],
@@ -1781,10 +1532,8 @@ const activities: Activity[] = [
   }, [
     "Think of aging a population pyramid like moving passengers up one escalator step every ten years: today's 0–9 bar becomes next decade's 10–19 bar, today's 10–19 becomes 20–29, and today's 50–59 becomes 60–69. Because the children who will fill high schools in ten years are ALREADY BORN today, cohort projections give remarkably reliable forecasts for school space, job-market entry, and retirement funding—just remember to check whether big migration flows or mortality shocks could modify the steps. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of aging a population pyramid like moving passengers up one escalator step every ten years: today's 0–9 bar becomes next decade's 10–19 bar, today's 10–19 becomes 20–29, and today's 50–59 becomes 60–69. Because the children who will fill high schools in ten years are ALREADY BORN today, cohort projections give remarkably reliable forecasts for school space, job-market entry, and retirement funding—just remember to check whether big migration flows or mortality shocks could modify the steps. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of aging a population pyramid like moving passengers up one escalator step every ten years: today's 0–9 bar becomes next decade's 10–19 bar, today's 10–19 becomes 20–29, and today's 50–59 becomes 60–69. Because the children who will fill high schools in ten years are ALREADY BORN today, cohort projections give remarkably reliable forecasts for school space, job-market entry, and retirement funding—just remember to check whether big migration flows or mortality shocks could modify the steps. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ten-year cohort population pyramids, age-shifting transparencies, and dependency-ratio service worksheets mirroring the lesson board while reading aloud; no response is required yet. Say: Think of aging a population pyramid like moving passengers up one escalator step every ten years: today's 0–9 bar becomes next decade's 10–19 bar, today's 10–19 becomes 20–29, and today's 50–59 becomes 60–69. Because the children who will fill high schools in ten years are ALREADY BORN today, cohort projections give remarkably reliable forecasts for school space, job-market entry, and retirement funding—just remember to check whether big migration flows or mortality shocks could modify the steps.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-project-population-change-transfer", title: "Age a population forward: national ministries budget forecast",
     skillId: S_aivoGeography10ProjectPopulationChange, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -1795,10 +1544,8 @@ const activities: Activity[] = [
   }, [
     "Unlike Country V, rapidly growing Country W has a wide pyramid base in 2025: ages 0–9 = 14.0M, ages 10–19 = 11.2M, ages 20–29 = 8.4M, ages 50–59 = 2.6M. Projecting Country W forward to 2035, which two consequences should planners prioritize? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Unlike Country V, rapidly growing Country W has a wide pyramid base in 2025: ages 0–9 = 14.0M, ages 10–19 = 11.2M, ages 20–29 = 8.4M, ages 50–59 = 2.6M. Projecting Country W forward to 2035, which two consequences should planners prioritize? Answer with a single key word, number, tap, or card choice.",
-    "Unlike Country V, rapidly growing Country W has a wide pyramid base in 2025: ages 0–9 = 14.0M, ages 10–19 = 11.2M, ages 20–29 = 8.4M, ages 50–59 = 2.6M. Projecting Country W forward to 2035, which two consequences should planners prioritize? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ten-year cohort population pyramids, age-shifting transparencies, and dependency-ratio service worksheets on the desk, unlike Country V, rapidly growing Country W has a wide pyramid base in 2025: ages 0–9 = 14.0M, ages 10–19 = 11.2M, ages 20–29 = 8.4M, ages 50–59 = 2.6M. Projecting Country W forward to 2035, which two consequences should planners prioritize? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-project-population-change-show", title: "Age a population forward: show what you know",
     skillId: S_aivoGeography10ProjectPopulationChange, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-project-population-change","rubric-cards","help-cards"],
@@ -1809,10 +1556,8 @@ const activities: Activity[] = [
   }, [
     "Country Z's 2025 pyramid shows a sharp single-decade 'baby boom' spike at ages 10–19 (9.0M), flanked by smaller cohorts at ages 0–9 (5.0M) and ages 20–29 (6.2M). Projecting forward to 2035, which pair of consequences accurately traces that moving wave? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Country Z's 2025 pyramid shows a sharp single-decade 'baby boom' spike at ages 10–19 (9.0M), flanked by smaller cohorts at ages 0–9 (5.0M) and ages 20–29 (6.2M). Projecting forward to 2035, which pair of consequences accurately traces that moving wave? Answer with a single key word, number, tap, or card choice.",
-    "Country Z's 2025 pyramid shows a sharp single-decade 'baby boom' spike at ages 10–19 (9.0M), flanked by smaller cohorts at ages 0–9 (5.0M) and ages 20–29 (6.2M). Projecting forward to 2035, which pair of consequences accurately traces that moving wave? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ten-year cohort population pyramids, age-shifting transparencies, and dependency-ratio service worksheets on the desk, country Z's 2025 pyramid shows a sharp single-decade 'baby boom' spike at ages 10–19 (9.0M), flanked by smaller cohorts at ages 0–9 (5.0M) and ages 20–29 (6.2M). Projecting forward to 2035, which pair of consequences accurately traces that moving wave? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-run-site-selection-instruction", title: "Rank locations for a proposed facility: worked example",
     skillId: S_aivoGeography10RunSiteSelection, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-run-site-selection","steps"],
@@ -1821,10 +1566,8 @@ const activities: Activity[] = [
   }, [
     "GIS site-selection analysis ranks candidate locations for a real facility—such as a clinic, fire station, or solar farm—using Multi-Criteria Decision Analysis (MCDA): multiplying each site's criterion score by explicit stakeholder weights summing to 100% (1.00). Under the health board's equity-centered baseline weights (50% unserved need, 30% transit, 20% cost), Site Beta wins cleanly at 4.3 over Alpha (3.4) and Gamma (2.3). Yet rigorous geographers NEVER stop at the first ranking—they run a sensitivity test to see whether shifting priorities flips the winner. When weights pivot to budget-first (70% land cost), cheap remote Site Gamma leaps from last place (2.3) to first place (4.0), revealing transparently how stakeholder values drive spatial decisions. Follow the worked example step by step; replay or pause any part before continuing.",
     "GIS site-selection analysis ranks candidate locations for a real facility—such as a clinic, fire station, or solar farm—using Multi-Criteria Decision Analysis (MCDA): multiplying each site's criterion score by explicit stakeholder weights summing to 100% (1.00). Under the health board's equity-centered baseline weights (50% unserved need, 30% transit, 20% cost), Site Beta wins cleanly at 4.3 over Alpha (3.4) and Gamma (2.3). Yet rigorous geographers NEVER stop at the first ranking—they run a sensitivity test to see whether shifting priorities flips the winner. When weights pivot to budget-first (70% land cost), cheap remote Site Gamma leaps from last place (2.3) to first place (4.0), revealing transparently how stakeholder values drive spatial decisions. Listen or read along; use a key word, tap, or card when ready.",
-    "GIS site-selection analysis ranks candidate locations for a real facility—such as a clinic, fire station, or solar farm—using Multi-Criteria Decision Analysis (MCDA): multiplying each site's criterion score by explicit stakeholder weights summing to 100% (1.00). Under the health board's equity-centered baseline weights (50% unserved need, 30% transit, 20% cost), Site Beta wins cleanly at 4.3 over Alpha (3.4) and Gamma (2.3). Yet rigorous geographers NEVER stop at the first ranking—they run a sensitivity test to see whether shifting priorities flips the winner. When weights pivot to budget-first (70% land cost), cheap remote Site Gamma leaps from last place (2.3) to first place (4.0), revealing transparently how stakeholder values drive spatial decisions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful weighted suitability matrices, GIS overlay criteria cards, and sensitivity-test calculators mirroring the lesson board while reading aloud; no response is required yet. Say: GIS site-selection analysis ranks candidate locations for a real facility—such as a clinic, fire station, or solar farm—using Multi-Criteria Decision Analysis (MCDA): multiplying each site's criterion score by explicit stakeholder weights summing to 100% (1.00). Under the health board's equity-centered baseline weights (50% unserved need, 30% transit, 20% cost), Site Beta wins cleanly at 4.3 over Alpha (3.4) and Gamma (2.3). Yet rigorous geographers NEVER stop at the first ranking—they run a sensitivity test to see whether shifting priorities flips the winner. When weights pivot to budget-first (70% land cost), cheap remote Site Gamma leaps from last place (2.3) to first place (4.0), revealing transparently how stakeholder values drive spatial decisions.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-run-site-selection-guided", title: "Rank locations for a proposed facility: guided practice",
     skillId: S_aivoGeography10RunSiteSelection, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-run-site-selection","steps"],
@@ -1834,10 +1577,8 @@ const activities: Activity[] = [
   }, [
     "Under the health board's baseline weights (Transit 30%, Unserved Need 50%, Land Cost 20%), which site ranks first and what weighted score confirms its lead? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Under the health board's baseline weights (Transit 30%, Unserved Need 50%, Land Cost 20%), which site ranks first and what weighted score confirms its lead? Answer with a single key word, number, tap, or card choice.",
-    "Under the health board's baseline weights (Transit 30%, Unserved Need 50%, Land Cost 20%), which site ranks first and what weighted score confirms its lead? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weighted suitability matrices, GIS overlay criteria cards, and sensitivity-test calculators on the desk, under the health board's baseline weights (Transit 30%, Unserved Need 50%, Land Cost 20%), which site ranks first and what weighted score confirms its lead? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-run-site-selection-independent", title: "Rank locations for a proposed facility: independent check",
     skillId: S_aivoGeography10RunSiteSelection, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-run-site-selection"],
@@ -1847,10 +1588,8 @@ const activities: Activity[] = [
   }, [
     "What crucial planning insight does the budget-first sensitivity test (Transit 10%, Need 20%, Cost 70%) reveal about the clinic decision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What crucial planning insight does the budget-first sensitivity test (Transit 10%, Need 20%, Cost 70%) reveal about the clinic decision? Answer with a single key word, number, tap, or card choice.",
-    "What crucial planning insight does the budget-first sensitivity test (Transit 10%, Need 20%, Cost 70%) reveal about the clinic decision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weighted suitability matrices, GIS overlay criteria cards, and sensitivity-test calculators on the desk, what crucial planning insight does the budget-first sensitivity test (Transit 10%, Need 20%, Cost 70%) reveal about the clinic decision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-run-site-selection-match", title: "Rank locations for a proposed facility: sort and match",
     skillId: S_aivoGeography10RunSiteSelection, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-run-site-selection"],
@@ -1865,10 +1604,8 @@ const activities: Activity[] = [
   }, [
     "Match each component of the clinic site-selection study to its methodological role in weighted spatial analysis. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each component of the clinic site-selection study to its methodological role in weighted spatial analysis. Tap, slide, or name each matching pair.",
-    "Match each component of the clinic site-selection study to its methodological role in weighted spatial analysis. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful weighted suitability matrices, GIS overlay criteria cards, and sensitivity-test calculators on the desk, match each component of the clinic site-selection study to its methodological role in weighted spatial analysis. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-run-site-selection-check", title: "Rank locations for a proposed facility: formative check",
     skillId: S_aivoGeography10RunSiteSelection, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-run-site-selection","rubric-cards"],
@@ -1878,10 +1615,8 @@ const activities: Activity[] = [
   }, [
     "A county commissioner asks why planners bother computing weighted averages instead of simply summing unweighted raw scores (Alpha = 10, Beta = 12, Gamma = 8). How does weighted MCDA improve decision quality? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A county commissioner asks why planners bother computing weighted averages instead of simply summing unweighted raw scores (Alpha = 10, Beta = 12, Gamma = 8). How does weighted MCDA improve decision quality? Answer with a single key word, number, tap, or card choice.",
-    "A county commissioner asks why planners bother computing weighted averages instead of simply summing unweighted raw scores (Alpha = 10, Beta = 12, Gamma = 8). How does weighted MCDA improve decision quality? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weighted suitability matrices, GIS overlay criteria cards, and sensitivity-test calculators on the desk, a county commissioner asks why planners bother computing weighted averages instead of simply summing unweighted raw scores (Alpha = 10, Beta = 12, Gamma = 8). How does weighted MCDA improve decision quality? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-run-site-selection-reteach", title: "Rank locations for a proposed facility: another way in",
     skillId: S_aivoGeography10RunSiteSelection, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-geography-10-run-site-selection","steps"],
@@ -1890,10 +1625,8 @@ const activities: Activity[] = [
   }, [
     "Run a clean site-selection matrix in four transparent steps: (1) Score every real site on the same scale (such as 1 to 5) across defined geographic criteria; (2) Assign weights that reflect community priorities and sum to 1.00 (100%); (3) Multiply score × weight per criterion and add across each row to rank #1, #2, #3; (4) Run one sensitivity test—change a top priority weight and check whether the winner holds steady or flips, so decision-makers see exactly which trade-off drives the outcome. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run a clean site-selection matrix in four transparent steps: (1) Score every real site on the same scale (such as 1 to 5) across defined geographic criteria; (2) Assign weights that reflect community priorities and sum to 1.00 (100%); (3) Multiply score × weight per criterion and add across each row to rank #1, #2, #3; (4) Run one sensitivity test—change a top priority weight and check whether the winner holds steady or flips, so decision-makers see exactly which trade-off drives the outcome. Listen or read along; use a key word, tap, or card when ready.",
-    "Run a clean site-selection matrix in four transparent steps: (1) Score every real site on the same scale (such as 1 to 5) across defined geographic criteria; (2) Assign weights that reflect community priorities and sum to 1.00 (100%); (3) Multiply score × weight per criterion and add across each row to rank #1, #2, #3; (4) Run one sensitivity test—change a top priority weight and check whether the winner holds steady or flips, so decision-makers see exactly which trade-off drives the outcome. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful weighted suitability matrices, GIS overlay criteria cards, and sensitivity-test calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Run a clean site-selection matrix in four transparent steps: (1) Score every real site on the same scale (such as 1 to 5) across defined geographic criteria; (2) Assign weights that reflect community priorities and sum to 1.00 (100%); (3) Multiply score × weight per criterion and add across each row to rank #1, #2, #3; (4) Run one sensitivity test—change a top priority weight and check whether the winner holds steady or flips, so decision-makers see exactly which trade-off drives the outcome.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-run-site-selection-transfer", title: "Rank locations for a proposed facility: school district bus-depot siting",
     skillId: S_aivoGeography10RunSiteSelection, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:geography-g10-transfer","band:9-12"],
@@ -1904,10 +1637,8 @@ const activities: Activity[] = [
   }, [
     "A school district ranks two electric bus-depot lots on Grid Power Capacity (weight 60%) and Route Centrality (weight 40%): Lot X scores 5 on Power and 3 on Centrality; Lot Y scores 2 on Power and 5 on Centrality. Which lot wins under baseline weights, and what happens if weights shift to 30% Power and 70% Centrality? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school district ranks two electric bus-depot lots on Grid Power Capacity (weight 60%) and Route Centrality (weight 40%): Lot X scores 5 on Power and 3 on Centrality; Lot Y scores 2 on Power and 5 on Centrality. Which lot wins under baseline weights, and what happens if weights shift to 30% Power and 70% Centrality? Answer with a single key word, number, tap, or card choice.",
-    "A school district ranks two electric bus-depot lots on Grid Power Capacity (weight 60%) and Route Centrality (weight 40%): Lot X scores 5 on Power and 3 on Centrality; Lot Y scores 2 on Power and 5 on Centrality. Which lot wins under baseline weights, and what happens if weights shift to 30% Power and 70% Centrality? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weighted suitability matrices, GIS overlay criteria cards, and sensitivity-test calculators on the desk, a school district ranks two electric bus-depot lots on Grid Power Capacity (weight 60%) and Route Centrality (weight 40%): Lot X scores 5 on Power and 3 on Centrality; Lot Y scores 2 on Power and 5 on Centrality. Which lot wins under baseline weights, and what happens if weights shift to 30% Power and 70% Centrality? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
-  remActivity({
+  ], "9-12", "geography-g10", unclaimedLevels),
+  remWaveActivity({
     id: "geography-g10-aivo-geography-10-run-site-selection-show", title: "Rank locations for a proposed facility: show what you know",
     skillId: S_aivoGeography10RunSiteSelection, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-geography-10-run-site-selection","rubric-cards","help-cards"],
@@ -1918,9 +1649,7 @@ const activities: Activity[] = [
   }, [
     "A city ranks two solar-microgrid sites on Sun Exposure (weight 50%), Substation Distance (weight 30%), and Flat Land Cost (weight 20%): Site North scores Sun 5, Substation 4, Cost 2; Site South scores Sun 4, Substation 2, Cost 5. Which presentation reports the baseline ranking and a sensitivity test accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city ranks two solar-microgrid sites on Sun Exposure (weight 50%), Substation Distance (weight 30%), and Flat Land Cost (weight 20%): Site North scores Sun 5, Substation 4, Cost 2; Site South scores Sun 4, Substation 2, Cost 5. Which presentation reports the baseline ranking and a sensitivity test accurately? Answer with a single key word, number, tap, or card choice.",
-    "A city ranks two solar-microgrid sites on Sun Exposure (weight 50%), Substation Distance (weight 30%), and Flat Land Cost (weight 20%): Site North scores Sun 5, Substation 4, Cost 2; Site South scores Sun 4, Substation 2, Cost 5. Which presentation reports the baseline ranking and a sensitivity test accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful weighted suitability matrices, GIS overlay criteria cards, and sensitivity-test calculators on the desk, a city ranks two solar-microgrid sites on Sun Exposure (weight 50%), Substation Distance (weight 30%), and Flat Land Cost (weight 20%): Site North scores Sun 5, Substation 4, Cost 2; Site South scores Sun 4, Substation 2, Cost 5. Which presentation reports the baseline ranking and a sensitivity test accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "geography-g10"),
+  ], "9-12", "geography-g10", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1940,7 +1669,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Geography · Grade 10 · Skill Lessons · Fall 2026", "9-12", "multi-date shoreline transect maps, longshore-drift vector diagrams, and watershed sediment-budget worksheets; national commodity export tables, fiscal-revenue time series, and economic-vulnerability chain organizers; supranational treaty summaries, EU Single Market vs. Eurozone maps, and centripetal-centrifugal comparison tables"),
+  levelAdaptations: remWaveLevelAdaptations("Geography · Grade 10 · Skill Lessons · Fall 2026", "9-12", "multi-date shoreline transect maps, longshore-drift vector diagrams, and watershed sediment-budget worksheets; national commodity export tables, fiscal-revenue time series, and economic-vulnerability chain organizers; supranational treaty summaries, EU Single Market vs. Eurozone maps, and centripetal-centrifugal comparison tables", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 13 skill(s) in `k12w2-executive-function-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -59,8 +58,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-executive-function-8-schedule-the-first-step", "Give new long-term work an early entry point", "Executive Function · Grade 8 · Skill Lessons · Fall 2026 · Grade 8", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Give new long-term work an early entry point: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess a particular planning or regulation strategy. The pack lacks a separately authored concrete routine for observing the learner using that strategy with supports."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-adapt-known-method-instruction", title: "Fit an established method to a new problem: worked example",
     skillId: S_aivoExecutiveFunction8AdaptKnownMethod, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-adapt-known-method","steps"],
@@ -68,10 +69,8 @@ const activities: Activity[] = [
   }, [
     "When you hit an unfamiliar eighth-grade assignment, you rarely need to invent a brand-new workflow from zero. Flexible thinkers borrow a method that already works well for them in one subject and adapt it purposefully to the new task. The key skill is stating clearly what stays the same—the core structure that helps your brain—and what changes so the tool truly fits the new discipline's demands. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you hit an unfamiliar eighth-grade assignment, you rarely need to invent a brand-new workflow from zero. Flexible thinkers borrow a method that already works well for them in one subject and adapt it purposefully to the new task. The key skill is stating clearly what stays the same—the core structure that helps your brain—and what changes so the tool truly fits the new discipline's demands. Listen or read along; use a key word, tap, or card when ready.",
-    "When you hit an unfamiliar eighth-grade assignment, you rarely need to invent a brand-new workflow from zero. Flexible thinkers borrow a method that already works well for them in one subject and adapt it purposefully to the new task. The key skill is stating clearly what stays the same—the core structure that helps your brain—and what changes so the tool truly fits the new discipline's demands. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Keep-and-Change Method Adapter sheet, familiar study tool (such as two-column notes or C-E-R organizer), and new-course task brief mirroring the lesson board while reading aloud; no response is required yet. Say: When you hit an unfamiliar eighth-grade assignment, you rarely need to invent a brand-new workflow from zero. Flexible thinkers borrow a method that already works well for them in one subject and adapt it purposefully to the new task. The key skill is stating clearly what stays the same—the core structure that helps your brain—and what changes so the tool truly fits the new discipline's demands.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-adapt-known-method-guided", title: "Fit an established method to a new problem: guided practice",
     skillId: S_aivoExecutiveFunction8AdaptKnownMethod, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-adapt-known-method","steps"],
@@ -80,10 +79,8 @@ const activities: Activity[] = [
   }, [
     "Elena uses two-column notes well in History (dates and key terms on the left; event details on the right; two-sentence summary below). Now she wants to adapt this method for eighth-grade Algebra worked examples. What should she keep and what should she change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena uses two-column notes well in History (dates and key terms on the left; event details on the right; two-sentence summary below). Now she wants to adapt this method for eighth-grade Algebra worked examples. What should she keep and what should she change? Answer with a single key word, number, tap, or card choice.",
-    "Elena uses two-column notes well in History (dates and key terms on the left; event details on the right; two-sentence summary below). Now she wants to adapt this method for eighth-grade Algebra worked examples. What should she keep and what should she change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Keep-and-Change Method Adapter sheet, familiar study tool (such as two-column notes or C-E-R organizer), and new-course task brief on the desk, elena uses two-column notes well in History (dates and key terms on the left; event details on the right; two-sentence summary below). Now she wants to adapt this method for eighth-grade Algebra worked examples. What should she keep and what should she change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-adapt-known-method-independent", title: "Fit an established method to a new problem: independent check",
     skillId: S_aivoExecutiveFunction8AdaptKnownMethod, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-adapt-known-method"],
@@ -92,10 +89,8 @@ const activities: Activity[] = [
   }, [
     "Marcus relies on Claim-Evidence-Reasoning (C-E-R) outlines for English essays using literary quotes as evidence. Now he has a physics lab conclusion about ramp friction. Which adaptation clearly names what stays and what changes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Marcus relies on Claim-Evidence-Reasoning (C-E-R) outlines for English essays using literary quotes as evidence. Now he has a physics lab conclusion about ramp friction. Which adaptation clearly names what stays and what changes? Answer with a single key word, number, tap, or card choice.",
-    "Marcus relies on Claim-Evidence-Reasoning (C-E-R) outlines for English essays using literary quotes as evidence. Now he has a physics lab conclusion about ramp friction. Which adaptation clearly names what stays and what changes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Keep-and-Change Method Adapter sheet, familiar study tool (such as two-column notes or C-E-R organizer), and new-course task brief on the desk, marcus relies on Claim-Evidence-Reasoning (C-E-R) outlines for English essays using literary quotes as evidence. Now he has a physics lab conclusion about ramp friction. Which adaptation clearly names what stays and what changes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-adapt-known-method-match", title: "Fit an established method to a new problem: sort and match",
     skillId: S_aivoExecutiveFunction8AdaptKnownMethod, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-adapt-known-method"],
@@ -109,10 +104,8 @@ const activities: Activity[] = [
   }, [
     "Match each familiar study method to a smart adaptation for a brand-new subject demand. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each familiar study method to a smart adaptation for a brand-new subject demand. Tap, slide, or name each matching pair.",
-    "Match each familiar study method to a smart adaptation for a brand-new subject demand. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Keep-and-Change Method Adapter sheet, familiar study tool (such as two-column notes or C-E-R organizer), and new-course task brief on the desk, match each familiar study method to a smart adaptation for a brand-new subject demand. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-adapt-known-method-check", title: "Fit an established method to a new problem: formative check",
     skillId: S_aivoExecutiveFunction8AdaptKnownMethod, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-adapt-known-method","rubric-cards"],
@@ -121,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Why is explicitly stating 'what I kept' and 'what I changed' helpful when adapting a familiar method to a new type of problem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is explicitly stating 'what I kept' and 'what I changed' helpful when adapting a familiar method to a new type of problem? Answer with a single key word, number, tap, or card choice.",
-    "Why is explicitly stating 'what I kept' and 'what I changed' helpful when adapting a familiar method to a new type of problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Keep-and-Change Method Adapter sheet, familiar study tool (such as two-column notes or C-E-R organizer), and new-course task brief on the desk, why is explicitly stating 'what I kept' and 'what I changed' helpful when adapting a familiar method to a new type of problem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-adapt-known-method-reteach", title: "Fit an established method to a new problem: another way in",
     skillId: S_aivoExecutiveFunction8AdaptKnownMethod, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-adapt-known-method","steps"],
@@ -132,10 +123,8 @@ const activities: Activity[] = [
   }, [
     "Adapting a study method is like taking your favorite backpack from a school day to a weekend hike: you keep the sturdy straps and main compartment, yet swap textbooks for a water bottle and trail map! Draw two short columns before beginning a new task type: 'Keep' (what already helps my focus or memory) and 'Change' (what this new problem actually asks for). That quick two-minute bridge transfers your strengths across every subject. Follow the worked example step by step; replay or pause any part before continuing.",
     "Adapting a study method is like taking your favorite backpack from a school day to a weekend hike: you keep the sturdy straps and main compartment, yet swap textbooks for a water bottle and trail map! Draw two short columns before beginning a new task type: 'Keep' (what already helps my focus or memory) and 'Change' (what this new problem actually asks for). That quick two-minute bridge transfers your strengths across every subject. Listen or read along; use a key word, tap, or card when ready.",
-    "Adapting a study method is like taking your favorite backpack from a school day to a weekend hike: you keep the sturdy straps and main compartment, yet swap textbooks for a water bottle and trail map! Draw two short columns before beginning a new task type: 'Keep' (what already helps my focus or memory) and 'Change' (what this new problem actually asks for). That quick two-minute bridge transfers your strengths across every subject. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Keep-and-Change Method Adapter sheet, familiar study tool (such as two-column notes or C-E-R organizer), and new-course task brief mirroring the lesson board while reading aloud; no response is required yet. Say: Adapting a study method is like taking your favorite backpack from a school day to a weekend hike: you keep the sturdy straps and main compartment, yet swap textbooks for a water bottle and trail map! Draw two short columns before beginning a new task type: 'Keep' (what already helps my focus or memory) and 'Change' (what this new problem actually asks for). That quick two-minute bridge transfers your strengths across every subject.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-adapt-known-method-transfer", title: "Fit an established method to a new problem: family weekend camping packing list",
     skillId: S_aivoExecutiveFunction8AdaptKnownMethod, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -145,10 +134,8 @@ const activities: Activity[] = [
   }, [
     "Avery already uses a dependable five-category checklist for school field trips (Documents, Clothes, Gear, Snacks, Tech). Now Avery is helping pack for a two-night family camping trip. How should Avery adapt that known method? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Avery already uses a dependable five-category checklist for school field trips (Documents, Clothes, Gear, Snacks, Tech). Now Avery is helping pack for a two-night family camping trip. How should Avery adapt that known method? Answer with a single key word, number, tap, or card choice.",
-    "Avery already uses a dependable five-category checklist for school field trips (Documents, Clothes, Gear, Snacks, Tech). Now Avery is helping pack for a two-night family camping trip. How should Avery adapt that known method? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Keep-and-Change Method Adapter sheet, familiar study tool (such as two-column notes or C-E-R organizer), and new-course task brief on the desk, avery already uses a dependable five-category checklist for school field trips (Documents, Clothes, Gear, Snacks, Tech). Now Avery is helping pack for a two-night family camping trip. How should Avery adapt that known method? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-adapt-known-method-show", title: "Fit an established method to a new problem: show what you know",
     skillId: S_aivoExecutiveFunction8AdaptKnownMethod, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-adapt-known-method","rubric-cards","help-cards"],
@@ -158,10 +145,8 @@ const activities: Activity[] = [
   }, [
     "Nadia normally prepares for Friday vocabulary quizzes by splitting 20 words into four 5-word spaced-retrieval sets across Monday through Thursday. Now she faces an open-ended civic presentation due in two weeks. Which adaptation demonstrates thoughtful method transfer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nadia normally prepares for Friday vocabulary quizzes by splitting 20 words into four 5-word spaced-retrieval sets across Monday through Thursday. Now she faces an open-ended civic presentation due in two weeks. Which adaptation demonstrates thoughtful method transfer? Answer with a single key word, number, tap, or card choice.",
-    "Nadia normally prepares for Friday vocabulary quizzes by splitting 20 words into four 5-word spaced-retrieval sets across Monday through Thursday. Now she faces an open-ended civic presentation due in two weeks. Which adaptation demonstrates thoughtful method transfer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Keep-and-Change Method Adapter sheet, familiar study tool (such as two-column notes or C-E-R organizer), and new-course task brief on the desk, nadia normally prepares for Friday vocabulary quizzes by splitting 20 words into four 5-word spaced-retrieval sets across Monday through Thursday. Now she faces an open-ended civic presentation due in two weeks. Which adaptation demonstrates thoughtful method transfer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-add-buffer-time-instruction", title: "Put contingency space where delays are likely: worked example",
     skillId: S_aivoExecutiveFunction8AddBufferTime, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-add-buffer-time","steps"],
@@ -169,10 +154,8 @@ const activities: Activity[] = [
   }, [
     "Adding buffer time to a multi-step eighth-grade project works best when you place that contingency space strategically rather than sprinkling minutes at random. Look across your planned steps and mark the specific points where delays are genuinely likely—waiting on a shared 3D printer, scheduling an adult interview, learning new video-editing software, or merging teammates' files. Placing extra time right after those high-uncertainty steps absorbs real-world snags without pushing your final deadline off track. Follow the worked example step by step; replay or pause any part before continuing.",
     "Adding buffer time to a multi-step eighth-grade project works best when you place that contingency space strategically rather than sprinkling minutes at random. Look across your planned steps and mark the specific points where delays are genuinely likely—waiting on a shared 3D printer, scheduling an adult interview, learning new video-editing software, or merging teammates' files. Placing extra time right after those high-uncertainty steps absorbs real-world snags without pushing your final deadline off track. Listen or read along; use a key word, tap, or card when ready.",
-    "Adding buffer time to a multi-step eighth-grade project works best when you place that contingency space strategically rather than sprinkling minutes at random. Look across your planned steps and mark the specific points where delays are genuinely likely—waiting on a shared 3D printer, scheduling an adult interview, learning new video-editing software, or merging teammates' files. Placing extra time right after those high-uncertainty steps absorbs real-world snags without pushing your final deadline off track. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-step project map, Risk-Flag stickers (External Dependency / New Tool / Shared Equipment), and milestone calendar mirroring the lesson board while reading aloud; no response is required yet. Say: Adding buffer time to a multi-step eighth-grade project works best when you place that contingency space strategically rather than sprinkling minutes at random. Look across your planned steps and mark the specific points where delays are genuinely likely—waiting on a shared 3D printer, scheduling an adult interview, learning new video-editing software, or merging teammates' files. Placing extra time right after those high-uncertainty steps absorbs real-world snags without pushing your final deadline off track.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-add-buffer-time-guided", title: "Put contingency space where delays are likely: guided practice",
     skillId: S_aivoExecutiveFunction8AddBufferTime, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-add-buffer-time","steps"],
@@ -181,10 +164,8 @@ const activities: Activity[] = [
   }, [
     "For an eight-day video documentary, Samir lists four phases: (1) choose fonts for the title card, (2) interview a local librarian, (3) edit and export audio/captions in a brand-new app, and (4) save the exported file to his class folder. Which two steps most need marked buffer time? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For an eight-day video documentary, Samir lists four phases: (1) choose fonts for the title card, (2) interview a local librarian, (3) edit and export audio/captions in a brand-new app, and (4) save the exported file to his class folder. Which two steps most need marked buffer time? Answer with a single key word, number, tap, or card choice.",
-    "For an eight-day video documentary, Samir lists four phases: (1) choose fonts for the title card, (2) interview a local librarian, (3) edit and export audio/captions in a brand-new app, and (4) save the exported file to his class folder. Which two steps most need marked buffer time? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step project map, Risk-Flag stickers (External Dependency / New Tool / Shared Equipment), and milestone calendar on the desk, for an eight-day video documentary, Samir lists four phases: (1) choose fonts for the title card, (2) interview a local librarian, (3) edit and export audio/captions in a brand-new app, and (4) save the exported file to his class folder. Which two steps most need marked buffer time? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-add-buffer-time-independent", title: "Put contingency space where delays are likely: independent check",
     skillId: S_aivoExecutiveFunction8AddBufferTime, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-add-buffer-time"],
@@ -193,10 +174,8 @@ const activities: Activity[] = [
   }, [
     "In STEM engineering, Maya's group has ten days to design, 3D-print, test, and refine a bridge clip. Only one 3D printer serves three eighth-grade classes, so print queues frequently back up by a day or two. Where should Maya schedule contingency buffer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In STEM engineering, Maya's group has ten days to design, 3D-print, test, and refine a bridge clip. Only one 3D printer serves three eighth-grade classes, so print queues frequently back up by a day or two. Where should Maya schedule contingency buffer? Answer with a single key word, number, tap, or card choice.",
-    "In STEM engineering, Maya's group has ten days to design, 3D-print, test, and refine a bridge clip. Only one 3D printer serves three eighth-grade classes, so print queues frequently back up by a day or two. Where should Maya schedule contingency buffer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step project map, Risk-Flag stickers (External Dependency / New Tool / Shared Equipment), and milestone calendar on the desk, in STEM engineering, Maya's group has ten days to design, 3D-print, test, and refine a bridge clip. Only one 3D printer serves three eighth-grade classes, so print queues frequently back up by a day or two. Where should Maya schedule contingency buffer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-add-buffer-time-match", title: "Put contingency space where delays are likely: sort and match",
     skillId: S_aivoExecutiveFunction8AddBufferTime, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-add-buffer-time"],
@@ -210,10 +189,8 @@ const activities: Activity[] = [
   }, [
     "Sort each multi-step project phase by whether it carries high delay uncertainty (needs targeted buffer) or low routine uncertainty. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each multi-step project phase by whether it carries high delay uncertainty (needs targeted buffer) or low routine uncertainty. Tap, slide, or name each matching pair.",
-    "Sort each multi-step project phase by whether it carries high delay uncertainty (needs targeted buffer) or low routine uncertainty. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-step project map, Risk-Flag stickers (External Dependency / New Tool / Shared Equipment), and milestone calendar on the desk, sort each multi-step project phase by whether it carries high delay uncertainty (needs targeted buffer) or low routine uncertainty. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-add-buffer-time-check", title: "Put contingency space where delays are likely: formative check",
     skillId: S_aivoExecutiveFunction8AddBufferTime, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-add-buffer-time","rubric-cards"],
@@ -222,10 +199,8 @@ const activities: Activity[] = [
   }, [
     "Why is marking specific uncertain steps and placing buffer right behind them more reliable than hoping to 'make up any lost time on Sunday night'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is marking specific uncertain steps and placing buffer right behind them more reliable than hoping to 'make up any lost time on Sunday night'? Answer with a single key word, number, tap, or card choice.",
-    "Why is marking specific uncertain steps and placing buffer right behind them more reliable than hoping to 'make up any lost time on Sunday night'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step project map, Risk-Flag stickers (External Dependency / New Tool / Shared Equipment), and milestone calendar on the desk, why is marking specific uncertain steps and placing buffer right behind them more reliable than hoping to 'make up any lost time on Sunday night'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-add-buffer-time-reteach", title: "Put contingency space where delays are likely: another way in",
     skillId: S_aivoExecutiveFunction8AddBufferTime, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-add-buffer-time","steps"],
@@ -233,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "Think of project buffer like shock absorbers placed right over a car's wheels where bumps actually hit! Before finalizing any multi-step schedule, run a 60-second 'Bump Scan' and place a yellow flag beside any step that involves (a) another person, (b) shared tech/printers, (c) a tool you have never used before, or (d) an experiment that might need a second trial. Tuck an extra day or extra work block right behind each flagged step so bumps stay smooth. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of project buffer like shock absorbers placed right over a car's wheels where bumps actually hit! Before finalizing any multi-step schedule, run a 60-second 'Bump Scan' and place a yellow flag beside any step that involves (a) another person, (b) shared tech/printers, (c) a tool you have never used before, or (d) an experiment that might need a second trial. Tuck an extra day or extra work block right behind each flagged step so bumps stay smooth. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of project buffer like shock absorbers placed right over a car's wheels where bumps actually hit! Before finalizing any multi-step schedule, run a 60-second 'Bump Scan' and place a yellow flag beside any step that involves (a) another person, (b) shared tech/printers, (c) a tool you have never used before, or (d) an experiment that might need a second trial. Tuck an extra day or extra work block right behind each flagged step so bumps stay smooth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-step project map, Risk-Flag stickers (External Dependency / New Tool / Shared Equipment), and milestone calendar mirroring the lesson board while reading aloud; no response is required yet. Say: Think of project buffer like shock absorbers placed right over a car's wheels where bumps actually hit! Before finalizing any multi-step schedule, run a 60-second 'Bump Scan' and place a yellow flag beside any step that involves (a) another person, (b) shared tech/printers, (c) a tool you have never used before, or (d) an experiment that might need a second trial. Tuck an extra day or extra work block right behind each flagged step so bumps stay smooth.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-add-buffer-time-transfer", title: "Put contingency space where delays are likely: school literary magazine print deadline",
     skillId: S_aivoExecutiveFunction8AddBufferTime, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -246,10 +219,8 @@ const activities: Activity[] = [
   }, [
     "The student literary magazine team must collect artwork submissions from twenty classmates, format the pages, proofread captions, and send files to the school print shop by Friday. Where should the editors mark their biggest contingency buffer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The student literary magazine team must collect artwork submissions from twenty classmates, format the pages, proofread captions, and send files to the school print shop by Friday. Where should the editors mark their biggest contingency buffer? Answer with a single key word, number, tap, or card choice.",
-    "The student literary magazine team must collect artwork submissions from twenty classmates, format the pages, proofread captions, and send files to the school print shop by Friday. Where should the editors mark their biggest contingency buffer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step project map, Risk-Flag stickers (External Dependency / New Tool / Shared Equipment), and milestone calendar on the desk, the student literary magazine team must collect artwork submissions from twenty classmates, format the pages, proofread captions, and send files to the school print shop by Friday. Where should the editors mark their biggest contingency buffer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-add-buffer-time-show", title: "Put contingency space where delays are likely: show what you know",
     skillId: S_aivoExecutiveFunction8AddBufferTime, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-add-buffer-time","rubric-cards","help-cards"],
@@ -259,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "Liam is scheduling a two-week history museum exhibit: Day 1–2 choose artifact, Day 3–5 request and review an archival source from the public library, Day 6–8 write exhibit panels, Day 9–10 build display + merge audio QR code, Day 11–14 remaining before due date. Which plan places buffer time most effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Liam is scheduling a two-week history museum exhibit: Day 1–2 choose artifact, Day 3–5 request and review an archival source from the public library, Day 6–8 write exhibit panels, Day 9–10 build display + merge audio QR code, Day 11–14 remaining before due date. Which plan places buffer time most effectively? Answer with a single key word, number, tap, or card choice.",
-    "Liam is scheduling a two-week history museum exhibit: Day 1–2 choose artifact, Day 3–5 request and review an archival source from the public library, Day 6–8 write exhibit panels, Day 9–10 build display + merge audio QR code, Day 11–14 remaining before due date. Which plan places buffer time most effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step project map, Risk-Flag stickers (External Dependency / New Tool / Shared Equipment), and milestone calendar on the desk, liam is scheduling a two-week history museum exhibit: Day 1–2 choose artifact, Day 3–5 request and review an archival source from the public library, Day 6–8 write exhibit panels, Day 9–10 build display + merge audio QR code, Day 11–14 remaining before due date. Which plan places buffer time most effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-best-work-conditions-instruction", title: "Identify conditions associated with useful work: worked example",
     skillId: S_aivoExecutiveFunction8BestWorkConditions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-best-work-conditions","steps"],
@@ -270,10 +239,8 @@ const activities: Activity[] = [
   }, [
     "Every learner's brain produces its steadier, clearer work under specific real-world conditions—not a one-size-fits-all textbook rule. One eighth grader thinks clearly at a quiet library carrel at 4:00 PM after a snack, while another writes smoothly at home with soft brown noise and speech-to-text at 7:30 AM. Tracking place, time of day, and physical or sensory state across two full weeks gives you objective personal evidence so you can intentionally recreate the conditions where your work actually clicks. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every learner's brain produces its steadier, clearer work under specific real-world conditions—not a one-size-fits-all textbook rule. One eighth grader thinks clearly at a quiet library carrel at 4:00 PM after a snack, while another writes smoothly at home with soft brown noise and speech-to-text at 7:30 AM. Tracking place, time of day, and physical or sensory state across two full weeks gives you objective personal evidence so you can intentionally recreate the conditions where your work actually clicks. Listen or read along; use a key word, tap, or card when ready.",
-    "Every learner's brain produces its steadier, clearer work under specific real-world conditions—not a one-size-fits-all textbook rule. One eighth grader thinks clearly at a quiet library carrel at 4:00 PM after a snack, while another writes smoothly at home with soft brown noise and speech-to-text at 7:30 AM. Tracking place, time of day, and physical or sensory state across two full weeks gives you objective personal evidence so you can intentionally recreate the conditions where your work actually clicks. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-week Work Conditions Log (Date / Place / Time / Body & Sensory State / Focus Outcome), colored highlighters, and Personal Conditions Profile card mirroring the lesson board while reading aloud; no response is required yet. Say: Every learner's brain produces its steadier, clearer work under specific real-world conditions—not a one-size-fits-all textbook rule. One eighth grader thinks clearly at a quiet library carrel at 4:00 PM after a snack, while another writes smoothly at home with soft brown noise and speech-to-text at 7:30 AM. Tracking place, time of day, and physical or sensory state across two full weeks gives you objective personal evidence so you can intentionally recreate the conditions where your work actually clicks.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-best-work-conditions-guided", title: "Identify conditions associated with useful work: guided practice",
     skillId: S_aivoExecutiveFunction8BestWorkConditions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-best-work-conditions","steps"],
@@ -282,10 +249,8 @@ const activities: Activity[] = [
   }, [
     "Tessa reviews her two-week log of 12 homework sessions: all 6 sessions logged as 'steady and clear' occurred at the dining table or school library between 3:45 and 5:15 PM after eating a snack with instrumental audio. Five of 6 sessions logged as 'stalled' occurred after 8:45 PM sitting on her bed with TV chatter nearby. What conditions should she recreate next week? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tessa reviews her two-week log of 12 homework sessions: all 6 sessions logged as 'steady and clear' occurred at the dining table or school library between 3:45 and 5:15 PM after eating a snack with instrumental audio. Five of 6 sessions logged as 'stalled' occurred after 8:45 PM sitting on her bed with TV chatter nearby. What conditions should she recreate next week? Answer with a single key word, number, tap, or card choice.",
-    "Tessa reviews her two-week log of 12 homework sessions: all 6 sessions logged as 'steady and clear' occurred at the dining table or school library between 3:45 and 5:15 PM after eating a snack with instrumental audio. Five of 6 sessions logged as 'stalled' occurred after 8:45 PM sitting on her bed with TV chatter nearby. What conditions should she recreate next week? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week Work Conditions Log (Date / Place / Time / Body & Sensory State / Focus Outcome), colored highlighters, and Personal Conditions Profile card on the desk, tessa reviews her two-week log of 12 homework sessions: all 6 sessions logged as 'steady and clear' occurred at the dining table or school library between 3:45 and 5:15 PM after eating a snack with instrumental audio. Five of 6 sessions logged as 'stalled' occurred after 8:45 PM sitting on her bed with TV chatter nearby. What conditions should she recreate next week? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-best-work-conditions-independent", title: "Identify conditions associated with useful work: independent check",
     skillId: S_aivoExecutiveFunction8BestWorkConditions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-best-work-conditions"],
@@ -294,10 +259,8 @@ const activities: Activity[] = [
   }, [
     "Devon's two-week log reveals that math sessions during quiet morning advisory went smoothly 4 out of 4 times, whereas math started right after loud PE or on an empty stomach stalled 4 out of 5 times. Which takeaway fits his data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon's two-week log reveals that math sessions during quiet morning advisory went smoothly 4 out of 4 times, whereas math started right after loud PE or on an empty stomach stalled 4 out of 5 times. Which takeaway fits his data? Answer with a single key word, number, tap, or card choice.",
-    "Devon's two-week log reveals that math sessions during quiet morning advisory went smoothly 4 out of 4 times, whereas math started right after loud PE or on an empty stomach stalled 4 out of 5 times. Which takeaway fits his data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week Work Conditions Log (Date / Place / Time / Body & Sensory State / Focus Outcome), colored highlighters, and Personal Conditions Profile card on the desk, devon's two-week log reveals that math sessions during quiet morning advisory went smoothly 4 out of 4 times, whereas math started right after loud PE or on an empty stomach stalled 4 out of 5 times. Which takeaway fits his data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-best-work-conditions-match", title: "Identify conditions associated with useful work: sort and match",
     skillId: S_aivoExecutiveFunction8BestWorkConditions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-best-work-conditions"],
@@ -311,10 +274,8 @@ const activities: Activity[] = [
   }, [
     "Match each pattern found in a two-week work-conditions log to the intentional condition choice it supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each pattern found in a two-week work-conditions log to the intentional condition choice it supports. Tap, slide, or name each matching pair.",
-    "Match each pattern found in a two-week work-conditions log to the intentional condition choice it supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-week Work Conditions Log (Date / Place / Time / Body & Sensory State / Focus Outcome), colored highlighters, and Personal Conditions Profile card on the desk, match each pattern found in a two-week work-conditions log to the intentional condition choice it supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-best-work-conditions-check", title: "Identify conditions associated with useful work: formative check",
     skillId: S_aivoExecutiveFunction8BestWorkConditions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-best-work-conditions","rubric-cards"],
@@ -323,10 +284,8 @@ const activities: Activity[] = [
   }, [
     "Why does analyzing a TWO-WEEK log give a much more trustworthy picture of your best work conditions than remembering just yesterday afternoon? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does analyzing a TWO-WEEK log give a much more trustworthy picture of your best work conditions than remembering just yesterday afternoon? Answer with a single key word, number, tap, or card choice.",
-    "Why does analyzing a TWO-WEEK log give a much more trustworthy picture of your best work conditions than remembering just yesterday afternoon? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week Work Conditions Log (Date / Place / Time / Body & Sensory State / Focus Outcome), colored highlighters, and Personal Conditions Profile card on the desk, why does analyzing a TWO-WEEK log give a much more trustworthy picture of your best work conditions than remembering just yesterday afternoon? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-best-work-conditions-reteach", title: "Identify conditions associated with useful work: another way in",
     skillId: S_aivoExecutiveFunction8BestWorkConditions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-best-work-conditions","steps"],
@@ -334,10 +293,8 @@ const activities: Activity[] = [
   }, [
     "Think of your two-week log as your personal owner's manual! You only need four tiny tags per session (written, typed, tapped on a form, or recorded on AAC): Place, Time, State (hungry/fed, rested/tired, quiet/noisy), and Rating (Smooth / Bumpy). After two weeks, highlight every 'Smooth' row in one color. Notice the winning trio of Place + Time + State—and build your weekly routine around giving yourself those exact conditions on purpose. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your two-week log as your personal owner's manual! You only need four tiny tags per session (written, typed, tapped on a form, or recorded on AAC): Place, Time, State (hungry/fed, rested/tired, quiet/noisy), and Rating (Smooth / Bumpy). After two weeks, highlight every 'Smooth' row in one color. Notice the winning trio of Place + Time + State—and build your weekly routine around giving yourself those exact conditions on purpose. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your two-week log as your personal owner's manual! You only need four tiny tags per session (written, typed, tapped on a form, or recorded on AAC): Place, Time, State (hungry/fed, rested/tired, quiet/noisy), and Rating (Smooth / Bumpy). After two weeks, highlight every 'Smooth' row in one color. Notice the winning trio of Place + Time + State—and build your weekly routine around giving yourself those exact conditions on purpose. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-week Work Conditions Log (Date / Place / Time / Body & Sensory State / Focus Outcome), colored highlighters, and Personal Conditions Profile card mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your two-week log as your personal owner's manual! You only need four tiny tags per session (written, typed, tapped on a form, or recorded on AAC): Place, Time, State (hungry/fed, rested/tired, quiet/noisy), and Rating (Smooth / Bumpy). After two weeks, highlight every 'Smooth' row in one color. Notice the winning trio of Place + Time + State—and build your weekly routine around giving yourself those exact conditions on purpose.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-best-work-conditions-transfer", title: "Identify conditions associated with useful work: two-week art portfolio sketching log",
     skillId: S_aivoExecutiveFunction8BestWorkConditions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -347,10 +304,8 @@ const activities: Activity[] = [
   }, [
     "Preparing a portfolio for high-school art electives, Priya logs two weeks of sketching sessions. Her log shows crisp line work and enjoyment during Saturday morning natural light with a tidy desk (5/5 smooth), versus cramped frustration late Sunday nights under a dim lamp (0/4 smooth). How should she plan next month's sketches? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Preparing a portfolio for high-school art electives, Priya logs two weeks of sketching sessions. Her log shows crisp line work and enjoyment during Saturday morning natural light with a tidy desk (5/5 smooth), versus cramped frustration late Sunday nights under a dim lamp (0/4 smooth). How should she plan next month's sketches? Answer with a single key word, number, tap, or card choice.",
-    "Preparing a portfolio for high-school art electives, Priya logs two weeks of sketching sessions. Her log shows crisp line work and enjoyment during Saturday morning natural light with a tidy desk (5/5 smooth), versus cramped frustration late Sunday nights under a dim lamp (0/4 smooth). How should she plan next month's sketches? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week Work Conditions Log (Date / Place / Time / Body & Sensory State / Focus Outcome), colored highlighters, and Personal Conditions Profile card on the desk, preparing a portfolio for high-school art electives, Priya logs two weeks of sketching sessions. Her log shows crisp line work and enjoyment during Saturday morning natural light with a tidy desk (5/5 smooth), versus cramped frustration late Sunday nights under a dim lamp (0/4 smooth). How should she plan next month's sketches? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-best-work-conditions-show", title: "Identify conditions associated with useful work: show what you know",
     skillId: S_aivoExecutiveFunction8BestWorkConditions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-best-work-conditions","rubric-cards","help-cards"],
@@ -360,10 +315,8 @@ const activities: Activity[] = [
   }, [
     "Here is Jordan's two-week summary: Library 4:00 PM / fed / headphones -> 5 smooth, 0 stalled. Bedroom desk 4:30 PM / fed / quiet -> 3 smooth, 1 stalled. Couch 8:30 PM / tired / phone beside him -> 0 smooth, 5 stalled. Which profile accurately captures Jordan's evidence-based best work conditions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Here is Jordan's two-week summary: Library 4:00 PM / fed / headphones -> 5 smooth, 0 stalled. Bedroom desk 4:30 PM / fed / quiet -> 3 smooth, 1 stalled. Couch 8:30 PM / tired / phone beside him -> 0 smooth, 5 stalled. Which profile accurately captures Jordan's evidence-based best work conditions? Answer with a single key word, number, tap, or card choice.",
-    "Here is Jordan's two-week summary: Library 4:00 PM / fed / headphones -> 5 smooth, 0 stalled. Bedroom desk 4:30 PM / fed / quiet -> 3 smooth, 1 stalled. Couch 8:30 PM / tired / phone beside him -> 0 smooth, 5 stalled. Which profile accurately captures Jordan's evidence-based best work conditions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-week Work Conditions Log (Date / Place / Time / Body & Sensory State / Focus Outcome), colored highlighters, and Personal Conditions Profile card on the desk, here is Jordan's two-week summary: Library 4:00 PM / fed / headphones -> 5 smooth, 0 stalled. Bedroom desk 4:30 PM / fed / quiet -> 3 smooth, 1 stalled. Couch 8:30 PM / tired / phone beside him -> 0 smooth, 5 stalled. Which profile accurately captures Jordan's evidence-based best work conditions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-capture-system-instruction", title: "Keep commitments from depending on recall alone: worked example",
     skillId: S_aivoExecutiveFunction8BuildCaptureSystem, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-build-capture-system","steps"],
@@ -372,10 +325,8 @@ const activities: Activity[] = [
   }, [
     "As eighth-grade commitments multiply—six classes, high-school prep deadlines, clubs, and multi-week labs—relying on raw memory alone is a setup for invisible stress. A dependable personal capture system links two complementary tools: a fast Quick-Capture inbox you can use in five seconds anywhere, connected by a daily sweep to your master planner and course notes. Once you know every commitment lands safely in a trusted system and gets processed daily, your mind stays clear to think deeply instead of frantically rehearsing reminders. Follow the worked example step by step; replay or pause any part before continuing.",
     "As eighth-grade commitments multiply—six classes, high-school prep deadlines, clubs, and multi-week labs—relying on raw memory alone is a setup for invisible stress. A dependable personal capture system links two complementary tools: a fast Quick-Capture inbox you can use in five seconds anywhere, connected by a daily sweep to your master planner and course notes. Once you know every commitment lands safely in a trusted system and gets processed daily, your mind stays clear to think deeply instead of frantically rehearsing reminders. Listen or read along; use a key word, tap, or card when ready.",
-    "As eighth-grade commitments multiply—six classes, high-school prep deadlines, clubs, and multi-week labs—relying on raw memory alone is a setup for invisible stress. A dependable personal capture system links two complementary tools: a fast Quick-Capture inbox you can use in five seconds anywhere, connected by a daily sweep to your master planner and course notes. Once you know every commitment lands safely in a trusted system and gets processed daily, your mind stays clear to think deeply instead of frantically rehearsing reminders. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Quick-Capture inbox tool (pocket pad, voice/text note, or AAC quick note), master planner, course notebooks, and 5-minute daily transfer routine mirroring the lesson board while reading aloud; no response is required yet. Say: As eighth-grade commitments multiply—six classes, high-school prep deadlines, clubs, and multi-week labs—relying on raw memory alone is a setup for invisible stress. A dependable personal capture system links two complementary tools: a fast Quick-Capture inbox you can use in five seconds anywhere, connected by a daily sweep to your master planner and course notes. Once you know every commitment lands safely in a trusted system and gets processed daily, your mind stays clear to think deeply instead of frantically rehearsing reminders.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-capture-system-guided", title: "Keep commitments from depending on recall alone: guided practice",
     skillId: S_aivoExecutiveFunction8BuildCaptureSystem, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-build-capture-system","steps"],
@@ -385,10 +336,8 @@ const activities: Activity[] = [
   }, [
     "During lunch, Noah's science teacher mentions bringing a plastic bottle Thursday; in Period 5, he thinks of a strong question for his history paper; after school, his coach hands out a tournament form due Friday. How does a connected personal capture system keep all three from slipping? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During lunch, Noah's science teacher mentions bringing a plastic bottle Thursday; in Period 5, he thinks of a strong question for his history paper; after school, his coach hands out a tournament form due Friday. How does a connected personal capture system keep all three from slipping? Answer with a single key word, number, tap, or card choice.",
-    "During lunch, Noah's science teacher mentions bringing a plastic bottle Thursday; in Period 5, he thinks of a strong question for his history paper; after school, his coach hands out a tournament form due Friday. How does a connected personal capture system keep all three from slipping? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Quick-Capture inbox tool (pocket pad, voice/text note, or AAC quick note), master planner, course notebooks, and 5-minute daily transfer routine on the desk, during lunch, Noah's science teacher mentions bringing a plastic bottle Thursday; in Period 5, he thinks of a strong question for his history paper; after school, his coach hands out a tournament form due Friday. How does a connected personal capture system keep all three from slipping? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-capture-system-independent", title: "Keep commitments from depending on recall alone: independent check",
     skillId: S_aivoExecutiveFunction8BuildCaptureSystem, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-build-capture-system"],
@@ -398,10 +347,8 @@ const activities: Activity[] = [
   }, [
     "Maya captures great reminders in her phone's Notes app all week—homework tweaks, club sign-ups, and study questions—yet she still misses deadlines because she rarely reopens the Notes app afterward. Which missing link completes her capture system? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya captures great reminders in her phone's Notes app all week—homework tweaks, club sign-ups, and study questions—yet she still misses deadlines because she rarely reopens the Notes app afterward. Which missing link completes her capture system? Answer with a single key word, number, tap, or card choice.",
-    "Maya captures great reminders in her phone's Notes app all week—homework tweaks, club sign-ups, and study questions—yet she still misses deadlines because she rarely reopens the Notes app afterward. Which missing link completes her capture system? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Quick-Capture inbox tool (pocket pad, voice/text note, or AAC quick note), master planner, course notebooks, and 5-minute daily transfer routine on the desk, maya captures great reminders in her phone's Notes app all week—homework tweaks, club sign-ups, and study questions—yet she still misses deadlines because she rarely reopens the Notes app afterward. Which missing link completes her capture system? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-capture-system-match", title: "Keep commitments from depending on recall alone: sort and match",
     skillId: S_aivoExecutiveFunction8BuildCaptureSystem, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-build-capture-system"],
@@ -416,10 +363,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of a personal capture system to the exact job it performs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each part of a personal capture system to the exact job it performs. Tap, slide, or name each matching pair.",
-    "Match each part of a personal capture system to the exact job it performs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Quick-Capture inbox tool (pocket pad, voice/text note, or AAC quick note), master planner, course notebooks, and 5-minute daily transfer routine on the desk, match each part of a personal capture system to the exact job it performs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-capture-system-check", title: "Keep commitments from depending on recall alone: formative check",
     skillId: S_aivoExecutiveFunction8BuildCaptureSystem, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-build-capture-system","rubric-cards"],
@@ -429,10 +374,8 @@ const activities: Activity[] = [
   }, [
     "While taking notes during an English lecture, Eli hears the teacher say, 'Bring two printed copies of your draft Wednesday for peer review.' What is the cleanest way to link his class notes and planner? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While taking notes during an English lecture, Eli hears the teacher say, 'Bring two printed copies of your draft Wednesday for peer review.' What is the cleanest way to link his class notes and planner? Answer with a single key word, number, tap, or card choice.",
-    "While taking notes during an English lecture, Eli hears the teacher say, 'Bring two printed copies of your draft Wednesday for peer review.' What is the cleanest way to link his class notes and planner? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Quick-Capture inbox tool (pocket pad, voice/text note, or AAC quick note), master planner, course notebooks, and 5-minute daily transfer routine on the desk, while taking notes during an English lecture, Eli hears the teacher say, 'Bring two printed copies of your draft Wednesday for peer review.' What is the cleanest way to link his class notes and planner? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-capture-system-reteach", title: "Keep commitments from depending on recall alone: another way in",
     skillId: S_aivoExecutiveFunction8BuildCaptureSystem, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-build-capture-system","steps"],
@@ -441,10 +384,8 @@ const activities: Activity[] = [
   }, [
     "Think of a capture system like a mail slot connected to a sorting desk: the mail slot (Quick Capture) makes dropping in a reminder effortless in two seconds, and the sorting desk (your daily 5-minute sweep) moves every piece into either your Master Planner (if it has a date/action) or your Course Notes (if it is reference info). When both halves stay linked, you never have to trust tired end-of-day memory with important commitments. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a capture system like a mail slot connected to a sorting desk: the mail slot (Quick Capture) makes dropping in a reminder effortless in two seconds, and the sorting desk (your daily 5-minute sweep) moves every piece into either your Master Planner (if it has a date/action) or your Course Notes (if it is reference info). When both halves stay linked, you never have to trust tired end-of-day memory with important commitments. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a capture system like a mail slot connected to a sorting desk: the mail slot (Quick Capture) makes dropping in a reminder effortless in two seconds, and the sorting desk (your daily 5-minute sweep) moves every piece into either your Master Planner (if it has a date/action) or your Course Notes (if it is reference info). When both halves stay linked, you never have to trust tired end-of-day memory with important commitments. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Quick-Capture inbox tool (pocket pad, voice/text note, or AAC quick note), master planner, course notebooks, and 5-minute daily transfer routine mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a capture system like a mail slot connected to a sorting desk: the mail slot (Quick Capture) makes dropping in a reminder effortless in two seconds, and the sorting desk (your daily 5-minute sweep) moves every piece into either your Master Planner (if it has a date/action) or your Course Notes (if it is reference info). When both halves stay linked, you never have to trust tired end-of-day memory with important commitments.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-capture-system-transfer", title: "Keep commitments from depending on recall alone: school play stage-crew production",
     skillId: S_aivoExecutiveFunction8BuildCaptureSystem, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -455,10 +396,8 @@ const activities: Activity[] = [
   }, [
     "As assistant stage manager, Chloe hears prop changes from the director during rehearsal, receives lighting notes by email, and writes cue timings in her script margin. Which setup keeps every production commitment reliable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "As assistant stage manager, Chloe hears prop changes from the director during rehearsal, receives lighting notes by email, and writes cue timings in her script margin. Which setup keeps every production commitment reliable? Answer with a single key word, number, tap, or card choice.",
-    "As assistant stage manager, Chloe hears prop changes from the director during rehearsal, receives lighting notes by email, and writes cue timings in her script margin. Which setup keeps every production commitment reliable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Quick-Capture inbox tool (pocket pad, voice/text note, or AAC quick note), master planner, course notebooks, and 5-minute daily transfer routine on the desk, as assistant stage manager, Chloe hears prop changes from the director during rehearsal, receives lighting notes by email, and writes cue timings in her script margin. Which setup keeps every production commitment reliable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-capture-system-show", title: "Keep commitments from depending on recall alone: show what you know",
     skillId: S_aivoExecutiveFunction8BuildCaptureSystem, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-build-capture-system","rubric-cards","help-cards"],
@@ -469,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Darius wants to make sure zero eighth-grade assignments, club tasks, or teacher follow-ups depend on memory alone. Which system design demonstrates a complete, connected capture system? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Darius wants to make sure zero eighth-grade assignments, club tasks, or teacher follow-ups depend on memory alone. Which system design demonstrates a complete, connected capture system? Answer with a single key word, number, tap, or card choice.",
-    "Darius wants to make sure zero eighth-grade assignments, club tasks, or teacher follow-ups depend on memory alone. Which system design demonstrates a complete, connected capture system? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Quick-Capture inbox tool (pocket pad, voice/text note, or AAC quick note), master planner, course notebooks, and 5-minute daily transfer routine on the desk, darius wants to make sure zero eighth-grade assignments, club tasks, or teacher follow-ups depend on memory alone. Which system design demonstrates a complete, connected capture system? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-weekly-schedule-instruction", title: "Balance obligations with recovery across a week: worked example",
     skillId: S_aivoExecutiveFunction8BuildWeeklySchedule, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-build-weekly-schedule","steps"],
@@ -480,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "By eighth grade, juggling classes, long projects, sports or arts, family responsibilities, and genuine rest takes zooming out from a single evening to the entire seven-day week. A sustainable weekly schedule starts by anchoring non-negotiables—school hours, sleep, meals, practices, and protected recovery blocks—before placing homework and project sessions into realistic open pockets. Building rest directly into the plan is not slacking; it is what makes the schedule genuinely followable from Monday all the way through Sunday. Follow the worked example step by step; replay or pause any part before continuing.",
     "By eighth grade, juggling classes, long projects, sports or arts, family responsibilities, and genuine rest takes zooming out from a single evening to the entire seven-day week. A sustainable weekly schedule starts by anchoring non-negotiables—school hours, sleep, meals, practices, and protected recovery blocks—before placing homework and project sessions into realistic open pockets. Building rest directly into the plan is not slacking; it is what makes the schedule genuinely followable from Monday all the way through Sunday. Listen or read along; use a key word, tap, or card when ready.",
-    "By eighth grade, juggling classes, long projects, sports or arts, family responsibilities, and genuine rest takes zooming out from a single evening to the entire seven-day week. A sustainable weekly schedule starts by anchoring non-negotiables—school hours, sleep, meals, practices, and protected recovery blocks—before placing homework and project sessions into realistic open pockets. Building rest directly into the plan is not slacking; it is what makes the schedule genuinely followable from Monday all the way through Sunday. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 7-day Monday–Sunday weekly schedule grid, color blocks (Fixed Commitments / Focused Work / Rest & Recovery), and week-end review box mirroring the lesson board while reading aloud; no response is required yet. Say: By eighth grade, juggling classes, long projects, sports or arts, family responsibilities, and genuine rest takes zooming out from a single evening to the entire seven-day week. A sustainable weekly schedule starts by anchoring non-negotiables—school hours, sleep, meals, practices, and protected recovery blocks—before placing homework and project sessions into realistic open pockets. Building rest directly into the plan is not slacking; it is what makes the schedule genuinely followable from Monday all the way through Sunday.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-weekly-schedule-guided", title: "Balance obligations with recovery across a week: guided practice",
     skillId: S_aivoExecutiveFunction8BuildWeeklySchedule, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-build-weekly-schedule","steps"],
@@ -492,10 +427,8 @@ const activities: Activity[] = [
   }, [
     "On Sunday evening, Mateo maps his upcoming week: basketball runs Tuesday and Thursday (3:30–5:30 PM), tutoring is Wednesday (4:00–5:00 PM), family game night is Friday evening, and a big civics paper is due next Monday. Which seven-day plan balances obligations and recovery cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Sunday evening, Mateo maps his upcoming week: basketball runs Tuesday and Thursday (3:30–5:30 PM), tutoring is Wednesday (4:00–5:00 PM), family game night is Friday evening, and a big civics paper is due next Monday. Which seven-day plan balances obligations and recovery cleanly? Answer with a single key word, number, tap, or card choice.",
-    "On Sunday evening, Mateo maps his upcoming week: basketball runs Tuesday and Thursday (3:30–5:30 PM), tutoring is Wednesday (4:00–5:00 PM), family game night is Friday evening, and a big civics paper is due next Monday. Which seven-day plan balances obligations and recovery cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 7-day Monday–Sunday weekly schedule grid, color blocks (Fixed Commitments / Focused Work / Rest & Recovery), and week-end review box on the desk, on Sunday evening, Mateo maps his upcoming week: basketball runs Tuesday and Thursday (3:30–5:30 PM), tutoring is Wednesday (4:00–5:00 PM), family game night is Friday evening, and a big civics paper is due next Monday. Which seven-day plan balances obligations and recovery cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-weekly-schedule-independent", title: "Balance obligations with recovery across a week: independent check",
     skillId: S_aivoExecutiveFunction8BuildWeeklySchedule, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-build-weekly-schedule"],
@@ -504,10 +437,8 @@ const activities: Activity[] = [
   }, [
     "While reviewing her draft weekly schedule on Sunday, Simone notices Thursday has orchestra until 5:15 PM, a Friday math test, AND a Friday Spanish quiz—leaving almost no evening space Thursday. How should she rebalance the full week? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While reviewing her draft weekly schedule on Sunday, Simone notices Thursday has orchestra until 5:15 PM, a Friday math test, AND a Friday Spanish quiz—leaving almost no evening space Thursday. How should she rebalance the full week? Answer with a single key word, number, tap, or card choice.",
-    "While reviewing her draft weekly schedule on Sunday, Simone notices Thursday has orchestra until 5:15 PM, a Friday math test, AND a Friday Spanish quiz—leaving almost no evening space Thursday. How should she rebalance the full week? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 7-day Monday–Sunday weekly schedule grid, color blocks (Fixed Commitments / Focused Work / Rest & Recovery), and week-end review box on the desk, while reviewing her draft weekly schedule on Sunday, Simone notices Thursday has orchestra until 5:15 PM, a Friday math test, AND a Friday Spanish quiz—leaving almost no evening space Thursday. How should she rebalance the full week? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-weekly-schedule-match", title: "Balance obligations with recovery across a week: sort and match",
     skillId: S_aivoExecutiveFunction8BuildWeeklySchedule, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-build-weekly-schedule"],
@@ -521,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "Match each weekly-scheduling principle to how it keeps a full Monday–Sunday plan sustainable. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each weekly-scheduling principle to how it keeps a full Monday–Sunday plan sustainable. Tap, slide, or name each matching pair.",
-    "Match each weekly-scheduling principle to how it keeps a full Monday–Sunday plan sustainable. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 7-day Monday–Sunday weekly schedule grid, color blocks (Fixed Commitments / Focused Work / Rest & Recovery), and week-end review box on the desk, match each weekly-scheduling principle to how it keeps a full Monday–Sunday plan sustainable. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-weekly-schedule-check", title: "Balance obligations with recovery across a week: formative check",
     skillId: S_aivoExecutiveFunction8BuildWeeklySchedule, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-build-weekly-schedule","rubric-cards"],
@@ -533,10 +462,8 @@ const activities: Activity[] = [
   }, [
     "Why do weekly schedules that pack every single free hour from 3:30 PM to 9:30 PM with solid work usually collapse by Wednesday? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do weekly schedules that pack every single free hour from 3:30 PM to 9:30 PM with solid work usually collapse by Wednesday? Answer with a single key word, number, tap, or card choice.",
-    "Why do weekly schedules that pack every single free hour from 3:30 PM to 9:30 PM with solid work usually collapse by Wednesday? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 7-day Monday–Sunday weekly schedule grid, color blocks (Fixed Commitments / Focused Work / Rest & Recovery), and week-end review box on the desk, why do weekly schedules that pack every single free hour from 3:30 PM to 9:30 PM with solid work usually collapse by Wednesday? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-weekly-schedule-reteach", title: "Balance obligations with recovery across a week: another way in",
     skillId: S_aivoExecutiveFunction8BuildWeeklySchedule, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-build-weekly-schedule","steps"],
@@ -544,10 +471,8 @@ const activities: Activity[] = [
   }, [
     "Picture your seven-day week like a well-balanced battery budget: output (classes, practices, chores, homework) has to pair with recharge (sleep, meals, hobbies, quiet downtime). Every Sunday, spend ten minutes blocking four layers in order: (1) Fixed events & sleep, (2) Recharge & family/fun anchors, (3) Daily homework pockets, (4) Larger project milestones on your lighter days. Check in briefly midweek so small tweaks keep the whole week humming. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture your seven-day week like a well-balanced battery budget: output (classes, practices, chores, homework) has to pair with recharge (sleep, meals, hobbies, quiet downtime). Every Sunday, spend ten minutes blocking four layers in order: (1) Fixed events & sleep, (2) Recharge & family/fun anchors, (3) Daily homework pockets, (4) Larger project milestones on your lighter days. Check in briefly midweek so small tweaks keep the whole week humming. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture your seven-day week like a well-balanced battery budget: output (classes, practices, chores, homework) has to pair with recharge (sleep, meals, hobbies, quiet downtime). Every Sunday, spend ten minutes blocking four layers in order: (1) Fixed events & sleep, (2) Recharge & family/fun anchors, (3) Daily homework pockets, (4) Larger project milestones on your lighter days. Check in briefly midweek so small tweaks keep the whole week humming. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 7-day Monday–Sunday weekly schedule grid, color blocks (Fixed Commitments / Focused Work / Rest & Recovery), and week-end review box mirroring the lesson board while reading aloud; no response is required yet. Say: Picture your seven-day week like a well-balanced battery budget: output (classes, practices, chores, homework) has to pair with recharge (sleep, meals, hobbies, quiet downtime). Every Sunday, spend ten minutes blocking four layers in order: (1) Fixed events & sleep, (2) Recharge & family/fun anchors, (3) Daily homework pockets, (4) Larger project milestones on your lighter days. Check in briefly midweek so small tweaks keep the whole week humming.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-weekly-schedule-transfer", title: "Balance obligations with recovery across a week: summer youth camp junior-helper week",
     skillId: S_aivoExecutiveFunction8BuildWeeklySchedule, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -557,10 +482,8 @@ const activities: Activity[] = [
   }, [
     "During summer break, Owen works mornings as a camp junior helper Monday through Friday (8:30–12:30), has swim lessons Tuesday/Thursday afternoons, wants to read two summer-reading books, and needs real rest before the weekend. Which weekly layout fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During summer break, Owen works mornings as a camp junior helper Monday through Friday (8:30–12:30), has swim lessons Tuesday/Thursday afternoons, wants to read two summer-reading books, and needs real rest before the weekend. Which weekly layout fits best? Answer with a single key word, number, tap, or card choice.",
-    "During summer break, Owen works mornings as a camp junior helper Monday through Friday (8:30–12:30), has swim lessons Tuesday/Thursday afternoons, wants to read two summer-reading books, and needs real rest before the weekend. Which weekly layout fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 7-day Monday–Sunday weekly schedule grid, color blocks (Fixed Commitments / Focused Work / Rest & Recovery), and week-end review box on the desk, during summer break, Owen works mornings as a camp junior helper Monday through Friday (8:30–12:30), has swim lessons Tuesday/Thursday afternoons, wants to read two summer-reading books, and needs real rest before the weekend. Which weekly layout fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-build-weekly-schedule-show", title: "Balance obligations with recovery across a week: show what you know",
     skillId: S_aivoExecutiveFunction8BuildWeeklySchedule, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-build-weekly-schedule","rubric-cards","help-cards"],
@@ -570,10 +493,8 @@ const activities: Activity[] = [
   }, [
     "Compare three Monday–Sunday plans for an eighth grader with band (Mon/Wed), soccer (Tue/Thu), a Friday lab report, and a Monday novel discussion. Which weekly schedule demonstrates balanced obligations and recovery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three Monday–Sunday plans for an eighth grader with band (Mon/Wed), soccer (Tue/Thu), a Friday lab report, and a Monday novel discussion. Which weekly schedule demonstrates balanced obligations and recovery? Answer with a single key word, number, tap, or card choice.",
-    "Compare three Monday–Sunday plans for an eighth grader with band (Mon/Wed), soccer (Tue/Thu), a Friday lab report, and a Monday novel discussion. Which weekly schedule demonstrates balanced obligations and recovery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 7-day Monday–Sunday weekly schedule grid, color blocks (Fixed Commitments / Focused Work / Rest & Recovery), and week-end review box on the desk, compare three Monday–Sunday plans for an eighth grader with band (Mon/Wed), soccer (Tue/Thu), a Friday lab report, and a Monday novel discussion. Which weekly schedule demonstrates balanced obligations and recovery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-clear-one-distraction-instruction", title: "Modify a barrier before a work session: worked example",
     skillId: S_aivoExecutiveFunction8ClearOneDistraction, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-clear-one-distraction","steps"],
@@ -581,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "Trying to ignore a buzzing phone sitting two inches from your hand—or ten glowing video and chat tabs at the top of your screen—drains mental energy before you even write sentence one. Skilled self-regulators do not rely on willpower alone; they modify their environment BEFORE starting focused work. Naming one specific distraction that regularly interrupts you and clearing it up front (parking the phone in another room, closing extra tabs, or putting on quiet headphones) makes staying engaged dramatically easier. Follow the worked example step by step; replay or pause any part before continuing.",
     "Trying to ignore a buzzing phone sitting two inches from your hand—or ten glowing video and chat tabs at the top of your screen—drains mental energy before you even write sentence one. Skilled self-regulators do not rely on willpower alone; they modify their environment BEFORE starting focused work. Naming one specific distraction that regularly interrupts you and clearing it up front (parking the phone in another room, closing extra tabs, or putting on quiet headphones) makes staying engaged dramatically easier. Listen or read along; use a key word, tap, or card when ready.",
-    "Trying to ignore a buzzing phone sitting two inches from your hand—or ten glowing video and chat tabs at the top of your screen—drains mental energy before you even write sentence one. Skilled self-regulators do not rely on willpower alone; they modify their environment BEFORE starting focused work. Naming one specific distraction that regularly interrupts you and clearing it up front (parking the phone in another room, closing extra tabs, or putting on quiet headphones) makes staying engaged dramatically easier. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Pre-Session Friction Checklist, phone parking spot or Do-Not-Disturb toggle, browser tab-cleaner / focus mode, and workspace reset tray mirroring the lesson board while reading aloud; no response is required yet. Say: Trying to ignore a buzzing phone sitting two inches from your hand—or ten glowing video and chat tabs at the top of your screen—drains mental energy before you even write sentence one. Skilled self-regulators do not rely on willpower alone; they modify their environment BEFORE starting focused work. Naming one specific distraction that regularly interrupts you and clearing it up front (parking the phone in another room, closing extra tabs, or putting on quiet headphones) makes staying engaged dramatically easier.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-clear-one-distraction-guided", title: "Modify a barrier before a work session: guided practice",
     skillId: S_aivoExecutiveFunction8ClearOneDistraction, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-clear-one-distraction","steps"],
@@ -593,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "Whenever Caleb opens his Chromebook to draft a history essay, group-chat notifications pop up in the corner every three minutes and pull him away for fifteen minutes at a time. What pre-start change targets this exact barrier directly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Whenever Caleb opens his Chromebook to draft a history essay, group-chat notifications pop up in the corner every three minutes and pull him away for fifteen minutes at a time. What pre-start change targets this exact barrier directly? Answer with a single key word, number, tap, or card choice.",
-    "Whenever Caleb opens his Chromebook to draft a history essay, group-chat notifications pop up in the corner every three minutes and pull him away for fifteen minutes at a time. What pre-start change targets this exact barrier directly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pre-Session Friction Checklist, phone parking spot or Do-Not-Disturb toggle, browser tab-cleaner / focus mode, and workspace reset tray on the desk, whenever Caleb opens his Chromebook to draft a history essay, group-chat notifications pop up in the corner every three minutes and pull him away for fifteen minutes at a time. What pre-start change targets this exact barrier directly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-clear-one-distraction-independent", title: "Modify a barrier before a work session: independent check",
     skillId: S_aivoExecutiveFunction8ClearOneDistraction, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-clear-one-distraction"],
@@ -605,10 +522,8 @@ const activities: Activity[] = [
   }, [
     "During math homework at home, Aria checks her phone every time it lights up on her desk—even on silent—turning a 25-minute worksheet into an hour. Which single environmental change removes that pull most reliably? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During math homework at home, Aria checks her phone every time it lights up on her desk—even on silent—turning a 25-minute worksheet into an hour. Which single environmental change removes that pull most reliably? Answer with a single key word, number, tap, or card choice.",
-    "During math homework at home, Aria checks her phone every time it lights up on her desk—even on silent—turning a 25-minute worksheet into an hour. Which single environmental change removes that pull most reliably? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pre-Session Friction Checklist, phone parking spot or Do-Not-Disturb toggle, browser tab-cleaner / focus mode, and workspace reset tray on the desk, during math homework at home, Aria checks her phone every time it lights up on her desk—even on silent—turning a 25-minute worksheet into an hour. Which single environmental change removes that pull most reliably? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-clear-one-distraction-match", title: "Modify a barrier before a work session: sort and match",
     skillId: S_aivoExecutiveFunction8ClearOneDistraction, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-clear-one-distraction"],
@@ -622,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "Match each named workspace distraction to the targeted pre-start modification that clears it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each named workspace distraction to the targeted pre-start modification that clears it. Tap, slide, or name each matching pair.",
-    "Match each named workspace distraction to the targeted pre-start modification that clears it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Pre-Session Friction Checklist, phone parking spot or Do-Not-Disturb toggle, browser tab-cleaner / focus mode, and workspace reset tray on the desk, match each named workspace distraction to the targeted pre-start modification that clears it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-clear-one-distraction-check", title: "Modify a barrier before a work session: formative check",
     skillId: S_aivoExecutiveFunction8ClearOneDistraction, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-clear-one-distraction","rubric-cards"],
@@ -634,10 +547,8 @@ const activities: Activity[] = [
   }, [
     "Why is physically moving a phone out of reach or closing extra tabs BEFORE starting work more effective than keeping them visible and relying purely on willpower? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is physically moving a phone out of reach or closing extra tabs BEFORE starting work more effective than keeping them visible and relying purely on willpower? Answer with a single key word, number, tap, or card choice.",
-    "Why is physically moving a phone out of reach or closing extra tabs BEFORE starting work more effective than keeping them visible and relying purely on willpower? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pre-Session Friction Checklist, phone parking spot or Do-Not-Disturb toggle, browser tab-cleaner / focus mode, and workspace reset tray on the desk, why is physically moving a phone out of reach or closing extra tabs BEFORE starting work more effective than keeping them visible and relying purely on willpower? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-clear-one-distraction-reteach", title: "Modify a barrier before a work session: another way in",
     skillId: S_aivoExecutiveFunction8ClearOneDistraction, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-clear-one-distraction","steps"],
@@ -645,10 +556,8 @@ const activities: Activity[] = [
   }, [
     "Think of clearing one distraction like closing the classroom door when a loud hallway band marches past—you do not sit there scolding yourself for hearing trumpets, you simply shut the door! Before your next focused work block, name ONE concrete barrier ('phone screen,' 'open game tabs,' 'crowded desk,' or 'room chatter') and make a 30-second physical or digital adjustment to move it out of your field of focus before you begin. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of clearing one distraction like closing the classroom door when a loud hallway band marches past—you do not sit there scolding yourself for hearing trumpets, you simply shut the door! Before your next focused work block, name ONE concrete barrier ('phone screen,' 'open game tabs,' 'crowded desk,' or 'room chatter') and make a 30-second physical or digital adjustment to move it out of your field of focus before you begin. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of clearing one distraction like closing the classroom door when a loud hallway band marches past—you do not sit there scolding yourself for hearing trumpets, you simply shut the door! Before your next focused work block, name ONE concrete barrier ('phone screen,' 'open game tabs,' 'crowded desk,' or 'room chatter') and make a 30-second physical or digital adjustment to move it out of your field of focus before you begin. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Pre-Session Friction Checklist, phone parking spot or Do-Not-Disturb toggle, browser tab-cleaner / focus mode, and workspace reset tray mirroring the lesson board while reading aloud; no response is required yet. Say: Think of clearing one distraction like closing the classroom door when a loud hallway band marches past—you do not sit there scolding yourself for hearing trumpets, you simply shut the door! Before your next focused work block, name ONE concrete barrier ('phone screen,' 'open game tabs,' 'crowded desk,' or 'room chatter') and make a 30-second physical or digital adjustment to move it out of your field of focus before you begin.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-clear-one-distraction-transfer", title: "Modify a barrier before a work session: solo music practice recording",
     skillId: S_aivoExecutiveFunction8ClearOneDistraction, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -658,10 +567,8 @@ const activities: Activity[] = [
   }, [
     "Before recording a three-minute cello audition video at home, Sam keeps losing concentration whenever his laptop calendar alerts chime and his hallway mirror reflects family members walking past. Which single pre-start workspace modification best clears his top distraction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before recording a three-minute cello audition video at home, Sam keeps losing concentration whenever his laptop calendar alerts chime and his hallway mirror reflects family members walking past. Which single pre-start workspace modification best clears his top distraction? Answer with a single key word, number, tap, or card choice.",
-    "Before recording a three-minute cello audition video at home, Sam keeps losing concentration whenever his laptop calendar alerts chime and his hallway mirror reflects family members walking past. Which single pre-start workspace modification best clears his top distraction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pre-Session Friction Checklist, phone parking spot or Do-Not-Disturb toggle, browser tab-cleaner / focus mode, and workspace reset tray on the desk, before recording a three-minute cello audition video at home, Sam keeps losing concentration whenever his laptop calendar alerts chime and his hallway mirror reflects family members walking past. Which single pre-start workspace modification best clears his top distraction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-clear-one-distraction-show", title: "Modify a barrier before a work session: show what you know",
     skillId: S_aivoExecutiveFunction8ClearOneDistraction, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-clear-one-distraction","rubric-cards","help-cards"],
@@ -671,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "Nadia tracks that her biggest focus leak during 30-minute study blocks is clicking suggested videos whenever she opens her browser to check the school portal. Which pre-start habit demonstrates purposeful distraction modification? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nadia tracks that her biggest focus leak during 30-minute study blocks is clicking suggested videos whenever she opens her browser to check the school portal. Which pre-start habit demonstrates purposeful distraction modification? Answer with a single key word, number, tap, or card choice.",
-    "Nadia tracks that her biggest focus leak during 30-minute study blocks is clicking suggested videos whenever she opens her browser to check the school portal. Which pre-start habit demonstrates purposeful distraction modification? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Pre-Session Friction Checklist, phone parking spot or Do-Not-Disturb toggle, browser tab-cleaner / focus mode, and workspace reset tray on the desk, nadia tracks that her biggest focus leak during 30-minute study blocks is clicking suggested videos whenever she opens her browser to check the school portal. Which pre-start habit demonstrates purposeful distraction modification? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-draft-own-plan-instruction", title: "Create a plan without a supplied template: worked example",
     skillId: S_aivoExecutiveFunction8DraftOwnPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-draft-own-plan","steps"],
@@ -683,10 +588,8 @@ const activities: Activity[] = [
   }, [
     "In earlier grades, teachers often hand out pre-made project packets with every date and sub-step already printed. By eighth grade—and in high school ahead—more assignments arrive open-ended: 'Design an original climate-action showcase due in three weeks.' Drafting your own plan without a supplied template means naming the finished product, inventing logical dependency-ordered phases, placing explicit checkpoints to verify quality along the way, and leaving breathing room before the deadline. Follow the worked example step by step; replay or pause any part before continuing.",
     "In earlier grades, teachers often hand out pre-made project packets with every date and sub-step already printed. By eighth grade—and in high school ahead—more assignments arrive open-ended: 'Design an original climate-action showcase due in three weeks.' Drafting your own plan without a supplied template means naming the finished product, inventing logical dependency-ordered phases, placing explicit checkpoints to verify quality along the way, and leaving breathing room before the deadline. Listen or read along; use a key word, tap, or card when ready.",
-    "In earlier grades, teachers often hand out pre-made project packets with every date and sub-step already printed. By eighth grade—and in high school ahead—more assignments arrive open-ended: 'Design an original climate-action showcase due in three weeks.' Drafting your own plan without a supplied template means naming the finished product, inventing logical dependency-ordered phases, placing explicit checkpoints to verify quality along the way, and leaving breathing room before the deadline. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful blank Project Plan Builder sheet (Goal / Ordered Steps / Checkpoints / Buffer), sticky milestone cards, and open-ended project prompt mirroring the lesson board while reading aloud; no response is required yet. Say: In earlier grades, teachers often hand out pre-made project packets with every date and sub-step already printed. By eighth grade—and in high school ahead—more assignments arrive open-ended: 'Design an original climate-action showcase due in three weeks.' Drafting your own plan without a supplied template means naming the finished product, inventing logical dependency-ordered phases, placing explicit checkpoints to verify quality along the way, and leaving breathing room before the deadline.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-draft-own-plan-guided", title: "Create a plan without a supplied template: guided practice",
     skillId: S_aivoExecutiveFunction8DraftOwnPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-draft-own-plan","steps"],
@@ -696,10 +599,8 @@ const activities: Activity[] = [
   }, [
     "Your science teacher assigns an open-ended prompt with zero template: 'Create an original 5-minute presentation or exhibit explaining one local watershed issue, due in 18 days.' Which self-drafted plan contains concrete steps, logical order, and checkpoints? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your science teacher assigns an open-ended prompt with zero template: 'Create an original 5-minute presentation or exhibit explaining one local watershed issue, due in 18 days.' Which self-drafted plan contains concrete steps, logical order, and checkpoints? Answer with a single key word, number, tap, or card choice.",
-    "Your science teacher assigns an open-ended prompt with zero template: 'Create an original 5-minute presentation or exhibit explaining one local watershed issue, due in 18 days.' Which self-drafted plan contains concrete steps, logical order, and checkpoints? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blank Project Plan Builder sheet (Goal / Ordered Steps / Checkpoints / Buffer), sticky milestone cards, and open-ended project prompt on the desk, your science teacher assigns an open-ended prompt with zero template: 'Create an original 5-minute presentation or exhibit explaining one local watershed issue, due in 18 days.' Which self-drafted plan contains concrete steps, logical order, and checkpoints? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-draft-own-plan-independent", title: "Create a plan without a supplied template: independent check",
     skillId: S_aivoExecutiveFunction8DraftOwnPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-draft-own-plan"],
@@ -709,10 +610,8 @@ const activities: Activity[] = [
   }, [
     "Eli drafts a template-free plan for an open-ended civic podcast due in two weeks: '1. Choose topic, 2. Research sources, 3. Write script, 4. Record audio, 5. Edit & caption, 6. Turn in.' His order makes strong sense—what key element is still missing to make the plan truly resilient? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Eli drafts a template-free plan for an open-ended civic podcast due in two weeks: '1. Choose topic, 2. Research sources, 3. Write script, 4. Record audio, 5. Edit & caption, 6. Turn in.' His order makes strong sense—what key element is still missing to make the plan truly resilient? Answer with a single key word, number, tap, or card choice.",
-    "Eli drafts a template-free plan for an open-ended civic podcast due in two weeks: '1. Choose topic, 2. Research sources, 3. Write script, 4. Record audio, 5. Edit & caption, 6. Turn in.' His order makes strong sense—what key element is still missing to make the plan truly resilient? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blank Project Plan Builder sheet (Goal / Ordered Steps / Checkpoints / Buffer), sticky milestone cards, and open-ended project prompt on the desk, eli drafts a template-free plan for an open-ended civic podcast due in two weeks: '1. Choose topic, 2. Research sources, 3. Write script, 4. Record audio, 5. Edit & caption, 6. Turn in.' His order makes strong sense—what key element is still missing to make the plan truly resilient? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-draft-own-plan-match", title: "Create a plan without a supplied template: sort and match",
     skillId: S_aivoExecutiveFunction8DraftOwnPlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-draft-own-plan"],
@@ -727,10 +626,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of a self-drafted open-ended project plan to the planning question it answers. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each part of a self-drafted open-ended project plan to the planning question it answers. Tap, slide, or name each matching pair.",
-    "Match each part of a self-drafted open-ended project plan to the planning question it answers. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful blank Project Plan Builder sheet (Goal / Ordered Steps / Checkpoints / Buffer), sticky milestone cards, and open-ended project prompt on the desk, match each part of a self-drafted open-ended project plan to the planning question it answers. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-draft-own-plan-check", title: "Create a plan without a supplied template: formative check",
     skillId: S_aivoExecutiveFunction8DraftOwnPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-draft-own-plan","rubric-cards"],
@@ -740,10 +637,8 @@ const activities: Activity[] = [
   }, [
     "Why is drafting steps in logical dependency order—such as verifying sources BEFORE building slides or recording narration—essential on an open-ended project? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is drafting steps in logical dependency order—such as verifying sources BEFORE building slides or recording narration—essential on an open-ended project? Answer with a single key word, number, tap, or card choice.",
-    "Why is drafting steps in logical dependency order—such as verifying sources BEFORE building slides or recording narration—essential on an open-ended project? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blank Project Plan Builder sheet (Goal / Ordered Steps / Checkpoints / Buffer), sticky milestone cards, and open-ended project prompt on the desk, why is drafting steps in logical dependency order—such as verifying sources BEFORE building slides or recording narration—essential on an open-ended project? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-draft-own-plan-reteach", title: "Create a plan without a supplied template: another way in",
     skillId: S_aivoExecutiveFunction8DraftOwnPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-draft-own-plan","steps"],
@@ -752,10 +647,8 @@ const activities: Activity[] = [
   }, [
     "Facing a totally blank open-ended prompt can feel wide open at first—so give yourself a simple four-question starter you can write on any blank page or doc: (1) What am I making and when is it due? (2) What are the 4–5 big chapters of work from first idea to finished hand-in? (3) Where are my two 'Pause & Check Rubric' flags? (4) Where is my 2-day safety cushion? Answering those four questions turns any wide-open prompt into a crisp personal roadmap. Follow the worked example step by step; replay or pause any part before continuing.",
     "Facing a totally blank open-ended prompt can feel wide open at first—so give yourself a simple four-question starter you can write on any blank page or doc: (1) What am I making and when is it due? (2) What are the 4–5 big chapters of work from first idea to finished hand-in? (3) Where are my two 'Pause & Check Rubric' flags? (4) Where is my 2-day safety cushion? Answering those four questions turns any wide-open prompt into a crisp personal roadmap. Listen or read along; use a key word, tap, or card when ready.",
-    "Facing a totally blank open-ended prompt can feel wide open at first—so give yourself a simple four-question starter you can write on any blank page or doc: (1) What am I making and when is it due? (2) What are the 4–5 big chapters of work from first idea to finished hand-in? (3) Where are my two 'Pause & Check Rubric' flags? (4) Where is my 2-day safety cushion? Answering those four questions turns any wide-open prompt into a crisp personal roadmap. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful blank Project Plan Builder sheet (Goal / Ordered Steps / Checkpoints / Buffer), sticky milestone cards, and open-ended project prompt mirroring the lesson board while reading aloud; no response is required yet. Say: Facing a totally blank open-ended prompt can feel wide open at first—so give yourself a simple four-question starter you can write on any blank page or doc: (1) What am I making and when is it due? (2) What are the 4–5 big chapters of work from first idea to finished hand-in? (3) Where are my two 'Pause & Check Rubric' flags? (4) Where is my 2-day safety cushion? Answering those four questions turns any wide-open prompt into a crisp personal roadmap.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-draft-own-plan-transfer", title: "Create a plan without a supplied template: eighth-grade club fundraiser booth",
     skillId: S_aivoExecutiveFunction8DraftOwnPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -766,10 +659,8 @@ const activities: Activity[] = [
   }, [
     "Without any advisor checklist, Maya volunteers to organize her robotics club's craft-and-sticker booth for the school spring fair three weeks away. Which self-drafted plan covers steps, logical order, and checkpoints? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Without any advisor checklist, Maya volunteers to organize her robotics club's craft-and-sticker booth for the school spring fair three weeks away. Which self-drafted plan covers steps, logical order, and checkpoints? Answer with a single key word, number, tap, or card choice.",
-    "Without any advisor checklist, Maya volunteers to organize her robotics club's craft-and-sticker booth for the school spring fair three weeks away. Which self-drafted plan covers steps, logical order, and checkpoints? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blank Project Plan Builder sheet (Goal / Ordered Steps / Checkpoints / Buffer), sticky milestone cards, and open-ended project prompt on the desk, without any advisor checklist, Maya volunteers to organize her robotics club's craft-and-sticker booth for the school spring fair three weeks away. Which self-drafted plan covers steps, logical order, and checkpoints? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-draft-own-plan-show", title: "Create a plan without a supplied template: show what you know",
     skillId: S_aivoExecutiveFunction8DraftOwnPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-draft-own-plan","rubric-cards","help-cards"],
@@ -780,10 +671,8 @@ const activities: Activity[] = [
   }, [
     "Your humanities class assigns an open-ended local-history story project (choice of mini-documentary, illustrated zine, or audio tour) due in three weeks with no step-by-step packet. Which self-drafted plan demonstrates complete independent planning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your humanities class assigns an open-ended local-history story project (choice of mini-documentary, illustrated zine, or audio tour) due in three weeks with no step-by-step packet. Which self-drafted plan demonstrates complete independent planning? Answer with a single key word, number, tap, or card choice.",
-    "Your humanities class assigns an open-ended local-history story project (choice of mini-documentary, illustrated zine, or audio tour) due in three weeks with no step-by-step packet. Which self-drafted plan demonstrates complete independent planning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful blank Project Plan Builder sheet (Goal / Ordered Steps / Checkpoints / Buffer), sticky milestone cards, and open-ended project prompt on the desk, your humanities class assigns an open-ended local-history story project (choice of mini-documentary, illustrated zine, or audio tour) due in three weeks with no step-by-step packet. Which self-drafted plan demonstrates complete independent planning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-evening-prep-routine-instruction", title: "Prepare for tomorrow’s exceptions: worked example",
     skillId: S_aivoExecutiveFunction8EveningPrepRoutine, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-evening-prep-routine","steps"],
@@ -791,10 +680,8 @@ const activities: Activity[] = [
   }, [
     "Packing the exact same standard kit every night works fine on ordinary days—until a Wednesday lab, Thursday field trip, rainy forecast, assembly bell schedule, or after-school showcase catches you off guard at 7:20 AM. An eighth-grade evening prep routine takes three calm minutes to look specifically at TOMORROW'S ACTUAL SCHEDULE and weather or club exceptions. Adjusting your packed bag, charged tech, and signed forms for tomorrow's real day keeps mornings smooth even during unusual weeks. Follow the worked example step by step; replay or pause any part before continuing.",
     "Packing the exact same standard kit every night works fine on ordinary days—until a Wednesday lab, Thursday field trip, rainy forecast, assembly bell schedule, or after-school showcase catches you off guard at 7:20 AM. An eighth-grade evening prep routine takes three calm minutes to look specifically at TOMORROW'S ACTUAL SCHEDULE and weather or club exceptions. Adjusting your packed bag, charged tech, and signed forms for tomorrow's real day keeps mornings smooth even during unusual weeks. Listen or read along; use a key word, tap, or card when ready.",
-    "Packing the exact same standard kit every night works fine on ordinary days—until a Wednesday lab, Thursday field trip, rainy forecast, assembly bell schedule, or after-school showcase catches you off guard at 7:20 AM. An eighth-grade evening prep routine takes three calm minutes to look specifically at TOMORROW'S ACTUAL SCHEDULE and weather or club exceptions. Adjusting your packed bag, charged tech, and signed forms for tomorrow's real day keeps mornings smooth even during unusual weeks. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful next-day schedule & exceptions checker (calendar + school announcements), evening backpack/tray staging zone, and customizable prep checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Packing the exact same standard kit every night works fine on ordinary days—until a Wednesday lab, Thursday field trip, rainy forecast, assembly bell schedule, or after-school showcase catches you off guard at 7:20 AM. An eighth-grade evening prep routine takes three calm minutes to look specifically at TOMORROW'S ACTUAL SCHEDULE and weather or club exceptions. Adjusting your packed bag, charged tech, and signed forms for tomorrow's real day keeps mornings smooth even during unusual weeks.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-evening-prep-routine-guided", title: "Prepare for tomorrow’s exceptions: guided practice",
     skillId: S_aivoExecutiveFunction8EveningPrepRoutine, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-evening-prep-routine","steps"],
@@ -803,10 +690,8 @@ const activities: Activity[] = [
   }, [
     "During his 8:30 PM prep check on Tuesday, Leo glances at Wednesday's calendar and school notices: Wednesday has a shortened assembly schedule, Biology is running a wet-pond lab requiring closed-toe shoes and goggles, and afternoon track is canceled for rain. How should Leo adjust his packing Tuesday night? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During his 8:30 PM prep check on Tuesday, Leo glances at Wednesday's calendar and school notices: Wednesday has a shortened assembly schedule, Biology is running a wet-pond lab requiring closed-toe shoes and goggles, and afternoon track is canceled for rain. How should Leo adjust his packing Tuesday night? Answer with a single key word, number, tap, or card choice.",
-    "During his 8:30 PM prep check on Tuesday, Leo glances at Wednesday's calendar and school notices: Wednesday has a shortened assembly schedule, Biology is running a wet-pond lab requiring closed-toe shoes and goggles, and afternoon track is canceled for rain. How should Leo adjust his packing Tuesday night? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful next-day schedule & exceptions checker (calendar + school announcements), evening backpack/tray staging zone, and customizable prep checklist on the desk, during his 8:30 PM prep check on Tuesday, Leo glances at Wednesday's calendar and school notices: Wednesday has a shortened assembly schedule, Biology is running a wet-pond lab requiring closed-toe shoes and goggles, and afternoon track is canceled for rain. How should Leo adjust his packing Tuesday night? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-evening-prep-routine-independent", title: "Prepare for tomorrow’s exceptions: independent check",
     skillId: S_aivoExecutiveFunction8EveningPrepRoutine, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-evening-prep-routine"],
@@ -815,10 +700,8 @@ const activities: Activity[] = [
   }, [
     "Thursday is a wet-weather wetland field trip during Periods 2–5, followed by Period 6 Algebra back at school. During Wednesday evening's prep check, what exception-based packing protects both parts of Priya's day? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Thursday is a wet-weather wetland field trip during Periods 2–5, followed by Period 6 Algebra back at school. During Wednesday evening's prep check, what exception-based packing protects both parts of Priya's day? Answer with a single key word, number, tap, or card choice.",
-    "Thursday is a wet-weather wetland field trip during Periods 2–5, followed by Period 6 Algebra back at school. During Wednesday evening's prep check, what exception-based packing protects both parts of Priya's day? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful next-day schedule & exceptions checker (calendar + school announcements), evening backpack/tray staging zone, and customizable prep checklist on the desk, thursday is a wet-weather wetland field trip during Periods 2–5, followed by Period 6 Algebra back at school. During Wednesday evening's prep check, what exception-based packing protects both parts of Priya's day? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-evening-prep-routine-match", title: "Prepare for tomorrow’s exceptions: sort and match",
     skillId: S_aivoExecutiveFunction8EveningPrepRoutine, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-evening-prep-routine"],
@@ -832,10 +715,8 @@ const activities: Activity[] = [
   }, [
     "Match each next-day schedule exception spotted during evening prep to the smart adjustment. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each next-day schedule exception spotted during evening prep to the smart adjustment. Tap, slide, or name each matching pair.",
-    "Match each next-day schedule exception spotted during evening prep to the smart adjustment. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful next-day schedule & exceptions checker (calendar + school announcements), evening backpack/tray staging zone, and customizable prep checklist on the desk, match each next-day schedule exception spotted during evening prep to the smart adjustment. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-evening-prep-routine-check", title: "Prepare for tomorrow’s exceptions: formative check",
     skillId: S_aivoExecutiveFunction8EveningPrepRoutine, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-evening-prep-routine","rubric-cards"],
@@ -844,10 +725,8 @@ const activities: Activity[] = [
   }, [
     "Why should checking tomorrow's calendar and announcements happen BEFORE you zip up your backpack in the evening? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why should checking tomorrow's calendar and announcements happen BEFORE you zip up your backpack in the evening? Answer with a single key word, number, tap, or card choice.",
-    "Why should checking tomorrow's calendar and announcements happen BEFORE you zip up your backpack in the evening? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful next-day schedule & exceptions checker (calendar + school announcements), evening backpack/tray staging zone, and customizable prep checklist on the desk, why should checking tomorrow's calendar and announcements happen BEFORE you zip up your backpack in the evening? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-evening-prep-routine-reteach", title: "Prepare for tomorrow’s exceptions: another way in",
     skillId: S_aivoExecutiveFunction8EveningPrepRoutine, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-evening-prep-routine","steps"],
@@ -855,10 +734,8 @@ const activities: Activity[] = [
   }, [
     "Give your evening prep routine one simple question right at the top: 'What is DIFFERENT about tomorrow?' Spend 60 seconds glancing at your calendar, weather, and teacher notices for exceptions—field trips, labs, assemblies, appointments, spirit days, or shifted club times. Adjust just the items linked to tomorrow's real schedule, dock your devices to charge, and place everything in one launch spot so morning runs on autopilot. Follow the worked example step by step; replay or pause any part before continuing.",
     "Give your evening prep routine one simple question right at the top: 'What is DIFFERENT about tomorrow?' Spend 60 seconds glancing at your calendar, weather, and teacher notices for exceptions—field trips, labs, assemblies, appointments, spirit days, or shifted club times. Adjust just the items linked to tomorrow's real schedule, dock your devices to charge, and place everything in one launch spot so morning runs on autopilot. Listen or read along; use a key word, tap, or card when ready.",
-    "Give your evening prep routine one simple question right at the top: 'What is DIFFERENT about tomorrow?' Spend 60 seconds glancing at your calendar, weather, and teacher notices for exceptions—field trips, labs, assemblies, appointments, spirit days, or shifted club times. Adjust just the items linked to tomorrow's real schedule, dock your devices to charge, and place everything in one launch spot so morning runs on autopilot. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful next-day schedule & exceptions checker (calendar + school announcements), evening backpack/tray staging zone, and customizable prep checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Give your evening prep routine one simple question right at the top: 'What is DIFFERENT about tomorrow?' Spend 60 seconds glancing at your calendar, weather, and teacher notices for exceptions—field trips, labs, assemblies, appointments, spirit days, or shifted club times. Adjust just the items linked to tomorrow's real schedule, dock your devices to charge, and place everything in one launch spot so morning runs on autopilot.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-evening-prep-routine-transfer", title: "Prepare for tomorrow’s exceptions: weekend robotics regional travel day",
     skillId: S_aivoExecutiveFunction8EveningPrepRoutine, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -868,10 +745,8 @@ const activities: Activity[] = [
   }, [
     "On Friday evening before Saturday's out-of-town robotics regional, the coach emails that robot inspection moved 45 minutes earlier, the venue gym runs cold, and boxed lunches are no longer provided. How should Ben update his Friday-night prep? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Friday evening before Saturday's out-of-town robotics regional, the coach emails that robot inspection moved 45 minutes earlier, the venue gym runs cold, and boxed lunches are no longer provided. How should Ben update his Friday-night prep? Answer with a single key word, number, tap, or card choice.",
-    "On Friday evening before Saturday's out-of-town robotics regional, the coach emails that robot inspection moved 45 minutes earlier, the venue gym runs cold, and boxed lunches are no longer provided. How should Ben update his Friday-night prep? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful next-day schedule & exceptions checker (calendar + school announcements), evening backpack/tray staging zone, and customizable prep checklist on the desk, on Friday evening before Saturday's out-of-town robotics regional, the coach emails that robot inspection moved 45 minutes earlier, the venue gym runs cold, and boxed lunches are no longer provided. How should Ben update his Friday-night prep? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-evening-prep-routine-show", title: "Prepare for tomorrow’s exceptions: show what you know",
     skillId: S_aivoExecutiveFunction8EveningPrepRoutine, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-evening-prep-routine","rubric-cards","help-cards"],
@@ -881,10 +756,8 @@ const activities: Activity[] = [
   }, [
     "Checking her planner Wednesday night, Amara sees three Thursday exceptions: (1) guest poet in ELA—bring printed poem draft, (2) Geometry quiz—bring compass and ruler, (3) clarinet lesson moved from Thursday to Friday. Which Wednesday-night prep demonstrates complete exception-aware readiness? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Checking her planner Wednesday night, Amara sees three Thursday exceptions: (1) guest poet in ELA—bring printed poem draft, (2) Geometry quiz—bring compass and ruler, (3) clarinet lesson moved from Thursday to Friday. Which Wednesday-night prep demonstrates complete exception-aware readiness? Answer with a single key word, number, tap, or card choice.",
-    "Checking her planner Wednesday night, Amara sees three Thursday exceptions: (1) guest poet in ELA—bring printed poem draft, (2) Geometry quiz—bring compass and ruler, (3) clarinet lesson moved from Thursday to Friday. Which Wednesday-night prep demonstrates complete exception-aware readiness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful next-day schedule & exceptions checker (calendar + school announcements), evening backpack/tray staging zone, and customizable prep checklist on the desk, checking her planner Wednesday night, Amara sees three Thursday exceptions: (1) guest poet in ELA—bring printed poem draft, (2) Geometry quiz—bring compass and ruler, (3) clarinet lesson moved from Thursday to Friday. Which Wednesday-night prep demonstrates complete exception-aware readiness? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-hold-multistep-results-instruction", title: "Preserve intermediate information accurately: worked example",
     skillId: S_aivoExecutiveFunction8HoldMultistepResults, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-hold-multistep-results","steps"],
@@ -892,10 +765,8 @@ const activities: Activity[] = [
   }, [
     "Multi-step math, science, and budgeting problems stretch working memory because you have to hold an intermediate answer cleanly while running the next operation—and one small mental slip early on quietly distorts every step after it. Practicing holding intermediate results briefly in mind AND then verifying every intermediate milestone against written or digital work builds both mental agility and rock-solid accuracy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Multi-step math, science, and budgeting problems stretch working memory because you have to hold an intermediate answer cleanly while running the next operation—and one small mental slip early on quietly distorts every step after it. Practicing holding intermediate results briefly in mind AND then verifying every intermediate milestone against written or digital work builds both mental agility and rock-solid accuracy. Listen or read along; use a key word, tap, or card when ready.",
-    "Multi-step math, science, and budgeting problems stretch working memory because you have to hold an intermediate answer cleanly while running the next operation—and one small mental slip early on quietly distorts every step after it. Practicing holding intermediate results briefly in mind AND then verifying every intermediate milestone against written or digital work builds both mental agility and rock-solid accuracy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-step problem cards, two-column Mental-Hold & Written-Verify scratch pad, and self-check highlighter mirroring the lesson board while reading aloud; no response is required yet. Say: Multi-step math, science, and budgeting problems stretch working memory because you have to hold an intermediate answer cleanly while running the next operation—and one small mental slip early on quietly distorts every step after it. Practicing holding intermediate results briefly in mind AND then verifying every intermediate milestone against written or digital work builds both mental agility and rock-solid accuracy.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-hold-multistep-results-guided", title: "Preserve intermediate information accurately: guided practice",
     skillId: S_aivoExecutiveFunction8HoldMultistepResults, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-hold-multistep-results","steps"],
@@ -904,10 +775,8 @@ const activities: Activity[] = [
   }, [
     "A science department orders 4 packs of 15 lab folders, sets aside 12 folders for teachers, and divides the rest equally among 6 lab tables. Mentally, Omar computed `4 × 15 = 60` and then jumped straight to `60 ÷ 6 = 10` folders per table. When he verifies every step in writing (`60 -> 48 -> 8`), what error does checking intermediate results catch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A science department orders 4 packs of 15 lab folders, sets aside 12 folders for teachers, and divides the rest equally among 6 lab tables. Mentally, Omar computed `4 × 15 = 60` and then jumped straight to `60 ÷ 6 = 10` folders per table. When he verifies every step in writing (`60 -> 48 -> 8`), what error does checking intermediate results catch? Answer with a single key word, number, tap, or card choice.",
-    "A science department orders 4 packs of 15 lab folders, sets aside 12 folders for teachers, and divides the rest equally among 6 lab tables. Mentally, Omar computed `4 × 15 = 60` and then jumped straight to `60 ÷ 6 = 10` folders per table. When he verifies every step in writing (`60 -> 48 -> 8`), what error does checking intermediate results catch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step problem cards, two-column Mental-Hold & Written-Verify scratch pad, and self-check highlighter on the desk, a science department orders 4 packs of 15 lab folders, sets aside 12 folders for teachers, and divides the rest equally among 6 lab tables. Mentally, Omar computed `4 × 15 = 60` and then jumped straight to `60 ÷ 6 = 10` folders per table. When he verifies every step in writing (`60 -> 48 -> 8`), what error does checking intermediate results catch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-hold-multistep-results-independent", title: "Preserve intermediate information accurately: independent check",
     skillId: S_aivoExecutiveFunction8HoldMultistepResults, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-hold-multistep-results"],
@@ -916,10 +785,8 @@ const activities: Activity[] = [
   }, [
     "The school garden club has a $90 budget. They spend $14 each on 3 bags of compost and $18 on seed packets. How much budget remains, and which written verification chain confirms every intermediate value? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The school garden club has a $90 budget. They spend $14 each on 3 bags of compost and $18 on seed packets. How much budget remains, and which written verification chain confirms every intermediate value? Answer with a single key word, number, tap, or card choice.",
-    "The school garden club has a $90 budget. They spend $14 each on 3 bags of compost and $18 on seed packets. How much budget remains, and which written verification chain confirms every intermediate value? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step problem cards, two-column Mental-Hold & Written-Verify scratch pad, and self-check highlighter on the desk, the school garden club has a $90 budget. They spend $14 each on 3 bags of compost and $18 on seed packets. How much budget remains, and which written verification chain confirms every intermediate value? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-hold-multistep-results-match", title: "Preserve intermediate information accurately: sort and match",
     skillId: S_aivoExecutiveFunction8HoldMultistepResults, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-hold-multistep-results"],
@@ -933,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-step working-memory slip to the written-verification habit that catches it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-step working-memory slip to the written-verification habit that catches it. Tap, slide, or name each matching pair.",
-    "Match each multi-step working-memory slip to the written-verification habit that catches it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multi-step problem cards, two-column Mental-Hold & Written-Verify scratch pad, and self-check highlighter on the desk, match each multi-step working-memory slip to the written-verification habit that catches it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-hold-multistep-results-check", title: "Preserve intermediate information accurately: formative check",
     skillId: S_aivoExecutiveFunction8HoldMultistepResults, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-hold-multistep-results","rubric-cards"],
@@ -945,10 +810,8 @@ const activities: Activity[] = [
   }, [
     "After working a three-step problem in his head, Marcus decides to double-check ONLY the final subtraction (`90 - 50 = 40`) without verifying how he got `50` in Steps 1 and 2. Why is that check incomplete? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After working a three-step problem in his head, Marcus decides to double-check ONLY the final subtraction (`90 - 50 = 40`) without verifying how he got `50` in Steps 1 and 2. Why is that check incomplete? Answer with a single key word, number, tap, or card choice.",
-    "After working a three-step problem in his head, Marcus decides to double-check ONLY the final subtraction (`90 - 50 = 40`) without verifying how he got `50` in Steps 1 and 2. Why is that check incomplete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step problem cards, two-column Mental-Hold & Written-Verify scratch pad, and self-check highlighter on the desk, after working a three-step problem in his head, Marcus decides to double-check ONLY the final subtraction (`90 - 50 = 40`) without verifying how he got `50` in Steps 1 and 2. Why is that check incomplete? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-hold-multistep-results-reteach", title: "Preserve intermediate information accurately: another way in",
     skillId: S_aivoExecutiveFunction8HoldMultistepResults, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-hold-multistep-results","steps"],
@@ -956,10 +819,8 @@ const activities: Activity[] = [
   }, [
     "Think of intermediate results like baton handoffs in a relay—if Runner 1 drops the baton, Runner 3 cannot win the race alone! Try the 'Hold, Jot, Verify' routine: hold the chain step by step to keep your mind active, jot each labeled milestone (`Step 1: 60 folders`, `Step 2: 48 left`, `Step 3: 8/table`) on paper or a digital scratch pad, and verify every link against the original prompt before locking in your answer. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of intermediate results like baton handoffs in a relay—if Runner 1 drops the baton, Runner 3 cannot win the race alone! Try the 'Hold, Jot, Verify' routine: hold the chain step by step to keep your mind active, jot each labeled milestone (`Step 1: 60 folders`, `Step 2: 48 left`, `Step 3: 8/table`) on paper or a digital scratch pad, and verify every link against the original prompt before locking in your answer. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of intermediate results like baton handoffs in a relay—if Runner 1 drops the baton, Runner 3 cannot win the race alone! Try the 'Hold, Jot, Verify' routine: hold the chain step by step to keep your mind active, jot each labeled milestone (`Step 1: 60 folders`, `Step 2: 48 left`, `Step 3: 8/table`) on paper or a digital scratch pad, and verify every link against the original prompt before locking in your answer. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multi-step problem cards, two-column Mental-Hold & Written-Verify scratch pad, and self-check highlighter mirroring the lesson board while reading aloud; no response is required yet. Say: Think of intermediate results like baton handoffs in a relay—if Runner 1 drops the baton, Runner 3 cannot win the race alone! Try the 'Hold, Jot, Verify' routine: hold the chain step by step to keep your mind active, jot each labeled milestone (`Step 1: 60 folders`, `Step 2: 48 left`, `Step 3: 8/table`) on paper or a digital scratch pad, and verify every link against the original prompt before locking in your answer.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-hold-multistep-results-transfer", title: "Preserve intermediate information accurately: sTEM club bath-bomb batch scaling",
     skillId: S_aivoExecutiveFunction8HoldMultistepResults, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -969,10 +830,8 @@ const activities: Activity[] = [
   }, [
     "In STEM club, each bath-bomb batch requires 25 g of baking soda. The team weighs out 4 batches, accidentally spills 15 g onto the tray, and adds a 35 g backup scoop to recover. Which mental-hold and written verification confirms the final mass? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In STEM club, each bath-bomb batch requires 25 g of baking soda. The team weighs out 4 batches, accidentally spills 15 g onto the tray, and adds a 35 g backup scoop to recover. Which mental-hold and written verification confirms the final mass? Answer with a single key word, number, tap, or card choice.",
-    "In STEM club, each bath-bomb batch requires 25 g of baking soda. The team weighs out 4 batches, accidentally spills 15 g onto the tray, and adds a 35 g backup scoop to recover. Which mental-hold and written verification confirms the final mass? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step problem cards, two-column Mental-Hold & Written-Verify scratch pad, and self-check highlighter on the desk, in STEM club, each bath-bomb batch requires 25 g of baking soda. The team weighs out 4 batches, accidentally spills 15 g onto the tray, and adds a 35 g backup scoop to recover. Which mental-hold and written verification confirms the final mass? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-hold-multistep-results-show", title: "Preserve intermediate information accurately: show what you know",
     skillId: S_aivoExecutiveFunction8HoldMultistepResults, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-hold-multistep-results","rubric-cards","help-cards"],
@@ -982,10 +841,8 @@ const activities: Activity[] = [
   }, [
     "Chloe sets a 15-mile weekly walking goal. For 3 days she walks 1.5 miles in the morning and 2.5 miles in the afternoon. Mentally she held `1.5 + 2.5 = 3.5`, multiplied `3.5 × 3 = 10.5`, and concluded `4.5 miles` remain. Which written verification accurately corrects her intermediate chain? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Chloe sets a 15-mile weekly walking goal. For 3 days she walks 1.5 miles in the morning and 2.5 miles in the afternoon. Mentally she held `1.5 + 2.5 = 3.5`, multiplied `3.5 × 3 = 10.5`, and concluded `4.5 miles` remain. Which written verification accurately corrects her intermediate chain? Answer with a single key word, number, tap, or card choice.",
-    "Chloe sets a 15-mile weekly walking goal. For 3 days she walks 1.5 miles in the morning and 2.5 miles in the afternoon. Mentally she held `1.5 + 2.5 = 3.5`, multiplied `3.5 × 3 = 10.5`, and concluded `4.5 miles` remain. Which written verification accurately corrects her intermediate chain? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multi-step problem cards, two-column Mental-Hold & Written-Verify scratch pad, and self-check highlighter on the desk, chloe sets a 15-mile weekly walking goal. For 3 days she walks 1.5 miles in the morning and 2.5 miles in the afternoon. Mentally she held `1.5 + 2.5 = 3.5`, multiplied `3.5 × 3 = 10.5`, and concluded `4.5 miles` remain. Which written verification accurately corrects her intermediate chain? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-organize-project-materials-instruction", title: "Keep a long project’s evidence retrievable: worked example",
     skillId: S_aivoExecutiveFunction8OrganizeProjectMaterials, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-organize-project-materials","steps"],
@@ -993,10 +850,8 @@ const activities: Activity[] = [
   }, [
     "Long eighth-grade projects—research papers, science fairs, and documentaries—generate dozens of links, quotes, data tables, images, and multiple draft revisions over several weeks. If everything sits in one unnamed pile, you end up wasting an hour trying to remember which website a statistic came from or which draft has your latest teacher feedback. Organizing project materials into clear stage folders, tagging every note with a matching source ID (`[S1]`), and numbering drafts cleanly (`v1`, `v2`, `v3`) makes every piece of evidence traceable from day one to presentation day. Follow the worked example step by step; replay or pause any part before continuing.",
     "Long eighth-grade projects—research papers, science fairs, and documentaries—generate dozens of links, quotes, data tables, images, and multiple draft revisions over several weeks. If everything sits in one unnamed pile, you end up wasting an hour trying to remember which website a statistic came from or which draft has your latest teacher feedback. Organizing project materials into clear stage folders, tagging every note with a matching source ID (`[S1]`), and numbering drafts cleanly (`v1`, `v2`, `v3`) makes every piece of evidence traceable from day one to presentation day. Listen or read along; use a key word, tap, or card when ready.",
-    "Long eighth-grade projects—research papers, science fairs, and documentaries—generate dozens of links, quotes, data tables, images, and multiple draft revisions over several weeks. If everything sits in one unnamed pile, you end up wasting an hour trying to remember which website a statistic came from or which draft has your latest teacher feedback. Organizing project materials into clear stage folders, tagging every note with a matching source ID (`[S1]`), and numbering drafts cleanly (`v1`, `v2`, `v3`) makes every piece of evidence traceable from day one to presentation day. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful project folder tree template (`01_Sources`, `02_Notes`, `03_Media`, `04_Drafts`), source-ID citation key (`[S1]`, `[S2]`), and version-naming guide mirroring the lesson board while reading aloud; no response is required yet. Say: Long eighth-grade projects—research papers, science fairs, and documentaries—generate dozens of links, quotes, data tables, images, and multiple draft revisions over several weeks. If everything sits in one unnamed pile, you end up wasting an hour trying to remember which website a statistic came from or which draft has your latest teacher feedback. Organizing project materials into clear stage folders, tagging every note with a matching source ID (`[S1]`), and numbering drafts cleanly (`v1`, `v2`, `v3`) makes every piece of evidence traceable from day one to presentation day.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-organize-project-materials-guided", title: "Keep a long project’s evidence retrievable: guided practice",
     skillId: S_aivoExecutiveFunction8OrganizeProjectMaterials, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-organize-project-materials","steps"],
@@ -1005,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "Three weeks into a civics research project, Devon wants to verify the source of a water-quality statistic in Paragraph 3 of his draft, yet he pasted 15 unlabeled quotes into one long doc with zero links or version numbers. Which project-archive setup prevents orphan evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three weeks into a civics research project, Devon wants to verify the source of a water-quality statistic in Paragraph 3 of his draft, yet he pasted 15 unlabeled quotes into one long doc with zero links or version numbers. Which project-archive setup prevents orphan evidence? Answer with a single key word, number, tap, or card choice.",
-    "Three weeks into a civics research project, Devon wants to verify the source of a water-quality statistic in Paragraph 3 of his draft, yet he pasted 15 unlabeled quotes into one long doc with zero links or version numbers. Which project-archive setup prevents orphan evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful project folder tree template (`01_Sources`, `02_Notes`, `03_Media`, `04_Drafts`), source-ID citation key (`[S1]`, `[S2]`), and version-naming guide on the desk, three weeks into a civics research project, Devon wants to verify the source of a water-quality statistic in Paragraph 3 of his draft, yet he pasted 15 unlabeled quotes into one long doc with zero links or version numbers. Which project-archive setup prevents orphan evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-organize-project-materials-independent", title: "Keep a long project’s evidence retrievable: independent check",
     skillId: S_aivoExecutiveFunction8OrganizeProjectMaterials, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-organize-project-materials"],
@@ -1017,10 +870,8 @@ const activities: Activity[] = [
   }, [
     "During peer review, Nadia saves her revised essay over `FinalEssay_FINAL_new2_reallyfinal.docx`, and the next day she cannot tell whether she opened the pre-feedback draft or the post-feedback revision. Which version-naming convention solves this cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During peer review, Nadia saves her revised essay over `FinalEssay_FINAL_new2_reallyfinal.docx`, and the next day she cannot tell whether she opened the pre-feedback draft or the post-feedback revision. Which version-naming convention solves this cleanly? Answer with a single key word, number, tap, or card choice.",
-    "During peer review, Nadia saves her revised essay over `FinalEssay_FINAL_new2_reallyfinal.docx`, and the next day she cannot tell whether she opened the pre-feedback draft or the post-feedback revision. Which version-naming convention solves this cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful project folder tree template (`01_Sources`, `02_Notes`, `03_Media`, `04_Drafts`), source-ID citation key (`[S1]`, `[S2]`), and version-naming guide on the desk, during peer review, Nadia saves her revised essay over `FinalEssay_FINAL_new2_reallyfinal.docx`, and the next day she cannot tell whether she opened the pre-feedback draft or the post-feedback revision. Which version-naming convention solves this cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-organize-project-materials-match", title: "Keep a long project’s evidence retrievable: sort and match",
     skillId: S_aivoExecutiveFunction8OrganizeProjectMaterials, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-organize-project-materials"],
@@ -1034,10 +885,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-week project artifact to the organized home where it stays traceable at every stage. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-week project artifact to the organized home where it stays traceable at every stage. Tap, slide, or name each matching pair.",
-    "Match each multi-week project artifact to the organized home where it stays traceable at every stage. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful project folder tree template (`01_Sources`, `02_Notes`, `03_Media`, `04_Drafts`), source-ID citation key (`[S1]`, `[S2]`), and version-naming guide on the desk, match each multi-week project artifact to the organized home where it stays traceable at every stage. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-organize-project-materials-check", title: "Keep a long project’s evidence retrievable: formative check",
     skillId: S_aivoExecutiveFunction8OrganizeProjectMaterials, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-organize-project-materials","rubric-cards"],
@@ -1046,10 +895,8 @@ const activities: Activity[] = [
   }, [
     "Why is tagging paraphrased notes with a short source code like `[S3, p. 14]` right when you take the note so much smarter than waiting until the night before due date to build your bibliography? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is tagging paraphrased notes with a short source code like `[S3, p. 14]` right when you take the note so much smarter than waiting until the night before due date to build your bibliography? Answer with a single key word, number, tap, or card choice.",
-    "Why is tagging paraphrased notes with a short source code like `[S3, p. 14]` right when you take the note so much smarter than waiting until the night before due date to build your bibliography? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful project folder tree template (`01_Sources`, `02_Notes`, `03_Media`, `04_Drafts`), source-ID citation key (`[S1]`, `[S2]`), and version-naming guide on the desk, why is tagging paraphrased notes with a short source code like `[S3, p. 14]` right when you take the note so much smarter than waiting until the night before due date to build your bibliography? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-organize-project-materials-reteach", title: "Keep a long project’s evidence retrievable: another way in",
     skillId: S_aivoExecutiveFunction8OrganizeProjectMaterials, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-organize-project-materials","steps"],
@@ -1057,10 +904,8 @@ const activities: Activity[] = [
   }, [
     "Think of a long project like a museum exhibit with a clean catalog number behind every display item! Whether you work digitally (nested folders + Source Key doc) or on paper (labeled tab divider + numbered index cards), follow three simple rules: (1) Give every source a number (`S1`, `S2`, `S3`) the moment you save it, (2) Carry that number onto every note or image from that source, and (3) Number your drafts in clean chronological order (`v1`, `v2`, `v3`) so your thinking trail stays crystal clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a long project like a museum exhibit with a clean catalog number behind every display item! Whether you work digitally (nested folders + Source Key doc) or on paper (labeled tab divider + numbered index cards), follow three simple rules: (1) Give every source a number (`S1`, `S2`, `S3`) the moment you save it, (2) Carry that number onto every note or image from that source, and (3) Number your drafts in clean chronological order (`v1`, `v2`, `v3`) so your thinking trail stays crystal clear. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a long project like a museum exhibit with a clean catalog number behind every display item! Whether you work digitally (nested folders + Source Key doc) or on paper (labeled tab divider + numbered index cards), follow three simple rules: (1) Give every source a number (`S1`, `S2`, `S3`) the moment you save it, (2) Carry that number onto every note or image from that source, and (3) Number your drafts in clean chronological order (`v1`, `v2`, `v3`) so your thinking trail stays crystal clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful project folder tree template (`01_Sources`, `02_Notes`, `03_Media`, `04_Drafts`), source-ID citation key (`[S1]`, `[S2]`), and version-naming guide mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a long project like a museum exhibit with a clean catalog number behind every display item! Whether you work digitally (nested folders + Source Key doc) or on paper (labeled tab divider + numbered index cards), follow three simple rules: (1) Give every source a number (`S1`, `S2`, `S3`) the moment you save it, (2) Carry that number onto every note or image from that source, and (3) Number your drafts in clean chronological order (`v1`, `v2`, `v3`) so your thinking trail stays crystal clear.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-organize-project-materials-transfer", title: "Keep a long project’s evidence retrievable: eighth-grade science fair archive",
     skillId: S_aivoExecutiveFunction8OrganizeProjectMaterials, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -1070,10 +915,8 @@ const activities: Activity[] = [
   }, [
     "Over four weeks, Mateo runs three soil-erosion trials, photographs each tray, saves two university extension articles, and writes three versions of his abstract. Which archive setup lets a science-fair judge—and Mateo—retrieve any piece in seconds? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Over four weeks, Mateo runs three soil-erosion trials, photographs each tray, saves two university extension articles, and writes three versions of his abstract. Which archive setup lets a science-fair judge—and Mateo—retrieve any piece in seconds? Answer with a single key word, number, tap, or card choice.",
-    "Over four weeks, Mateo runs three soil-erosion trials, photographs each tray, saves two university extension articles, and writes three versions of his abstract. Which archive setup lets a science-fair judge—and Mateo—retrieve any piece in seconds? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful project folder tree template (`01_Sources`, `02_Notes`, `03_Media`, `04_Drafts`), source-ID citation key (`[S1]`, `[S2]`), and version-naming guide on the desk, over four weeks, Mateo runs three soil-erosion trials, photographs each tray, saves two university extension articles, and writes three versions of his abstract. Which archive setup lets a science-fair judge—and Mateo—retrieve any piece in seconds? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-organize-project-materials-show", title: "Keep a long project’s evidence retrievable: show what you know",
     skillId: S_aivoExecutiveFunction8OrganizeProjectMaterials, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-organize-project-materials","rubric-cards","help-cards"],
@@ -1083,10 +926,8 @@ const activities: Activity[] = [
   }, [
     "Four weeks into a history documentary, Keisha needs to verify a quote on Slide 6, swap in a clearer photo credit, and double-check a suggestion her teacher wrote on Draft 2. Which project organization structure makes all three retrievable immediately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four weeks into a history documentary, Keisha needs to verify a quote on Slide 6, swap in a clearer photo credit, and double-check a suggestion her teacher wrote on Draft 2. Which project organization structure makes all three retrievable immediately? Answer with a single key word, number, tap, or card choice.",
-    "Four weeks into a history documentary, Keisha needs to verify a quote on Slide 6, swap in a clearer photo credit, and double-check a suggestion her teacher wrote on Draft 2. Which project organization structure makes all three retrievable immediately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful project folder tree template (`01_Sources`, `02_Notes`, `03_Media`, `04_Drafts`), source-ID citation key (`[S1]`, `[S2]`), and version-naming guide on the desk, four weeks into a history documentary, Keisha needs to verify a quote on Slide 6, swap in a clearer photo credit, and double-check a suggestion her teacher wrote on Draft 2. Which project organization structure makes all three retrievable immediately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-reframe-stuck-thought-instruction", title: "Replace a global judgment with a workable interpretation: worked example",
     skillId: S_aivoExecutiveFunction8ReframeStuckThought, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-reframe-stuck-thought","steps"],
@@ -1095,10 +936,8 @@ const activities: Activity[] = [
   }, [
     "After a tough quiz score, critical feedback, or a prototype breakdown, our minds can jump straight to a sweeping global verdict: 'I bombed this, so I am terrible at math and will never get it.' Notice that global judgments freeze action—if you truly believe you are hopeless, why even try a next step? Reframing is NOT pretending a setback feels awesome or chanting fake praise; it is writing down the stuck thought, separating real facts from all-or-nothing exaggeration, and crafting one grounded, realistic alternative that reopens a doable next move. Follow the worked example step by step; replay or pause any part before continuing.",
     "After a tough quiz score, critical feedback, or a prototype breakdown, our minds can jump straight to a sweeping global verdict: 'I bombed this, so I am terrible at math and will never get it.' Notice that global judgments freeze action—if you truly believe you are hopeless, why even try a next step? Reframing is NOT pretending a setback feels awesome or chanting fake praise; it is writing down the stuck thought, separating real facts from all-or-nothing exaggeration, and crafting one grounded, realistic alternative that reopens a doable next move. Listen or read along; use a key word, tap, or card when ready.",
-    "After a tough quiz score, critical feedback, or a prototype breakdown, our minds can jump straight to a sweeping global verdict: 'I bombed this, so I am terrible at math and will never get it.' Notice that global judgments freeze action—if you truly believe you are hopeless, why even try a next step? Reframing is NOT pretending a setback feels awesome or chanting fake praise; it is writing down the stuck thought, separating real facts from all-or-nothing exaggeration, and crafting one grounded, realistic alternative that reopens a doable next move. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Stuck-Thought Reframe card (Stuck Thought / Objective Facts / Realistic Alternative + Next Step) and reflection notebook or AAC/text form mirroring the lesson board while reading aloud; no response is required yet. Say: After a tough quiz score, critical feedback, or a prototype breakdown, our minds can jump straight to a sweeping global verdict: 'I bombed this, so I am terrible at math and will never get it.' Notice that global judgments freeze action—if you truly believe you are hopeless, why even try a next step? Reframing is NOT pretending a setback feels awesome or chanting fake praise; it is writing down the stuck thought, separating real facts from all-or-nothing exaggeration, and crafting one grounded, realistic alternative that reopens a doable next move.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-reframe-stuck-thought-guided", title: "Replace a global judgment with a workable interpretation: guided practice",
     skillId: S_aivoExecutiveFunction8ReframeStuckThought, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-reframe-stuck-thought","steps"],
@@ -1108,10 +947,8 @@ const activities: Activity[] = [
   }, [
     "After scoring 62% on an algebra slope quiz, Jamal's stuck thought is: 'I am completely hopeless at math and I will fail eighth grade.' Which written alternative is realistic, honest, and opens a workable next step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After scoring 62% on an algebra slope quiz, Jamal's stuck thought is: 'I am completely hopeless at math and I will fail eighth grade.' Which written alternative is realistic, honest, and opens a workable next step? Answer with a single key word, number, tap, or card choice.",
-    "After scoring 62% on an algebra slope quiz, Jamal's stuck thought is: 'I am completely hopeless at math and I will fail eighth grade.' Which written alternative is realistic, honest, and opens a workable next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Stuck-Thought Reframe card (Stuck Thought / Objective Facts / Realistic Alternative + Next Step) and reflection notebook or AAC/text form on the desk, after scoring 62% on an algebra slope quiz, Jamal's stuck thought is: 'I am completely hopeless at math and I will fail eighth grade.' Which written alternative is realistic, honest, and opens a workable next step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-reframe-stuck-thought-independent", title: "Replace a global judgment with a workable interpretation: independent check",
     skillId: S_aivoExecutiveFunction8ReframeStuckThought, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-reframe-stuck-thought"],
@@ -1121,10 +958,8 @@ const activities: Activity[] = [
   }, [
     "Maya gets her persuasive essay draft back covered in margin comments from peer review, and her stuck thought reads: 'My writing is garbage—nothing I write is ever good.' Which reframed interpretation fits the Reframe Frame best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya gets her persuasive essay draft back covered in margin comments from peer review, and her stuck thought reads: 'My writing is garbage—nothing I write is ever good.' Which reframed interpretation fits the Reframe Frame best? Answer with a single key word, number, tap, or card choice.",
-    "Maya gets her persuasive essay draft back covered in margin comments from peer review, and her stuck thought reads: 'My writing is garbage—nothing I write is ever good.' Which reframed interpretation fits the Reframe Frame best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Stuck-Thought Reframe card (Stuck Thought / Objective Facts / Realistic Alternative + Next Step) and reflection notebook or AAC/text form on the desk, maya gets her persuasive essay draft back covered in margin comments from peer review, and her stuck thought reads: 'My writing is garbage—nothing I write is ever good.' Which reframed interpretation fits the Reframe Frame best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-reframe-stuck-thought-match", title: "Replace a global judgment with a workable interpretation: sort and match",
     skillId: S_aivoExecutiveFunction8ReframeStuckThought, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-reframe-stuck-thought"],
@@ -1139,10 +974,8 @@ const activities: Activity[] = [
   }, [
     "Match each global stuck thought to a realistic, grounded alternative (not fake positivity) that opens a next step. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each global stuck thought to a realistic, grounded alternative (not fake positivity) that opens a next step. Tap, slide, or name each matching pair.",
-    "Match each global stuck thought to a realistic, grounded alternative (not fake positivity) that opens a next step. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Stuck-Thought Reframe card (Stuck Thought / Objective Facts / Realistic Alternative + Next Step) and reflection notebook or AAC/text form on the desk, match each global stuck thought to a realistic, grounded alternative (not fake positivity) that opens a next step. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-reframe-stuck-thought-check", title: "Replace a global judgment with a workable interpretation: formative check",
     skillId: S_aivoExecutiveFunction8ReframeStuckThought, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-reframe-stuck-thought","rubric-cards"],
@@ -1152,10 +985,8 @@ const activities: Activity[] = [
   }, [
     "Why does a grounded realistic alternative work better than fake cheerleading (like saying 'Everything is totally perfect!' after missing half a lab)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does a grounded realistic alternative work better than fake cheerleading (like saying 'Everything is totally perfect!' after missing half a lab)? Answer with a single key word, number, tap, or card choice.",
-    "Why does a grounded realistic alternative work better than fake cheerleading (like saying 'Everything is totally perfect!' after missing half a lab)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Stuck-Thought Reframe card (Stuck Thought / Objective Facts / Realistic Alternative + Next Step) and reflection notebook or AAC/text form on the desk, why does a grounded realistic alternative work better than fake cheerleading (like saying 'Everything is totally perfect!' after missing half a lab)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-reframe-stuck-thought-reteach", title: "Replace a global judgment with a workable interpretation: another way in",
     skillId: S_aivoExecutiveFunction8ReframeStuckThought, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-reframe-stuck-thought","steps"],
@@ -1164,10 +995,8 @@ const activities: Activity[] = [
   }, [
     "Watch out for 'all-or-nothing alarm words' after a setback—words like ALWAYS, NEVER, EVERYTHING, or RUINED. When you spot one, draw two short lines (on paper, laptop, or AAC): Line 1 = 'Stuck Thought:' write the exact dramatic thought without editing it. Line 2 = 'Realistic Alternative:' shrink it back down to the actual size of the event ('this quiz,' 'this draft,' 'today's trial') and attach one small action you can genuinely test next. Follow the worked example step by step; replay or pause any part before continuing.",
     "Watch out for 'all-or-nothing alarm words' after a setback—words like ALWAYS, NEVER, EVERYTHING, or RUINED. When you spot one, draw two short lines (on paper, laptop, or AAC): Line 1 = 'Stuck Thought:' write the exact dramatic thought without editing it. Line 2 = 'Realistic Alternative:' shrink it back down to the actual size of the event ('this quiz,' 'this draft,' 'today's trial') and attach one small action you can genuinely test next. Listen or read along; use a key word, tap, or card when ready.",
-    "Watch out for 'all-or-nothing alarm words' after a setback—words like ALWAYS, NEVER, EVERYTHING, or RUINED. When you spot one, draw two short lines (on paper, laptop, or AAC): Line 1 = 'Stuck Thought:' write the exact dramatic thought without editing it. Line 2 = 'Realistic Alternative:' shrink it back down to the actual size of the event ('this quiz,' 'this draft,' 'today's trial') and attach one small action you can genuinely test next. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Stuck-Thought Reframe card (Stuck Thought / Objective Facts / Realistic Alternative + Next Step) and reflection notebook or AAC/text form mirroring the lesson board while reading aloud; no response is required yet. Say: Watch out for 'all-or-nothing alarm words' after a setback—words like ALWAYS, NEVER, EVERYTHING, or RUINED. When you spot one, draw two short lines (on paper, laptop, or AAC): Line 1 = 'Stuck Thought:' write the exact dramatic thought without editing it. Line 2 = 'Realistic Alternative:' shrink it back down to the actual size of the event ('this quiz,' 'this draft,' 'today's trial') and attach one small action you can genuinely test next.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-reframe-stuck-thought-transfer", title: "Replace a global judgment with a workable interpretation: spring musical audition results",
     skillId: S_aivoExecutiveFunction8ReframeStuckThought, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -1178,10 +1007,8 @@ const activities: Activity[] = [
   }, [
     "Noah auditioned for a lead role in the middle-school musical and was cast in the chorus instead. His stuck thought is: 'I embarrassed myself and have zero talent onstage.' Which reframed alternative stays honest and workable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Noah auditioned for a lead role in the middle-school musical and was cast in the chorus instead. His stuck thought is: 'I embarrassed myself and have zero talent onstage.' Which reframed alternative stays honest and workable? Answer with a single key word, number, tap, or card choice.",
-    "Noah auditioned for a lead role in the middle-school musical and was cast in the chorus instead. His stuck thought is: 'I embarrassed myself and have zero talent onstage.' Which reframed alternative stays honest and workable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Stuck-Thought Reframe card (Stuck Thought / Objective Facts / Realistic Alternative + Next Step) and reflection notebook or AAC/text form on the desk, noah auditioned for a lead role in the middle-school musical and was cast in the chorus instead. His stuck thought is: 'I embarrassed myself and have zero talent onstage.' Which reframed alternative stays honest and workable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-reframe-stuck-thought-show", title: "Replace a global judgment with a workable interpretation: show what you know",
     skillId: S_aivoExecutiveFunction8ReframeStuckThought, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-reframe-stuck-thought","rubric-cards","help-cards"],
@@ -1192,10 +1019,8 @@ const activities: Activity[] = [
   }, [
     "During robotics lab, Elena's autonomous sensor routine spun in circles on test day. Her stuck thought is: 'I always mess up under pressure and let my whole team down.' Which paired entry shows mastery of reframing a stuck thought? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During robotics lab, Elena's autonomous sensor routine spun in circles on test day. Her stuck thought is: 'I always mess up under pressure and let my whole team down.' Which paired entry shows mastery of reframing a stuck thought? Answer with a single key word, number, tap, or card choice.",
-    "During robotics lab, Elena's autonomous sensor routine spun in circles on test day. Her stuck thought is: 'I always mess up under pressure and let my whole team down.' Which paired entry shows mastery of reframing a stuck thought? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Stuck-Thought Reframe card (Stuck Thought / Objective Facts / Realistic Alternative + Next Step) and reflection notebook or AAC/text form on the desk, during robotics lab, Elena's autonomous sensor routine spun in circles on test day. Her stuck thought is: 'I always mess up under pressure and let my whole team down.' Which paired entry shows mastery of reframing a stuck thought? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-energy-blocks-instruction", title: "Choose work periods from personal patterns: worked example",
     skillId: S_aivoExecutiveFunction8ScheduleEnergyBlocks, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-schedule-energy-blocks","steps"],
@@ -1203,10 +1028,8 @@ const activities: Activity[] = [
   }, [
     "Not every hour of your day carries the same mental fuel. Trying to tackle a brand-new geometry proof or draft a persuasive argument when your energy is running on fumes takes twice as long and feels miserable—whereas handling routine chores like sorting folders or charging gear during low-energy windows feels effortless. By noticing your personal high-energy periods from your own records, you can place demanding deep work where your focus is naturally strongest and save lighter administrative steps for lower-energy times. Follow the worked example step by step; replay or pause any part before continuing.",
     "Not every hour of your day carries the same mental fuel. Trying to tackle a brand-new geometry proof or draft a persuasive argument when your energy is running on fumes takes twice as long and feels miserable—whereas handling routine chores like sorting folders or charging gear during low-energy windows feels effortless. By noticing your personal high-energy periods from your own records, you can place demanding deep work where your focus is naturally strongest and save lighter administrative steps for lower-energy times. Listen or read along; use a key word, tap, or card when ready.",
-    "Not every hour of your day carries the same mental fuel. Trying to tackle a brand-new geometry proof or draft a persuasive argument when your energy is running on fumes takes twice as long and feels miserable—whereas handling routine chores like sorting folders or charging gear during low-energy windows feels effortless. By noticing your personal high-energy periods from your own records, you can place demanding deep work where your focus is naturally strongest and save lighter administrative steps for lower-energy times. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Personal Energy Curve chart (Morning / Midday / Afternoon / Evening ratings), task-demand tags (High Focus vs Routine), and daily block planner mirroring the lesson board while reading aloud; no response is required yet. Say: Not every hour of your day carries the same mental fuel. Trying to tackle a brand-new geometry proof or draft a persuasive argument when your energy is running on fumes takes twice as long and feels miserable—whereas handling routine chores like sorting folders or charging gear during low-energy windows feels effortless. By noticing your personal high-energy periods from your own records, you can place demanding deep work where your focus is naturally strongest and save lighter administrative steps for lower-energy times.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-energy-blocks-guided", title: "Choose work periods from personal patterns: guided practice",
     skillId: S_aivoExecutiveFunction8ScheduleEnergyBlocks, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-schedule-energy-blocks","steps"],
@@ -1215,10 +1038,8 @@ const activities: Activity[] = [
   }, [
     "Avery's energy tracker shows peak mental clarity from 4:00 to 5:30 PM after a snack, and a sharp dip from 8:00 to 9:00 PM. Tonight Avery has four tasks: drafting an analytical history paragraph (high demand), solving new linear-equations problems (high demand), organizing class folders (routine), and packing tomorrow's backpack (routine). How should Avery match tasks to energy blocks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Avery's energy tracker shows peak mental clarity from 4:00 to 5:30 PM after a snack, and a sharp dip from 8:00 to 9:00 PM. Tonight Avery has four tasks: drafting an analytical history paragraph (high demand), solving new linear-equations problems (high demand), organizing class folders (routine), and packing tomorrow's backpack (routine). How should Avery match tasks to energy blocks? Answer with a single key word, number, tap, or card choice.",
-    "Avery's energy tracker shows peak mental clarity from 4:00 to 5:30 PM after a snack, and a sharp dip from 8:00 to 9:00 PM. Tonight Avery has four tasks: drafting an analytical history paragraph (high demand), solving new linear-equations problems (high demand), organizing class folders (routine), and packing tomorrow's backpack (routine). How should Avery match tasks to energy blocks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Personal Energy Curve chart (Morning / Midday / Afternoon / Evening ratings), task-demand tags (High Focus vs Routine), and daily block planner on the desk, avery's energy tracker shows peak mental clarity from 4:00 to 5:30 PM after a snack, and a sharp dip from 8:00 to 9:00 PM. Tonight Avery has four tasks: drafting an analytical history paragraph (high demand), solving new linear-equations problems (high demand), organizing class folders (routine), and packing tomorrow's backpack (routine). How should Avery match tasks to energy blocks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-energy-blocks-independent", title: "Choose work periods from personal patterns: independent check",
     skillId: S_aivoExecutiveFunction8ScheduleEnergyBlocks, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-schedule-energy-blocks"],
@@ -1227,10 +1048,8 @@ const activities: Activity[] = [
   }, [
     "Unlike Avery, Mateo's own records show he feels sharpest in the morning (7:15–8:00 AM and morning advisory) and noticeably foggy right after afternoon track practice (5:00–6:00 PM). Which plan respects Mateo's personal energy pattern? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Unlike Avery, Mateo's own records show he feels sharpest in the morning (7:15–8:00 AM and morning advisory) and noticeably foggy right after afternoon track practice (5:00–6:00 PM). Which plan respects Mateo's personal energy pattern? Answer with a single key word, number, tap, or card choice.",
-    "Unlike Avery, Mateo's own records show he feels sharpest in the morning (7:15–8:00 AM and morning advisory) and noticeably foggy right after afternoon track practice (5:00–6:00 PM). Which plan respects Mateo's personal energy pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Personal Energy Curve chart (Morning / Midday / Afternoon / Evening ratings), task-demand tags (High Focus vs Routine), and daily block planner on the desk, unlike Avery, Mateo's own records show he feels sharpest in the morning (7:15–8:00 AM and morning advisory) and noticeably foggy right after afternoon track practice (5:00–6:00 PM). Which plan respects Mateo's personal energy pattern? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-energy-blocks-match", title: "Choose work periods from personal patterns: sort and match",
     skillId: S_aivoExecutiveFunction8ScheduleEnergyBlocks, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-schedule-energy-blocks"],
@@ -1244,10 +1063,8 @@ const activities: Activity[] = [
   }, [
     "Sort each eighth-grade task into whether it belongs best in a Personal High-Energy Block or a Lower-Energy Routine Block. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each eighth-grade task into whether it belongs best in a Personal High-Energy Block or a Lower-Energy Routine Block. Tap, slide, or name each matching pair.",
-    "Sort each eighth-grade task into whether it belongs best in a Personal High-Energy Block or a Lower-Energy Routine Block. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Personal Energy Curve chart (Morning / Midday / Afternoon / Evening ratings), task-demand tags (High Focus vs Routine), and daily block planner on the desk, sort each eighth-grade task into whether it belongs best in a Personal High-Energy Block or a Lower-Energy Routine Block. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-energy-blocks-check", title: "Choose work periods from personal patterns: formative check",
     skillId: S_aivoExecutiveFunction8ScheduleEnergyBlocks, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-schedule-energy-blocks","rubric-cards"],
@@ -1256,10 +1073,8 @@ const activities: Activity[] = [
   }, [
     "Why is using YOUR OWN recorded energy pattern smarter than following a generic rule like 'Everyone should study hardest right after dinner'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is using YOUR OWN recorded energy pattern smarter than following a generic rule like 'Everyone should study hardest right after dinner'? Answer with a single key word, number, tap, or card choice.",
-    "Why is using YOUR OWN recorded energy pattern smarter than following a generic rule like 'Everyone should study hardest right after dinner'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Personal Energy Curve chart (Morning / Midday / Afternoon / Evening ratings), task-demand tags (High Focus vs Routine), and daily block planner on the desk, why is using YOUR OWN recorded energy pattern smarter than following a generic rule like 'Everyone should study hardest right after dinner'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-energy-blocks-reteach", title: "Choose work periods from personal patterns: another way in",
     skillId: S_aivoExecutiveFunction8ScheduleEnergyBlocks, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-schedule-energy-blocks","steps"],
@@ -1267,10 +1082,8 @@ const activities: Activity[] = [
   }, [
     "Think of your day's energy like solar panels: run heavy appliances when sunlight is high, and save small tasks for dusk! Track a simple 1–3 energy score (3 = sharp, 2 = steady, 1 = low) at four points a day for a week. Circle your consistent '3' blocks and protect them fiercely for your hardest thinking work—writing, new math, or tough reading—while tucking low-lift jobs (printing, sorting, packing, flashcards) neatly into '1' and '2' slots. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your day's energy like solar panels: run heavy appliances when sunlight is high, and save small tasks for dusk! Track a simple 1–3 energy score (3 = sharp, 2 = steady, 1 = low) at four points a day for a week. Circle your consistent '3' blocks and protect them fiercely for your hardest thinking work—writing, new math, or tough reading—while tucking low-lift jobs (printing, sorting, packing, flashcards) neatly into '1' and '2' slots. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your day's energy like solar panels: run heavy appliances when sunlight is high, and save small tasks for dusk! Track a simple 1–3 energy score (3 = sharp, 2 = steady, 1 = low) at four points a day for a week. Circle your consistent '3' blocks and protect them fiercely for your hardest thinking work—writing, new math, or tough reading—while tucking low-lift jobs (printing, sorting, packing, flashcards) neatly into '1' and '2' slots. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Personal Energy Curve chart (Morning / Midday / Afternoon / Evening ratings), task-demand tags (High Focus vs Routine), and daily block planner mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your day's energy like solar panels: run heavy appliances when sunlight is high, and save small tasks for dusk! Track a simple 1–3 energy score (3 = sharp, 2 = steady, 1 = low) at four points a day for a week. Circle your consistent '3' blocks and protect them fiercely for your hardest thinking work—writing, new math, or tough reading—while tucking low-lift jobs (printing, sorting, packing, flashcards) neatly into '1' and '2' slots.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-energy-blocks-transfer", title: "Choose work periods from personal patterns: weekend coding and home-errand split",
     skillId: S_aivoExecutiveFunction8ScheduleEnergyBlocks, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -1280,10 +1093,8 @@ const activities: Activity[] = [
   }, [
     "On Saturdays, Sam's energy peaks between 9:30 and 11:30 AM and dips between 2:00 and 3:30 PM. This Saturday he wants to debug a tricky game-physics function for coding club (high focus) AND sort old cables plus fold laundry (routine). Which schedule fits his pattern? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Saturdays, Sam's energy peaks between 9:30 and 11:30 AM and dips between 2:00 and 3:30 PM. This Saturday he wants to debug a tricky game-physics function for coding club (high focus) AND sort old cables plus fold laundry (routine). Which schedule fits his pattern? Answer with a single key word, number, tap, or card choice.",
-    "On Saturdays, Sam's energy peaks between 9:30 and 11:30 AM and dips between 2:00 and 3:30 PM. This Saturday he wants to debug a tricky game-physics function for coding club (high focus) AND sort old cables plus fold laundry (routine). Which schedule fits his pattern? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Personal Energy Curve chart (Morning / Midday / Afternoon / Evening ratings), task-demand tags (High Focus vs Routine), and daily block planner on the desk, on Saturdays, Sam's energy peaks between 9:30 and 11:30 AM and dips between 2:00 and 3:30 PM. This Saturday he wants to debug a tricky game-physics function for coding club (high focus) AND sort old cables plus fold laundry (routine). Which schedule fits his pattern? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-energy-blocks-show", title: "Choose work periods from personal patterns: show what you know",
     skillId: S_aivoExecutiveFunction8ScheduleEnergyBlocks, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-schedule-energy-blocks","rubric-cards","help-cards"],
@@ -1293,10 +1104,8 @@ const activities: Activity[] = [
   }, [
     "Mia's two-week log shows high energy 3:45–5:15 PM (after a quick snack), medium energy 7:00–7:45 PM, and low energy 8:30–9:00 PM. Tonight she needs to: (A) outline a complex civics debate argument, (B) review 12 familiar Spanish flashcards, and (C) clear her desktop downloads and pack her bag. Which assignment-to-block match shows strong energy scheduling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Mia's two-week log shows high energy 3:45–5:15 PM (after a quick snack), medium energy 7:00–7:45 PM, and low energy 8:30–9:00 PM. Tonight she needs to: (A) outline a complex civics debate argument, (B) review 12 familiar Spanish flashcards, and (C) clear her desktop downloads and pack her bag. Which assignment-to-block match shows strong energy scheduling? Answer with a single key word, number, tap, or card choice.",
-    "Mia's two-week log shows high energy 3:45–5:15 PM (after a quick snack), medium energy 7:00–7:45 PM, and low energy 8:30–9:00 PM. Tonight she needs to: (A) outline a complex civics debate argument, (B) review 12 familiar Spanish flashcards, and (C) clear her desktop downloads and pack her bag. Which assignment-to-block match shows strong energy scheduling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Personal Energy Curve chart (Morning / Midday / Afternoon / Evening ratings), task-demand tags (High Focus vs Routine), and daily block planner on the desk, mia's two-week log shows high energy 3:45–5:15 PM (after a quick snack), medium energy 7:00–7:45 PM, and low energy 8:30–9:00 PM. Tonight she needs to: (A) outline a complex civics debate argument, (B) review 12 familiar Spanish flashcards, and (C) clear her desktop downloads and pack her bag. Which assignment-to-block match shows strong energy scheduling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-the-first-step-instruction", title: "Give new long-term work an early entry point: worked example",
     skillId: S_aivoExecutiveFunction8ScheduleTheFirstStep, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-schedule-the-first-step","steps"],
@@ -1304,10 +1113,8 @@ const activities: Activity[] = [
   }, [
     "When a teacher hands out a project due three weeks from today, an inner voice often whispers, 'Plenty of time—I will worry about it next week.' Wait ten days, though, and suddenly three other classes have tests at the exact same time, the rubric feels confusing, and starting feels towering. Scheduling one small, concrete FIRST STEP within two days (48 hours) of receiving any long-term assignment breaks the ice early—turning an intimidating mystery into an open project while help, library books, and calm pacing are all easy to reach. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a teacher hands out a project due three weeks from today, an inner voice often whispers, 'Plenty of time—I will worry about it next week.' Wait ten days, though, and suddenly three other classes have tests at the exact same time, the rubric feels confusing, and starting feels towering. Scheduling one small, concrete FIRST STEP within two days (48 hours) of receiving any long-term assignment breaks the ice early—turning an intimidating mystery into an open project while help, library books, and calm pacing are all easy to reach. Listen or read along; use a key word, tap, or card when ready.",
-    "When a teacher hands out a project due three weeks from today, an inner voice often whispers, 'Plenty of time—I will worry about it next week.' Wait ten days, though, and suddenly three other classes have tests at the exact same time, the rubric feels confusing, and starting feels towering. Scheduling one small, concrete FIRST STEP within two days (48 hours) of receiving any long-term assignment breaks the ice early—turning an intimidating mystery into an open project while help, library books, and calm pacing are all easy to reach. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful calendar or master planner, 48-Hour First-Step rule card, and long-term project rubric mirroring the lesson board while reading aloud; no response is required yet. Say: When a teacher hands out a project due three weeks from today, an inner voice often whispers, 'Plenty of time—I will worry about it next week.' Wait ten days, though, and suddenly three other classes have tests at the exact same time, the rubric feels confusing, and starting feels towering. Scheduling one small, concrete FIRST STEP within two days (48 hours) of receiving any long-term assignment breaks the ice early—turning an intimidating mystery into an open project while help, library books, and calm pacing are all easy to reach.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-the-first-step-guided", title: "Give new long-term work an early entry point: guided practice",
     skillId: S_aivoExecutiveFunction8ScheduleTheFirstStep, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-schedule-the-first-step","steps"],
@@ -1316,10 +1123,8 @@ const activities: Activity[] = [
   }, [
     "On Monday, your English teacher assigns a book-analysis project due in three weeks. Which action puts the 48-hour first-step strategy to work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Monday, your English teacher assigns a book-analysis project due in three weeks. Which action puts the 48-hour first-step strategy to work? Answer with a single key word, number, tap, or card choice.",
-    "On Monday, your English teacher assigns a book-analysis project due in three weeks. Which action puts the 48-hour first-step strategy to work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful calendar or master planner, 48-Hour First-Step rule card, and long-term project rubric on the desk, on Monday, your English teacher assigns a book-analysis project due in three weeks. Which action puts the 48-hour first-step strategy to work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-the-first-step-independent", title: "Give new long-term work an early entry point: independent check",
     skillId: S_aivoExecutiveFunction8ScheduleTheFirstStep, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-schedule-the-first-step"],
@@ -1328,10 +1133,8 @@ const activities: Activity[] = [
   }, [
     "Why does completing even a 15-minute first step—like reading the rubric and checking portal links—within two days of getting a long-term project pay off so heavily later? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does completing even a 15-minute first step—like reading the rubric and checking portal links—within two days of getting a long-term project pay off so heavily later? Answer with a single key word, number, tap, or card choice.",
-    "Why does completing even a 15-minute first step—like reading the rubric and checking portal links—within two days of getting a long-term project pay off so heavily later? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful calendar or master planner, 48-Hour First-Step rule card, and long-term project rubric on the desk, why does completing even a 15-minute first step—like reading the rubric and checking portal links—within two days of getting a long-term project pay off so heavily later? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-the-first-step-match", title: "Give new long-term work an early entry point: sort and match",
     skillId: S_aivoExecutiveFunction8ScheduleTheFirstStep, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-schedule-the-first-step"],
@@ -1345,10 +1148,8 @@ const activities: Activity[] = [
   }, [
     "Match each newly assigned long-term project to a realistic 15-to-20-minute first step to schedule within two days. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each newly assigned long-term project to a realistic 15-to-20-minute first step to schedule within two days. Tap, slide, or name each matching pair.",
-    "Match each newly assigned long-term project to a realistic 15-to-20-minute first step to schedule within two days. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful calendar or master planner, 48-Hour First-Step rule card, and long-term project rubric on the desk, match each newly assigned long-term project to a realistic 15-to-20-minute first step to schedule within two days. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-the-first-step-check", title: "Give new long-term work an early entry point: formative check",
     skillId: S_aivoExecutiveFunction8ScheduleTheFirstStep, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-schedule-the-first-step","rubric-cards"],
@@ -1357,10 +1158,8 @@ const activities: Activity[] = [
   }, [
     "On Tuesday, Tariq receives a two-week geography exhibit prompt. He puts 'Work on Geography' on next Wednesday's calendar (eight days later). What two flaws weaken his entry plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Tuesday, Tariq receives a two-week geography exhibit prompt. He puts 'Work on Geography' on next Wednesday's calendar (eight days later). What two flaws weaken his entry plan? Answer with a single key word, number, tap, or card choice.",
-    "On Tuesday, Tariq receives a two-week geography exhibit prompt. He puts 'Work on Geography' on next Wednesday's calendar (eight days later). What two flaws weaken his entry plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful calendar or master planner, 48-Hour First-Step rule card, and long-term project rubric on the desk, on Tuesday, Tariq receives a two-week geography exhibit prompt. He puts 'Work on Geography' on next Wednesday's calendar (eight days later). What two flaws weaken his entry plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-the-first-step-reteach", title: "Give new long-term work an early entry point: another way in",
     skillId: S_aivoExecutiveFunction8ScheduleTheFirstStep, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-8-schedule-the-first-step","steps"],
@@ -1368,10 +1167,8 @@ const activities: Activity[] = [
   }, [
     "Think of a long project like a heavy train—getting the wheels turning the very first inch takes the biggest push, and once it is rolling, every mile after feels lighter! Make a simple 48-Hour Rule: whenever any assignment due more than five days out lands in your planner, immediately book a tiny 15-minute 'Launch Step' within the next two days (like opening the folder, reading the rubric aloud or via audio, and listing 3 questions). Low pressure, high momentum. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a long project like a heavy train—getting the wheels turning the very first inch takes the biggest push, and once it is rolling, every mile after feels lighter! Make a simple 48-Hour Rule: whenever any assignment due more than five days out lands in your planner, immediately book a tiny 15-minute 'Launch Step' within the next two days (like opening the folder, reading the rubric aloud or via audio, and listing 3 questions). Low pressure, high momentum. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a long project like a heavy train—getting the wheels turning the very first inch takes the biggest push, and once it is rolling, every mile after feels lighter! Make a simple 48-Hour Rule: whenever any assignment due more than five days out lands in your planner, immediately book a tiny 15-minute 'Launch Step' within the next two days (like opening the folder, reading the rubric aloud or via audio, and listing 3 questions). Low pressure, high momentum. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful calendar or master planner, 48-Hour First-Step rule card, and long-term project rubric mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a long project like a heavy train—getting the wheels turning the very first inch takes the biggest push, and once it is rolling, every mile after feels lighter! Make a simple 48-Hour Rule: whenever any assignment due more than five days out lands in your planner, immediately book a tiny 15-minute 'Launch Step' within the next two days (like opening the folder, reading the rubric aloud or via audio, and listing 3 questions). Low pressure, high momentum.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-the-first-step-transfer", title: "Give new long-term work an early entry point: high-school elective & summer camp application",
     skillId: S_aivoExecutiveFunction8ScheduleTheFirstStep, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g8-transfer","band:6-8"],
@@ -1381,10 +1178,8 @@ const activities: Activity[] = [
   }, [
     "On Wednesday, eighth-grade counselors share a summer STEM camp application due in three weeks requiring one short essay and a teacher recommendation. Applying the two-day first-step habit, what should Carla schedule by Friday? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Wednesday, eighth-grade counselors share a summer STEM camp application due in three weeks requiring one short essay and a teacher recommendation. Applying the two-day first-step habit, what should Carla schedule by Friday? Answer with a single key word, number, tap, or card choice.",
-    "On Wednesday, eighth-grade counselors share a summer STEM camp application due in three weeks requiring one short essay and a teacher recommendation. Applying the two-day first-step habit, what should Carla schedule by Friday? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful calendar or master planner, 48-Hour First-Step rule card, and long-term project rubric on the desk, on Wednesday, eighth-grade counselors share a summer STEM camp application due in three weeks requiring one short essay and a teacher recommendation. Applying the two-day first-step habit, what should Carla schedule by Friday? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
-  remActivity({
+  ], "6-8", "executive-function-g8", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g8-aivo-executive-function-8-schedule-the-first-step-show", title: "Give new long-term work an early entry point: show what you know",
     skillId: S_aivoExecutiveFunction8ScheduleTheFirstStep, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-8-schedule-the-first-step","rubric-cards","help-cards"],
@@ -1394,9 +1189,7 @@ const activities: Activity[] = [
   }, [
     "On Wednesday afternoon, your science teacher assigns an engineering design challenge due in 18 days. Which calendar entry demonstrates giving new long-term work an effective early entry point? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Wednesday afternoon, your science teacher assigns an engineering design challenge due in 18 days. Which calendar entry demonstrates giving new long-term work an effective early entry point? Answer with a single key word, number, tap, or card choice.",
-    "On Wednesday afternoon, your science teacher assigns an engineering design challenge due in 18 days. Which calendar entry demonstrates giving new long-term work an effective early entry point? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful calendar or master planner, 48-Hour First-Step rule card, and long-term project rubric on the desk, on Wednesday afternoon, your science teacher assigns an engineering design challenge due in 18 days. Which calendar entry demonstrates giving new long-term work an effective early entry point? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "executive-function-g8"),
+  ], "6-8", "executive-function-g8", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1416,7 +1209,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Executive Function · Grade 8 · Skill Lessons · Fall 2026", "6-8", "Keep-and-Change Method Adapter sheet, familiar study tool (such as two-column notes or C-E-R organizer), and new-course task brief; multi-step project map, Risk-Flag stickers (External Dependency / New Tool / Shared Equipment), and milestone calendar; two-week Work Conditions Log (Date / Place / Time / Body & Sensory State / Focus Outcome), colored highlighters, and Personal Conditions Profile card"),
+  levelAdaptations: remWaveLevelAdaptations("Executive Function · Grade 8 · Skill Lessons · Fall 2026", "6-8", "Keep-and-Change Method Adapter sheet, familiar study tool (such as two-column notes or C-E-R organizer), and new-course task brief; multi-step project map, Risk-Flag stickers (External Dependency / New Tool / Shared Equipment), and milestone calendar; two-week Work Conditions Log (Date / Place / Time / Body & Sensory State / Focus Outcome), colored highlighters, and Personal Conditions Profile card", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

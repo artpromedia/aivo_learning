@@ -8381,39 +8381,45 @@
       "activities": 36390,
       "NON_VERBAL": {
         "claimed": 35834,
-        "counted": 0,
+        "counted": 24,
         "countedBy": {
           "human": 0,
           "generated_reviewed": 0,
-          "agent_checked": 0
+          "agent_checked": 24
         },
         "findings": {
-          "level_variant_authorship_undeclared": 35834,
-          "level_variant_choice_count": 26581,
-          "level_variant_label_length": 24299,
-          "level_variant_reading_load": 34471,
-          "level_variant_repeats_standard_prompt": 28556
+          "level_variant_authorship_undeclared": 6866,
+          "level_variant_choice_count": 4855,
+          "level_variant_label_length": 3830,
+          "level_variant_reading_load": 5502,
+          "level_variant_repeats_standard_prompt": 3209,
+          "level_variant_template": 28944
         }
       },
       "PRE_SYMBOLIC": {
-        "claimed": 35229,
-        "counted": 0,
+        "claimed": 6285,
+        "counted": 24,
         "countedBy": {
           "human": 0,
           "generated_reviewed": 0,
-          "agent_checked": 0
+          "agent_checked": 24
         },
         "findings": {
-          "level_variant_authorship_undeclared": 35229,
-          "level_variant_choice_count": 26101,
-          "level_variant_label_length": 24911,
-          "level_variant_reading_load": 35127,
-          "level_variant_repeats_standard_prompt": 28556,
-          "pre_symbolic_literacy_claim_unobserved": 2507
+          "level_variant_authorship_undeclared": 6261,
+          "level_variant_choice_count": 4375,
+          "level_variant_label_length": 3952,
+          "level_variant_reading_load": 6159,
+          "level_variant_repeats_standard_prompt": 3209,
+          "pre_symbolic_literacy_claim_unobserved": 275
         }
       }
     },
-    "batches": {},
+    "batches": {
+      "cx4-kindergarten-math-operations-2026-12-06": {
+        "variants": 48,
+        "audit": "not audited"
+      }
+    },
     "packs": {
       "coding-1-depth-fall-2026": {
         "activities": 32,
@@ -8652,28 +8658,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 216,
-            "level_variant_choice_count": 162,
-            "level_variant_label_length": 161,
-            "level_variant_reading_load": 216,
-            "level_variant_repeats_standard_prompt": 189
+            "level_variant_template": 216
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 216,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 216,
-            "level_variant_choice_count": 162,
-            "level_variant_label_length": 162,
-            "level_variant_reading_load": 216,
-            "level_variant_repeats_standard_prompt": 189
-          }
+          "findings": {}
         }
       },
       "coding-g3-lessons-fall-2026": {
@@ -8687,28 +8683,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 108,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
+            "level_variant_template": 144
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 144,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 108,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
-          }
+          "findings": {}
         }
       },
       "coding-g6-lessons-fall-2026": {
@@ -8722,28 +8708,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 184,
-            "level_variant_choice_count": 138,
-            "level_variant_label_length": 137,
-            "level_variant_reading_load": 184,
-            "level_variant_repeats_standard_prompt": 161
+            "level_variant_template": 184
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 184,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 184,
-            "level_variant_choice_count": 138,
-            "level_variant_label_length": 138,
-            "level_variant_reading_load": 184,
-            "level_variant_repeats_standard_prompt": 161
-          }
+          "findings": {}
         }
       },
       "coding-g9-lessons-fall-2026": {
@@ -8757,28 +8733,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 232,
-            "level_variant_choice_count": 174,
-            "level_variant_label_length": 170,
-            "level_variant_reading_load": 232,
-            "level_variant_repeats_standard_prompt": 203
+            "level_variant_template": 232
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 232,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 232,
-            "level_variant_choice_count": 174,
-            "level_variant_label_length": 174,
-            "level_variant_reading_load": 232,
-            "level_variant_repeats_standard_prompt": 203
-          }
+          "findings": {}
         }
       },
       "coding-k-lessons-fall-2026": {
@@ -9129,28 +9095,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 92,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
+            "level_variant_template": 128
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 128,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 95,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
-          }
+          "findings": {}
         }
       },
       "creative-arts-g10-lessons-fall-2026": {
@@ -9164,28 +9120,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "creative-arts-g11-lessons-fall-2026": {
@@ -9199,28 +9145,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 96,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
+            "level_variant_template": 128
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 128,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 96,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
-          }
+          "findings": {}
         }
       },
       "creative-arts-g12-lessons-fall-2026": {
@@ -9234,28 +9170,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "creative-arts-g2-lessons-fall-2026": {
@@ -9269,28 +9195,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 98,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 99,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "creative-arts-g3-lessons-fall-2026": {
@@ -9304,28 +9220,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 105,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
+            "level_variant_template": 144
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 144,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 105,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
-          }
+          "findings": {}
         }
       },
       "creative-arts-g4-lessons-fall-2026": {
@@ -9339,28 +9245,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "creative-arts-g5-lessons-fall-2026": {
@@ -9374,28 +9270,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 96,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
+            "level_variant_template": 128
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 128,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 96,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
-          }
+          "findings": {}
         }
       },
       "creative-arts-g6-lessons-fall-2026": {
@@ -9409,28 +9295,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "creative-arts-g7-lessons-fall-2026": {
@@ -9444,28 +9320,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "creative-arts-g8-lessons-fall-2026": {
@@ -9479,28 +9345,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "creative-arts-g9-lessons-fall-2026": {
@@ -9514,28 +9370,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "creative-arts-k-fall-2026": {
@@ -9972,29 +9818,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 320,
-            "level_variant_choice_count": 240,
-            "level_variant_label_length": 182,
-            "level_variant_reading_load": 320,
-            "level_variant_repeats_standard_prompt": 280
+            "level_variant_template": 320
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 320,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 320,
-            "level_variant_choice_count": 240,
-            "level_variant_label_length": 186,
-            "level_variant_reading_load": 320,
-            "level_variant_repeats_standard_prompt": 280,
-            "pre_symbolic_literacy_claim_unobserved": 42
-          }
+          "findings": {}
         }
       },
       "ela-g11-lessons-fall-2026": {
@@ -10008,28 +9843,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 216,
-            "level_variant_choice_count": 162,
-            "level_variant_label_length": 161,
-            "level_variant_reading_load": 216,
-            "level_variant_repeats_standard_prompt": 189
+            "level_variant_template": 216
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 216,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 216,
-            "level_variant_choice_count": 162,
-            "level_variant_label_length": 161,
-            "level_variant_reading_load": 216,
-            "level_variant_repeats_standard_prompt": 189
-          }
+          "findings": {}
         }
       },
       "ela-g2-lessons-fall-2026": {
@@ -10043,29 +9868,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 264,
-            "level_variant_choice_count": 198,
-            "level_variant_label_length": 179,
-            "level_variant_reading_load": 264,
-            "level_variant_repeats_standard_prompt": 231
+            "level_variant_template": 264
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 264,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 264,
-            "level_variant_choice_count": 198,
-            "level_variant_label_length": 183,
-            "level_variant_reading_load": 264,
-            "level_variant_repeats_standard_prompt": 231,
-            "pre_symbolic_literacy_claim_unobserved": 42
-          }
+          "findings": {}
         }
       },
       "ela-g3-lessons-fall-2026": {
@@ -10079,29 +9893,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 288,
-            "level_variant_choice_count": 216,
-            "level_variant_label_length": 203,
-            "level_variant_reading_load": 288,
-            "level_variant_repeats_standard_prompt": 252
+            "level_variant_template": 288
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 288,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 288,
-            "level_variant_choice_count": 216,
-            "level_variant_label_length": 205,
-            "level_variant_reading_load": 288,
-            "level_variant_repeats_standard_prompt": 252,
-            "pre_symbolic_literacy_claim_unobserved": 48
-          }
+          "findings": {}
         }
       },
       "ela-g4-lessons-fall-2026": {
@@ -10115,29 +9918,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 248,
-            "level_variant_choice_count": 186,
-            "level_variant_label_length": 177,
-            "level_variant_reading_load": 248,
-            "level_variant_repeats_standard_prompt": 217
+            "level_variant_template": 248
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 248,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 248,
-            "level_variant_choice_count": 186,
-            "level_variant_label_length": 181,
-            "level_variant_reading_load": 248,
-            "level_variant_repeats_standard_prompt": 217,
-            "pre_symbolic_literacy_claim_unobserved": 24
-          }
+          "findings": {}
         }
       },
       "ela-g5-lessons-fall-2026": {
@@ -10151,29 +9943,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 232,
-            "level_variant_choice_count": 174,
-            "level_variant_label_length": 168,
-            "level_variant_reading_load": 232,
-            "level_variant_repeats_standard_prompt": 203
+            "level_variant_template": 232
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 232,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 232,
-            "level_variant_choice_count": 174,
-            "level_variant_label_length": 168,
-            "level_variant_reading_load": 232,
-            "level_variant_repeats_standard_prompt": 203,
-            "pre_symbolic_literacy_claim_unobserved": 24
-          }
+          "findings": {}
         }
       },
       "ela-g6-lessons-fall-2026": {
@@ -10187,28 +9968,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 167,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
+            "level_variant_template": 224
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 224,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 168,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
-          }
+          "findings": {}
         }
       },
       "ela-g7-lessons-fall-2026": {
@@ -10222,28 +9993,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 160,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
+            "level_variant_template": 224
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 224,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 161,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
-          }
+          "findings": {}
         }
       },
       "ela-g8-lessons-fall-2026": {
@@ -10257,28 +10018,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 165,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
+            "level_variant_template": 224
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 224,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 166,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
-          }
+          "findings": {}
         }
       },
       "ela-g9-lessons-fall-2026": {
@@ -10292,28 +10043,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 208,
-            "level_variant_choice_count": 156,
-            "level_variant_label_length": 149,
-            "level_variant_reading_load": 208,
-            "level_variant_repeats_standard_prompt": 182
+            "level_variant_template": 208
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 208,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 208,
-            "level_variant_choice_count": 156,
-            "level_variant_label_length": 151,
-            "level_variant_reading_load": 208,
-            "level_variant_repeats_standard_prompt": 182
-          }
+          "findings": {}
         }
       },
       "ela-k-fall-2026": {
@@ -10597,28 +10338,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 72,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 76,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "executive-function-g10-lessons-fall-2026": {
@@ -10632,28 +10363,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "executive-function-g11-lessons-fall-2026": {
@@ -10667,28 +10388,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "executive-function-g12-lessons-fall-2026": {
@@ -10702,28 +10413,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "executive-function-g2-lessons-fall-2026": {
@@ -10737,28 +10438,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 74,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 75,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "executive-function-g3-lessons-fall-2026": {
@@ -10772,28 +10463,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 76,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 76,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "executive-function-g4-lessons-fall-2026": {
@@ -10807,28 +10488,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "executive-function-g5-lessons-fall-2026": {
@@ -10842,28 +10513,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "executive-function-g6-lessons-fall-2026": {
@@ -10877,28 +10538,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 96,
-            "level_variant_choice_count": 72,
-            "level_variant_label_length": 71,
-            "level_variant_reading_load": 96,
-            "level_variant_repeats_standard_prompt": 84
+            "level_variant_template": 96
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 96,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 96,
-            "level_variant_choice_count": 72,
-            "level_variant_label_length": 72,
-            "level_variant_reading_load": 96,
-            "level_variant_repeats_standard_prompt": 84
-          }
+          "findings": {}
         }
       },
       "executive-function-g7-lessons-fall-2026": {
@@ -10912,28 +10563,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "executive-function-g8-lessons-fall-2026": {
@@ -10947,28 +10588,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "executive-function-g9-lessons-fall-2026": {
@@ -10982,28 +10613,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "executive-function-k-fall-2026": {
@@ -11321,28 +10942,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 100,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
+            "level_variant_template": 144
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 144,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 105,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
-          }
+          "findings": {}
         }
       },
       "geography-g10-lessons-fall-2026": {
@@ -11356,28 +10967,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "geography-g11-lessons-fall-2026": {
@@ -11391,28 +10992,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "geography-g12-lessons-fall-2026": {
@@ -11426,28 +11017,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "geography-g2-lessons-fall-2026": {
@@ -11461,28 +11042,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 104,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
+            "level_variant_template": 144
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 144,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 106,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
-          }
+          "findings": {}
         }
       },
       "geography-g3-lessons-fall-2026": {
@@ -11496,28 +11067,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "geography-g4-lessons-fall-2026": {
@@ -11531,28 +11092,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 99,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 100,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "geography-g5-lessons-fall-2026": {
@@ -11566,28 +11117,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "geography-g6-lessons-fall-2026": {
@@ -11601,28 +11142,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 107,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
+            "level_variant_template": 144
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 144,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 107,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
-          }
+          "findings": {}
         }
       },
       "geography-g7-lessons-fall-2026": {
@@ -11636,28 +11167,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "geography-g8-lessons-fall-2026": {
@@ -11671,28 +11192,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "geography-g9-lessons-fall-2026": {
@@ -11706,28 +11217,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "geography-k-fall-2026": {
@@ -12144,28 +11645,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 116,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 118,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "life-skills-g10-lessons-fall-2026": {
@@ -12179,28 +11670,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "life-skills-g11-lessons-fall-2026": {
@@ -12214,28 +11695,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 192,
-            "level_variant_choice_count": 144,
-            "level_variant_label_length": 144,
-            "level_variant_reading_load": 192,
-            "level_variant_repeats_standard_prompt": 168
+            "level_variant_template": 192
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 192,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 192,
-            "level_variant_choice_count": 144,
-            "level_variant_label_length": 144,
-            "level_variant_reading_load": 192,
-            "level_variant_repeats_standard_prompt": 168
-          }
+          "findings": {}
         }
       },
       "life-skills-g12-lessons-fall-2026": {
@@ -12249,28 +11720,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 192,
-            "level_variant_choice_count": 144,
-            "level_variant_label_length": 144,
-            "level_variant_reading_load": 192,
-            "level_variant_repeats_standard_prompt": 168
+            "level_variant_template": 192
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 192,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 192,
-            "level_variant_choice_count": 144,
-            "level_variant_label_length": 144,
-            "level_variant_reading_load": 192,
-            "level_variant_repeats_standard_prompt": 168
-          }
+          "findings": {}
         }
       },
       "life-skills-g2-lessons-fall-2026": {
@@ -12284,28 +11745,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 118,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 119,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "life-skills-g3-lessons-fall-2026": {
@@ -12319,28 +11770,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 119,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "life-skills-g4-lessons-fall-2026": {
@@ -12354,28 +11795,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 119,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "life-skills-g5-lessons-fall-2026": {
@@ -12389,28 +11820,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "life-skills-g6-lessons-fall-2026": {
@@ -12424,28 +11845,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "life-skills-g7-lessons-fall-2026": {
@@ -12459,28 +11870,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "life-skills-g8-lessons-fall-2026": {
@@ -12494,28 +11895,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 116,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 117,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "life-skills-g9-lessons-fall-2026": {
@@ -12529,28 +11920,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "life-skills-k-fall-2026": {
@@ -12925,28 +12306,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 71,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
+            "level_variant_template": 144
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 144,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
-          }
+          "findings": {}
         }
       },
       "math-g11-lessons-fall-2026": {
@@ -12960,28 +12331,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 96,
-            "level_variant_choice_count": 72,
-            "level_variant_label_length": 71,
-            "level_variant_reading_load": 96,
-            "level_variant_repeats_standard_prompt": 84
+            "level_variant_template": 96
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 96,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 96,
-            "level_variant_choice_count": 72,
-            "level_variant_label_length": 72,
-            "level_variant_reading_load": 96,
-            "level_variant_repeats_standard_prompt": 84
-          }
+          "findings": {}
         }
       },
       "math-g12-lessons-fall-2026": {
@@ -12995,28 +12356,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 96,
-            "level_variant_choice_count": 72,
-            "level_variant_label_length": 71,
-            "level_variant_reading_load": 96,
-            "level_variant_repeats_standard_prompt": 84
+            "level_variant_template": 96
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 96,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 96,
-            "level_variant_choice_count": 72,
-            "level_variant_label_length": 72,
-            "level_variant_reading_load": 96,
-            "level_variant_repeats_standard_prompt": 84
-          }
+          "findings": {}
         }
       },
       "math-g2-lessons-fall-2026": {
@@ -13030,28 +12381,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 184,
-            "level_variant_choice_count": 138,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 184,
-            "level_variant_repeats_standard_prompt": 161
+            "level_variant_template": 184
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 184,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 184,
-            "level_variant_choice_count": 138,
-            "level_variant_label_length": 105,
-            "level_variant_reading_load": 184,
-            "level_variant_repeats_standard_prompt": 161
-          }
+          "findings": {}
         }
       },
       "math-g3-lessons-fall-2026": {
@@ -13065,28 +12406,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 98,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
+            "level_variant_template": 224
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 224,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 125,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
-          }
+          "findings": {}
         }
       },
       "math-g4-lessons-fall-2026": {
@@ -13100,28 +12431,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 111,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
+            "level_variant_template": 224
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 224,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 136,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
-          }
+          "findings": {}
         }
       },
       "math-g5-lessons-fall-2026": {
@@ -13135,28 +12456,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 108,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
+            "level_variant_template": 224
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 224,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 224,
-            "level_variant_choice_count": 168,
-            "level_variant_label_length": 141,
-            "level_variant_reading_load": 224,
-            "level_variant_repeats_standard_prompt": 196
-          }
+          "findings": {}
         }
       },
       "math-g6-lessons-fall-2026": {
@@ -13170,28 +12481,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 336,
-            "level_variant_choice_count": 252,
-            "level_variant_label_length": 166,
-            "level_variant_reading_load": 336,
-            "level_variant_repeats_standard_prompt": 294
+            "level_variant_template": 336
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 336,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 336,
-            "level_variant_choice_count": 252,
-            "level_variant_label_length": 200,
-            "level_variant_reading_load": 336,
-            "level_variant_repeats_standard_prompt": 294
-          }
+          "findings": {}
         }
       },
       "math-g7-lessons-fall-2026": {
@@ -13205,28 +12506,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 288,
-            "level_variant_choice_count": 216,
-            "level_variant_label_length": 112,
-            "level_variant_reading_load": 288,
-            "level_variant_repeats_standard_prompt": 252
+            "level_variant_template": 288
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 288,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 288,
-            "level_variant_choice_count": 216,
-            "level_variant_label_length": 151,
-            "level_variant_reading_load": 288,
-            "level_variant_repeats_standard_prompt": 252
-          }
+          "findings": {}
         }
       },
       "math-g8-lessons-fall-2026": {
@@ -13240,28 +12531,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 248,
-            "level_variant_choice_count": 186,
-            "level_variant_label_length": 124,
-            "level_variant_reading_load": 248,
-            "level_variant_repeats_standard_prompt": 217
+            "level_variant_template": 248
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 248,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 248,
-            "level_variant_choice_count": 186,
-            "level_variant_label_length": 139,
-            "level_variant_reading_load": 248,
-            "level_variant_repeats_standard_prompt": 217
-          }
+          "findings": {}
         }
       },
       "math-g9-algebra-lessons-fall-2026": {
@@ -13275,28 +12556,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 472,
-            "level_variant_choice_count": 354,
-            "level_variant_label_length": 296,
-            "level_variant_reading_load": 472,
-            "level_variant_repeats_standard_prompt": 413
+            "level_variant_template": 472
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 472,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 472,
-            "level_variant_choice_count": 354,
-            "level_variant_label_length": 315,
-            "level_variant_reading_load": 472,
-            "level_variant_repeats_standard_prompt": 413
-          }
+          "findings": {}
         }
       },
       "math-g9-functions-lessons-fall-2026": {
@@ -13310,28 +12581,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 296,
-            "level_variant_choice_count": 222,
-            "level_variant_label_length": 185,
-            "level_variant_reading_load": 296,
-            "level_variant_repeats_standard_prompt": 259
+            "level_variant_template": 296
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 296,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 296,
-            "level_variant_choice_count": 222,
-            "level_variant_label_length": 203,
-            "level_variant_reading_load": 296,
-            "level_variant_repeats_standard_prompt": 259
-          }
+          "findings": {}
         }
       },
       "math-g9-geometry-stats-lessons-fall-2026": {
@@ -13345,28 +12606,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 608,
-            "level_variant_choice_count": 456,
-            "level_variant_label_length": 384,
-            "level_variant_reading_load": 608,
-            "level_variant_repeats_standard_prompt": 532
+            "level_variant_template": 608
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 608,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 608,
-            "level_variant_choice_count": 456,
-            "level_variant_label_length": 417,
-            "level_variant_reading_load": 608,
-            "level_variant_repeats_standard_prompt": 532
-          }
+          "findings": {}
         }
       },
       "math-k-fall-2026": {
@@ -13404,34 +12655,23 @@
         "activities": 24,
         "NON_VERBAL": {
           "claimed": 24,
-          "counted": 0,
+          "counted": 24,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
-            "agent_checked": 0
+            "agent_checked": 24
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 24,
-            "level_variant_choice_count": 18,
-            "level_variant_reading_load": 24,
-            "level_variant_repeats_standard_prompt": 21
-          }
+          "findings": {}
         },
         "PRE_SYMBOLIC": {
           "claimed": 24,
-          "counted": 0,
+          "counted": 24,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
-            "agent_checked": 0
+            "agent_checked": 24
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 24,
-            "level_variant_choice_count": 18,
-            "level_variant_label_length": 1,
-            "level_variant_reading_load": 24,
-            "level_variant_repeats_standard_prompt": 21
-          }
+          "findings": {}
         }
       },
       "math-k-lessons-fall-2026": {
@@ -13682,28 +12922,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 96,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "music-g10-lessons-fall-2026": {
@@ -13717,28 +12947,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 76,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 76,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "music-g11-lessons-fall-2026": {
@@ -13752,28 +12972,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "music-g12-lessons-fall-2026": {
@@ -13787,28 +12997,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "music-g2-lessons-fall-2026": {
@@ -13822,28 +13022,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 99,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
+            "level_variant_template": 144
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 144,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 100,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
-          }
+          "findings": {}
         }
       },
       "music-g3-lessons-fall-2026": {
@@ -13857,28 +13047,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 114,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 117,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "music-g4-lessons-fall-2026": {
@@ -13892,28 +13072,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 118,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 118,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "music-g5-lessons-fall-2026": {
@@ -13927,28 +13097,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 120,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "music-g6-lessons-fall-2026": {
@@ -13962,28 +13122,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 107,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
+            "level_variant_template": 144
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 144,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 108,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
-          }
+          "findings": {}
         }
       },
       "music-g7-lessons-fall-2026": {
@@ -13997,28 +13147,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 100,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "music-g8-lessons-fall-2026": {
@@ -14032,28 +13172,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "music-g9-lessons-fall-2026": {
@@ -14067,28 +13197,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "music-k-fall-2026": {
@@ -14474,28 +13594,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "pe-health-g10-lessons-fall-2026": {
@@ -14509,28 +13619,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "pe-health-g11-lessons-fall-2026": {
@@ -14544,28 +13644,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "pe-health-g12-lessons-fall-2026": {
@@ -14579,28 +13669,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "pe-health-g2-lessons-fall-2026": {
@@ -14614,28 +13694,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 83,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "pe-health-g3-lessons-fall-2026": {
@@ -14649,28 +13719,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 94,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
+            "level_variant_template": 128
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 128,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 94,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
-          }
+          "findings": {}
         }
       },
       "pe-health-g4-lessons-fall-2026": {
@@ -14684,28 +13744,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "pe-health-g5-lessons-fall-2026": {
@@ -14719,28 +13769,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "pe-health-g6-lessons-fall-2026": {
@@ -14754,28 +13794,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "pe-health-g7-lessons-fall-2026": {
@@ -14789,28 +13819,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "pe-health-g8-lessons-fall-2026": {
@@ -14824,28 +13844,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "pe-health-g9-lessons-fall-2026": {
@@ -14859,28 +13869,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "pe-health-k-fall-2026": {
@@ -15196,28 +14196,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "science-g2-lessons-fall-2026": {
@@ -15231,28 +14221,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "science-g3-lessons-fall-2026": {
@@ -15266,28 +14246,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 118,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 119,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "science-g4-lessons-fall-2026": {
@@ -15301,28 +14271,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "science-g5-lessons-fall-2026": {
@@ -15336,28 +14296,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "science-g6-lessons-fall-2026": {
@@ -15371,28 +14321,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 464,
-            "level_variant_choice_count": 348,
-            "level_variant_label_length": 346,
-            "level_variant_reading_load": 464,
-            "level_variant_repeats_standard_prompt": 406
+            "level_variant_template": 464
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 464,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 464,
-            "level_variant_choice_count": 348,
-            "level_variant_label_length": 347,
-            "level_variant_reading_load": 464,
-            "level_variant_repeats_standard_prompt": 406
-          }
+          "findings": {}
         }
       },
       "science-g7-lessons-fall-2026": {
@@ -15406,28 +14346,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 40,
-            "level_variant_choice_count": 30,
-            "level_variant_label_length": 30,
-            "level_variant_reading_load": 40,
-            "level_variant_repeats_standard_prompt": 35
+            "level_variant_template": 40
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 40,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 40,
-            "level_variant_choice_count": 30,
-            "level_variant_label_length": 30,
-            "level_variant_reading_load": 40,
-            "level_variant_repeats_standard_prompt": 35
-          }
+          "findings": {}
         }
       },
       "science-g8-lessons-fall-2026": {
@@ -15441,28 +14371,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 40,
-            "level_variant_choice_count": 30,
-            "level_variant_label_length": 30,
-            "level_variant_reading_load": 40,
-            "level_variant_repeats_standard_prompt": 35
+            "level_variant_template": 40
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 40,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 40,
-            "level_variant_choice_count": 30,
-            "level_variant_label_length": 30,
-            "level_variant_reading_load": 40,
-            "level_variant_repeats_standard_prompt": 35
-          }
+          "findings": {}
         }
       },
       "science-g9-lessons-fall-2026": {
@@ -15476,28 +14396,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 520,
-            "level_variant_choice_count": 390,
-            "level_variant_label_length": 390,
-            "level_variant_reading_load": 520,
-            "level_variant_repeats_standard_prompt": 455
+            "level_variant_template": 520
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 520,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 520,
-            "level_variant_choice_count": 390,
-            "level_variant_label_length": 390,
-            "level_variant_reading_load": 520,
-            "level_variant_repeats_standard_prompt": 455
-          }
+          "findings": {}
         }
       },
       "science-k-fall-2026": {
@@ -15883,28 +14793,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 79,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 82,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "sel-g10-lessons-fall-2026": {
@@ -15918,28 +14818,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "sel-g11-lessons-fall-2026": {
@@ -15953,28 +14843,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "sel-g12-lessons-fall-2026": {
@@ -15988,28 +14868,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "sel-g2-lessons-fall-2026": {
@@ -16023,28 +14893,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "sel-g3-lessons-fall-2026": {
@@ -16058,28 +14918,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "sel-g4-lessons-fall-2026": {
@@ -16093,28 +14943,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 85,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 86,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "sel-g5-lessons-fall-2026": {
@@ -16128,28 +14968,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "sel-g6-lessons-fall-2026": {
@@ -16163,28 +14993,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "sel-g7-lessons-fall-2026": {
@@ -16198,28 +15018,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "sel-g8-lessons-fall-2026": {
@@ -16233,28 +15043,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "sel-g9-lessons-fall-2026": {
@@ -16268,28 +15068,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "sel-k-fall-2026": {
@@ -16336,28 +15126,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 24,
-            "level_variant_choice_count": 18,
-            "level_variant_label_length": 17,
-            "level_variant_reading_load": 24,
-            "level_variant_repeats_standard_prompt": 21
+            "level_variant_template": 24
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 24,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 24,
-            "level_variant_choice_count": 18,
-            "level_variant_label_length": 18,
-            "level_variant_reading_load": 24,
-            "level_variant_repeats_standard_prompt": 21
-          }
+          "findings": {}
         }
       },
       "sel-k-lessons-fall-2026": {
@@ -16673,28 +15453,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 79,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "social-studies-g10-lessons-fall-2026": {
@@ -16708,28 +15478,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "social-studies-g11-lessons-fall-2026": {
@@ -16743,28 +15503,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "social-studies-g12-lessons-fall-2026": {
@@ -16778,28 +15528,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "social-studies-g2-lessons-fall-2026": {
@@ -16813,28 +15553,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 79,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
+            "level_variant_template": 112
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 112,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 112,
-            "level_variant_choice_count": 84,
-            "level_variant_label_length": 83,
-            "level_variant_reading_load": 112,
-            "level_variant_repeats_standard_prompt": 98
-          }
+          "findings": {}
         }
       },
       "social-studies-g3-lessons-fall-2026": {
@@ -16848,28 +15578,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 664,
-            "level_variant_choice_count": 498,
-            "level_variant_label_length": 494,
-            "level_variant_reading_load": 664,
-            "level_variant_repeats_standard_prompt": 581
+            "level_variant_template": 664
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 664,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 664,
-            "level_variant_choice_count": 498,
-            "level_variant_label_length": 495,
-            "level_variant_reading_load": 664,
-            "level_variant_repeats_standard_prompt": 581
-          }
+          "findings": {}
         }
       },
       "social-studies-g4-lessons-fall-2026": {
@@ -16883,28 +15603,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "social-studies-g5-lessons-fall-2026": {
@@ -16918,28 +15628,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 96,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
+            "level_variant_template": 128
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 128,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 96,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
-          }
+          "findings": {}
         }
       },
       "social-studies-g6-lessons-fall-2026": {
@@ -16953,28 +15653,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 688,
-            "level_variant_choice_count": 516,
-            "level_variant_label_length": 516,
-            "level_variant_reading_load": 688,
-            "level_variant_repeats_standard_prompt": 602
+            "level_variant_template": 688
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 688,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 688,
-            "level_variant_choice_count": 516,
-            "level_variant_label_length": 516,
-            "level_variant_reading_load": 688,
-            "level_variant_repeats_standard_prompt": 602
-          }
+          "findings": {}
         }
       },
       "social-studies-g7-lessons-fall-2026": {
@@ -16988,28 +15678,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "social-studies-g8-lessons-fall-2026": {
@@ -17023,28 +15703,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
+            "level_variant_template": 104
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 104,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 104,
-            "level_variant_choice_count": 78,
-            "level_variant_label_length": 78,
-            "level_variant_reading_load": 104,
-            "level_variant_repeats_standard_prompt": 91
-          }
+          "findings": {}
         }
       },
       "social-studies-g9-lessons-fall-2026": {
@@ -17058,28 +15728,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 696,
-            "level_variant_choice_count": 522,
-            "level_variant_label_length": 522,
-            "level_variant_reading_load": 696,
-            "level_variant_repeats_standard_prompt": 609
+            "level_variant_template": 696
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 696,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 696,
-            "level_variant_choice_count": 522,
-            "level_variant_label_length": 522,
-            "level_variant_reading_load": 696,
-            "level_variant_repeats_standard_prompt": 609
-          }
+          "findings": {}
         }
       },
       "social-studies-k-fall-2026": {
@@ -17468,7 +16128,7 @@
             "level_variant_authorship_undeclared": 13,
             "level_variant_choice_count": 8,
             "level_variant_label_length": 2,
-            "level_variant_reading_load": 3
+            "level_variant_reading_load": 2
           }
         },
         "PRE_SYMBOLIC": {
@@ -17498,28 +16158,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 105,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 114,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "speech-g10-lessons-fall-2026": {
@@ -17533,28 +16183,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 56,
-            "level_variant_choice_count": 42,
-            "level_variant_label_length": 42,
-            "level_variant_reading_load": 56,
-            "level_variant_repeats_standard_prompt": 49
+            "level_variant_template": 56
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 56,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 56,
-            "level_variant_choice_count": 42,
-            "level_variant_label_length": 42,
-            "level_variant_reading_load": 56,
-            "level_variant_repeats_standard_prompt": 49
-          }
+          "findings": {}
         }
       },
       "speech-g11-lessons-fall-2026": {
@@ -17568,28 +16208,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 96,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
+            "level_variant_template": 128
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 128,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 96,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
-          }
+          "findings": {}
         }
       },
       "speech-g12-lessons-fall-2026": {
@@ -17603,28 +16233,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 56,
-            "level_variant_choice_count": 42,
-            "level_variant_label_length": 42,
-            "level_variant_reading_load": 56,
-            "level_variant_repeats_standard_prompt": 49
+            "level_variant_template": 56
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 56,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 56,
-            "level_variant_choice_count": 42,
-            "level_variant_label_length": 42,
-            "level_variant_reading_load": 56,
-            "level_variant_repeats_standard_prompt": 49
-          }
+          "findings": {}
         }
       },
       "speech-g2-lessons-fall-2026": {
@@ -17638,28 +16258,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 107,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "speech-g3-lessons-fall-2026": {
@@ -17673,28 +16283,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 108,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
+            "level_variant_template": 160
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 160,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 160,
-            "level_variant_choice_count": 120,
-            "level_variant_label_length": 110,
-            "level_variant_reading_load": 160,
-            "level_variant_repeats_standard_prompt": 140
-          }
+          "findings": {}
         }
       },
       "speech-g4-lessons-fall-2026": {
@@ -17708,28 +16308,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 101,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
+            "level_variant_template": 144
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 144,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 106,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
-          }
+          "findings": {}
         }
       },
       "speech-g5-lessons-fall-2026": {
@@ -17743,28 +16333,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 106,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
+            "level_variant_template": 144
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 144,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 106,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
-          }
+          "findings": {}
         }
       },
       "speech-g6-lessons-fall-2026": {
@@ -17778,28 +16358,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 107,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
+            "level_variant_template": 144
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 144,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 144,
-            "level_variant_choice_count": 108,
-            "level_variant_label_length": 108,
-            "level_variant_reading_load": 144,
-            "level_variant_repeats_standard_prompt": 126
-          }
+          "findings": {}
         }
       },
       "speech-g7-lessons-fall-2026": {
@@ -17813,28 +16383,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 152,
-            "level_variant_choice_count": 114,
-            "level_variant_label_length": 113,
-            "level_variant_reading_load": 152,
-            "level_variant_repeats_standard_prompt": 133
+            "level_variant_template": 152
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 152,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 152,
-            "level_variant_choice_count": 114,
-            "level_variant_label_length": 114,
-            "level_variant_reading_load": 152,
-            "level_variant_repeats_standard_prompt": 133
-          }
+          "findings": {}
         }
       },
       "speech-g8-lessons-fall-2026": {
@@ -17848,28 +16408,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "speech-g9-lessons-fall-2026": {
@@ -17883,28 +16433,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
+            "level_variant_template": 136
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 136,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 136,
-            "level_variant_choice_count": 102,
-            "level_variant_label_length": 102,
-            "level_variant_reading_load": 136,
-            "level_variant_repeats_standard_prompt": 119
-          }
+          "findings": {}
         }
       },
       "speech-k-fall-2026": {
@@ -18151,28 +16691,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 48,
-            "level_variant_choice_count": 36,
-            "level_variant_label_length": 35,
-            "level_variant_reading_load": 48,
-            "level_variant_repeats_standard_prompt": 42
+            "level_variant_template": 48
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 48,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 48,
-            "level_variant_choice_count": 36,
-            "level_variant_label_length": 36,
-            "level_variant_reading_load": 48,
-            "level_variant_repeats_standard_prompt": 42
-          }
+          "findings": {}
         }
       },
       "stem-engineering-g10-lessons-fall-2026": {
@@ -18186,28 +16716,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 48,
-            "level_variant_choice_count": 36,
-            "level_variant_label_length": 36,
-            "level_variant_reading_load": 48,
-            "level_variant_repeats_standard_prompt": 42
+            "level_variant_template": 48
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 48,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 48,
-            "level_variant_choice_count": 36,
-            "level_variant_label_length": 36,
-            "level_variant_reading_load": 48,
-            "level_variant_repeats_standard_prompt": 42
-          }
+          "findings": {}
         }
       },
       "stem-engineering-g11-lessons-fall-2026": {
@@ -18221,28 +16741,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 48,
-            "level_variant_choice_count": 36,
-            "level_variant_label_length": 36,
-            "level_variant_reading_load": 48,
-            "level_variant_repeats_standard_prompt": 42
+            "level_variant_template": 48
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 48,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 48,
-            "level_variant_choice_count": 36,
-            "level_variant_label_length": 36,
-            "level_variant_reading_load": 48,
-            "level_variant_repeats_standard_prompt": 42
-          }
+          "findings": {}
         }
       },
       "stem-engineering-g12-lessons-fall-2026": {
@@ -18256,28 +16766,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 48,
-            "level_variant_choice_count": 36,
-            "level_variant_label_length": 36,
-            "level_variant_reading_load": 48,
-            "level_variant_repeats_standard_prompt": 42
+            "level_variant_template": 48
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 48,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 48,
-            "level_variant_choice_count": 36,
-            "level_variant_label_length": 36,
-            "level_variant_reading_load": 48,
-            "level_variant_repeats_standard_prompt": 42
-          }
+          "findings": {}
         }
       },
       "stem-engineering-g2-lessons-fall-2026": {
@@ -18291,28 +16791,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 48,
-            "level_variant_choice_count": 36,
-            "level_variant_label_length": 36,
-            "level_variant_reading_load": 48,
-            "level_variant_repeats_standard_prompt": 42
+            "level_variant_template": 48
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 48,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 48,
-            "level_variant_choice_count": 36,
-            "level_variant_label_length": 36,
-            "level_variant_reading_load": 48,
-            "level_variant_repeats_standard_prompt": 42
-          }
+          "findings": {}
         }
       },
       "stem-engineering-g3-lessons-fall-2026": {
@@ -18326,28 +16816,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 96,
-            "level_variant_choice_count": 72,
-            "level_variant_label_length": 69,
-            "level_variant_reading_load": 96,
-            "level_variant_repeats_standard_prompt": 84
+            "level_variant_template": 96
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 96,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 96,
-            "level_variant_choice_count": 72,
-            "level_variant_label_length": 70,
-            "level_variant_reading_load": 96,
-            "level_variant_repeats_standard_prompt": 84
-          }
+          "findings": {}
         }
       },
       "stem-engineering-g4-lessons-fall-2026": {
@@ -18361,28 +16841,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 72,
-            "level_variant_choice_count": 54,
-            "level_variant_label_length": 53,
-            "level_variant_reading_load": 72,
-            "level_variant_repeats_standard_prompt": 63
+            "level_variant_template": 72
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 72,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 72,
-            "level_variant_choice_count": 54,
-            "level_variant_label_length": 54,
-            "level_variant_reading_load": 72,
-            "level_variant_repeats_standard_prompt": 63
-          }
+          "findings": {}
         }
       },
       "stem-engineering-g5-lessons-fall-2026": {
@@ -18396,28 +16866,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 72,
-            "level_variant_choice_count": 54,
-            "level_variant_label_length": 50,
-            "level_variant_reading_load": 72,
-            "level_variant_repeats_standard_prompt": 63
+            "level_variant_template": 72
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 72,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 72,
-            "level_variant_choice_count": 54,
-            "level_variant_label_length": 51,
-            "level_variant_reading_load": 72,
-            "level_variant_repeats_standard_prompt": 63
-          }
+          "findings": {}
         }
       },
       "stem-engineering-g6-lessons-fall-2026": {
@@ -18431,28 +16891,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 88,
-            "level_variant_choice_count": 66,
-            "level_variant_label_length": 66,
-            "level_variant_reading_load": 88,
-            "level_variant_repeats_standard_prompt": 77
+            "level_variant_template": 88
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 88,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 88,
-            "level_variant_choice_count": 66,
-            "level_variant_label_length": 66,
-            "level_variant_reading_load": 88,
-            "level_variant_repeats_standard_prompt": 77
-          }
+          "findings": {}
         }
       },
       "stem-engineering-g7-lessons-fall-2026": {
@@ -18466,28 +16916,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 80,
-            "level_variant_choice_count": 60,
-            "level_variant_label_length": 60,
-            "level_variant_reading_load": 80,
-            "level_variant_repeats_standard_prompt": 70
+            "level_variant_template": 80
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 80,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 80,
-            "level_variant_choice_count": 60,
-            "level_variant_label_length": 60,
-            "level_variant_reading_load": 80,
-            "level_variant_repeats_standard_prompt": 70
-          }
+          "findings": {}
         }
       },
       "stem-engineering-g8-lessons-fall-2026": {
@@ -18501,28 +16941,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 72,
-            "level_variant_choice_count": 54,
-            "level_variant_label_length": 54,
-            "level_variant_reading_load": 72,
-            "level_variant_repeats_standard_prompt": 63
+            "level_variant_template": 72
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 72,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 72,
-            "level_variant_choice_count": 54,
-            "level_variant_label_length": 54,
-            "level_variant_reading_load": 72,
-            "level_variant_repeats_standard_prompt": 63
-          }
+          "findings": {}
         }
       },
       "stem-engineering-g9-lessons-fall-2026": {
@@ -18536,28 +16966,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 56,
-            "level_variant_choice_count": 42,
-            "level_variant_label_length": 42,
-            "level_variant_reading_load": 56,
-            "level_variant_repeats_standard_prompt": 49
+            "level_variant_template": 56
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 56,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 56,
-            "level_variant_choice_count": 42,
-            "level_variant_label_length": 42,
-            "level_variant_reading_load": 56,
-            "level_variant_repeats_standard_prompt": 49
-          }
+          "findings": {}
         }
       },
       "stem-engineering-k-fall-2026": {
@@ -18603,28 +17023,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 24,
-            "level_variant_choice_count": 18,
-            "level_variant_label_length": 18,
-            "level_variant_reading_load": 24,
-            "level_variant_repeats_standard_prompt": 21
+            "level_variant_template": 24
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 24,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 24,
-            "level_variant_choice_count": 18,
-            "level_variant_label_length": 18,
-            "level_variant_reading_load": 24,
-            "level_variant_repeats_standard_prompt": 21
-          }
+          "findings": {}
         }
       },
       "stem-engineering-k-lessons-fall-2026": {
@@ -18875,28 +17285,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 51,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
+            "level_variant_template": 128
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 128,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 70,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
-          }
+          "findings": {}
         }
       },
       "world-languages-g10-lessons-fall-2026": {
@@ -18910,28 +17310,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "world-languages-g11-lessons-fall-2026": {
@@ -18945,28 +17335,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "world-languages-g12-lessons-fall-2026": {
@@ -18980,28 +17360,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "world-languages-g2-lessons-fall-2026": {
@@ -19015,28 +17385,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 76,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
+            "level_variant_template": 128
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 128,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 128,
-            "level_variant_choice_count": 96,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 128,
-            "level_variant_repeats_standard_prompt": 112
-          }
+          "findings": {}
         }
       },
       "world-languages-g3-lessons-fall-2026": {
@@ -19050,28 +17410,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 79,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 86,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "world-languages-g4-lessons-fall-2026": {
@@ -19085,28 +17435,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 81,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 87,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "world-languages-g5-lessons-fall-2026": {
@@ -19120,28 +17460,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 88,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "world-languages-g6-lessons-fall-2026": {
@@ -19155,28 +17485,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 82,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 84,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "world-languages-g7-lessons-fall-2026": {
@@ -19190,28 +17510,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "world-languages-g8-lessons-fall-2026": {
@@ -19225,28 +17535,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 88,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "world-languages-g9-lessons-fall-2026": {
@@ -19260,28 +17560,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 89,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
+            "level_variant_template": 120
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 120,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 120,
-            "level_variant_choice_count": 90,
-            "level_variant_label_length": 90,
-            "level_variant_reading_load": 120,
-            "level_variant_repeats_standard_prompt": 105
-          }
+          "findings": {}
         }
       },
       "world-languages-k-fall-2026": {
@@ -19655,29 +17945,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 184,
-            "level_variant_choice_count": 138,
-            "level_variant_label_length": 107,
-            "level_variant_reading_load": 184,
-            "level_variant_repeats_standard_prompt": 161
+            "level_variant_template": 184
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 184,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 184,
-            "level_variant_choice_count": 138,
-            "level_variant_label_length": 115,
-            "level_variant_reading_load": 184,
-            "level_variant_repeats_standard_prompt": 161,
-            "pre_symbolic_literacy_claim_unobserved": 138
-          }
+          "findings": {}
         }
       },
       "writing-g11-lessons-fall-2026": {
@@ -19691,29 +17970,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 264,
-            "level_variant_choice_count": 198,
-            "level_variant_label_length": 196,
-            "level_variant_reading_load": 264,
-            "level_variant_repeats_standard_prompt": 231
+            "level_variant_template": 264
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 264,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 264,
-            "level_variant_choice_count": 198,
-            "level_variant_label_length": 197,
-            "level_variant_reading_load": 264,
-            "level_variant_repeats_standard_prompt": 231,
-            "pre_symbolic_literacy_claim_unobserved": 156
-          }
+          "findings": {}
         }
       },
       "writing-g2-lessons-fall-2026": {
@@ -19727,29 +17995,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 184,
-            "level_variant_choice_count": 138,
-            "level_variant_label_length": 121,
-            "level_variant_reading_load": 184,
-            "level_variant_repeats_standard_prompt": 161
+            "level_variant_template": 184
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 184,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 184,
-            "level_variant_choice_count": 138,
-            "level_variant_label_length": 124,
-            "level_variant_reading_load": 184,
-            "level_variant_repeats_standard_prompt": 161,
-            "pre_symbolic_literacy_claim_unobserved": 138
-          }
+          "findings": {}
         }
       },
       "writing-g3-lessons-fall-2026": {
@@ -19763,29 +18020,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 360,
-            "level_variant_choice_count": 270,
-            "level_variant_label_length": 245,
-            "level_variant_reading_load": 360,
-            "level_variant_repeats_standard_prompt": 315
+            "level_variant_template": 360
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 360,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 360,
-            "level_variant_choice_count": 270,
-            "level_variant_label_length": 254,
-            "level_variant_reading_load": 360,
-            "level_variant_repeats_standard_prompt": 315,
-            "pre_symbolic_literacy_claim_unobserved": 270
-          }
+          "findings": {}
         }
       },
       "writing-g4-lessons-fall-2026": {
@@ -19799,29 +18045,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 352,
-            "level_variant_choice_count": 264,
-            "level_variant_label_length": 245,
-            "level_variant_reading_load": 352,
-            "level_variant_repeats_standard_prompt": 308
+            "level_variant_template": 352
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 352,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 352,
-            "level_variant_choice_count": 264,
-            "level_variant_label_length": 252,
-            "level_variant_reading_load": 352,
-            "level_variant_repeats_standard_prompt": 308,
-            "pre_symbolic_literacy_claim_unobserved": 264
-          }
+          "findings": {}
         }
       },
       "writing-g5-lessons-fall-2026": {
@@ -19835,29 +18070,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 336,
-            "level_variant_choice_count": 252,
-            "level_variant_label_length": 245,
-            "level_variant_reading_load": 336,
-            "level_variant_repeats_standard_prompt": 294
+            "level_variant_template": 336
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 336,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 336,
-            "level_variant_choice_count": 252,
-            "level_variant_label_length": 249,
-            "level_variant_reading_load": 336,
-            "level_variant_repeats_standard_prompt": 294,
-            "pre_symbolic_literacy_claim_unobserved": 252
-          }
+          "findings": {}
         }
       },
       "writing-g6-lessons-fall-2026": {
@@ -19871,29 +18095,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 312,
-            "level_variant_choice_count": 234,
-            "level_variant_label_length": 230,
-            "level_variant_reading_load": 312,
-            "level_variant_repeats_standard_prompt": 273
+            "level_variant_template": 312
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 312,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 312,
-            "level_variant_choice_count": 234,
-            "level_variant_label_length": 233,
-            "level_variant_reading_load": 312,
-            "level_variant_repeats_standard_prompt": 273,
-            "pre_symbolic_literacy_claim_unobserved": 234
-          }
+          "findings": {}
         }
       },
       "writing-g7-lessons-fall-2026": {
@@ -19907,29 +18120,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 288,
-            "level_variant_choice_count": 216,
-            "level_variant_label_length": 214,
-            "level_variant_reading_load": 288,
-            "level_variant_repeats_standard_prompt": 252
+            "level_variant_template": 288
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 288,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 288,
-            "level_variant_choice_count": 216,
-            "level_variant_label_length": 216,
-            "level_variant_reading_load": 288,
-            "level_variant_repeats_standard_prompt": 252,
-            "pre_symbolic_literacy_claim_unobserved": 216
-          }
+          "findings": {}
         }
       },
       "writing-g8-lessons-fall-2026": {
@@ -19943,29 +18145,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 304,
-            "level_variant_choice_count": 228,
-            "level_variant_label_length": 227,
-            "level_variant_reading_load": 304,
-            "level_variant_repeats_standard_prompt": 266
+            "level_variant_template": 304
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 304,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 304,
-            "level_variant_choice_count": 228,
-            "level_variant_label_length": 227,
-            "level_variant_reading_load": 304,
-            "level_variant_repeats_standard_prompt": 266,
-            "pre_symbolic_literacy_claim_unobserved": 228
-          }
+          "findings": {}
         }
       },
       "writing-g9-lessons-fall-2026": {
@@ -19979,29 +18170,18 @@
             "agent_checked": 0
           },
           "findings": {
-            "level_variant_authorship_undeclared": 264,
-            "level_variant_choice_count": 198,
-            "level_variant_label_length": 197,
-            "level_variant_reading_load": 264,
-            "level_variant_repeats_standard_prompt": 231
+            "level_variant_template": 264
           }
         },
         "PRE_SYMBOLIC": {
-          "claimed": 264,
+          "claimed": 0,
           "counted": 0,
           "countedBy": {
             "human": 0,
             "generated_reviewed": 0,
             "agent_checked": 0
           },
-          "findings": {
-            "level_variant_authorship_undeclared": 264,
-            "level_variant_choice_count": 198,
-            "level_variant_label_length": 197,
-            "level_variant_reading_load": 264,
-            "level_variant_repeats_standard_prompt": 231,
-            "pre_symbolic_literacy_claim_unobserved": 156
-          }
+          "findings": {}
         }
       },
       "writing-k-fall-2026": {

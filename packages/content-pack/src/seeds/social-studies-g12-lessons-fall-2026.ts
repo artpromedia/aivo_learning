@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 14 skill(s) in `k12w2-social-studies-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -61,8 +60,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-social-studies-12-voter-registration-run", "Rehearse voter registration and a ballot", "Social Studies · Grade 12 · Skill Lessons · Fall 2026 · Grade 12", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Rehearse voter registration and a ballot: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess specific ideas about people, places, rules or sources. They have no separately authored concrete activity whose observed response can be connected to those ideas."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-benefits-total-comp-instruction", title: "Compare what two job offers are worth: worked example",
     skillId: S_aivoSocialStudies12BenefitsTotalComp, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-benefits-total-comp","steps"],
@@ -71,10 +72,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating a job offer solely by its headline annual salary can lead young adults to pick the weaker financial package. True total compensation adds employer-funded value—such as retirement 401(k) matching, transit or tuition stipends, and paid time off—while subtracting mandatory employee payroll costs, especially monthly health insurance premiums. In the two offers above, Redwood Logistics advertises $58,000 versus Harbor Civic Data's $55,000, yet Harbor's richer 6% match ($3,300), $1,200 transit stipend, and $3,000-per-year cheaper health premiums lift Harbor's net compensation value to $58,300—beating Redwood ($56,120) by $2,180 per year. Checking *vesting rules* (when employer retirement matches legally become yours to keep if you leave) and health-plan deductibles completes an adult-ready comparison. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluating a job offer solely by its headline annual salary can lead young adults to pick the weaker financial package. True total compensation adds employer-funded value—such as retirement 401(k) matching, transit or tuition stipends, and paid time off—while subtracting mandatory employee payroll costs, especially monthly health insurance premiums. In the two offers above, Redwood Logistics advertises $58,000 versus Harbor Civic Data's $55,000, yet Harbor's richer 6% match ($3,300), $1,200 transit stipend, and $3,000-per-year cheaper health premiums lift Harbor's net compensation value to $58,300—beating Redwood ($56,120) by $2,180 per year. Checking *vesting rules* (when employer retirement matches legally become yours to keep if you leave) and health-plan deductibles completes an adult-ready comparison. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluating a job offer solely by its headline annual salary can lead young adults to pick the weaker financial package. True total compensation adds employer-funded value—such as retirement 401(k) matching, transit or tuition stipends, and paid time off—while subtracting mandatory employee payroll costs, especially monthly health insurance premiums. In the two offers above, Redwood Logistics advertises $58,000 versus Harbor Civic Data's $55,000, yet Harbor's richer 6% match ($3,300), $1,200 transit stipend, and $3,000-per-year cheaper health premiums lift Harbor's net compensation value to $58,300—beating Redwood ($56,120) by $2,180 per year. Checking *vesting rules* (when employer retirement matches legally become yours to keep if you leave) and health-plan deductibles completes an adult-ready comparison. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-offer total compensation spreadsheet, health-plan premium and deductible guide, and retirement-match worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluating a job offer solely by its headline annual salary can lead young adults to pick the weaker financial package. True total compensation adds employer-funded value—such as retirement 401(k) matching, transit or tuition stipends, and paid time off—while subtracting mandatory employee payroll costs, especially monthly health insurance premiums. In the two offers above, Redwood Logistics advertises $58,000 versus Harbor Civic Data's $55,000, yet Harbor's richer 6% match ($3,300), $1,200 transit stipend, and $3,000-per-year cheaper health premiums lift Harbor's net compensation value to $58,300—beating Redwood ($56,120) by $2,180 per year. Checking *vesting rules* (when employer retirement matches legally become yours to keep if you leave) and health-plan deductibles completes an adult-ready comparison.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-benefits-total-comp-guided", title: "Compare what two job offers are worth: guided practice",
     skillId: S_aivoSocialStudies12BenefitsTotalComp, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-benefits-total-comp","steps"],
@@ -84,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "Check the two entry-level offers in the comparison sheet. How does Offer B (Harbor Civic Data) overtake Offer A (Redwood Logistics) by $2,180 per year despite offering a $3,000 lower base salary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the two entry-level offers in the comparison sheet. How does Offer B (Harbor Civic Data) overtake Offer A (Redwood Logistics) by $2,180 per year despite offering a $3,000 lower base salary? Answer with a single key word, number, tap, or card choice.",
-    "Check the two entry-level offers in the comparison sheet. How does Offer B (Harbor Civic Data) overtake Offer A (Redwood Logistics) by $2,180 per year despite offering a $3,000 lower base salary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-offer total compensation spreadsheet, health-plan premium and deductible guide, and retirement-match worksheet on the desk, check the two entry-level offers in the comparison sheet. How does Offer B (Harbor Civic Data) overtake Offer A (Redwood Logistics) by $2,180 per year despite offering a $3,000 lower base salary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-benefits-total-comp-independent", title: "Compare what two job offers are worth: independent check",
     skillId: S_aivoSocialStudies12BenefitsTotalComp, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-benefits-total-comp"],
@@ -97,10 +94,8 @@ const activities: Activity[] = [
   }, [
     "Compare two new offers: Job X pays $64,000 salary, a 3% employer 401(k) match ($1,920), and charges $400/month ($4,800/yr) in employee health premiums. Job Y pays $61,500 salary, a 5% match ($3,075), and charges $150/month ($1,800/yr) in employee health premiums. Which offer yields the higher net annual compensation value and by how much? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two new offers: Job X pays $64,000 salary, a 3% employer 401(k) match ($1,920), and charges $400/month ($4,800/yr) in employee health premiums. Job Y pays $61,500 salary, a 5% match ($3,075), and charges $150/month ($1,800/yr) in employee health premiums. Which offer yields the higher net annual compensation value and by how much? Answer with a single key word, number, tap, or card choice.",
-    "Compare two new offers: Job X pays $64,000 salary, a 3% employer 401(k) match ($1,920), and charges $400/month ($4,800/yr) in employee health premiums. Job Y pays $61,500 salary, a 5% match ($3,075), and charges $150/month ($1,800/yr) in employee health premiums. Which offer yields the higher net annual compensation value and by how much? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-offer total compensation spreadsheet, health-plan premium and deductible guide, and retirement-match worksheet on the desk, compare two new offers: Job X pays $64,000 salary, a 3% employer 401(k) match ($1,920), and charges $400/month ($4,800/yr) in employee health premiums. Job Y pays $61,500 salary, a 5% match ($3,075), and charges $150/month ($1,800/yr) in employee health premiums. Which offer yields the higher net annual compensation value and by how much? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-benefits-total-comp-match", title: "Compare what two job offers are worth: sort and match",
     skillId: S_aivoSocialStudies12BenefitsTotalComp, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-benefits-total-comp"],
@@ -115,10 +110,8 @@ const activities: Activity[] = [
   }, [
     "Match each job-offer benefits term to its financial impact on an employee's total compensation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each job-offer benefits term to its financial impact on an employee's total compensation. Tap, slide, or name each matching pair.",
-    "Match each job-offer benefits term to its financial impact on an employee's total compensation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-offer total compensation spreadsheet, health-plan premium and deductible guide, and retirement-match worksheet on the desk, match each job-offer benefits term to its financial impact on an employee's total compensation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-benefits-total-comp-check", title: "Compare what two job offers are worth: formative check",
     skillId: S_aivoSocialStudies12BenefitsTotalComp, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-benefits-total-comp","rubric-cards"],
@@ -128,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "Why does Redwood Logistics' 3-year vesting schedule on its 4% 401(k) match matter if a graduate expects to relocate for graduate school after 18 months? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Redwood Logistics' 3-year vesting schedule on its 4% 401(k) match matter if a graduate expects to relocate for graduate school after 18 months? Answer with a single key word, number, tap, or card choice.",
-    "Why does Redwood Logistics' 3-year vesting schedule on its 4% 401(k) match matter if a graduate expects to relocate for graduate school after 18 months? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-offer total compensation spreadsheet, health-plan premium and deductible guide, and retirement-match worksheet on the desk, why does Redwood Logistics' 3-year vesting schedule on its 4% 401(k) match matter if a graduate expects to relocate for graduate school after 18 months? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-benefits-total-comp-reteach", title: "Compare what two job offers are worth: another way in",
     skillId: S_aivoSocialStudies12BenefitsTotalComp, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-benefits-total-comp","steps"],
@@ -140,10 +131,8 @@ const activities: Activity[] = [
   }, [
     "Turn every job offer into one comparable annual number using a four-line Total Comp Worksheet: **Line 1: Base Salary** (+) **Line 2: Employer Match & Cash Stipends** (confirming you will contribute enough to capture the match and checking the vesting clock) (-) **Line 3: Annual Employee Health Premiums** (monthly premium x 12) = **Net Annual Compensation Value**. Finally, add a qualitative risk check on Line 4: health deductible/out-of-pocket maximum, paid time off, and commute cost. That five-minute calculation prevents trading away thousands in hidden benefits for a slightly flashier headline salary. Follow the worked example step by step; replay or pause any part before continuing.",
     "Turn every job offer into one comparable annual number using a four-line Total Comp Worksheet: **Line 1: Base Salary** (+) **Line 2: Employer Match & Cash Stipends** (confirming you will contribute enough to capture the match and checking the vesting clock) (-) **Line 3: Annual Employee Health Premiums** (monthly premium x 12) = **Net Annual Compensation Value**. Finally, add a qualitative risk check on Line 4: health deductible/out-of-pocket maximum, paid time off, and commute cost. That five-minute calculation prevents trading away thousands in hidden benefits for a slightly flashier headline salary. Listen or read along; use a key word, tap, or card when ready.",
-    "Turn every job offer into one comparable annual number using a four-line Total Comp Worksheet: **Line 1: Base Salary** (+) **Line 2: Employer Match & Cash Stipends** (confirming you will contribute enough to capture the match and checking the vesting clock) (-) **Line 3: Annual Employee Health Premiums** (monthly premium x 12) = **Net Annual Compensation Value**. Finally, add a qualitative risk check on Line 4: health deductible/out-of-pocket maximum, paid time off, and commute cost. That five-minute calculation prevents trading away thousands in hidden benefits for a slightly flashier headline salary. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-offer total compensation spreadsheet, health-plan premium and deductible guide, and retirement-match worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Turn every job offer into one comparable annual number using a four-line Total Comp Worksheet: **Line 1: Base Salary** (+) **Line 2: Employer Match & Cash Stipends** (confirming you will contribute enough to capture the match and checking the vesting clock) (-) **Line 3: Annual Employee Health Premiums** (monthly premium x 12) = **Net Annual Compensation Value**. Finally, add a qualitative risk check on Line 4: health deductible/out-of-pocket maximum, paid time off, and commute cost. That five-minute calculation prevents trading away thousands in hidden benefits for a slightly flashier headline salary.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-benefits-total-comp-transfer", title: "Compare what two job offers are worth: negotiating a first full-time offer",
     skillId: S_aivoSocialStudies12BenefitsTotalComp, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -154,10 +143,8 @@ const activities: Activity[] = [
   }, [
     "An employer offers $52,000 base salary and cannot raise the salary band, yet has flexibility on benefits. Which non-salary adjustment would add the clearest measurable value to the employee's annual compensation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An employer offers $52,000 base salary and cannot raise the salary band, yet has flexibility on benefits. Which non-salary adjustment would add the clearest measurable value to the employee's annual compensation? Answer with a single key word, number, tap, or card choice.",
-    "An employer offers $52,000 base salary and cannot raise the salary band, yet has flexibility on benefits. Which non-salary adjustment would add the clearest measurable value to the employee's annual compensation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-offer total compensation spreadsheet, health-plan premium and deductible guide, and retirement-match worksheet on the desk, an employer offers $52,000 base salary and cannot raise the salary band, yet has flexibility on benefits. Which non-salary adjustment would add the clearest measurable value to the employee's annual compensation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-benefits-total-comp-show", title: "Compare what two job offers are worth: show what you know",
     skillId: S_aivoSocialStudies12BenefitsTotalComp, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-benefits-total-comp","rubric-cards","help-cards"],
@@ -168,10 +155,8 @@ const activities: Activity[] = [
   }, [
     "A senior must advise a sibling choosing between Offer A ($58,000 salary, 4% match = $2,320, $4,200/yr health premium) and Offer B ($55,000 salary, 6% match = $3,300, $1,200 stipend, $1,200/yr health premium). Which recommendation uses complete total-compensation math? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A senior must advise a sibling choosing between Offer A ($58,000 salary, 4% match = $2,320, $4,200/yr health premium) and Offer B ($55,000 salary, 6% match = $3,300, $1,200 stipend, $1,200/yr health premium). Which recommendation uses complete total-compensation math? Answer with a single key word, number, tap, or card choice.",
-    "A senior must advise a sibling choosing between Offer A ($58,000 salary, 4% match = $2,320, $4,200/yr health premium) and Offer B ($55,000 salary, 6% match = $3,300, $1,200 stipend, $1,200/yr health premium). Which recommendation uses complete total-compensation math? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-offer total compensation spreadsheet, health-plan premium and deductible guide, and retirement-match worksheet on the desk, a senior must advise a sibling choosing between Offer A ($58,000 salary, 4% match = $2,320, $4,200/yr health premium) and Offer B ($55,000 salary, 6% match = $3,300, $1,200 stipend, $1,200/yr health premium). Which recommendation uses complete total-compensation math? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-budget-tradeoffs-sim-instruction", title: "Balance a simulated public budget: worked example",
     skillId: S_aivoSocialStudies12BudgetTradeoffsSim, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-budget-tradeoffs-sim","steps"],
@@ -180,10 +165,8 @@ const activities: Activity[] = [
   }, [
     "Allocating a national budget under a strict deficit cap reveals why fiscal policymaking involves hard distributional tradeoffs rather than painless math. In Asteria's $4,700 billion budget, $500 billion in net debt interest is legally untouchable without triggering default, and $2,800 billion in mandatory social insurance follows statutory eligibility formulas that require major legislative reform to alter. Closing the $200 billion gap to meet the $300 billion deficit limit forces lawmakers to weigh concrete consequences across real groups: cutting discretionary education and infrastructure slows long-run productivity and hits state grants; trimming defense reduces procurement jobs and readiness margins; raising marginal or corporate taxes trims private consumption or business investment; and reforming mandatory benefits affects retirees or healthcare providers. Honest fiscal reasoning verifies the arithmetic first and then candidly defends *who bears each tradeoff*. Follow the worked example step by step; replay or pause any part before continuing.",
     "Allocating a national budget under a strict deficit cap reveals why fiscal policymaking involves hard distributional tradeoffs rather than painless math. In Asteria's $4,700 billion budget, $500 billion in net debt interest is legally untouchable without triggering default, and $2,800 billion in mandatory social insurance follows statutory eligibility formulas that require major legislative reform to alter. Closing the $200 billion gap to meet the $300 billion deficit limit forces lawmakers to weigh concrete consequences across real groups: cutting discretionary education and infrastructure slows long-run productivity and hits state grants; trimming defense reduces procurement jobs and readiness margins; raising marginal or corporate taxes trims private consumption or business investment; and reforming mandatory benefits affects retirees or healthcare providers. Honest fiscal reasoning verifies the arithmetic first and then candidly defends *who bears each tradeoff*. Listen or read along; use a key word, tap, or card when ready.",
-    "Allocating a national budget under a strict deficit cap reveals why fiscal policymaking involves hard distributional tradeoffs rather than painless math. In Asteria's $4,700 billion budget, $500 billion in net debt interest is legally untouchable without triggering default, and $2,800 billion in mandatory social insurance follows statutory eligibility formulas that require major legislative reform to alter. Closing the $200 billion gap to meet the $300 billion deficit limit forces lawmakers to weigh concrete consequences across real groups: cutting discretionary education and infrastructure slows long-run productivity and hits state grants; trimming defense reduces procurement jobs and readiness margins; raising marginal or corporate taxes trims private consumption or business investment; and reforming mandatory benefits affects retirees or healthcare providers. Honest fiscal reasoning verifies the arithmetic first and then candidly defends *who bears each tradeoff*. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful simulated federal fiscal ledger, mandatory-vs-discretionary spending breakdown chart, and revenue/spending option cards mirroring the lesson board while reading aloud; no response is required yet. Say: Allocating a national budget under a strict deficit cap reveals why fiscal policymaking involves hard distributional tradeoffs rather than painless math. In Asteria's $4,700 billion budget, $500 billion in net debt interest is legally untouchable without triggering default, and $2,800 billion in mandatory social insurance follows statutory eligibility formulas that require major legislative reform to alter. Closing the $200 billion gap to meet the $300 billion deficit limit forces lawmakers to weigh concrete consequences across real groups: cutting discretionary education and infrastructure slows long-run productivity and hits state grants; trimming defense reduces procurement jobs and readiness margins; raising marginal or corporate taxes trims private consumption or business investment; and reforming mandatory benefits affects retirees or healthcare providers. Honest fiscal reasoning verifies the arithmetic first and then candidly defends *who bears each tradeoff*.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-budget-tradeoffs-sim-guided", title: "Balance a simulated public budget: guided practice",
     skillId: S_aivoSocialStudies12BudgetTradeoffsSim, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-budget-tradeoffs-sim","steps"],
@@ -193,10 +176,8 @@ const activities: Activity[] = [
   }, [
     "Review Asteria's budget ledger. A lawmaker proposes closing the entire $200 billion gap by 'cutting Net Interest on Debt from $500B to $300B so no taxpayers or programs are hurt.' Why is that option fiscally invalid? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review Asteria's budget ledger. A lawmaker proposes closing the entire $200 billion gap by 'cutting Net Interest on Debt from $500B to $300B so no taxpayers or programs are hurt.' Why is that option fiscally invalid? Answer with a single key word, number, tap, or card choice.",
-    "Review Asteria's budget ledger. A lawmaker proposes closing the entire $200 billion gap by 'cutting Net Interest on Debt from $500B to $300B so no taxpayers or programs are hurt.' Why is that option fiscally invalid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated federal fiscal ledger, mandatory-vs-discretionary spending breakdown chart, and revenue/spending option cards on the desk, review Asteria's budget ledger. A lawmaker proposes closing the entire $200 billion gap by 'cutting Net Interest on Debt from $500B to $300B so no taxpayers or programs are hurt.' Why is that option fiscally invalid? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-budget-tradeoffs-sim-independent", title: "Balance a simulated public budget: independent check",
     skillId: S_aivoSocialStudies12BudgetTradeoffsSim, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-budget-tradeoffs-sim"],
@@ -206,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "Which fiscal package legally closes Asteria's $200 billion gap to reach the $300 billion deficit limit while naming realistic affected groups? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which fiscal package legally closes Asteria's $200 billion gap to reach the $300 billion deficit limit while naming realistic affected groups? Answer with a single key word, number, tap, or card choice.",
-    "Which fiscal package legally closes Asteria's $200 billion gap to reach the $300 billion deficit limit while naming realistic affected groups? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated federal fiscal ledger, mandatory-vs-discretionary spending breakdown chart, and revenue/spending option cards on the desk, which fiscal package legally closes Asteria's $200 billion gap to reach the $300 billion deficit limit while naming realistic affected groups? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-budget-tradeoffs-sim-match", title: "Balance a simulated public budget: sort and match",
     skillId: S_aivoSocialStudies12BudgetTradeoffsSim, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-budget-tradeoffs-sim"],
@@ -224,10 +203,8 @@ const activities: Activity[] = [
   }, [
     "Match each federal budget category in the Asteria simulation to its defining budgetary rule. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each federal budget category in the Asteria simulation to its defining budgetary rule. Tap, slide, or name each matching pair.",
-    "Match each federal budget category in the Asteria simulation to its defining budgetary rule. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful simulated federal fiscal ledger, mandatory-vs-discretionary spending breakdown chart, and revenue/spending option cards on the desk, match each federal budget category in the Asteria simulation to its defining budgetary rule. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-budget-tradeoffs-sim-check", title: "Balance a simulated public budget: formative check",
     skillId: S_aivoSocialStudies12BudgetTradeoffsSim, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-budget-tradeoffs-sim","rubric-cards"],
@@ -237,10 +214,8 @@ const activities: Activity[] = [
   }, [
     "Why does the distinction between the *annual budget deficit* and the *cumulative national debt* matter when evaluating Asteria's $300 billion deficit limit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the distinction between the *annual budget deficit* and the *cumulative national debt* matter when evaluating Asteria's $300 billion deficit limit? Answer with a single key word, number, tap, or card choice.",
-    "Why does the distinction between the *annual budget deficit* and the *cumulative national debt* matter when evaluating Asteria's $300 billion deficit limit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated federal fiscal ledger, mandatory-vs-discretionary spending breakdown chart, and revenue/spending option cards on the desk, why does the distinction between the *annual budget deficit* and the *cumulative national debt* matter when evaluating Asteria's $300 billion deficit limit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-budget-tradeoffs-sim-reteach", title: "Balance a simulated public budget: another way in",
     skillId: S_aivoSocialStudies12BudgetTradeoffsSim, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-budget-tradeoffs-sim","steps"],
@@ -249,10 +224,8 @@ const activities: Activity[] = [
   }, [
     "Run every simulated national budget decision through a three-point Fiscal Check: (1) **Arithmetic Check**—do your spending cuts PLUS revenue increases actually sum to the required $200B gap? (Remember: cutting taxes *widens* the deficit unless offset elsewhere, and shuffling funds between two spending lines changes the deficit by $0!) (2) **Authority Check**—leave Net Interest intact and note whether your cuts hit annual discretionary lines or require statutory reform of mandatory programs. (3) **Tradeoff Defense**—name explicitly who feels the pinch of two choices (taxpayers, retirees, defense contractors, states/students) and explain why you accepted those tradeoffs over alternatives. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run every simulated national budget decision through a three-point Fiscal Check: (1) **Arithmetic Check**—do your spending cuts PLUS revenue increases actually sum to the required $200B gap? (Remember: cutting taxes *widens* the deficit unless offset elsewhere, and shuffling funds between two spending lines changes the deficit by $0!) (2) **Authority Check**—leave Net Interest intact and note whether your cuts hit annual discretionary lines or require statutory reform of mandatory programs. (3) **Tradeoff Defense**—name explicitly who feels the pinch of two choices (taxpayers, retirees, defense contractors, states/students) and explain why you accepted those tradeoffs over alternatives. Listen or read along; use a key word, tap, or card when ready.",
-    "Run every simulated national budget decision through a three-point Fiscal Check: (1) **Arithmetic Check**—do your spending cuts PLUS revenue increases actually sum to the required $200B gap? (Remember: cutting taxes *widens* the deficit unless offset elsewhere, and shuffling funds between two spending lines changes the deficit by $0!) (2) **Authority Check**—leave Net Interest intact and note whether your cuts hit annual discretionary lines or require statutory reform of mandatory programs. (3) **Tradeoff Defense**—name explicitly who feels the pinch of two choices (taxpayers, retirees, defense contractors, states/students) and explain why you accepted those tradeoffs over alternatives. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful simulated federal fiscal ledger, mandatory-vs-discretionary spending breakdown chart, and revenue/spending option cards mirroring the lesson board while reading aloud; no response is required yet. Say: Run every simulated national budget decision through a three-point Fiscal Check: (1) **Arithmetic Check**—do your spending cuts PLUS revenue increases actually sum to the required $200B gap? (Remember: cutting taxes *widens* the deficit unless offset elsewhere, and shuffling funds between two spending lines changes the deficit by $0!) (2) **Authority Check**—leave Net Interest intact and note whether your cuts hit annual discretionary lines or require statutory reform of mandatory programs. (3) **Tradeoff Defense**—name explicitly who feels the pinch of two choices (taxpayers, retirees, defense contractors, states/students) and explain why you accepted those tradeoffs over alternatives.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-budget-tradeoffs-sim-transfer", title: "Balance a simulated public budget: state balanced-budget commission",
     skillId: S_aivoSocialStudies12BudgetTradeoffsSim, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -263,10 +236,8 @@ const activities: Activity[] = [
   }, [
     "Unlike the federal government, most U.S. states must pass a balanced operating budget each year. Facing a $600 million state revenue shortfall during a mild slowdown, a governor balances the budget with $300M from the rainy-day reserve, $180M in state university/agency reductions, and $120M in closing corporate sales-tax exemptions. What makes this defense transparent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Unlike the federal government, most U.S. states must pass a balanced operating budget each year. Facing a $600 million state revenue shortfall during a mild slowdown, a governor balances the budget with $300M from the rainy-day reserve, $180M in state university/agency reductions, and $120M in closing corporate sales-tax exemptions. What makes this defense transparent? Answer with a single key word, number, tap, or card choice.",
-    "Unlike the federal government, most U.S. states must pass a balanced operating budget each year. Facing a $600 million state revenue shortfall during a mild slowdown, a governor balances the budget with $300M from the rainy-day reserve, $180M in state university/agency reductions, and $120M in closing corporate sales-tax exemptions. What makes this defense transparent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated federal fiscal ledger, mandatory-vs-discretionary spending breakdown chart, and revenue/spending option cards on the desk, unlike the federal government, most U.S. states must pass a balanced operating budget each year. Facing a $600 million state revenue shortfall during a mild slowdown, a governor balances the budget with $300M from the rainy-day reserve, $180M in state university/agency reductions, and $120M in closing corporate sales-tax exemptions. What makes this defense transparent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-budget-tradeoffs-sim-show", title: "Balance a simulated public budget: show what you know",
     skillId: S_aivoSocialStudies12BudgetTradeoffsSim, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-budget-tradeoffs-sim","rubric-cards","help-cards"],
@@ -277,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "A budget committee asks you to verify a proposal closing Asteria's $200B deficit gap and defending two tradeoffs. Which proposal satisfies both fiscal math and civic transparency? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A budget committee asks you to verify a proposal closing Asteria's $200B deficit gap and defending two tradeoffs. Which proposal satisfies both fiscal math and civic transparency? Answer with a single key word, number, tap, or card choice.",
-    "A budget committee asks you to verify a proposal closing Asteria's $200B deficit gap and defending two tradeoffs. Which proposal satisfies both fiscal math and civic transparency? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated federal fiscal ledger, mandatory-vs-discretionary spending breakdown chart, and revenue/spending option cards on the desk, a budget committee asks you to verify a proposal closing Asteria's $200B deficit gap and defending two tradeoffs. Which proposal satisfies both fiscal math and civic transparency? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-civic-action-plan-instruction", title: "Plan an action with a measurable local goal: worked example",
     skillId: S_aivoSocialStudies12CivicActionPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-civic-action-plan","steps"],
@@ -289,10 +258,8 @@ const activities: Activity[] = [
   }, [
     "Turning a community concern into an effective civic action plan requires moving past vague slogans ('make streets safer') into four interlocking elements: an accurately identified legal decision-maker, at least two strategic allies with complementary assets, concrete public-participation tactics, and a measurable outcome you can actually verify. In the Oak Avenue plan, students direct formal testimony to the City Council and City Traffic Engineer—the officials with actual budget and street authority—rather than petitioning a body that cannot build crosswalks. Partnering with both the PTSA (family turnout and commute data) and the County Disability & Mobility Access Coalition (ADA expertise) broadens credibility across constituencies, while defining a concrete budget-cycle target and a post-installation yield metric ensures everyone can tell objectively whether civic action produced real change. Follow the worked example step by step; replay or pause any part before continuing.",
     "Turning a community concern into an effective civic action plan requires moving past vague slogans ('make streets safer') into four interlocking elements: an accurately identified legal decision-maker, at least two strategic allies with complementary assets, concrete public-participation tactics, and a measurable outcome you can actually verify. In the Oak Avenue plan, students direct formal testimony to the City Council and City Traffic Engineer—the officials with actual budget and street authority—rather than petitioning a body that cannot build crosswalks. Partnering with both the PTSA (family turnout and commute data) and the County Disability & Mobility Access Coalition (ADA expertise) broadens credibility across constituencies, while defining a concrete budget-cycle target and a post-installation yield metric ensures everyone can tell objectively whether civic action produced real change. Listen or read along; use a key word, tap, or card when ready.",
-    "Turning a community concern into an effective civic action plan requires moving past vague slogans ('make streets safer') into four interlocking elements: an accurately identified legal decision-maker, at least two strategic allies with complementary assets, concrete public-participation tactics, and a measurable outcome you can actually verify. In the Oak Avenue plan, students direct formal testimony to the City Council and City Traffic Engineer—the officials with actual budget and street authority—rather than petitioning a body that cannot build crosswalks. Partnering with both the PTSA (family turnout and commute data) and the County Disability & Mobility Access Coalition (ADA expertise) broadens credibility across constituencies, while defining a concrete budget-cycle target and a post-installation yield metric ensures everyone can tell objectively whether civic action produced real change. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful civic action strategy canvas, stakeholder-ally mapping template, and SMART measurable-outcome rubric mirroring the lesson board while reading aloud; no response is required yet. Say: Turning a community concern into an effective civic action plan requires moving past vague slogans ('make streets safer') into four interlocking elements: an accurately identified legal decision-maker, at least two strategic allies with complementary assets, concrete public-participation tactics, and a measurable outcome you can actually verify. In the Oak Avenue plan, students direct formal testimony to the City Council and City Traffic Engineer—the officials with actual budget and street authority—rather than petitioning a body that cannot build crosswalks. Partnering with both the PTSA (family turnout and commute data) and the County Disability & Mobility Access Coalition (ADA expertise) broadens credibility across constituencies, while defining a concrete budget-cycle target and a post-installation yield metric ensures everyone can tell objectively whether civic action produced real change.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-civic-action-plan-guided", title: "Plan an action with a measurable local goal: guided practice",
     skillId: S_aivoSocialStudies12CivicActionPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-civic-action-plan","steps"],
@@ -302,10 +269,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Oak Avenue Civic Action Brief. Why is pairing the Cedar High PTSA with the County Disability & Mobility Access Coalition a stronger ally strategy than relying solely on one student club? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Oak Avenue Civic Action Brief. Why is pairing the Cedar High PTSA with the County Disability & Mobility Access Coalition a stronger ally strategy than relying solely on one student club? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Oak Avenue Civic Action Brief. Why is pairing the Cedar High PTSA with the County Disability & Mobility Access Coalition a stronger ally strategy than relying solely on one student club? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful civic action strategy canvas, stakeholder-ally mapping template, and SMART measurable-outcome rubric on the desk, inspect the Oak Avenue Civic Action Brief. Why is pairing the Cedar High PTSA with the County Disability & Mobility Access Coalition a stronger ally strategy than relying solely on one student club? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-civic-action-plan-independent", title: "Plan an action with a measurable local goal: independent check",
     skillId: S_aivoSocialStudies12CivicActionPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-civic-action-plan"],
@@ -315,10 +280,8 @@ const activities: Activity[] = [
   }, [
     "Which version of an outcome statement gives a local civic action plan a genuinely *measurable* goal rather than an untestable wish? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which version of an outcome statement gives a local civic action plan a genuinely *measurable* goal rather than an untestable wish? Answer with a single key word, number, tap, or card choice.",
-    "Which version of an outcome statement gives a local civic action plan a genuinely *measurable* goal rather than an untestable wish? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful civic action strategy canvas, stakeholder-ally mapping template, and SMART measurable-outcome rubric on the desk, which version of an outcome statement gives a local civic action plan a genuinely *measurable* goal rather than an untestable wish? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-civic-action-plan-match", title: "Plan an action with a measurable local goal: sort and match",
     skillId: S_aivoSocialStudies12CivicActionPlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-civic-action-plan"],
@@ -333,10 +296,8 @@ const activities: Activity[] = [
   }, [
     "Match each component of a high-school civic action plan to its strategic purpose. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each component of a high-school civic action plan to its strategic purpose. Tap, slide, or name each matching pair.",
-    "Match each component of a high-school civic action plan to its strategic purpose. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful civic action strategy canvas, stakeholder-ally mapping template, and SMART measurable-outcome rubric on the desk, match each component of a high-school civic action plan to its strategic purpose. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-civic-action-plan-check", title: "Plan an action with a measurable local goal: formative check",
     skillId: S_aivoSocialStudies12CivicActionPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-civic-action-plan","rubric-cards"],
@@ -346,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "Why does timing public testimony to the *May municipal budget hearing* matter so much in a local civic action plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does timing public testimony to the *May municipal budget hearing* matter so much in a local civic action plan? Answer with a single key word, number, tap, or card choice.",
-    "Why does timing public testimony to the *May municipal budget hearing* matter so much in a local civic action plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful civic action strategy canvas, stakeholder-ally mapping template, and SMART measurable-outcome rubric on the desk, why does timing public testimony to the *May municipal budget hearing* matter so much in a local civic action plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-civic-action-plan-reteach", title: "Plan an action with a measurable local goal: another way in",
     skillId: S_aivoSocialStudies12CivicActionPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-civic-action-plan","steps"],
@@ -358,10 +317,8 @@ const activities: Activity[] = [
   }, [
     "Use the **D-A-T-M Blueprint** to audit any civic action plan before presenting it: **D = Decision-Maker** (Does this exact board or agency own the budget and rule?); **A = Allies** (Do our two allies bring different strengths—such as affected residents, technical experts, or impacted local businesses?); **T = Tactics & Timing** (Are we delivering concrete evidence before the relevant committee or budget deadline?); **M = Measurable Outcome** (Could an outside observer check a budget line, completed installation, or public dataset in 12 months and confirm 'yes' or 'no'?). Every missing letter weakens real-world impact. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the **D-A-T-M Blueprint** to audit any civic action plan before presenting it: **D = Decision-Maker** (Does this exact board or agency own the budget and rule?); **A = Allies** (Do our two allies bring different strengths—such as affected residents, technical experts, or impacted local businesses?); **T = Tactics & Timing** (Are we delivering concrete evidence before the relevant committee or budget deadline?); **M = Measurable Outcome** (Could an outside observer check a budget line, completed installation, or public dataset in 12 months and confirm 'yes' or 'no'?). Every missing letter weakens real-world impact. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the **D-A-T-M Blueprint** to audit any civic action plan before presenting it: **D = Decision-Maker** (Does this exact board or agency own the budget and rule?); **A = Allies** (Do our two allies bring different strengths—such as affected residents, technical experts, or impacted local businesses?); **T = Tactics & Timing** (Are we delivering concrete evidence before the relevant committee or budget deadline?); **M = Measurable Outcome** (Could an outside observer check a budget line, completed installation, or public dataset in 12 months and confirm 'yes' or 'no'?). Every missing letter weakens real-world impact. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful civic action strategy canvas, stakeholder-ally mapping template, and SMART measurable-outcome rubric mirroring the lesson board while reading aloud; no response is required yet. Say: Use the **D-A-T-M Blueprint** to audit any civic action plan before presenting it: **D = Decision-Maker** (Does this exact board or agency own the budget and rule?); **A = Allies** (Do our two allies bring different strengths—such as affected residents, technical experts, or impacted local businesses?); **T = Tactics & Timing** (Are we delivering concrete evidence before the relevant committee or budget deadline?); **M = Measurable Outcome** (Could an outside observer check a budget line, completed installation, or public dataset in 12 months and confirm 'yes' or 'no'?). Every missing letter weakens real-world impact.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-civic-action-plan-transfer", title: "Plan an action with a measurable local goal: public library evening-hours campaign",
     skillId: S_aivoSocialStudies12CivicActionPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -372,10 +329,8 @@ const activities: Activity[] = [
   }, [
     "Teen workers and night-school students want their county library branch to stay open until 8:00 p.m. on weekdays. Which action plan correctly unites decision-maker, two allies, and a measurable outcome? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Teen workers and night-school students want their county library branch to stay open until 8:00 p.m. on weekdays. Which action plan correctly unites decision-maker, two allies, and a measurable outcome? Answer with a single key word, number, tap, or card choice.",
-    "Teen workers and night-school students want their county library branch to stay open until 8:00 p.m. on weekdays. Which action plan correctly unites decision-maker, two allies, and a measurable outcome? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful civic action strategy canvas, stakeholder-ally mapping template, and SMART measurable-outcome rubric on the desk, teen workers and night-school students want their county library branch to stay open until 8:00 p.m. on weekdays. Which action plan correctly unites decision-maker, two allies, and a measurable outcome? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-civic-action-plan-show", title: "Plan an action with a measurable local goal: show what you know",
     skillId: S_aivoSocialStudies12CivicActionPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-civic-action-plan","rubric-cards","help-cards"],
@@ -386,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "A senior civics capstone requires evaluating four draft local action plans. Which draft fully meets high-school C3 civic-action criteria? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A senior civics capstone requires evaluating four draft local action plans. Which draft fully meets high-school C3 civic-action criteria? Answer with a single key word, number, tap, or card choice.",
-    "A senior civics capstone requires evaluating four draft local action plans. Which draft fully meets high-school C3 civic-action criteria? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful civic action strategy canvas, stakeholder-ally mapping template, and SMART measurable-outcome rubric on the desk, a senior civics capstone requires evaluating four draft local action plans. Which draft fully meets high-school C3 civic-action criteria? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-climate-shift-scenarios-instruction", title: "Compare where climate scenarios could shift land use: worked example",
     skillId: S_aivoSocialStudies12ClimateShiftScenarios, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-climate-shift-scenarios","steps"],
@@ -398,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating mapped climate projections for human geography means balancing two disciplined habits: extracting clear directional patterns across scenarios while respecting what climate models *cannot* predict deterministically. Comparing moderate (SSP2-4.5) and high-emissions (SSP5-8.5) maps for 2050–2070 reveals a robust directional signal: declining mountain snowpack and more extreme heat days will sharply squeeze water-intensive farming in the Southwest Basin, while longer frost-free seasons may shift some staple crop zones northward into the Northern Plains—though late-summer heat spikes still pose drought risks there. Yet rigorous geographers explicitly cite model limits: emissions choices remain open, coarse grid maps mask local aquifer or valley variations, and human adaptation—such as drip irrigation, crop shifts, or zoning—co-determines where people actually farm and settle. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluating mapped climate projections for human geography means balancing two disciplined habits: extracting clear directional patterns across scenarios while respecting what climate models *cannot* predict deterministically. Comparing moderate (SSP2-4.5) and high-emissions (SSP5-8.5) maps for 2050–2070 reveals a robust directional signal: declining mountain snowpack and more extreme heat days will sharply squeeze water-intensive farming in the Southwest Basin, while longer frost-free seasons may shift some staple crop zones northward into the Northern Plains—though late-summer heat spikes still pose drought risks there. Yet rigorous geographers explicitly cite model limits: emissions choices remain open, coarse grid maps mask local aquifer or valley variations, and human adaptation—such as drip irrigation, crop shifts, or zoning—co-determines where people actually farm and settle. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluating mapped climate projections for human geography means balancing two disciplined habits: extracting clear directional patterns across scenarios while respecting what climate models *cannot* predict deterministically. Comparing moderate (SSP2-4.5) and high-emissions (SSP5-8.5) maps for 2050–2070 reveals a robust directional signal: declining mountain snowpack and more extreme heat days will sharply squeeze water-intensive farming in the Southwest Basin, while longer frost-free seasons may shift some staple crop zones northward into the Northern Plains—though late-summer heat spikes still pose drought risks there. Yet rigorous geographers explicitly cite model limits: emissions choices remain open, coarse grid maps mask local aquifer or valley variations, and human adaptation—such as drip irrigation, crop shifts, or zoning—co-determines where people actually farm and settle. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful RCP 4.5 vs. RCP 8.5 regional projection maps, agricultural growing-zone overlay, and model-uncertainty evaluation guide mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluating mapped climate projections for human geography means balancing two disciplined habits: extracting clear directional patterns across scenarios while respecting what climate models *cannot* predict deterministically. Comparing moderate (SSP2-4.5) and high-emissions (SSP5-8.5) maps for 2050–2070 reveals a robust directional signal: declining mountain snowpack and more extreme heat days will sharply squeeze water-intensive farming in the Southwest Basin, while longer frost-free seasons may shift some staple crop zones northward into the Northern Plains—though late-summer heat spikes still pose drought risks there. Yet rigorous geographers explicitly cite model limits: emissions choices remain open, coarse grid maps mask local aquifer or valley variations, and human adaptation—such as drip irrigation, crop shifts, or zoning—co-determines where people actually farm and settle.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-climate-shift-scenarios-guided", title: "Compare where climate scenarios could shift land use: guided practice",
     skillId: S_aivoSocialStudies12ClimateShiftScenarios, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-climate-shift-scenarios","steps"],
@@ -411,10 +362,8 @@ const activities: Activity[] = [
   }, [
     "Compare Scenario A (SSP2-4.5) and Scenario B (SSP5-8.5) in the mapped projection summary. What directional land-use shift do BOTH scenarios point toward, even though they differ in intensity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Scenario A (SSP2-4.5) and Scenario B (SSP5-8.5) in the mapped projection summary. What directional land-use shift do BOTH scenarios point toward, even though they differ in intensity? Answer with a single key word, number, tap, or card choice.",
-    "Compare Scenario A (SSP2-4.5) and Scenario B (SSP5-8.5) in the mapped projection summary. What directional land-use shift do BOTH scenarios point toward, even though they differ in intensity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful RCP 4.5 vs. RCP 8.5 regional projection maps, agricultural growing-zone overlay, and model-uncertainty evaluation guide on the desk, compare Scenario A (SSP2-4.5) and Scenario B (SSP5-8.5) in the mapped projection summary. What directional land-use shift do BOTH scenarios point toward, even though they differ in intensity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-climate-shift-scenarios-independent", title: "Compare where climate scenarios could shift land use: independent check",
     skillId: S_aivoSocialStudies12ClimateShiftScenarios, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-climate-shift-scenarios"],
@@ -424,10 +373,8 @@ const activities: Activity[] = [
   }, [
     "A real-estate commentator examines the SSP5-8.5 map alone and declares, 'This map proves farming in the Southwest will hit zero by 2055 and every Northern Plains county will become a guaranteed agricultural boom.' Which data-limit critique best tests that overstatement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A real-estate commentator examines the SSP5-8.5 map alone and declares, 'This map proves farming in the Southwest will hit zero by 2055 and every Northern Plains county will become a guaranteed agricultural boom.' Which data-limit critique best tests that overstatement? Answer with a single key word, number, tap, or card choice.",
-    "A real-estate commentator examines the SSP5-8.5 map alone and declares, 'This map proves farming in the Southwest will hit zero by 2055 and every Northern Plains county will become a guaranteed agricultural boom.' Which data-limit critique best tests that overstatement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful RCP 4.5 vs. RCP 8.5 regional projection maps, agricultural growing-zone overlay, and model-uncertainty evaluation guide on the desk, a real-estate commentator examines the SSP5-8.5 map alone and declares, 'This map proves farming in the Southwest will hit zero by 2055 and every Northern Plains county will become a guaranteed agricultural boom.' Which data-limit critique best tests that overstatement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-climate-shift-scenarios-match", title: "Compare where climate scenarios could shift land use: sort and match",
     skillId: S_aivoSocialStudies12ClimateShiftScenarios, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-climate-shift-scenarios"],
@@ -442,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "Match each feature of the climate-scenario dossier to its role in sound geospatial decision-making. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each feature of the climate-scenario dossier to its role in sound geospatial decision-making. Tap, slide, or name each matching pair.",
-    "Match each feature of the climate-scenario dossier to its role in sound geospatial decision-making. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful RCP 4.5 vs. RCP 8.5 regional projection maps, agricultural growing-zone overlay, and model-uncertainty evaluation guide on the desk, match each feature of the climate-scenario dossier to its role in sound geospatial decision-making. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-climate-shift-scenarios-check", title: "Compare where climate scenarios could shift land use: formative check",
     skillId: S_aivoSocialStudies12ClimateShiftScenarios, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-climate-shift-scenarios","rubric-cards"],
@@ -455,10 +400,8 @@ const activities: Activity[] = [
   }, [
     "Why do regional water managers and city planners evaluate *multiple* climate scenarios (e.g., moderate and high emissions) rather than betting billions of dollars of infrastructure on a single scenario map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do regional water managers and city planners evaluate *multiple* climate scenarios (e.g., moderate and high emissions) rather than betting billions of dollars of infrastructure on a single scenario map? Answer with a single key word, number, tap, or card choice.",
-    "Why do regional water managers and city planners evaluate *multiple* climate scenarios (e.g., moderate and high emissions) rather than betting billions of dollars of infrastructure on a single scenario map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful RCP 4.5 vs. RCP 8.5 regional projection maps, agricultural growing-zone overlay, and model-uncertainty evaluation guide on the desk, why do regional water managers and city planners evaluate *multiple* climate scenarios (e.g., moderate and high emissions) rather than betting billions of dollars of infrastructure on a single scenario map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-climate-shift-scenarios-reteach", title: "Compare where climate scenarios could shift land use: another way in",
     skillId: S_aivoSocialStudies12ClimateShiftScenarios, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-climate-shift-scenarios","steps"],
@@ -467,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you argue where farming or settlement may shift using climate projection maps, pair **Pattern + Caveat** in every claim. First, state the directional map pattern backed by numbers across scenarios (e.g., declining snowpack and +18 to +45 extra >95°F days pressuring water-heavy Southwest crops; +16 to +28 extra frost-free days extending Northern Plains seasons). Second, name three explicit limits that leave decisions partly uncertain: (1) *Which emissions trajectory humanity follows*, (2) *Coarse regional scale hiding microclimates and groundwater*, and (3) *Human adaptation through technology, water law, and insurance*. That pairing produces college-ready geographic reasoning. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you argue where farming or settlement may shift using climate projection maps, pair **Pattern + Caveat** in every claim. First, state the directional map pattern backed by numbers across scenarios (e.g., declining snowpack and +18 to +45 extra >95°F days pressuring water-heavy Southwest crops; +16 to +28 extra frost-free days extending Northern Plains seasons). Second, name three explicit limits that leave decisions partly uncertain: (1) *Which emissions trajectory humanity follows*, (2) *Coarse regional scale hiding microclimates and groundwater*, and (3) *Human adaptation through technology, water law, and insurance*. That pairing produces college-ready geographic reasoning. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you argue where farming or settlement may shift using climate projection maps, pair **Pattern + Caveat** in every claim. First, state the directional map pattern backed by numbers across scenarios (e.g., declining snowpack and +18 to +45 extra >95°F days pressuring water-heavy Southwest crops; +16 to +28 extra frost-free days extending Northern Plains seasons). Second, name three explicit limits that leave decisions partly uncertain: (1) *Which emissions trajectory humanity follows*, (2) *Coarse regional scale hiding microclimates and groundwater*, and (3) *Human adaptation through technology, water law, and insurance*. That pairing produces college-ready geographic reasoning. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful RCP 4.5 vs. RCP 8.5 regional projection maps, agricultural growing-zone overlay, and model-uncertainty evaluation guide mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you argue where farming or settlement may shift using climate projection maps, pair **Pattern + Caveat** in every claim. First, state the directional map pattern backed by numbers across scenarios (e.g., declining snowpack and +18 to +45 extra >95°F days pressuring water-heavy Southwest crops; +16 to +28 extra frost-free days extending Northern Plains seasons). Second, name three explicit limits that leave decisions partly uncertain: (1) *Which emissions trajectory humanity follows*, (2) *Coarse regional scale hiding microclimates and groundwater*, and (3) *Human adaptation through technology, water law, and insurance*. That pairing produces college-ready geographic reasoning.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-climate-shift-scenarios-transfer", title: "Compare where climate scenarios could shift land use: county agricultural extension workshop",
     skillId: S_aivoSocialStudies12ClimateShiftScenarios, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -481,10 +422,8 @@ const activities: Activity[] = [
   }, [
     "Northern Plains wheat and corn growers ask whether the mapped projection of +16 to +28 extra frost-free days means they should immediately expand water-hungry crops across every acre. What balanced guidance fits the mapped data and its limits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Northern Plains wheat and corn growers ask whether the mapped projection of +16 to +28 extra frost-free days means they should immediately expand water-hungry crops across every acre. What balanced guidance fits the mapped data and its limits? Answer with a single key word, number, tap, or card choice.",
-    "Northern Plains wheat and corn growers ask whether the mapped projection of +16 to +28 extra frost-free days means they should immediately expand water-hungry crops across every acre. What balanced guidance fits the mapped data and its limits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful RCP 4.5 vs. RCP 8.5 regional projection maps, agricultural growing-zone overlay, and model-uncertainty evaluation guide on the desk, northern Plains wheat and corn growers ask whether the mapped projection of +16 to +28 extra frost-free days means they should immediately expand water-hungry crops across every acre. What balanced guidance fits the mapped data and its limits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-climate-shift-scenarios-show", title: "Compare where climate scenarios could shift land use: show what you know",
     skillId: S_aivoSocialStudies12ClimateShiftScenarios, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-climate-shift-scenarios","rubric-cards","help-cards"],
@@ -495,10 +434,8 @@ const activities: Activity[] = [
   }, [
     "Which brief geographic argument best evaluates the mapped climate scenarios to explain potential agricultural shifts while honestly citing the data's limits? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which brief geographic argument best evaluates the mapped climate scenarios to explain potential agricultural shifts while honestly citing the data's limits? Answer with a single key word, number, tap, or card choice.",
-    "Which brief geographic argument best evaluates the mapped climate scenarios to explain potential agricultural shifts while honestly citing the data's limits? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful RCP 4.5 vs. RCP 8.5 regional projection maps, agricultural growing-zone overlay, and model-uncertainty evaluation guide on the desk, which brief geographic argument best evaluates the mapped climate scenarios to explain potential agricultural shifts while honestly citing the data's limits? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-constitutional-question-brief-instruction", title: "Argue a constitutional question from text and cases: worked example",
     skillId: S_aivoSocialStudies12ConstitutionalQuestionBrief, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-constitutional-question-brief","steps"],
@@ -507,10 +444,8 @@ const activities: Activity[] = [
   }, [
     "Writing a persuasive constitutional brief requires far more than quoting one amendment and stating a personal preference; appellate advocates anchor their claim in constitutional text, apply controlling Supreme Court precedents to the specific facts, and candidly address the strongest precedent or carve-out on the opposing side. In Lena's off-campus critique case, the First Amendment (incorporated against public schools via the 14th Amendment) pairs directly with *Tinker* (1969) and *Mahanoy* (2021): Lena spoke off campus on a weekend about a matter of school-community fairness, and a brief cafeteria argument that did not delay classes falls far short of *Tinker*'s 'material and substantial disruption' bar. Yet a rigorous brief also concedes the clear boundary set by *Tinker*'s disruption prong and *Mahanoy*'s carve-outs—recognizing that if Lena's post had crossed into targeted cyberbullying or credible violence threats, school authority would legitimately attach. Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing a persuasive constitutional brief requires far more than quoting one amendment and stating a personal preference; appellate advocates anchor their claim in constitutional text, apply controlling Supreme Court precedents to the specific facts, and candidly address the strongest precedent or carve-out on the opposing side. In Lena's off-campus critique case, the First Amendment (incorporated against public schools via the 14th Amendment) pairs directly with *Tinker* (1969) and *Mahanoy* (2021): Lena spoke off campus on a weekend about a matter of school-community fairness, and a brief cafeteria argument that did not delay classes falls far short of *Tinker*'s 'material and substantial disruption' bar. Yet a rigorous brief also concedes the clear boundary set by *Tinker*'s disruption prong and *Mahanoy*'s carve-outs—recognizing that if Lena's post had crossed into targeted cyberbullying or credible violence threats, school authority would legitimately attach. Listen or read along; use a key word, tap, or card when ready.",
-    "Writing a persuasive constitutional brief requires far more than quoting one amendment and stating a personal preference; appellate advocates anchor their claim in constitutional text, apply controlling Supreme Court precedents to the specific facts, and candidly address the strongest precedent or carve-out on the opposing side. In Lena's off-campus critique case, the First Amendment (incorporated against public schools via the 14th Amendment) pairs directly with *Tinker* (1969) and *Mahanoy* (2021): Lena spoke off campus on a weekend about a matter of school-community fairness, and a brief cafeteria argument that did not delay classes falls far short of *Tinker*'s 'material and substantial disruption' bar. Yet a rigorous brief also concedes the clear boundary set by *Tinker*'s disruption prong and *Mahanoy*'s carve-outs—recognizing that if Lena's post had crossed into targeted cyberbullying or credible violence threats, school authority would legitimately attach. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful First Amendment text card, case-brief excerpts (Tinker 1969, Morse 2007, Mahanoy 2021), and appellate moot-court outline mirroring the lesson board while reading aloud; no response is required yet. Say: Writing a persuasive constitutional brief requires far more than quoting one amendment and stating a personal preference; appellate advocates anchor their claim in constitutional text, apply controlling Supreme Court precedents to the specific facts, and candidly address the strongest precedent or carve-out on the opposing side. In Lena's off-campus critique case, the First Amendment (incorporated against public schools via the 14th Amendment) pairs directly with *Tinker* (1969) and *Mahanoy* (2021): Lena spoke off campus on a weekend about a matter of school-community fairness, and a brief cafeteria argument that did not delay classes falls far short of *Tinker*'s 'material and substantial disruption' bar. Yet a rigorous brief also concedes the clear boundary set by *Tinker*'s disruption prong and *Mahanoy*'s carve-outs—recognizing that if Lena's post had crossed into targeted cyberbullying or credible violence threats, school authority would legitimately attach.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-constitutional-question-brief-guided", title: "Argue a constitutional question from text and cases: guided practice",
     skillId: S_aivoSocialStudies12ConstitutionalQuestionBrief, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-constitutional-question-brief","steps"],
@@ -520,10 +455,8 @@ const activities: Activity[] = [
   }, [
     "Apply the text and precedents in the brief packet to Lena's Saturday blog post. Which argument best uses *Tinker* and *Mahanoy* to challenge her five-day suspension? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the text and precedents in the brief packet to Lena's Saturday blog post. Which argument best uses *Tinker* and *Mahanoy* to challenge her five-day suspension? Answer with a single key word, number, tap, or card choice.",
-    "Apply the text and precedents in the brief packet to Lena's Saturday blog post. Which argument best uses *Tinker* and *Mahanoy* to challenge her five-day suspension? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful First Amendment text card, case-brief excerpts (Tinker 1969, Morse 2007, Mahanoy 2021), and appellate moot-court outline on the desk, apply the text and precedents in the brief packet to Lena's Saturday blog post. Which argument best uses *Tinker* and *Mahanoy* to challenge her five-day suspension? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-constitutional-question-brief-independent", title: "Argue a constitutional question from text and cases: independent check",
     skillId: S_aivoSocialStudies12ConstitutionalQuestionBrief, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-constitutional-question-brief"],
@@ -533,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "In an appellate brief defending Lena's First Amendment right, why is it strategically essential to address *Tinker*'s disruption standard and *Mahanoy*'s carve-outs for severe harassment or threats? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In an appellate brief defending Lena's First Amendment right, why is it strategically essential to address *Tinker*'s disruption standard and *Mahanoy*'s carve-outs for severe harassment or threats? Answer with a single key word, number, tap, or card choice.",
-    "In an appellate brief defending Lena's First Amendment right, why is it strategically essential to address *Tinker*'s disruption standard and *Mahanoy*'s carve-outs for severe harassment or threats? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful First Amendment text card, case-brief excerpts (Tinker 1969, Morse 2007, Mahanoy 2021), and appellate moot-court outline on the desk, in an appellate brief defending Lena's First Amendment right, why is it strategically essential to address *Tinker*'s disruption standard and *Mahanoy*'s carve-outs for severe harassment or threats? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-constitutional-question-brief-match", title: "Argue a constitutional question from text and cases: sort and match",
     skillId: S_aivoSocialStudies12ConstitutionalQuestionBrief, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-constitutional-question-brief"],
@@ -551,10 +482,8 @@ const activities: Activity[] = [
   }, [
     "Match each constitutional source or judicial standard to its role in analyzing off-campus student speech. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each constitutional source or judicial standard to its role in analyzing off-campus student speech. Tap, slide, or name each matching pair.",
-    "Match each constitutional source or judicial standard to its role in analyzing off-campus student speech. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful First Amendment text card, case-brief excerpts (Tinker 1969, Morse 2007, Mahanoy 2021), and appellate moot-court outline on the desk, match each constitutional source or judicial standard to its role in analyzing off-campus student speech. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-constitutional-question-brief-check", title: "Argue a constitutional question from text and cases: formative check",
     skillId: S_aivoSocialStudies12ConstitutionalQuestionBrief, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-constitutional-question-brief","rubric-cards"],
@@ -564,10 +493,8 @@ const activities: Activity[] = [
   }, [
     "Suppose the facts in Lena's case changed so that her Saturday post falsely accused a classmate of a crime and urged followers to ambush that classmate at Monday's bus loop, forcing the school into lockdown. How would *Tinker* and *Mahanoy* shift the constitutional outcome? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose the facts in Lena's case changed so that her Saturday post falsely accused a classmate of a crime and urged followers to ambush that classmate at Monday's bus loop, forcing the school into lockdown. How would *Tinker* and *Mahanoy* shift the constitutional outcome? Answer with a single key word, number, tap, or card choice.",
-    "Suppose the facts in Lena's case changed so that her Saturday post falsely accused a classmate of a crime and urged followers to ambush that classmate at Monday's bus loop, forcing the school into lockdown. How would *Tinker* and *Mahanoy* shift the constitutional outcome? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful First Amendment text card, case-brief excerpts (Tinker 1969, Morse 2007, Mahanoy 2021), and appellate moot-court outline on the desk, suppose the facts in Lena's case changed so that her Saturday post falsely accused a classmate of a crime and urged followers to ambush that classmate at Monday's bus loop, forcing the school into lockdown. How would *Tinker* and *Mahanoy* shift the constitutional outcome? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-constitutional-question-brief-reteach", title: "Argue a constitutional question from text and cases: another way in",
     skillId: S_aivoSocialStudies12ConstitutionalQuestionBrief, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-constitutional-question-brief","steps"],
@@ -576,10 +503,8 @@ const activities: Activity[] = [
   }, [
     "Structure every constitutional brief with the four-part **T-P-L-A Frame**: **T = Text** (cite the exact clause—e.g., First Amendment applied to public schools via the 14th); **P = Supporting Precedent** (apply holdings like *Tinker* and *Mahanoy* directly to your facts); **L = Opposing Precedent & Limit** (explain the strongest case or exception on the other side, such as *Tinker*'s disruption prong, *Morse*, or *Mahanoy*'s harassment/threat carve-outs, and show clearly where your argument stops); **A = Application** (distinguish your facts cleanly from that opposing boundary). Conceding realistic limits makes a constitutional argument far stronger, not weaker. Follow the worked example step by step; replay or pause any part before continuing.",
     "Structure every constitutional brief with the four-part **T-P-L-A Frame**: **T = Text** (cite the exact clause—e.g., First Amendment applied to public schools via the 14th); **P = Supporting Precedent** (apply holdings like *Tinker* and *Mahanoy* directly to your facts); **L = Opposing Precedent & Limit** (explain the strongest case or exception on the other side, such as *Tinker*'s disruption prong, *Morse*, or *Mahanoy*'s harassment/threat carve-outs, and show clearly where your argument stops); **A = Application** (distinguish your facts cleanly from that opposing boundary). Conceding realistic limits makes a constitutional argument far stronger, not weaker. Listen or read along; use a key word, tap, or card when ready.",
-    "Structure every constitutional brief with the four-part **T-P-L-A Frame**: **T = Text** (cite the exact clause—e.g., First Amendment applied to public schools via the 14th); **P = Supporting Precedent** (apply holdings like *Tinker* and *Mahanoy* directly to your facts); **L = Opposing Precedent & Limit** (explain the strongest case or exception on the other side, such as *Tinker*'s disruption prong, *Morse*, or *Mahanoy*'s harassment/threat carve-outs, and show clearly where your argument stops); **A = Application** (distinguish your facts cleanly from that opposing boundary). Conceding realistic limits makes a constitutional argument far stronger, not weaker. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful First Amendment text card, case-brief excerpts (Tinker 1969, Morse 2007, Mahanoy 2021), and appellate moot-court outline mirroring the lesson board while reading aloud; no response is required yet. Say: Structure every constitutional brief with the four-part **T-P-L-A Frame**: **T = Text** (cite the exact clause—e.g., First Amendment applied to public schools via the 14th); **P = Supporting Precedent** (apply holdings like *Tinker* and *Mahanoy* directly to your facts); **L = Opposing Precedent & Limit** (explain the strongest case or exception on the other side, such as *Tinker*'s disruption prong, *Morse*, or *Mahanoy*'s harassment/threat carve-outs, and show clearly where your argument stops); **A = Application** (distinguish your facts cleanly from that opposing boundary). Conceding realistic limits makes a constitutional argument far stronger, not weaker.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-constitutional-question-brief-transfer", title: "Argue a constitutional question from text and cases: moot-court oral argument rebuttal",
     skillId: S_aivoSocialStudies12ConstitutionalQuestionBrief, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -590,10 +515,8 @@ const activities: Activity[] = [
   }, [
     "During moot court on whether a public school may search every student's phone without individualized suspicion during an assembly, a judge asks counsel defending student privacy to name the strongest precedent limiting their position. Which pairing accurately cites text plus competing Fourth Amendment precedents? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During moot court on whether a public school may search every student's phone without individualized suspicion during an assembly, a judge asks counsel defending student privacy to name the strongest precedent limiting their position. Which pairing accurately cites text plus competing Fourth Amendment precedents? Answer with a single key word, number, tap, or card choice.",
-    "During moot court on whether a public school may search every student's phone without individualized suspicion during an assembly, a judge asks counsel defending student privacy to name the strongest precedent limiting their position. Which pairing accurately cites text plus competing Fourth Amendment precedents? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful First Amendment text card, case-brief excerpts (Tinker 1969, Morse 2007, Mahanoy 2021), and appellate moot-court outline on the desk, during moot court on whether a public school may search every student's phone without individualized suspicion during an assembly, a judge asks counsel defending student privacy to name the strongest precedent limiting their position. Which pairing accurately cites text plus competing Fourth Amendment precedents? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-constitutional-question-brief-show", title: "Argue a constitutional question from text and cases: show what you know",
     skillId: S_aivoSocialStudies12ConstitutionalQuestionBrief, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-constitutional-question-brief","rubric-cards","help-cards"],
@@ -604,10 +527,8 @@ const activities: Activity[] = [
   }, [
     "Which closing paragraph for Lena's constitutional brief accurately cites constitutional text, applies supporting precedent, and addresses the limiting precedent on the opposing side? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which closing paragraph for Lena's constitutional brief accurately cites constitutional text, applies supporting precedent, and addresses the limiting precedent on the opposing side? Answer with a single key word, number, tap, or card choice.",
-    "Which closing paragraph for Lena's constitutional brief accurately cites constitutional text, applies supporting precedent, and addresses the limiting precedent on the opposing side? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful First Amendment text card, case-brief excerpts (Tinker 1969, Morse 2007, Mahanoy 2021), and appellate moot-court outline on the desk, which closing paragraph for Lena's constitutional brief accurately cites constitutional text, applies supporting precedent, and addresses the limiting precedent on the opposing side? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-contested-question-argument-instruction", title: "Defend a position on a disputed historical question: worked example",
     skillId: S_aivoSocialStudies12ContestedQuestionArgument, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-contested-question-argument","steps"],
@@ -616,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "Constructing an advanced historical argument on a contested question requires taking a clear, evidence-based stance *without* pretending the competing interpretation has zero merit. Historians still debate whether the Cold War ended primarily because of internal Soviet economic decay, Gorbachev's reforms, and Eastern European civic mobilization—or because of Western military-economic pressure and summit diplomacy. A strong argument weights primary evidence to show why internal structural stagnation and Gorbachev's refusal to crush the 1989 revolutions were the decisive drivers, while honestly conceding where the counterargument earns real weight: Western technological competition tightened Moscow's fiscal vise, and Reagan–Gorbachev diplomatic trust (such as the 1987 INF Treaty) lowered Soviet fears of Western exploitation, making peaceful withdrawal politically survivable in Moscow. Follow the worked example step by step; replay or pause any part before continuing.",
     "Constructing an advanced historical argument on a contested question requires taking a clear, evidence-based stance *without* pretending the competing interpretation has zero merit. Historians still debate whether the Cold War ended primarily because of internal Soviet economic decay, Gorbachev's reforms, and Eastern European civic mobilization—or because of Western military-economic pressure and summit diplomacy. A strong argument weights primary evidence to show why internal structural stagnation and Gorbachev's refusal to crush the 1989 revolutions were the decisive drivers, while honestly conceding where the counterargument earns real weight: Western technological competition tightened Moscow's fiscal vise, and Reagan–Gorbachev diplomatic trust (such as the 1987 INF Treaty) lowered Soviet fears of Western exploitation, making peaceful withdrawal politically survivable in Moscow. Listen or read along; use a key word, tap, or card when ready.",
-    "Constructing an advanced historical argument on a contested question requires taking a clear, evidence-based stance *without* pretending the competing interpretation has zero merit. Historians still debate whether the Cold War ended primarily because of internal Soviet economic decay, Gorbachev's reforms, and Eastern European civic mobilization—or because of Western military-economic pressure and summit diplomacy. A strong argument weights primary evidence to show why internal structural stagnation and Gorbachev's refusal to crush the 1989 revolutions were the decisive drivers, while honestly conceding where the counterargument earns real weight: Western technological competition tightened Moscow's fiscal vise, and Reagan–Gorbachev diplomatic trust (such as the 1987 INF Treaty) lowered Soviet fears of Western exploitation, making peaceful withdrawal politically survivable in Moscow. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1985–1991 Cold War primary-source packet (Gorbachev memos, Soviet economic output tables, Solidarity leaflets, Reykjavik/INF summit transcripts), and counterargument organizer mirroring the lesson board while reading aloud; no response is required yet. Say: Constructing an advanced historical argument on a contested question requires taking a clear, evidence-based stance *without* pretending the competing interpretation has zero merit. Historians still debate whether the Cold War ended primarily because of internal Soviet economic decay, Gorbachev's reforms, and Eastern European civic mobilization—or because of Western military-economic pressure and summit diplomacy. A strong argument weights primary evidence to show why internal structural stagnation and Gorbachev's refusal to crush the 1989 revolutions were the decisive drivers, while honestly conceding where the counterargument earns real weight: Western technological competition tightened Moscow's fiscal vise, and Reagan–Gorbachev diplomatic trust (such as the 1987 INF Treaty) lowered Soviet fears of Western exploitation, making peaceful withdrawal politically survivable in Moscow.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-contested-question-argument-guided", title: "Defend a position on a disputed historical question: guided practice",
     skillId: S_aivoSocialStudies12ContestedQuestionArgument, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-contested-question-argument","steps"],
@@ -629,10 +548,8 @@ const activities: Activity[] = [
   }, [
     "Examine both schools of evidence in the Cold War dossier. Which piece of documented evidence gives the strongest support to School 1's claim that internal decisions and Eastern European civic action were decisive in 1989? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine both schools of evidence in the Cold War dossier. Which piece of documented evidence gives the strongest support to School 1's claim that internal decisions and Eastern European civic action were decisive in 1989? Answer with a single key word, number, tap, or card choice.",
-    "Examine both schools of evidence in the Cold War dossier. Which piece of documented evidence gives the strongest support to School 1's claim that internal decisions and Eastern European civic action were decisive in 1989? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1985–1991 Cold War primary-source packet (Gorbachev memos, Soviet economic output tables, Solidarity leaflets, Reykjavik/INF summit transcripts), and counterargument organizer on the desk, examine both schools of evidence in the Cold War dossier. Which piece of documented evidence gives the strongest support to School 1's claim that internal decisions and Eastern European civic action were decisive in 1989? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-contested-question-argument-independent", title: "Defend a position on a disputed historical question: independent check",
     skillId: S_aivoSocialStudies12ContestedQuestionArgument, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-contested-question-argument"],
@@ -642,10 +559,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a student defends School 1 (internal Soviet crisis and Gorbachev's choices) as the primary driver. Which sentence best answers School 2's counterargument with analytical rigor rather than dismissing it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a student defends School 1 (internal Soviet crisis and Gorbachev's choices) as the primary driver. Which sentence best answers School 2's counterargument with analytical rigor rather than dismissing it? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a student defends School 1 (internal Soviet crisis and Gorbachev's choices) as the primary driver. Which sentence best answers School 2's counterargument with analytical rigor rather than dismissing it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1985–1991 Cold War primary-source packet (Gorbachev memos, Soviet economic output tables, Solidarity leaflets, Reykjavik/INF summit transcripts), and counterargument organizer on the desk, suppose a student defends School 1 (internal Soviet crisis and Gorbachev's choices) as the primary driver. Which sentence best answers School 2's counterargument with analytical rigor rather than dismissing it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-contested-question-argument-match", title: "Defend a position on a disputed historical question: sort and match",
     skillId: S_aivoSocialStudies12ContestedQuestionArgument, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-contested-question-argument"],
@@ -660,10 +575,8 @@ const activities: Activity[] = [
   }, [
     "Sort each piece of historical evidence according to the interpretive argument it supports in the End-of-the-Cold-War debate. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each piece of historical evidence according to the interpretive argument it supports in the End-of-the-Cold-War debate. Tap, slide, or name each matching pair.",
-    "Sort each piece of historical evidence according to the interpretive argument it supports in the End-of-the-Cold-War debate. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1985–1991 Cold War primary-source packet (Gorbachev memos, Soviet economic output tables, Solidarity leaflets, Reykjavik/INF summit transcripts), and counterargument organizer on the desk, sort each piece of historical evidence according to the interpretive argument it supports in the End-of-the-Cold-War debate. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-contested-question-argument-check", title: "Defend a position on a disputed historical question: formative check",
     skillId: S_aivoSocialStudies12ContestedQuestionArgument, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-contested-question-argument","rubric-cards"],
@@ -673,10 +586,8 @@ const activities: Activity[] = [
   }, [
     "Why does acknowledging the strongest piece of a counterargument actually *strengthen* an essay on a contested historical question? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does acknowledging the strongest piece of a counterargument actually *strengthen* an essay on a contested historical question? Answer with a single key word, number, tap, or card choice.",
-    "Why does acknowledging the strongest piece of a counterargument actually *strengthen* an essay on a contested historical question? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1985–1991 Cold War primary-source packet (Gorbachev memos, Soviet economic output tables, Solidarity leaflets, Reykjavik/INF summit transcripts), and counterargument organizer on the desk, why does acknowledging the strongest piece of a counterargument actually *strengthen* an essay on a contested historical question? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-contested-question-argument-reteach", title: "Defend a position on a disputed historical question: another way in",
     skillId: S_aivoSocialStudies12ContestedQuestionArgument, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-contested-question-argument","steps"],
@@ -685,10 +596,8 @@ const activities: Activity[] = [
   }, [
     "Build an essay on a contested historical question with a three-move blueprint: **Move 1 (Claim + Decisive Evidence)**—state your central causal thesis and back it with concrete primary records (e.g., Soviet Gosplan data, Gorbachev's refusal to intervene in 1989, Eastern European civic movements). **Move 2 (Fair Counterargument)**—present the opposing school's *best* evidence accurately, not a weak caricature (e.g., Western technological pressure and INF Treaty diplomacy). **Move 3 (Rebuttal & Weighting)**—explain why the counterargument acts as a secondary/enabling factor rather than the primary cause, or how the two interacted with clear causal priority. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build an essay on a contested historical question with a three-move blueprint: **Move 1 (Claim + Decisive Evidence)**—state your central causal thesis and back it with concrete primary records (e.g., Soviet Gosplan data, Gorbachev's refusal to intervene in 1989, Eastern European civic movements). **Move 2 (Fair Counterargument)**—present the opposing school's *best* evidence accurately, not a weak caricature (e.g., Western technological pressure and INF Treaty diplomacy). **Move 3 (Rebuttal & Weighting)**—explain why the counterargument acts as a secondary/enabling factor rather than the primary cause, or how the two interacted with clear causal priority. Listen or read along; use a key word, tap, or card when ready.",
-    "Build an essay on a contested historical question with a three-move blueprint: **Move 1 (Claim + Decisive Evidence)**—state your central causal thesis and back it with concrete primary records (e.g., Soviet Gosplan data, Gorbachev's refusal to intervene in 1989, Eastern European civic movements). **Move 2 (Fair Counterargument)**—present the opposing school's *best* evidence accurately, not a weak caricature (e.g., Western technological pressure and INF Treaty diplomacy). **Move 3 (Rebuttal & Weighting)**—explain why the counterargument acts as a secondary/enabling factor rather than the primary cause, or how the two interacted with clear causal priority. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1985–1991 Cold War primary-source packet (Gorbachev memos, Soviet economic output tables, Solidarity leaflets, Reykjavik/INF summit transcripts), and counterargument organizer mirroring the lesson board while reading aloud; no response is required yet. Say: Build an essay on a contested historical question with a three-move blueprint: **Move 1 (Claim + Decisive Evidence)**—state your central causal thesis and back it with concrete primary records (e.g., Soviet Gosplan data, Gorbachev's refusal to intervene in 1989, Eastern European civic movements). **Move 2 (Fair Counterargument)**—present the opposing school's *best* evidence accurately, not a weak caricature (e.g., Western technological pressure and INF Treaty diplomacy). **Move 3 (Rebuttal & Weighting)**—explain why the counterargument acts as a secondary/enabling factor rather than the primary cause, or how the two interacted with clear causal priority.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-contested-question-argument-transfer", title: "Defend a position on a disputed historical question: senior capstone seminar defense",
     skillId: S_aivoSocialStudies12ContestedQuestionArgument, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -699,10 +608,8 @@ const activities: Activity[] = [
   }, [
     "In a seminar debating whether the 1945 atomic bombings of Hiroshima and Nagasaki OR the August 1945 Soviet entry into the Pacific War played the larger role in Japan's surrender, a peer defends the atomic-bombings thesis. Which rebuttal-and-concession statement models mature historical argument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a seminar debating whether the 1945 atomic bombings of Hiroshima and Nagasaki OR the August 1945 Soviet entry into the Pacific War played the larger role in Japan's surrender, a peer defends the atomic-bombings thesis. Which rebuttal-and-concession statement models mature historical argument? Answer with a single key word, number, tap, or card choice.",
-    "In a seminar debating whether the 1945 atomic bombings of Hiroshima and Nagasaki OR the August 1945 Soviet entry into the Pacific War played the larger role in Japan's surrender, a peer defends the atomic-bombings thesis. Which rebuttal-and-concession statement models mature historical argument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1985–1991 Cold War primary-source packet (Gorbachev memos, Soviet economic output tables, Solidarity leaflets, Reykjavik/INF summit transcripts), and counterargument organizer on the desk, in a seminar debating whether the 1945 atomic bombings of Hiroshima and Nagasaki OR the August 1945 Soviet entry into the Pacific War played the larger role in Japan's surrender, a peer defends the atomic-bombings thesis. Which rebuttal-and-concession statement models mature historical argument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-contested-question-argument-show", title: "Defend a position on a disputed historical question: show what you know",
     skillId: S_aivoSocialStudies12ContestedQuestionArgument, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-contested-question-argument","rubric-cards","help-cards"],
@@ -713,10 +620,8 @@ const activities: Activity[] = [
   }, [
     "Which capstone thesis-and-counterargument paragraph best answers the contested question of what ended the Cold War using documented evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which capstone thesis-and-counterargument paragraph best answers the contested question of what ended the Cold War using documented evidence? Answer with a single key word, number, tap, or card choice.",
-    "Which capstone thesis-and-counterargument paragraph best answers the contested question of what ended the Cold War using documented evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1985–1991 Cold War primary-source packet (Gorbachev memos, Soviet economic output tables, Solidarity leaflets, Reykjavik/INF summit transcripts), and counterargument organizer on the desk, which capstone thesis-and-counterargument paragraph best answers the contested question of what ended the Cold War using documented evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-currency-shift-effects-instruction", title: "Trace a currency change into purchasing decisions: worked example",
     skillId: S_aivoSocialStudies12CurrencyShiftEffects, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-currency-shift-effects","steps"],
@@ -725,10 +630,8 @@ const activities: Activity[] = [
   }, [
     "Currency exchange-rate shifts act like an across-the-board price change on every cross-border purchase, simultaneously helping some economic groups while squeezing others. When the U.S. dollar *appreciates* (buys more foreign currency—moving from €0.90 to €1.05 per dollar), foreign goods and foreign vacations become cheaper in dollars: a €900 European machine drops from $1,000 to $857.14 for a U.S. importer, and a $2,000 vacation budget stretches from €1,800 to €2,100. Yet the exact same strong dollar acts as a headwind for U.S. exporters and domestic tourist destinations: a $1,000 U.S.-made monitor jumps from €900 to €1,050 in European showrooms, making U.S. exports harder to sell abroad. When a currency *depreciates* (weakens), every single one of those three effects flips in the exact opposite direction—holding domestic prices and other conditions steady. Follow the worked example step by step; replay or pause any part before continuing.",
     "Currency exchange-rate shifts act like an across-the-board price change on every cross-border purchase, simultaneously helping some economic groups while squeezing others. When the U.S. dollar *appreciates* (buys more foreign currency—moving from €0.90 to €1.05 per dollar), foreign goods and foreign vacations become cheaper in dollars: a €900 European machine drops from $1,000 to $857.14 for a U.S. importer, and a $2,000 vacation budget stretches from €1,800 to €2,100. Yet the exact same strong dollar acts as a headwind for U.S. exporters and domestic tourist destinations: a $1,000 U.S.-made monitor jumps from €900 to €1,050 in European showrooms, making U.S. exports harder to sell abroad. When a currency *depreciates* (weakens), every single one of those three effects flips in the exact opposite direction—holding domestic prices and other conditions steady. Listen or read along; use a key word, tap, or card when ready.",
-    "Currency exchange-rate shifts act like an across-the-board price change on every cross-border purchase, simultaneously helping some economic groups while squeezing others. When the U.S. dollar *appreciates* (buys more foreign currency—moving from €0.90 to €1.05 per dollar), foreign goods and foreign vacations become cheaper in dollars: a €900 European machine drops from $1,000 to $857.14 for a U.S. importer, and a $2,000 vacation budget stretches from €1,800 to €2,100. Yet the exact same strong dollar acts as a headwind for U.S. exporters and domestic tourist destinations: a $1,000 U.S.-made monitor jumps from €900 to €1,050 in European showrooms, making U.S. exports harder to sell abroad. When a currency *depreciates* (weakens), every single one of those three effects flips in the exact opposite direction—holding domestic prices and other conditions steady. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exchange-rate conversion table (USD/EUR and USD/JPY), importer-exporter-tourist impact matrix, and currency-shift calculator mirroring the lesson board while reading aloud; no response is required yet. Say: Currency exchange-rate shifts act like an across-the-board price change on every cross-border purchase, simultaneously helping some economic groups while squeezing others. When the U.S. dollar *appreciates* (buys more foreign currency—moving from €0.90 to €1.05 per dollar), foreign goods and foreign vacations become cheaper in dollars: a €900 European machine drops from $1,000 to $857.14 for a U.S. importer, and a $2,000 vacation budget stretches from €1,800 to €2,100. Yet the exact same strong dollar acts as a headwind for U.S. exporters and domestic tourist destinations: a $1,000 U.S.-made monitor jumps from €900 to €1,050 in European showrooms, making U.S. exports harder to sell abroad. When a currency *depreciates* (weakens), every single one of those three effects flips in the exact opposite direction—holding domestic prices and other conditions steady.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-currency-shift-effects-guided", title: "Trace a currency change into purchasing decisions: guided practice",
     skillId: S_aivoSocialStudies12CurrencyShiftEffects, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-currency-shift-effects","steps"],
@@ -738,10 +641,8 @@ const activities: Activity[] = [
   }, [
     "Follow the worked USD/EUR shift ($1 = €0.90 -> $1 = €1.05). Why does a stronger dollar create opposite outcomes for a U.S. importer versus a U.S. manufacturing exporter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Follow the worked USD/EUR shift ($1 = €0.90 -> $1 = €1.05). Why does a stronger dollar create opposite outcomes for a U.S. importer versus a U.S. manufacturing exporter? Answer with a single key word, number, tap, or card choice.",
-    "Follow the worked USD/EUR shift ($1 = €0.90 -> $1 = €1.05). Why does a stronger dollar create opposite outcomes for a U.S. importer versus a U.S. manufacturing exporter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exchange-rate conversion table (USD/EUR and USD/JPY), importer-exporter-tourist impact matrix, and currency-shift calculator on the desk, follow the worked USD/EUR shift ($1 = €0.90 -> $1 = €1.05). Why does a stronger dollar create opposite outcomes for a U.S. importer versus a U.S. manufacturing exporter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-currency-shift-effects-independent", title: "Trace a currency change into purchasing decisions: independent check",
     skillId: S_aivoSocialStudies12CurrencyShiftEffects, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-currency-shift-effects"],
@@ -751,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "Suppose the U.S. dollar *depreciates* (weakens) against the Japanese yen from $1 = 140 JPY to $1 = 125 JPY. Holding factory sticker prices constant, what happens to a 700,000 JPY Japanese machine imported into the United States and a $2,000 U.S. export sold in Tokyo? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose the U.S. dollar *depreciates* (weakens) against the Japanese yen from $1 = 140 JPY to $1 = 125 JPY. Holding factory sticker prices constant, what happens to a 700,000 JPY Japanese machine imported into the United States and a $2,000 U.S. export sold in Tokyo? Answer with a single key word, number, tap, or card choice.",
-    "Suppose the U.S. dollar *depreciates* (weakens) against the Japanese yen from $1 = 140 JPY to $1 = 125 JPY. Holding factory sticker prices constant, what happens to a 700,000 JPY Japanese machine imported into the United States and a $2,000 U.S. export sold in Tokyo? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exchange-rate conversion table (USD/EUR and USD/JPY), importer-exporter-tourist impact matrix, and currency-shift calculator on the desk, suppose the U.S. dollar *depreciates* (weakens) against the Japanese yen from $1 = 140 JPY to $1 = 125 JPY. Holding factory sticker prices constant, what happens to a 700,000 JPY Japanese machine imported into the United States and a $2,000 U.S. export sold in Tokyo? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-currency-shift-effects-match", title: "Trace a currency change into purchasing decisions: sort and match",
     skillId: S_aivoSocialStudies12CurrencyShiftEffects, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-currency-shift-effects"],
@@ -769,10 +668,8 @@ const activities: Activity[] = [
   }, [
     "Predict how a *stronger (appreciating) U.S. dollar* affects each economic group, holding local sticker prices constant. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Predict how a *stronger (appreciating) U.S. dollar* affects each economic group, holding local sticker prices constant. Tap, slide, or name each matching pair.",
-    "Predict how a *stronger (appreciating) U.S. dollar* affects each economic group, holding local sticker prices constant. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful exchange-rate conversion table (USD/EUR and USD/JPY), importer-exporter-tourist impact matrix, and currency-shift calculator on the desk, predict how a *stronger (appreciating) U.S. dollar* affects each economic group, holding local sticker prices constant. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-currency-shift-effects-check", title: "Trace a currency change into purchasing decisions: formative check",
     skillId: S_aivoSocialStudies12CurrencyShiftEffects, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-currency-shift-effects","rubric-cards"],
@@ -782,10 +679,8 @@ const activities: Activity[] = [
   }, [
     "Why do economists add the caveat *'holding domestic prices and contracts constant'* when predicting how an exchange-rate shift alters trade flows? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do economists add the caveat *'holding domestic prices and contracts constant'* when predicting how an exchange-rate shift alters trade flows? Answer with a single key word, number, tap, or card choice.",
-    "Why do economists add the caveat *'holding domestic prices and contracts constant'* when predicting how an exchange-rate shift alters trade flows? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exchange-rate conversion table (USD/EUR and USD/JPY), importer-exporter-tourist impact matrix, and currency-shift calculator on the desk, why do economists add the caveat *'holding domestic prices and contracts constant'* when predicting how an exchange-rate shift alters trade flows? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-currency-shift-effects-reteach", title: "Trace a currency change into purchasing decisions: another way in",
     skillId: S_aivoSocialStudies12CurrencyShiftEffects, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-currency-shift-effects","steps"],
@@ -794,10 +689,8 @@ const activities: Activity[] = [
   }, [
     "Never memorize currency effects blindly—test a single $100 / €100 purchase in ten seconds! Ask: *Does 1 Dollar buy MORE Euros now (Strong/Appreciating Dollar) or FEWER Euros (Weak/Depreciating Dollar)?* If 1 Dollar buys MORE Euros, then **Americans spending dollars abroad win** (cheaper foreign imports + cheaper overseas vacations), while **foreigners needing to buy dollars lose** (pricier U.S. exports + pricier U.S. vacations for foreign tourists). Flip the arrow for a weak dollar: U.S. exporters and inbound tourism gain price competitiveness, while U.S. importers and outbound travelers pay more. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never memorize currency effects blindly—test a single $100 / €100 purchase in ten seconds! Ask: *Does 1 Dollar buy MORE Euros now (Strong/Appreciating Dollar) or FEWER Euros (Weak/Depreciating Dollar)?* If 1 Dollar buys MORE Euros, then **Americans spending dollars abroad win** (cheaper foreign imports + cheaper overseas vacations), while **foreigners needing to buy dollars lose** (pricier U.S. exports + pricier U.S. vacations for foreign tourists). Flip the arrow for a weak dollar: U.S. exporters and inbound tourism gain price competitiveness, while U.S. importers and outbound travelers pay more. Listen or read along; use a key word, tap, or card when ready.",
-    "Never memorize currency effects blindly—test a single $100 / €100 purchase in ten seconds! Ask: *Does 1 Dollar buy MORE Euros now (Strong/Appreciating Dollar) or FEWER Euros (Weak/Depreciating Dollar)?* If 1 Dollar buys MORE Euros, then **Americans spending dollars abroad win** (cheaper foreign imports + cheaper overseas vacations), while **foreigners needing to buy dollars lose** (pricier U.S. exports + pricier U.S. vacations for foreign tourists). Flip the arrow for a weak dollar: U.S. exporters and inbound tourism gain price competitiveness, while U.S. importers and outbound travelers pay more. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exchange-rate conversion table (USD/EUR and USD/JPY), importer-exporter-tourist impact matrix, and currency-shift calculator mirroring the lesson board while reading aloud; no response is required yet. Say: Never memorize currency effects blindly—test a single $100 / €100 purchase in ten seconds! Ask: *Does 1 Dollar buy MORE Euros now (Strong/Appreciating Dollar) or FEWER Euros (Weak/Depreciating Dollar)?* If 1 Dollar buys MORE Euros, then **Americans spending dollars abroad win** (cheaper foreign imports + cheaper overseas vacations), while **foreigners needing to buy dollars lose** (pricier U.S. exports + pricier U.S. vacations for foreign tourists). Flip the arrow for a weak dollar: U.S. exporters and inbound tourism gain price competitiveness, while U.S. importers and outbound travelers pay more.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-currency-shift-effects-transfer", title: "Trace a currency change into purchasing decisions: export-oriented Midwest farm cooperative",
     skillId: S_aivoSocialStudies12CurrencyShiftEffects, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -808,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "A Midwest soybean cooperative sells 60% of its harvest to overseas buyers while buying some imported European tractor parts. If the U.S. dollar appreciates sharply by 15% over six months, what net operational pressure should the cooperative anticipate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A Midwest soybean cooperative sells 60% of its harvest to overseas buyers while buying some imported European tractor parts. If the U.S. dollar appreciates sharply by 15% over six months, what net operational pressure should the cooperative anticipate? Answer with a single key word, number, tap, or card choice.",
-    "A Midwest soybean cooperative sells 60% of its harvest to overseas buyers while buying some imported European tractor parts. If the U.S. dollar appreciates sharply by 15% over six months, what net operational pressure should the cooperative anticipate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exchange-rate conversion table (USD/EUR and USD/JPY), importer-exporter-tourist impact matrix, and currency-shift calculator on the desk, a Midwest soybean cooperative sells 60% of its harvest to overseas buyers while buying some imported European tractor parts. If the U.S. dollar appreciates sharply by 15% over six months, what net operational pressure should the cooperative anticipate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-currency-shift-effects-show", title: "Trace a currency change into purchasing decisions: show what you know",
     skillId: S_aivoSocialStudies12CurrencyShiftEffects, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-currency-shift-effects","rubric-cards","help-cards"],
@@ -822,10 +713,8 @@ const activities: Activity[] = [
   }, [
     "Using the worked USD/EUR example ($1 = €0.90 -> $1 = €1.05), which complete economic prediction accurately traces imports, exports, and tourism under stated conditions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the worked USD/EUR example ($1 = €0.90 -> $1 = €1.05), which complete economic prediction accurately traces imports, exports, and tourism under stated conditions? Answer with a single key word, number, tap, or card choice.",
-    "Using the worked USD/EUR example ($1 = €0.90 -> $1 = €1.05), which complete economic prediction accurately traces imports, exports, and tourism under stated conditions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exchange-rate conversion table (USD/EUR and USD/JPY), importer-exporter-tourist impact matrix, and currency-shift calculator on the desk, using the worked USD/EUR example ($1 = €0.90 -> $1 = €1.05), which complete economic prediction accurately traces imports, exports, and tourism under stated conditions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-current-event-roots-instruction", title: "Trace the roots of a current event: worked example",
     skillId: S_aivoSocialStudies12CurrentEventRoots, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-current-event-roots","steps"],
@@ -834,10 +723,8 @@ const activities: Activity[] = [
   }, [
     "Major current events rarely appear out of thin air; tracing them backward through documented historical links shows *why* present dilemmas look the way they do. Take the 2020s global scramble over semiconductor factories and the 2022 U.S. CHIPS Act. A careless headline might blame everything on a single pandemic year, yet a documented four-step chain reveals deep roots: 1960s–1970s U.S. federal R&D built early chip leadership; Taiwan's 1987 state-backed TSMC foundry model transformed global manufacturing economics; two decades of cost-driven outsourcing cut U.S. fabrication share from ~37% in 1990 to ~12% by 2020 while concentrating cutting-edge logic fabs in East Asia; and 2020–2022 supply shocks plus geopolitical risk turned long-standing efficiency gains into an urgent national-security debate. Testing *why each link mattered* prevents confusing mere chronological coincidence with genuine historical causation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Major current events rarely appear out of thin air; tracing them backward through documented historical links shows *why* present dilemmas look the way they do. Take the 2020s global scramble over semiconductor factories and the 2022 U.S. CHIPS Act. A careless headline might blame everything on a single pandemic year, yet a documented four-step chain reveals deep roots: 1960s–1970s U.S. federal R&D built early chip leadership; Taiwan's 1987 state-backed TSMC foundry model transformed global manufacturing economics; two decades of cost-driven outsourcing cut U.S. fabrication share from ~37% in 1990 to ~12% by 2020 while concentrating cutting-edge logic fabs in East Asia; and 2020–2022 supply shocks plus geopolitical risk turned long-standing efficiency gains into an urgent national-security debate. Testing *why each link mattered* prevents confusing mere chronological coincidence with genuine historical causation. Listen or read along; use a key word, tap, or card when ready.",
-    "Major current events rarely appear out of thin air; tracing them backward through documented historical links shows *why* present dilemmas look the way they do. Take the 2020s global scramble over semiconductor factories and the 2022 U.S. CHIPS Act. A careless headline might blame everything on a single pandemic year, yet a documented four-step chain reveals deep roots: 1960s–1970s U.S. federal R&D built early chip leadership; Taiwan's 1987 state-backed TSMC foundry model transformed global manufacturing economics; two decades of cost-driven outsourcing cut U.S. fabrication share from ~37% in 1990 to ~12% by 2020 while concentrating cutting-edge logic fabs in East Asia; and 2020–2022 supply shocks plus geopolitical risk turned long-standing efficiency gains into an urgent national-security debate. Testing *why each link mattered* prevents confusing mere chronological coincidence with genuine historical causation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1960–2025 semiconductor historical chain timeline, primary policy excerpts (1987 TSMC founding context, 2022 CHIPS Act summary), and causal-link verification chart mirroring the lesson board while reading aloud; no response is required yet. Say: Major current events rarely appear out of thin air; tracing them backward through documented historical links shows *why* present dilemmas look the way they do. Take the 2020s global scramble over semiconductor factories and the 2022 U.S. CHIPS Act. A careless headline might blame everything on a single pandemic year, yet a documented four-step chain reveals deep roots: 1960s–1970s U.S. federal R&D built early chip leadership; Taiwan's 1987 state-backed TSMC foundry model transformed global manufacturing economics; two decades of cost-driven outsourcing cut U.S. fabrication share from ~37% in 1990 to ~12% by 2020 while concentrating cutting-edge logic fabs in East Asia; and 2020–2022 supply shocks plus geopolitical risk turned long-standing efficiency gains into an urgent national-security debate. Testing *why each link mattered* prevents confusing mere chronological coincidence with genuine historical causation.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-current-event-roots-guided", title: "Trace the roots of a current event: guided practice",
     skillId: S_aivoSocialStudies12CurrentEventRoots, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-current-event-roots","steps"],
@@ -847,10 +734,8 @@ const activities: Activity[] = [
   }, [
     "Trace Steps 2 and 3 of the documented semiconductor chain. Why was the 1987 founding of Taiwan's 'pure-play foundry' model (TSMC) an essential causal link leading to 2020s chip-supply concentration? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace Steps 2 and 3 of the documented semiconductor chain. Why was the 1987 founding of Taiwan's 'pure-play foundry' model (TSMC) an essential causal link leading to 2020s chip-supply concentration? Answer with a single key word, number, tap, or card choice.",
-    "Trace Steps 2 and 3 of the documented semiconductor chain. Why was the 1987 founding of Taiwan's 'pure-play foundry' model (TSMC) an essential causal link leading to 2020s chip-supply concentration? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1960–2025 semiconductor historical chain timeline, primary policy excerpts (1987 TSMC founding context, 2022 CHIPS Act summary), and causal-link verification chart on the desk, trace Steps 2 and 3 of the documented semiconductor chain. Why was the 1987 founding of Taiwan's 'pure-play foundry' model (TSMC) an essential causal link leading to 2020s chip-supply concentration? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-current-event-roots-independent", title: "Trace the roots of a current event: independent check",
     skillId: S_aivoSocialStudies12CurrentEventRoots, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-current-event-roots"],
@@ -860,10 +745,8 @@ const activities: Activity[] = [
   }, [
     "What distinguishes a genuine *historical causal chain* from a simple list of three earlier dates occurring before a current event? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What distinguishes a genuine *historical causal chain* from a simple list of three earlier dates occurring before a current event? Answer with a single key word, number, tap, or card choice.",
-    "What distinguishes a genuine *historical causal chain* from a simple list of three earlier dates occurring before a current event? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1960–2025 semiconductor historical chain timeline, primary policy excerpts (1987 TSMC founding context, 2022 CHIPS Act summary), and causal-link verification chart on the desk, what distinguishes a genuine *historical causal chain* from a simple list of three earlier dates occurring before a current event? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-current-event-roots-match", title: "Trace the roots of a current event: sort and match",
     skillId: S_aivoSocialStudies12CurrentEventRoots, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-current-event-roots"],
@@ -878,10 +761,8 @@ const activities: Activity[] = [
   }, [
     "Sequence and match each historical step in the semiconductor chain to the specific causal role it played. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sequence and match each historical step in the semiconductor chain to the specific causal role it played. Tap, slide, or name each matching pair.",
-    "Sequence and match each historical step in the semiconductor chain to the specific causal role it played. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1960–2025 semiconductor historical chain timeline, primary policy excerpts (1987 TSMC founding context, 2022 CHIPS Act summary), and causal-link verification chart on the desk, sequence and match each historical step in the semiconductor chain to the specific causal role it played. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-current-event-roots-check", title: "Trace the roots of a current event: formative check",
     skillId: S_aivoSocialStudies12CurrentEventRoots, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-current-event-roots","rubric-cards"],
@@ -891,10 +772,8 @@ const activities: Activity[] = [
   }, [
     "Look at the statistic in Step 3: U.S. share of global chip manufacturing fell from ~37% in 1990 to ~12% by 2020 while U.S. firms kept leading in chip design. Why does that distinction matter when analyzing the 2022 CHIPS Act? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the statistic in Step 3: U.S. share of global chip manufacturing fell from ~37% in 1990 to ~12% by 2020 while U.S. firms kept leading in chip design. Why does that distinction matter when analyzing the 2022 CHIPS Act? Answer with a single key word, number, tap, or card choice.",
-    "Look at the statistic in Step 3: U.S. share of global chip manufacturing fell from ~37% in 1990 to ~12% by 2020 while U.S. firms kept leading in chip design. Why does that distinction matter when analyzing the 2022 CHIPS Act? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1960–2025 semiconductor historical chain timeline, primary policy excerpts (1987 TSMC founding context, 2022 CHIPS Act summary), and causal-link verification chart on the desk, look at the statistic in Step 3: U.S. share of global chip manufacturing fell from ~37% in 1990 to ~12% by 2020 while U.S. firms kept leading in chip design. Why does that distinction matter when analyzing the 2022 CHIPS Act? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-current-event-roots-reteach", title: "Trace the roots of a current event: another way in",
     skillId: S_aivoSocialStudies12CurrentEventRoots, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-current-event-roots","steps"],
@@ -903,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "Test every link in a current-event historical chain with the **'Because-of-This' Bridge**: Start with the current event (2022 CHIPS Act), then walk backward at least three documented steps and verify that each link actually connects to the next: *Step 1* (U.S. defense/space R&D built early chip leadership) -> *Step 2* (Taiwan's 1987 pure-play foundry model enabled outsourced production) -> *Step 3* (30 years of fabless outsourcing cut U.S. manufacturing share from 37% to 12% and concentrated cutting-edge fabs in Taiwan) -> *Step 4* (Pandemic shocks + geopolitical risk exposed that bottleneck and sparked 2022 reshoring subsidies). If you can delete a step without weakening the explanation, replace it with a documented link that truly carries causal weight. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test every link in a current-event historical chain with the **'Because-of-This' Bridge**: Start with the current event (2022 CHIPS Act), then walk backward at least three documented steps and verify that each link actually connects to the next: *Step 1* (U.S. defense/space R&D built early chip leadership) -> *Step 2* (Taiwan's 1987 pure-play foundry model enabled outsourced production) -> *Step 3* (30 years of fabless outsourcing cut U.S. manufacturing share from 37% to 12% and concentrated cutting-edge fabs in Taiwan) -> *Step 4* (Pandemic shocks + geopolitical risk exposed that bottleneck and sparked 2022 reshoring subsidies). If you can delete a step without weakening the explanation, replace it with a documented link that truly carries causal weight. Listen or read along; use a key word, tap, or card when ready.",
-    "Test every link in a current-event historical chain with the **'Because-of-This' Bridge**: Start with the current event (2022 CHIPS Act), then walk backward at least three documented steps and verify that each link actually connects to the next: *Step 1* (U.S. defense/space R&D built early chip leadership) -> *Step 2* (Taiwan's 1987 pure-play foundry model enabled outsourced production) -> *Step 3* (30 years of fabless outsourcing cut U.S. manufacturing share from 37% to 12% and concentrated cutting-edge fabs in Taiwan) -> *Step 4* (Pandemic shocks + geopolitical risk exposed that bottleneck and sparked 2022 reshoring subsidies). If you can delete a step without weakening the explanation, replace it with a documented link that truly carries causal weight. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1960–2025 semiconductor historical chain timeline, primary policy excerpts (1987 TSMC founding context, 2022 CHIPS Act summary), and causal-link verification chart mirroring the lesson board while reading aloud; no response is required yet. Say: Test every link in a current-event historical chain with the **'Because-of-This' Bridge**: Start with the current event (2022 CHIPS Act), then walk backward at least three documented steps and verify that each link actually connects to the next: *Step 1* (U.S. defense/space R&D built early chip leadership) -> *Step 2* (Taiwan's 1987 pure-play foundry model enabled outsourced production) -> *Step 3* (30 years of fabless outsourcing cut U.S. manufacturing share from 37% to 12% and concentrated cutting-edge fabs in Taiwan) -> *Step 4* (Pandemic shocks + geopolitical risk exposed that bottleneck and sparked 2022 reshoring subsidies). If you can delete a step without weakening the explanation, replace it with a documented link that truly carries causal weight.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-current-event-roots-transfer", title: "Trace the roots of a current event: current-affairs investigative podcast",
     skillId: S_aivoSocialStudies12CurrentEventRoots, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -917,10 +794,8 @@ const activities: Activity[] = [
   }, [
     "A student podcast traces today's Western U.S. Colorado River water-shortage crisis back through history. Which three-step sequence forms a genuinely documented causal chain? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student podcast traces today's Western U.S. Colorado River water-shortage crisis back through history. Which three-step sequence forms a genuinely documented causal chain? Answer with a single key word, number, tap, or card choice.",
-    "A student podcast traces today's Western U.S. Colorado River water-shortage crisis back through history. Which three-step sequence forms a genuinely documented causal chain? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1960–2025 semiconductor historical chain timeline, primary policy excerpts (1987 TSMC founding context, 2022 CHIPS Act summary), and causal-link verification chart on the desk, a student podcast traces today's Western U.S. Colorado River water-shortage crisis back through history. Which three-step sequence forms a genuinely documented causal chain? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-current-event-roots-show", title: "Trace the roots of a current event: show what you know",
     skillId: S_aivoSocialStudies12CurrentEventRoots, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-current-event-roots","rubric-cards","help-cards"],
@@ -931,10 +806,8 @@ const activities: Activity[] = [
   }, [
     "Which historical brief best traces today's semiconductor industrial-policy debates back through at least three documented causal steps? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which historical brief best traces today's semiconductor industrial-policy debates back through at least three documented causal steps? Answer with a single key word, number, tap, or card choice.",
-    "Which historical brief best traces today's semiconductor industrial-policy debates back through at least three documented causal steps? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1960–2025 semiconductor historical chain timeline, primary policy excerpts (1987 TSMC founding context, 2022 CHIPS Act summary), and causal-link verification chart on the desk, which historical brief best traces today's semiconductor industrial-policy debates back through at least three documented causal steps? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-historiography-shift-instruction", title: "Explain how historical interpretations changed: worked example",
     skillId: S_aivoSocialStudies12HistoriographyShift, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-historiography-shift","steps"],
@@ -943,10 +816,8 @@ const activities: Activity[] = [
   }, [
     "Historiography—the study of how historians' interpretations of the same event change across generations—reveals that history is not a frozen list of dates, but an evidence-driven argument shaped by newly examined archives and the evolving questions scholars ask. Few cases illustrate this more powerfully than Reconstruction (1865–1877). Writing at the height of Jim Crow disenfranchisement, the early-1900s Dunning School relied almost exclusively on white Southern planter accounts to portray multiracial governance as corrupt failure—reinforcing segregationist politics. In 1935, W. E. B. Du Bois marshaled neglected Black convention and legislative evidence to challenge that consensus decades ahead of his peers; then, during and after the Civil Rights Movement, scholars such as John Hope Franklin and Eric Foner mined Freedmen's Bureau archives and Congressional Ku Klux Klan hearings to establish today's evidence-based consensus centering Black agency, public-institution building, and violent overthrow. Follow the worked example step by step; replay or pause any part before continuing.",
     "Historiography—the study of how historians' interpretations of the same event change across generations—reveals that history is not a frozen list of dates, but an evidence-driven argument shaped by newly examined archives and the evolving questions scholars ask. Few cases illustrate this more powerfully than Reconstruction (1865–1877). Writing at the height of Jim Crow disenfranchisement, the early-1900s Dunning School relied almost exclusively on white Southern planter accounts to portray multiracial governance as corrupt failure—reinforcing segregationist politics. In 1935, W. E. B. Du Bois marshaled neglected Black convention and legislative evidence to challenge that consensus decades ahead of his peers; then, during and after the Civil Rights Movement, scholars such as John Hope Franklin and Eric Foner mined Freedmen's Bureau archives and Congressional Ku Klux Klan hearings to establish today's evidence-based consensus centering Black agency, public-institution building, and violent overthrow. Listen or read along; use a key word, tap, or card when ready.",
-    "Historiography—the study of how historians' interpretations of the same event change across generations—reveals that history is not a frozen list of dates, but an evidence-driven argument shaped by newly examined archives and the evolving questions scholars ask. Few cases illustrate this more powerfully than Reconstruction (1865–1877). Writing at the height of Jim Crow disenfranchisement, the early-1900s Dunning School relied almost exclusively on white Southern planter accounts to portray multiracial governance as corrupt failure—reinforcing segregationist politics. In 1935, W. E. B. Du Bois marshaled neglected Black convention and legislative evidence to challenge that consensus decades ahead of his peers; then, during and after the Civil Rights Movement, scholars such as John Hope Franklin and Eric Foner mined Freedmen's Bureau archives and Congressional Ku Klux Klan hearings to establish today's evidence-based consensus centering Black agency, public-institution building, and violent overthrow. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-era Reconstruction historiography comparison packet (Dunning 1907, Du Bois 1935, Foner 1988), primary archive excerpts, and historiography shift tracker mirroring the lesson board while reading aloud; no response is required yet. Say: Historiography—the study of how historians' interpretations of the same event change across generations—reveals that history is not a frozen list of dates, but an evidence-driven argument shaped by newly examined archives and the evolving questions scholars ask. Few cases illustrate this more powerfully than Reconstruction (1865–1877). Writing at the height of Jim Crow disenfranchisement, the early-1900s Dunning School relied almost exclusively on white Southern planter accounts to portray multiracial governance as corrupt failure—reinforcing segregationist politics. In 1935, W. E. B. Du Bois marshaled neglected Black convention and legislative evidence to challenge that consensus decades ahead of his peers; then, during and after the Civil Rights Movement, scholars such as John Hope Franklin and Eric Foner mined Freedmen's Bureau archives and Congressional Ku Klux Klan hearings to establish today's evidence-based consensus centering Black agency, public-institution building, and violent overthrow.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-historiography-shift-guided", title: "Explain how historical interpretations changed: guided practice",
     skillId: S_aivoSocialStudies12HistoriographyShift, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-historiography-shift","steps"],
@@ -956,10 +827,8 @@ const activities: Activity[] = [
   }, [
     "Compare Era 1 (Dunning School) with Era 2 (Du Bois, 1935) and Era 3 (Foner, 1988) in the historiography packet. What TWO forces worked together to overturn the Dunning School's interpretation of Reconstruction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Era 1 (Dunning School) with Era 2 (Du Bois, 1935) and Era 3 (Foner, 1988) in the historiography packet. What TWO forces worked together to overturn the Dunning School's interpretation of Reconstruction? Answer with a single key word, number, tap, or card choice.",
-    "Compare Era 1 (Dunning School) with Era 2 (Du Bois, 1935) and Era 3 (Foner, 1988) in the historiography packet. What TWO forces worked together to overturn the Dunning School's interpretation of Reconstruction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-era Reconstruction historiography comparison packet (Dunning 1907, Du Bois 1935, Foner 1988), primary archive excerpts, and historiography shift tracker on the desk, compare Era 1 (Dunning School) with Era 2 (Du Bois, 1935) and Era 3 (Foner, 1988) in the historiography packet. What TWO forces worked together to overturn the Dunning School's interpretation of Reconstruction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-historiography-shift-independent", title: "Explain how historical interpretations changed: independent check",
     skillId: S_aivoSocialStudies12HistoriographyShift, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-historiography-shift"],
@@ -969,10 +838,8 @@ const activities: Activity[] = [
   }, [
     "Why did W. E. B. Du Bois's 1935 book *Black Reconstruction in America* fail to immediately displace the Dunning School in mainstream white universities despite using rigorous primary evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did W. E. B. Du Bois's 1935 book *Black Reconstruction in America* fail to immediately displace the Dunning School in mainstream white universities despite using rigorous primary evidence? Answer with a single key word, number, tap, or card choice.",
-    "Why did W. E. B. Du Bois's 1935 book *Black Reconstruction in America* fail to immediately displace the Dunning School in mainstream white universities despite using rigorous primary evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-era Reconstruction historiography comparison packet (Dunning 1907, Du Bois 1935, Foner 1988), primary archive excerpts, and historiography shift tracker on the desk, why did W. E. B. Du Bois's 1935 book *Black Reconstruction in America* fail to immediately displace the Dunning School in mainstream white universities despite using rigorous primary evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-historiography-shift-match", title: "Explain how historical interpretations changed: sort and match",
     skillId: S_aivoSocialStudies12HistoriographyShift, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-historiography-shift"],
@@ -987,10 +854,8 @@ const activities: Activity[] = [
   }, [
     "Match each historiographical school or shift to the primary evidence base and historical context that shaped it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each historiographical school or shift to the primary evidence base and historical context that shaped it. Tap, slide, or name each matching pair.",
-    "Match each historiographical school or shift to the primary evidence base and historical context that shaped it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-era Reconstruction historiography comparison packet (Dunning 1907, Du Bois 1935, Foner 1988), primary archive excerpts, and historiography shift tracker on the desk, match each historiographical school or shift to the primary evidence base and historical context that shaped it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-historiography-shift-check", title: "Explain how historical interpretations changed: formative check",
     skillId: S_aivoSocialStudies12HistoriographyShift, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-historiography-shift","rubric-cards"],
@@ -1000,10 +865,8 @@ const activities: Activity[] = [
   }, [
     "Does the dramatic shift from the Dunning School to modern Reconstruction scholarship prove that 'history is just opinion where any claim is equally valid'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Does the dramatic shift from the Dunning School to modern Reconstruction scholarship prove that 'history is just opinion where any claim is equally valid'? Answer with a single key word, number, tap, or card choice.",
-    "Does the dramatic shift from the Dunning School to modern Reconstruction scholarship prove that 'history is just opinion where any claim is equally valid'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-era Reconstruction historiography comparison packet (Dunning 1907, Du Bois 1935, Foner 1988), primary archive excerpts, and historiography shift tracker on the desk, does the dramatic shift from the Dunning School to modern Reconstruction scholarship prove that 'history is just opinion where any claim is equally valid'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-historiography-shift-reteach", title: "Explain how historical interpretations changed: another way in",
     skillId: S_aivoSocialStudies12HistoriographyShift, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-historiography-shift","steps"],
@@ -1012,10 +875,8 @@ const activities: Activity[] = [
   }, [
     "Explain any historiographical shift with a three-link lens: **Old Interpretation** (what earlier historians argued and which sources/biases shaped them—e.g., Dunning School during Jim Crow) -> **Catalysts for Change** (what *new evidence* entered view, like Freedmen's Bureau and Klan-hearing archives, AND what *new questions* society began asking, like Civil Rights scrutiny of Black agency) -> **Revised Interpretation** (how newer scholarship like Du Bois and Foner corrected omissions while remaining accountable to documented proof). Remember: changing interpretations reflect sharper evidence and broader questions—not arbitrary guesswork. Follow the worked example step by step; replay or pause any part before continuing.",
     "Explain any historiographical shift with a three-link lens: **Old Interpretation** (what earlier historians argued and which sources/biases shaped them—e.g., Dunning School during Jim Crow) -> **Catalysts for Change** (what *new evidence* entered view, like Freedmen's Bureau and Klan-hearing archives, AND what *new questions* society began asking, like Civil Rights scrutiny of Black agency) -> **Revised Interpretation** (how newer scholarship like Du Bois and Foner corrected omissions while remaining accountable to documented proof). Remember: changing interpretations reflect sharper evidence and broader questions—not arbitrary guesswork. Listen or read along; use a key word, tap, or card when ready.",
-    "Explain any historiographical shift with a three-link lens: **Old Interpretation** (what earlier historians argued and which sources/biases shaped them—e.g., Dunning School during Jim Crow) -> **Catalysts for Change** (what *new evidence* entered view, like Freedmen's Bureau and Klan-hearing archives, AND what *new questions* society began asking, like Civil Rights scrutiny of Black agency) -> **Revised Interpretation** (how newer scholarship like Du Bois and Foner corrected omissions while remaining accountable to documented proof). Remember: changing interpretations reflect sharper evidence and broader questions—not arbitrary guesswork. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-era Reconstruction historiography comparison packet (Dunning 1907, Du Bois 1935, Foner 1988), primary archive excerpts, and historiography shift tracker mirroring the lesson board while reading aloud; no response is required yet. Say: Explain any historiographical shift with a three-link lens: **Old Interpretation** (what earlier historians argued and which sources/biases shaped them—e.g., Dunning School during Jim Crow) -> **Catalysts for Change** (what *new evidence* entered view, like Freedmen's Bureau and Klan-hearing archives, AND what *new questions* society began asking, like Civil Rights scrutiny of Black agency) -> **Revised Interpretation** (how newer scholarship like Du Bois and Foner corrected omissions while remaining accountable to documented proof). Remember: changing interpretations reflect sharper evidence and broader questions—not arbitrary guesswork.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-historiography-shift-transfer", title: "Explain how historical interpretations changed: university library archive seminar",
     skillId: S_aivoSocialStudies12HistoriographyShift, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -1026,10 +887,8 @@ const activities: Activity[] = [
   }, [
     "Historians studying the 1962 Cuban Missile Crisis initially relied on U.S. memos portraying a mostly controlled crisis; after 1990s declassification of Soviet archives revealed local Soviet commanders in Cuba held tactical nuclear weapons and a submarine officer nearly authorized a nuclear torpedo, interpretations shifted sharply toward emphasizing near-catastrophic miscalculation. What primarily drove this historiographical shift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Historians studying the 1962 Cuban Missile Crisis initially relied on U.S. memos portraying a mostly controlled crisis; after 1990s declassification of Soviet archives revealed local Soviet commanders in Cuba held tactical nuclear weapons and a submarine officer nearly authorized a nuclear torpedo, interpretations shifted sharply toward emphasizing near-catastrophic miscalculation. What primarily drove this historiographical shift? Answer with a single key word, number, tap, or card choice.",
-    "Historians studying the 1962 Cuban Missile Crisis initially relied on U.S. memos portraying a mostly controlled crisis; after 1990s declassification of Soviet archives revealed local Soviet commanders in Cuba held tactical nuclear weapons and a submarine officer nearly authorized a nuclear torpedo, interpretations shifted sharply toward emphasizing near-catastrophic miscalculation. What primarily drove this historiographical shift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-era Reconstruction historiography comparison packet (Dunning 1907, Du Bois 1935, Foner 1988), primary archive excerpts, and historiography shift tracker on the desk, historians studying the 1962 Cuban Missile Crisis initially relied on U.S. memos portraying a mostly controlled crisis; after 1990s declassification of Soviet archives revealed local Soviet commanders in Cuba held tactical nuclear weapons and a submarine officer nearly authorized a nuclear torpedo, interpretations shifted sharply toward emphasizing near-catastrophic miscalculation. What primarily drove this historiographical shift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-historiography-shift-show", title: "Explain how historical interpretations changed: show what you know",
     skillId: S_aivoSocialStudies12HistoriographyShift, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-historiography-shift","rubric-cards","help-cards"],
@@ -1040,10 +899,8 @@ const activities: Activity[] = [
   }, [
     "Which analytical paragraph best explains how historians' interpretation of Reconstruction changed over time and what drove that transformation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which analytical paragraph best explains how historians' interpretation of Reconstruction changed over time and what drove that transformation? Answer with a single key word, number, tap, or card choice.",
-    "Which analytical paragraph best explains how historians' interpretation of Reconstruction changed over time and what drove that transformation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-era Reconstruction historiography comparison packet (Dunning 1907, Du Bois 1935, Foner 1988), primary archive excerpts, and historiography shift tracker on the desk, which analytical paragraph best explains how historians' interpretation of Reconstruction changed over time and what drove that transformation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-map-policy-brief-instruction", title: "Use two spatial sources to defend a policy choice: worked example",
     skillId: S_aivoSocialStudies12MapPolicyBrief, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-map-policy-brief","steps"],
@@ -1052,10 +909,8 @@ const activities: Activity[] = [
   }, [
     "A compelling spatial policy brief integrates at least two independent mapped datasets so decision-makers can see *where physical infrastructure problems intersect with human vulnerability*. Using Millbrook's Water Utility map alone shows where lead pipes sit—Wards 2, 5, and 7—without revealing which blocks house the most infants or low-income renters unable to pay $4,000 for private-side pipe replacement. Pairing that infrastructure layer with the County Public Health and Census renter map makes the policy case unmistakable: Wards 2 and 5 concentrate both 64% of lead pipes AND the highest elevated childhood blood-lead rates (6.8% and 4.9%) alongside high renter shares (72% and 61%). Justifying full public-plus-private replacement starting in Wards 2 and 5—while noting partial-replacement risks and filter bridges—turns raw spatial data into an actionable public-health brief. Follow the worked example step by step; replay or pause any part before continuing.",
     "A compelling spatial policy brief integrates at least two independent mapped datasets so decision-makers can see *where physical infrastructure problems intersect with human vulnerability*. Using Millbrook's Water Utility map alone shows where lead pipes sit—Wards 2, 5, and 7—without revealing which blocks house the most infants or low-income renters unable to pay $4,000 for private-side pipe replacement. Pairing that infrastructure layer with the County Public Health and Census renter map makes the policy case unmistakable: Wards 2 and 5 concentrate both 64% of lead pipes AND the highest elevated childhood blood-lead rates (6.8% and 4.9%) alongside high renter shares (72% and 61%). Justifying full public-plus-private replacement starting in Wards 2 and 5—while noting partial-replacement risks and filter bridges—turns raw spatial data into an actionable public-health brief. Listen or read along; use a key word, tap, or card when ready.",
-    "A compelling spatial policy brief integrates at least two independent mapped datasets so decision-makers can see *where physical infrastructure problems intersect with human vulnerability*. Using Millbrook's Water Utility map alone shows where lead pipes sit—Wards 2, 5, and 7—without revealing which blocks house the most infants or low-income renters unable to pay $4,000 for private-side pipe replacement. Pairing that infrastructure layer with the County Public Health and Census renter map makes the policy case unmistakable: Wards 2 and 5 concentrate both 64% of lead pipes AND the highest elevated childhood blood-lead rates (6.8% and 4.9%) alongside high renter shares (72% and 61%). Justifying full public-plus-private replacement starting in Wards 2 and 5—while noting partial-replacement risks and filter bridges—turns raw spatial data into an actionable public-health brief. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dual-source municipal map brief (pre-1950 lead service-line inventory + pediatric screening & renter-density Census map), and equity-phasing matrix mirroring the lesson board while reading aloud; no response is required yet. Say: A compelling spatial policy brief integrates at least two independent mapped datasets so decision-makers can see *where physical infrastructure problems intersect with human vulnerability*. Using Millbrook's Water Utility map alone shows where lead pipes sit—Wards 2, 5, and 7—without revealing which blocks house the most infants or low-income renters unable to pay $4,000 for private-side pipe replacement. Pairing that infrastructure layer with the County Public Health and Census renter map makes the policy case unmistakable: Wards 2 and 5 concentrate both 64% of lead pipes AND the highest elevated childhood blood-lead rates (6.8% and 4.9%) alongside high renter shares (72% and 61%). Justifying full public-plus-private replacement starting in Wards 2 and 5—while noting partial-replacement risks and filter bridges—turns raw spatial data into an actionable public-health brief.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-map-policy-brief-guided", title: "Use two spatial sources to defend a policy choice: guided practice",
     skillId: S_aivoSocialStudies12MapPolicyBrief, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-map-policy-brief","steps"],
@@ -1065,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "Combine Mapped Data Source 1 (Utility Pipe Inventory) and Mapped Data Source 2 (Public Health & Renter Map). Why does the brief recommend prioritizing Wards 2 and 5 ahead of Ward 7 and funding *both* public-side and private-side replacement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Combine Mapped Data Source 1 (Utility Pipe Inventory) and Mapped Data Source 2 (Public Health & Renter Map). Why does the brief recommend prioritizing Wards 2 and 5 ahead of Ward 7 and funding *both* public-side and private-side replacement? Answer with a single key word, number, tap, or card choice.",
-    "Combine Mapped Data Source 1 (Utility Pipe Inventory) and Mapped Data Source 2 (Public Health & Renter Map). Why does the brief recommend prioritizing Wards 2 and 5 ahead of Ward 7 and funding *both* public-side and private-side replacement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-source municipal map brief (pre-1950 lead service-line inventory + pediatric screening & renter-density Census map), and equity-phasing matrix on the desk, combine Mapped Data Source 1 (Utility Pipe Inventory) and Mapped Data Source 2 (Public Health & Renter Map). Why does the brief recommend prioritizing Wards 2 and 5 ahead of Ward 7 and funding *both* public-side and private-side replacement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-map-policy-brief-independent", title: "Use two spatial sources to defend a policy choice: independent check",
     skillId: S_aivoSocialStudies12MapPolicyBrief, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-map-policy-brief"],
@@ -1078,10 +931,8 @@ const activities: Activity[] = [
   }, [
     "A council member proposes a 'first-come, first-served online application' policy where whichever homeowners pay $3,000 toward their private pipe get priority city replacement first. What inequity do the two mapped sources reveal in that alternative? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A council member proposes a 'first-come, first-served online application' policy where whichever homeowners pay $3,000 toward their private pipe get priority city replacement first. What inequity do the two mapped sources reveal in that alternative? Answer with a single key word, number, tap, or card choice.",
-    "A council member proposes a 'first-come, first-served online application' policy where whichever homeowners pay $3,000 toward their private pipe get priority city replacement first. What inequity do the two mapped sources reveal in that alternative? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-source municipal map brief (pre-1950 lead service-line inventory + pediatric screening & renter-density Census map), and equity-phasing matrix on the desk, a council member proposes a 'first-come, first-served online application' policy where whichever homeowners pay $3,000 toward their private pipe get priority city replacement first. What inequity do the two mapped sources reveal in that alternative? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-map-policy-brief-match", title: "Use two spatial sources to defend a policy choice: sort and match",
     skillId: S_aivoSocialStudies12MapPolicyBrief, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-map-policy-brief"],
@@ -1096,10 +947,8 @@ const activities: Activity[] = [
   }, [
     "Match each element of a map-supported policy brief to its function in defending a public decision. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each element of a map-supported policy brief to its function in defending a public decision. Tap, slide, or name each matching pair.",
-    "Match each element of a map-supported policy brief to its function in defending a public decision. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful dual-source municipal map brief (pre-1950 lead service-line inventory + pediatric screening & renter-density Census map), and equity-phasing matrix on the desk, match each element of a map-supported policy brief to its function in defending a public decision. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-map-policy-brief-check", title: "Use two spatial sources to defend a policy choice: formative check",
     skillId: S_aivoSocialStudies12MapPolicyBrief, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-map-policy-brief","rubric-cards"],
@@ -1109,10 +958,8 @@ const activities: Activity[] = [
   }, [
     "Why should a high-quality map policy brief explicitly state how the city will handle blocks marked 'service-line material unknown' on Source 1's utility map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why should a high-quality map policy brief explicitly state how the city will handle blocks marked 'service-line material unknown' on Source 1's utility map? Answer with a single key word, number, tap, or card choice.",
-    "Why should a high-quality map policy brief explicitly state how the city will handle blocks marked 'service-line material unknown' on Source 1's utility map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-source municipal map brief (pre-1950 lead service-line inventory + pediatric screening & renter-density Census map), and equity-phasing matrix on the desk, why should a high-quality map policy brief explicitly state how the city will handle blocks marked 'service-line material unknown' on Source 1's utility map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-map-policy-brief-reteach", title: "Use two spatial sources to defend a policy choice: another way in",
     skillId: S_aivoSocialStudies12MapPolicyBrief, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-map-policy-brief","steps"],
@@ -1121,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "Every high-school spatial policy brief needs four tight sections: (1) **Decision & Constraint** (e.g., 2,500 lines/year capacity across 18,000 lead pipes); (2) **Evidence from Two Complementary Maps** (Pair a physical/hazard map with a demographic/outcome map—never two copies of the same metric); (3) **Who Is Affected & Tradeoffs** (show clearly why your priority order helps the highest-risk residents first, what interim protection like filters covers Phase 2/3 wards, and why a rival approach like first-come fees misses urgent need); (4) **Data Gaps** (flag missing inspections or outdated census years honestly). Follow the worked example step by step; replay or pause any part before continuing.",
     "Every high-school spatial policy brief needs four tight sections: (1) **Decision & Constraint** (e.g., 2,500 lines/year capacity across 18,000 lead pipes); (2) **Evidence from Two Complementary Maps** (Pair a physical/hazard map with a demographic/outcome map—never two copies of the same metric); (3) **Who Is Affected & Tradeoffs** (show clearly why your priority order helps the highest-risk residents first, what interim protection like filters covers Phase 2/3 wards, and why a rival approach like first-come fees misses urgent need); (4) **Data Gaps** (flag missing inspections or outdated census years honestly). Listen or read along; use a key word, tap, or card when ready.",
-    "Every high-school spatial policy brief needs four tight sections: (1) **Decision & Constraint** (e.g., 2,500 lines/year capacity across 18,000 lead pipes); (2) **Evidence from Two Complementary Maps** (Pair a physical/hazard map with a demographic/outcome map—never two copies of the same metric); (3) **Who Is Affected & Tradeoffs** (show clearly why your priority order helps the highest-risk residents first, what interim protection like filters covers Phase 2/3 wards, and why a rival approach like first-come fees misses urgent need); (4) **Data Gaps** (flag missing inspections or outdated census years honestly). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful dual-source municipal map brief (pre-1950 lead service-line inventory + pediatric screening & renter-density Census map), and equity-phasing matrix mirroring the lesson board while reading aloud; no response is required yet. Say: Every high-school spatial policy brief needs four tight sections: (1) **Decision & Constraint** (e.g., 2,500 lines/year capacity across 18,000 lead pipes); (2) **Evidence from Two Complementary Maps** (Pair a physical/hazard map with a demographic/outcome map—never two copies of the same metric); (3) **Who Is Affected & Tradeoffs** (show clearly why your priority order helps the highest-risk residents first, what interim protection like filters covers Phase 2/3 wards, and why a rival approach like first-come fees misses urgent need); (4) **Data Gaps** (flag missing inspections or outdated census years honestly).",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-map-policy-brief-transfer", title: "Use two spatial sources to defend a policy choice: global coastal flood-adaptation brief",
     skillId: S_aivoSocialStudies12MapPolicyBrief, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -1135,10 +980,8 @@ const activities: Activity[] = [
   }, [
     "An international development agency must prioritize coastal seawall and mangrove-restoration grants across five delta districts. Which pairing of two mapped data sources gives the strongest policy basis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An international development agency must prioritize coastal seawall and mangrove-restoration grants across five delta districts. Which pairing of two mapped data sources gives the strongest policy basis? Answer with a single key word, number, tap, or card choice.",
-    "An international development agency must prioritize coastal seawall and mangrove-restoration grants across five delta districts. Which pairing of two mapped data sources gives the strongest policy basis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-source municipal map brief (pre-1950 lead service-line inventory + pediatric screening & renter-density Census map), and equity-phasing matrix on the desk, an international development agency must prioritize coastal seawall and mangrove-restoration grants across five delta districts. Which pairing of two mapped data sources gives the strongest policy basis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-map-policy-brief-show", title: "Use two spatial sources to defend a policy choice: show what you know",
     skillId: S_aivoSocialStudies12MapPolicyBrief, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-map-policy-brief","rubric-cards","help-cards"],
@@ -1149,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "Which executive summary for Millbrook's policy brief accurately integrates both mapped sources to justify Phase 1 lead-pipe prioritization? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which executive summary for Millbrook's policy brief accurately integrates both mapped sources to justify Phase 1 lead-pipe prioritization? Answer with a single key word, number, tap, or card choice.",
-    "Which executive summary for Millbrook's policy brief accurately integrates both mapped sources to justify Phase 1 lead-pipe prioritization? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful dual-source municipal map brief (pre-1950 lead service-line inventory + pediatric screening & renter-density Census map), and equity-phasing matrix on the desk, which executive summary for Millbrook's policy brief accurately integrates both mapped sources to justify Phase 1 lead-pipe prioritization? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-policy-debate-brief-instruction", title: "Defend an economic policy with comparable evidence: worked example",
     skillId: S_aivoSocialStudies12PolicyDebateBrief, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-policy-debate-brief","steps"],
@@ -1161,10 +1002,8 @@ const activities: Activity[] = [
   }, [
     "Writing a persuasive Grade 12 economic policy brief means arguing a clear recommendation grounded in *comparable empirical evidence* from two credible sources while tackling the sharpest rebuttal head-on rather than dodging it. In the minimum-wage debate, both the nonpartisan CBO model and peer-reviewed border-county studies confirm real earnings gains and poverty reduction for millions of low-wage workers—yet they diverge on employment risk, especially in lower-cost regions where $15 represents a much higher share of local median wages. Whether a writer defends a *regionally indexed* phased increase (balancing CBO's low-cost-region job-loss warning with border-county turnover/wage evidence) or opposes a uniform $15 national floor in favor of an expanded EITC, rigorous economic advocacy checks assumptions explicitly—such as local median-wage ratios, turnover savings, and price pass-through. Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing a persuasive Grade 12 economic policy brief means arguing a clear recommendation grounded in *comparable empirical evidence* from two credible sources while tackling the sharpest rebuttal head-on rather than dodging it. In the minimum-wage debate, both the nonpartisan CBO model and peer-reviewed border-county studies confirm real earnings gains and poverty reduction for millions of low-wage workers—yet they diverge on employment risk, especially in lower-cost regions where $15 represents a much higher share of local median wages. Whether a writer defends a *regionally indexed* phased increase (balancing CBO's low-cost-region job-loss warning with border-county turnover/wage evidence) or opposes a uniform $15 national floor in favor of an expanded EITC, rigorous economic advocacy checks assumptions explicitly—such as local median-wage ratios, turnover savings, and price pass-through. Listen or read along; use a key word, tap, or card when ready.",
-    "Writing a persuasive Grade 12 economic policy brief means arguing a clear recommendation grounded in *comparable empirical evidence* from two credible sources while tackling the sharpest rebuttal head-on rather than dodging it. In the minimum-wage debate, both the nonpartisan CBO model and peer-reviewed border-county studies confirm real earnings gains and poverty reduction for millions of low-wage workers—yet they diverge on employment risk, especially in lower-cost regions where $15 represents a much higher share of local median wages. Whether a writer defends a *regionally indexed* phased increase (balancing CBO's low-cost-region job-loss warning with border-county turnover/wage evidence) or opposes a uniform $15 national floor in favor of an expanded EITC, rigorous economic advocacy checks assumptions explicitly—such as local median-wage ratios, turnover savings, and price pass-through. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-source economic policy debate packet (CBO minimum-wage analysis vs. border-county labor-market studies), empirical comparison sheet, and rebuttal organizer mirroring the lesson board while reading aloud; no response is required yet. Say: Writing a persuasive Grade 12 economic policy brief means arguing a clear recommendation grounded in *comparable empirical evidence* from two credible sources while tackling the sharpest rebuttal head-on rather than dodging it. In the minimum-wage debate, both the nonpartisan CBO model and peer-reviewed border-county studies confirm real earnings gains and poverty reduction for millions of low-wage workers—yet they diverge on employment risk, especially in lower-cost regions where $15 represents a much higher share of local median wages. Whether a writer defends a *regionally indexed* phased increase (balancing CBO's low-cost-region job-loss warning with border-county turnover/wage evidence) or opposes a uniform $15 national floor in favor of an expanded EITC, rigorous economic advocacy checks assumptions explicitly—such as local median-wage ratios, turnover savings, and price pass-through.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-policy-debate-brief-guided", title: "Defend an economic policy with comparable evidence: guided practice",
     skillId: S_aivoSocialStudies12PolicyDebateBrief, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-policy-debate-brief","steps"],
@@ -1174,10 +1013,8 @@ const activities: Activity[] = [
   }, [
     "Compare Source 1 (CBO national model) and Source 2 (border-county empirical studies). What key assumption or regional nuance explains why both credible sources highlight real tradeoffs rather than one simple answer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Source 1 (CBO national model) and Source 2 (border-county empirical studies). What key assumption or regional nuance explains why both credible sources highlight real tradeoffs rather than one simple answer? Answer with a single key word, number, tap, or card choice.",
-    "Compare Source 1 (CBO national model) and Source 2 (border-county empirical studies). What key assumption or regional nuance explains why both credible sources highlight real tradeoffs rather than one simple answer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-source economic policy debate packet (CBO minimum-wage analysis vs. border-county labor-market studies), empirical comparison sheet, and rebuttal organizer on the desk, compare Source 1 (CBO national model) and Source 2 (border-county empirical studies). What key assumption or regional nuance explains why both credible sources highlight real tradeoffs rather than one simple answer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-policy-debate-brief-independent", title: "Defend an economic policy with comparable evidence: independent check",
     skillId: S_aivoSocialStudies12PolicyDebateBrief, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-policy-debate-brief"],
@@ -1187,10 +1024,8 @@ const activities: Activity[] = [
   }, [
     "Suppose you write a policy brief arguing FOR a phased wage increase indexed to regional living costs (e.g., 55% of local median wage rather than one uniform national number). Which rebuttal-response best answers a critic citing CBO's 1.4-million job-loss projection? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose you write a policy brief arguing FOR a phased wage increase indexed to regional living costs (e.g., 55% of local median wage rather than one uniform national number). Which rebuttal-response best answers a critic citing CBO's 1.4-million job-loss projection? Answer with a single key word, number, tap, or card choice.",
-    "Suppose you write a policy brief arguing FOR a phased wage increase indexed to regional living costs (e.g., 55% of local median wage rather than one uniform national number). Which rebuttal-response best answers a critic citing CBO's 1.4-million job-loss projection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-source economic policy debate packet (CBO minimum-wage analysis vs. border-county labor-market studies), empirical comparison sheet, and rebuttal organizer on the desk, suppose you write a policy brief arguing FOR a phased wage increase indexed to regional living costs (e.g., 55% of local median wage rather than one uniform national number). Which rebuttal-response best answers a critic citing CBO's 1.4-million job-loss projection? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-policy-debate-brief-match", title: "Defend an economic policy with comparable evidence: sort and match",
     skillId: S_aivoSocialStudies12PolicyDebateBrief, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-policy-debate-brief"],
@@ -1205,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "Match each economic concept from the minimum-wage debate packet to its analytical role in a policy brief. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each economic concept from the minimum-wage debate packet to its analytical role in a policy brief. Tap, slide, or name each matching pair.",
-    "Match each economic concept from the minimum-wage debate packet to its analytical role in a policy brief. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-source economic policy debate packet (CBO minimum-wage analysis vs. border-county labor-market studies), empirical comparison sheet, and rebuttal organizer on the desk, match each economic concept from the minimum-wage debate packet to its analytical role in a policy brief. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-policy-debate-brief-check", title: "Defend an economic policy with comparable evidence: formative check",
     skillId: S_aivoSocialStudies12PolicyDebateBrief, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-policy-debate-brief","rubric-cards"],
@@ -1218,10 +1051,8 @@ const activities: Activity[] = [
   }, [
     "Now test the opposite side of the debate: suppose a student argues AGAINST a uniform $15 federal minimum wage and favors expanding the federal Earned Income Tax Credit (EITC) instead. What is the strongest *rebuttal* their brief must candidly answer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now test the opposite side of the debate: suppose a student argues AGAINST a uniform $15 federal minimum wage and favors expanding the federal Earned Income Tax Credit (EITC) instead. What is the strongest *rebuttal* their brief must candidly answer? Answer with a single key word, number, tap, or card choice.",
-    "Now test the opposite side of the debate: suppose a student argues AGAINST a uniform $15 federal minimum wage and favors expanding the federal Earned Income Tax Credit (EITC) instead. What is the strongest *rebuttal* their brief must candidly answer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-source economic policy debate packet (CBO minimum-wage analysis vs. border-county labor-market studies), empirical comparison sheet, and rebuttal organizer on the desk, now test the opposite side of the debate: suppose a student argues AGAINST a uniform $15 federal minimum wage and favors expanding the federal Earned Income Tax Credit (EITC) instead. What is the strongest *rebuttal* their brief must candidly answer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-policy-debate-brief-reteach", title: "Defend an economic policy with comparable evidence: another way in",
     skillId: S_aivoSocialStudies12PolicyDebateBrief, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-policy-debate-brief","steps"],
@@ -1230,10 +1061,8 @@ const activities: Activity[] = [
   }, [
     "Build any high-school economic policy brief in four disciplined moves: (1) **Clear Thesis**—state one specific, testable policy recommendation (e.g., phased regionally indexed wage floor OR expanded EITC instead of a uniform mandate); (2) **Two Credible Sources Compared Fairly**—cite concrete metrics from both a macro/fiscal estimate (like CBO) and empirical field evidence (like border-county studies); (3) **Inspect Assumptions**—ask what changes the outcome (local median wages, consumer price pass-through, fiscal cost); (4) **Direct Rebuttal**—state the strongest challenge to your side in plain terms and answer it with evidence or a design refinement. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build any high-school economic policy brief in four disciplined moves: (1) **Clear Thesis**—state one specific, testable policy recommendation (e.g., phased regionally indexed wage floor OR expanded EITC instead of a uniform mandate); (2) **Two Credible Sources Compared Fairly**—cite concrete metrics from both a macro/fiscal estimate (like CBO) and empirical field evidence (like border-county studies); (3) **Inspect Assumptions**—ask what changes the outcome (local median wages, consumer price pass-through, fiscal cost); (4) **Direct Rebuttal**—state the strongest challenge to your side in plain terms and answer it with evidence or a design refinement. Listen or read along; use a key word, tap, or card when ready.",
-    "Build any high-school economic policy brief in four disciplined moves: (1) **Clear Thesis**—state one specific, testable policy recommendation (e.g., phased regionally indexed wage floor OR expanded EITC instead of a uniform mandate); (2) **Two Credible Sources Compared Fairly**—cite concrete metrics from both a macro/fiscal estimate (like CBO) and empirical field evidence (like border-county studies); (3) **Inspect Assumptions**—ask what changes the outcome (local median wages, consumer price pass-through, fiscal cost); (4) **Direct Rebuttal**—state the strongest challenge to your side in plain terms and answer it with evidence or a design refinement. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-source economic policy debate packet (CBO minimum-wage analysis vs. border-county labor-market studies), empirical comparison sheet, and rebuttal organizer mirroring the lesson board while reading aloud; no response is required yet. Say: Build any high-school economic policy brief in four disciplined moves: (1) **Clear Thesis**—state one specific, testable policy recommendation (e.g., phased regionally indexed wage floor OR expanded EITC instead of a uniform mandate); (2) **Two Credible Sources Compared Fairly**—cite concrete metrics from both a macro/fiscal estimate (like CBO) and empirical field evidence (like border-county studies); (3) **Inspect Assumptions**—ask what changes the outcome (local median wages, consumer price pass-through, fiscal cost); (4) **Direct Rebuttal**—state the strongest challenge to your side in plain terms and answer it with evidence or a design refinement.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-policy-debate-brief-transfer", title: "Defend an economic policy with comparable evidence: city housing-policy public hearing",
     skillId: S_aivoSocialStudies12PolicyDebateBrief, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -1244,10 +1073,8 @@ const activities: Activity[] = [
   }, [
     "A city debates strict rent-control caps versus zoning reform to allow more apartments. Using the two-source economic brief standard, which argument demonstrates the strongest assumption-aware defense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city debates strict rent-control caps versus zoning reform to allow more apartments. Using the two-source economic brief standard, which argument demonstrates the strongest assumption-aware defense? Answer with a single key word, number, tap, or card choice.",
-    "A city debates strict rent-control caps versus zoning reform to allow more apartments. Using the two-source economic brief standard, which argument demonstrates the strongest assumption-aware defense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-source economic policy debate packet (CBO minimum-wage analysis vs. border-county labor-market studies), empirical comparison sheet, and rebuttal organizer on the desk, a city debates strict rent-control caps versus zoning reform to allow more apartments. Using the two-source economic brief standard, which argument demonstrates the strongest assumption-aware defense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-policy-debate-brief-show", title: "Defend an economic policy with comparable evidence: show what you know",
     skillId: S_aivoSocialStudies12PolicyDebateBrief, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-policy-debate-brief","rubric-cards","help-cards"],
@@ -1258,10 +1085,8 @@ const activities: Activity[] = [
   }, [
     "Which executive thesis and rebuttal for an economic policy brief best satisfies high-school C3 standards using both credible sources from the packet? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which executive thesis and rebuttal for an economic policy brief best satisfies high-school C3 standards using both credible sources from the packet? Answer with a single key word, number, tap, or card choice.",
-    "Which executive thesis and rebuttal for an economic policy brief best satisfies high-school C3 standards using both credible sources from the packet? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-source economic policy debate packet (CBO minimum-wage analysis vs. border-county labor-market studies), empirical comparison sheet, and rebuttal organizer on the desk, which executive thesis and rebuttal for an economic policy brief best satisfies high-school C3 standards using both credible sources from the packet? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-post-grad-plan-instruction", title: "Make a workable financial plan for after graduation: worked example",
     skillId: S_aivoSocialStudies12PostGradPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-post-grad-plan","steps"],
@@ -1270,10 +1095,8 @@ const activities: Activity[] = [
   }, [
     "A workable post-graduation financial plan does not rely on wishful thinking—it proves *feasibility* month by month using real after-tax take-home pay. Start by verifying the true monthly surplus after fixed essentials, minimum debt obligations, and a realistic personal allowance ($3,400 - $2,370 - $330 = $700/month for Jordan). Next, sequence priorities deliberately so they reinforce one another: (1) build a starter emergency buffer ($2,100 in 3 months) so one flat tire or medical copay does not force new credit-card borrowing; (2) pay down debt in highest-APR order (the *debt avalanche*—attacking the 22% credit card before the 5% student loan while never missing any minimum payment); and (3) roll freed debt payments directly into a concrete, time-bound savings target ($3,600 in ~5 months) and full 3-month reserve. Follow the worked example step by step; replay or pause any part before continuing.",
     "A workable post-graduation financial plan does not rely on wishful thinking—it proves *feasibility* month by month using real after-tax take-home pay. Start by verifying the true monthly surplus after fixed essentials, minimum debt obligations, and a realistic personal allowance ($3,400 - $2,370 - $330 = $700/month for Jordan). Next, sequence priorities deliberately so they reinforce one another: (1) build a starter emergency buffer ($2,100 in 3 months) so one flat tire or medical copay does not force new credit-card borrowing; (2) pay down debt in highest-APR order (the *debt avalanche*—attacking the 22% credit card before the 5% student loan while never missing any minimum payment); and (3) roll freed debt payments directly into a concrete, time-bound savings target ($3,600 in ~5 months) and full 3-month reserve. Listen or read along; use a key word, tap, or card when ready.",
-    "A workable post-graduation financial plan does not rely on wishful thinking—it proves *feasibility* month by month using real after-tax take-home pay. Start by verifying the true monthly surplus after fixed essentials, minimum debt obligations, and a realistic personal allowance ($3,400 - $2,370 - $330 = $700/month for Jordan). Next, sequence priorities deliberately so they reinforce one another: (1) build a starter emergency buffer ($2,100 in 3 months) so one flat tire or medical copay does not force new credit-card borrowing; (2) pay down debt in highest-APR order (the *debt avalanche*—attacking the 22% credit card before the 5% student loan while never missing any minimum payment); and (3) roll freed debt payments directly into a concrete, time-bound savings target ($3,600 in ~5 months) and full 3-month reserve. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful post-graduation monthly cash-flow worksheet, debt-avalanche versus snowball payoff table, and milestone feasibility timeline mirroring the lesson board while reading aloud; no response is required yet. Say: A workable post-graduation financial plan does not rely on wishful thinking—it proves *feasibility* month by month using real after-tax take-home pay. Start by verifying the true monthly surplus after fixed essentials, minimum debt obligations, and a realistic personal allowance ($3,400 - $2,370 - $330 = $700/month for Jordan). Next, sequence priorities deliberately so they reinforce one another: (1) build a starter emergency buffer ($2,100 in 3 months) so one flat tire or medical copay does not force new credit-card borrowing; (2) pay down debt in highest-APR order (the *debt avalanche*—attacking the 22% credit card before the 5% student loan while never missing any minimum payment); and (3) roll freed debt payments directly into a concrete, time-bound savings target ($3,600 in ~5 months) and full 3-month reserve.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-post-grad-plan-guided", title: "Make a workable financial plan for after graduation: guided practice",
     skillId: S_aivoSocialStudies12PostGradPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-post-grad-plan","steps"],
@@ -1283,10 +1106,8 @@ const activities: Activity[] = [
   }, [
     "Verify Jordan's monthly cash flow and Phase 1 sequence in the financial plan. Why does Jordan fund a $2,100 starter emergency fund in Months 1–3 *before* throwing the entire $700 surplus at debt? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Verify Jordan's monthly cash flow and Phase 1 sequence in the financial plan. Why does Jordan fund a $2,100 starter emergency fund in Months 1–3 *before* throwing the entire $700 surplus at debt? Answer with a single key word, number, tap, or card choice.",
-    "Verify Jordan's monthly cash flow and Phase 1 sequence in the financial plan. Why does Jordan fund a $2,100 starter emergency fund in Months 1–3 *before* throwing the entire $700 surplus at debt? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful post-graduation monthly cash-flow worksheet, debt-avalanche versus snowball payoff table, and milestone feasibility timeline on the desk, verify Jordan's monthly cash flow and Phase 1 sequence in the financial plan. Why does Jordan fund a $2,100 starter emergency fund in Months 1–3 *before* throwing the entire $700 surplus at debt? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-post-grad-plan-independent", title: "Make a workable financial plan for after graduation: independent check",
     skillId: S_aivoSocialStudies12PostGradPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-post-grad-plan"],
@@ -1296,10 +1117,8 @@ const activities: Activity[] = [
   }, [
     "In Phase 2, Jordan has two debts: a $2,400 credit card at 22% APR and a $12,000 federal student loan at 5% APR. Following the *debt-avalanche* payoff order to minimize total interest cost, what should Jordan do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Phase 2, Jordan has two debts: a $2,400 credit card at 22% APR and a $12,000 federal student loan at 5% APR. Following the *debt-avalanche* payoff order to minimize total interest cost, what should Jordan do? Answer with a single key word, number, tap, or card choice.",
-    "In Phase 2, Jordan has two debts: a $2,400 credit card at 22% APR and a $12,000 federal student loan at 5% APR. Following the *debt-avalanche* payoff order to minimize total interest cost, what should Jordan do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful post-graduation monthly cash-flow worksheet, debt-avalanche versus snowball payoff table, and milestone feasibility timeline on the desk, in Phase 2, Jordan has two debts: a $2,400 credit card at 22% APR and a $12,000 federal student loan at 5% APR. Following the *debt-avalanche* payoff order to minimize total interest cost, what should Jordan do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-post-grad-plan-match", title: "Make a workable financial plan for after graduation: sort and match",
     skillId: S_aivoSocialStudies12PostGradPlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-post-grad-plan"],
@@ -1314,10 +1133,8 @@ const activities: Activity[] = [
   }, [
     "Match each phase or rule in Jordan's post-graduation financial plan to the financial risk it solves. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each phase or rule in Jordan's post-graduation financial plan to the financial risk it solves. Tap, slide, or name each matching pair.",
-    "Match each phase or rule in Jordan's post-graduation financial plan to the financial risk it solves. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful post-graduation monthly cash-flow worksheet, debt-avalanche versus snowball payoff table, and milestone feasibility timeline on the desk, match each phase or rule in Jordan's post-graduation financial plan to the financial risk it solves. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-post-grad-plan-check", title: "Make a workable financial plan for after graduation: formative check",
     skillId: S_aivoSocialStudies12PostGradPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-post-grad-plan","rubric-cards"],
@@ -1327,10 +1144,8 @@ const activities: Activity[] = [
   }, [
     "Suppose Jordan's rent rises by $150/month when signing the lease, shrinking the monthly surplus from $700 to $550. How does a workable financial plan adapt cleanly without collapsing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose Jordan's rent rises by $150/month when signing the lease, shrinking the monthly surplus from $700 to $550. How does a workable financial plan adapt cleanly without collapsing? Answer with a single key word, number, tap, or card choice.",
-    "Suppose Jordan's rent rises by $150/month when signing the lease, shrinking the monthly surplus from $700 to $550. How does a workable financial plan adapt cleanly without collapsing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful post-graduation monthly cash-flow worksheet, debt-avalanche versus snowball payoff table, and milestone feasibility timeline on the desk, suppose Jordan's rent rises by $150/month when signing the lease, shrinking the monthly surplus from $700 to $550. How does a workable financial plan adapt cleanly without collapsing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-post-grad-plan-reteach", title: "Make a workable financial plan for after graduation: another way in",
     skillId: S_aivoSocialStudies12PostGradPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-post-grad-plan","steps"],
@@ -1339,10 +1154,8 @@ const activities: Activity[] = [
   }, [
     "Test any post-graduation financial plan with the **4-Step Feasibility Ladder**: **Step 1 (Honest Net Cash Flow)**: Take-Home Pay minus Essentials, Minimum Debts, and Realistic Personal Spending = True Monthly Surplus. **Step 2 (Shock Absorber)**: Park 1–3 months of surplus into a starter FDIC emergency fund before aggressive payoff. **Step 3 (Smart Debt Order)**: Stay current on EVERY minimum payment, then attack highest-APR debt first (avalanche saves the most interest; snowball targets smallest balance if motivation is the priority—and here Jordan's 22% card is BOTH highest-APR and smallest!). **Step 4 (Dated Savings Goal)**: Divide your target dollar goal by monthly surplus to prove the exact month it finishes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test any post-graduation financial plan with the **4-Step Feasibility Ladder**: **Step 1 (Honest Net Cash Flow)**: Take-Home Pay minus Essentials, Minimum Debts, and Realistic Personal Spending = True Monthly Surplus. **Step 2 (Shock Absorber)**: Park 1–3 months of surplus into a starter FDIC emergency fund before aggressive payoff. **Step 3 (Smart Debt Order)**: Stay current on EVERY minimum payment, then attack highest-APR debt first (avalanche saves the most interest; snowball targets smallest balance if motivation is the priority—and here Jordan's 22% card is BOTH highest-APR and smallest!). **Step 4 (Dated Savings Goal)**: Divide your target dollar goal by monthly surplus to prove the exact month it finishes. Listen or read along; use a key word, tap, or card when ready.",
-    "Test any post-graduation financial plan with the **4-Step Feasibility Ladder**: **Step 1 (Honest Net Cash Flow)**: Take-Home Pay minus Essentials, Minimum Debts, and Realistic Personal Spending = True Monthly Surplus. **Step 2 (Shock Absorber)**: Park 1–3 months of surplus into a starter FDIC emergency fund before aggressive payoff. **Step 3 (Smart Debt Order)**: Stay current on EVERY minimum payment, then attack highest-APR debt first (avalanche saves the most interest; snowball targets smallest balance if motivation is the priority—and here Jordan's 22% card is BOTH highest-APR and smallest!). **Step 4 (Dated Savings Goal)**: Divide your target dollar goal by monthly surplus to prove the exact month it finishes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful post-graduation monthly cash-flow worksheet, debt-avalanche versus snowball payoff table, and milestone feasibility timeline mirroring the lesson board while reading aloud; no response is required yet. Say: Test any post-graduation financial plan with the **4-Step Feasibility Ladder**: **Step 1 (Honest Net Cash Flow)**: Take-Home Pay minus Essentials, Minimum Debts, and Realistic Personal Spending = True Monthly Surplus. **Step 2 (Shock Absorber)**: Park 1–3 months of surplus into a starter FDIC emergency fund before aggressive payoff. **Step 3 (Smart Debt Order)**: Stay current on EVERY minimum payment, then attack highest-APR debt first (avalanche saves the most interest; snowball targets smallest balance if motivation is the priority—and here Jordan's 22% card is BOTH highest-APR and smallest!). **Step 4 (Dated Savings Goal)**: Divide your target dollar goal by monthly surplus to prove the exact month it finishes.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-post-grad-plan-transfer", title: "Make a workable financial plan for after graduation: moving into a first shared apartment",
     skillId: S_aivoSocialStudies12PostGradPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -1353,10 +1166,8 @@ const activities: Activity[] = [
   }, [
     "A graduate earning $2,900 net/month spends $2,150 on essentials and minimums plus $250 personal ($500 surplus). They want a $1,500 emergency fund, to pay off a $1,000 card at 24% APR (min $40), and save $2,000 for a reliable used-car down payment. Which timeline is mathematically feasible? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A graduate earning $2,900 net/month spends $2,150 on essentials and minimums plus $250 personal ($500 surplus). They want a $1,500 emergency fund, to pay off a $1,000 card at 24% APR (min $40), and save $2,000 for a reliable used-car down payment. Which timeline is mathematically feasible? Answer with a single key word, number, tap, or card choice.",
-    "A graduate earning $2,900 net/month spends $2,150 on essentials and minimums plus $250 personal ($500 surplus). They want a $1,500 emergency fund, to pay off a $1,000 card at 24% APR (min $40), and save $2,000 for a reliable used-car down payment. Which timeline is mathematically feasible? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful post-graduation monthly cash-flow worksheet, debt-avalanche versus snowball payoff table, and milestone feasibility timeline on the desk, a graduate earning $2,900 net/month spends $2,150 on essentials and minimums plus $250 personal ($500 surplus). They want a $1,500 emergency fund, to pay off a $1,000 card at 24% APR (min $40), and save $2,000 for a reliable used-car down payment. Which timeline is mathematically feasible? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-post-grad-plan-show", title: "Make a workable financial plan for after graduation: show what you know",
     skillId: S_aivoSocialStudies12PostGradPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-post-grad-plan","rubric-cards","help-cards"],
@@ -1367,10 +1178,8 @@ const activities: Activity[] = [
   }, [
     "Which summary best demonstrates a workable, mathematically verified post-graduation financial plan for Jordan ($3,400 net pay, $2,370 essentials/minimums, $330 personal, $700 surplus)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which summary best demonstrates a workable, mathematically verified post-graduation financial plan for Jordan ($3,400 net pay, $2,370 essentials/minimums, $330 personal, $700 surplus)? Answer with a single key word, number, tap, or card choice.",
-    "Which summary best demonstrates a workable, mathematically verified post-graduation financial plan for Jordan ($3,400 net pay, $2,370 essentials/minimums, $330 personal, $700 surplus)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful post-graduation monthly cash-flow worksheet, debt-avalanche versus snowball payoff table, and milestone feasibility timeline on the desk, which summary best demonstrates a workable, mathematically verified post-graduation financial plan for Jordan ($3,400 net pay, $2,370 essentials/minimums, $330 personal, $700 surplus)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-sample-1040-instruction", title: "Complete a practice federal return: worked example",
     skillId: S_aivoSocialStudies12Sample1040, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-sample-1040","steps"],
@@ -1379,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Filing a basic federal Form 1040 for a single worker with one W-2 and the standard deduction is a straightforward reconciliation between two numbers: *total federal income tax you actually owe for the year* (Line 16) versus *federal income tax already withheld from your paychecks* (Line 25a, copied from W-2 Box 2). Starting with Alex Rivera's fictional W-2, copy Box 1 wages ($36,600) to Line 1a, subtract the single standard deduction ($14,600 on Line 12) to reach $22,000 taxable income (Line 15), and compute progressive bracket tax ($2,408 on Line 16). Comparing Line 25a ($2,800 already withheld) against Line 16 ($2,408 owed) shows Alex overpaid by $392—producing a $392 refund (Line 34), which is a return of Alex's own over-withheld wages rather than a government bonus. Follow the worked example step by step; replay or pause any part before continuing.",
     "Filing a basic federal Form 1040 for a single worker with one W-2 and the standard deduction is a straightforward reconciliation between two numbers: *total federal income tax you actually owe for the year* (Line 16) versus *federal income tax already withheld from your paychecks* (Line 25a, copied from W-2 Box 2). Starting with Alex Rivera's fictional W-2, copy Box 1 wages ($36,600) to Line 1a, subtract the single standard deduction ($14,600 on Line 12) to reach $22,000 taxable income (Line 15), and compute progressive bracket tax ($2,408 on Line 16). Comparing Line 25a ($2,800 already withheld) against Line 16 ($2,408 owed) shows Alex overpaid by $392—producing a $392 refund (Line 34), which is a return of Alex's own over-withheld wages rather than a government bonus. Listen or read along; use a key word, tap, or card when ready.",
-    "Filing a basic federal Form 1040 for a single worker with one W-2 and the standard deduction is a straightforward reconciliation between two numbers: *total federal income tax you actually owe for the year* (Line 16) versus *federal income tax already withheld from your paychecks* (Line 25a, copied from W-2 Box 2). Starting with Alex Rivera's fictional W-2, copy Box 1 wages ($36,600) to Line 1a, subtract the single standard deduction ($14,600 on Line 12) to reach $22,000 taxable income (Line 15), and compute progressive bracket tax ($2,408 on Line 16). Comparing Line 25a ($2,800 already withheld) against Line 16 ($2,408 owed) shows Alex overpaid by $392—producing a $392 refund (Line 34), which is a return of Alex's own over-withheld wages rather than a government bonus. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional W-2 wage statement, simplified practice Form 1040 worksheet, and single-filer standard-deduction tax table mirroring the lesson board while reading aloud; no response is required yet. Say: Filing a basic federal Form 1040 for a single worker with one W-2 and the standard deduction is a straightforward reconciliation between two numbers: *total federal income tax you actually owe for the year* (Line 16) versus *federal income tax already withheld from your paychecks* (Line 25a, copied from W-2 Box 2). Starting with Alex Rivera's fictional W-2, copy Box 1 wages ($36,600) to Line 1a, subtract the single standard deduction ($14,600 on Line 12) to reach $22,000 taxable income (Line 15), and compute progressive bracket tax ($2,408 on Line 16). Comparing Line 25a ($2,800 already withheld) against Line 16 ($2,408 owed) shows Alex overpaid by $392—producing a $392 refund (Line 34), which is a return of Alex's own over-withheld wages rather than a government bonus.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-sample-1040-guided", title: "Complete a practice federal return: guided practice",
     skillId: S_aivoSocialStudies12Sample1040, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-sample-1040","steps"],
@@ -1392,10 +1199,8 @@ const activities: Activity[] = [
   }, [
     "Trace Lines 16, 25a, and 34 on Alex Rivera's practice Form 1040. Why does Alex receive a $392 refund instead of owing money on April 15? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace Lines 16, 25a, and 34 on Alex Rivera's practice Form 1040. Why does Alex receive a $392 refund instead of owing money on April 15? Answer with a single key word, number, tap, or card choice.",
-    "Trace Lines 16, 25a, and 34 on Alex Rivera's practice Form 1040. Why does Alex receive a $392 refund instead of owing money on April 15? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional W-2 wage statement, simplified practice Form 1040 worksheet, and single-filer standard-deduction tax table on the desk, trace Lines 16, 25a, and 34 on Alex Rivera's practice Form 1040. Why does Alex receive a $392 refund instead of owing money on April 15? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-sample-1040-independent", title: "Complete a practice federal return: independent check",
     skillId: S_aivoSocialStudies12Sample1040, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-sample-1040"],
@@ -1405,10 +1210,8 @@ const activities: Activity[] = [
   }, [
     "Now complete the same practice Form 1040 for fictional single filer Maya Chen: W-2 Box 1 Wages = $44,600; W-2 Box 2 Federal Tax Withheld = $3,100; Standard Deduction = $14,600 (brackets: 10% up to $11,600; 12% on $11,601–$47,150). What are Maya's Line 15 taxable income, Line 16 tax, and final refund or balance due? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now complete the same practice Form 1040 for fictional single filer Maya Chen: W-2 Box 1 Wages = $44,600; W-2 Box 2 Federal Tax Withheld = $3,100; Standard Deduction = $14,600 (brackets: 10% up to $11,600; 12% on $11,601–$47,150). What are Maya's Line 15 taxable income, Line 16 tax, and final refund or balance due? Answer with a single key word, number, tap, or card choice.",
-    "Now complete the same practice Form 1040 for fictional single filer Maya Chen: W-2 Box 1 Wages = $44,600; W-2 Box 2 Federal Tax Withheld = $3,100; Standard Deduction = $14,600 (brackets: 10% up to $11,600; 12% on $11,601–$47,150). What are Maya's Line 15 taxable income, Line 16 tax, and final refund or balance due? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional W-2 wage statement, simplified practice Form 1040 worksheet, and single-filer standard-deduction tax table on the desk, now complete the same practice Form 1040 for fictional single filer Maya Chen: W-2 Box 1 Wages = $44,600; W-2 Box 2 Federal Tax Withheld = $3,100; Standard Deduction = $14,600 (brackets: 10% up to $11,600; 12% on $11,601–$47,150). What are Maya's Line 15 taxable income, Line 16 tax, and final refund or balance due? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-sample-1040-match", title: "Complete a practice federal return: sort and match",
     skillId: S_aivoSocialStudies12Sample1040, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-sample-1040"],
@@ -1423,10 +1226,8 @@ const activities: Activity[] = [
   }, [
     "Match each simplified Form 1040 line to the exact W-2 source or calculation that populates it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each simplified Form 1040 line to the exact W-2 source or calculation that populates it. Tap, slide, or name each matching pair.",
-    "Match each simplified Form 1040 line to the exact W-2 source or calculation that populates it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fictional W-2 wage statement, simplified practice Form 1040 worksheet, and single-filer standard-deduction tax table on the desk, match each simplified Form 1040 line to the exact W-2 source or calculation that populates it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-sample-1040-check", title: "Complete a practice federal return: formative check",
     skillId: S_aivoSocialStudies12Sample1040, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-sample-1040","rubric-cards"],
@@ -1436,10 +1237,8 @@ const activities: Activity[] = [
   }, [
     "A coworker celebrates getting a $2,400 federal tax refund and says, 'I paid way less tax this year than my friend who only got a $100 refund—even though we earned the exact same $42,000 salary and both took the standard deduction.' What misconception is the coworker holding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A coworker celebrates getting a $2,400 federal tax refund and says, 'I paid way less tax this year than my friend who only got a $100 refund—even though we earned the exact same $42,000 salary and both took the standard deduction.' What misconception is the coworker holding? Answer with a single key word, number, tap, or card choice.",
-    "A coworker celebrates getting a $2,400 federal tax refund and says, 'I paid way less tax this year than my friend who only got a $100 refund—even though we earned the exact same $42,000 salary and both took the standard deduction.' What misconception is the coworker holding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional W-2 wage statement, simplified practice Form 1040 worksheet, and single-filer standard-deduction tax table on the desk, a coworker celebrates getting a $2,400 federal tax refund and says, 'I paid way less tax this year than my friend who only got a $100 refund—even though we earned the exact same $42,000 salary and both took the standard deduction.' What misconception is the coworker holding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-sample-1040-reteach", title: "Complete a practice federal return: another way in",
     skillId: S_aivoSocialStudies12Sample1040, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-sample-1040","steps"],
@@ -1448,10 +1247,8 @@ const activities: Activity[] = [
   }, [
     "Follow a clean five-box pipeline on a basic Form 1040 (always using fictional names and zero real SSNs in practice!): **Box 1 -> Line 1a** (Gross Wages) -> subtract **Line 12** ($14,600 Standard Deduction) = **Line 15** (Taxable Income) -> slice through brackets = **Line 16** (Actual Tax Owed). Then bring in **W-2 Box 2 -> Line 25a** (Tax Already Paid via Paychecks). Compare Line 25a vs. Line 16: if **Withheld > Tax**, you overpaid and get a **Refund (Line 34)**; if **Withheld < Tax**, you underpaid and pay the **Balance Due (Line 37)** by the filing deadline. Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow a clean five-box pipeline on a basic Form 1040 (always using fictional names and zero real SSNs in practice!): **Box 1 -> Line 1a** (Gross Wages) -> subtract **Line 12** ($14,600 Standard Deduction) = **Line 15** (Taxable Income) -> slice through brackets = **Line 16** (Actual Tax Owed). Then bring in **W-2 Box 2 -> Line 25a** (Tax Already Paid via Paychecks). Compare Line 25a vs. Line 16: if **Withheld > Tax**, you overpaid and get a **Refund (Line 34)**; if **Withheld < Tax**, you underpaid and pay the **Balance Due (Line 37)** by the filing deadline. Listen or read along; use a key word, tap, or card when ready.",
-    "Follow a clean five-box pipeline on a basic Form 1040 (always using fictional names and zero real SSNs in practice!): **Box 1 -> Line 1a** (Gross Wages) -> subtract **Line 12** ($14,600 Standard Deduction) = **Line 15** (Taxable Income) -> slice through brackets = **Line 16** (Actual Tax Owed). Then bring in **W-2 Box 2 -> Line 25a** (Tax Already Paid via Paychecks). Compare Line 25a vs. Line 16: if **Withheld > Tax**, you overpaid and get a **Refund (Line 34)**; if **Withheld < Tax**, you underpaid and pay the **Balance Due (Line 37)** by the filing deadline. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional W-2 wage statement, simplified practice Form 1040 worksheet, and single-filer standard-deduction tax table mirroring the lesson board while reading aloud; no response is required yet. Say: Follow a clean five-box pipeline on a basic Form 1040 (always using fictional names and zero real SSNs in practice!): **Box 1 -> Line 1a** (Gross Wages) -> subtract **Line 12** ($14,600 Standard Deduction) = **Line 15** (Taxable Income) -> slice through brackets = **Line 16** (Actual Tax Owed). Then bring in **W-2 Box 2 -> Line 25a** (Tax Already Paid via Paychecks). Compare Line 25a vs. Line 16: if **Withheld > Tax**, you overpaid and get a **Refund (Line 34)**; if **Withheld < Tax**, you underpaid and pay the **Balance Due (Line 37)** by the filing deadline.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-sample-1040-transfer", title: "Complete a practice federal return: first-year job W-4 withholding check",
     skillId: S_aivoSocialStudies12Sample1040, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -1462,10 +1259,8 @@ const activities: Activity[] = [
   }, [
     "After filing a first-year practice return showing a $900 balance due because too little federal tax was withheld from each paycheck, what proactive adjustment can a worker make with their employer for the upcoming year? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After filing a first-year practice return showing a $900 balance due because too little federal tax was withheld from each paycheck, what proactive adjustment can a worker make with their employer for the upcoming year? Answer with a single key word, number, tap, or card choice.",
-    "After filing a first-year practice return showing a $900 balance due because too little federal tax was withheld from each paycheck, what proactive adjustment can a worker make with their employer for the upcoming year? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional W-2 wage statement, simplified practice Form 1040 worksheet, and single-filer standard-deduction tax table on the desk, after filing a first-year practice return showing a $900 balance due because too little federal tax was withheld from each paycheck, what proactive adjustment can a worker make with their employer for the upcoming year? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-sample-1040-show", title: "Complete a practice federal return: show what you know",
     skillId: S_aivoSocialStudies12Sample1040, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-sample-1040","rubric-cards","help-cards"],
@@ -1476,10 +1271,8 @@ const activities: Activity[] = [
   }, [
     "A fictional single filer's W-2 shows Box 1 Wages = $32,600 and Box 2 Withheld = $2,150. Using the $14,600 standard deduction and brackets (10% up to $11,600; 12% above $11,600), which completed Form 1040 reconciliation is exact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fictional single filer's W-2 shows Box 1 Wages = $32,600 and Box 2 Withheld = $2,150. Using the $14,600 standard deduction and brackets (10% up to $11,600; 12% above $11,600), which completed Form 1040 reconciliation is exact? Answer with a single key word, number, tap, or card choice.",
-    "A fictional single filer's W-2 shows Box 1 Wages = $32,600 and Box 2 Withheld = $2,150. Using the $14,600 standard deduction and brackets (10% up to $11,600; 12% above $11,600), which completed Form 1040 reconciliation is exact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional W-2 wage statement, simplified practice Form 1040 worksheet, and single-filer standard-deduction tax table on the desk, a fictional single filer's W-2 shows Box 1 Wages = $32,600 and Box 2 Withheld = $2,150. Using the $14,600 standard deduction and brackets (10% up to $11,600; 12% above $11,600), which completed Form 1040 reconciliation is exact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-voter-registration-run-instruction", title: "Rehearse voter registration and a ballot: worked example",
     skillId: S_aivoSocialStudies12VoterRegistrationRun, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-voter-registration-run","steps"],
@@ -1488,10 +1281,8 @@ const activities: Activity[] = [
   }, [
     "Rehearsing voter registration and reading a practice ballot before turning 18 turns civic participation from an intimidating maze into a confident routine—while protecting your privacy by using *strictly fictional practice details* rather than real personal identification numbers. Because U.S. elections are administered at the state and county levels, verifying your own state's official `.gov` election office is essential: check whether your state allows 16-/17-year-old pre-registration, note the exact registration cutoff or same-day option, learn whether primaries are open or closed, and inspect a nonpartisan sample ballot ahead of time. Practicing how to read down-ballot local offices (school board, city council, judges), decode 'Yes' vs. 'No' legal impacts on ballot initiatives, and follow mail-in envelope signature and deadline rules prevents unintentional ballot errors or disqualification. Follow the worked example step by step; replay or pause any part before continuing.",
     "Rehearsing voter registration and reading a practice ballot before turning 18 turns civic participation from an intimidating maze into a confident routine—while protecting your privacy by using *strictly fictional practice details* rather than real personal identification numbers. Because U.S. elections are administered at the state and county levels, verifying your own state's official `.gov` election office is essential: check whether your state allows 16-/17-year-old pre-registration, note the exact registration cutoff or same-day option, learn whether primaries are open or closed, and inspect a nonpartisan sample ballot ahead of time. Practicing how to read down-ballot local offices (school board, city council, judges), decode 'Yes' vs. 'No' legal impacts on ballot initiatives, and follow mail-in envelope signature and deadline rules prevents unintentional ballot errors or disqualification. Listen or read along; use a key word, tap, or card when ready.",
-    "Rehearsing voter registration and reading a practice ballot before turning 18 turns civic participation from an intimidating maze into a confident routine—while protecting your privacy by using *strictly fictional practice details* rather than real personal identification numbers. Because U.S. elections are administered at the state and county levels, verifying your own state's official `.gov` election office is essential: check whether your state allows 16-/17-year-old pre-registration, note the exact registration cutoff or same-day option, learn whether primaries are open or closed, and inspect a nonpartisan sample ballot ahead of time. Practicing how to read down-ballot local offices (school board, city council, judges), decode 'Yes' vs. 'No' legal impacts on ballot initiatives, and follow mail-in envelope signature and deadline rules prevents unintentional ballot errors or disqualification. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful state election-guide checklist, fictionalized voter-registration rehearsal form (no real PII), and nonpartisan practice ballot mirroring the lesson board while reading aloud; no response is required yet. Say: Rehearsing voter registration and reading a practice ballot before turning 18 turns civic participation from an intimidating maze into a confident routine—while protecting your privacy by using *strictly fictional practice details* rather than real personal identification numbers. Because U.S. elections are administered at the state and county levels, verifying your own state's official `.gov` election office is essential: check whether your state allows 16-/17-year-old pre-registration, note the exact registration cutoff or same-day option, learn whether primaries are open or closed, and inspect a nonpartisan sample ballot ahead of time. Practicing how to read down-ballot local offices (school board, city council, judges), decode 'Yes' vs. 'No' legal impacts on ballot initiatives, and follow mail-in envelope signature and deadline rules prevents unintentional ballot errors or disqualification.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-voter-registration-run-guided", title: "Rehearse voter registration and a ballot: guided practice",
     skillId: S_aivoSocialStudies12VoterRegistrationRun, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-voter-registration-run","steps"],
@@ -1501,10 +1292,8 @@ const activities: Activity[] = [
   }, [
     "Check Items 1 through 4 in the State Voter Registration & Ballot Rehearsal Guide. Suppose a newly registered 18-year-old lives in a *closed-primary* state and leaves party affiliation blank ('Unaffiliated') on the registration form. What rule will they encounter during the spring primary election? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check Items 1 through 4 in the State Voter Registration & Ballot Rehearsal Guide. Suppose a newly registered 18-year-old lives in a *closed-primary* state and leaves party affiliation blank ('Unaffiliated') on the registration form. What rule will they encounter during the spring primary election? Answer with a single key word, number, tap, or card choice.",
-    "Check Items 1 through 4 in the State Voter Registration & Ballot Rehearsal Guide. Suppose a newly registered 18-year-old lives in a *closed-primary* state and leaves party affiliation blank ('Unaffiliated') on the registration form. What rule will they encounter during the spring primary election? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state election-guide checklist, fictionalized voter-registration rehearsal form (no real PII), and nonpartisan practice ballot on the desk, check Items 1 through 4 in the State Voter Registration & Ballot Rehearsal Guide. Suppose a newly registered 18-year-old lives in a *closed-primary* state and leaves party affiliation blank ('Unaffiliated') on the registration form. What rule will they encounter during the spring primary election? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-voter-registration-run-independent", title: "Rehearse voter registration and a ballot: independent check",
     skillId: S_aivoSocialStudies12VoterRegistrationRun, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-voter-registration-run"],
@@ -1514,10 +1303,8 @@ const activities: Activity[] = [
   }, [
     "While rehearsing a practice mail-in ballot using fictional data, which combination of errors most commonly causes an actual mail-in ballot to be rejected or flagged for curing under state election rules? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While rehearsing a practice mail-in ballot using fictional data, which combination of errors most commonly causes an actual mail-in ballot to be rejected or flagged for curing under state election rules? Answer with a single key word, number, tap, or card choice.",
-    "While rehearsing a practice mail-in ballot using fictional data, which combination of errors most commonly causes an actual mail-in ballot to be rejected or flagged for curing under state election rules? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state election-guide checklist, fictionalized voter-registration rehearsal form (no real PII), and nonpartisan practice ballot on the desk, while rehearsing a practice mail-in ballot using fictional data, which combination of errors most commonly causes an actual mail-in ballot to be rejected or flagged for curing under state election rules? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-voter-registration-run-match", title: "Rehearse voter registration and a ballot: sort and match",
     skillId: S_aivoSocialStudies12VoterRegistrationRun, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-voter-registration-run"],
@@ -1532,10 +1319,8 @@ const activities: Activity[] = [
   }, [
     "Match each election-administration rule or safeguard to what a first-time voter must check on their state's official `.gov` guide. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each election-administration rule or safeguard to what a first-time voter must check on their state's official `.gov` guide. Tap, slide, or name each matching pair.",
-    "Match each election-administration rule or safeguard to what a first-time voter must check on their state's official `.gov` guide. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful state election-guide checklist, fictionalized voter-registration rehearsal form (no real PII), and nonpartisan practice ballot on the desk, match each election-administration rule or safeguard to what a first-time voter must check on their state's official `.gov` guide. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-voter-registration-run-check", title: "Rehearse voter registration and a ballot: formative check",
     skillId: S_aivoSocialStudies12VoterRegistrationRun, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-voter-registration-run","rubric-cards"],
@@ -1545,10 +1330,8 @@ const activities: Activity[] = [
   }, [
     "On a practice ballot for a city-council race instructing 'Vote for no more than ONE,' a student checks two candidates—and on a separate judge race, the student leaves the bubbles blank because they feel uninformed. How do standard ballot scanners handle those two contests? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a practice ballot for a city-council race instructing 'Vote for no more than ONE,' a student checks two candidates—and on a separate judge race, the student leaves the bubbles blank because they feel uninformed. How do standard ballot scanners handle those two contests? Answer with a single key word, number, tap, or card choice.",
-    "On a practice ballot for a city-council race instructing 'Vote for no more than ONE,' a student checks two candidates—and on a separate judge race, the student leaves the bubbles blank because they feel uninformed. How do standard ballot scanners handle those two contests? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state election-guide checklist, fictionalized voter-registration rehearsal form (no real PII), and nonpartisan practice ballot on the desk, on a practice ballot for a city-council race instructing 'Vote for no more than ONE,' a student checks two candidates—and on a separate judge race, the student leaves the bubbles blank because they feel uninformed. How do standard ballot scanners handle those two contests? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-voter-registration-run-reteach", title: "Rehearse voter registration and a ballot: another way in",
     skillId: S_aivoSocialStudies12VoterRegistrationRun, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-12-voter-registration-run","steps"],
@@ -1557,10 +1340,8 @@ const activities: Activity[] = [
   }, [
     "Prepare for your first real election with a safe, privacy-first **5-Point Election Readiness Checklist** (rehearsing with fictional inputs in class): (1) **Verify Official Source**—use your Secretary of State or County Elections `.gov` site, not social-media rumors; (2) **Check Deadlines & ID/Residency Rules**—note pre-registration age, cutoff date (or same-day rule), and acceptable poll ID; (3) **Know Your Primary Type**—open vs. closed party registration rules; (4) **Preview Your Full Ballot**—research local offices and read exact 'Yes/No' effects on ballot measures before voting; (5) **Avoid Technical Disqualification**—never overvote a contest, and for mail ballots follow signature, secrecy-sleeve, and deadline rules carefully. Follow the worked example step by step; replay or pause any part before continuing.",
     "Prepare for your first real election with a safe, privacy-first **5-Point Election Readiness Checklist** (rehearsing with fictional inputs in class): (1) **Verify Official Source**—use your Secretary of State or County Elections `.gov` site, not social-media rumors; (2) **Check Deadlines & ID/Residency Rules**—note pre-registration age, cutoff date (or same-day rule), and acceptable poll ID; (3) **Know Your Primary Type**—open vs. closed party registration rules; (4) **Preview Your Full Ballot**—research local offices and read exact 'Yes/No' effects on ballot measures before voting; (5) **Avoid Technical Disqualification**—never overvote a contest, and for mail ballots follow signature, secrecy-sleeve, and deadline rules carefully. Listen or read along; use a key word, tap, or card when ready.",
-    "Prepare for your first real election with a safe, privacy-first **5-Point Election Readiness Checklist** (rehearsing with fictional inputs in class): (1) **Verify Official Source**—use your Secretary of State or County Elections `.gov` site, not social-media rumors; (2) **Check Deadlines & ID/Residency Rules**—note pre-registration age, cutoff date (or same-day rule), and acceptable poll ID; (3) **Know Your Primary Type**—open vs. closed party registration rules; (4) **Preview Your Full Ballot**—research local offices and read exact 'Yes/No' effects on ballot measures before voting; (5) **Avoid Technical Disqualification**—never overvote a contest, and for mail ballots follow signature, secrecy-sleeve, and deadline rules carefully. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful state election-guide checklist, fictionalized voter-registration rehearsal form (no real PII), and nonpartisan practice ballot mirroring the lesson board while reading aloud; no response is required yet. Say: Prepare for your first real election with a safe, privacy-first **5-Point Election Readiness Checklist** (rehearsing with fictional inputs in class): (1) **Verify Official Source**—use your Secretary of State or County Elections `.gov` site, not social-media rumors; (2) **Check Deadlines & ID/Residency Rules**—note pre-registration age, cutoff date (or same-day rule), and acceptable poll ID; (3) **Know Your Primary Type**—open vs. closed party registration rules; (4) **Preview Your Full Ballot**—research local offices and read exact 'Yes/No' effects on ballot measures before voting; (5) **Avoid Technical Disqualification**—never overvote a contest, and for mail ballots follow signature, secrecy-sleeve, and deadline rules carefully.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-voter-registration-run-transfer", title: "Rehearse voter registration and a ballot: campus nonpartisan voter-info table",
     skillId: S_aivoSocialStudies12VoterRegistrationRun, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g12-transfer","band:9-12"],
@@ -1571,10 +1352,8 @@ const activities: Activity[] = [
   }, [
     "A college freshman who moved to a new county asks two questions at a nonpartisan campus table: 'Do I have to re-register with my new address, and can I bring my handwritten notes about local ballot propositions into the voting booth?' Which answer accurately reflects standard U.S. election procedures? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A college freshman who moved to a new county asks two questions at a nonpartisan campus table: 'Do I have to re-register with my new address, and can I bring my handwritten notes about local ballot propositions into the voting booth?' Which answer accurately reflects standard U.S. election procedures? Answer with a single key word, number, tap, or card choice.",
-    "A college freshman who moved to a new county asks two questions at a nonpartisan campus table: 'Do I have to re-register with my new address, and can I bring my handwritten notes about local ballot propositions into the voting booth?' Which answer accurately reflects standard U.S. election procedures? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state election-guide checklist, fictionalized voter-registration rehearsal form (no real PII), and nonpartisan practice ballot on the desk, a college freshman who moved to a new county asks two questions at a nonpartisan campus table: 'Do I have to re-register with my new address, and can I bring my handwritten notes about local ballot propositions into the voting booth?' Which answer accurately reflects standard U.S. election procedures? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
-  remActivity({
+  ], "9-12", "social-studies-g12", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g12-aivo-social-studies-12-voter-registration-run-show", title: "Rehearse voter registration and a ballot: show what you know",
     skillId: S_aivoSocialStudies12VoterRegistrationRun, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-12-voter-registration-run","rubric-cards","help-cards"],
@@ -1585,9 +1364,7 @@ const activities: Activity[] = [
   }, [
     "Which checklist best demonstrates completing a safe, rule-compliant voter-registration and practice-ballot rehearsal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which checklist best demonstrates completing a safe, rule-compliant voter-registration and practice-ballot rehearsal? Answer with a single key word, number, tap, or card choice.",
-    "Which checklist best demonstrates completing a safe, rule-compliant voter-registration and practice-ballot rehearsal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful state election-guide checklist, fictionalized voter-registration rehearsal form (no real PII), and nonpartisan practice ballot on the desk, which checklist best demonstrates completing a safe, rule-compliant voter-registration and practice-ballot rehearsal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g12"),
+  ], "9-12", "social-studies-g12", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1607,7 +1384,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social Studies · Grade 12 · Skill Lessons · Fall 2026", "9-12", "two-offer total compensation spreadsheet, health-plan premium and deductible guide, and retirement-match worksheet; simulated federal fiscal ledger, mandatory-vs-discretionary spending breakdown chart, and revenue/spending option cards; civic action strategy canvas, stakeholder-ally mapping template, and SMART measurable-outcome rubric"),
+  levelAdaptations: remWaveLevelAdaptations("Social Studies · Grade 12 · Skill Lessons · Fall 2026", "9-12", "two-offer total compensation spreadsheet, health-plan premium and deductible guide, and retirement-match worksheet; simulated federal fiscal ledger, mandatory-vs-discretionary spending breakdown chart, and revenue/spending option cards; civic action strategy canvas, stakeholder-ally mapping template, and SMART measurable-outcome rubric", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

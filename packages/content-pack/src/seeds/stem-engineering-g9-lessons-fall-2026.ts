@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 7 skill(s) in `k12w2-engineering-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -47,8 +46,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ngss-hs-ets1-2-integrated-design", "Integrate solutions to a complex design problem", "STEM and Engineering · Grade 9 · Skill Lessons · Fall 2026 · Grade 9", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Integrate solutions to a complex design problem: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The activities assess engineering relationships, materials or decisions. They have no separately authored hands-on routine with observable evidence tied to that relationship or decision."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-breadboard-from-schematic-instruction", title: "Map a schematic to a breadboard: worked example",
     skillId: S_aivoEngineering9BreadboardFromSchematic, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-breadboard-from-schematic","steps"],
@@ -57,10 +58,8 @@ const activities: Activity[] = [
   }, [
     "Building a reliable circuit starts by translating every electrical node on a schematic into matching tie-strips on a solderless breadboard. Each numbered half-row (a–e or f–j) joins five holes underneath, while the center trench isolates left and right halves so two-lead parts and chips can bridge cleanly without shorting. Outer power rails run lengthwise, yet many full-size boards split each rail at row 30, requiring an explicit jumper wire if lower rows need supply voltage. Before connecting power, engineers run an unpowered continuity audit to confirm intended node links, check LED polarity, and verify an open reading between supply and ground rails. Follow the worked example step by step; replay or pause any part before continuing.",
     "Building a reliable circuit starts by translating every electrical node on a schematic into matching tie-strips on a solderless breadboard. Each numbered half-row (a–e or f–j) joins five holes underneath, while the center trench isolates left and right halves so two-lead parts and chips can bridge cleanly without shorting. Outer power rails run lengthwise, yet many full-size boards split each rail at row 30, requiring an explicit jumper wire if lower rows need supply voltage. Before connecting power, engineers run an unpowered continuity audit to confirm intended node links, check LED polarity, and verify an open reading between supply and ground rails. Listen or read along; use a key word, tap, or card when ready.",
-    "Building a reliable circuit starts by translating every electrical node on a schematic into matching tie-strips on a solderless breadboard. Each numbered half-row (a–e or f–j) joins five holes underneath, while the center trench isolates left and right halves so two-lead parts and chips can bridge cleanly without shorting. Outer power rails run lengthwise, yet many full-size boards split each rail at row 30, requiring an explicit jumper wire if lower rows need supply voltage. Before connecting power, engineers run an unpowered continuity audit to confirm intended node links, check LED polarity, and verify an open reading between supply and ground rails. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful solderless breadboard with split power rails, 330 ohm and 1.0 kohm resistors, pushbutton switch, two LEDs, jumper wires, and a digital multimeter set to continuity mirroring the lesson board while reading aloud; no response is required yet. Say: Building a reliable circuit starts by translating every electrical node on a schematic into matching tie-strips on a solderless breadboard. Each numbered half-row (a–e or f–j) joins five holes underneath, while the center trench isolates left and right halves so two-lead parts and chips can bridge cleanly without shorting. Outer power rails run lengthwise, yet many full-size boards split each rail at row 30, requiring an explicit jumper wire if lower rows need supply voltage. Before connecting power, engineers run an unpowered continuity audit to confirm intended node links, check LED polarity, and verify an open reading between supply and ground rails.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-breadboard-from-schematic-guided", title: "Map a schematic to a breadboard: guided practice",
     skillId: S_aivoEngineering9BreadboardFromSchematic, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-breadboard-from-schematic","steps"],
@@ -70,10 +69,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Pre-Power Continuity Log while the 5.0 V supply is still disconnected. Why must the team resolve Pair D (0.3 ohm across the +5 V and GND rails) before turning the supply on? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Pre-Power Continuity Log while the 5.0 V supply is still disconnected. Why must the team resolve Pair D (0.3 ohm across the +5 V and GND rails) before turning the supply on? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Pre-Power Continuity Log while the 5.0 V supply is still disconnected. Why must the team resolve Pair D (0.3 ohm across the +5 V and GND rails) before turning the supply on? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solderless breadboard with split power rails, 330 ohm and 1.0 kohm resistors, pushbutton switch, two LEDs, jumper wires, and a digital multimeter set to continuity on the desk, inspect the Pre-Power Continuity Log while the 5.0 V supply is still disconnected. Why must the team resolve Pair D (0.3 ohm across the +5 V and GND rails) before turning the supply on? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-breadboard-from-schematic-independent", title: "Map a schematic to a breadboard: independent check",
     skillId: S_aivoEngineering9BreadboardFromSchematic, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-breadboard-from-schematic"],
@@ -83,10 +80,8 @@ const activities: Activity[] = [
   }, [
     "While wiring Node N1 to Node N2, a builder plugs both leads of resistor R1 into holes 10b and 10d on the same side of the center trench. What electrical issue does that placement create? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While wiring Node N1 to Node N2, a builder plugs both leads of resistor R1 into holes 10b and 10d on the same side of the center trench. What electrical issue does that placement create? Answer with a single key word, number, tap, or card choice.",
-    "While wiring Node N1 to Node N2, a builder plugs both leads of resistor R1 into holes 10b and 10d on the same side of the center trench. What electrical issue does that placement create? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solderless breadboard with split power rails, 330 ohm and 1.0 kohm resistors, pushbutton switch, two LEDs, jumper wires, and a digital multimeter set to continuity on the desk, while wiring Node N1 to Node N2, a builder plugs both leads of resistor R1 into holes 10b and 10d on the same side of the center trench. What electrical issue does that placement create? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-breadboard-from-schematic-match", title: "Map a schematic to a breadboard: sort and match",
     skillId: S_aivoEngineering9BreadboardFromSchematic, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-breadboard-from-schematic"],
@@ -101,10 +96,8 @@ const activities: Activity[] = [
   }, [
     "Match each breadboard construction feature to the electrical connection rule that governs it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each breadboard construction feature to the electrical connection rule that governs it. Tap, slide, or name each matching pair.",
-    "Match each breadboard construction feature to the electrical connection rule that governs it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful solderless breadboard with split power rails, 330 ohm and 1.0 kohm resistors, pushbutton switch, two LEDs, jumper wires, and a digital multimeter set to continuity on the desk, match each breadboard construction feature to the electrical connection rule that governs it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-breadboard-from-schematic-check", title: "Map a schematic to a breadboard: formative check",
     skillId: S_aivoEngineering9BreadboardFromSchematic, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-breadboard-from-schematic","rubric-cards"],
@@ -114,10 +107,8 @@ const activities: Activity[] = [
   }, [
     "In the Continuity Log, Pair C reads OL between row 5 and row 40 on the +5 V rail while a jumper for LED D2 pulls power from row 40. Which single breadboard fix corrects Pair C safely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Continuity Log, Pair C reads OL between row 5 and row 40 on the +5 V rail while a jumper for LED D2 pulls power from row 40. Which single breadboard fix corrects Pair C safely? Answer with a single key word, number, tap, or card choice.",
-    "In the Continuity Log, Pair C reads OL between row 5 and row 40 on the +5 V rail while a jumper for LED D2 pulls power from row 40. Which single breadboard fix corrects Pair C safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solderless breadboard with split power rails, 330 ohm and 1.0 kohm resistors, pushbutton switch, two LEDs, jumper wires, and a digital multimeter set to continuity on the desk, in the Continuity Log, Pair C reads OL between row 5 and row 40 on the +5 V rail while a jumper for LED D2 pulls power from row 40. Which single breadboard fix corrects Pair C safely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-breadboard-from-schematic-reteach", title: "Map a schematic to a breadboard: another way in",
     skillId: S_aivoEngineering9BreadboardFromSchematic, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-breadboard-from-schematic","steps"],
@@ -126,10 +117,8 @@ const activities: Activity[] = [
   }, [
     "Treat a schematic as a map of electrical junctions rather than a picture of physical wire bends. Whenever two component leads touch the same named node on paper, they belong in the same five-hole row or rail segment on the board; whenever a component connects two different nodes, its leads must span separate rows or cross the center trench. Always verify connections with the power off using a multimeter's continuity mode. Confirming zero ohms along every planned node and open-loop resistance between +5 V and GND catches shorts before heat or sparks occur. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a schematic as a map of electrical junctions rather than a picture of physical wire bends. Whenever two component leads touch the same named node on paper, they belong in the same five-hole row or rail segment on the board; whenever a component connects two different nodes, its leads must span separate rows or cross the center trench. Always verify connections with the power off using a multimeter's continuity mode. Confirming zero ohms along every planned node and open-loop resistance between +5 V and GND catches shorts before heat or sparks occur. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a schematic as a map of electrical junctions rather than a picture of physical wire bends. Whenever two component leads touch the same named node on paper, they belong in the same five-hole row or rail segment on the board; whenever a component connects two different nodes, its leads must span separate rows or cross the center trench. Always verify connections with the power off using a multimeter's continuity mode. Confirming zero ohms along every planned node and open-loop resistance between +5 V and GND catches shorts before heat or sparks occur. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful solderless breadboard with split power rails, 330 ohm and 1.0 kohm resistors, pushbutton switch, two LEDs, jumper wires, and a digital multimeter set to continuity mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a schematic as a map of electrical junctions rather than a picture of physical wire bends. Whenever two component leads touch the same named node on paper, they belong in the same five-hole row or rail segment on the board; whenever a component connects two different nodes, its leads must span separate rows or cross the center trench. Always verify connections with the power off using a multimeter's continuity mode. Confirming zero ohms along every planned node and open-loop resistance between +5 V and GND catches shorts before heat or sparks occur.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-breadboard-from-schematic-transfer", title: "Map a schematic to a breadboard: prototype sensor harness",
     skillId: S_aivoEngineering9BreadboardFromSchematic, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g9-transfer","band:9-12"],
@@ -140,10 +129,8 @@ const activities: Activity[] = [
   }, [
     "A robotics team moves an 8-pin dual-inline-package (DIP) comparator onto a breadboard to monitor an optical line sensor. How must the chip be seated so opposing pins remain electrically separate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A robotics team moves an 8-pin dual-inline-package (DIP) comparator onto a breadboard to monitor an optical line sensor. How must the chip be seated so opposing pins remain electrically separate? Answer with a single key word, number, tap, or card choice.",
-    "A robotics team moves an 8-pin dual-inline-package (DIP) comparator onto a breadboard to monitor an optical line sensor. How must the chip be seated so opposing pins remain electrically separate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solderless breadboard with split power rails, 330 ohm and 1.0 kohm resistors, pushbutton switch, two LEDs, jumper wires, and a digital multimeter set to continuity on the desk, a robotics team moves an 8-pin dual-inline-package (DIP) comparator onto a breadboard to monitor an optical line sensor. How must the chip be seated so opposing pins remain electrically separate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-breadboard-from-schematic-show", title: "Map a schematic to a breadboard: show what you know",
     skillId: S_aivoEngineering9BreadboardFromSchematic, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-breadboard-from-schematic","rubric-cards","help-cards"],
@@ -154,10 +141,8 @@ const activities: Activity[] = [
   }, [
     "Which pre-power verification sequence confirms that a multi-component breadboard matches its schematic before energizing the bench supply? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pre-power verification sequence confirms that a multi-component breadboard matches its schematic before energizing the bench supply? Answer with a single key word, number, tap, or card choice.",
-    "Which pre-power verification sequence confirms that a multi-component breadboard matches its schematic before energizing the bench supply? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful solderless breadboard with split power rails, 330 ohm and 1.0 kohm resistors, pushbutton switch, two LEDs, jumper wires, and a digital multimeter set to continuity on the desk, which pre-power verification sequence confirms that a multi-component breadboard matches its schematic before energizing the bench supply? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-check-power-ratings-instruction", title: "Check whether a part can shed its heat: worked example",
     skillId: S_aivoEngineering9CheckPowerRatings, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-check-power-ratings","steps"],
@@ -166,10 +151,8 @@ const activities: Activity[] = [
   }, [
     "Every resistor converts electrical energy into thermal energy at a rate given by P = V * I, which Ohm's law also expresses as P = I^2 * R or P = V^2 / R. A component's wattage rating tells you the maximum steady heat rate it can shed to surrounding air without scorching, drifting out of tolerance, or cracking open. In professional enclosures where airflow is limited, engineers apply thermal derating—keeping steady operating power below 75% (or even 50%) of the package rating. Auditing every element's dissipation before energizing the board prevents component burnout and hidden fire hazards. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every resistor converts electrical energy into thermal energy at a rate given by P = V * I, which Ohm's law also expresses as P = I^2 * R or P = V^2 / R. A component's wattage rating tells you the maximum steady heat rate it can shed to surrounding air without scorching, drifting out of tolerance, or cracking open. In professional enclosures where airflow is limited, engineers apply thermal derating—keeping steady operating power below 75% (or even 50%) of the package rating. Auditing every element's dissipation before energizing the board prevents component burnout and hidden fire hazards. Listen or read along; use a key word, tap, or card when ready.",
-    "Every resistor converts electrical energy into thermal energy at a rate given by P = V * I, which Ohm's law also expresses as P = I^2 * R or P = V^2 / R. A component's wattage rating tells you the maximum steady heat rate it can shed to surrounding air without scorching, drifting out of tolerance, or cracking open. In professional enclosures where airflow is limited, engineers apply thermal derating—keeping steady operating power below 75% (or even 50%) of the package rating. Auditing every element's dissipation before energizing the board prevents component burnout and hidden fire hazards. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 12 V DC power supply audit sheet, standard resistor wattage chart (0.25 W, 0.5 W, 1.0 W, 2.0 W, 5.0 W), scientific calculator, and infrared thermometer log mirroring the lesson board while reading aloud; no response is required yet. Say: Every resistor converts electrical energy into thermal energy at a rate given by P = V * I, which Ohm's law also expresses as P = I^2 * R or P = V^2 / R. A component's wattage rating tells you the maximum steady heat rate it can shed to surrounding air without scorching, drifting out of tolerance, or cracking open. In professional enclosures where airflow is limited, engineers apply thermal derating—keeping steady operating power below 75% (or even 50%) of the package rating. Auditing every element's dissipation before energizing the board prevents component burnout and hidden fire hazards.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-check-power-ratings-guided", title: "Check whether a part can shed its heat: guided practice",
     skillId: S_aivoEngineering9CheckPowerRatings, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-check-power-ratings","steps"],
@@ -179,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "Review the Power Dissipation Pre-Power Audit table under the 75% continuous-duty derating policy. Which installed resistors must be upgraded before power-up? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Power Dissipation Pre-Power Audit table under the 75% continuous-duty derating policy. Which installed resistors must be upgraded before power-up? Answer with a single key word, number, tap, or card choice.",
-    "Review the Power Dissipation Pre-Power Audit table under the 75% continuous-duty derating policy. Which installed resistors must be upgraded before power-up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 12 V DC power supply audit sheet, standard resistor wattage chart (0.25 W, 0.5 W, 1.0 W, 2.0 W, 5.0 W), scientific calculator, and infrared thermometer log on the desk, review the Power Dissipation Pre-Power Audit table under the 75% continuous-duty derating policy. Which installed resistors must be upgraded before power-up? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-check-power-ratings-independent", title: "Check whether a part can shed its heat: independent check",
     skillId: S_aivoEngineering9CheckPowerRatings, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-check-power-ratings"],
@@ -192,10 +173,8 @@ const activities: Activity[] = [
   }, [
     "A circuit design passes 0.15 A steadily through a 40 ohm current-limiting resistor. Under the 75% continuous-duty derating policy, what is the smallest standard wattage rating (0.5 W, 1.0 W, or 2.0 W) that complies? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A circuit design passes 0.15 A steadily through a 40 ohm current-limiting resistor. Under the 75% continuous-duty derating policy, what is the smallest standard wattage rating (0.5 W, 1.0 W, or 2.0 W) that complies? Answer with a single key word, number, tap, or card choice.",
-    "A circuit design passes 0.15 A steadily through a 40 ohm current-limiting resistor. Under the 75% continuous-duty derating policy, what is the smallest standard wattage rating (0.5 W, 1.0 W, or 2.0 W) that complies? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 12 V DC power supply audit sheet, standard resistor wattage chart (0.25 W, 0.5 W, 1.0 W, 2.0 W, 5.0 W), scientific calculator, and infrared thermometer log on the desk, a circuit design passes 0.15 A steadily through a 40 ohm current-limiting resistor. Under the 75% continuous-duty derating policy, what is the smallest standard wattage rating (0.5 W, 1.0 W, or 2.0 W) that complies? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-check-power-ratings-match", title: "Check whether a part can shed its heat: sort and match",
     skillId: S_aivoEngineering9CheckPowerRatings, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-check-power-ratings"],
@@ -210,10 +189,8 @@ const activities: Activity[] = [
   }, [
     "Match each power calculation or thermal practice to the engineering outcome it produces. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each power calculation or thermal practice to the engineering outcome it produces. Tap, slide, or name each matching pair.",
-    "Match each power calculation or thermal practice to the engineering outcome it produces. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 12 V DC power supply audit sheet, standard resistor wattage chart (0.25 W, 0.5 W, 1.0 W, 2.0 W, 5.0 W), scientific calculator, and infrared thermometer log on the desk, match each power calculation or thermal practice to the engineering outcome it produces. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-check-power-ratings-check", title: "Check whether a part can shed its heat: formative check",
     skillId: S_aivoEngineering9CheckPowerRatings, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-check-power-ratings","rubric-cards"],
@@ -223,10 +200,8 @@ const activities: Activity[] = [
   }, [
     "In the Pre-Power Audit table, what is the minimum standard wattage replacement needed for R1 (120 ohm, 0.300 W) and R2 (240 ohm, 0.384 W) to satisfy the 75% policy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Pre-Power Audit table, what is the minimum standard wattage replacement needed for R1 (120 ohm, 0.300 W) and R2 (240 ohm, 0.384 W) to satisfy the 75% policy? Answer with a single key word, number, tap, or card choice.",
-    "In the Pre-Power Audit table, what is the minimum standard wattage replacement needed for R1 (120 ohm, 0.300 W) and R2 (240 ohm, 0.384 W) to satisfy the 75% policy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 12 V DC power supply audit sheet, standard resistor wattage chart (0.25 W, 0.5 W, 1.0 W, 2.0 W, 5.0 W), scientific calculator, and infrared thermometer log on the desk, in the Pre-Power Audit table, what is the minimum standard wattage replacement needed for R1 (120 ohm, 0.300 W) and R2 (240 ohm, 0.384 W) to satisfy the 75% policy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-check-power-ratings-reteach", title: "Check whether a part can shed its heat: another way in",
     skillId: S_aivoEngineering9CheckPowerRatings, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-check-power-ratings","steps"],
@@ -235,10 +210,8 @@ const activities: Activity[] = [
   }, [
     "Think of a resistor's wattage rating like a radiator's cooling capacity: electrical power P = V * I tells you how much heat pours into the part every second, and the wattage stamp tells you how much heat it can safely dump into the air. Remember that current squares in P = I^2 * R, so doubling the current through a resistor quadruples its heat output. Always calculate P in watts first, then divide by the derating factor (such as 0.75) to find the minimum required rating. Never swap to a different resistance just to cut heat unless the rest of the circuit permits a new current. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a resistor's wattage rating like a radiator's cooling capacity: electrical power P = V * I tells you how much heat pours into the part every second, and the wattage stamp tells you how much heat it can safely dump into the air. Remember that current squares in P = I^2 * R, so doubling the current through a resistor quadruples its heat output. Always calculate P in watts first, then divide by the derating factor (such as 0.75) to find the minimum required rating. Never swap to a different resistance just to cut heat unless the rest of the circuit permits a new current. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a resistor's wattage rating like a radiator's cooling capacity: electrical power P = V * I tells you how much heat pours into the part every second, and the wattage stamp tells you how much heat it can safely dump into the air. Remember that current squares in P = I^2 * R, so doubling the current through a resistor quadruples its heat output. Always calculate P in watts first, then divide by the derating factor (such as 0.75) to find the minimum required rating. Never swap to a different resistance just to cut heat unless the rest of the circuit permits a new current. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 12 V DC power supply audit sheet, standard resistor wattage chart (0.25 W, 0.5 W, 1.0 W, 2.0 W, 5.0 W), scientific calculator, and infrared thermometer log mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a resistor's wattage rating like a radiator's cooling capacity: electrical power P = V * I tells you how much heat pours into the part every second, and the wattage stamp tells you how much heat it can safely dump into the air. Remember that current squares in P = I^2 * R, so doubling the current through a resistor quadruples its heat output. Always calculate P in watts first, then divide by the derating factor (such as 0.75) to find the minimum required rating. Never swap to a different resistance just to cut heat unless the rest of the circuit permits a new current.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-check-power-ratings-transfer", title: "Check whether a part can shed its heat: enclosed automotive dashboard dimmer",
     skillId: S_aivoEngineering9CheckPowerRatings, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g9-transfer","band:9-12"],
@@ -249,10 +222,8 @@ const activities: Activity[] = [
   }, [
     "An enclosed instrument-panel dimmer passes 0.30 A through an 18 ohm ballast resistor, where hot cabin air requires 50% derating (operating power <= 50% of rated watts). Which standard rating (1 W, 2 W, or 5 W) is required? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An enclosed instrument-panel dimmer passes 0.30 A through an 18 ohm ballast resistor, where hot cabin air requires 50% derating (operating power <= 50% of rated watts). Which standard rating (1 W, 2 W, or 5 W) is required? Answer with a single key word, number, tap, or card choice.",
-    "An enclosed instrument-panel dimmer passes 0.30 A through an 18 ohm ballast resistor, where hot cabin air requires 50% derating (operating power <= 50% of rated watts). Which standard rating (1 W, 2 W, or 5 W) is required? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 12 V DC power supply audit sheet, standard resistor wattage chart (0.25 W, 0.5 W, 1.0 W, 2.0 W, 5.0 W), scientific calculator, and infrared thermometer log on the desk, an enclosed instrument-panel dimmer passes 0.30 A through an 18 ohm ballast resistor, where hot cabin air requires 50% derating (operating power <= 50% of rated watts). Which standard rating (1 W, 2 W, or 5 W) is required? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-check-power-ratings-show", title: "Check whether a part can shed its heat: show what you know",
     skillId: S_aivoEngineering9CheckPowerRatings, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-check-power-ratings","rubric-cards","help-cards"],
@@ -263,10 +234,8 @@ const activities: Activity[] = [
   }, [
     "A board needs an effective 100 ohm load carrying 0.080 A (V = 8.0 V, total power = 0.64 W), but the lab stocks only 0.50 W resistors rated to 0.375 W continuous. How can two identical 0.50 W resistors meet both resistance and thermal specs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A board needs an effective 100 ohm load carrying 0.080 A (V = 8.0 V, total power = 0.64 W), but the lab stocks only 0.50 W resistors rated to 0.375 W continuous. How can two identical 0.50 W resistors meet both resistance and thermal specs? Answer with a single key word, number, tap, or card choice.",
-    "A board needs an effective 100 ohm load carrying 0.080 A (V = 8.0 V, total power = 0.64 W), but the lab stocks only 0.50 W resistors rated to 0.375 W continuous. How can two identical 0.50 W resistors meet both resistance and thermal specs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 12 V DC power supply audit sheet, standard resistor wattage chart (0.25 W, 0.5 W, 1.0 W, 2.0 W, 5.0 W), scientific calculator, and infrared thermometer log on the desk, a board needs an effective 100 ohm load carrying 0.080 A (V = 8.0 V, total power = 0.64 W), but the lab stocks only 0.50 W resistors rated to 0.375 W continuous. How can two identical 0.50 W resistors meet both resistance and thermal specs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-graph-capacitor-charge-instruction", title: "Map a capacitor’s voltage rise: worked example",
     skillId: S_aivoEngineering9GraphCapacitorCharge, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-graph-capacitor-charge","steps"],
@@ -275,10 +244,8 @@ const activities: Activity[] = [
   }, [
     "When a discharged capacitor charges through a series resistor from a steady DC supply, its voltage climbs along an exponential curve rather than a straight line. At t = 0 s, the empty capacitor sits at 0 V, placing the entire supply voltage across the resistor so initial charging current is maximum (I_0 = V_S / R). As charge builds on the capacitor plates, V_C rises and shrinks the remaining voltage (V_S - V_C) across the resistor, causing the charging current and curve slope to taper steadily toward zero. The RC product tau = R * C sets the characteristic time constant: after one tau, capacitor voltage reaches 63.2% of V_S, and after five tau it reaches 99.3%. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a discharged capacitor charges through a series resistor from a steady DC supply, its voltage climbs along an exponential curve rather than a straight line. At t = 0 s, the empty capacitor sits at 0 V, placing the entire supply voltage across the resistor so initial charging current is maximum (I_0 = V_S / R). As charge builds on the capacitor plates, V_C rises and shrinks the remaining voltage (V_S - V_C) across the resistor, causing the charging current and curve slope to taper steadily toward zero. The RC product tau = R * C sets the characteristic time constant: after one tau, capacitor voltage reaches 63.2% of V_S, and after five tau it reaches 99.3%. Listen or read along; use a key word, tap, or card when ready.",
-    "When a discharged capacitor charges through a series resistor from a steady DC supply, its voltage climbs along an exponential curve rather than a straight line. At t = 0 s, the empty capacitor sits at 0 V, placing the entire supply voltage across the resistor so initial charging current is maximum (I_0 = V_S / R). As charge builds on the capacitor plates, V_C rises and shrinks the remaining voltage (V_S - V_C) across the resistor, causing the charging current and curve slope to taper steadily toward zero. The RC product tau = R * C sets the characteristic time constant: after one tau, capacitor voltage reaches 63.2% of V_S, and after five tau it reaches 99.3%. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 10.0 V DC supply, 4.0 kohm resistor, 500 uF electrolytic capacitor, SPDT discharge/charge switch, voltmeter, stopwatch log, and linear graph paper mirroring the lesson board while reading aloud; no response is required yet. Say: When a discharged capacitor charges through a series resistor from a steady DC supply, its voltage climbs along an exponential curve rather than a straight line. At t = 0 s, the empty capacitor sits at 0 V, placing the entire supply voltage across the resistor so initial charging current is maximum (I_0 = V_S / R). As charge builds on the capacitor plates, V_C rises and shrinks the remaining voltage (V_S - V_C) across the resistor, causing the charging current and curve slope to taper steadily toward zero. The RC product tau = R * C sets the characteristic time constant: after one tau, capacitor voltage reaches 63.2% of V_S, and after five tau it reaches 99.3%.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-graph-capacitor-charge-guided", title: "Map a capacitor’s voltage rise: guided practice",
     skillId: S_aivoEngineering9GraphCapacitorCharge, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-graph-capacitor-charge","steps"],
@@ -288,10 +255,8 @@ const activities: Activity[] = [
   }, [
     "Examine the RC Capacitor Charging Bench Dataset. How does the measured graph confirm that the circuit's time constant tau equals 2.0 s? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the RC Capacitor Charging Bench Dataset. How does the measured graph confirm that the circuit's time constant tau equals 2.0 s? Answer with a single key word, number, tap, or card choice.",
-    "Examine the RC Capacitor Charging Bench Dataset. How does the measured graph confirm that the circuit's time constant tau equals 2.0 s? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 10.0 V DC supply, 4.0 kohm resistor, 500 uF electrolytic capacitor, SPDT discharge/charge switch, voltmeter, stopwatch log, and linear graph paper on the desk, examine the RC Capacitor Charging Bench Dataset. How does the measured graph confirm that the circuit's time constant tau equals 2.0 s? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-graph-capacitor-charge-independent", title: "Map a capacitor’s voltage rise: independent check",
     skillId: S_aivoEngineering9GraphCapacitorCharge, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-graph-capacitor-charge"],
@@ -301,10 +266,8 @@ const activities: Activity[] = [
   }, [
     "An engineer replaces the parts with R = 10.0 kohm, C = 400 uF, and V_S = 12.0 V, starting from 0.0 V. What are the new time constant tau and the expected capacitor voltage at t = tau? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An engineer replaces the parts with R = 10.0 kohm, C = 400 uF, and V_S = 12.0 V, starting from 0.0 V. What are the new time constant tau and the expected capacitor voltage at t = tau? Answer with a single key word, number, tap, or card choice.",
-    "An engineer replaces the parts with R = 10.0 kohm, C = 400 uF, and V_S = 12.0 V, starting from 0.0 V. What are the new time constant tau and the expected capacitor voltage at t = tau? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 10.0 V DC supply, 4.0 kohm resistor, 500 uF electrolytic capacitor, SPDT discharge/charge switch, voltmeter, stopwatch log, and linear graph paper on the desk, an engineer replaces the parts with R = 10.0 kohm, C = 400 uF, and V_S = 12.0 V, starting from 0.0 V. What are the new time constant tau and the expected capacitor voltage at t = tau? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-graph-capacitor-charge-match", title: "Map a capacitor’s voltage rise: sort and match",
     skillId: S_aivoEngineering9GraphCapacitorCharge, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-graph-capacitor-charge"],
@@ -319,10 +282,8 @@ const activities: Activity[] = [
   }, [
     "Match each milestone on a discharged RC charging curve to the voltage or current behavior observed there. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each milestone on a discharged RC charging curve to the voltage or current behavior observed there. Tap, slide, or name each matching pair.",
-    "Match each milestone on a discharged RC charging curve to the voltage or current behavior observed there. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 10.0 V DC supply, 4.0 kohm resistor, 500 uF electrolytic capacitor, SPDT discharge/charge switch, voltmeter, stopwatch log, and linear graph paper on the desk, match each milestone on a discharged RC charging curve to the voltage or current behavior observed there. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-graph-capacitor-charge-check", title: "Map a capacitor’s voltage rise: formative check",
     skillId: S_aivoEngineering9GraphCapacitorCharge, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-graph-capacitor-charge","rubric-cards"],
@@ -332,10 +293,8 @@ const activities: Activity[] = [
   }, [
     "Why does the slope of the capacitor voltage-versus-time graph grow flatter during every successive 2.0 s interval in the dataset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the slope of the capacitor voltage-versus-time graph grow flatter during every successive 2.0 s interval in the dataset? Answer with a single key word, number, tap, or card choice.",
-    "Why does the slope of the capacitor voltage-versus-time graph grow flatter during every successive 2.0 s interval in the dataset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 10.0 V DC supply, 4.0 kohm resistor, 500 uF electrolytic capacitor, SPDT discharge/charge switch, voltmeter, stopwatch log, and linear graph paper on the desk, why does the slope of the capacitor voltage-versus-time graph grow flatter during every successive 2.0 s interval in the dataset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-graph-capacitor-charge-reteach", title: "Map a capacitor’s voltage rise: another way in",
     skillId: S_aivoEngineering9GraphCapacitorCharge, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-graph-capacitor-charge","steps"],
@@ -344,10 +303,8 @@ const activities: Activity[] = [
   }, [
     "Compare an RC charging circuit to filling a pressurized air tank through a narrow valve. When the tank starts empty, the full supply pressure pushes air in strongly and tank pressure rises steeply. Once the tank pressure nears the supply line pressure, very little pressure difference remains across the valve, so flow slows to a trickle and the curve flattens smoothly toward the ceiling. The product R * C controls the timescale: multiplying ohms by farads gives seconds directly, and crossing 63.2% of V_S from a true 0 V start always marks one time constant. Follow the worked example step by step; replay or pause any part before continuing.",
     "Compare an RC charging circuit to filling a pressurized air tank through a narrow valve. When the tank starts empty, the full supply pressure pushes air in strongly and tank pressure rises steeply. Once the tank pressure nears the supply line pressure, very little pressure difference remains across the valve, so flow slows to a trickle and the curve flattens smoothly toward the ceiling. The product R * C controls the timescale: multiplying ohms by farads gives seconds directly, and crossing 63.2% of V_S from a true 0 V start always marks one time constant. Listen or read along; use a key word, tap, or card when ready.",
-    "Compare an RC charging circuit to filling a pressurized air tank through a narrow valve. When the tank starts empty, the full supply pressure pushes air in strongly and tank pressure rises steeply. Once the tank pressure nears the supply line pressure, very little pressure difference remains across the valve, so flow slows to a trickle and the curve flattens smoothly toward the ceiling. The product R * C controls the timescale: multiplying ohms by farads gives seconds directly, and crossing 63.2% of V_S from a true 0 V start always marks one time constant. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 10.0 V DC supply, 4.0 kohm resistor, 500 uF electrolytic capacitor, SPDT discharge/charge switch, voltmeter, stopwatch log, and linear graph paper mirroring the lesson board while reading aloud; no response is required yet. Say: Compare an RC charging circuit to filling a pressurized air tank through a narrow valve. When the tank starts empty, the full supply pressure pushes air in strongly and tank pressure rises steeply. Once the tank pressure nears the supply line pressure, very little pressure difference remains across the valve, so flow slows to a trickle and the curve flattens smoothly toward the ceiling. The product R * C controls the timescale: multiplying ohms by farads gives seconds directly, and crossing 63.2% of V_S from a true 0 V start always marks one time constant.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-graph-capacitor-charge-transfer", title: "Map a capacitor’s voltage rise: porch-light delay timer",
     skillId: S_aivoEngineering9GraphCapacitorCharge, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g9-transfer","band:9-12"],
@@ -358,10 +315,8 @@ const activities: Activity[] = [
   }, [
     "A motion-activated porch light uses an RC timing stage with R = 50.0 kohm and C = 200 uF (tau = 10.0 s). To double the delay time constant to 20.0 s without replacing the capacitor, what resistor value should be installed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A motion-activated porch light uses an RC timing stage with R = 50.0 kohm and C = 200 uF (tau = 10.0 s). To double the delay time constant to 20.0 s without replacing the capacitor, what resistor value should be installed? Answer with a single key word, number, tap, or card choice.",
-    "A motion-activated porch light uses an RC timing stage with R = 50.0 kohm and C = 200 uF (tau = 10.0 s). To double the delay time constant to 20.0 s without replacing the capacitor, what resistor value should be installed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 10.0 V DC supply, 4.0 kohm resistor, 500 uF electrolytic capacitor, SPDT discharge/charge switch, voltmeter, stopwatch log, and linear graph paper on the desk, a motion-activated porch light uses an RC timing stage with R = 50.0 kohm and C = 200 uF (tau = 10.0 s). To double the delay time constant to 20.0 s without replacing the capacitor, what resistor value should be installed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-graph-capacitor-charge-show", title: "Map a capacitor’s voltage rise: show what you know",
     skillId: S_aivoEngineering9GraphCapacitorCharge, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-graph-capacitor-charge","rubric-cards","help-cards"],
@@ -372,10 +327,8 @@ const activities: Activity[] = [
   }, [
     "Before logging a 10.0 V RC charge graph, a lab group forgets to discharge the capacitor, so V_C starts at 2.00 V instead of 0.00 V. If they still read tau as the timestamp where V_C crosses 6.32 V, how is their estimate biased? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before logging a 10.0 V RC charge graph, a lab group forgets to discharge the capacitor, so V_C starts at 2.00 V instead of 0.00 V. If they still read tau as the timestamp where V_C crosses 6.32 V, how is their estimate biased? Answer with a single key word, number, tap, or card choice.",
-    "Before logging a 10.0 V RC charge graph, a lab group forgets to discharge the capacitor, so V_C starts at 2.00 V instead of 0.00 V. If they still read tau as the timestamp where V_C crosses 6.32 V, how is their estimate biased? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 10.0 V DC supply, 4.0 kohm resistor, 500 uF electrolytic capacitor, SPDT discharge/charge switch, voltmeter, stopwatch log, and linear graph paper on the desk, before logging a 10.0 V RC charge graph, a lab group forgets to discharge the capacitor, so V_C starts at 2.00 V instead of 0.00 V. If they still read tau as the timestamp where V_C crosses 6.32 V, how is their estimate biased? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-rank-tensile-strength-instruction", title: "Compare the peak tensile stress of strips: worked example",
     skillId: S_aivoEngineering9RankTensileStrength, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-rank-tensile-strength","steps"],
@@ -384,10 +337,8 @@ const activities: Activity[] = [
   }, [
     "Comparing materials fairly under tension requires converting raw breaking force into ultimate tensile stress (sigma_UTS = F_max / A_0), where A_0 is the original cross-sectional area (width times thickness). A thick strip can carry a large spring-scale load simply because it contains more material, even when its underlying material strength per square millimeter is lower than a thin film's. Expressing force in newtons over area in square millimeters yields megapascals (MPa) directly, allowing engineers to rank intrinsic material strength independent of specimen size. Valid rankings also inspect where and how each strip broke, flagging grip slippage or clamp-edge tears as invalid trials. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing materials fairly under tension requires converting raw breaking force into ultimate tensile stress (sigma_UTS = F_max / A_0), where A_0 is the original cross-sectional area (width times thickness). A thick strip can carry a large spring-scale load simply because it contains more material, even when its underlying material strength per square millimeter is lower than a thin film's. Expressing force in newtons over area in square millimeters yields megapascals (MPa) directly, allowing engineers to rank intrinsic material strength independent of specimen size. Valid rankings also inspect where and how each strip broke, flagging grip slippage or clamp-edge tears as invalid trials. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing materials fairly under tension requires converting raw breaking force into ultimate tensile stress (sigma_UTS = F_max / A_0), where A_0 is the original cross-sectional area (width times thickness). A thick strip can carry a large spring-scale load simply because it contains more material, even when its underlying material strength per square millimeter is lower than a thin film's. Expressing force in newtons over area in square millimeters yields megapascals (MPa) directly, allowing engineers to rank intrinsic material strength independent of specimen size. Valid rankings also inspect where and how each strip broke, flagging grip slippage or clamp-edge tears as invalid trials. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful calibrated 100 N spring dynamometer, padded tensile grips, digital micrometer, metric ruler, kraft paper, HDPE film, cotton canvas, and nylon ripstop test strips mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing materials fairly under tension requires converting raw breaking force into ultimate tensile stress (sigma_UTS = F_max / A_0), where A_0 is the original cross-sectional area (width times thickness). A thick strip can carry a large spring-scale load simply because it contains more material, even when its underlying material strength per square millimeter is lower than a thin film's. Expressing force in newtons over area in square millimeters yields megapascals (MPa) directly, allowing engineers to rank intrinsic material strength independent of specimen size. Valid rankings also inspect where and how each strip broke, flagging grip slippage or clamp-edge tears as invalid trials.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-rank-tensile-strength-guided", title: "Compare the peak tensile stress of strips: guided practice",
     skillId: S_aivoEngineering9RankTensileStrength, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-rank-tensile-strength","steps"],
@@ -397,10 +348,8 @@ const activities: Activity[] = [
   }, [
     "Use the Strip Tensile-Test Bench Table to compare HDPE film and cotton canvas. Why does HDPE film rank higher in tensile strength even though cotton canvas held 90 N while HDPE held 42 N? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Strip Tensile-Test Bench Table to compare HDPE film and cotton canvas. Why does HDPE film rank higher in tensile strength even though cotton canvas held 90 N while HDPE held 42 N? Answer with a single key word, number, tap, or card choice.",
-    "Use the Strip Tensile-Test Bench Table to compare HDPE film and cotton canvas. Why does HDPE film rank higher in tensile strength even though cotton canvas held 90 N while HDPE held 42 N? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful calibrated 100 N spring dynamometer, padded tensile grips, digital micrometer, metric ruler, kraft paper, HDPE film, cotton canvas, and nylon ripstop test strips on the desk, use the Strip Tensile-Test Bench Table to compare HDPE film and cotton canvas. Why does HDPE film rank higher in tensile strength even though cotton canvas held 90 N while HDPE held 42 N? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-rank-tensile-strength-independent", title: "Compare the peak tensile stress of strips: independent check",
     skillId: S_aivoEngineering9RankTensileStrength, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-rank-tensile-strength"],
@@ -410,10 +359,8 @@ const activities: Activity[] = [
   }, [
     "A polymer packaging strap measuring 12.0 mm wide and 0.50 mm thick ruptures cleanly at mid-span under a 156 N pull. What is its nominal ultimate tensile strength? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A polymer packaging strap measuring 12.0 mm wide and 0.50 mm thick ruptures cleanly at mid-span under a 156 N pull. What is its nominal ultimate tensile strength? Answer with a single key word, number, tap, or card choice.",
-    "A polymer packaging strap measuring 12.0 mm wide and 0.50 mm thick ruptures cleanly at mid-span under a 156 N pull. What is its nominal ultimate tensile strength? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful calibrated 100 N spring dynamometer, padded tensile grips, digital micrometer, metric ruler, kraft paper, HDPE film, cotton canvas, and nylon ripstop test strips on the desk, a polymer packaging strap measuring 12.0 mm wide and 0.50 mm thick ruptures cleanly at mid-span under a 156 N pull. What is its nominal ultimate tensile strength? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-rank-tensile-strength-match", title: "Compare the peak tensile stress of strips: sort and match",
     skillId: S_aivoEngineering9RankTensileStrength, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-rank-tensile-strength"],
@@ -428,10 +375,8 @@ const activities: Activity[] = [
   }, [
     "Match each tensile-test bench observation to the engineering conclusion it supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each tensile-test bench observation to the engineering conclusion it supports. Tap, slide, or name each matching pair.",
-    "Match each tensile-test bench observation to the engineering conclusion it supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful calibrated 100 N spring dynamometer, padded tensile grips, digital micrometer, metric ruler, kraft paper, HDPE film, cotton canvas, and nylon ripstop test strips on the desk, match each tensile-test bench observation to the engineering conclusion it supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-rank-tensile-strength-check", title: "Compare the peak tensile stress of strips: formative check",
     skillId: S_aivoEngineering9RankTensileStrength, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-rank-tensile-strength","rubric-cards"],
@@ -441,10 +386,8 @@ const activities: Activity[] = [
   }, [
     "Why must the lab team withhold Nylon Ripstop (Trial 1: 55 N over 2.5 mm^2) from the final material ranking until they retest it with higher-friction jaws? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why must the lab team withhold Nylon Ripstop (Trial 1: 55 N over 2.5 mm^2) from the final material ranking until they retest it with higher-friction jaws? Answer with a single key word, number, tap, or card choice.",
-    "Why must the lab team withhold Nylon Ripstop (Trial 1: 55 N over 2.5 mm^2) from the final material ranking until they retest it with higher-friction jaws? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful calibrated 100 N spring dynamometer, padded tensile grips, digital micrometer, metric ruler, kraft paper, HDPE film, cotton canvas, and nylon ripstop test strips on the desk, why must the lab team withhold Nylon Ripstop (Trial 1: 55 N over 2.5 mm^2) from the final material ranking until they retest it with higher-friction jaws? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-rank-tensile-strength-reteach", title: "Compare the peak tensile stress of strips: another way in",
     skillId: S_aivoEngineering9RankTensileStrength, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-rank-tensile-strength","steps"],
@@ -453,10 +396,8 @@ const activities: Activity[] = [
   }, [
     "Raw breaking force tells you how strong one specific cut strip is; tensile stress tells you how strong the material itself is. Imagine comparing a single fishing line against a thick cotton rope: the rope holds more weight, yet square millimeter for square millimeter the nylon line resists much higher stress. Measure both width and thickness with a micrometer before pulling, divide peak newtons by cross-sectional square millimeters to get MPa, and always verify that the break occurred cleanly in the middle rather than slipping or tearing inside the jaws. Follow the worked example step by step; replay or pause any part before continuing.",
     "Raw breaking force tells you how strong one specific cut strip is; tensile stress tells you how strong the material itself is. Imagine comparing a single fishing line against a thick cotton rope: the rope holds more weight, yet square millimeter for square millimeter the nylon line resists much higher stress. Measure both width and thickness with a micrometer before pulling, divide peak newtons by cross-sectional square millimeters to get MPa, and always verify that the break occurred cleanly in the middle rather than slipping or tearing inside the jaws. Listen or read along; use a key word, tap, or card when ready.",
-    "Raw breaking force tells you how strong one specific cut strip is; tensile stress tells you how strong the material itself is. Imagine comparing a single fishing line against a thick cotton rope: the rope holds more weight, yet square millimeter for square millimeter the nylon line resists much higher stress. Measure both width and thickness with a micrometer before pulling, divide peak newtons by cross-sectional square millimeters to get MPa, and always verify that the break occurred cleanly in the middle rather than slipping or tearing inside the jaws. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful calibrated 100 N spring dynamometer, padded tensile grips, digital micrometer, metric ruler, kraft paper, HDPE film, cotton canvas, and nylon ripstop test strips mirroring the lesson board while reading aloud; no response is required yet. Say: Raw breaking force tells you how strong one specific cut strip is; tensile stress tells you how strong the material itself is. Imagine comparing a single fishing line against a thick cotton rope: the rope holds more weight, yet square millimeter for square millimeter the nylon line resists much higher stress. Measure both width and thickness with a micrometer before pulling, divide peak newtons by cross-sectional square millimeters to get MPa, and always verify that the break occurred cleanly in the middle rather than slipping or tearing inside the jaws.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-rank-tensile-strength-transfer", title: "Compare the peak tensile stress of strips: parachute suspension-cord selection",
     skillId: S_aivoEngineering9RankTensileStrength, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g9-transfer","band:9-12"],
@@ -467,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "An aerospace club tests two shroud cords to clean mid-span rupture: Cord X has area 4.0 mm^2 and breaks at 280 N, while Cord Y has area 2.5 mm^2 and breaks at 200 N. How do the two cords compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An aerospace club tests two shroud cords to clean mid-span rupture: Cord X has area 4.0 mm^2 and breaks at 280 N, while Cord Y has area 2.5 mm^2 and breaks at 200 N. How do the two cords compare? Answer with a single key word, number, tap, or card choice.",
-    "An aerospace club tests two shroud cords to clean mid-span rupture: Cord X has area 4.0 mm^2 and breaks at 280 N, while Cord Y has area 2.5 mm^2 and breaks at 200 N. How do the two cords compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful calibrated 100 N spring dynamometer, padded tensile grips, digital micrometer, metric ruler, kraft paper, HDPE film, cotton canvas, and nylon ripstop test strips on the desk, an aerospace club tests two shroud cords to clean mid-span rupture: Cord X has area 4.0 mm^2 and breaks at 280 N, while Cord Y has area 2.5 mm^2 and breaks at 200 N. How do the two cords compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-rank-tensile-strength-show", title: "Compare the peak tensile stress of strips: show what you know",
     skillId: S_aivoEngineering9RankTensileStrength, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-rank-tensile-strength","rubric-cards","help-cards"],
@@ -481,10 +420,8 @@ const activities: Activity[] = [
   }, [
     "A student laminates two identical kraft-paper strips together (doubling thickness from 0.20 mm to 0.40 mm) and observes breaking load climb from 44 N to 88 N, claiming the material became twice as strong. How should the engineering report respond? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student laminates two identical kraft-paper strips together (doubling thickness from 0.20 mm to 0.40 mm) and observes breaking load climb from 44 N to 88 N, claiming the material became twice as strong. How should the engineering report respond? Answer with a single key word, number, tap, or card choice.",
-    "A student laminates two identical kraft-paper strips together (doubling thickness from 0.20 mm to 0.40 mm) and observes breaking load climb from 44 N to 88 N, claiming the material became twice as strong. How should the engineering report respond? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful calibrated 100 N spring dynamometer, padded tensile grips, digital micrometer, metric ruler, kraft paper, HDPE film, cotton canvas, and nylon ripstop test strips on the desk, a student laminates two identical kraft-paper strips together (doubling thickness from 0.20 mm to 0.40 mm) and observes breaking load climb from 44 N to 88 N, claiming the material became twice as strong. How should the engineering report respond? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-resolve-member-forces-instruction", title: "Break an angled force into components: worked example",
     skillId: S_aivoEngineering9ResolveMemberForces, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-resolve-member-forces","steps"],
@@ -493,10 +430,8 @@ const activities: Activity[] = [
   }, [
     "Forces in angled truss bars pull or push simultaneously horizontally and vertically, so engineers resolve every slanted vector into orthogonal x and y components before checking joint equilibrium. When an angle theta is measured from the horizontal axis, the adjacent horizontal magnitude is F * cos(theta) and the opposite vertical magnitude is F * sin(theta); when geometry is given as a right-triangle slope, multiply F by run/hypotenuse and rise/hypotenuse. Crucially, the arrow's direction in the coordinate plane—not just the trig ratio—sets the algebraic signs of F_x and F_y. A fast Pythagorean check sqrt(F_x^2 + F_y^2) immediately confirms that the resolved components reconstruct the original force magnitude. Follow the worked example step by step; replay or pause any part before continuing.",
     "Forces in angled truss bars pull or push simultaneously horizontally and vertically, so engineers resolve every slanted vector into orthogonal x and y components before checking joint equilibrium. When an angle theta is measured from the horizontal axis, the adjacent horizontal magnitude is F * cos(theta) and the opposite vertical magnitude is F * sin(theta); when geometry is given as a right-triangle slope, multiply F by run/hypotenuse and rise/hypotenuse. Crucially, the arrow's direction in the coordinate plane—not just the trig ratio—sets the algebraic signs of F_x and F_y. A fast Pythagorean check sqrt(F_x^2 + F_y^2) immediately confirms that the resolved components reconstruct the original force magnitude. Listen or read along; use a key word, tap, or card when ready.",
-    "Forces in angled truss bars pull or push simultaneously horizontally and vertically, so engineers resolve every slanted vector into orthogonal x and y components before checking joint equilibrium. When an angle theta is measured from the horizontal axis, the adjacent horizontal magnitude is F * cos(theta) and the opposite vertical magnitude is F * sin(theta); when geometry is given as a right-triangle slope, multiply F by run/hypotenuse and rise/hypotenuse. Crucially, the arrow's direction in the coordinate plane—not just the trig ratio—sets the algebraic signs of F_x and F_y. A fast Pythagorean check sqrt(F_x^2 + F_y^2) immediately confirms that the resolved components reconstruct the original force magnitude. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful truss-joint vector board, protractor, 3-4-5 and 5-12-13 slope templates, scientific calculator, and Cartesian force-resolution log mirroring the lesson board while reading aloud; no response is required yet. Say: Forces in angled truss bars pull or push simultaneously horizontally and vertically, so engineers resolve every slanted vector into orthogonal x and y components before checking joint equilibrium. When an angle theta is measured from the horizontal axis, the adjacent horizontal magnitude is F * cos(theta) and the opposite vertical magnitude is F * sin(theta); when geometry is given as a right-triangle slope, multiply F by run/hypotenuse and rise/hypotenuse. Crucially, the arrow's direction in the coordinate plane—not just the trig ratio—sets the algebraic signs of F_x and F_y. A fast Pythagorean check sqrt(F_x^2 + F_y^2) immediately confirms that the resolved components reconstruct the original force magnitude.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-resolve-member-forces-guided", title: "Break an angled force into components: guided practice",
     skillId: S_aivoEngineering9ResolveMemberForces, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-resolve-member-forces","steps"],
@@ -506,10 +441,8 @@ const activities: Activity[] = [
   }, [
     "Using the Angled Truss-Member Force Resolution Sheet, determine the signed components (F_x, F_y) for Member AB (60.0 N up and right at 30 degrees above +x). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Angled Truss-Member Force Resolution Sheet, determine the signed components (F_x, F_y) for Member AB (60.0 N up and right at 30 degrees above +x). Answer with a single key word, number, tap, or card choice.",
-    "Using the Angled Truss-Member Force Resolution Sheet, determine the signed components (F_x, F_y) for Member AB (60.0 N up and right at 30 degrees above +x). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful truss-joint vector board, protractor, 3-4-5 and 5-12-13 slope templates, scientific calculator, and Cartesian force-resolution log on the desk, using the Angled Truss-Member Force Resolution Sheet, determine the signed components (F_x, F_y) for Member AB (60.0 N up and right at 30 degrees above +x). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-resolve-member-forces-independent", title: "Break an angled force into components: independent check",
     skillId: S_aivoEngineering9ResolveMemberForces, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-resolve-member-forces"],
@@ -519,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "Resolve Member CD (50.0 N pointing down and left along a 4-horizontal to 3-vertical right triangle) into signed Cartesian components. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Resolve Member CD (50.0 N pointing down and left along a 4-horizontal to 3-vertical right triangle) into signed Cartesian components. Answer with a single key word, number, tap, or card choice.",
-    "Resolve Member CD (50.0 N pointing down and left along a 4-horizontal to 3-vertical right triangle) into signed Cartesian components. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful truss-joint vector board, protractor, 3-4-5 and 5-12-13 slope templates, scientific calculator, and Cartesian force-resolution log on the desk, resolve Member CD (50.0 N pointing down and left along a 4-horizontal to 3-vertical right triangle) into signed Cartesian components. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-resolve-member-forces-match", title: "Break an angled force into components: sort and match",
     skillId: S_aivoEngineering9ResolveMemberForces, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-resolve-member-forces"],
@@ -537,10 +468,8 @@ const activities: Activity[] = [
   }, [
     "Match each member-force direction acting on a joint to its required Cartesian sign pair (F_x, F_y). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each member-force direction acting on a joint to its required Cartesian sign pair (F_x, F_y). Tap, slide, or name each matching pair.",
-    "Match each member-force direction acting on a joint to its required Cartesian sign pair (F_x, F_y). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful truss-joint vector board, protractor, 3-4-5 and 5-12-13 slope templates, scientific calculator, and Cartesian force-resolution log on the desk, match each member-force direction acting on a joint to its required Cartesian sign pair (F_x, F_y). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-resolve-member-forces-check", title: "Break an angled force into components: formative check",
     skillId: S_aivoEngineering9ResolveMemberForces, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-resolve-member-forces","rubric-cards"],
@@ -550,10 +479,8 @@ const activities: Activity[] = [
   }, [
     "A diagonal brace applies 100.0 N up and right at 60 degrees above the +x axis, and a student writes F_x = +86.6 N and F_y = +50.0 N. What error did the student make? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A diagonal brace applies 100.0 N up and right at 60 degrees above the +x axis, and a student writes F_x = +86.6 N and F_y = +50.0 N. What error did the student make? Answer with a single key word, number, tap, or card choice.",
-    "A diagonal brace applies 100.0 N up and right at 60 degrees above the +x axis, and a student writes F_x = +86.6 N and F_y = +50.0 N. What error did the student make? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful truss-joint vector board, protractor, 3-4-5 and 5-12-13 slope templates, scientific calculator, and Cartesian force-resolution log on the desk, a diagonal brace applies 100.0 N up and right at 60 degrees above the +x axis, and a student writes F_x = +86.6 N and F_y = +50.0 N. What error did the student make? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-resolve-member-forces-reteach", title: "Break an angled force into components: another way in",
     skillId: S_aivoEngineering9ResolveMemberForces, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-resolve-member-forces","steps"],
@@ -562,10 +489,8 @@ const activities: Activity[] = [
   }, [
     "Before touching a calculator, sketch the force arrow on small x and y axes to lock in two sanity checks: quadrant signs and relative length. If a member sits steeper than 45 degrees from horizontal, its vertical component must be larger than its horizontal component; if it sits flatter than 45 degrees, its horizontal component must be larger. Assign '+' or '-' strictly from whether the arrowhead points right/left and up/down. Finally, square both components, add them, and take the square root—if the result differs from the original force magnitude, recheck your trigonometry. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before touching a calculator, sketch the force arrow on small x and y axes to lock in two sanity checks: quadrant signs and relative length. If a member sits steeper than 45 degrees from horizontal, its vertical component must be larger than its horizontal component; if it sits flatter than 45 degrees, its horizontal component must be larger. Assign '+' or '-' strictly from whether the arrowhead points right/left and up/down. Finally, square both components, add them, and take the square root—if the result differs from the original force magnitude, recheck your trigonometry. Listen or read along; use a key word, tap, or card when ready.",
-    "Before touching a calculator, sketch the force arrow on small x and y axes to lock in two sanity checks: quadrant signs and relative length. If a member sits steeper than 45 degrees from horizontal, its vertical component must be larger than its horizontal component; if it sits flatter than 45 degrees, its horizontal component must be larger. Assign '+' or '-' strictly from whether the arrowhead points right/left and up/down. Finally, square both components, add them, and take the square root—if the result differs from the original force magnitude, recheck your trigonometry. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful truss-joint vector board, protractor, 3-4-5 and 5-12-13 slope templates, scientific calculator, and Cartesian force-resolution log mirroring the lesson board while reading aloud; no response is required yet. Say: Before touching a calculator, sketch the force arrow on small x and y axes to lock in two sanity checks: quadrant signs and relative length. If a member sits steeper than 45 degrees from horizontal, its vertical component must be larger than its horizontal component; if it sits flatter than 45 degrees, its horizontal component must be larger. Assign '+' or '-' strictly from whether the arrowhead points right/left and up/down. Finally, square both components, add them, and take the square root—if the result differs from the original force magnitude, recheck your trigonometry.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-resolve-member-forces-transfer", title: "Break an angled force into components: guy-wire antenna tower anchor",
     skillId: S_aivoEngineering9ResolveMemberForces, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g9-transfer","band:9-12"],
@@ -576,10 +501,8 @@ const activities: Activity[] = [
   }, [
     "A steel guy wire anchored to a concrete block pulls down and left on a tower bracket with 170 N along a slope of 8.0 m horizontal run and 15.0 m vertical drop (17.0 m wire length). What horizontal and vertical forces act on the bracket? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A steel guy wire anchored to a concrete block pulls down and left on a tower bracket with 170 N along a slope of 8.0 m horizontal run and 15.0 m vertical drop (17.0 m wire length). What horizontal and vertical forces act on the bracket? Answer with a single key word, number, tap, or card choice.",
-    "A steel guy wire anchored to a concrete block pulls down and left on a tower bracket with 170 N along a slope of 8.0 m horizontal run and 15.0 m vertical drop (17.0 m wire length). What horizontal and vertical forces act on the bracket? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful truss-joint vector board, protractor, 3-4-5 and 5-12-13 slope templates, scientific calculator, and Cartesian force-resolution log on the desk, a steel guy wire anchored to a concrete block pulls down and left on a tower bracket with 170 N along a slope of 8.0 m horizontal run and 15.0 m vertical drop (17.0 m wire length). What horizontal and vertical forces act on the bracket? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-resolve-member-forces-show", title: "Break an angled force into components: show what you know",
     skillId: S_aivoEngineering9ResolveMemberForces, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-resolve-member-forces","rubric-cards","help-cards"],
@@ -590,10 +513,8 @@ const activities: Activity[] = [
   }, [
     "After resolving a 65.0 N diagonal strut pointing up and left along a 12-horizontal to 5-vertical triangle (hypotenuse 13), a student records F_x = -60.0 N and F_y = +25.0 N. How does a complete verification check confirm this answer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After resolving a 65.0 N diagonal strut pointing up and left along a 12-horizontal to 5-vertical triangle (hypotenuse 13), a student records F_x = -60.0 N and F_y = +25.0 N. How does a complete verification check confirm this answer? Answer with a single key word, number, tap, or card choice.",
-    "After resolving a 65.0 N diagonal strut pointing up and left along a 12-horizontal to 5-vertical triangle (hypotenuse 13), a student records F_x = -60.0 N and F_y = +25.0 N. How does a complete verification check confirm this answer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful truss-joint vector board, protractor, 3-4-5 and 5-12-13 slope templates, scientific calculator, and Cartesian force-resolution log on the desk, after resolving a 65.0 N diagonal strut pointing up and left along a 12-horizontal to 5-vertical triangle (hypotenuse 13), a student records F_x = -60.0 N and F_y = +25.0 N. How does a complete verification check confirm this answer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-size-roof-truss-instruction", title: "Fit a roof truss to a model span: worked example",
     skillId: S_aivoEngineering9SizeRoofTruss, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-size-roof-truss","steps"],
@@ -602,10 +523,8 @@ const activities: Activity[] = [
   }, [
     "Sizing a symmetric roof truss begins by splitting its triangular profile down the center vertical into two identical right triangles, each having base equal to the half-span (b = S / 2) and vertical height equal to the ridge rise (h). Applying the Pythagorean theorem L = sqrt(b^2 + h^2) gives the exact centerline length of each sloped top-chord rafter before cutting a single strip of wood. Engineers also consult span-layout tables to keep unbraced compression members short enough to resist buckling—for longer spans, switching from a simple king-post to a Fink truss inserts diagonal web struts that brace each rafter halfway along its length. After assembly, verifying support spacing and ridge centering against tolerances ensures uniform load transfer. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sizing a symmetric roof truss begins by splitting its triangular profile down the center vertical into two identical right triangles, each having base equal to the half-span (b = S / 2) and vertical height equal to the ridge rise (h). Applying the Pythagorean theorem L = sqrt(b^2 + h^2) gives the exact centerline length of each sloped top-chord rafter before cutting a single strip of wood. Engineers also consult span-layout tables to keep unbraced compression members short enough to resist buckling—for longer spans, switching from a simple king-post to a Fink truss inserts diagonal web struts that brace each rafter halfway along its length. After assembly, verifying support spacing and ridge centering against tolerances ensures uniform load transfer. Listen or read along; use a key word, tap, or card when ready.",
-    "Sizing a symmetric roof truss begins by splitting its triangular profile down the center vertical into two identical right triangles, each having base equal to the half-span (b = S / 2) and vertical height equal to the ridge rise (h). Applying the Pythagorean theorem L = sqrt(b^2 + h^2) gives the exact centerline length of each sloped top-chord rafter before cutting a single strip of wood. Engineers also consult span-layout tables to keep unbraced compression members short enough to resist buckling—for longer spans, switching from a simple king-post to a Fink truss inserts diagonal web struts that brace each rafter halfway along its length. After assembly, verifying support spacing and ridge centering against tolerances ensures uniform load transfer. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful balsa wood strips, cardstock gusset templates, truss span selection table, metric scale ruler, miter box, and build-inspection jig mirroring the lesson board while reading aloud; no response is required yet. Say: Sizing a symmetric roof truss begins by splitting its triangular profile down the center vertical into two identical right triangles, each having base equal to the half-span (b = S / 2) and vertical height equal to the ridge rise (h). Applying the Pythagorean theorem L = sqrt(b^2 + h^2) gives the exact centerline length of each sloped top-chord rafter before cutting a single strip of wood. Engineers also consult span-layout tables to keep unbraced compression members short enough to resist buckling—for longer spans, switching from a simple king-post to a Fink truss inserts diagonal web struts that brace each rafter halfway along its length. After assembly, verifying support spacing and ridge centering against tolerances ensures uniform load transfer.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-size-roof-truss-guided", title: "Fit a roof truss to a model span: guided practice",
     skillId: S_aivoEngineering9SizeRoofTruss, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-size-roof-truss","steps"],
@@ -615,10 +534,8 @@ const activities: Activity[] = [
   }, [
     "According to the Model Roof Truss Sizing Brief (48.0 cm full span, 10.0 cm centered ridge rise), what centerline length must each sloped top-chord rafter be cut? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the Model Roof Truss Sizing Brief (48.0 cm full span, 10.0 cm centered ridge rise), what centerline length must each sloped top-chord rafter be cut? Answer with a single key word, number, tap, or card choice.",
-    "According to the Model Roof Truss Sizing Brief (48.0 cm full span, 10.0 cm centered ridge rise), what centerline length must each sloped top-chord rafter be cut? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful balsa wood strips, cardstock gusset templates, truss span selection table, metric scale ruler, miter box, and build-inspection jig on the desk, according to the Model Roof Truss Sizing Brief (48.0 cm full span, 10.0 cm centered ridge rise), what centerline length must each sloped top-chord rafter be cut? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-size-roof-truss-independent", title: "Fit a roof truss to a model span: independent check",
     skillId: S_aivoEngineering9SizeRoofTruss, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-size-roof-truss"],
@@ -628,10 +545,8 @@ const activities: Activity[] = [
   }, [
     "A steeper model shed specifies a symmetric 36.0 cm span and a 24.0 cm ridge rise. What are each top-chord rafter's length and the roof's rise-to-run pitch ratio? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A steeper model shed specifies a symmetric 36.0 cm span and a 24.0 cm ridge rise. What are each top-chord rafter's length and the roof's rise-to-run pitch ratio? Answer with a single key word, number, tap, or card choice.",
-    "A steeper model shed specifies a symmetric 36.0 cm span and a 24.0 cm ridge rise. What are each top-chord rafter's length and the roof's rise-to-run pitch ratio? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful balsa wood strips, cardstock gusset templates, truss span selection table, metric scale ruler, miter box, and build-inspection jig on the desk, a steeper model shed specifies a symmetric 36.0 cm span and a 24.0 cm ridge rise. What are each top-chord rafter's length and the roof's rise-to-run pitch ratio? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-size-roof-truss-match", title: "Fit a roof truss to a model span: sort and match",
     skillId: S_aivoEngineering9SizeRoofTruss, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-size-roof-truss"],
@@ -646,10 +561,8 @@ const activities: Activity[] = [
   }, [
     "Match each structural element of a model roof truss to its primary load-carrying or geometric role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each structural element of a model roof truss to its primary load-carrying or geometric role. Tap, slide, or name each matching pair.",
-    "Match each structural element of a model roof truss to its primary load-carrying or geometric role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful balsa wood strips, cardstock gusset templates, truss span selection table, metric scale ruler, miter box, and build-inspection jig on the desk, match each structural element of a model roof truss to its primary load-carrying or geometric role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-size-roof-truss-check", title: "Fit a roof truss to a model span: formative check",
     skillId: S_aivoEngineering9SizeRoofTruss, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-size-roof-truss","rubric-cards"],
@@ -659,10 +572,8 @@ const activities: Activity[] = [
   }, [
     "For the 48.0 cm span, 10.0 cm rise truss, a builder mistakenly cuts the left rafter to 25.0 cm and the right rafter to 27.0 cm before pinning their feet 48.0 cm apart. What geometric error appears at the peak? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For the 48.0 cm span, 10.0 cm rise truss, a builder mistakenly cuts the left rafter to 25.0 cm and the right rafter to 27.0 cm before pinning their feet 48.0 cm apart. What geometric error appears at the peak? Answer with a single key word, number, tap, or card choice.",
-    "For the 48.0 cm span, 10.0 cm rise truss, a builder mistakenly cuts the left rafter to 25.0 cm and the right rafter to 27.0 cm before pinning their feet 48.0 cm apart. What geometric error appears at the peak? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful balsa wood strips, cardstock gusset templates, truss span selection table, metric scale ruler, miter box, and build-inspection jig on the desk, for the 48.0 cm span, 10.0 cm rise truss, a builder mistakenly cuts the left rafter to 25.0 cm and the right rafter to 27.0 cm before pinning their feet 48.0 cm apart. What geometric error appears at the peak? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-size-roof-truss-reteach", title: "Fit a roof truss to a model span: another way in",
     skillId: S_aivoEngineering9SizeRoofTruss, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-9-size-roof-truss","steps"],
@@ -671,10 +582,8 @@ const activities: Activity[] = [
   }, [
     "Always draw the truss's centerline triangle before cutting lumber or balsa. Remember the most common sizing mistake: using the full span S instead of the half-span S / 2 in the Pythagorean formula. With S = 48 cm, each rafter travels only 24 cm horizontally to meet at the ridge, forming a neat 10–24–26 right triangle. Once member lengths are right, check the layout table for maximum unbraced length: long slender rafters buckle under roof loads unless intermediate web struts break them into shorter triangles. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always draw the truss's centerline triangle before cutting lumber or balsa. Remember the most common sizing mistake: using the full span S instead of the half-span S / 2 in the Pythagorean formula. With S = 48 cm, each rafter travels only 24 cm horizontally to meet at the ridge, forming a neat 10–24–26 right triangle. Once member lengths are right, check the layout table for maximum unbraced length: long slender rafters buckle under roof loads unless intermediate web struts break them into shorter triangles. Listen or read along; use a key word, tap, or card when ready.",
-    "Always draw the truss's centerline triangle before cutting lumber or balsa. Remember the most common sizing mistake: using the full span S instead of the half-span S / 2 in the Pythagorean formula. With S = 48 cm, each rafter travels only 24 cm horizontally to meet at the ridge, forming a neat 10–24–26 right triangle. Once member lengths are right, check the layout table for maximum unbraced length: long slender rafters buckle under roof loads unless intermediate web struts break them into shorter triangles. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful balsa wood strips, cardstock gusset templates, truss span selection table, metric scale ruler, miter box, and build-inspection jig mirroring the lesson board while reading aloud; no response is required yet. Say: Always draw the truss's centerline triangle before cutting lumber or balsa. Remember the most common sizing mistake: using the full span S instead of the half-span S / 2 in the Pythagorean formula. With S = 48 cm, each rafter travels only 24 cm horizontally to meet at the ridge, forming a neat 10–24–26 right triangle. Once member lengths are right, check the layout table for maximum unbraced length: long slender rafters buckle under roof loads unless intermediate web struts break them into shorter triangles.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-size-roof-truss-transfer", title: "Fit a roof truss to a model span: community garden tool-shed roof",
     skillId: S_aivoEngineering9SizeRoofTruss, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g9-transfer","band:9-12"],
@@ -685,10 +594,8 @@ const activities: Activity[] = [
   }, [
     "A carpentry class frames a full-scale symmetric shed spanning 6.0 m across its walls with a 1.6 m center ridge rise. What exact centerline rafter length spans from each wall plate to the peak? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A carpentry class frames a full-scale symmetric shed spanning 6.0 m across its walls with a 1.6 m center ridge rise. What exact centerline rafter length spans from each wall plate to the peak? Answer with a single key word, number, tap, or card choice.",
-    "A carpentry class frames a full-scale symmetric shed spanning 6.0 m across its walls with a 1.6 m center ridge rise. What exact centerline rafter length spans from each wall plate to the peak? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful balsa wood strips, cardstock gusset templates, truss span selection table, metric scale ruler, miter box, and build-inspection jig on the desk, a carpentry class frames a full-scale symmetric shed spanning 6.0 m across its walls with a 1.6 m center ridge rise. What exact centerline rafter length spans from each wall plate to the peak? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-aivo-engineering-9-size-roof-truss-show", title: "Fit a roof truss to a model span: show what you know",
     skillId: S_aivoEngineering9SizeRoofTruss, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-engineering-9-size-roof-truss","rubric-cards","help-cards"],
@@ -699,10 +606,8 @@ const activities: Activity[] = [
   }, [
     "If the model truss span scales up from 48.0 cm to 72.0 cm at the same 5:12 pitch (half-span 36.0 cm, rise 15.0 cm, rafter length 39.0 cm), why does the Layout Reference Table call for changing from a King-Post to a Fink truss? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "If the model truss span scales up from 48.0 cm to 72.0 cm at the same 5:12 pitch (half-span 36.0 cm, rise 15.0 cm, rafter length 39.0 cm), why does the Layout Reference Table call for changing from a King-Post to a Fink truss? Answer with a single key word, number, tap, or card choice.",
-    "If the model truss span scales up from 48.0 cm to 72.0 cm at the same 5:12 pitch (half-span 36.0 cm, rise 15.0 cm, rafter length 39.0 cm), why does the Layout Reference Table call for changing from a King-Post to a Fink truss? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful balsa wood strips, cardstock gusset templates, truss span selection table, metric scale ruler, miter box, and build-inspection jig on the desk, if the model truss span scales up from 48.0 cm to 72.0 cm at the same 5:12 pitch (half-span 36.0 cm, rise 15.0 cm, rafter length 39.0 cm), why does the Layout Reference Table call for changing from a King-Post to a Fink truss? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-ngss-hs-ets1-2-integrated-design-instruction", title: "Integrate solutions to a complex design problem: worked example",
     skillId: S_ngssHsEts12IntegratedDesign, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ngss-hs-ets1-2-integrated-design","steps"],
@@ -711,10 +616,8 @@ const activities: Activity[] = [
   }, [
     "Complex real-world engineering challenges rarely yield to one monolithic part; instead, engineers decompose a system into manageable subsystems—such as energy harvesting, energy storage, user-interface hardware, and weatherproof housing—and verify every boundary where they meet. Solving each subproblem cheaply in isolation often causes system failure if voltage levels, mechanical mounts, energy budgets, or human-accessibility rules conflict at the interfaces. A complete integrated design checks both local subsystem specs and global constraints like total budget, 12-hour energy balance, and universal access simultaneously. When requirements change mid-project, clear subsystem boundaries let engineers pinpoint which exact module becomes the bottleneck. Follow the worked example step by step; replay or pause any part before continuing.",
     "Complex real-world engineering challenges rarely yield to one monolithic part; instead, engineers decompose a system into manageable subsystems—such as energy harvesting, energy storage, user-interface hardware, and weatherproof housing—and verify every boundary where they meet. Solving each subproblem cheaply in isolation often causes system failure if voltage levels, mechanical mounts, energy budgets, or human-accessibility rules conflict at the interfaces. A complete integrated design checks both local subsystem specs and global constraints like total budget, 12-hour energy balance, and universal access simultaneously. When requirements change mid-project, clear subsystem boundaries let engineers pinpoint which exact module becomes the bottleneck. Listen or read along; use a key word, tap, or card when ready.",
-    "Complex real-world engineering challenges rarely yield to one monolithic part; instead, engineers decompose a system into manageable subsystems—such as energy harvesting, energy storage, user-interface hardware, and weatherproof housing—and verify every boundary where they meet. Solving each subproblem cheaply in isolation often causes system failure if voltage levels, mechanical mounts, energy budgets, or human-accessibility rules conflict at the interfaces. A complete integrated design checks both local subsystem specs and global constraints like total budget, 12-hour energy balance, and universal access simultaneously. When requirements change mid-project, clear subsystem boundaries let engineers pinpoint which exact module becomes the bottleneck. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful municipal transit kiosk design brief, subsystem interface specification catalog, energy-budget worksheet, and ADA reach-zone diagram mirroring the lesson board while reading aloud; no response is required yet. Say: Complex real-world engineering challenges rarely yield to one monolithic part; instead, engineers decompose a system into manageable subsystems—such as energy harvesting, energy storage, user-interface hardware, and weatherproof housing—and verify every boundary where they meet. Solving each subproblem cheaply in isolation often causes system failure if voltage levels, mechanical mounts, energy budgets, or human-accessibility rules conflict at the interfaces. A complete integrated design checks both local subsystem specs and global constraints like total budget, 12-hour energy balance, and universal access simultaneously. When requirements change mid-project, clear subsystem boundaries let engineers pinpoint which exact module becomes the bottleneck.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-ngss-hs-ets1-2-integrated-design-guided", title: "Integrate solutions to a complex design problem: guided practice",
     skillId: S_ngssHsEts12IntegratedDesign, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-hs-ets1-2-integrated-design","steps"],
@@ -724,10 +627,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate the Subsystem Catalog against all four system requirements. Why does Solar-A + Batt-1 + Unit-X form a viable integrated system whereas Solar-A + Batt-1 + Unit-Y falls short? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate the Subsystem Catalog against all four system requirements. Why does Solar-A + Batt-1 + Unit-X form a viable integrated system whereas Solar-A + Batt-1 + Unit-Y falls short? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate the Subsystem Catalog against all four system requirements. Why does Solar-A + Batt-1 + Unit-X form a viable integrated system whereas Solar-A + Batt-1 + Unit-Y falls short? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal transit kiosk design brief, subsystem interface specification catalog, energy-budget worksheet, and ADA reach-zone diagram on the desk, evaluate the Subsystem Catalog against all four system requirements. Why does Solar-A + Batt-1 + Unit-X form a viable integrated system whereas Solar-A + Batt-1 + Unit-Y falls short? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-ngss-hs-ets1-2-integrated-design-independent", title: "Integrate solutions to a complex design problem: independent check",
     skillId: S_ngssHsEts12IntegratedDesign, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-hs-ets1-2-integrated-design"],
@@ -737,10 +638,8 @@ const activities: Activity[] = [
   }, [
     "Why can a team NOT simply substitute Solar-B ($95) into the Solar-A + Batt-1 + Unit-X design to save $35 without adding another engineered subsystem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why can a team NOT simply substitute Solar-B ($95) into the Solar-A + Batt-1 + Unit-X design to save $35 without adding another engineered subsystem? Answer with a single key word, number, tap, or card choice.",
-    "Why can a team NOT simply substitute Solar-B ($95) into the Solar-A + Batt-1 + Unit-X design to save $35 without adding another engineered subsystem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal transit kiosk design brief, subsystem interface specification catalog, energy-budget worksheet, and ADA reach-zone diagram on the desk, why can a team NOT simply substitute Solar-B ($95) into the Solar-A + Batt-1 + Unit-X design to save $35 without adding another engineered subsystem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-ngss-hs-ets1-2-integrated-design-match", title: "Integrate solutions to a complex design problem: sort and match",
     skillId: S_ngssHsEts12IntegratedDesign, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ngss-hs-ets1-2-integrated-design"],
@@ -755,10 +654,8 @@ const activities: Activity[] = [
   }, [
     "Match each decomposed bus-stop kiosk subsystem to the boundary specification that guarantees clean integration. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each decomposed bus-stop kiosk subsystem to the boundary specification that guarantees clean integration. Tap, slide, or name each matching pair.",
-    "Match each decomposed bus-stop kiosk subsystem to the boundary specification that guarantees clean integration. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful municipal transit kiosk design brief, subsystem interface specification catalog, energy-budget worksheet, and ADA reach-zone diagram on the desk, match each decomposed bus-stop kiosk subsystem to the boundary specification that guarantees clean integration. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-ngss-hs-ets1-2-integrated-design-check", title: "Integrate solutions to a complex design problem: formative check",
     skillId: S_ngssHsEts12IntegratedDesign, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ngss-hs-ets1-2-integrated-design","rubric-cards"],
@@ -768,10 +665,8 @@ const activities: Activity[] = [
   }, [
     "Suppose transit planners add a 4 W cellular arrival-sign modem running all 12 overnight hours (+48 Wh, raising total overnight demand to 192 Wh) to the Solar-A + Batt-1 + Unit-X system. Which subsystem becomes the bottleneck? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose transit planners add a 4 W cellular arrival-sign modem running all 12 overnight hours (+48 Wh, raising total overnight demand to 192 Wh) to the Solar-A + Batt-1 + Unit-X system. Which subsystem becomes the bottleneck? Answer with a single key word, number, tap, or card choice.",
-    "Suppose transit planners add a 4 W cellular arrival-sign modem running all 12 overnight hours (+48 Wh, raising total overnight demand to 192 Wh) to the Solar-A + Batt-1 + Unit-X system. Which subsystem becomes the bottleneck? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal transit kiosk design brief, subsystem interface specification catalog, energy-budget worksheet, and ADA reach-zone diagram on the desk, suppose transit planners add a 4 W cellular arrival-sign modem running all 12 overnight hours (+48 Wh, raising total overnight demand to 192 Wh) to the Solar-A + Batt-1 + Unit-X system. Which subsystem becomes the bottleneck? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-ngss-hs-ets1-2-integrated-design-reteach", title: "Integrate solutions to a complex design problem: another way in",
     skillId: S_ngssHsEts12IntegratedDesign, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ngss-hs-ets1-2-integrated-design","steps"],
@@ -780,10 +675,8 @@ const activities: Activity[] = [
   }, [
     "When tackling a multi-constraint project, draw a block diagram first and label every arrow between blocks with numbers: volts, watts, watt-hours, physical clearances, and dollars. Check each block locally—does the button meet ADA height, does the battery hold 12 hours of load—and then sum across blocks for global budgets. Picking the lowest-price option inside one box (like a 24 V panel or a higher-wattage lamp) often breaks a neighboring box or blows the total budget when compensating adapters or bigger batteries are forced in. Follow the worked example step by step; replay or pause any part before continuing.",
     "When tackling a multi-constraint project, draw a block diagram first and label every arrow between blocks with numbers: volts, watts, watt-hours, physical clearances, and dollars. Check each block locally—does the button meet ADA height, does the battery hold 12 hours of load—and then sum across blocks for global budgets. Picking the lowest-price option inside one box (like a 24 V panel or a higher-wattage lamp) often breaks a neighboring box or blows the total budget when compensating adapters or bigger batteries are forced in. Listen or read along; use a key word, tap, or card when ready.",
-    "When tackling a multi-constraint project, draw a block diagram first and label every arrow between blocks with numbers: volts, watts, watt-hours, physical clearances, and dollars. Check each block locally—does the button meet ADA height, does the battery hold 12 hours of load—and then sum across blocks for global budgets. Picking the lowest-price option inside one box (like a 24 V panel or a higher-wattage lamp) often breaks a neighboring box or blows the total budget when compensating adapters or bigger batteries are forced in. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful municipal transit kiosk design brief, subsystem interface specification catalog, energy-budget worksheet, and ADA reach-zone diagram mirroring the lesson board while reading aloud; no response is required yet. Say: When tackling a multi-constraint project, draw a block diagram first and label every arrow between blocks with numbers: volts, watts, watt-hours, physical clearances, and dollars. Check each block locally—does the button meet ADA height, does the battery hold 12 hours of load—and then sum across blocks for global budgets. Picking the lowest-price option inside one box (like a 24 V panel or a higher-wattage lamp) often breaks a neighboring box or blows the total budget when compensating adapters or bigger batteries are forced in.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-ngss-hs-ets1-2-integrated-design-transfer", title: "Integrate solutions to a complex design problem: autonomous farm irrigation station",
     skillId: S_ngssHsEts12IntegratedDesign, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:stem-engineering-g9-transfer","band:9-12"],
@@ -794,10 +687,8 @@ const activities: Activity[] = [
   }, [
     "Four student subteams split a smart irrigation station into soil sensing, solar power, valve actuation, and radio telemetry. When the valve team swaps a 5 V solenoid for a 12 V solenoid late in the build, which systems practice prevents integration breakdown? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four student subteams split a smart irrigation station into soil sensing, solar power, valve actuation, and radio telemetry. When the valve team swaps a 5 V solenoid for a 12 V solenoid late in the build, which systems practice prevents integration breakdown? Answer with a single key word, number, tap, or card choice.",
-    "Four student subteams split a smart irrigation station into soil sensing, solar power, valve actuation, and radio telemetry. When the valve team swaps a 5 V solenoid for a 12 V solenoid late in the build, which systems practice prevents integration breakdown? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal transit kiosk design brief, subsystem interface specification catalog, energy-budget worksheet, and ADA reach-zone diagram on the desk, four student subteams split a smart irrigation station into soil sensing, solar power, valve actuation, and radio telemetry. When the valve team swaps a 5 V solenoid for a 12 V solenoid late in the build, which systems practice prevents integration breakdown? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
-  remActivity({
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
+  remWaveActivity({
     id: "stem-engineering-g9-ngss-hs-ets1-2-integrated-design-show", title: "Integrate solutions to a complex design problem: show what you know",
     skillId: S_ngssHsEts12IntegratedDesign, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ngss-hs-ets1-2-integrated-design","rubric-cards","help-cards"],
@@ -808,9 +699,7 @@ const activities: Activity[] = [
   }, [
     "The city asks to add a $40, 2 W heated braille pad running all 12 overnight hours (+24 Wh) to the Solar-A + Batt-1 + Unit-X kiosk ($365, 144 Wh overnight load). Verify whether the integrated system absorbs this addition without replacing existing modules. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The city asks to add a $40, 2 W heated braille pad running all 12 overnight hours (+24 Wh) to the Solar-A + Batt-1 + Unit-X kiosk ($365, 144 Wh overnight load). Verify whether the integrated system absorbs this addition without replacing existing modules. Answer with a single key word, number, tap, or card choice.",
-    "The city asks to add a $40, 2 W heated braille pad running all 12 overnight hours (+24 Wh) to the Solar-A + Batt-1 + Unit-X kiosk ($365, 144 Wh overnight load). Verify whether the integrated system absorbs this addition without replacing existing modules. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal transit kiosk design brief, subsystem interface specification catalog, energy-budget worksheet, and ADA reach-zone diagram on the desk, the city asks to add a $40, 2 W heated braille pad running all 12 overnight hours (+24 Wh) to the Solar-A + Batt-1 + Unit-X kiosk ($365, 144 Wh overnight load). Verify whether the integrated system absorbs this addition without replacing existing modules. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "stem-engineering-g9"),
+  ], "9-12", "stem-engineering-g9", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -830,7 +719,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("STEM and Engineering · Grade 9 · Skill Lessons · Fall 2026", "9-12", "solderless breadboard with split power rails, 330 ohm and 1.0 kohm resistors, pushbutton switch, two LEDs, jumper wires, and a digital multimeter set to continuity; 12 V DC power supply audit sheet, standard resistor wattage chart (0.25 W, 0.5 W, 1.0 W, 2.0 W, 5.0 W), scientific calculator, and infrared thermometer log; 10.0 V DC supply, 4.0 kohm resistor, 500 uF electrolytic capacitor, SPDT discharge/charge switch, voltmeter, stopwatch log, and linear graph paper"),
+  levelAdaptations: remWaveLevelAdaptations("STEM and Engineering · Grade 9 · Skill Lessons · Fall 2026", "9-12", "solderless breadboard with split power rails, 330 ohm and 1.0 kohm resistors, pushbutton switch, two LEDs, jumper wires, and a digital multimeter set to continuity; 12 V DC power supply audit sheet, standard resistor wattage chart (0.25 W, 0.5 W, 1.0 W, 2.0 W, 5.0 W), scientific calculator, and infrared thermometer log; 10.0 V DC supply, 4.0 kohm resistor, 500 uF electrolytic capacitor, SPDT discharge/charge switch, voltmeter, stopwatch log, and linear graph paper", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

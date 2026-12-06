@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave1-lesson-packs.mjs --check`).
  *
  * Covers 13 skill(s) in `k12w2-executive-function-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave1Pack,
   skillDiagramSvg,
@@ -59,8 +58,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-executive-function-1-two-steps-no-pictures", "Rehearse before a two-action job", "Executive Function · Grade 1 · Skill Lessons · Fall 2026 · Grade 1", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Rehearse before a two-action job: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess a particular planning or regulation strategy. The pack lacks a separately authored concrete routine for observing the learner using that strategy with supports."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-collect-three-items-instruction", title: "Keep a small collection list in mind: watch and learn",
     skillId: S_aivoExecutiveFunction1CollectThreeItems, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-collect-three-items","steps"],
@@ -68,10 +69,8 @@ const activities: Activity[] = [
   }, [
     "Sometimes we check a short list of three things to fetch—like a sponge, a cup, and a red spoon—and then the card gets covered while we walk to the supply shelf! Our working memory holds those three items best when we pick a reminder trick BEFORE walking: count them on three fingers, paint a funny picture of all three together in your mind, sign them, or tap them on AAC. Afterward, uncover the list to check your basket calmly with zero rushing. One step at a time: we look at one example first, then review the key idea together.",
     "Sometimes we check a short list of three things to fetch—like a sponge, a cup, and a red spoon—and then the card gets covered while we walk to the supply shelf! Our working memory holds those three items best when we pick a reminder trick BEFORE walking: count them on three fingers, paint a funny picture of all three together in your mind, sign them, or tap them on AAC. Afterward, uncover the list to check your basket calmly with zero rushing. Watch and listen; tap, point, or say one word when ready.",
-    "Sometimes we check a short list of three things to fetch—like a sponge, a cup, and a red spoon—and then the card gets covered while we walk to the supply shelf! Our working memory holds those three items best when we pick a reminder trick BEFORE walking: count them on three fingers, paint a funny picture of all three together in your mind, sign them, or tap them on AAC. Afterward, uncover the list to check your basket calmly with zero rushing. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a flip-down three-item picture card, a small carrying basket, and everyday classroom objects mirroring the board while reading aloud one step at a time; no response required yet. Say: Sometimes we check a short list of three things to fetch—like a sponge, a cup, and a red spoon—and then the card gets covered while we walk to the supply shelf! Our working memory holds those three items best when we pick a reminder trick BEFORE walking: count them on three fingers, paint a funny picture of all three together in your mind, sign them, or tap them on AAC. Afterward, uncover the list to check your basket calmly with zero rushing.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-collect-three-items-guided", title: "Keep a small collection list in mind: try it together",
     skillId: S_aivoExecutiveFunction1CollectThreeItems, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-collect-three-items","steps"],
@@ -80,10 +79,8 @@ const activities: Activity[] = [
   }, [
     "Before the three-item card is covered, Maya sees: ruler, green marker, and sticky notes. She taps three fingers—thumb for ruler, pointer for green marker, middle finger for sticky notes. How does Maya's finger trick help? Take your time; one step at a time with read-aloud available.",
     "Before the three-item card is covered, Maya sees: ruler, green marker, and sticky notes. She taps three fingers—thumb for ruler, pointer for green marker, middle finger for sticky notes. How does Maya's finger trick help? Point, tap, or say one word to answer.",
-    "Before the three-item card is covered, Maya sees: ruler, green marker, and sticky notes. She taps three fingers—thumb for ruler, pointer for green marker, middle finger for sticky notes. How does Maya's finger trick help? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a flip-down three-item picture card, a small carrying basket, and everyday classroom objects on the table, before the three-item card is covered, Maya sees: ruler, green marker, and sticky notes. She taps three fingers—thumb for ruler, pointer for green marker, middle finger for sticky notes. How does Maya's finger trick help? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-collect-three-items-independent", title: "Keep a small collection list in mind: your turn",
     skillId: S_aivoExecutiveFunction1CollectThreeItems, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-collect-three-items"],
@@ -92,10 +89,8 @@ const activities: Activity[] = [
   }, [
     "Sam checks a three-item craft list before it is covered: glue stick, cardboard ring, and blue yarn. He imagines a glue stick standing inside the round ring with blue yarn hair, then walks to the shelf. He puts a glue stick and blue yarn into his basket and checks his mental picture. Which third supply completes his set? Take your time; one step at a time with read-aloud available.",
     "Sam checks a three-item craft list before it is covered: glue stick, cardboard ring, and blue yarn. He imagines a glue stick standing inside the round ring with blue yarn hair, then walks to the shelf. He puts a glue stick and blue yarn into his basket and checks his mental picture. Which third supply completes his set? Point, tap, or say one word to answer.",
-    "Sam checks a three-item craft list before it is covered: glue stick, cardboard ring, and blue yarn. He imagines a glue stick standing inside the round ring with blue yarn hair, then walks to the shelf. He puts a glue stick and blue yarn into his basket and checks his mental picture. Which third supply completes his set? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a flip-down three-item picture card, a small carrying basket, and everyday classroom objects on the table, sam checks a three-item craft list before it is covered: glue stick, cardboard ring, and blue yarn. He imagines a glue stick standing inside the round ring with blue yarn hair, then walks to the shelf. He puts a glue stick and blue yarn into his basket and checks his mental picture. Which third supply completes his set? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-collect-three-items-match", title: "Keep a small collection list in mind: sort and match",
     skillId: S_aivoExecutiveFunction1CollectThreeItems, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-collect-three-items"],
@@ -109,10 +104,8 @@ const activities: Activity[] = [
   }, [
     "Match each collection memory helper to how a learner uses it. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each collection memory helper to how a learner uses it. Point, tap, or slide each card to its partner.",
-    "Match each collection memory helper to how a learner uses it. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a flip-down three-item picture card, a small carrying basket, and everyday classroom objects on the table, match each collection memory helper to how a learner uses it. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-collect-three-items-check", title: "Keep a small collection list in mind: quick check",
     skillId: S_aivoExecutiveFunction1CollectThreeItems, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-collect-three-items","rubric-cards"],
@@ -121,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "After the list card is covered, Zoe gathers a hand lens, a plastic cup, and a notebook. Next she lifts the cover and compares her basket with the list: hand lens, wooden spoon, and notebook. What does comparing afterward help Zoe do? Take your time; one step at a time with read-aloud available.",
     "After the list card is covered, Zoe gathers a hand lens, a plastic cup, and a notebook. Next she lifts the cover and compares her basket with the list: hand lens, wooden spoon, and notebook. What does comparing afterward help Zoe do? Point, tap, or say one word to answer.",
-    "After the list card is covered, Zoe gathers a hand lens, a plastic cup, and a notebook. Next she lifts the cover and compares her basket with the list: hand lens, wooden spoon, and notebook. What does comparing afterward help Zoe do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a flip-down three-item picture card, a small carrying basket, and everyday classroom objects on the table, after the list card is covered, Zoe gathers a hand lens, a plastic cup, and a notebook. Next she lifts the cover and compares her basket with the list: hand lens, wooden spoon, and notebook. What does comparing afterward help Zoe do? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-collect-three-items-reteach", title: "Keep a small collection list in mind: another way in",
     skillId: S_aivoExecutiveFunction1CollectThreeItems, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-collect-three-items","steps"],
@@ -132,10 +123,8 @@ const activities: Activity[] = [
   }, [
     "Three items stay put in your mind when you bundle them together! Try the 'Three-Finger Bundle': hold up three fingers while you look at the card—tap Finger 1 for Item 1, Finger 2 for Item 2, and Finger 3 for Item 3 using gestures, whispers, or AAC. Keep those fingers tucked as you walk or direct a helper, lowering one finger as each item lands in the basket, then lift the cover to verify! One step at a time: we look at one example first, then review the key idea together.",
     "Three items stay put in your mind when you bundle them together! Try the 'Three-Finger Bundle': hold up three fingers while you look at the card—tap Finger 1 for Item 1, Finger 2 for Item 2, and Finger 3 for Item 3 using gestures, whispers, or AAC. Keep those fingers tucked as you walk or direct a helper, lowering one finger as each item lands in the basket, then lift the cover to verify! Watch and listen; tap, point, or say one word when ready.",
-    "Three items stay put in your mind when you bundle them together! Try the 'Three-Finger Bundle': hold up three fingers while you look at the card—tap Finger 1 for Item 1, Finger 2 for Item 2, and Finger 3 for Item 3 using gestures, whispers, or AAC. Keep those fingers tucked as you walk or direct a helper, lowering one finger as each item lands in the basket, then lift the cover to verify! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a flip-down three-item picture card, a small carrying basket, and everyday classroom objects mirroring the board while reading aloud one step at a time; no response required yet. Say: Three items stay put in your mind when you bundle them together! Try the 'Three-Finger Bundle': hold up three fingers while you look at the card—tap Finger 1 for Item 1, Finger 2 for Item 2, and Finger 3 for Item 3 using gestures, whispers, or AAC. Keep those fingers tucked as you walk or direct a helper, lowering one finger as each item lands in the basket, then lift the cover to verify!",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-collect-three-items-transfer", title: "Keep a small collection list in mind: kitchen baking counter",
     skillId: S_aivoExecutiveFunction1CollectThreeItems, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -145,10 +134,8 @@ const activities: Activity[] = [
   }, [
     "At home, Devon's dad shows a three-item list on the fridge before closing the recipe folder: wooden spoon, mixing bowl, and measuring cup. Devon rehearses all three with hand motions while walking to the cabinet. He sets down a wooden spoon and a mixing bowl. Which item finishes his set? Take your time; one step at a time with read-aloud available.",
     "At home, Devon's dad shows a three-item list on the fridge before closing the recipe folder: wooden spoon, mixing bowl, and measuring cup. Devon rehearses all three with hand motions while walking to the cabinet. He sets down a wooden spoon and a mixing bowl. Which item finishes his set? Point, tap, or say one word to answer.",
-    "At home, Devon's dad shows a three-item list on the fridge before closing the recipe folder: wooden spoon, mixing bowl, and measuring cup. Devon rehearses all three with hand motions while walking to the cabinet. He sets down a wooden spoon and a mixing bowl. Which item finishes his set? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a flip-down three-item picture card, a small carrying basket, and everyday classroom objects on the table, at home, Devon's dad shows a three-item list on the fridge before closing the recipe folder: wooden spoon, mixing bowl, and measuring cup. Devon rehearses all three with hand motions while walking to the cabinet. He sets down a wooden spoon and a mixing bowl. Which item finishes his set? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-collect-three-items-show", title: "Keep a small collection list in mind: show what you know",
     skillId: S_aivoExecutiveFunction1CollectThreeItems, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-collect-three-items","rubric-cards","help-cards"],
@@ -158,10 +145,8 @@ const activities: Activity[] = [
   }, [
     "Mina sees a three-item list—masking tape, index card, and paper clip—right before a flap covers the card. Which approach gives Mina the strongest way to bring back all three items and confirm her work? Take your time; one step at a time with read-aloud available.",
     "Mina sees a three-item list—masking tape, index card, and paper clip—right before a flap covers the card. Which approach gives Mina the strongest way to bring back all three items and confirm her work? Point, tap, or say one word to answer.",
-    "Mina sees a three-item list—masking tape, index card, and paper clip—right before a flap covers the card. Which approach gives Mina the strongest way to bring back all three items and confirm her work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a flip-down three-item picture card, a small carrying basket, and everyday classroom objects on the table, mina sees a three-item list—masking tape, index card, and paper clip—right before a flap covers the card. Which approach gives Mina the strongest way to bring back all three items and confirm her work? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-find-one-error-instruction", title: "Use a checklist to locate a mismatch: watch and learn",
     skillId: S_aivoExecutiveFunction1FindOneError, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-find-one-error","steps"],
@@ -169,10 +154,8 @@ const activities: Activity[] = [
   }, [
     "Even careful builders and grown-up authors miss a small detail now and then! Before turning in our finished piece, we become friendly 'Detail Detectives' using a short picture checklist. We compare one checklist box at a time against our page: Is my name written? Does the pattern repeat cleanly? Did I include all parts? Spotting a mismatch before turning work in lets us repair it calmly and feel proud! One step at a time: we look at one example first, then review the key idea together.",
     "Even careful builders and grown-up authors miss a small detail now and then! Before turning in our finished piece, we become friendly 'Detail Detectives' using a short picture checklist. We compare one checklist box at a time against our page: Is my name written? Does the pattern repeat cleanly? Did I include all parts? Spotting a mismatch before turning work in lets us repair it calmly and feel proud! Watch and listen; tap, point, or say one word when ready.",
-    "Even careful builders and grown-up authors miss a small detail now and then! Before turning in our finished piece, we become friendly 'Detail Detectives' using a short picture checklist. We compare one checklist box at a time against our page: Is my name written? Does the pattern repeat cleanly? Did I include all parts? Spotting a mismatch before turning work in lets us repair it calmly and feel proud! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a three-box visual check card, colored pattern strips, and sample finished drawings mirroring the board while reading aloud one step at a time; no response required yet. Say: Even careful builders and grown-up authors miss a small detail now and then! Before turning in our finished piece, we become friendly 'Detail Detectives' using a short picture checklist. We compare one checklist box at a time against our page: Is my name written? Does the pattern repeat cleanly? Did I include all parts? Spotting a mismatch before turning work in lets us repair it calmly and feel proud!",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-find-one-error-guided", title: "Use a checklist to locate a mismatch: try it together",
     skillId: S_aivoExecutiveFunction1FindOneError, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-find-one-error","steps"],
@@ -181,10 +164,8 @@ const activities: Activity[] = [
   }, [
     "Hannah checks her bead pattern against a three-box guide: 1. Name on top, 2. Red-blue-red-blue pattern, 3. Four beads glued. She wrote 'Hannah' on top and glued four beads: red, blue, red, red. Which box does not match yet? Take your time; one step at a time with read-aloud available.",
     "Hannah checks her bead pattern against a three-box guide: 1. Name on top, 2. Red-blue-red-blue pattern, 3. Four beads glued. She wrote 'Hannah' on top and glued four beads: red, blue, red, red. Which box does not match yet? Point, tap, or say one word to answer.",
-    "Hannah checks her bead pattern against a three-box guide: 1. Name on top, 2. Red-blue-red-blue pattern, 3. Four beads glued. She wrote 'Hannah' on top and glued four beads: red, blue, red, red. Which box does not match yet? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-box visual check card, colored pattern strips, and sample finished drawings on the table, hannah checks her bead pattern against a three-box guide: 1. Name on top, 2. Red-blue-red-blue pattern, 3. Four beads glued. She wrote 'Hannah' on top and glued four beads: red, blue, red, red. Which box does not match yet? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-find-one-error-independent", title: "Use a checklist to locate a mismatch: your turn",
     skillId: S_aivoExecutiveFunction1FindOneError, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-find-one-error"],
@@ -193,10 +174,8 @@ const activities: Activity[] = [
   }, [
     "Luis compares his completed ladybug drawing to his short checklist: 1. Six legs drawn, 2. Dots on wings, 3. Name at bottom. His ladybug has dots on its wings and 'Luis' at the bottom, and he counts five legs. What repair fixes the mismatch? Take your time; one step at a time with read-aloud available.",
     "Luis compares his completed ladybug drawing to his short checklist: 1. Six legs drawn, 2. Dots on wings, 3. Name at bottom. His ladybug has dots on its wings and 'Luis' at the bottom, and he counts five legs. What repair fixes the mismatch? Point, tap, or say one word to answer.",
-    "Luis compares his completed ladybug drawing to his short checklist: 1. Six legs drawn, 2. Dots on wings, 3. Name at bottom. His ladybug has dots on its wings and 'Luis' at the bottom, and he counts five legs. What repair fixes the mismatch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-box visual check card, colored pattern strips, and sample finished drawings on the table, luis compares his completed ladybug drawing to his short checklist: 1. Six legs drawn, 2. Dots on wings, 3. Name at bottom. His ladybug has dots on its wings and 'Luis' at the bottom, and he counts five legs. What repair fixes the mismatch? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-find-one-error-match", title: "Use a checklist to locate a mismatch: sort and match",
     skillId: S_aivoExecutiveFunction1FindOneError, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-find-one-error"],
@@ -210,10 +189,8 @@ const activities: Activity[] = [
   }, [
     "Match each draft work piece to the one checklist repair it needs before turning in. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each draft work piece to the one checklist repair it needs before turning in. Point, tap, or slide each card to its partner.",
-    "Match each draft work piece to the one checklist repair it needs before turning in. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a three-box visual check card, colored pattern strips, and sample finished drawings on the table, match each draft work piece to the one checklist repair it needs before turning in. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-find-one-error-check", title: "Use a checklist to locate a mismatch: quick check",
     skillId: S_aivoExecutiveFunction1FindOneError, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-find-one-error","rubric-cards"],
@@ -222,10 +199,8 @@ const activities: Activity[] = [
   }, [
     "Jade checks her thank-you card against a three-picture list: 1. Drawing on front, 2. Friendly note inside, 3. Star sticker on back. She sees a rainbow on the front and 'Thank you!' inside, while the back cover is completely blank. What did Jade's checklist reveal? Take your time; one step at a time with read-aloud available.",
     "Jade checks her thank-you card against a three-picture list: 1. Drawing on front, 2. Friendly note inside, 3. Star sticker on back. She sees a rainbow on the front and 'Thank you!' inside, while the back cover is completely blank. What did Jade's checklist reveal? Point, tap, or say one word to answer.",
-    "Jade checks her thank-you card against a three-picture list: 1. Drawing on front, 2. Friendly note inside, 3. Star sticker on back. She sees a rainbow on the front and 'Thank you!' inside, while the back cover is completely blank. What did Jade's checklist reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-box visual check card, colored pattern strips, and sample finished drawings on the table, jade checks her thank-you card against a three-picture list: 1. Drawing on front, 2. Friendly note inside, 3. Star sticker on back. She sees a rainbow on the front and 'Thank you!' inside, while the back cover is completely blank. What did Jade's checklist reveal? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-find-one-error-reteach", title: "Use a checklist to locate a mismatch: another way in",
     skillId: S_aivoExecutiveFunction1FindOneError, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-find-one-error","steps"],
@@ -233,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "Checking an entire page all at once can make little mismatches hide in plain sight! Try 'Finger Hop': touch Box 1 on your checklist, then hop your finger to that exact detail on your paper. Match? Smile and hop to Box 2! When your finger finds a spot that does not match yet, celebrate your sharp detective eyes and repair it or use sign/AAC to direct a partner to help fix it. One step at a time: we look at one example first, then review the key idea together.",
     "Checking an entire page all at once can make little mismatches hide in plain sight! Try 'Finger Hop': touch Box 1 on your checklist, then hop your finger to that exact detail on your paper. Match? Smile and hop to Box 2! When your finger finds a spot that does not match yet, celebrate your sharp detective eyes and repair it or use sign/AAC to direct a partner to help fix it. Watch and listen; tap, point, or say one word when ready.",
-    "Checking an entire page all at once can make little mismatches hide in plain sight! Try 'Finger Hop': touch Box 1 on your checklist, then hop your finger to that exact detail on your paper. Match? Smile and hop to Box 2! When your finger finds a spot that does not match yet, celebrate your sharp detective eyes and repair it or use sign/AAC to direct a partner to help fix it. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a three-box visual check card, colored pattern strips, and sample finished drawings mirroring the board while reading aloud one step at a time; no response required yet. Say: Checking an entire page all at once can make little mismatches hide in plain sight! Try 'Finger Hop': touch Box 1 on your checklist, then hop your finger to that exact detail on your paper. Match? Smile and hop to Box 2! When your finger finds a spot that does not match yet, celebrate your sharp detective eyes and repair it or use sign/AAC to direct a partner to help fix it.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-find-one-error-transfer", title: "Use a checklist to locate a mismatch: block bridge blueprint",
     skillId: S_aivoExecutiveFunction1FindOneError, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -246,10 +219,8 @@ const activities: Activity[] = [
   }, [
     "In the block corner, a blueprint photo shows a bridge with two tall pillars, one flat roof board, and a yellow flag on top. Amir builds two tall pillars and adds the flat roof board, then checks the photo before sharing. What one piece should Amir add to match the blueprint? Take your time; one step at a time with read-aloud available.",
     "In the block corner, a blueprint photo shows a bridge with two tall pillars, one flat roof board, and a yellow flag on top. Amir builds two tall pillars and adds the flat roof board, then checks the photo before sharing. What one piece should Amir add to match the blueprint? Point, tap, or say one word to answer.",
-    "In the block corner, a blueprint photo shows a bridge with two tall pillars, one flat roof board, and a yellow flag on top. Amir builds two tall pillars and adds the flat roof board, then checks the photo before sharing. What one piece should Amir add to match the blueprint? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-box visual check card, colored pattern strips, and sample finished drawings on the table, in the block corner, a blueprint photo shows a bridge with two tall pillars, one flat roof board, and a yellow flag on top. Amir builds two tall pillars and adds the flat roof board, then checks the photo before sharing. What one piece should Amir add to match the blueprint? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-find-one-error-show", title: "Use a checklist to locate a mismatch: show what you know",
     skillId: S_aivoExecutiveFunction1FindOneError, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-find-one-error","rubric-cards","help-cards"],
@@ -259,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "Maya wrote a caption under her pet sketch: 'my cat naps.' Her three-box checklist asks for: 1. Capital starting letter, 2. Spaces between words, 3. Ending mark. Which repair fixes the one mismatch before Maya turns it in? Take your time; one step at a time with read-aloud available.",
     "Maya wrote a caption under her pet sketch: 'my cat naps.' Her three-box checklist asks for: 1. Capital starting letter, 2. Spaces between words, 3. Ending mark. Which repair fixes the one mismatch before Maya turns it in? Point, tap, or say one word to answer.",
-    "Maya wrote a caption under her pet sketch: 'my cat naps.' Her three-box checklist asks for: 1. Capital starting letter, 2. Spaces between words, 3. Ending mark. Which repair fixes the one mismatch before Maya turns it in? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-box visual check card, colored pattern strips, and sample finished drawings on the table, maya wrote a caption under her pet sketch: 'my cat naps.' Her three-box checklist asks for: 1. Capital starting letter, 2. Spaces between words, 3. Ending mark. Which repair fixes the one mismatch before Maya turns it in? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-changed-rule-instruction", title: "Continue with a revised game rule: watch and learn",
     skillId: S_aivoExecutiveFunction1FollowChangedRule, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-follow-changed-rule","steps"],
@@ -270,10 +239,8 @@ const activities: Activity[] = [
   }, [
     "When we play a sorting or movement game, sometimes the rule flips in the middle of the fun! First we might sort blocks by color, and then the rule sign flips to sort by shape instead. Before taking your next turn after a practice round, pause and look at the new rule card so your hands follow what counts right now. You can also point, sign, or tap a 'new rule' AAC button to tell yourself what changed. One step at a time: we look at one example first, then review the key idea together.",
     "When we play a sorting or movement game, sometimes the rule flips in the middle of the fun! First we might sort blocks by color, and then the rule sign flips to sort by shape instead. Before taking your next turn after a practice round, pause and look at the new rule card so your hands follow what counts right now. You can also point, sign, or tap a 'new rule' AAC button to tell yourself what changed. Watch and listen; tap, point, or say one word when ready.",
-    "When we play a sorting or movement game, sometimes the rule flips in the middle of the fun! First we might sort blocks by color, and then the rule sign flips to sort by shape instead. Before taking your next turn after a practice round, pause and look at the new rule card so your hands follow what counts right now. You can also point, sign, or tap a 'new rule' AAC button to tell yourself what changed. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real colored shape cards, two sorting hoops, and a flip-over rule sign mirroring the board while reading aloud one step at a time; no response required yet. Say: When we play a sorting or movement game, sometimes the rule flips in the middle of the fun! First we might sort blocks by color, and then the rule sign flips to sort by shape instead. Before taking your next turn after a practice round, pause and look at the new rule card so your hands follow what counts right now. You can also point, sign, or tap a 'new rule' AAC button to tell yourself what changed.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-changed-rule-guided", title: "Continue with a revised game rule: try it together",
     skillId: S_aivoExecutiveFunction1FollowChangedRule, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-follow-changed-rule","steps"],
@@ -282,10 +249,8 @@ const activities: Activity[] = [
   }, [
     "In Round 1, the class sorted blocks by color. Now the rule sign flips to show a big block and a small block, and everyone finished one practice turn. Where should you place a big blue block next? Take your time; one step at a time with read-aloud available.",
     "In Round 1, the class sorted blocks by color. Now the rule sign flips to show a big block and a small block, and everyone finished one practice turn. Where should you place a big blue block next? Point, tap, or say one word to answer.",
-    "In Round 1, the class sorted blocks by color. Now the rule sign flips to show a big block and a small block, and everyone finished one practice turn. Where should you place a big blue block next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real colored shape cards, two sorting hoops, and a flip-over rule sign on the table, in Round 1, the class sorted blocks by color. Now the rule sign flips to show a big block and a small block, and everyone finished one practice turn. Where should you place a big blue block next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-changed-rule-independent", title: "Continue with a revised game rule: your turn",
     skillId: S_aivoExecutiveFunction1FollowChangedRule, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-follow-changed-rule"],
@@ -294,10 +259,8 @@ const activities: Activity[] = [
   }, [
     "During a classroom rhythm game, Round 1 meant clapping whenever a drum tapped. After one practice turn with a new picture card, a drum tap now means waving both hands overhead. The drum taps once—what should Maya do? Take your time; one step at a time with read-aloud available.",
     "During a classroom rhythm game, Round 1 meant clapping whenever a drum tapped. After one practice turn with a new picture card, a drum tap now means waving both hands overhead. The drum taps once—what should Maya do? Point, tap, or say one word to answer.",
-    "During a classroom rhythm game, Round 1 meant clapping whenever a drum tapped. After one practice turn with a new picture card, a drum tap now means waving both hands overhead. The drum taps once—what should Maya do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real colored shape cards, two sorting hoops, and a flip-over rule sign on the table, during a classroom rhythm game, Round 1 meant clapping whenever a drum tapped. After one practice turn with a new picture card, a drum tap now means waving both hands overhead. The drum taps once—what should Maya do? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-changed-rule-match", title: "Continue with a revised game rule: sort and match",
     skillId: S_aivoExecutiveFunction1FollowChangedRule, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-follow-changed-rule"],
@@ -311,10 +274,8 @@ const activities: Activity[] = [
   }, [
     "Match each game moment to the rule check or action that fits it best. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each game moment to the rule check or action that fits it best. Point, tap, or slide each card to its partner.",
-    "Match each game moment to the rule check or action that fits it best. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real colored shape cards, two sorting hoops, and a flip-over rule sign on the table, match each game moment to the rule check or action that fits it best. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-changed-rule-check", title: "Continue with a revised game rule: quick check",
     skillId: S_aivoExecutiveFunction1FollowChangedRule, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-follow-changed-rule","rubric-cards"],
@@ -323,10 +284,8 @@ const activities: Activity[] = [
   }, [
     "Leo played a sorting game where tall animals went left and short animals went right. Then the rule card changed to animals with wings versus animals with paws, and the group finished one practice turn. Where should Leo place a tall owl next? Take your time; one step at a time with read-aloud available.",
     "Leo played a sorting game where tall animals went left and short animals went right. Then the rule card changed to animals with wings versus animals with paws, and the group finished one practice turn. Where should Leo place a tall owl next? Point, tap, or say one word to answer.",
-    "Leo played a sorting game where tall animals went left and short animals went right. Then the rule card changed to animals with wings versus animals with paws, and the group finished one practice turn. Where should Leo place a tall owl next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real colored shape cards, two sorting hoops, and a flip-over rule sign on the table, leo played a sorting game where tall animals went left and short animals went right. Then the rule card changed to animals with wings versus animals with paws, and the group finished one practice turn. Where should Leo place a tall owl next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-changed-rule-reteach", title: "Continue with a revised game rule: another way in",
     skillId: S_aivoExecutiveFunction1FollowChangedRule, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-follow-changed-rule","steps"],
@@ -334,10 +293,8 @@ const activities: Activity[] = [
   }, [
     "Switching rules can feel surprising when your hands still remember the first way to play! Try a calm two-beat pause before your turn: first place the old rule card face down so it stays out of sight, then point to or tap the new rule picture on your board or AAC device. Naming just one clue word—like 'wings' or 'big'—helps your brain switch tracks smoothly. One step at a time: we look at one example first, then review the key idea together.",
     "Switching rules can feel surprising when your hands still remember the first way to play! Try a calm two-beat pause before your turn: first place the old rule card face down so it stays out of sight, then point to or tap the new rule picture on your board or AAC device. Naming just one clue word—like 'wings' or 'big'—helps your brain switch tracks smoothly. Watch and listen; tap, point, or say one word when ready.",
-    "Switching rules can feel surprising when your hands still remember the first way to play! Try a calm two-beat pause before your turn: first place the old rule card face down so it stays out of sight, then point to or tap the new rule picture on your board or AAC device. Naming just one clue word—like 'wings' or 'big'—helps your brain switch tracks smoothly. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real colored shape cards, two sorting hoops, and a flip-over rule sign mirroring the board while reading aloud one step at a time; no response required yet. Say: Switching rules can feel surprising when your hands still remember the first way to play! Try a calm two-beat pause before your turn: first place the old rule card face down so it stays out of sight, then point to or tap the new rule picture on your board or AAC device. Naming just one clue word—like 'wings' or 'big'—helps your brain switch tracks smoothly.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-changed-rule-transfer", title: "Continue with a revised game rule: music circle rhythm",
     skillId: S_aivoExecutiveFunction1FollowChangedRule, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -347,10 +304,8 @@ const activities: Activity[] = [
   }, [
     "At music circle, Round 1 asked players to tap knees on loud beats and pat shoulders on soft beats. Now the picture board changes so loud beats mean tapping wooden sticks and soft beats mean shaking egg shakers, and everyone completed one practice beat. A loud beat sounds next—what fits the updated rule? Take your time; one step at a time with read-aloud available.",
     "At music circle, Round 1 asked players to tap knees on loud beats and pat shoulders on soft beats. Now the picture board changes so loud beats mean tapping wooden sticks and soft beats mean shaking egg shakers, and everyone completed one practice beat. A loud beat sounds next—what fits the updated rule? Point, tap, or say one word to answer.",
-    "At music circle, Round 1 asked players to tap knees on loud beats and pat shoulders on soft beats. Now the picture board changes so loud beats mean tapping wooden sticks and soft beats mean shaking egg shakers, and everyone completed one practice beat. A loud beat sounds next—what fits the updated rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real colored shape cards, two sorting hoops, and a flip-over rule sign on the table, at music circle, Round 1 asked players to tap knees on loud beats and pat shoulders on soft beats. Now the picture board changes so loud beats mean tapping wooden sticks and soft beats mean shaking egg shakers, and everyone completed one practice beat. A loud beat sounds next—what fits the updated rule? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-changed-rule-show", title: "Continue with a revised game rule: show what you know",
     skillId: S_aivoExecutiveFunction1FollowChangedRule, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-follow-changed-rule","rubric-cards","help-cards"],
@@ -360,10 +315,8 @@ const activities: Activity[] = [
   }, [
     "In a beanbag toss, Round 1 sent striped bags into the basket and plain bags onto the mat. For Round 2, the flipped rule card sends heavy bags to the basket and light bags to the mat, and Nora finished her practice turn. She picks up a light striped bag—where does it go now? Take your time; one step at a time with read-aloud available.",
     "In a beanbag toss, Round 1 sent striped bags into the basket and plain bags onto the mat. For Round 2, the flipped rule card sends heavy bags to the basket and light bags to the mat, and Nora finished her practice turn. She picks up a light striped bag—where does it go now? Point, tap, or say one word to answer.",
-    "In a beanbag toss, Round 1 sent striped bags into the basket and plain bags onto the mat. For Round 2, the flipped rule card sends heavy bags to the basket and light bags to the mat, and Nora finished her practice turn. She picks up a light striped bag—where does it go now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real colored shape cards, two sorting hoops, and a flip-over rule sign on the table, in a beanbag toss, Round 1 sent striped bags into the basket and plain bags onto the mat. For Round 2, the flipped rule card sends heavy bags to the basket and light bags to the mat, and Nora finished her practice turn. She picks up a light striped bag—where does it go now? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-four-step-plan-instruction", title: "Track four actions with a marker: watch and learn",
     skillId: S_aivoExecutiveFunction1FollowFourStepPlan, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-follow-four-step-plan","steps"],
@@ -371,10 +324,8 @@ const activities: Activity[] = [
   }, [
     "A four-step project has more actions than we want to juggle in our head all at once, so we use a sliding clip or button marker to hold our place! At the beginning, the clip sits on Picture 1. We complete Picture 1 fully before sliding the clip down to Picture 2, then Picture 3, then Picture 4. Moving the marker only after an action is truly done shows us our exact next step anytime we look up. One step at a time: we look at one example first, then review the key idea together.",
     "A four-step project has more actions than we want to juggle in our head all at once, so we use a sliding clip or button marker to hold our place! At the beginning, the clip sits on Picture 1. We complete Picture 1 fully before sliding the clip down to Picture 2, then Picture 3, then Picture 4. Moving the marker only after an action is truly done shows us our exact next step anytime we look up. Watch and listen; tap, point, or say one word when ready.",
-    "A four-step project has more actions than we want to juggle in our head all at once, so we use a sliding clip or button marker to hold our place! At the beginning, the clip sits on Picture 1. We complete Picture 1 fully before sliding the clip down to Picture 2, then Picture 3, then Picture 4. Moving the marker only after an action is truly done shows us our exact next step anytime we look up. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a four-picture craft plan strip and a sliding clothespin marker mirroring the board while reading aloud one step at a time; no response required yet. Say: A four-step project has more actions than we want to juggle in our head all at once, so we use a sliding clip or button marker to hold our place! At the beginning, the clip sits on Picture 1. We complete Picture 1 fully before sliding the clip down to Picture 2, then Picture 3, then Picture 4. Moving the marker only after an action is truly done shows us our exact next step anytime we look up.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-four-step-plan-guided", title: "Track four actions with a marker: try it together",
     skillId: S_aivoExecutiveFunction1FollowFourStepPlan, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-follow-four-step-plan","steps"],
@@ -383,10 +334,8 @@ const activities: Activity[] = [
   }, [
     "Zara's four-step bean-cup plan shows: 1. Write name on cup, 2. Scoop soil, 3. Press in two seeds, 4. Add a spoonful of water. Her clip sits on Step 2 and she just finished scooping soil. Where should Zara move her clip? Take your time; one step at a time with read-aloud available.",
     "Zara's four-step bean-cup plan shows: 1. Write name on cup, 2. Scoop soil, 3. Press in two seeds, 4. Add a spoonful of water. Her clip sits on Step 2 and she just finished scooping soil. Where should Zara move her clip? Point, tap, or say one word to answer.",
-    "Zara's four-step bean-cup plan shows: 1. Write name on cup, 2. Scoop soil, 3. Press in two seeds, 4. Add a spoonful of water. Her clip sits on Step 2 and she just finished scooping soil. Where should Zara move her clip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a four-picture craft plan strip and a sliding clothespin marker on the table, zara's four-step bean-cup plan shows: 1. Write name on cup, 2. Scoop soil, 3. Press in two seeds, 4. Add a spoonful of water. Her clip sits on Step 2 and she just finished scooping soil. Where should Zara move her clip? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-four-step-plan-independent", title: "Track four actions with a marker: your turn",
     skillId: S_aivoExecutiveFunction1FollowFourStepPlan, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-follow-four-step-plan"],
@@ -395,10 +344,8 @@ const activities: Activity[] = [
   }, [
     "Theo is building a paper lantern with a four-picture plan: 1. Fold paper, 2. Draw four lines, 3. Snip along the lines, 4. Tape into a cylinder. His clip sits on Step 3, and he has NOT snipped the lines yet. Should Theo slide his clip to Step 4 now? Take your time; one step at a time with read-aloud available.",
     "Theo is building a paper lantern with a four-picture plan: 1. Fold paper, 2. Draw four lines, 3. Snip along the lines, 4. Tape into a cylinder. His clip sits on Step 3, and he has NOT snipped the lines yet. Should Theo slide his clip to Step 4 now? Point, tap, or say one word to answer.",
-    "Theo is building a paper lantern with a four-picture plan: 1. Fold paper, 2. Draw four lines, 3. Snip along the lines, 4. Tape into a cylinder. His clip sits on Step 3, and he has NOT snipped the lines yet. Should Theo slide his clip to Step 4 now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a four-picture craft plan strip and a sliding clothespin marker on the table, theo is building a paper lantern with a four-picture plan: 1. Fold paper, 2. Draw four lines, 3. Snip along the lines, 4. Tape into a cylinder. His clip sits on Step 3, and he has NOT snipped the lines yet. Should Theo slide his clip to Step 4 now? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-four-step-plan-match", title: "Track four actions with a marker: sort and match",
     skillId: S_aivoExecutiveFunction1FollowFourStepPlan, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-follow-four-step-plan"],
@@ -412,10 +359,8 @@ const activities: Activity[] = [
   }, [
     "Match each clip position on a four-step snack plan (1. Wash hands, 2. Take napkin, 3. Scoop apple slices, 4. Sit at table) to the action happening right now. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each clip position on a four-step snack plan (1. Wash hands, 2. Take napkin, 3. Scoop apple slices, 4. Sit at table) to the action happening right now. Point, tap, or slide each card to its partner.",
-    "Match each clip position on a four-step snack plan (1. Wash hands, 2. Take napkin, 3. Scoop apple slices, 4. Sit at table) to the action happening right now. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a four-picture craft plan strip and a sliding clothespin marker on the table, match each clip position on a four-step snack plan (1. Wash hands, 2. Take napkin, 3. Scoop apple slices, 4. Sit at table) to the action happening right now. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-four-step-plan-check", title: "Track four actions with a marker: quick check",
     skillId: S_aivoExecutiveFunction1FollowFourStepPlan, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-follow-four-step-plan","rubric-cards"],
@@ -424,10 +369,8 @@ const activities: Activity[] = [
   }, [
     "Mina paused to answer a friend's question during bookmark making. When she looks back at her four-step strip, her star magnet sits on Step 3: 'Punch one hole at the top.' What does the magnet tell Mina? Take your time; one step at a time with read-aloud available.",
     "Mina paused to answer a friend's question during bookmark making. When she looks back at her four-step strip, her star magnet sits on Step 3: 'Punch one hole at the top.' What does the magnet tell Mina? Point, tap, or say one word to answer.",
-    "Mina paused to answer a friend's question during bookmark making. When she looks back at her four-step strip, her star magnet sits on Step 3: 'Punch one hole at the top.' What does the magnet tell Mina? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a four-picture craft plan strip and a sliding clothespin marker on the table, mina paused to answer a friend's question during bookmark making. When she looks back at her four-step strip, her star magnet sits on Step 3: 'Punch one hole at the top.' What does the magnet tell Mina? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-four-step-plan-reteach", title: "Track four actions with a marker: another way in",
     skillId: S_aivoExecutiveFunction1FollowFourStepPlan, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-follow-four-step-plan","steps"],
@@ -435,10 +378,8 @@ const activities: Activity[] = [
   }, [
     "Four steps feel much lighter when you track them one box at a time! Try placing a tiny green token over each finished box while your clothespin points to the box you are doing right now. Remember the marker rule: finish the action, THEN slide the clip! Pointing to the marked step or tapping its picture on AAC lets you—and any partner—see the next step right away. One step at a time: we look at one example first, then review the key idea together.",
     "Four steps feel much lighter when you track them one box at a time! Try placing a tiny green token over each finished box while your clothespin points to the box you are doing right now. Remember the marker rule: finish the action, THEN slide the clip! Pointing to the marked step or tapping its picture on AAC lets you—and any partner—see the next step right away. Watch and listen; tap, point, or say one word when ready.",
-    "Four steps feel much lighter when you track them one box at a time! Try placing a tiny green token over each finished box while your clothespin points to the box you are doing right now. Remember the marker rule: finish the action, THEN slide the clip! Pointing to the marked step or tapping its picture on AAC lets you—and any partner—see the next step right away. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a four-picture craft plan strip and a sliding clothespin marker mirroring the board while reading aloud one step at a time; no response required yet. Say: Four steps feel much lighter when you track them one box at a time! Try placing a tiny green token over each finished box while your clothespin points to the box you are doing right now. Remember the marker rule: finish the action, THEN slide the clip! Pointing to the marked step or tapping its picture on AAC lets you—and any partner—see the next step right away.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-four-step-plan-transfer", title: "Track four actions with a marker: morning arrival cubby",
     skillId: S_aivoExecutiveFunction1FollowFourStepPlan, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -448,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "Inside Noah's cubby hangs a four-step arrival strip: 1. Hang coat, 2. Place lunchbox in bin, 3. File home folder, 4. Choose a quiet book. Noah hangs his coat and slides his magnet from Step 1 to Step 2. Which job comes next? Take your time; one step at a time with read-aloud available.",
     "Inside Noah's cubby hangs a four-step arrival strip: 1. Hang coat, 2. Place lunchbox in bin, 3. File home folder, 4. Choose a quiet book. Noah hangs his coat and slides his magnet from Step 1 to Step 2. Which job comes next? Point, tap, or say one word to answer.",
-    "Inside Noah's cubby hangs a four-step arrival strip: 1. Hang coat, 2. Place lunchbox in bin, 3. File home folder, 4. Choose a quiet book. Noah hangs his coat and slides his magnet from Step 1 to Step 2. Which job comes next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a four-picture craft plan strip and a sliding clothespin marker on the table, inside Noah's cubby hangs a four-step arrival strip: 1. Hang coat, 2. Place lunchbox in bin, 3. File home folder, 4. Choose a quiet book. Noah hangs his coat and slides his magnet from Step 1 to Step 2. Which job comes next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-follow-four-step-plan-show", title: "Track four actions with a marker: show what you know",
     skillId: S_aivoExecutiveFunction1FollowFourStepPlan, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-follow-four-step-plan","rubric-cards","help-cards"],
@@ -461,10 +400,8 @@ const activities: Activity[] = [
   }, [
     "Elena follows a four-step card plan: 1. Fold cardstock, 2. Glue three shapes, 3. Write a kind message, 4. Sign her name. She folded the card and glued three shapes, sliding her clip after each finished job. Where should her clip sit now? Take your time; one step at a time with read-aloud available.",
     "Elena follows a four-step card plan: 1. Fold cardstock, 2. Glue three shapes, 3. Write a kind message, 4. Sign her name. She folded the card and glued three shapes, sliding her clip after each finished job. Where should her clip sit now? Point, tap, or say one word to answer.",
-    "Elena follows a four-step card plan: 1. Fold cardstock, 2. Glue three shapes, 3. Write a kind message, 4. Sign her name. She folded the card and glued three shapes, sliding her clip after each finished job. Where should her clip sit now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a four-picture craft plan strip and a sliding clothespin marker on the table, elena follows a four-step card plan: 1. Fold cardstock, 2. Glue three shapes, 3. Write a kind message, 4. Sign her name. She folded the card and glued three shapes, sliding her clip after each finished job. Where should her clip sit now? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-midtask-thumb-check-instruction", title: "Show whether the plan still fits: watch and learn",
     skillId: S_aivoExecutiveFunction1MidtaskThumbCheck, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-midtask-thumb-check","steps"],
@@ -472,10 +409,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through an activity, we pause for a quick check-in—never to judge anyone's facial expression or mood, only to see whether our work plan still fits! We can show a thumb signal or point to an AAC or picture card: 'On Plan' means our steps are cruising along, 'Need Help' means we want a hand or clarification, and 'Change Plan' means we want a different tool, spot, or break. Checking in midway gets support right when it helps most. One step at a time: we look at one example first, then review the key idea together.",
     "Halfway through an activity, we pause for a quick check-in—never to judge anyone's facial expression or mood, only to see whether our work plan still fits! We can show a thumb signal or point to an AAC or picture card: 'On Plan' means our steps are cruising along, 'Need Help' means we want a hand or clarification, and 'Change Plan' means we want a different tool, spot, or break. Checking in midway gets support right when it helps most. Watch and listen; tap, point, or say one word when ready.",
-    "Halfway through an activity, we pause for a quick check-in—never to judge anyone's facial expression or mood, only to see whether our work plan still fits! We can show a thumb signal or point to an AAC or picture card: 'On Plan' means our steps are cruising along, 'Need Help' means we want a hand or clarification, and 'Change Plan' means we want a different tool, spot, or break. Checking in midway gets support right when it helps most. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three check-in cards (On Plan, Need Help, Change Plan) and a visual star cue mirroring the board while reading aloud one step at a time; no response required yet. Say: Halfway through an activity, we pause for a quick check-in—never to judge anyone's facial expression or mood, only to see whether our work plan still fits! We can show a thumb signal or point to an AAC or picture card: 'On Plan' means our steps are cruising along, 'Need Help' means we want a hand or clarification, and 'Change Plan' means we want a different tool, spot, or break. Checking in midway gets support right when it helps most.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-midtask-thumb-check-guided", title: "Show whether the plan still fits: try it together",
     skillId: S_aivoExecutiveFunction1MidtaskThumbCheck, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-midtask-thumb-check","steps"],
@@ -484,10 +419,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through cutting collage shapes, the star check-in cue lights up. Kenji's scissors keep jamming shut so he cannot cut Step 2. Which check-in card matches Kenji's step right now? Take your time; one step at a time with read-aloud available.",
     "Halfway through cutting collage shapes, the star check-in cue lights up. Kenji's scissors keep jamming shut so he cannot cut Step 2. Which check-in card matches Kenji's step right now? Point, tap, or say one word to answer.",
-    "Halfway through cutting collage shapes, the star check-in cue lights up. Kenji's scissors keep jamming shut so he cannot cut Step 2. Which check-in card matches Kenji's step right now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three check-in cards (On Plan, Need Help, Change Plan) and a visual star cue on the table, halfway through cutting collage shapes, the star check-in cue lights up. Kenji's scissors keep jamming shut so he cannot cut Step 2. Which check-in card matches Kenji's step right now? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-midtask-thumb-check-independent", title: "Show whether the plan still fits: your turn",
     skillId: S_aivoExecutiveFunction1MidtaskThumbCheck, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-midtask-thumb-check"],
@@ -496,10 +429,8 @@ const activities: Activity[] = [
   }, [
     "During block pattern building, the mid-task chime rings gently. Chloe built Rows 1 and 2 just like her card and knows how to build Row 3 next. Which check-in symbol matches Chloe's current step? Take your time; one step at a time with read-aloud available.",
     "During block pattern building, the mid-task chime rings gently. Chloe built Rows 1 and 2 just like her card and knows how to build Row 3 next. Which check-in symbol matches Chloe's current step? Point, tap, or say one word to answer.",
-    "During block pattern building, the mid-task chime rings gently. Chloe built Rows 1 and 2 just like her card and knows how to build Row 3 next. Which check-in symbol matches Chloe's current step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three check-in cards (On Plan, Need Help, Change Plan) and a visual star cue on the table, during block pattern building, the mid-task chime rings gently. Chloe built Rows 1 and 2 just like her card and knows how to build Row 3 next. Which check-in symbol matches Chloe's current step? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-midtask-thumb-check-match", title: "Show whether the plan still fits: sort and match",
     skillId: S_aivoExecutiveFunction1MidtaskThumbCheck, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-midtask-thumb-check"],
@@ -513,10 +444,8 @@ const activities: Activity[] = [
   }, [
     "Match each mid-task moment to the check-in card that fits the learner's plan. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each mid-task moment to the check-in card that fits the learner's plan. Point, tap, or slide each card to its partner.",
-    "Match each mid-task moment to the check-in card that fits the learner's plan. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real three check-in cards (On Plan, Need Help, Change Plan) and a visual star cue on the table, match each mid-task moment to the check-in card that fits the learner's plan. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-midtask-thumb-check-check", title: "Show whether the plan still fits: quick check",
     skillId: S_aivoExecutiveFunction1MidtaskThumbCheck, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-midtask-thumb-check","rubric-cards"],
@@ -525,10 +454,8 @@ const activities: Activity[] = [
   }, [
     "At the mid-task star cue, Leo taps his 'Need Help' AAC button and then points to Step 2 on his folding paper where the crease looks confusing. Why is Leo's check-in so effective? Take your time; one step at a time with read-aloud available.",
     "At the mid-task star cue, Leo taps his 'Need Help' AAC button and then points to Step 2 on his folding paper where the crease looks confusing. Why is Leo's check-in so effective? Point, tap, or say one word to answer.",
-    "At the mid-task star cue, Leo taps his 'Need Help' AAC button and then points to Step 2 on his folding paper where the crease looks confusing. Why is Leo's check-in so effective? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three check-in cards (On Plan, Need Help, Change Plan) and a visual star cue on the table, at the mid-task star cue, Leo taps his 'Need Help' AAC button and then points to Step 2 on his folding paper where the crease looks confusing. Why is Leo's check-in so effective? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-midtask-thumb-check-reteach", title: "Show whether the plan still fits: another way in",
     skillId: S_aivoExecutiveFunction1MidtaskThumbCheck, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-midtask-thumb-check","steps"],
@@ -536,10 +463,8 @@ const activities: Activity[] = [
   }, [
     "Picture the mid-task check-in like a friendly dashboard light on a bike! Nobody grades your smile or mood—you just tap or hold up the card that tells us how the plan is rolling: 'On Plan' (keep pedaling), 'Need Help' (ask a helper for a hand), or 'Change Plan' (try a fresh tool, seat, or break). Pointing to the step you are on makes your signal super clear! One step at a time: we look at one example first, then review the key idea together.",
     "Picture the mid-task check-in like a friendly dashboard light on a bike! Nobody grades your smile or mood—you just tap or hold up the card that tells us how the plan is rolling: 'On Plan' (keep pedaling), 'Need Help' (ask a helper for a hand), or 'Change Plan' (try a fresh tool, seat, or break). Pointing to the step you are on makes your signal super clear! Watch and listen; tap, point, or say one word when ready.",
-    "Picture the mid-task check-in like a friendly dashboard light on a bike! Nobody grades your smile or mood—you just tap or hold up the card that tells us how the plan is rolling: 'On Plan' (keep pedaling), 'Need Help' (ask a helper for a hand), or 'Change Plan' (try a fresh tool, seat, or break). Pointing to the step you are on makes your signal super clear! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real three check-in cards (On Plan, Need Help, Change Plan) and a visual star cue mirroring the board while reading aloud one step at a time; no response required yet. Say: Picture the mid-task check-in like a friendly dashboard light on a bike! Nobody grades your smile or mood—you just tap or hold up the card that tells us how the plan is rolling: 'On Plan' (keep pedaling), 'Need Help' (ask a helper for a hand), or 'Change Plan' (try a fresh tool, seat, or break). Pointing to the step you are on makes your signal super clear!",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-midtask-thumb-check-transfer", title: "Show whether the plan still fits: school garden beds",
     skillId: S_aivoExecutiveFunction1MidtaskThumbCheck, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -549,10 +474,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through planting marigolds in the garden bed, the teacher holds up the check-in board. Mia notices her plastic scoop cracked while digging hole number three. Which signal and action fit best? Take your time; one step at a time with read-aloud available.",
     "Halfway through planting marigolds in the garden bed, the teacher holds up the check-in board. Mia notices her plastic scoop cracked while digging hole number three. Which signal and action fit best? Point, tap, or say one word to answer.",
-    "Halfway through planting marigolds in the garden bed, the teacher holds up the check-in board. Mia notices her plastic scoop cracked while digging hole number three. Which signal and action fit best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three check-in cards (On Plan, Need Help, Change Plan) and a visual star cue on the table, halfway through planting marigolds in the garden bed, the teacher holds up the check-in board. Mia notices her plastic scoop cracked while digging hole number three. Which signal and action fit best? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-midtask-thumb-check-show", title: "Show whether the plan still fits: show what you know",
     skillId: S_aivoExecutiveFunction1MidtaskThumbCheck, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-midtask-thumb-check","rubric-cards","help-cards"],
@@ -562,10 +485,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through quiet writing time, the check-in icon lights up on the screen. Gabe sits beside a buzzing fish-tank pump and wants to move to the carpet with a clipboard so he can finish his sentence. Which response uses the check-in well? Take your time; one step at a time with read-aloud available.",
     "Halfway through quiet writing time, the check-in icon lights up on the screen. Gabe sits beside a buzzing fish-tank pump and wants to move to the carpet with a clipboard so he can finish his sentence. Which response uses the check-in well? Point, tap, or say one word to answer.",
-    "Halfway through quiet writing time, the check-in icon lights up on the screen. Gabe sits beside a buzzing fish-tank pump and wants to move to the carpet with a clipboard so he can finish his sentence. Which response uses the check-in well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real three check-in cards (On Plan, Need Help, Change Plan) and a visual star cue on the table, halfway through quiet writing time, the check-in icon lights up on the screen. Gabe sits beside a buzzing fish-tank pump and wants to move to the carpet with a clipboard so he can finish his sentence. Which response uses the check-in well? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-minute-or-ten-instruction", title: "Distinguish short and longer activities: watch and learn",
     skillId: S_aivoExecutiveFunction1MinuteOrTen, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-minute-or-ten","steps"],
@@ -573,10 +494,8 @@ const activities: Activity[] = [
   }, [
     "Thinking about whether a familiar activity takes a tiny bit of time or a longer stretch helps us plan our day! Using our class time-log cards—and never timing learners to go quickly—we can see a clear pattern. Quick one-action jobs like zipping a coat or moving your attendance magnet usually take closer to 1 minute. Bigger multi-step jobs like listening to a whole story book or painting a big poster usually take closer to 10 minutes. One step at a time: we look at one example first, then review the key idea together.",
     "Thinking about whether a familiar activity takes a tiny bit of time or a longer stretch helps us plan our day! Using our class time-log cards—and never timing learners to go quickly—we can see a clear pattern. Quick one-action jobs like zipping a coat or moving your attendance magnet usually take closer to 1 minute. Bigger multi-step jobs like listening to a whole story book or painting a big poster usually take closer to 10 minutes. Watch and listen; tap, point, or say one word when ready.",
-    "Thinking about whether a familiar activity takes a tiny bit of time or a longer stretch helps us plan our day! Using our class time-log cards—and never timing learners to go quickly—we can see a clear pattern. Quick one-action jobs like zipping a coat or moving your attendance magnet usually take closer to 1 minute. Bigger multi-step jobs like listening to a whole story book or painting a big poster usually take closer to 10 minutes. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two duration header cards (About 1 Minute, About 10 Minutes), picture activity cards, and observed class time-log strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Thinking about whether a familiar activity takes a tiny bit of time or a longer stretch helps us plan our day! Using our class time-log cards—and never timing learners to go quickly—we can see a clear pattern. Quick one-action jobs like zipping a coat or moving your attendance magnet usually take closer to 1 minute. Bigger multi-step jobs like listening to a whole story book or painting a big poster usually take closer to 10 minutes.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-minute-or-ten-guided", title: "Distinguish short and longer activities: try it together",
     skillId: S_aivoExecutiveFunction1MinuteOrTen, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-minute-or-ten","steps"],
@@ -585,10 +504,8 @@ const activities: Activity[] = [
   }, [
     "Our class time-log shows washing hands takes about 1 minute, while eating snack takes about 10 minutes. Which duration group fits 'putting one picture book back into its basket'? Take your time; one step at a time with read-aloud available.",
     "Our class time-log shows washing hands takes about 1 minute, while eating snack takes about 10 minutes. Which duration group fits 'putting one picture book back into its basket'? Point, tap, or say one word to answer.",
-    "Our class time-log shows washing hands takes about 1 minute, while eating snack takes about 10 minutes. Which duration group fits 'putting one picture book back into its basket'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two duration header cards (About 1 Minute, About 10 Minutes), picture activity cards, and observed class time-log strips on the table, our class time-log shows washing hands takes about 1 minute, while eating snack takes about 10 minutes. Which duration group fits 'putting one picture book back into its basket'? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-minute-or-ten-independent", title: "Distinguish short and longer activities: your turn",
     skillId: S_aivoExecutiveFunction1MinuteOrTen, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-minute-or-ten"],
@@ -597,10 +514,8 @@ const activities: Activity[] = [
   }, [
     "Elena draws a picture card showing two friends building an entire wooden train village with bridges, trees, and stations. Does that activity belong closer to 1 minute or closer to 10 minutes? Take your time; one step at a time with read-aloud available.",
     "Elena draws a picture card showing two friends building an entire wooden train village with bridges, trees, and stations. Does that activity belong closer to 1 minute or closer to 10 minutes? Point, tap, or say one word to answer.",
-    "Elena draws a picture card showing two friends building an entire wooden train village with bridges, trees, and stations. Does that activity belong closer to 1 minute or closer to 10 minutes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two duration header cards (About 1 Minute, About 10 Minutes), picture activity cards, and observed class time-log strips on the table, elena draws a picture card showing two friends building an entire wooden train village with bridges, trees, and stations. Does that activity belong closer to 1 minute or closer to 10 minutes? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-minute-or-ten-match", title: "Distinguish short and longer activities: sort and match",
     skillId: S_aivoExecutiveFunction1MinuteOrTen, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-minute-or-ten"],
@@ -614,10 +529,8 @@ const activities: Activity[] = [
   }, [
     "Sort each familiar classroom activity into the closer duration group: About 1 Minute or About 10 Minutes. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each familiar classroom activity into the closer duration group: About 1 Minute or About 10 Minutes. Point, tap, or slide each card to its partner.",
-    "Sort each familiar classroom activity into the closer duration group: About 1 Minute or About 10 Minutes. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real two duration header cards (About 1 Minute, About 10 Minutes), picture activity cards, and observed class time-log strips on the table, sort each familiar classroom activity into the closer duration group: About 1 Minute or About 10 Minutes. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-minute-or-ten-check", title: "Distinguish short and longer activities: quick check",
     skillId: S_aivoExecutiveFunction1MinuteOrTen, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-minute-or-ten","rubric-cards"],
@@ -626,10 +539,8 @@ const activities: Activity[] = [
   }, [
     "Leo placed 'fastening both shoes' under About 1 Minute and 'playing a three-round board game with friends' under About 10 Minutes. Why does the board game belong in the 10-minute group? Take your time; one step at a time with read-aloud available.",
     "Leo placed 'fastening both shoes' under About 1 Minute and 'playing a three-round board game with friends' under About 10 Minutes. Why does the board game belong in the 10-minute group? Point, tap, or say one word to answer.",
-    "Leo placed 'fastening both shoes' under About 1 Minute and 'playing a three-round board game with friends' under About 10 Minutes. Why does the board game belong in the 10-minute group? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two duration header cards (About 1 Minute, About 10 Minutes), picture activity cards, and observed class time-log strips on the table, leo placed 'fastening both shoes' under About 1 Minute and 'playing a three-round board game with friends' under About 10 Minutes. Why does the board game belong in the 10-minute group? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-minute-or-ten-reteach", title: "Distinguish short and longer activities: another way in",
     skillId: S_aivoExecutiveFunction1MinuteOrTen, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-minute-or-ten","steps"],
@@ -637,10 +548,8 @@ const activities: Activity[] = [
   }, [
     "Here is an easy mental yardstick for guessing About 1 Minute versus About 10 Minutes: count the steps! If an activity is one short movement—like taking a sip from a water bottle or hanging a backpack on a hook—it belongs in the 1-minute group. If an activity has lots of pages, pieces, or turns—like finishing a twenty-piece puzzle or planting four cups of seeds—it belongs in the 10-minute group! One step at a time: we look at one example first, then review the key idea together.",
     "Here is an easy mental yardstick for guessing About 1 Minute versus About 10 Minutes: count the steps! If an activity is one short movement—like taking a sip from a water bottle or hanging a backpack on a hook—it belongs in the 1-minute group. If an activity has lots of pages, pieces, or turns—like finishing a twenty-piece puzzle or planting four cups of seeds—it belongs in the 10-minute group! Watch and listen; tap, point, or say one word when ready.",
-    "Here is an easy mental yardstick for guessing About 1 Minute versus About 10 Minutes: count the steps! If an activity is one short movement—like taking a sip from a water bottle or hanging a backpack on a hook—it belongs in the 1-minute group. If an activity has lots of pages, pieces, or turns—like finishing a twenty-piece puzzle or planting four cups of seeds—it belongs in the 10-minute group! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two duration header cards (About 1 Minute, About 10 Minutes), picture activity cards, and observed class time-log strips mirroring the board while reading aloud one step at a time; no response required yet. Say: Here is an easy mental yardstick for guessing About 1 Minute versus About 10 Minutes: count the steps! If an activity is one short movement—like taking a sip from a water bottle or hanging a backpack on a hook—it belongs in the 1-minute group. If an activity has lots of pages, pieces, or turns—like finishing a twenty-piece puzzle or planting four cups of seeds—it belongs in the 10-minute group!",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-minute-or-ten-transfer", title: "Distinguish short and longer activities: bedtime wind-down routine",
     skillId: S_aivoExecutiveFunction1MinuteOrTen, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -650,10 +559,8 @@ const activities: Activity[] = [
   }, [
     "At home, Owen looks at two routine cards: switching on his star nightlight, and listening to two picture books read aloud by his grandma. Which card fits the 'About 1 Minute' group? Take your time; one step at a time with read-aloud available.",
     "At home, Owen looks at two routine cards: switching on his star nightlight, and listening to two picture books read aloud by his grandma. Which card fits the 'About 1 Minute' group? Point, tap, or say one word to answer.",
-    "At home, Owen looks at two routine cards: switching on his star nightlight, and listening to two picture books read aloud by his grandma. Which card fits the 'About 1 Minute' group? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two duration header cards (About 1 Minute, About 10 Minutes), picture activity cards, and observed class time-log strips on the table, at home, Owen looks at two routine cards: switching on his star nightlight, and listening to two picture books read aloud by his grandma. Which card fits the 'About 1 Minute' group? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-minute-or-ten-show", title: "Distinguish short and longer activities: show what you know",
     skillId: S_aivoExecutiveFunction1MinuteOrTen, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-minute-or-ten","rubric-cards","help-cards"],
@@ -663,10 +570,8 @@ const activities: Activity[] = [
   }, [
     "Sofia sorts two new picture cards using our class time-log: 'hanging a lunchbox on a cubby hook' and 'building a paper-plate animal mask with ears, eyes, and yarn whiskers.' Which sort and reason make the most sense? Take your time; one step at a time with read-aloud available.",
     "Sofia sorts two new picture cards using our class time-log: 'hanging a lunchbox on a cubby hook' and 'building a paper-plate animal mask with ears, eyes, and yarn whiskers.' Which sort and reason make the most sense? Point, tap, or say one word to answer.",
-    "Sofia sorts two new picture cards using our class time-log: 'hanging a lunchbox on a cubby hook' and 'building a paper-plate animal mask with ears, eyes, and yarn whiskers.' Which sort and reason make the most sense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two duration header cards (About 1 Minute, About 10 Minutes), picture activity cards, and observed class time-log strips on the table, sofia sorts two new picture cards using our class time-log: 'hanging a lunchbox on a cubby hook' and 'building a paper-plate animal mask with ears, eyes, and yarn whiskers.' Which sort and reason make the most sense? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-pick-task-materials-instruction", title: "Select useful supplies from a mixed set: watch and learn",
     skillId: S_aivoExecutiveFunction1PickTaskMaterials, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-pick-task-materials","steps"],
@@ -674,10 +579,8 @@ const activities: Activity[] = [
   }, [
     "A classroom supply shelf holds tons of interesting tools—glue sticks, rulers, magnifying glasses, yarn, clay, and wooden blocks! Grabbing everything in sight crowds our workspace and makes our job harder. Instead, we check our picture supply list first and take ONLY the items that match the pictures. Leaving extra supplies neatly in the box keeps our table clear and shares tools with classmates. One step at a time: we look at one example first, then review the key idea together.",
     "A classroom supply shelf holds tons of interesting tools—glue sticks, rulers, magnifying glasses, yarn, clay, and wooden blocks! Grabbing everything in sight crowds our workspace and makes our job harder. Instead, we check our picture supply list first and take ONLY the items that match the pictures. Leaving extra supplies neatly in the box keeps our table clear and shares tools with classmates. Watch and listen; tap, point, or say one word when ready.",
-    "A classroom supply shelf holds tons of interesting tools—glue sticks, rulers, magnifying glasses, yarn, clay, and wooden blocks! Grabbing everything in sight crowds our workspace and makes our job harder. Instead, we check our picture supply list first and take ONLY the items that match the pictures. Leaving extra supplies neatly in the box keeps our table clear and shares tools with classmates. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a mixed supply bin, a picture supply list for a paper puppet, and a personal work tray mirroring the board while reading aloud one step at a time; no response required yet. Say: A classroom supply shelf holds tons of interesting tools—glue sticks, rulers, magnifying glasses, yarn, clay, and wooden blocks! Grabbing everything in sight crowds our workspace and makes our job harder. Instead, we check our picture supply list first and take ONLY the items that match the pictures. Leaving extra supplies neatly in the box keeps our table clear and shares tools with classmates.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-pick-task-materials-guided", title: "Select useful supplies from a mixed set: try it together",
     skillId: S_aivoExecutiveFunction1PickTaskMaterials, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-pick-task-materials","steps"],
@@ -686,10 +589,8 @@ const activities: Activity[] = [
   }, [
     "The picture checklist for making a paper-bag puppet shows three items: a paper bag, googly eyes, and a glue stick. The mixed supply box holds paper bags, googly eyes, glue sticks, watercolors, and wooden blocks. Which item stays in the supply box? Take your time; one step at a time with read-aloud available.",
     "The picture checklist for making a paper-bag puppet shows three items: a paper bag, googly eyes, and a glue stick. The mixed supply box holds paper bags, googly eyes, glue sticks, watercolors, and wooden blocks. Which item stays in the supply box? Point, tap, or say one word to answer.",
-    "The picture checklist for making a paper-bag puppet shows three items: a paper bag, googly eyes, and a glue stick. The mixed supply box holds paper bags, googly eyes, glue sticks, watercolors, and wooden blocks. Which item stays in the supply box? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a mixed supply bin, a picture supply list for a paper puppet, and a personal work tray on the table, the picture checklist for making a paper-bag puppet shows three items: a paper bag, googly eyes, and a glue stick. The mixed supply box holds paper bags, googly eyes, glue sticks, watercolors, and wooden blocks. Which item stays in the supply box? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-pick-task-materials-independent", title: "Select useful supplies from a mixed set: your turn",
     skillId: S_aivoExecutiveFunction1PickTaskMaterials, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-pick-task-materials"],
@@ -698,10 +599,8 @@ const activities: Activity[] = [
   }, [
     "Ben is making a folded sailboat. His picture plan shows three icons: a blue square, a yellow wax crayon, and masking tape. Inside the mixed caddy sit blue squares, yellow crayons, masking tape, modeling clay, and a stapler. Which bundle belongs on Ben's work mat? Take your time; one step at a time with read-aloud available.",
     "Ben is making a folded sailboat. His picture plan shows three icons: a blue square, a yellow wax crayon, and masking tape. Inside the mixed caddy sit blue squares, yellow crayons, masking tape, modeling clay, and a stapler. Which bundle belongs on Ben's work mat? Point, tap, or say one word to answer.",
-    "Ben is making a folded sailboat. His picture plan shows three icons: a blue square, a yellow wax crayon, and masking tape. Inside the mixed caddy sit blue squares, yellow crayons, masking tape, modeling clay, and a stapler. Which bundle belongs on Ben's work mat? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a mixed supply bin, a picture supply list for a paper puppet, and a personal work tray on the table, ben is making a folded sailboat. His picture plan shows three icons: a blue square, a yellow wax crayon, and masking tape. Inside the mixed caddy sit blue squares, yellow crayons, masking tape, modeling clay, and a stapler. Which bundle belongs on Ben's work mat? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-pick-task-materials-match", title: "Select useful supplies from a mixed set: sort and match",
     skillId: S_aivoExecutiveFunction1PickTaskMaterials, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-pick-task-materials"],
@@ -715,10 +614,8 @@ const activities: Activity[] = [
   }, [
     "Sort each item from the mixed shelf for a paper collage whose picture checklist shows safety scissors, colored strips, and glue. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each item from the mixed shelf for a paper collage whose picture checklist shows safety scissors, colored strips, and glue. Point, tap, or slide each card to its partner.",
-    "Sort each item from the mixed shelf for a paper collage whose picture checklist shows safety scissors, colored strips, and glue. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a mixed supply bin, a picture supply list for a paper puppet, and a personal work tray on the table, sort each item from the mixed shelf for a paper collage whose picture checklist shows safety scissors, colored strips, and glue. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-pick-task-materials-check", title: "Select useful supplies from a mixed set: quick check",
     skillId: S_aivoExecutiveFunction1PickTaskMaterials, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-pick-task-materials","rubric-cards"],
@@ -727,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "Carla needs to measure and draw a straight road on her paper town. Her picture checklist lists a ruler and a pencil, while the bin also holds foam dice and feathers. What should Carla do with the foam dice? Take your time; one step at a time with read-aloud available.",
     "Carla needs to measure and draw a straight road on her paper town. Her picture checklist lists a ruler and a pencil, while the bin also holds foam dice and feathers. What should Carla do with the foam dice? Point, tap, or say one word to answer.",
-    "Carla needs to measure and draw a straight road on her paper town. Her picture checklist lists a ruler and a pencil, while the bin also holds foam dice and feathers. What should Carla do with the foam dice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a mixed supply bin, a picture supply list for a paper puppet, and a personal work tray on the table, carla needs to measure and draw a straight road on her paper town. Her picture checklist lists a ruler and a pencil, while the bin also holds foam dice and feathers. What should Carla do with the foam dice? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-pick-task-materials-reteach", title: "Select useful supplies from a mixed set: another way in",
     skillId: S_aivoExecutiveFunction1PickTaskMaterials, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-pick-task-materials","steps"],
@@ -738,10 +633,8 @@ const activities: Activity[] = [
   }, [
     "Choosing tools from a mixed bin gets super calm with 'Point and Match.' Point to Picture 1 on your checklist, pick up that one matching item, and lay it on your tray. Then point to Picture 2 and match it. If a fun toy catches your eye and is NOT on your card, give it a friendly wave and tap or say 'stays in the box' so your mat holds just what helps this job! One step at a time: we look at one example first, then review the key idea together.",
     "Choosing tools from a mixed bin gets super calm with 'Point and Match.' Point to Picture 1 on your checklist, pick up that one matching item, and lay it on your tray. Then point to Picture 2 and match it. If a fun toy catches your eye and is NOT on your card, give it a friendly wave and tap or say 'stays in the box' so your mat holds just what helps this job! Watch and listen; tap, point, or say one word when ready.",
-    "Choosing tools from a mixed bin gets super calm with 'Point and Match.' Point to Picture 1 on your checklist, pick up that one matching item, and lay it on your tray. Then point to Picture 2 and match it. If a fun toy catches your eye and is NOT on your card, give it a friendly wave and tap or say 'stays in the box' so your mat holds just what helps this job! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a mixed supply bin, a picture supply list for a paper puppet, and a personal work tray mirroring the board while reading aloud one step at a time; no response required yet. Say: Choosing tools from a mixed bin gets super calm with 'Point and Match.' Point to Picture 1 on your checklist, pick up that one matching item, and lay it on your tray. Then point to Picture 2 and match it. If a fun toy catches your eye and is NOT on your card, give it a friendly wave and tap or say 'stays in the box' so your mat holds just what helps this job!",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-pick-task-materials-transfer", title: "Select useful supplies from a mixed set: science leaf table",
     skillId: S_aivoExecutiveFunction1PickTaskMaterials, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -751,10 +644,8 @@ const activities: Activity[] = [
   }, [
     "At the nature shelf, the picture list for inspecting oak leaves shows two items: a hand lens and an observation notebook. The same shelf holds paint smocks, jump ropes, and measuring spoons. Which pair should Sofia bring to her seat? Take your time; one step at a time with read-aloud available.",
     "At the nature shelf, the picture list for inspecting oak leaves shows two items: a hand lens and an observation notebook. The same shelf holds paint smocks, jump ropes, and measuring spoons. Which pair should Sofia bring to her seat? Point, tap, or say one word to answer.",
-    "At the nature shelf, the picture list for inspecting oak leaves shows two items: a hand lens and an observation notebook. The same shelf holds paint smocks, jump ropes, and measuring spoons. Which pair should Sofia bring to her seat? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a mixed supply bin, a picture supply list for a paper puppet, and a personal work tray on the table, at the nature shelf, the picture list for inspecting oak leaves shows two items: a hand lens and an observation notebook. The same shelf holds paint smocks, jump ropes, and measuring spoons. Which pair should Sofia bring to her seat? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-pick-task-materials-show", title: "Select useful supplies from a mixed set: show what you know",
     skillId: S_aivoExecutiveFunction1PickTaskMaterials, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-pick-task-materials","rubric-cards","help-cards"],
@@ -764,10 +655,8 @@ const activities: Activity[] = [
   }, [
     "Owen is crafting a paper rocket whose picture checklist shows a cardboard tube, silver foil, and tape. On his tray he placed a cardboard tube, silver foil, tape, and a pair of maracas. Checking his picture plan, which object should Owen return to the supply box? Take your time; one step at a time with read-aloud available.",
     "Owen is crafting a paper rocket whose picture checklist shows a cardboard tube, silver foil, and tape. On his tray he placed a cardboard tube, silver foil, tape, and a pair of maracas. Checking his picture plan, which object should Owen return to the supply box? Point, tap, or say one word to answer.",
-    "Owen is crafting a paper rocket whose picture checklist shows a cardboard tube, silver foil, and tape. On his tray he placed a cardboard tube, silver foil, tape, and a pair of maracas. Checking his picture plan, which object should Owen return to the supply box? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a mixed supply bin, a picture supply list for a paper puppet, and a personal work tray on the table, owen is crafting a paper rocket whose picture checklist shows a cardboard tube, silver foil, and tape. On his tray he placed a cardboard tube, silver foil, tape, and a pair of maracas. Checking his picture plan, which object should Owen return to the supply box? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-ready-checklist-start-instruction", title: "Prepare a comfortable working position: watch and learn",
     skillId: S_aivoExecutiveFunction1ReadyChecklistStart, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-ready-checklist-start","steps"],
@@ -775,10 +664,8 @@ const activities: Activity[] = [
   }, [
     "Starting work feels calm and doable when we check our setup first! Every body learns best in its own comfortable working position—some learners choose a chair, others stand at a tall table, sit on a wobble cushion, use an adaptive seat, or lean on a rug with a clipboard. Our Ready-to-Start checklist has three gentle checks: 1. Comfortable body spot and access supports ready, 2. Directions and tools within reach, 3. Touch Step 1 and begin! One step at a time: we look at one example first, then review the key idea together.",
     "Starting work feels calm and doable when we check our setup first! Every body learns best in its own comfortable working position—some learners choose a chair, others stand at a tall table, sit on a wobble cushion, use an adaptive seat, or lean on a rug with a clipboard. Our Ready-to-Start checklist has three gentle checks: 1. Comfortable body spot and access supports ready, 2. Directions and tools within reach, 3. Touch Step 1 and begin! Watch and listen; tap, point, or say one word when ready.",
-    "Starting work feels calm and doable when we check our setup first! Every body learns best in its own comfortable working position—some learners choose a chair, others stand at a tall table, sit on a wobble cushion, use an adaptive seat, or lean on a rug with a clipboard. Our Ready-to-Start checklist has three gentle checks: 1. Comfortable body spot and access supports ready, 2. Directions and tools within reach, 3. Touch Step 1 and begin! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a posted Ready-to-Start picture strip, wobble cushion, clipboard, headphones, and task folders mirroring the board while reading aloud one step at a time; no response required yet. Say: Starting work feels calm and doable when we check our setup first! Every body learns best in its own comfortable working position—some learners choose a chair, others stand at a tall table, sit on a wobble cushion, use an adaptive seat, or lean on a rug with a clipboard. Our Ready-to-Start checklist has three gentle checks: 1. Comfortable body spot and access supports ready, 2. Directions and tools within reach, 3. Touch Step 1 and begin!",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-ready-checklist-start-guided", title: "Prepare a comfortable working position: try it together",
     skillId: S_aivoExecutiveFunction1ReadyChecklistStart, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-ready-checklist-start","steps"],
@@ -787,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "The posted Ready-to-Start chart shows: 1. Comfortable working position and supports, 2. Directions and tools out, 3. Begin Step 1. Ravi chooses to stand at the slant desk with his pencil and paper set right in front of him. Is Ravi ready for Step 1? Take your time; one step at a time with read-aloud available.",
     "The posted Ready-to-Start chart shows: 1. Comfortable working position and supports, 2. Directions and tools out, 3. Begin Step 1. Ravi chooses to stand at the slant desk with his pencil and paper set right in front of him. Is Ravi ready for Step 1? Point, tap, or say one word to answer.",
-    "The posted Ready-to-Start chart shows: 1. Comfortable working position and supports, 2. Directions and tools out, 3. Begin Step 1. Ravi chooses to stand at the slant desk with his pencil and paper set right in front of him. Is Ravi ready for Step 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a posted Ready-to-Start picture strip, wobble cushion, clipboard, headphones, and task folders on the table, the posted Ready-to-Start chart shows: 1. Comfortable working position and supports, 2. Directions and tools out, 3. Begin Step 1. Ravi chooses to stand at the slant desk with his pencil and paper set right in front of him. Is Ravi ready for Step 1? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-ready-checklist-start-independent", title: "Prepare a comfortable working position: your turn",
     skillId: S_aivoExecutiveFunction1ReadyChecklistStart, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-ready-checklist-start"],
@@ -799,10 +684,8 @@ const activities: Activity[] = [
   }, [
     "Before starting a picture-sorting sheet, Layla checks the Ready-to-Start strip. She puts on her noise-reducing headphones and gets cozy on a floor cushion with her clipboard, while her sorting sheet and glue stick are still inside her backpack. What should Layla do next? Take your time; one step at a time with read-aloud available.",
     "Before starting a picture-sorting sheet, Layla checks the Ready-to-Start strip. She puts on her noise-reducing headphones and gets cozy on a floor cushion with her clipboard, while her sorting sheet and glue stick are still inside her backpack. What should Layla do next? Point, tap, or say one word to answer.",
-    "Before starting a picture-sorting sheet, Layla checks the Ready-to-Start strip. She puts on her noise-reducing headphones and gets cozy on a floor cushion with her clipboard, while her sorting sheet and glue stick are still inside her backpack. What should Layla do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a posted Ready-to-Start picture strip, wobble cushion, clipboard, headphones, and task folders on the table, before starting a picture-sorting sheet, Layla checks the Ready-to-Start strip. She puts on her noise-reducing headphones and gets cozy on a floor cushion with her clipboard, while her sorting sheet and glue stick are still inside her backpack. What should Layla do next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-ready-checklist-start-match", title: "Prepare a comfortable working position: sort and match",
     skillId: S_aivoExecutiveFunction1ReadyChecklistStart, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-ready-checklist-start"],
@@ -816,10 +699,8 @@ const activities: Activity[] = [
   }, [
     "Match each step on the Ready-to-Start checklist to a helpful preparation choice. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each step on the Ready-to-Start checklist to a helpful preparation choice. Point, tap, or slide each card to its partner.",
-    "Match each step on the Ready-to-Start checklist to a helpful preparation choice. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a posted Ready-to-Start picture strip, wobble cushion, clipboard, headphones, and task folders on the table, match each step on the Ready-to-Start checklist to a helpful preparation choice. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-ready-checklist-start-check", title: "Prepare a comfortable working position: quick check",
     skillId: S_aivoExecutiveFunction1ReadyChecklistStart, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-ready-checklist-start","rubric-cards"],
@@ -828,10 +709,8 @@ const activities: Activity[] = [
   }, [
     "Ms. Park displays picture directions for sorting smooth and bumpy shells. Omar checks the Ready strip, sets his shell tray and sorting mat on his wheelchair lap tray, and points to Picture 1. What is Omar ready to do now? Take your time; one step at a time with read-aloud available.",
     "Ms. Park displays picture directions for sorting smooth and bumpy shells. Omar checks the Ready strip, sets his shell tray and sorting mat on his wheelchair lap tray, and points to Picture 1. What is Omar ready to do now? Point, tap, or say one word to answer.",
-    "Ms. Park displays picture directions for sorting smooth and bumpy shells. Omar checks the Ready strip, sets his shell tray and sorting mat on his wheelchair lap tray, and points to Picture 1. What is Omar ready to do now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a posted Ready-to-Start picture strip, wobble cushion, clipboard, headphones, and task folders on the table, ms. Park displays picture directions for sorting smooth and bumpy shells. Omar checks the Ready strip, sets his shell tray and sorting mat on his wheelchair lap tray, and points to Picture 1. What is Omar ready to do now? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-ready-checklist-start-reteach", title: "Prepare a comfortable working position: another way in",
     skillId: S_aivoExecutiveFunction1ReadyChecklistStart, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-ready-checklist-start","steps"],
@@ -839,10 +718,8 @@ const activities: Activity[] = [
   }, [
     "Getting started can feel like the trickiest part of any job, so we turn starting into three easy wins! First check in with your body: 'Which spot feels steady—chair, standing desk, cushion, or adaptive seat?' Second check your reach: 'Are my directions, AAC or headphones, and supplies right here?' Third give Step 1 a tiny tap with your finger—boom, you are off and rolling! One step at a time: we look at one example first, then review the key idea together.",
     "Getting started can feel like the trickiest part of any job, so we turn starting into three easy wins! First check in with your body: 'Which spot feels steady—chair, standing desk, cushion, or adaptive seat?' Second check your reach: 'Are my directions, AAC or headphones, and supplies right here?' Third give Step 1 a tiny tap with your finger—boom, you are off and rolling! Watch and listen; tap, point, or say one word when ready.",
-    "Getting started can feel like the trickiest part of any job, so we turn starting into three easy wins! First check in with your body: 'Which spot feels steady—chair, standing desk, cushion, or adaptive seat?' Second check your reach: 'Are my directions, AAC or headphones, and supplies right here?' Third give Step 1 a tiny tap with your finger—boom, you are off and rolling! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a posted Ready-to-Start picture strip, wobble cushion, clipboard, headphones, and task folders mirroring the board while reading aloud one step at a time; no response required yet. Say: Getting started can feel like the trickiest part of any job, so we turn starting into three easy wins! First check in with your body: 'Which spot feels steady—chair, standing desk, cushion, or adaptive seat?' Second check your reach: 'Are my directions, AAC or headphones, and supplies right here?' Third give Step 1 a tiny tap with your finger—boom, you are off and rolling!",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-ready-checklist-start-transfer", title: "Prepare a comfortable working position: home reading nook",
     skillId: S_aivoExecutiveFunction1ReadyChecklistStart, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -852,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "At home, Tessa wants to work on her word-building tiles. She checks her Ready strip: soft beanbag seat, lap desk on her knees, letter tiles in a shallow bowl, and picture directions propped beside her. Why is Tessa set up to start smoothly? Take your time; one step at a time with read-aloud available.",
     "At home, Tessa wants to work on her word-building tiles. She checks her Ready strip: soft beanbag seat, lap desk on her knees, letter tiles in a shallow bowl, and picture directions propped beside her. Why is Tessa set up to start smoothly? Point, tap, or say one word to answer.",
-    "At home, Tessa wants to work on her word-building tiles. She checks her Ready strip: soft beanbag seat, lap desk on her knees, letter tiles in a shallow bowl, and picture directions propped beside her. Why is Tessa set up to start smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a posted Ready-to-Start picture strip, wobble cushion, clipboard, headphones, and task folders on the table, at home, Tessa wants to work on her word-building tiles. She checks her Ready strip: soft beanbag seat, lap desk on her knees, letter tiles in a shallow bowl, and picture directions propped beside her. Why is Tessa set up to start smoothly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-ready-checklist-start-show", title: "Prepare a comfortable working position: show what you know",
     skillId: S_aivoExecutiveFunction1ReadyChecklistStart, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-ready-checklist-start","rubric-cards","help-cards"],
@@ -865,10 +740,8 @@ const activities: Activity[] = [
   }, [
     "Before making a color-pattern strip, Mateo settles comfortably into his favorite wobble seat and opens his picture directions, then sees the crayon basket is still across the room. Using the Ready-to-Start checklist, what should Mateo do next? Take your time; one step at a time with read-aloud available.",
     "Before making a color-pattern strip, Mateo settles comfortably into his favorite wobble seat and opens his picture directions, then sees the crayon basket is still across the room. Using the Ready-to-Start checklist, what should Mateo do next? Point, tap, or say one word to answer.",
-    "Before making a color-pattern strip, Mateo settles comfortably into his favorite wobble seat and opens his picture directions, then sees the crayon basket is still across the room. Using the Ready-to-Start checklist, what should Mateo do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a posted Ready-to-Start picture strip, wobble cushion, clipboard, headphones, and task folders on the table, before making a color-pattern strip, Mateo settles comfortably into his favorite wobble seat and opens his picture directions, then sees the crayon basket is still across the room. Using the Ready-to-Start checklist, what should Mateo do next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-restart-after-break-instruction", title: "Keep a return point for a paused job: watch and learn",
     skillId: S_aivoExecutiveFunction1RestartAfterBreak, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-restart-after-break","steps"],
@@ -876,10 +749,8 @@ const activities: Activity[] = [
   }, [
     "Taking a water break, movement break, or quiet sensory break helps our brain stay fresh! Before pausing an unfinished task, we leave our own 'Return Marker'—like a bright clothespin or sticky arrow—right on the next step waiting for us. When our chosen visual cue or gentle chime signals break is finished, we return at a calm pace, spot our arrow marker, and restart right where we paused—or ask for an adjustment if we need one. One step at a time: we look at one example first, then review the key idea together.",
     "Taking a water break, movement break, or quiet sensory break helps our brain stay fresh! Before pausing an unfinished task, we leave our own 'Return Marker'—like a bright clothespin or sticky arrow—right on the next step waiting for us. When our chosen visual cue or gentle chime signals break is finished, we return at a calm pace, spot our arrow marker, and restart right where we paused—or ask for an adjustment if we need one. Watch and listen; tap, point, or say one word when ready.",
-    "Taking a water break, movement break, or quiet sensory break helps our brain stay fresh! Before pausing an unfinished task, we leave our own 'Return Marker'—like a bright clothespin or sticky arrow—right on the next step waiting for us. When our chosen visual cue or gentle chime signals break is finished, we return at a calm pace, spot our arrow marker, and restart right where we paused—or ask for an adjustment if we need one. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a bright arrow bookmark clip, a learner-chosen visual bar timer, and an unfinished puzzle mat mirroring the board while reading aloud one step at a time; no response required yet. Say: Taking a water break, movement break, or quiet sensory break helps our brain stay fresh! Before pausing an unfinished task, we leave our own 'Return Marker'—like a bright clothespin or sticky arrow—right on the next step waiting for us. When our chosen visual cue or gentle chime signals break is finished, we return at a calm pace, spot our arrow marker, and restart right where we paused—or ask for an adjustment if we need one.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-restart-after-break-guided", title: "Keep a return point for a paused job: try it together",
     skillId: S_aivoExecutiveFunction1RestartAfterBreak, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-restart-after-break","steps"],
@@ -888,10 +759,8 @@ const activities: Activity[] = [
   }, [
     "Before taking a water break from her six-piece puzzle, Zoe finishes four pieces and sticks a bright arrow note right beside empty Space 5. When her visual bar timer fills up, where does Zoe look to restart? Take your time; one step at a time with read-aloud available.",
     "Before taking a water break from her six-piece puzzle, Zoe finishes four pieces and sticks a bright arrow note right beside empty Space 5. When her visual bar timer fills up, where does Zoe look to restart? Point, tap, or say one word to answer.",
-    "Before taking a water break from her six-piece puzzle, Zoe finishes four pieces and sticks a bright arrow note right beside empty Space 5. When her visual bar timer fills up, where does Zoe look to restart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a bright arrow bookmark clip, a learner-chosen visual bar timer, and an unfinished puzzle mat on the table, before taking a water break from her six-piece puzzle, Zoe finishes four pieces and sticks a bright arrow note right beside empty Space 5. When her visual bar timer fills up, where does Zoe look to restart? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-restart-after-break-independent", title: "Keep a return point for a paused job: your turn",
     skillId: S_aivoExecutiveFunction1RestartAfterBreak, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-restart-after-break"],
@@ -900,10 +769,8 @@ const activities: Activity[] = [
   }, [
     "Eli is coloring an eight-box rainbow chart. He completes Box 3 and decides to take a short stretch break. What should Eli do BEFORE walking to the stretch mat so returning feels effortless? Take your time; one step at a time with read-aloud available.",
     "Eli is coloring an eight-box rainbow chart. He completes Box 3 and decides to take a short stretch break. What should Eli do BEFORE walking to the stretch mat so returning feels effortless? Point, tap, or say one word to answer.",
-    "Eli is coloring an eight-box rainbow chart. He completes Box 3 and decides to take a short stretch break. What should Eli do BEFORE walking to the stretch mat so returning feels effortless? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a bright arrow bookmark clip, a learner-chosen visual bar timer, and an unfinished puzzle mat on the table, eli is coloring an eight-box rainbow chart. He completes Box 3 and decides to take a short stretch break. What should Eli do BEFORE walking to the stretch mat so returning feels effortless? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-restart-after-break-match", title: "Keep a return point for a paused job: sort and match",
     skillId: S_aivoExecutiveFunction1RestartAfterBreak, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-restart-after-break"],
@@ -917,10 +784,8 @@ const activities: Activity[] = [
   }, [
     "Sort each pause-and-return habit into Before Break or After Break. Match one pair at a time; I can read each card aloud as often as you need.",
     "Sort each pause-and-return habit into Before Break or After Break. Point, tap, or slide each card to its partner.",
-    "Sort each pause-and-return habit into Before Break or After Break. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a bright arrow bookmark clip, a learner-chosen visual bar timer, and an unfinished puzzle mat on the table, sort each pause-and-return habit into Before Break or After Break. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-restart-after-break-check", title: "Keep a return point for a paused job: quick check",
     skillId: S_aivoExecutiveFunction1RestartAfterBreak, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-restart-after-break","rubric-cards"],
@@ -929,10 +794,8 @@ const activities: Activity[] = [
   }, [
     "After a quiet sensory break, Mia sees the green light on her chosen visual cue. She walks calmly back to her desk, points to her return clip on Problem 3, and notices a symbol she does not recognize on Problem 3. What is a great restart move? Take your time; one step at a time with read-aloud available.",
     "After a quiet sensory break, Mia sees the green light on her chosen visual cue. She walks calmly back to her desk, points to her return clip on Problem 3, and notices a symbol she does not recognize on Problem 3. What is a great restart move? Point, tap, or say one word to answer.",
-    "After a quiet sensory break, Mia sees the green light on her chosen visual cue. She walks calmly back to her desk, points to her return clip on Problem 3, and notices a symbol she does not recognize on Problem 3. What is a great restart move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a bright arrow bookmark clip, a learner-chosen visual bar timer, and an unfinished puzzle mat on the table, after a quiet sensory break, Mia sees the green light on her chosen visual cue. She walks calmly back to her desk, points to her return clip on Problem 3, and notices a symbol she does not recognize on Problem 3. What is a great restart move? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-restart-after-break-reteach", title: "Keep a return point for a paused job: another way in",
     skillId: S_aivoExecutiveFunction1RestartAfterBreak, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-restart-after-break","steps"],
@@ -940,10 +803,8 @@ const activities: Activity[] = [
   }, [
     "Coming back from a break and wondering 'Wait, which box was I on?' happens to everyone! A return marker takes all the guesswork away. Before stepping out for your break, leave one bold visual trail—a star clip, a sticky arrow, or a bright button—touching your very next unfinished step. When your chosen break cue ends, let your eyes zoom straight to your marker and take back the wheel! One step at a time: we look at one example first, then review the key idea together.",
     "Coming back from a break and wondering 'Wait, which box was I on?' happens to everyone! A return marker takes all the guesswork away. Before stepping out for your break, leave one bold visual trail—a star clip, a sticky arrow, or a bright button—touching your very next unfinished step. When your chosen break cue ends, let your eyes zoom straight to your marker and take back the wheel! Watch and listen; tap, point, or say one word when ready.",
-    "Coming back from a break and wondering 'Wait, which box was I on?' happens to everyone! A return marker takes all the guesswork away. Before stepping out for your break, leave one bold visual trail—a star clip, a sticky arrow, or a bright button—touching your very next unfinished step. When your chosen break cue ends, let your eyes zoom straight to your marker and take back the wheel! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a bright arrow bookmark clip, a learner-chosen visual bar timer, and an unfinished puzzle mat mirroring the board while reading aloud one step at a time; no response required yet. Say: Coming back from a break and wondering 'Wait, which box was I on?' happens to everyone! A return marker takes all the guesswork away. Before stepping out for your break, leave one bold visual trail—a star clip, a sticky arrow, or a bright button—touching your very next unfinished step. When your chosen break cue ends, let your eyes zoom straight to your marker and take back the wheel!",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-restart-after-break-transfer", title: "Keep a return point for a paused job: home brick build",
     skillId: S_aivoExecutiveFunction1RestartAfterBreak, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -953,10 +814,8 @@ const activities: Activity[] = [
   }, [
     "At home, Noah follows an instruction booklet to build a toy train and pauses at Page 6 for a snack. He slips a red ribbon bookmark onto Page 6 before heading to the kitchen. When he returns, how does the ribbon help Noah? Take your time; one step at a time with read-aloud available.",
     "At home, Noah follows an instruction booklet to build a toy train and pauses at Page 6 for a snack. He slips a red ribbon bookmark onto Page 6 before heading to the kitchen. When he returns, how does the ribbon help Noah? Point, tap, or say one word to answer.",
-    "At home, Noah follows an instruction booklet to build a toy train and pauses at Page 6 for a snack. He slips a red ribbon bookmark onto Page 6 before heading to the kitchen. When he returns, how does the ribbon help Noah? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a bright arrow bookmark clip, a learner-chosen visual bar timer, and an unfinished puzzle mat on the table, at home, Noah follows an instruction booklet to build a toy train and pauses at Page 6 for a snack. He slips a red ribbon bookmark onto Page 6 before heading to the kitchen. When he returns, how does the ribbon help Noah? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-restart-after-break-show", title: "Keep a return point for a paused job: show what you know",
     skillId: S_aivoExecutiveFunction1RestartAfterBreak, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-restart-after-break","rubric-cards","help-cards"],
@@ -966,10 +825,8 @@ const activities: Activity[] = [
   }, [
     "Priya completed Pages 1 and 2 of her four-page animal booklet and wants a movement break. Which routine shows Priya keeping her own return point and restarting smoothly without needing an adult to tell her the next step? Take your time; one step at a time with read-aloud available.",
     "Priya completed Pages 1 and 2 of her four-page animal booklet and wants a movement break. Which routine shows Priya keeping her own return point and restarting smoothly without needing an adult to tell her the next step? Point, tap, or say one word to answer.",
-    "Priya completed Pages 1 and 2 of her four-page animal booklet and wants a movement break. Which routine shows Priya keeping her own return point and restarting smoothly without needing an adult to tell her the next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a bright arrow bookmark clip, a learner-chosen visual bar timer, and an unfinished puzzle mat on the table, priya completed Pages 1 and 2 of her four-page animal booklet and wants a movement break. Which routine shows Priya keeping her own return point and restarting smoothly without needing an adult to tell her the next step? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-sort-day-parts-instruction", title: "Place routines within a day: watch and learn",
     skillId: S_aivoExecutiveFunction1SortDayParts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-sort-day-parts","steps"],
@@ -978,10 +835,8 @@ const activities: Activity[] = [
   }, [
     "Each day flows through three big parts: morning when the sun rises, afternoon after lunchtime while the sun sits high and slowly dips, and night when the sky grows dark and stars appear. Remember that every family follows its own wonderful schedule—some caregivers work overnight, and families eat or rest at different times! When we use a stated schedule card like Mateo's Tuesday board, the sun and moon clues show us where each activity belongs. One step at a time: we look at one example first, then review the key idea together.",
     "Each day flows through three big parts: morning when the sun rises, afternoon after lunchtime while the sun sits high and slowly dips, and night when the sky grows dark and stars appear. Remember that every family follows its own wonderful schedule—some caregivers work overnight, and families eat or rest at different times! When we use a stated schedule card like Mateo's Tuesday board, the sun and moon clues show us where each activity belongs. Watch and listen; tap, point, or say one word when ready.",
-    "Each day flows through three big parts: morning when the sun rises, afternoon after lunchtime while the sun sits high and slowly dips, and night when the sky grows dark and stars appear. Remember that every family follows its own wonderful schedule—some caregivers work overnight, and families eat or rest at different times! When we use a stated schedule card like Mateo's Tuesday board, the sun and moon clues show us where each activity belongs. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a three-column board (Morning, Afternoon, Night), sample story schedule cards, and sun-and-moon icons mirroring the board while reading aloud one step at a time; no response required yet. Say: Each day flows through three big parts: morning when the sun rises, afternoon after lunchtime while the sun sits high and slowly dips, and night when the sky grows dark and stars appear. Remember that every family follows its own wonderful schedule—some caregivers work overnight, and families eat or rest at different times! When we use a stated schedule card like Mateo's Tuesday board, the sun and moon clues show us where each activity belongs.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-sort-day-parts-guided", title: "Place routines within a day: try it together",
     skillId: S_aivoExecutiveFunction1SortDayParts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-sort-day-parts","steps"],
@@ -991,10 +846,8 @@ const activities: Activity[] = [
   }, [
     "Look at Mateo's Tuesday schedule card above. Under which part of the day does Mateo eat oatmeal and arrive at school? Take your time; one step at a time with read-aloud available.",
     "Look at Mateo's Tuesday schedule card above. Under which part of the day does Mateo eat oatmeal and arrive at school? Point, tap, or say one word to answer.",
-    "Look at Mateo's Tuesday schedule card above. Under which part of the day does Mateo eat oatmeal and arrive at school? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-column board (Morning, Afternoon, Night), sample story schedule cards, and sun-and-moon icons on the table, look at Mateo's Tuesday schedule card above. Under which part of the day does Mateo eat oatmeal and arrive at school? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-sort-day-parts-independent", title: "Place routines within a day: your turn",
     skillId: S_aivoExecutiveFunction1SortDayParts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-sort-day-parts"],
@@ -1004,10 +857,8 @@ const activities: Activity[] = [
   }, [
     "On Mateo's Tuesday schedule card, brushing teeth and reading under a cozy lamp appear next to the moon icon. Which part of the day is shown there? Take your time; one step at a time with read-aloud available.",
     "On Mateo's Tuesday schedule card, brushing teeth and reading under a cozy lamp appear next to the moon icon. Which part of the day is shown there? Point, tap, or say one word to answer.",
-    "On Mateo's Tuesday schedule card, brushing teeth and reading under a cozy lamp appear next to the moon icon. Which part of the day is shown there? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-column board (Morning, Afternoon, Night), sample story schedule cards, and sun-and-moon icons on the table, on Mateo's Tuesday schedule card, brushing teeth and reading under a cozy lamp appear next to the moon icon. Which part of the day is shown there? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-sort-day-parts-match", title: "Place routines within a day: sort and match",
     skillId: S_aivoExecutiveFunction1SortDayParts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-sort-day-parts"],
@@ -1022,10 +873,8 @@ const activities: Activity[] = [
   }, [
     "Match each activity from Mateo's Tuesday schedule card to Morning, Afternoon, or Night. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each activity from Mateo's Tuesday schedule card to Morning, Afternoon, or Night. Point, tap, or slide each card to its partner.",
-    "Match each activity from Mateo's Tuesday schedule card to Morning, Afternoon, or Night. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a three-column board (Morning, Afternoon, Night), sample story schedule cards, and sun-and-moon icons on the table, match each activity from Mateo's Tuesday schedule card to Morning, Afternoon, or Night. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-sort-day-parts-check", title: "Place routines within a day: quick check",
     skillId: S_aivoExecutiveFunction1SortDayParts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-sort-day-parts","rubric-cards"],
@@ -1035,10 +884,8 @@ const activities: Activity[] = [
   }, [
     "Priya's uncle works a night shift at the hospital and eats his breakfast in the afternoon, while Priya eats breakfast in the morning before school. What does that remind us about daily schedules? Take your time; one step at a time with read-aloud available.",
     "Priya's uncle works a night shift at the hospital and eats his breakfast in the afternoon, while Priya eats breakfast in the morning before school. What does that remind us about daily schedules? Point, tap, or say one word to answer.",
-    "Priya's uncle works a night shift at the hospital and eats his breakfast in the afternoon, while Priya eats breakfast in the morning before school. What does that remind us about daily schedules? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-column board (Morning, Afternoon, Night), sample story schedule cards, and sun-and-moon icons on the table, priya's uncle works a night shift at the hospital and eats his breakfast in the afternoon, while Priya eats breakfast in the morning before school. What does that remind us about daily schedules? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-sort-day-parts-reteach", title: "Place routines within a day: another way in",
     skillId: S_aivoExecutiveFunction1SortDayParts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-sort-day-parts","steps"],
@@ -1047,10 +894,8 @@ const activities: Activity[] = [
   }, [
     "Picture a day like three colorful train cars rolling in order: Car 1 is Morning (sunrise icon), Car 2 is Afternoon (high sun icon after lunch), and Car 3 is Night (moon and stars icon). Because every home routine is unique, always check the story schedule card first—its sun or moon clue tells you which train car holds each activity! One step at a time: we look at one example first, then review the key idea together.",
     "Picture a day like three colorful train cars rolling in order: Car 1 is Morning (sunrise icon), Car 2 is Afternoon (high sun icon after lunch), and Car 3 is Night (moon and stars icon). Because every home routine is unique, always check the story schedule card first—its sun or moon clue tells you which train car holds each activity! Watch and listen; tap, point, or say one word when ready.",
-    "Picture a day like three colorful train cars rolling in order: Car 1 is Morning (sunrise icon), Car 2 is Afternoon (high sun icon after lunch), and Car 3 is Night (moon and stars icon). Because every home routine is unique, always check the story schedule card first—its sun or moon clue tells you which train car holds each activity! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a three-column board (Morning, Afternoon, Night), sample story schedule cards, and sun-and-moon icons mirroring the board while reading aloud one step at a time; no response required yet. Say: Picture a day like three colorful train cars rolling in order: Car 1 is Morning (sunrise icon), Car 2 is Afternoon (high sun icon after lunch), and Car 3 is Night (moon and stars icon). Because every home routine is unique, always check the story schedule card first—its sun or moon clue tells you which train car holds each activity!",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-sort-day-parts-transfer", title: "Place routines within a day: nature center schedule",
     skillId: S_aivoExecutiveFunction1SortDayParts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -1061,10 +906,8 @@ const activities: Activity[] = [
   }, [
     "At the neighborhood nature center, the posted zookeeper schedule reads: Morning—unlock the gate and feed the ducks; Afternoon—lead a trail walk after lunch; Night—latch the barn when the owls wake up. When do visitors join the trail walk? Take your time; one step at a time with read-aloud available.",
     "At the neighborhood nature center, the posted zookeeper schedule reads: Morning—unlock the gate and feed the ducks; Afternoon—lead a trail walk after lunch; Night—latch the barn when the owls wake up. When do visitors join the trail walk? Point, tap, or say one word to answer.",
-    "At the neighborhood nature center, the posted zookeeper schedule reads: Morning—unlock the gate and feed the ducks; Afternoon—lead a trail walk after lunch; Night—latch the barn when the owls wake up. When do visitors join the trail walk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-column board (Morning, Afternoon, Night), sample story schedule cards, and sun-and-moon icons on the table, at the neighborhood nature center, the posted zookeeper schedule reads: Morning—unlock the gate and feed the ducks; Afternoon—lead a trail walk after lunch; Night—latch the barn when the owls wake up. When do visitors join the trail walk? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-sort-day-parts-show", title: "Place routines within a day: show what you know",
     skillId: S_aivoExecutiveFunction1SortDayParts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-sort-day-parts","rubric-cards","help-cards"],
@@ -1075,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Samir's Saturday schedule card shows: sunrise icon = water porch plants; high sun icon = visit the library after lunch; moon icon = spot stars with binoculars. Why does visiting the library sit in the Afternoon column on Samir's card? Take your time; one step at a time with read-aloud available.",
     "Samir's Saturday schedule card shows: sunrise icon = water porch plants; high sun icon = visit the library after lunch; moon icon = spot stars with binoculars. Why does visiting the library sit in the Afternoon column on Samir's card? Point, tap, or say one word to answer.",
-    "Samir's Saturday schedule card shows: sunrise icon = water porch plants; high sun icon = visit the library after lunch; moon icon = spot stars with binoculars. Why does visiting the library sit in the Afternoon column on Samir's card? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a three-column board (Morning, Afternoon, Night), sample story schedule cards, and sun-and-moon icons on the table, samir's Saturday schedule card shows: sunrise icon = water porch plants; high sun icon = visit the library after lunch; moon icon = spot stars with binoculars. Why does visiting the library sit in the Afternoon column on Samir's card? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-folder-sort-instruction", title: "Separate work by its next action: watch and learn",
     skillId: S_aivoExecutiveFunction1TwoFolderSort, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-two-folder-sort","steps"],
@@ -1086,10 +927,8 @@ const activities: Activity[] = [
   }, [
     "When work time wraps up, some pages are complete while other pages still have parts waiting for later. Using two clearly labeled folders keeps every piece safe and easy to spot! Our green 'Finished' folder holds work that has every required step complete, and our yellow 'Still Working' folder holds pages with blank spaces or extra pieces to finish next time. Looking closely at the page tells us its next action. One step at a time: we look at one example first, then review the key idea together.",
     "When work time wraps up, some pages are complete while other pages still have parts waiting for later. Using two clearly labeled folders keeps every piece safe and easy to spot! Our green 'Finished' folder holds work that has every required step complete, and our yellow 'Still Working' folder holds pages with blank spaces or extra pieces to finish next time. Looking closely at the page tells us its next action. Watch and listen; tap, point, or say one word when ready.",
-    "When work time wraps up, some pages are complete while other pages still have parts waiting for later. Using two clearly labeled folders keeps every piece safe and easy to spot! Our green 'Finished' folder holds work that has every required step complete, and our yellow 'Still Working' folder holds pages with blank spaces or extra pieces to finish next time. Looking closely at the page tells us its next action. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a green Finished folder, a yellow Still Working folder, and three sample activity sheets mirroring the board while reading aloud one step at a time; no response required yet. Say: When work time wraps up, some pages are complete while other pages still have parts waiting for later. Using two clearly labeled folders keeps every piece safe and easy to spot! Our green 'Finished' folder holds work that has every required step complete, and our yellow 'Still Working' folder holds pages with blank spaces or extra pieces to finish next time. Looking closely at the page tells us its next action.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-folder-sort-guided", title: "Separate work by its next action: try it together",
     skillId: S_aivoExecutiveFunction1TwoFolderSort, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-two-folder-sort","steps"],
@@ -1098,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "Eli wrote his name on his science sheet and colored all five life-cycle pictures cleanly from start to finish. Which labeled folder matches this paper's next action? Take your time; one step at a time with read-aloud available.",
     "Eli wrote his name on his science sheet and colored all five life-cycle pictures cleanly from start to finish. Which labeled folder matches this paper's next action? Point, tap, or say one word to answer.",
-    "Eli wrote his name on his science sheet and colored all five life-cycle pictures cleanly from start to finish. Which labeled folder matches this paper's next action? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a green Finished folder, a yellow Still Working folder, and three sample activity sheets on the table, eli wrote his name on his science sheet and colored all five life-cycle pictures cleanly from start to finish. Which labeled folder matches this paper's next action? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-folder-sort-independent", title: "Separate work by its next action: your turn",
     skillId: S_aivoExecutiveFunction1TwoFolderSort, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-folder-sort"],
@@ -1110,10 +947,8 @@ const activities: Activity[] = [
   }, [
     "Priya began a four-panel comic strip and drew scenes in the first two boxes before cleanup chime rang. Boxes three and four are still empty for tomorrow. Where should Priya file her comic strip? Take your time; one step at a time with read-aloud available.",
     "Priya began a four-panel comic strip and drew scenes in the first two boxes before cleanup chime rang. Boxes three and four are still empty for tomorrow. Where should Priya file her comic strip? Point, tap, or say one word to answer.",
-    "Priya began a four-panel comic strip and drew scenes in the first two boxes before cleanup chime rang. Boxes three and four are still empty for tomorrow. Where should Priya file her comic strip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a green Finished folder, a yellow Still Working folder, and three sample activity sheets on the table, priya began a four-panel comic strip and drew scenes in the first two boxes before cleanup chime rang. Boxes three and four are still empty for tomorrow. Where should Priya file her comic strip? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-folder-sort-match", title: "Separate work by its next action: sort and match",
     skillId: S_aivoExecutiveFunction1TwoFolderSort, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-folder-sort"],
@@ -1127,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "Match each classroom paper to the labeled folder where it belongs. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each classroom paper to the labeled folder where it belongs. Point, tap, or slide each card to its partner.",
-    "Match each classroom paper to the labeled folder where it belongs. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a green Finished folder, a yellow Still Working folder, and three sample activity sheets on the table, match each classroom paper to the labeled folder where it belongs. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-folder-sort-check", title: "Separate work by its next action: quick check",
     skillId: S_aivoExecutiveFunction1TwoFolderSort, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-folder-sort","rubric-cards"],
@@ -1139,10 +972,8 @@ const activities: Activity[] = [
   }, [
     "Sam inspects his weekly weather chart. Monday and Tuesday have sun stickers, while Wednesday and Thursday are still blank because those days have not arrived yet. Why does Sam slide the chart into the Still Working folder? Take your time; one step at a time with read-aloud available.",
     "Sam inspects his weekly weather chart. Monday and Tuesday have sun stickers, while Wednesday and Thursday are still blank because those days have not arrived yet. Why does Sam slide the chart into the Still Working folder? Point, tap, or say one word to answer.",
-    "Sam inspects his weekly weather chart. Monday and Tuesday have sun stickers, while Wednesday and Thursday are still blank because those days have not arrived yet. Why does Sam slide the chart into the Still Working folder? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a green Finished folder, a yellow Still Working folder, and three sample activity sheets on the table, sam inspects his weekly weather chart. Monday and Tuesday have sun stickers, while Wednesday and Thursday are still blank because those days have not arrived yet. Why does Sam slide the chart into the Still Working folder? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-folder-sort-reteach", title: "Separate work by its next action: another way in",
     skillId: S_aivoExecutiveFunction1TwoFolderSort, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-two-folder-sort","steps"],
@@ -1150,10 +981,8 @@ const activities: Activity[] = [
   }, [
     "If you ever pause and wonder which folder fits a paper, run a slow two-finger scan from the top of the page to the bottom. Look for any empty box, unglued piece, or missing name line—one unfinished spot is your clue for the yellow 'Still Working' folder! When every required part on the page is complete, slide it proudly into the green 'Finished' folder. One step at a time: we look at one example first, then review the key idea together.",
     "If you ever pause and wonder which folder fits a paper, run a slow two-finger scan from the top of the page to the bottom. Look for any empty box, unglued piece, or missing name line—one unfinished spot is your clue for the yellow 'Still Working' folder! When every required part on the page is complete, slide it proudly into the green 'Finished' folder. Watch and listen; tap, point, or say one word when ready.",
-    "If you ever pause and wonder which folder fits a paper, run a slow two-finger scan from the top of the page to the bottom. Look for any empty box, unglued piece, or missing name line—one unfinished spot is your clue for the yellow 'Still Working' folder! When every required part on the page is complete, slide it proudly into the green 'Finished' folder. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a green Finished folder, a yellow Still Working folder, and three sample activity sheets mirroring the board while reading aloud one step at a time; no response required yet. Say: If you ever pause and wonder which folder fits a paper, run a slow two-finger scan from the top of the page to the bottom. Look for any empty box, unglued piece, or missing name line—one unfinished spot is your clue for the yellow 'Still Working' folder! When every required part on the page is complete, slide it proudly into the green 'Finished' folder.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-folder-sort-transfer", title: "Separate work by its next action: art studio trays",
     skillId: S_aivoExecutiveFunction1TwoFolderSort, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -1163,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "In the art room, completed clay tiles rest on the 'Ready for Display' tray and tiles that still need glaze next class rest on the 'Continue Next Time' tray. Jonah shaped his fish tile and plans to paint blue scales next week. Which tray fits Jonah's tile? Take your time; one step at a time with read-aloud available.",
     "In the art room, completed clay tiles rest on the 'Ready for Display' tray and tiles that still need glaze next class rest on the 'Continue Next Time' tray. Jonah shaped his fish tile and plans to paint blue scales next week. Which tray fits Jonah's tile? Point, tap, or say one word to answer.",
-    "In the art room, completed clay tiles rest on the 'Ready for Display' tray and tiles that still need glaze next class rest on the 'Continue Next Time' tray. Jonah shaped his fish tile and plans to paint blue scales next week. Which tray fits Jonah's tile? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a green Finished folder, a yellow Still Working folder, and three sample activity sheets on the table, in the art room, completed clay tiles rest on the 'Ready for Display' tray and tiles that still need glaze next class rest on the 'Continue Next Time' tray. Jonah shaped his fish tile and plans to paint blue scales next week. Which tray fits Jonah's tile? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-folder-sort-show", title: "Separate work by its next action: show what you know",
     skillId: S_aivoExecutiveFunction1TwoFolderSort, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-folder-sort","rubric-cards","help-cards"],
@@ -1176,10 +1003,8 @@ const activities: Activity[] = [
   }, [
     "Tessa checks three papers at her workspace: a finished butterfly drawing with her name, a word-search with four words left to circle, and a folded card she only decorated on the cover. How should Tessa file them? Take your time; one step at a time with read-aloud available.",
     "Tessa checks three papers at her workspace: a finished butterfly drawing with her name, a word-search with four words left to circle, and a folded card she only decorated on the cover. How should Tessa file them? Point, tap, or say one word to answer.",
-    "Tessa checks three papers at her workspace: a finished butterfly drawing with her name, a word-search with four words left to circle, and a folded card she only decorated on the cover. How should Tessa file them? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a green Finished folder, a yellow Still Working folder, and three sample activity sheets on the table, tessa checks three papers at her workspace: a finished butterfly drawing with her name, a word-search with four words left to circle, and a folded card she only decorated on the cover. How should Tessa file them? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-minute-desk-reset-instruction", title: "Reset a workspace with a visible guide: watch and learn",
     skillId: S_aivoExecutiveFunction1TwoMinuteDeskReset, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-two-minute-desk-reset","steps"],
@@ -1187,10 +1012,8 @@ const activities: Activity[] = [
   }, [
     "After a hands-on activity, our table can hold scraps, markers, and open folders. A picture tidy-up guide turns resetting a workspace into small, calm steps you can follow at your own steady pace—never a race or timer stress! Picture 1 shows recycling paper scraps, Picture 2 shows returning tools to labeled cups, and Picture 3 shows comparing your clear table with the 'Ready Workspace' photo so it is set for the next job. One step at a time: we look at one example first, then review the key idea together.",
     "After a hands-on activity, our table can hold scraps, markers, and open folders. A picture tidy-up guide turns resetting a workspace into small, calm steps you can follow at your own steady pace—never a race or timer stress! Picture 1 shows recycling paper scraps, Picture 2 shows returning tools to labeled cups, and Picture 3 shows comparing your clear table with the 'Ready Workspace' photo so it is set for the next job. Watch and listen; tap, point, or say one word when ready.",
-    "After a hands-on activity, our table can hold scraps, markers, and open folders. A picture tidy-up guide turns resetting a workspace into small, calm steps you can follow at your own steady pace—never a race or timer stress! Picture 1 shows recycling paper scraps, Picture 2 shows returning tools to labeled cups, and Picture 3 shows comparing your clear table with the 'Ready Workspace' photo so it is set for the next job. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a laminated picture tidy-up guide, a crayon cup, a scissor caddy, and a labeled paper tray mirroring the board while reading aloud one step at a time; no response required yet. Say: After a hands-on activity, our table can hold scraps, markers, and open folders. A picture tidy-up guide turns resetting a workspace into small, calm steps you can follow at your own steady pace—never a race or timer stress! Picture 1 shows recycling paper scraps, Picture 2 shows returning tools to labeled cups, and Picture 3 shows comparing your clear table with the 'Ready Workspace' photo so it is set for the next job.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-minute-desk-reset-guided", title: "Reset a workspace with a visible guide: try it together",
     skillId: S_aivoExecutiveFunction1TwoMinuteDeskReset, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-two-minute-desk-reset","steps"],
@@ -1199,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "Devon's three-picture tidy-up guide shows: 1. Put scraps in the blue bin, 2. Return crayons to the cup, 3. Tuck folder into the bin. Devon recycled his scraps and placed all crayons in the cup. What does the guide show next? Take your time; one step at a time with read-aloud available.",
     "Devon's three-picture tidy-up guide shows: 1. Put scraps in the blue bin, 2. Return crayons to the cup, 3. Tuck folder into the bin. Devon recycled his scraps and placed all crayons in the cup. What does the guide show next? Point, tap, or say one word to answer.",
-    "Devon's three-picture tidy-up guide shows: 1. Put scraps in the blue bin, 2. Return crayons to the cup, 3. Tuck folder into the bin. Devon recycled his scraps and placed all crayons in the cup. What does the guide show next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a laminated picture tidy-up guide, a crayon cup, a scissor caddy, and a labeled paper tray on the table, devon's three-picture tidy-up guide shows: 1. Put scraps in the blue bin, 2. Return crayons to the cup, 3. Tuck folder into the bin. Devon recycled his scraps and placed all crayons in the cup. What does the guide show next? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-minute-desk-reset-independent", title: "Reset a workspace with a visible guide: your turn",
     skillId: S_aivoExecutiveFunction1TwoMinuteDeskReset, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-minute-desk-reset"],
@@ -1211,10 +1032,8 @@ const activities: Activity[] = [
   }, [
     "After building paper puppets, Ava compares her desk with the Ready Workspace photo card. The photo shows capped glue sticks inside the bin and a clear tabletop, while Ava spots one uncapped glue stick near her elbow. What should Ava do? Take your time; one step at a time with read-aloud available.",
     "After building paper puppets, Ava compares her desk with the Ready Workspace photo card. The photo shows capped glue sticks inside the bin and a clear tabletop, while Ava spots one uncapped glue stick near her elbow. What should Ava do? Point, tap, or say one word to answer.",
-    "After building paper puppets, Ava compares her desk with the Ready Workspace photo card. The photo shows capped glue sticks inside the bin and a clear tabletop, while Ava spots one uncapped glue stick near her elbow. What should Ava do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a laminated picture tidy-up guide, a crayon cup, a scissor caddy, and a labeled paper tray on the table, after building paper puppets, Ava compares her desk with the Ready Workspace photo card. The photo shows capped glue sticks inside the bin and a clear tabletop, while Ava spots one uncapped glue stick near her elbow. What should Ava do? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-minute-desk-reset-match", title: "Reset a workspace with a visible guide: sort and match",
     skillId: S_aivoExecutiveFunction1TwoMinuteDeskReset, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-minute-desk-reset"],
@@ -1228,10 +1047,8 @@ const activities: Activity[] = [
   }, [
     "Match each item left on the workspace to its labeled home on the picture tidy-up guide. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each item left on the workspace to its labeled home on the picture tidy-up guide. Point, tap, or slide each card to its partner.",
-    "Match each item left on the workspace to its labeled home on the picture tidy-up guide. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real a laminated picture tidy-up guide, a crayon cup, a scissor caddy, and a labeled paper tray on the table, match each item left on the workspace to its labeled home on the picture tidy-up guide. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-minute-desk-reset-check", title: "Reset a workspace with a visible guide: quick check",
     skillId: S_aivoExecutiveFunction1TwoMinuteDeskReset, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-minute-desk-reset","rubric-cards"],
@@ -1240,10 +1057,8 @@ const activities: Activity[] = [
   }, [
     "Mateo put away his markers and scraps, then held the Ready Workspace photo beside his spot to compare. His stool is still sticking far into the walkway, while the photo shows the stool tucked under the table. What did checking the guide help Mateo catch? Take your time; one step at a time with read-aloud available.",
     "Mateo put away his markers and scraps, then held the Ready Workspace photo beside his spot to compare. His stool is still sticking far into the walkway, while the photo shows the stool tucked under the table. What did checking the guide help Mateo catch? Point, tap, or say one word to answer.",
-    "Mateo put away his markers and scraps, then held the Ready Workspace photo beside his spot to compare. His stool is still sticking far into the walkway, while the photo shows the stool tucked under the table. What did checking the guide help Mateo catch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a laminated picture tidy-up guide, a crayon cup, a scissor caddy, and a labeled paper tray on the table, mateo put away his markers and scraps, then held the Ready Workspace photo beside his spot to compare. His stool is still sticking far into the walkway, while the photo shows the stool tucked under the table. What did checking the guide help Mateo catch? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-minute-desk-reset-reteach", title: "Reset a workspace with a visible guide: another way in",
     skillId: S_aivoExecutiveFunction1TwoMinuteDeskReset, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-two-minute-desk-reset","steps"],
@@ -1251,10 +1066,8 @@ const activities: Activity[] = [
   }, [
     "A cluttered tabletop can look huge when you stare at everything all at once. Slide a blank bookmark over Pictures 2 and 3 on your tidy-up guide so you only look at one tiny job at a time! When that spot matches the picture, slide the cover down for the next picture. You can do each action yourself or use pointing, sign, or AAC to direct a partner at a comfortable, untimed pace. One step at a time: we look at one example first, then review the key idea together.",
     "A cluttered tabletop can look huge when you stare at everything all at once. Slide a blank bookmark over Pictures 2 and 3 on your tidy-up guide so you only look at one tiny job at a time! When that spot matches the picture, slide the cover down for the next picture. You can do each action yourself or use pointing, sign, or AAC to direct a partner at a comfortable, untimed pace. Watch and listen; tap, point, or say one word when ready.",
-    "A cluttered tabletop can look huge when you stare at everything all at once. Slide a blank bookmark over Pictures 2 and 3 on your tidy-up guide so you only look at one tiny job at a time! When that spot matches the picture, slide the cover down for the next picture. You can do each action yourself or use pointing, sign, or AAC to direct a partner at a comfortable, untimed pace. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real a laminated picture tidy-up guide, a crayon cup, a scissor caddy, and a labeled paper tray mirroring the board while reading aloud one step at a time; no response required yet. Say: A cluttered tabletop can look huge when you stare at everything all at once. Slide a blank bookmark over Pictures 2 and 3 on your tidy-up guide so you only look at one tiny job at a time! When that spot matches the picture, slide the cover down for the next picture. You can do each action yourself or use pointing, sign, or AAC to direct a partner at a comfortable, untimed pace.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-minute-desk-reset-transfer", title: "Reset a workspace with a visible guide: kitchen snack counter",
     skillId: S_aivoExecutiveFunction1TwoMinuteDeskReset, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -1264,10 +1077,8 @@ const activities: Activity[] = [
   }, [
     "At home, a picture card by the sink shows how to reset the counter after making toast: 1. Close the bread bag clip, 2. Place plate in sink, 3. Wipe crumbs with a damp cloth. Kai closed the bread clip and set his plate in the sink. What finishes his counter reset? Take your time; one step at a time with read-aloud available.",
     "At home, a picture card by the sink shows how to reset the counter after making toast: 1. Close the bread bag clip, 2. Place plate in sink, 3. Wipe crumbs with a damp cloth. Kai closed the bread clip and set his plate in the sink. What finishes his counter reset? Point, tap, or say one word to answer.",
-    "At home, a picture card by the sink shows how to reset the counter after making toast: 1. Close the bread bag clip, 2. Place plate in sink, 3. Wipe crumbs with a damp cloth. Kai closed the bread clip and set his plate in the sink. What finishes his counter reset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a laminated picture tidy-up guide, a crayon cup, a scissor caddy, and a labeled paper tray on the table, at home, a picture card by the sink shows how to reset the counter after making toast: 1. Close the bread bag clip, 2. Place plate in sink, 3. Wipe crumbs with a damp cloth. Kai closed the bread clip and set his plate in the sink. What finishes his counter reset? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-minute-desk-reset-show", title: "Reset a workspace with a visible guide: show what you know",
     skillId: S_aivoExecutiveFunction1TwoMinuteDeskReset, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-minute-desk-reset","rubric-cards","help-cards"],
@@ -1277,10 +1088,8 @@ const activities: Activity[] = [
   }, [
     "Before heading to story rug, Omar works through his workspace guide: clear scraps, cap markers, file notebook, and compare table to the Ready photo. Which final action confirms Omar's desk is ready for the next activity? Take your time; one step at a time with read-aloud available.",
     "Before heading to story rug, Omar works through his workspace guide: clear scraps, cap markers, file notebook, and compare table to the Ready photo. Which final action confirms Omar's desk is ready for the next activity? Point, tap, or say one word to answer.",
-    "Before heading to story rug, Omar works through his workspace guide: clear scraps, cap markers, file notebook, and compare table to the Ready photo. Which final action confirms Omar's desk is ready for the next activity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real a laminated picture tidy-up guide, a crayon cup, a scissor caddy, and a labeled paper tray on the table, before heading to story rug, Omar works through his workspace guide: clear scraps, cap markers, file notebook, and compare table to the Ready photo. Which final action confirms Omar's desk is ready for the next activity? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-steps-no-pictures-instruction", title: "Rehearse before a two-action job: watch and learn",
     skillId: S_aivoExecutiveFunction1TwoStepsNoPictures, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-two-steps-no-pictures","steps"],
@@ -1288,10 +1097,8 @@ const activities: Activity[] = [
   }, [
     "Sometimes we hear, read, or receive a short two-step direction—like 'Cap your marker, then slide your paper into the blue tray'—without a picture strip staying on the desk. Before moving, we pause to rehearse both actions in order! You can repeat them quietly, act them out with mini hand gestures, sign them, or tap them on your AAC device—your regular communication supports always stay right with you. One step at a time: we look at one example first, then review the key idea together.",
     "Sometimes we hear, read, or receive a short two-step direction—like 'Cap your marker, then slide your paper into the blue tray'—without a picture strip staying on the desk. Before moving, we pause to rehearse both actions in order! You can repeat them quietly, act them out with mini hand gestures, sign them, or tap them on your AAC device—your regular communication supports always stay right with you. Watch and listen; tap, point, or say one word when ready.",
-    "Sometimes we hear, read, or receive a short two-step direction—like 'Cap your marker, then slide your paper into the blue tray'—without a picture strip staying on the desk. Before moving, we pause to rehearse both actions in order! You can repeat them quietly, act them out with mini hand gestures, sign them, or tap them on your AAC device—your regular communication supports always stay right with you. Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-action direction cards, a pocket cloth to cover task pictures, and everyday desk items mirroring the board while reading aloud one step at a time; no response required yet. Say: Sometimes we hear, read, or receive a short two-step direction—like 'Cap your marker, then slide your paper into the blue tray'—without a picture strip staying on the desk. Before moving, we pause to rehearse both actions in order! You can repeat them quietly, act them out with mini hand gestures, sign them, or tap them on your AAC device—your regular communication supports always stay right with you.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-steps-no-pictures-guided", title: "Rehearse before a two-action job: try it together",
     skillId: S_aivoExecutiveFunction1TwoStepsNoPictures, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-two-steps-no-pictures","steps"],
@@ -1300,10 +1107,8 @@ const activities: Activity[] = [
   }, [
     "Ms. Reed shares two steps without a picture strip: 'Close your notebook, then rest your pencil on top.' Before moving, Omar mimes shutting a book and lays one finger gently across his flat palm. Why is Omar making those gestures? Take your time; one step at a time with read-aloud available.",
     "Ms. Reed shares two steps without a picture strip: 'Close your notebook, then rest your pencil on top.' Before moving, Omar mimes shutting a book and lays one finger gently across his flat palm. Why is Omar making those gestures? Point, tap, or say one word to answer.",
-    "Ms. Reed shares two steps without a picture strip: 'Close your notebook, then rest your pencil on top.' Before moving, Omar mimes shutting a book and lays one finger gently across his flat palm. Why is Omar making those gestures? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-action direction cards, a pocket cloth to cover task pictures, and everyday desk items on the table, ms. Reed shares two steps without a picture strip: 'Close your notebook, then rest your pencil on top.' Before moving, Omar mimes shutting a book and lays one finger gently across his flat palm. Why is Omar making those gestures? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-steps-no-pictures-independent", title: "Rehearse before a two-action job: your turn",
     skillId: S_aivoExecutiveFunction1TwoStepsNoPictures, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-steps-no-pictures"],
@@ -1312,10 +1117,8 @@ const activities: Activity[] = [
   }, [
     "The class receives two actions after the task picture is covered: 'Hang your badge on the blue hook, then choose one book from the basket.' Priya taps 'hook' and 'book' on her AAC board before standing up. Which action should Priya do FIRST? Take your time; one step at a time with read-aloud available.",
     "The class receives two actions after the task picture is covered: 'Hang your badge on the blue hook, then choose one book from the basket.' Priya taps 'hook' and 'book' on her AAC board before standing up. Which action should Priya do FIRST? Point, tap, or say one word to answer.",
-    "The class receives two actions after the task picture is covered: 'Hang your badge on the blue hook, then choose one book from the basket.' Priya taps 'hook' and 'book' on her AAC board before standing up. Which action should Priya do FIRST? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-action direction cards, a pocket cloth to cover task pictures, and everyday desk items on the table, the class receives two actions after the task picture is covered: 'Hang your badge on the blue hook, then choose one book from the basket.' Priya taps 'hook' and 'book' on her AAC board before standing up. Which action should Priya do FIRST? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-steps-no-pictures-match", title: "Rehearse before a two-action job: sort and match",
     skillId: S_aivoExecutiveFunction1TwoStepsNoPictures, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-steps-no-pictures"],
@@ -1329,10 +1132,8 @@ const activities: Activity[] = [
   }, [
     "Match each two-step direction to a helpful mini-gesture rehearsal. Match one pair at a time; I can read each card aloud as often as you need.",
     "Match each two-step direction to a helpful mini-gesture rehearsal. Point, tap, or slide each card to its partner.",
-    "Match each two-step direction to a helpful mini-gesture rehearsal. Select, tap, switch-scan, or use AAC to pair each item; cards stay in fixed places.",
-    "with real two-action direction cards, a pocket cloth to cover task pictures, and everyday desk items on the table, match each two-step direction to a helpful mini-gesture rehearsal. Placing, reaching, or handing one item beside its partner counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-steps-no-pictures-check", title: "Rehearse before a two-action job: quick check",
     skillId: S_aivoExecutiveFunction1TwoStepsNoPictures, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-steps-no-pictures","rubric-cards"],
@@ -1341,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "Jonah receives two actions: 'Wipe the clay mat, then wash your hands.' He forgets to follow his rehearsed order and washes his hands first, then wipes the sticky clay mat, getting clay right back on his fingers. What did rehearsing '1: wipe, 2: wash' help avoid? Take your time; one step at a time with read-aloud available.",
     "Jonah receives two actions: 'Wipe the clay mat, then wash your hands.' He forgets to follow his rehearsed order and washes his hands first, then wipes the sticky clay mat, getting clay right back on his fingers. What did rehearsing '1: wipe, 2: wash' help avoid? Point, tap, or say one word to answer.",
-    "Jonah receives two actions: 'Wipe the clay mat, then wash your hands.' He forgets to follow his rehearsed order and washes his hands first, then wipes the sticky clay mat, getting clay right back on his fingers. What did rehearsing '1: wipe, 2: wash' help avoid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-action direction cards, a pocket cloth to cover task pictures, and everyday desk items on the table, jonah receives two actions: 'Wipe the clay mat, then wash your hands.' He forgets to follow his rehearsed order and washes his hands first, then wipes the sticky clay mat, getting clay right back on his fingers. What did rehearsing '1: wipe, 2: wash' help avoid? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-steps-no-pictures-reteach", title: "Rehearse before a two-action job: another way in",
     skillId: S_aivoExecutiveFunction1TwoStepsNoPictures, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-1-two-steps-no-pictures","steps"],
@@ -1352,10 +1151,8 @@ const activities: Activity[] = [
   }, [
     "Two steps work like putting on socks and shoes—order makes the job click! Once the task picture goes away, try 'Two-Finger Preview': tap your pointer finger as you whisper, sign, gesture, or tap AAC for Action 1, then tap your middle finger for Action 2. Your regular communication and access tools stay right with you—just run Pointer Finger first and Middle Finger second! One step at a time: we look at one example first, then review the key idea together.",
     "Two steps work like putting on socks and shoes—order makes the job click! Once the task picture goes away, try 'Two-Finger Preview': tap your pointer finger as you whisper, sign, gesture, or tap AAC for Action 1, then tap your middle finger for Action 2. Your regular communication and access tools stay right with you—just run Pointer Finger first and Middle Finger second! Watch and listen; tap, point, or say one word when ready.",
-    "Two steps work like putting on socks and shoes—order makes the job click! Once the task picture goes away, try 'Two-Finger Preview': tap your pointer finger as you whisper, sign, gesture, or tap AAC for Action 1, then tap your middle finger for Action 2. Your regular communication and access tools stay right with you—just run Pointer Finger first and Middle Finger second! Watch the board; select, point, switch-scan, or use AAC at your pace.",
-    "present real two-action direction cards, a pocket cloth to cover task pictures, and everyday desk items mirroring the board while reading aloud one step at a time; no response required yet. Say: Two steps work like putting on socks and shoes—order makes the job click! Once the task picture goes away, try 'Two-Finger Preview': tap your pointer finger as you whisper, sign, gesture, or tap AAC for Action 1, then tap your middle finger for Action 2. Your regular communication and access tools stay right with you—just run Pointer Finger first and Middle Finger second!",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-steps-no-pictures-transfer", title: "Rehearse before a two-action job: library checkout desk",
     skillId: S_aivoExecutiveFunction1TwoStepsNoPictures, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:executive-function-g1-transfer","band:1-2"],
@@ -1365,10 +1162,8 @@ const activities: Activity[] = [
   }, [
     "At the library desk, the librarian shares two steps aloud: 'Scan your book barcode, then tuck your library card back in your pocket.' Tessa rehearses 'scan, pocket' with two quick hand motions before stepping up. Which action comes SECOND? Take your time; one step at a time with read-aloud available.",
     "At the library desk, the librarian shares two steps aloud: 'Scan your book barcode, then tuck your library card back in your pocket.' Tessa rehearses 'scan, pocket' with two quick hand motions before stepping up. Which action comes SECOND? Point, tap, or say one word to answer.",
-    "At the library desk, the librarian shares two steps aloud: 'Scan your book barcode, then tuck your library card back in your pocket.' Tessa rehearses 'scan, pocket' with two quick hand motions before stepping up. Which action comes SECOND? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-action direction cards, a pocket cloth to cover task pictures, and everyday desk items on the table, at the library desk, the librarian shares two steps aloud: 'Scan your book barcode, then tuck your library card back in your pocket.' Tessa rehearses 'scan, pocket' with two quick hand motions before stepping up. Which action comes SECOND? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
-  remActivity({
+  ], "1-2", "executive-function-g1", unclaimedLevels),
+  remWaveActivity({
     id: "executive-function-g1-aivo-executive-function-1-two-steps-no-pictures-show", title: "Rehearse before a two-action job: show what you know",
     skillId: S_aivoExecutiveFunction1TwoStepsNoPictures, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-executive-function-1-two-steps-no-pictures","rubric-cards","help-cards"],
@@ -1378,9 +1173,7 @@ const activities: Activity[] = [
   }, [
     "Before outdoor time, the teacher gives a two-step direction without a picture chart: 'Slide your folder into your cubby, then bring your water bottle to the door.' Which routine shows Leo rehearsing and carrying out both actions smoothly? Take your time; one step at a time with read-aloud available.",
     "Before outdoor time, the teacher gives a two-step direction without a picture chart: 'Slide your folder into your cubby, then bring your water bottle to the door.' Which routine shows Leo rehearsing and carrying out both actions smoothly? Point, tap, or say one word to answer.",
-    "Before outdoor time, the teacher gives a two-step direction without a picture chart: 'Slide your folder into your cubby, then bring your water bottle to the door.' Which routine shows Leo rehearsing and carrying out both actions smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed places.",
-    "with real two-action direction cards, a pocket cloth to cover task pictures, and everyday desk items on the table, before outdoor time, the teacher gives a two-step direction without a picture chart: 'Slide your folder into your cubby, then bring your water bottle to the door.' Which routine shows Leo rehearsing and carrying out both actions smoothly? Reaching, placing, switch selection, or handing over counts as the response.",
-  ], "1-2", "executive-function-g1"),
+  ], "1-2", "executive-function-g1", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1400,7 +1193,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Executive Function · Grade 1 · Skill Lessons · Fall 2026", "1-2", "a flip-down three-item picture card, a small carrying basket, and everyday classroom objects; a three-box visual check card, colored pattern strips, and sample finished drawings; colored shape cards, two sorting hoops, and a flip-over rule sign"),
+  levelAdaptations: remWaveLevelAdaptations("Executive Function · Grade 1 · Skill Lessons · Fall 2026", "1-2", "a flip-down three-item picture card, a small carrying basket, and everyday classroom objects; a three-box visual check card, colored pattern strips, and sample finished drawings; colored shape cards, two sorting hoops, and a flip-over rule sign", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

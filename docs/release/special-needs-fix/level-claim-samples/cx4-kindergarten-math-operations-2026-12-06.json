@@ -1,0 +1,1134 @@
+{
+  "kind": "aivo.special-needs.agent-batch-sample/1",
+  "batch": "cx4-kindergarten-math-operations-2026-12-06",
+  "batchSize": 48,
+  "seed": "cx4-kindergarten-math-operations-2026-12-06",
+  "rule": "The batch stays when at most 2 of the 48 sampled variants are unfit for their level; otherwise it is withdrawn and rewritten.",
+  "howToReview": "For each item set verdict to \"fit\" or \"unfit\"; for unfit, say why in reason. Fill reviewerRole (for example \"special educator\" or \"SLP\") and reviewedOn. Use a role, not a name or contact. Then run --record with this batch.",
+  "reviewerRole": "",
+  "reviewedOn": "",
+  "items": [
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-independent",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "A red ladybug card has 2 black spots on the left wing and 2 black spots on the right wing. Use your known double pair to tell how many spots are on both wings altogether.",
+      "variantPrompt": "Add more?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-reteach",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Let's see our addition pairs right on one hand! Spread all five fingers wide — one full hand always makes 5. Tuck 1 finger down and you see 4 up and 1 tucked, showing 4 + 1 = 5. Tuck 2 fingers down and you see 3 up and 2 tucked, showing 3 + 2 = 5. Hold up 2 fingers and lift 1 more to see 2 + 1 = 3 right away. Picturing these tiny hand snapshots helps you remember each total calmly without counting from one every time.",
+      "variantPrompt": "Ready to try together?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-guided",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Picture a five-frame mat with 2 blue counters on the left and 3 yellow counters filling the rest of the row. Using that full-frame pair instead of counting every counter, what is 2 + 3? Hint: A full five-frame always holds 5, and 2 plus 3 fills every single box.",
+      "variantPrompt": "One plus two. Choose the total.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "2",
+          "correct": false
+        },
+        {
+          "label": "3",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-show",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Check the sign carefully and use what you know by heart within 5: what is the answer to 5 − 0?",
+      "variantPrompt": "Move some away?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-match",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Match each addition fact within 5 to the total it makes from memory.",
+      "variantPrompt": "Add more?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-check",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Hold up 1 finger on one hand and 4 fingers on the other hand. Use that familiar pair at your own pace to tell what 1 + 4 equals.",
+      "variantPrompt": "Two plus two. Choose the total.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "2",
+          "correct": false
+        },
+        {
+          "label": "4",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-guided",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Picture a five-frame mat with 2 blue counters on the left and 3 yellow counters filling the rest of the row. Using that full-frame pair instead of counting every counter, what is 2 + 3? Hint: A full five-frame always holds 5, and 2 plus 3 fills every single box.",
+      "variantPrompt": "Add more?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-independent",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Four yellow toy ducks float in a pretend pond, and 2 ducks waddle out onto the grass. Think of your known double for 4 to tell how many ducks stay in the pond.",
+      "variantPrompt": "Four take away two. Choose how many stay.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "2",
+          "correct": true
+        },
+        {
+          "label": "3",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-reteach",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Let's picture subtraction with a train of five snap cubes held right in your hands. Pop off 1 cube from a train of 5 and look: 4 cubes stay snapped together, just one step back from 5. Pop all 4 cubes off a train of 4: your mat holds 0 cubes. Pop 2 off a train of 4: one half leaves and 2 stay behind. Remembering these simple cube snapshots lets you give the take-away answer smoothly at your own pace.",
+      "variantPrompt": "Ready to try together?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-transfer",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Priya has 2 pink flower stickers on her paper bookmark and adds 3 yellow flower stickers from her folder. Use your known partner pair for 5 to tell how many flowers are on the bookmark altogether.",
+      "variantPrompt": "Two counters in the tray. Add one. How many?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "3",
+          "correct": true
+        },
+        {
+          "label": "2",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-independent",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Four yellow toy ducks float in a pretend pond, and 2 ducks waddle out onto the grass. Think of your known double for 4 to tell how many ducks stay in the pond.",
+      "variantPrompt": "Move some away?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-independent",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "A number-bond card shows 5 stars at the top and 4 stars in one bottom circle. Use that known pair to solve 5 − 4 without counting out individual stars.",
+      "variantPrompt": "Three plus one. Choose the total.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "3",
+          "correct": false
+        },
+        {
+          "label": "4",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-reteach",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Let's pause and check the sign first before choosing a number from our bond card. See the cross sign (+)? That means join both bottom parts to find the top whole: 2 and 3 join to make 5. See the flat dash (−)? That means start with the top whole and cover one bottom part to peek at its partner: cover 3 on the 5 card and 2 peeks right back at you! Looking at the sign first keeps adding and taking away clear and easy.",
+      "variantPrompt": "Move all four away. The frame is empty.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example showing joining or separating within five. No response is scored."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-instruction",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "We can know small addition pairs within 5 right from memory, just like we recognize a familiar picture! Look at this five-frame mat: 2 red dots sit beside 2 yellow dots, and my eyes know right away that 2 + 2 makes 4 without tapping each dot one by one. Adding 0 keeps a number the same, so 3 + 0 stays 3. Adding 1 steps to the very next number, so 4 + 1 fills all 5 boxes. Take your own calm pace and picture the pair in your mind!",
+      "variantPrompt": "Ready to try together?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-check",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Three smooth river pebbles rest inside a small dish, and you move 0 pebbles out of the dish. Use your take-away-zero fact to find 3 − 0.",
+      "variantPrompt": "Move some away?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-check",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Three smooth river pebbles rest inside a small dish, and you move 0 pebbles out of the dish. Use your take-away-zero fact to find 3 − 0.",
+      "variantPrompt": "Three take away three. How many stay?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "2",
+          "correct": false
+        },
+        {
+          "label": "0",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-instruction",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Addition and subtraction facts within 5 live together as best friends in the very same number bond! Look at this triangle card: 5 sits at the top, while 1 and 4 sit in the bottom circles. Those three numbers belong together in four ways: 1 + 4 = 5, 4 + 1 = 5, 5 − 1 = 4, and 5 − 4 = 1. First check the sign — plus puts the two parts together, and minus takes one part away — and then your known bond gives the answer calmly at your own pace.",
+      "variantPrompt": "Two plus three fills the five-frame.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example showing joining or separating within five. No response is scored."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-transfer",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Priya has 2 pink flower stickers on her paper bookmark and adds 3 yellow flower stickers from her folder. Use your known partner pair for 5 to tell how many flowers are on the bookmark altogether.",
+      "variantPrompt": "Add more?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-independent",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "A red ladybug card has 2 black spots on the left wing and 2 black spots on the right wing. Use your known double pair to tell how many spots are on both wings altogether.",
+      "variantPrompt": "One plus four. Find the total.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "5",
+          "correct": true
+        },
+        {
+          "label": "4",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-check",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Hold up 1 finger on one hand and 4 fingers on the other hand. Use that familiar pair at your own pace to tell what 1 + 4 equals.",
+      "variantPrompt": "Add more?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-guided",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "You already know the number bond where 1 and 3 make 4. Now check the minus sign in 4 − 1. Which partner number stays? Hint: Cover the 1 on your 4-bond card and see which partner sits in the other bottom circle.",
+      "variantPrompt": "Five take away three. How many stay?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "3",
+          "correct": false
+        },
+        {
+          "label": "2",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-guided",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Five wooden blocks stand in a tidy line, and we slide 1 block gently off the end. Use your take-away-one pattern to tell what 5 − 1 equals. Hint: Taking away 1 moves just one step backward from 5.",
+      "variantPrompt": "Five take away two. How many stay?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "4",
+          "correct": false
+        },
+        {
+          "label": "3",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-instruction",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "We can know small addition pairs within 5 right from memory, just like we recognize a familiar picture! Look at this five-frame mat: 2 red dots sit beside 2 yellow dots, and my eyes know right away that 2 + 2 makes 4 without tapping each dot one by one. Adding 0 keeps a number the same, so 3 + 0 stays 3. Adding 1 steps to the very next number, so 4 + 1 fills all 5 boxes. Take your own calm pace and picture the pair in your mind!",
+      "variantPrompt": "Two and one make three.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example showing joining or separating within five. No response is scored."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-reteach",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Let's picture subtraction with a train of five snap cubes held right in your hands. Pop off 1 cube from a train of 5 and look: 4 cubes stay snapped together, just one step back from 5. Pop all 4 cubes off a train of 4: your mat holds 0 cubes. Pop 2 off a train of 4: one half leaves and 2 stay behind. Remembering these simple cube snapshots lets you give the take-away answer smoothly at your own pace.",
+      "variantPrompt": "Take none away. All five stay.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example showing joining or separating within five. No response is scored."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-show",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Use a known pairing from memory to solve 4 − 3 without counting out loose counters one by one. How many remain?",
+      "variantPrompt": "Move some away?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-transfer",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Noah stacks 5 plastic cups into a small wall, and 3 cups roll softly onto the rug. Use your known partner pair for 5 to tell how many cups are still standing.",
+      "variantPrompt": "Move some away?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-match",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Check each plus or minus sign carefully and match each fact within 5 to its answer.",
+      "variantPrompt": "Four take away three. Match how many stay.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "1",
+          "correct": true
+        },
+        {
+          "label": "0",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-transfer",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Maya places 3 crisp apple slices on her napkin and adds 1 more apple slice from the basket. Use your plus-one fact to find how many slices are on her napkin now.",
+      "variantPrompt": "Add more?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-instruction",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Addition and subtraction facts within 5 live together as best friends in the very same number bond! Look at this triangle card: 5 sits at the top, while 1 and 4 sit in the bottom circles. Those three numbers belong together in four ways: 1 + 4 = 5, 4 + 1 = 5, 5 − 1 = 4, and 5 − 4 = 1. First check the sign — plus puts the two parts together, and minus takes one part away — and then your known bond gives the answer calmly at your own pace.",
+      "variantPrompt": "Ready to try together?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-check",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "You already know the addition fact 3 + 2 = 5. Which take-away fact belongs to that exact same number bond?",
+      "variantPrompt": "Zero plus five. Find the total.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "0",
+          "correct": false
+        },
+        {
+          "label": "5",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-transfer",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Maya places 3 crisp apple slices on her napkin and adds 1 more apple slice from the basket. Use your plus-one fact to find how many slices are on her napkin now.",
+      "variantPrompt": "Two round counters, three square. How many altogether?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "4",
+          "correct": false
+        },
+        {
+          "label": "5",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-check",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "You already know the addition fact 3 + 2 = 5. Which take-away fact belongs to that exact same number bond?",
+      "variantPrompt": "Add more?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-independent",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "A number-bond card shows 5 stars at the top and 4 stars in one bottom circle. Use that known pair to solve 5 − 4 without counting out individual stars.",
+      "variantPrompt": "Add more?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-instruction",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Take-away facts within 5 also have steady patterns your brain can remember without counting every single cube! When you take away 0, nothing leaves at all, so 4 − 0 stays 4. When you take away 1, you step back one number, so 5 − 1 is 4. When you take away every piece, 0 remain, so 3 − 3 is 0. And when you know the double 2 and 2 make 4, taking away one group of 2 leaves the other 2 right away!",
+      "variantPrompt": "Four take away one leaves three.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example showing joining or separating within five. No response is scored."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-reteach",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Let's pause and check the sign first before choosing a number from our bond card. See the cross sign (+)? That means join both bottom parts to find the top whole: 2 and 3 join to make 5. See the flat dash (−)? That means start with the top whole and cover one bottom part to peek at its partner: cover 3 on the 5 card and 2 peeks right back at you! Looking at the sign first keeps adding and taking away clear and easy.",
+      "variantPrompt": "Ready to try together?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-show",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Check the sign carefully and use what you know by heart within 5: what is the answer to 5 − 0?",
+      "variantPrompt": "Five take away four. Choose how many stay.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "4",
+          "correct": false
+        },
+        {
+          "label": "1",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-show",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Use a known pairing from memory to solve 4 − 3 without counting out loose counters one by one. How many remain?",
+      "variantPrompt": "Three take away one. Choose how many stay.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "2",
+          "correct": true
+        },
+        {
+          "label": "3",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-guided",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Five wooden blocks stand in a tidy line, and we slide 1 block gently off the end. Use your take-away-one pattern to tell what 5 − 1 equals. Hint: Taking away 1 moves just one step backward from 5.",
+      "variantPrompt": "Move some away?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-reteach",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Let's see our addition pairs right on one hand! Spread all five fingers wide — one full hand always makes 5. Tuck 1 finger down and you see 4 up and 1 tucked, showing 4 + 1 = 5. Tuck 2 fingers down and you see 3 up and 2 tucked, showing 3 + 2 = 5. Hold up 2 fingers and lift 1 more to see 2 + 1 = 3 right away. Picturing these tiny hand snapshots helps you remember each total calmly without counting from one every time.",
+      "variantPrompt": "Three stays three when we add zero.",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "A worked example showing joining or separating within five. No response is scored."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-show",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Think of the addition pair 2 + 1 from memory without counting out separate objects. Which total matches 2 + 1?",
+      "variantPrompt": "One plus one. Find the total.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "2",
+          "correct": true
+        },
+        {
+          "label": "1",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-guided",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "You already know the number bond where 1 and 3 make 4. Now check the minus sign in 4 − 1. Which partner number stays? Hint: Cover the 1 on your 4-bond card and see which partner sits in the other bottom circle.",
+      "variantPrompt": "Move some away?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-show",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Think of the addition pair 2 + 1 from memory without counting out separate objects. Which total matches 2 + 1?",
+      "variantPrompt": "Add more?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to join groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-transfer",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Noah stacks 5 plastic cups into a small wall, and 3 cups roll softly onto the rug. Use your known partner pair for 5 to tell how many cups are still standing.",
+      "variantPrompt": "Five counters. Move one off. How many stay?",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "5",
+          "correct": false
+        },
+        {
+          "label": "4",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-match",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Match each subtraction fact within 5 to the number left over.",
+      "variantPrompt": "Move some away?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-instruction",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Take-away facts within 5 also have steady patterns your brain can remember without counting every single cube! When you take away 0, nothing leaves at all, so 4 − 0 stays 4. When you take away 1, you step back one number, so 5 − 1 is 4. When you take away every piece, 0 remain, so 3 − 3 is 0. And when you know the double 2 and 2 make 4, taking away one group of 2 leaves the other 2 right away!",
+      "variantPrompt": "Ready to try together?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p2-match",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Match each subtraction fact within 5 to the number left over.",
+      "variantPrompt": "Two take away one. Match how many stay.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "1",
+          "correct": true
+        },
+        {
+          "label": "0",
+          "correct": false
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p1-match",
+      "level": "NON_VERBAL",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Match each addition fact within 5 to the total it makes from memory.",
+      "variantPrompt": "Zero plus two. Match its total.",
+      "type": "tap",
+      "choices": [
+        {
+          "label": "3",
+          "correct": false
+        },
+        {
+          "label": "2",
+          "correct": true
+        }
+      ],
+      "scoring": "accuracy",
+      "evidenceClaim": {
+        "demand": "recognition",
+        "note": "Selecting the quantity in this pictured operation practices number facts within five. It does not measure unassisted fact recall or fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    },
+    {
+      "packId": "math-k-gap-fall-2026",
+      "activityId": "math-k-ccss-math-k-oa-a-5-p3-match",
+      "level": "PRE_SYMBOLIC",
+      "skillId": "ccss-math.K.OA.A.5",
+      "batch": "cx4-kindergarten-math-operations-2026-12-06",
+      "standardPrompt": "Check each plus or minus sign carefully and match each fact within 5 to its answer.",
+      "variantPrompt": "Move some away?",
+      "type": "narration",
+      "choices": [],
+      "scoring": "observational",
+      "evidenceClaim": {
+        "demand": "unscored_expression",
+        "note": "Record the learner’s signal or action and the support they needed to separate groups of counters. Participation does not establish accuracy or fact fluency."
+      },
+      "writer": "codex-render-cx4-math-20261206",
+      "reviewer": "codex-storage-cx4-math-review-20261206",
+      "verdict": "",
+      "reason": ""
+    }
+  ]
+}
