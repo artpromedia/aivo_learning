@@ -1210,6 +1210,23 @@ def resolve_objective_topic(topic: str, target_objective: dict | None) -> str:
     return topic
 
 
+def _learner_history_prompt(curriculum_context: dict | None) -> str:
+    history = (
+        curriculum_context.get("learner_history")
+        if isinstance(curriculum_context, dict)
+        else None
+    )
+    guidance = learner_history_guidance(history)
+    return "\n\n## Teaching guidance\n" + "\n".join(guidance) if guidance else ""
+
+
+def _lesson_curriculum_prompt(system_prompt: str, curriculum_context: dict | None) -> str:
+    curriculum = _build_curriculum_grounding_block(curriculum_context)
+    if curriculum:
+        curriculum = f"\n{curriculum}"
+    return system_prompt + _learner_history_prompt(curriculum_context) + curriculum
+
+
 def build_content_generation_prompt(
     subject: str,
     topic: str,
@@ -1231,18 +1248,13 @@ def build_content_generation_prompt(
     presentation_rules: dict | None = None,
 ) -> tuple[str, str]:
     if content_type == LESSON_STUDIO_CONTENT_TYPE:
-        # aivo.lesson.v1 — a distinct format with its own canonical prompt.
-        # The system message is the authoring kit's, verbatim, with its schema
-        # appended; the user message is the validated public envelope as one
-        # JSON document. Nothing this function writes for the other content
-        # types is added: the grade, language, supports, source excerpts and
-        # tool grants reach the model only through that envelope, which the
-        # route has already reconciled with the governed scope. Every other
-        # content type, LESSON_SHELL included, keeps its branch below.
         if studio_request is None:
             raise ValueError("LESSON_STUDIO_V1 needs a validated studio request")
         messages = build_studio_messages(studio_request)
-        return messages.system, messages.user
+        # The kit's user envelope and output contract remain canonical. The
+        # same server-owned teaching guidance and grounding as the Lesson
+        # Shell accompany it outside the envelope.
+        return _lesson_curriculum_prompt(messages.system, curriculum_context), messages.user
 
     # WS2.2: Ensure `topic` always comes from `target_objective` (enrolled grade)
     # when provided, and reject any topic/grade_target grade contradiction.
@@ -1277,12 +1289,11 @@ Never reference real children or specific personal situations."""
             f"\n\n## Sensory Profile Adjustments\n{_build_sensory_instructions(sensory_profile)}"
         )
 
-    # Structured history matches the shared generation cache dimensions.
-    # Legacy callers can still provide the scalar mastery and attempt signals.
-    history = curriculum_context.get("learner_history") if isinstance(curriculum_context, dict) else None
-    guidance = learner_history_guidance(history)
+    # Legacy callers can still provide scalar mastery and attempt signals
+    # when there is no approved bounded history for their lesson cell.
+    guidance = _learner_history_prompt(curriculum_context)
     if guidance:
-        system_prompt += "\n\n## Teaching guidance\n" + "\n".join(guidance)
+        system_prompt += guidance
     else:
         scaffolding = _build_scaffolding_instructions(
             attempts_on_current_topic, mastery_trend, current_mastery
@@ -1290,9 +1301,7 @@ Never reference real children or specific personal situations."""
         if scaffolding:
             system_prompt += f"\n{scaffolding}"
 
-    # ACCESS PLAN — upstream-resolved presentation contract
-    # (brain_context.access_plan, resolved by learning-svc). Rendered, never
-    # re-derived, here.
+    # ACCESS PLAN — upstream-resolved presentation contract.
     access_plan = brain_context.get("access_plan")
     access_plan_block = _build_access_plan_block(access_plan)
     if access_plan_block:

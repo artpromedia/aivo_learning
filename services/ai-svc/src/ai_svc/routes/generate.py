@@ -1135,6 +1135,9 @@ async def _generate_lesson_studio(
         )
 
     try:
+        # The caller seals the model kit's canonical messages. ai-svc adds
+        # server-owned curriculum instructions after validating that kit.
+        canonical_messages = studio.build_messages(request)
         system_prompt, user_prompt = build_content_generation_prompt(
             subject=req.subject,
             topic=req.topic,
@@ -1144,6 +1147,7 @@ async def _generate_lesson_studio(
             brain_context=req.brain_context,
             content_type=req.content_type,
             studio_request=request,
+            curriculum_context=req.curriculum_context,
         )
     except studio_protocol.StudioContractDrift as e:
         raise HTTPException(
@@ -1176,17 +1180,20 @@ async def _generate_lesson_studio(
     )
     digest_problems = studio.expected_digest_problems(
         req.studio_message_digests,
-        studio.StudioMessages(system_prompt, user_prompt, turn.system_sha256, turn.user_sha256),
+        canonical_messages,
     )
     if digest_problems:
-        # The caller's builder and this one would not send the same bytes.
+        # The caller and ai-svc must agree on the original kit messages.
         raise HTTPException(
             status_code=422,
             detail={
                 "error": "studio message digest mismatch",
                 "problems": digest_problems,
-                # What this service built, so the two sides can be compared.
-                "prompt": turn.view(studio.OUTCOME_UNAVAILABLE, model_calls=0)["prompt"],
+                "prompt": {
+                    **turn.view(studio.OUTCOME_UNAVAILABLE, model_calls=0)["prompt"],
+                    "system_sha256": canonical_messages.system_sha256,
+                    "user_sha256": canonical_messages.user_sha256,
+                },
             },
         )
 
