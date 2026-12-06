@@ -2,7 +2,7 @@
 
 - Date: 2026-12-05
 - Code audited: `claude/aivo-video-generation-model-frznbd` at `fbbe8401` (equal to `main` after PR #550)
-- Companion: `docs/release/2026-12-05-lesson-video-fix-agent-prompts.md` (four-agent fix plan)
+- Companion: `docs/release/2026-12-05-lesson-video-fix-agent-prompts.md` (three-agent fix plan; Codex lead, Devin and Antigravity teammates)
 - Earlier round: `docs/release/2026-12-05-lesson-journey-e2e-audit.md` and its board `docs/release/lesson-journey-fix/COORDINATION.md`. Findings fixed there are not repeated. Findings still open there are listed in section 9 because this journey depends on them.
 
 Method: five traces through executable code and committed deployment config, one per stage. Every P0 and P1 finding below was re-checked at the cited lines. P2 findings come from the traces and the owning agent must re-verify them before changing code. Design documents were read for intent only.
