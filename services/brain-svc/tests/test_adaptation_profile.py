@@ -1,13 +1,14 @@
 """Unit tests for the pure adaptation-profile-v1 derivation (no DB).
 
-These tests pin the Python route's accommodation mapping, remaining legacy
-accessibility defaults, mastery and theta banding, pacing, and learner-safe
-strings. CC5 updates the TypeScript fallback's legacy presentation rules.
+These tests pin the Python route's support profile mapping, mastery and theta
+banding, pacing, and learner-safe strings.
 
 Run with: pytest services/brain-svc/tests/test_adaptation_profile.py -v
 """
 
 import re
+
+import pytest
 
 from brain_svc.services.adaptation_profile import (
     MODEL_NAME,
@@ -90,41 +91,50 @@ def test_standard_profile_defaults():
     assert profile["confidenceBySkill"] == {}
 
 
-# ── Functioning-level floors ─────────────────────────────────────────────────
+# ── Canonical presentation supports ────────────────────────────────────────────
 
-def test_supported_level_floor_sets_core_supports():
-    profile = derive(brain={"functioning_level_profile": {"level": "SUPPORTED"}})
+@pytest.mark.parametrize("level", ["SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC", "supported"])
+def test_legacy_label_does_not_set_presentation(level):
+    profile = derive(brain={"functioning_level_profile": {"level": level}})
+    default = derive(brain={"functioning_level_profile": {"level": "STANDARD"}})
+    assert profile["renderProfile"] == default["renderProfile"]
+    assert profile["accommodations"] == default["accommodations"]
+    assert profile["pacing"] == default["pacing"]
+    assert profile["preferredScaffolds"] == default["preferredScaffolds"]
+
+
+def test_canonical_access_axes_set_only_presentation_supports():
+    profile = derive(support_profile={
+        "access": {"inputs": ["switch_1", "eye_gaze", "partner_assisted"]},
+        "communication": {"expressive": ["sign", "aac_text"]},
+        "sensory": {"photosensitive": True},
+        "regulation": {"supports": ["movement_break"]},
+    })
+    assert profile["accommodations"] == [
+        "switch_scanning", "eye_gaze", "partner_assisted", "aac_integration", "sign_language",
+        "reduced_motion", "movement_breaks",
+    ]
     rp = profile["renderProfile"]
-    assert rp["chunking"] is True
-    assert rp["visualsFirst"] is True
-    assert rp["breakReminders"] is True
-    # SUPPORTED alone does not add the heavy-support flags.
-    assert rp["readAloudAuto"] is False
-    assert rp["reducedChoices"] is False
-    assert rp["largeText"] is False
-    assert rp["simplifiedCopy"] is False
-    assert rp["confidenceGoal"] is False
+    assert rp["switchScan"] and rp["reducedMotion"] and rp["breakReminders"]
+    assert not any(rp[key] for key in ("simplifiedCopy", "readAloudAuto", "reducedChoices"))
     assert profile["pacing"] == "moderate"
-    assert profile["preferredScaffolds"] == ["visual_first", "worked_example"]
 
 
-def test_legacy_accessibility_defaults_preserve_copy_choices_and_pacing():
-    for level in ("LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"):
-        profile = derive(brain={"functioning_level_profile": {"level": level}})
-        rp = profile["renderProfile"]
-        for key in (
-            "chunking", "visualsFirst", "breakReminders",
-            "readAloudAuto", "largeText", "confidenceGoal",
-        ):
-            assert rp[key] is True, f"{level}: {key}"
-        assert rp["reducedChoices"] is False, level
-        assert rp["simplifiedCopy"] is False, level
-        assert profile["pacing"] == "moderate", level
-
-
-def test_lowercase_level_is_normalized():
-    profile = derive(brain={"functioning_level_profile": {"level": "supported"}})
-    assert profile["renderProfile"]["chunking"] is True
+def test_current_support_profile_replaces_previous_profile_and_level_defaults():
+    result = derive(brain={
+        "active_accommodations": ["switch_scanning", "simplified_language", "text_to_speech", "extra_time"],
+        "xai_explanation": {"accommodation_decisions": [
+            {"accommodation": "switch_scanning", "source": "learner_support_profile"},
+            {"accommodation": "simplified_language", "source": "functioning_level_template"},
+            {"accommodation": "text_to_speech", "source": "functioning_level_template"},
+            {"accommodation": "extra_time", "source": "iep_profile"},
+        ]},
+    }, support_profile={"access": {"inputs": ["eye_gaze"]}, "communication": {"expressive": ["sign"]}})
+    assert result["accommodations"] == ["extra_time", "eye_gaze", "sign_language"]
+    assert result["renderProfile"]["extraWaitTime"] is True
+    assert result["renderProfile"]["switchScan"] is False
+    assert result["renderProfile"]["simplifiedCopy"] is False
+    assert result["renderProfile"]["readAloudAuto"] is False
 
 
 # ── Accommodation token mapping ──────────────────────────────────────────────
@@ -279,7 +289,8 @@ def test_pacing_follows_mastery_and_frustration():
 def test_support_chip_names_and_five_chip_cap():
     profile = derive(brain={
         "functioning_level_profile": {"level": "LOW_VERBAL"},
-        "active_accommodations": ["reduced_choices", "simplified_language"],
+        "active_accommodations": ["reduced_choices", "simplified_language", "read_aloud", "chunking",
+                                  "large_text", "picture_supports", "break_reminders"],
     })
     assert profile["renderProfile"]["reducedChoices"] is True
     assert profile["renderProfile"]["simplifiedCopy"] is True
@@ -287,7 +298,7 @@ def test_support_chip_names_and_five_chip_cap():
     assert profile["renderProfile"]["supports"] == [
         "Read aloud", "Smaller steps", "Fewer choices", "Bigger words", "Picture supports",
     ]
-    supported = derive(brain={"functioning_level_profile": {"level": "SUPPORTED"}})
+    supported = derive(brain={"active_accommodations": ["chunking", "picture_supports", "break_reminders"]})
     assert supported["renderProfile"]["supports"] == [
         "Smaller steps", "Picture supports", "Break reminders",
     ]
@@ -296,7 +307,7 @@ def test_support_chip_names_and_five_chip_cap():
 
 
 def test_brain_lines_verbatim():
-    chunk_and_visual = derive(brain={"functioning_level_profile": {"level": "SUPPORTED"}})
+    chunk_and_visual = derive(brain={"active_accommodations": ["chunking", "picture_supports"]})
     assert chunk_and_visual["renderProfile"]["brainLine"] == (
         "I'll break this into smaller steps with pictures — that's how you learn best."
     )

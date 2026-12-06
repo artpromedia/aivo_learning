@@ -284,9 +284,10 @@ def _assert_p4_brain(brain: dict, *, source: str) -> None:
     signals = brain["disabilitySignals"]
     assert signals["communication_mode"] == INPUTS["parentAssessment"]["communicationMode"]
     assert signals["communication_needs"] == signals["communication_mode"]
-    # Supports: the level's own (switch scanning, AAC) and the finalised IEP's.
-    assert set(EXPECTED["activeAccommodations"]) <= set(brain["activeAccommodations"])
-    assert set(EXPECTED["activeTutors"]) <= set(brain["activeTutors"])
+    # Switch access was explicit in intake. The finalized IEP supplies the other supports.
+    assert set(brain["activeAccommodations"]) == {"switch_scanning", *INPUTS["iepAccommodations"]}
+    assert set(brain["activeTutors"]) == {"nova", "sage", "spark", "chrono", "pixel", "echo", "harmony"}
+    assert set(brain["masteryLevels"]) >= {"math", "ela", "science", "history", "coding"}
     assert brain["sensoryProfile"] == EXPECTED["sensoryProfile"]
     # ADR 0009 rule C: nothing in intake becomes a disability category.
     assert brain["iepProfile"]["disabilityCategories"] == []
@@ -400,7 +401,7 @@ def test_p4_clone_route_derives_non_verbal_when_the_learner_row_still_says_stand
     assert cloned.status_code == 200, cloned.text
     body = cloned.json()
     assert body["functioning_level"] == "NON_VERBAL"
-    assert {"switch_scanning", "aac_integration"} <= set(body["active_accommodations"])
+    assert set(body["active_accommodations"]) == {"switch_scanning", *INPUTS["iepAccommodations"]}
 
     pending = client.get(f"/api/brain/{p4.learner_id}", headers=p4.bearer)
     assert pending.status_code == 200, pending.text
