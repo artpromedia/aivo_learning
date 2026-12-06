@@ -221,3 +221,5 @@ export * from "./home-school-daily-sheets.js";
 export * from "./sped-task-analyses.js";
 // Special-needs fix (CC9): behavior plans, ABC events, behavior sessions and incidents (DB-06, 0490).
 export * from "./sped-behavior-records.js";
+// Special-needs fix (CC9): signed accommodation-to-token rules and unmapped items (DB-10, 0491).
+export * from "./accommodation-token-mappings.js";

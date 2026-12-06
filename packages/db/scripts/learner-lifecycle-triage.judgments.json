@@ -1827,6 +1827,16 @@
     "group": "CC-3B learner model",
     "handler": "erase only, and only for a family-tenant deletion request: services/mastery-svc/src/mastery_svc/routes/governance.py. No export."
   },
+  "spedAccommodationUnmapped": {
+    "pd": "yes",
+    "kind": "accommodation wording from a learner's IEP, 504 plan or parent that no mapping rule covers, and who it is listed to",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "export+erase",
+    "group": "CC-3D special education",
+    "note": "DB-10 (0491). Derived from plan or parent text. The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. No export or erase handler exists yet; iep-svc (DV7) writes these rows.",
+    "spot": true
+  },
   "spedAccommodations": {
     "pd": "yes",
     "kind": "special education: accommodations with description and evidence",

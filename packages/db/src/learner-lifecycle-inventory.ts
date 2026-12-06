@@ -1188,6 +1188,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "spedAccommodationUnmapped",
+    "sped_accommodation_unmapped",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "spedAccommodations",
     "sped_accommodations",
     ["learner_id"],
