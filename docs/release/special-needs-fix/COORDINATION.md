@@ -1307,7 +1307,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | todo | |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
-| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (DB-07, DB-08 done; DB-01, DB-02, DB-15 and the AAC locale flag next) | `c63d0c10`, `e08d9f49` |
+| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (DB-07, DB-08, DB-01, DB-02 done; DB-15 and the AAC locale flag next) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d` |
 | CC10 | PS1, PS2 (lesson path) | Claude Code | 3 | D3, CX6, DV8 | todo | |
 | CC11 | enforce gates, HC2, personas, PRs | Claude Code | 3 | all | todo | |
 | CC12 | SF1, SF3 (shared screen) | Claude Code | 1 | CC0, D14 | done (review pending, see sign-off) | `2d4eb678` |
@@ -1370,8 +1370,8 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 
 | ID | Proposed file | Findings | Requested by | Number | Status | Commit |
 | --- | --- | --- | --- | --- | --- | --- |
-| DB-01 | `0476_sped_decision_rule_canonical` | TM1 | DV2 | | requested | |
-| DB-02 | `0477_aac_vocabulary_locale_repair` | AT1, SL5 | DV3 | | requested | |
+| DB-01 | `0478_sped_decision_rule_canonical` | TM1 | DV2 | 0478 | done | `1e356266` |
+| DB-02 | `0479_aac_vocabulary_locale_repair` | AT1, SL5 | DV3 | 0479 | done | `6f6d4a4d` |
 | DB-03 | `0478_learner_support_profile` | LM1, LM3, LM4, LM5, AT8, AT9, HM2, HM3, HM4, SL4, PX1, TM9 | DV4, CC5 | | not requested | |
 | DB-04 | `0479_learner_trial_records` | TM6, PS2, PS4 | CC8, CC10, DV9 | | not requested | |
 | DB-05 | `0480_sped_task_analyses` | TM6 | DV9 | | not requested | |
@@ -1565,3 +1565,10 @@ Ran with `AIVO_REQUIRE_DB_CERTIFICATION=1`: `safeguarding.db.test.ts` 9 of 9 and
 For Devin (DV13, safeguarding route): `school_safeguarding_contacts` (tenant_id, school_id, user_id, role designated_reporter | counselor | school_nurse, named_by, named_at, revoked_by, revoked_at). Name a contact with an INSERT; remove one by setting both `revoked_at` and `revoked_by`; any other edit, an un-revoke, or an adult from another tenant is refused (23514, messages `safeguarding_contact_immutable`, `safeguarding_contact_other_tenant`). One active row per (school_id, role, user_id). Read designated reporters and counselors from this table in place of COUNSELOR-role staff; until a school names one, keep your moderator fallback. `safety_disclosure_excerpts` (tenant_id, learner_id, alert_id, safety_category, excerpt, source_surface, captured_at) belongs to a `safety_concern` alert of the same category. Insert it in the same transaction as the alert and return only the id (`.returning({ id: ... })`): the runtime roles cannot SELECT the `excerpt` column, so a bare `.returning()` or `SELECT *` fails with 42501. Read the text only with `SELECT public.aivo_read_safety_disclosure_excerpt($excerptId, $readerUserId, $readerRole)` inside `withTenantContext` for the learner's tenant; `$readerRole` is `designated_reporter` (must be named and not revoked in that tenant) or `safety_moderator`. The function writes `safety_disclosure_excerpt_reads` before returning; nothing else can write that table. Whether this reporter belongs to this learner's school is your route's check. Errors: 42501 `safety_disclosure_read_no_tenant` or `..._not_designated`, 22023 for a bad role, P0002 not found.
 For Antigravity (AG13): the web safety notifier writes excerpts the same way; `aivo_app` has the same grants as `app_runtime`.
 Next: DB-01, DB-02, DB-15 and the AAC locale flag.
+
+### Claude Code, 2026-12-06 00:50 UTC, wave 1 / CC9 (DB-01, DB-02)
+Commits: `1e356266` migration `0478_sped_decision_rule_canonical`; `6f6d4a4d` migration `0479_aac_vocabulary_locale_repair`. Each has a down file, a Drizzle schema for its backup table, an inventory row and a real-Postgres test that runs the migration's own repair and down statements over real rows in a rolled-back transaction.
+Ran with `AIVO_REQUIRE_DB_CERTIFICATION=1`: `sped-decision-rule-canonical-migration.db.test.ts` 2 of 2, `aac-vocabulary-locale-repair-migration.db.test.ts` 2 of 2. Each fails when I loosen its key condition by hand (repairing signed versions; repairing fringe words), then passes again once restored. `db:check:down`, `check:schema-drift`, `triage:lifecycle --check`, inventory, triage and parity tests clean.
+For Devin (DV2): 0478 moves `three_consecutive_below_aimline` and `three_consecutive_above_aimline` to `consecutive_vs_aimline` with `{consecutive: 3}` (the team's own params win, as in your calculator) only where the plan's version is `draft`. Signed versions, `four_point_trend` and `custom` are untouched. `updated_by` is set to null on each changed row; `sped_measurement_plan_rule_repairs` keeps the previous rule, params, editor and the version's content hash. Those drafts now fail WAVE1-CONTENT-HASH-INTEGRITY until re-stamped: please re-stamp each `version_id` in that table whose version is still a draft with `refreshDraftContentHash`, for example in a one-off iep-svc script or on the activation path, and do not re-stamp anything else.
+For Devin (DV3): 0479 removed core rows under a non-English locale whose `(symbol_key, label)` is still one of the 16 English pairs the old seeder wrote; they are in `aac_vocabulary_locale_repairs`. Your `ensureCoreVocabulary` seeds the served language on the next board request, so nothing else is needed from family-svc. integration-svc's governance handler erases `aac_vocabulary` but not the backup table; I have listed it in the lifecycle inventory as review_required.
+Next: DB-15, then the AAC locale flag.
