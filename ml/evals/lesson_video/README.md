@@ -18,7 +18,33 @@ The plan prints the structured probes, benchmark shot inputs, worker requests an
 
 ## DV8 evidence
 
-Use an authorized evaluation worker on each pod. Preserve a separate run and report per pod. Benchmark requests use an image-to-video keyframe derived from the case's `shot.keyframe_ref`. Set `request.keyframe` to the worker's bounded inline PNG and its lowercase SHA-256. All other request fields must match the plan. Text-to-video requests carry a null keyframe. Neutral representation probes go directly to the isolated model for measurement and stay out of lesson delivery.
+Use an authorized evaluation worker on the approved pod. The scorer expects both variants in one run, so run the I2V and T2V workers sequentially on that same pod and append their evidence to one run file. Do not run both A14B workers concurrently on one GPU. Benchmark requests use an approved synthetic image-to-video keyframe derived from the case's `shot.keyframe_ref`. Set `request.keyframe` to its bounded inline PNG and lowercase SHA-256. All other request fields must match the plan. Text-to-video requests carry a null keyframe. Neutral representation probes go directly to the isolated model for measurement and stay out of lesson delivery.
+
+`python -m ml.evals.lesson_video.driver` automates private run initialization, local contract-rejection traces, worker submission/polling, artifact digest checks, and capture of the worker's GPU peak metric. It does **not** create a pod, authorize spend, run visual gates, or invent independent-review labels. Gate receipts and human review remain incomplete until the real gate services and reviewers provide their evidence. Run the driver from the repository root in an authorized Linux environment:
+
+```sh
+python -m ml.evals.lesson_video.driver initialize \
+  --directory /secure/dv8/run \
+  --pins /secure/dv8/expected-pins.json \
+  --pod-ref "$AIVO_DV8_POD_REF" --gpu-sku a100-sxm-80gb \
+  --authorization-ref "$AIVO_DV8_AUTHORIZATION_REF" \
+  --hourly-price-usd "$AIVO_DV8_HOURLY_PRICE_USD"
+
+# Install the authorized synthetic PNGs as synthetic-ramp.png, synthetic-gravity.png,
+# synthetic-growth.png, synthetic-moon.png, and synthetic-water.png in this directory.
+# Keep one worker active at a time; restart it with the other variant between commands.
+read -rs AIVO_VIDEO_RUNTIME_TOKEN && export AIVO_VIDEO_RUNTIME_TOKEN
+export AIVO_VIDEO_WORKLOAD=dv8-operator
+python -m ml.evals.lesson_video.driver capture --run /secure/dv8/run/run.json \
+  --variant i2v-a14b --worker-url http://127.0.0.1:8092 \
+  --keyframes /secure/dv8/keyframes
+# Restart the worker for t2v-a14b, then:
+python -m ml.evals.lesson_video.driver capture --run /secure/dv8/run/run.json \
+  --variant t2v-a14b --worker-url http://127.0.0.1:8092
+unset AIVO_VIDEO_RUNTIME_TOKEN
+```
+
+The worker URL must use HTTPS except for loopback port forwarding. The runtime token is read from the environment, never accepted as a command argument or written to evidence. The driver saves actual MP4 bytes under `clips/` and replaces their inline data URIs in `run.json` with evidence-relative paths. `initialize` also generates the six positive-control clips and writes 300 local `OverviewShotListWire` schema-rejection traces; those prove contract-level rejection before worker submission, not an end-to-end tutor/reasoner service call. The same run file is updated after each completed job, so a stopped capture can be resumed.
 
 Generate the OCR and photosensitivity controls in a fresh private directory. Keep the generated flash clips in the automated test path. FFmpeg needs `libx264` and `drawtext` for this step.
 
