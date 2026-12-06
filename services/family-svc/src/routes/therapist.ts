@@ -33,7 +33,7 @@ import { pageRoster, resolvePageSize, ROSTER_SCAN_LIMIT } from "../lib/teacher-r
 import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
 import { buildRoleTaskFeed } from "../lib/role-tasks.js";
 import { createLogger } from "@aivo/observability";
-import type { RoleTaskRole, RoleTaskKind } from "@aivo/role-tasks";
+import { KINDS_BY_ROLE, type RoleTaskRole, type RoleTaskKind } from "@aivo/role-tasks";
 import {
   listSessionNotes,
   saveSessionNote,
@@ -1165,25 +1165,11 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     const requested = (request.query as { role?: string } | undefined)?.role;
     // The role comes from the VERIFIED claims; a query hint may only narrow
     // to a role the caller actually holds.
-    const claimRole = String(claims.role ?? "").toUpperCase();
-    const roleFromClaims: RoleTaskRole | null =
-      claimRole === "TEACHER"
-        ? "teacher"
-        : claimRole === "THERAPIST"
-          ? "therapist"
-          : claimRole === "CAREGIVER"
-            ? "caregiver"
-            : null;
-    const role: RoleTaskRole | null =
-      requested === "teacher" || requested === "therapist" || requested === "caregiver"
-        ? requested === roleFromClaims
-          ? requested
-          : null
-        : roleFromClaims;
-    if (!role) {
+    const role = String(claims.role ?? "").toLowerCase() as RoleTaskRole;
+    if (!Object.hasOwn(KINDS_BY_ROLE, role) || (requested !== undefined && requested !== role)) {
       return reply.code(403).send({
         error: "role_not_supported",
-        detail: "task feeds exist for teacher, therapist and caregiver roles",
+        detail: "task feed not available for this role",
       });
     }
     // "Today" means today where the VIEWER is: their stored timezone first,

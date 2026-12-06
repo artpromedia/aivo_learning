@@ -347,6 +347,11 @@ function coreSections(role: AssessorRole, name: string): ConstructSection[] {
           opts: ["Movement breaks", "Quiet space", "Visual timer", "First–then board", "Fidget tool", "Music or headphones", "Deep pressure", "Warning before changes"],
         },
         {
+          id: "REG-04", label: "Frustration triggers", type: "multi", domain: "regulation",
+          stem: stem({ any: "What tends to frustrate {name}?" }),
+          opts: ["Loud sounds", "Waiting", "Changes in routine", "Too many choices", "Being rushed"],
+        },
+        {
           id: "SEN-01",
           label: "Sensory presentation preferences",
           type: "multi",

@@ -485,6 +485,8 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         "COUNSELOR",
         "PARAPROFESSIONAL",
         "CASE_MANAGER",
+        "INTERVENER",
+        "SCHOOL_NURSE",
       ] as const;
       const inviteRole = requestedRole ? String(requestedRole).trim().toUpperCase() : "TEACHER";
       if (!SCHOOL_STAFF_ROLES.includes(inviteRole as (typeof SCHOOL_STAFF_ROLES)[number])) {

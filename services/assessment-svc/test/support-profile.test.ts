@@ -72,6 +72,24 @@ test("instrument regulation and sensory items map to exact slots only; academic 
   assert.ok(evidence.every((e) => e.axis === "regulation" || e.axis === "sensory"));
 });
 
+test("frustration choices map only to matching regulation trigger slots", () => {
+  const { profile, evidence } = buildSupportProfileFromIntake({
+    learnerId: randomUUID(),
+    answers: {
+      additionalResponses: {
+        "attention.REG-04": ["Loud sounds", "Waiting", "Changes in routine", "Too many choices", "Being rushed", "bright_light"],
+      },
+    },
+    previous: null,
+    source: "test",
+    recordedAt: NOW,
+    recordedByRole: "parent",
+  });
+  assert.deepEqual(profile.regulation.triggers, ["loud_sound", "waiting", "unexpected_change", "time_pressure"]);
+  assert.deepEqual(profile.academic, {});
+  assert.deepEqual(evidence.map((item) => item.axis), ["regulation"]);
+});
+
 test("switch and partner items set access only, with stated timings", () => {
   const { profile, evidence } = buildSupportProfileFromIntake({
     learnerId: randomUUID(),

@@ -133,6 +133,8 @@ export interface IepObjective extends CanonicalRecord, IepScope {
   statement: string;
   sequence: number;
   criterion: string;
+  standardRefs?: IepGoal["standardRefs"];
+  skillRefs?: IepGoal["skillRefs"];
   targetDate?: IsoDate;
   migration?: MigrationProvenance;
 }

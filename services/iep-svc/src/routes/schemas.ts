@@ -351,6 +351,8 @@ export const createIepObjectiveSchema = {
       sequence: { type: "integer", minimum: 0 },
       criterion: { type: "string", minLength: 1 },
       targetDate: isoDate,
+      standardRefs: { type: "array", items: standardRef },
+      skillRefs: { type: "array", items: skillRef },
     },
   },
   response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },

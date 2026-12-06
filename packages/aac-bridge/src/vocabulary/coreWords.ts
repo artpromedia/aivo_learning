@@ -14,6 +14,8 @@
 
 export interface CoreWord {
   label: string;
+  safetyGloss?: string;
+  compositionLabels?: readonly string[];
   symbolKey: string;
   /** 0-based position in the canonical core grid. */
   row: number;
@@ -42,8 +44,14 @@ export const AAC_COLOUR_CONVENTION = {
 
 const C = AAC_COLOUR_CONVENTION;
 
-type CoreSlot = Omit<CoreWord, "label"> & { labels: Record<CoreVocabularyLocale, string> };
+type CoreSlot = Omit<CoreWord, "label"> & {
+  labels: Record<CoreVocabularyLocale, string | { shared: string }>;
+};
 export type CoreVocabularyLocale = "en" | "es";
+
+const neutralSpanishDemonstrative = { shared: "eso" };
+const slotLabel = (label: CoreSlot["labels"][CoreVocabularyLocale]): string =>
+  typeof label === "string" ? label : label.shared;
 
 /**
  * 16 core words (4x4), ordered for motor-planning stability: positions are
@@ -55,27 +63,27 @@ const CORE_SLOTS: CoreSlot[] = [
   { symbolKey: "want", row: 0, col: 2, backgroundColor: C.action, labels: { en: "want", es: "quiero" } },
   { symbolKey: "go", row: 0, col: 3, backgroundColor: C.action, labels: { en: "go", es: "ir" } },
   { symbolKey: "more", row: 1, col: 0, backgroundColor: C.describing, labels: { en: "more", es: "más" } },
-  { symbolKey: "stop", row: 1, col: 1, backgroundColor: C.negation, labels: { en: "stop", es: "para" } },
+  { symbolKey: "stop", row: 1, col: 1, backgroundColor: C.negation, labels: { en: "stop", es: "¡Para!" } },
   { symbolKey: "help", row: 1, col: 2, backgroundColor: C.action, labels: { en: "help", es: "ayuda" } },
   { symbolKey: "like", row: 1, col: 3, backgroundColor: C.action, labels: { en: "like", es: "me gusta" } },
   { symbolKey: "yes", row: 2, col: 0, backgroundColor: C.social, labels: { en: "yes", es: "sí" } },
   { symbolKey: "no", row: 2, col: 1, backgroundColor: C.negation, labels: { en: "no", es: "no" } },
   { symbolKey: "all_done", row: 2, col: 2, backgroundColor: C.describing, labels: { en: "all done", es: "terminé" } },
   { symbolKey: "play", row: 2, col: 3, backgroundColor: C.action, labels: { en: "play", es: "jugar" } },
-  { symbolKey: "it", row: 3, col: 0, backgroundColor: C.people, labels: { en: "it", es: "eso" } },
-  { symbolKey: "that", row: 3, col: 1, backgroundColor: C.people, labels: { en: "that", es: "ese" } },
+  { symbolKey: "it", row: 3, col: 0, backgroundColor: C.people, labels: { en: "it", es: neutralSpanishDemonstrative } },
+  { symbolKey: "that", row: 3, col: 1, backgroundColor: C.people, labels: { en: "that", es: neutralSpanishDemonstrative } },
   { symbolKey: "what", row: 3, col: 2, backgroundColor: C.social, labels: { en: "what", es: "qué" } },
-  { symbolKey: "feel", row: 3, col: 3, backgroundColor: C.action, labels: { en: "feel", es: "siento" } },
+  { symbolKey: "feel", row: 3, col: 3, backgroundColor: C.action, labels: { en: "feel", es: "me siento" } },
 ];
 
 /** Fixed safety words on every board, always in the same place ("all done" is in the core grid). */
 const SAFETY_SLOTS: CoreSlot[] = [
   { symbolKey: "hurt", row: 4, col: 0, backgroundColor: C.safety, labels: { en: "hurt", es: "me duele" } },
   { symbolKey: "bathroom", row: 4, col: 1, backgroundColor: C.safety, labels: { en: "bathroom", es: "baño" } },
-  { symbolKey: "sick", row: 4, col: 2, backgroundColor: C.safety, labels: { en: "sick", es: "enfermo" } },
+  { symbolKey: "sick", row: 4, col: 2, backgroundColor: C.safety, labels: { en: "sick", es: "me siento mal" } },
   { symbolKey: "scared", row: 4, col: 3, backgroundColor: C.safety, labels: { en: "scared", es: "tengo miedo" } },
   { symbolKey: "break", row: 5, col: 0, backgroundColor: C.safety, labels: { en: "break", es: "descanso" } },
-  { symbolKey: "too_loud", row: 5, col: 1, backgroundColor: C.safety, labels: { en: "too loud", es: "mucho ruido" } },
+  { symbolKey: "too_loud", row: 5, col: 1, backgroundColor: C.safety, labels: { en: "too loud", es: "demasiado ruido" } },
 ];
 
 export const AAC_SAFETY_SYMBOL_KEYS: readonly string[] = [...SAFETY_SLOTS.map((s) => s.symbolKey), "all_done"];
@@ -131,24 +139,28 @@ const SHARED_SPELLINGS: Readonly<Record<string, readonly string[]>> = { es: ["no
 
 /**
  * Automated checks on a locale's core set: every slot has a label, labels are
- * at most three words, no two slots share a label, and no label is the
+ * at most three words, no unintended duplicate labels, and no label is the
  * English word left untranslated. Empty means it passes.
  */
 export function coreVocabularyFindings(locale: CoreVocabularyLocale): string[] {
   const findings: string[] = [];
   const slots = [...CORE_SLOTS, ...SAFETY_SLOTS, ...LARGE_SLOTS];
-  const seen = new Map<string, string>();
+  const seen = new Map<string, CoreSlot>();
   for (const slot of slots) {
-    const label = slot.labels[locale]?.trim() ?? "";
+    const translation = slot.labels[locale];
+    const label = slotLabel(translation).trim();
     if (!label) {
       findings.push(`${slot.symbolKey}: no ${locale} label`);
       continue;
     }
     if (label.split(/\s+/).length > MAX_LABEL_WORDS) findings.push(`${slot.symbolKey}: label over ${MAX_LABEL_WORDS} words`);
     const key = label.toLowerCase();
-    if (seen.has(key)) findings.push(`${slot.symbolKey}: same label as ${seen.get(key)}`);
-    seen.set(key, slot.symbolKey);
-    if (locale !== "en" && key === slot.labels.en.toLowerCase() && !(SHARED_SPELLINGS[locale] ?? []).includes(key)) {
+    const duplicate = seen.get(key);
+    if (duplicate && (typeof translation === "string" || duplicate.labels[locale] !== translation)) {
+      findings.push(`${slot.symbolKey}: same label as ${duplicate.symbolKey}`);
+    }
+    seen.set(key, slot);
+    if (locale !== "en" && key === slotLabel(slot.labels.en).toLowerCase() && !(SHARED_SPELLINGS[locale] ?? []).includes(key)) {
       findings.push(`${slot.symbolKey}: label is the untranslated English word`);
     }
   }
@@ -196,7 +208,7 @@ export function resolveCoreVocabulary(requestedLocale: string, options: CoreVoca
   const servable = known && (coreVocabularyServable(base as CoreVocabularyLocale) || enabled.has(base));
   const locale: CoreVocabularyLocale = servable ? (base as CoreVocabularyLocale) : "en";
   const slots = [...CORE_SLOTS, ...SAFETY_SLOTS, ...(options.grid === "large" ? LARGE_SLOTS : [])];
-  const safetyKeys = new Set(SAFETY_SLOTS.map((s) => s.symbolKey));
+  const safetyKeys = new Set(AAC_SAFETY_SYMBOL_KEYS);
   const safetySigned = CORE_SAFETY_LABELS_SIGNED.includes(locale);
   return {
     locale,
@@ -205,7 +217,9 @@ export function resolveCoreVocabulary(requestedLocale: string, options: CoreVoca
     reviewStatus: CORE_VOCABULARY_REVIEW[locale],
     words: slots.map(({ labels, ...slot }) => ({
       ...slot,
-      label: !safetySigned && safetyKeys.has(slot.symbolKey) ? `${labels[locale]} / ${labels.en}` : labels[locale],
+      label: slotLabel(labels[locale]),
+      ...(!safetySigned && safetyKeys.has(slot.symbolKey) ? { safetyGloss: slotLabel(labels.en) } : {}),
+      ...(locale === "es" && slot.symbolKey === "little" ? { compositionLabels: ["pequeño", "pequeña"] } : {}),
     })),
   };
 }

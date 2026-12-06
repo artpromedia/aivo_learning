@@ -284,6 +284,7 @@ export function createIdentityOutboxDeliver(options: {
             name: p.name,
             schoolName: p.schoolName,
             inviteUrl: p.inviteUrl,
+            ...(p.role === "INTERVENER" || p.role === "SCHOOL_NURSE" ? { role: p.role } : {}),
           }),
         });
         if (!res.ok) {
