@@ -217,3 +217,5 @@ export * from "./learner-trial-records.js";
 export * from "./discipline-data-templates.js";
 // Special-needs fix (CC9): daily home-school communication sheets (DB-13, 0487).
 export * from "./home-school-daily-sheets.js";
+// Special-needs fix (CC9): task analyses and their steps for the IEP team (DB-05, 0488).
+export * from "./sped-task-analyses.js";

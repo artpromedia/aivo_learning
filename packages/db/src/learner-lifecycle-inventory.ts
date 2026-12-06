@@ -1360,6 +1360,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  [
+    "spedTaskAnalyses",
+    "sped_task_analyses",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedTaskAnalysisSteps",
+    "sped_task_analysis_steps",
+    ["learner_id"],
+    "review_required",
+  ],
   ["spedTasks", "sped_tasks", ["learner_id"], "review_required"],
   [
     "spedTeamMemberships",
