@@ -3487,6 +3487,13 @@
       "when": 1795564800061,
       "tag": "0498_safety_record_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 498,
+      "version": "7",
+      "when": 1795564800062,
+      "tag": "0499_learner_intervener_assignments",
+      "breakpoints": true
     }
   ]
 }

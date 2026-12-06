@@ -1085,6 +1085,17 @@
     "group": "CC-3G family collaboration and settings",
     "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
   },
+  "learnerIntervenerAssignments": {
+    "pd": "yes",
+    "kind": "access record: which intervener account works with the learner, who assigned and revoked it, and when (no free text)",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "decision needed",
+    "group": "CC-3G family collaboration and settings",
+    "decision": "This record is written by school or district staff: is it deleted only on the school's instruction or at contract end, and is there a minimum retention period?",
+    "note": "DB-24 (0499). The foreign key to learners is ON DELETE CASCADE. The runtime roles cannot DELETE a row: a revoked assignment stays as the record of which intervener had access to the learner and when.",
+    "spot": true
+  },
   "learnerKnowledgeCards": {
     "pd": "yes",
     "kind": "knowledge cards earned",
