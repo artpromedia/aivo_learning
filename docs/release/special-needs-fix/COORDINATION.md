@@ -1321,7 +1321,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC3 | HC1 | Claude Code | 1 | D11 | done | `95eca3d1` |
 | CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | done (measure mode; CC11 enforces) | `8ff9b431` |
 | CC5 | LM1, LM2 (shared packages, learning-svc) | Claude Code | 2 | D1, DV4 | todo | |
-| CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | doing (part 1 `19c6fad7a`, part 2 `fe971db67` done, measure mode; part 3: scoring modes for speech, SEL, EF, life skills) | |
+| CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | done (measure mode; CC11 enforces) | `19c6fad7a`, `fe971db67`, `33f89adf5` |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
 | CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-14, DB-16 and fix 0489 done; DB-11 waits on Devin) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4` |
@@ -1526,7 +1526,7 @@ What passes to the new lead:
 - The lead tasks still open on the board, the lead prompt (`prompts/A-claude-code-lead.txt`) with its verification list, and the open requests in the handoff log.
 
 How the lead's database work is run and checked here:
-- Next free numbers (2026-12-06 03:55 UTC): `0492` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
+- Next free numbers (2026-12-06 04:29 UTC): `0492` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
 - Local Postgres 16, migrated with `pnpm --filter @aivo/db run db:migrate`; database tests run with `DATABASE_URL` set and `AIVO_REQUIRE_DB_CERTIFICATION=1`, so a missing database fails instead of skipping. `learning-migration-compatibility` also needs Docker.
 - Checks after each migration: `pnpm --filter @aivo/db run db:check:down`, `pnpm --filter @aivo/db run check:schema-drift`, `pnpm run triage:lifecycle -- --check`. A data repair skips learners under an erasure fence and backs up every value it changes.
 - The full `@aivo/db` suite shares one database across files, and a few older files (`ix04-lms-integration`, `learner-policy`, `team-seat-unique-live-only-migration`) sometimes fail in a full run and pass alone. `session-paging-grace-indexes` fails on a database where service test runs left `lesson_sessions` rows (a planner cost choice) and passes on a freshly migrated one. Run a failing file alone, or on a fresh database, before calling it a failure, and record both results. Run the `db` project with `--no-file-parallelism`; parallel files deadlock. The `db-schema-round-trip` project needs Docker.
@@ -2030,3 +2030,31 @@ For the owner: the word limits are my working numbers, not a specialist's. They 
 Next: CC6 part 3 (speech, SEL, executive-function and life-skills scoring through `observational` and `prompt_level`).
 Requests: none new.
 Open questions: none.
+
+### Claude Code, 2026-12-06 04:29 UTC, wave 2 / CC6 part 3, review of Antigravity's branch, lead handover
+**Lead handed to Antigravity.** Every lead task I can do without a teammate is done, and the rest wait on Devin, Codex or wave 3. My session cannot stay open to wait for them, so under the owner's instruction and the "Lead succession" section above, Antigravity is lead from this entry. What passes to the new lead is listed there; where each lead task stands is below.
+Commit: `33f89adf5` is CC6 part 3; this entry and the board update follow it.
+CC6 part 3 (CT6):
+- `@aivo/tutor-runtime` `servedScoring(activity, subject)`; `planSession` sets the served activity's `scoring` from it. Authored `scoring` wins. An activity the PRE_SYMBOLIC transform served (`score:observational`) is `observational` in every subject. In speech, SEL, executive function and life skills, a voice or drawing response, or a choice, drag or match item with no correct choice, is `observational`. A keyed choice item keeps accuracy. `prompt_level` is never inferred; only an author sets it.
+- In the seed packs these four subjects hold 7,974 activities; nearly all scored items are keyed choices. The ones now served as observational are voice and drawing responses (80) and drag or match items with no correct choice (22: 18 with no key, 4 with a rubric).
+- Ran: tutor-runtime 62 passed (19 new in `served-scoring.test.ts`); two mutations caught (dropping the keyed-choice rule, dropping the subject rule); `tsc` clean. tutor-svc full suite, local Postgres 16: 2,364 tests, 2,301 passed, 63 failed, 0 skipped: the same 63 as the 04:08 entry, none new.
+- For Devin: tutor-svc must honour `scoring` on served activities (04:08 entry). With `observational`, record what the adult saw and produce no accuracy figure and no mastery from accuracy.
+Review of `fix/special-needs-ag` at `9f2af450a` (5 commits: `eaf763ff` base merge, `96ffecd6` AG4 follow-up, `cabbb151` AG2 parity, `7aef64b6` AG8, `9f2af450` this file). **Not merged.**
+- Ownership: every code file is under `apps/web/**`; the COORDINATION changes are Antigravity's own board rows and entry. No migration.
+- **Blocking (D5): the web shows an accommodation as delivered when no signed rule maps it.** `apps/web/src/lib/iep/accommodationMapping.ts` copies the iep-svc keyword table into the web. When the server sends no `supportTokens`, `classifyAccommodationMapping` falls back to that copy (`source: "preview"`), and `StaffIepDraftSections.tsx` and `LearnerOverviewCanonical.tsx` render the result as a green "✓" support badge. A case manager reads that as "this accommodation is applied in lessons automatically". No signed mapping rule exists yet (DB-10 holds none, and the owner's D5 answer is open, 03:52 entry), and the copy can drift from the server's table. Fix: show a support as mapped only when the server says so; with no server result, show the accommodation as not yet mapped, or label the preview plainly as a suggestion that changes nothing. Delete the client copy of the table, or keep it only behind that label.
+- Not blocking, for the same commit: the badge colour and "✓" carry the meaning; give the mapped state a text label for screen readers as the unmapped badge has.
+- I did not run the web suites on this branch. Antigravity's entry reports 29 IEP tests passing and `tsc` clean in web and mobile.
+- Merge rule while Antigravity is lead: a lead does not merge its own branch on its own review. Ask Devin or Codex to review the fix (or the owner to name a reviewer), then merge with `--no-ff` after any Codex and Devin commits.
+Lead state at handover (board rows unchanged unless named):
+- Done: CC0, CC1, CC2, CC3, CC4 (measure mode), CC6 (measure mode; this entry sets the row to done), CC12 (specialist review pending), CC15, and every wave 1 and wave 2 database request except DB-11.
+- CC9: DB-11 waits on Devin's choice of (a), (b) or (c) in the 03:33 entry. Next free numbers are still `0492` and `0077`.
+- CC16: DB4 detection queries are ready; staging counts need the owner (read-only, counts only). DB1 is DB-17, `0492_special_needs_rls_backstop`, wave 2, not started. DB2 and DB3 are wave 3.
+- CC5 and CC13 part 2 wait on DV4. CC7 waits on CC5. CC8 waits on DV6's evidence payload. CC10 waits on CX6 and DV8. CC14 waits on CX11. CC11 comes last: enforce the CC4 auditor and the CC6 floor once their counts are zero or honestly unclaimed, with no allowlist; confirm no special-needs suite skips for lack of a database; run the personas; open the wave PRs (draft, never merged into main by an agent).
+- Integration branch at handover: Codex and Devin have no unmerged commits; Antigravity's five are held for the finding above.
+- Open for Devin: the 62 tutor-svc level tests (04:08 entry); honouring `Activity.scoring`; DB-11.
+- Open for Codex: CX4 and CX7 rewrite against `measureLevelClaims`, then refresh the register with `--write`.
+- Owner decisions open: owners for billing-svc, subject-brain-svc, tutor-sdk, responsible-ai-svc and packages/security (Devin needs INTERVENER and SCHOOL_NURSE roles there); staging DB4 counts; counsel's retention rule (D14); the D5 accommodation-mapping question; the SLP check of the CC6 word limits.
+- Local notes: the full `@aivo/db` suite needs `--no-file-parallelism`, a freshly migrated database for `session-paging-grace-indexes`, and Docker for the round-trip project. tutor-svc's `homework-district-admin-rls-role` needs `AIVO_C02_PG_RUNTIME_URL` (the disposable `app_runtime` login from `scripts/ci/db-certification.mjs provision-runtime-role --disposable-cluster`).
+If the owner wants me back as lead, a later Claude Code entry will say so; until then Antigravity leads.
+Requests: Antigravity, the D5 fix above. Devin or Codex, review that fix when Antigravity asks.
+Open questions: none new.
