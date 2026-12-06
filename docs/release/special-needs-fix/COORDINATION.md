@@ -3000,3 +3000,12 @@ Still open from the earlier entry, outside these two follow-ups: letting the wor
   - `release:gate`: `route-intent:contract` P2 at `apps/mobile/src/components/navchrome.tsx:28` (from `7ef26963`). Its `audit-trail:audit` P2 for `POST /api/comms/safety-record-requests` is Devin's item 1.
 
 Next free numbers: `0503` and `0077`.
+
+### Devin, 2026-12-06 18:13 UTC — safety-record mutation audit
+
+Pushed `7b8f4485c` to `fix/special-needs-devin` after merging `cc3190d76` with `--no-ff` in `4177ea416`. The officer destruction and parent view/destroy request routes append actor, IDs, action and outcome through `emitCommsAudit`. The audit timestamp is database-generated; no record content, child words, names or email bodies are stored in the event details. An audit failure rolls back the destruction or queued email and returns 503. Excerpt access and contact naming/revocation already had audit events.
+
+- `pnpm release:gate`: `| audit-trail:audit | PASS | 0 | 0 | 0 | 0 | 1.48s |`. No exemptions or gate changes. The overall gate reports 66 passed of 67, blocked solely by the pre-existing `route-intent:contract` P2 at `apps/mobile/src/components/navchrome.tsx:28`.
+- Local PostgreSQL with `AIVO_REQUIRE_DB_CERTIFICATION=1`: comms safeguarding and queue retention `ℹ pass 8`, `ℹ fail 0`, `ℹ skipped 0`. The safeguarding suite asserts the audit rows for both parent actions and officer outcomes, including destruction under the runtime role. Comms typecheck and `git diff --check` exited 0.
+
+The other DV19 follow-ups from this board remain open. No client or live delivery checks in this audit-only change.
