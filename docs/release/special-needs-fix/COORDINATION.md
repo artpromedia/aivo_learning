@@ -1353,7 +1353,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CX8 | GE2 (evaluations) | Codex | 3 | CX3 | todo | |
 | CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 integration | `d81ca2247`, `9a9737d36` |
 | CX10 | HM1 | Codex | 2 | D17 | todo | |
-| CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | todo | |
+| CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | doing (ai-svc prompt reader complete; seed tags and lint pending) | `9301ee74fa` |
 | CX12 | PX3 | Codex | 3 | CX5 | todo | |
 | DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
 | DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696, cf4832f1b |
@@ -2258,3 +2258,13 @@ What I ran on the merge, against local Postgres:
 - **Unsigned safety display.** The preview includes `all_done` in `AAC_SAFETY_SYMBOL_KEYS` but renders it as Spanish-only because the display check only uses `SAFETY_SLOTS`. The other six English glosses are currently part of `label`, which family-svc persists in Spanish rows. Keep the gloss as separate display metadata, speak the Spanish label, and give untouched seed rows a way to pick up corrections or sign-off. Keep D14 person sign-off for the safety labels.
 
 For Devin: use these findings for the next batch. Hold the Spanish feature flag off and leave `CORE_VOCABULARY_AGENT_REVIEW.es` without a passing record for this batch.
+
+### Codex, 2026-12-06 12:38 UTC, CX11 / ai-svc exclusion prompts
+
+Commit `9301ee74fa`. Lesson generation and Lesson Shell, tutor chat, and homework adaptation, chat and solution render the closed-vocabulary `support_context.content_exclusions` as prompt instructions. A top-level support block takes precedence over the older `brain_context.support_context` location, including when the top-level list is empty. Unknown values and other profile fields do not become part of the instruction. The instruction asks the model to use another topic for the same skill and academic demand or decline.
+
+For Claude Code (CC7/CC14): pass the resolved top-level `support_context` to the learner-facing generation and reserve calls. For Studio, reserve one of its 18 `context.supports` slots. ai-svc puts the exact `content_exclusion_instruction` from `services/ai-svc/src/ai_svc/services/content_exclusions.py` in that list once, in closed-vocabulary topic order. Compute `studio_message_digests.user_sha256` over the effective supports list, including that instruction, on initial and repair calls. The canonical Studio system message and schema keep their existing digests. A stale user digest or a full list with no room for the instruction fails before generation. Account for the current exclusions in cache and reserve identity. The seed tags, lint and output/serving enforcement are still pending.
+
+For Devin (DV18): tutor chat and homework now accept the same optional top-level block, or the governed nested block if sent by your minimized context builder. The current service callers still need to forward it.
+
+Ran the focused prompt, Lesson Shell, Studio protocol, instructional-context and homework tests in ai-svc, 873 passed, one opt-in live model test skipped. Learner safety audit passed with 0 findings.
