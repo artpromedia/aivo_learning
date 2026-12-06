@@ -15,21 +15,12 @@ git log -1 --oneline origin/fix/lesson-video-devin
 git merge-base --is-ancestor 4f1af6974 origin/claude/aivo-video-generation-model-frznbd
 ```
 
-CX1 acquisition code is in `4f1af6974`. The GPU worker is CX6 `c6aa4bf5d`, the gateway and private clip path is CX7 `ba0f65778`, and the unsigned evaluation suite is CX10 `a59c36e10`. Check whether the fetched integration branch contains those commits. For a reference checkout of the attached `aivo-video-wave2-dev.bundle`, first fetch the published integration history, then verify the bundle and check its advertised ref. The supplied bundle advertises `HEAD` at `6c646e210d0add6aafbb0054952e45c622ab7e49`.
+CX1 acquisition code is in `4f1af6974`. The [RunPod development tag](https://github.com/artpromedia/aivo_learning/tree/lesson-video-runpod-dev-2026-12-06) points to the verified source snapshot at `6c646e210d0add6aafbb0054952e45c622ab7e49`. It includes the CX6 worker, CX7 gateway and private clip path, and CX10 unsigned evaluation suite. Fetch it directly from GitHub in VS Code and create an isolated reference checkout.
 
 ```bash
-git bundle verify "$AIVO_RUNPOD_SOURCE_BUNDLE"
-git bundle list-heads "$AIVO_RUNPOD_SOURCE_BUNDLE"
-test "$(sha256sum "$AIVO_RUNPOD_SOURCE_BUNDLE" | cut -d ' ' -f 1)" = e78b911b316e5174c7c41ad9b073c41d715c913aed26df780d168d9343ff395f
-git fetch "$AIVO_RUNPOD_SOURCE_BUNDLE" HEAD:refs/heads/aivo-video-worker-reference
-git merge-base --is-ancestor c6aa4bf5d aivo-video-worker-reference
-git merge-base --is-ancestor a59c36e10 aivo-video-worker-reference
-```
-
-Create an isolated checkout for the worker reference.
-
-```bash
-git worktree add --detach "$AIVO_RUNPOD_REFERENCE_DIR" aivo-video-worker-reference
+git fetch origin tag lesson-video-runpod-dev-2026-12-06
+test "$(git rev-parse 'refs/tags/lesson-video-runpod-dev-2026-12-06^{commit}')" = 6c646e210d0add6aafbb0054952e45c622ab7e49 && \
+  git worktree add --detach ../aivo-video-runpod-dev lesson-video-runpod-dev-2026-12-06
 ```
 
 Record its commit with any verification evidence. Send changes on `fix/lesson-video-devin` through Codex for integration. At handoff the video worker image, reviewed CUDA dependency lock, RunPod templates, staging and production video-worker values, and private clip buckets still need to be prepared.
