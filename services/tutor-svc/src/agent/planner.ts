@@ -135,8 +135,8 @@ const SELECTION_ACCESS_METHODS: readonly TutorResponseMethod[] = [
 ];
 
 /** Does this activity serve the session's functioning level? One rule, owned by tutor-runtime (D4). */
-function servesLevel(activity: Activity, level: TutorFunctioningLevel): boolean {
-  return activityDeliveryAtLevel(activity, level).status === "served";
+function servesLevel(activity: Activity, level: TutorFunctioningLevel, packSubject?: string): boolean {
+  return activityDeliveryAtLevel(activity, level, packSubject).status === "served";
 }
 
 function expandResponseMode(mode: ResponseMode): readonly TutorResponseMethod[] {
@@ -466,7 +466,7 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
   // ── Usable activities: this level AND a response the learner can make ──
   const learnerMethods = adaptiveState.responseMethods as readonly TutorResponseMethod[];
   const usable = contentPack.activities.filter(
-    (a) => servesLevel(a, level) && compatibleResponseMethods(a, level, learnerMethods).length > 0,
+    (a) => servesLevel(a, level, contentPack.subject) && compatibleResponseMethods(a, level, learnerMethods).length > 0,
   );
   const draftIds: ReadonlySet<string> = new Set(input.draftSupplement?.activityIds ?? []);
 
