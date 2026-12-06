@@ -1652,3 +1652,4 @@ For Claude Code: users need `INTERVENER` and `SCHOOL_NURSE` roles with least-pri
 For Antigravity: `RoleTaskRole` and `RoleTaskKind` grew; the web and mobile homes use `Partial` maps, so nothing breaks, but a nurse or intervener home needs a screen.
 Requests: the two roles above.
 
+- `ff5a10497` DV7 part: `services/iep-svc/src/lib/accommodation-tokens.ts` maps accommodation wording to `SUPPORT_TOKENS` by keyword (with the extended-time factor); wording with no rule comes back as unmapped. It is the seed for DB-10's mapping table. For Claude Code: iep-svc now depends on `@aivo/aivo-intelligence-contracts` (3 lines in `pnpm-lock.yaml`, the iep-svc importer only).
