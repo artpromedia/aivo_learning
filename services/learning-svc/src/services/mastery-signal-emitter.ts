@@ -550,9 +550,15 @@ export async function deliverLearningOutboxRow(
                 ? iepSvcBaseUrl()
                 : row.audience === "assessment-svc"
                   ? assessmentSvcBaseUrl()
-                  : null;
+                  : row.audience === "subject-brain-svc"
+                    ? process.env.SUBJECT_BRAIN_SVC_URL?.trim().replace(/\/+$/, "")
+                    : null;
   if (!baseUrl || !row.targetPath) {
-    return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: row.audience === "iep-svc" };
+    return {
+      ok: false,
+      error: `unroutable_audience:${row.audience}`,
+      retryable: row.audience === "iep-svc" || (row.audience === "subject-brain-svc" && Boolean(row.targetPath)),
+    };
   }
   if (row.eventType === "learning.mastery_observations") {
     // One batch row → one /observe call per observation (idempotent via

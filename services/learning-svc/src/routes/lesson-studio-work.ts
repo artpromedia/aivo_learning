@@ -42,6 +42,8 @@ import {
   type StudioEvidenceCeiling,
   type StudioSession,
 } from "@aivo/lesson-studio";
+import { enqueueLessonMisconception } from "../services/lesson-learner-history.js";
+import { SUBJECT_CHECKER_VERSION } from "@aivo/scoring";
 import { emitLessonAudit } from "../lib/audit.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import { gateServedStudioLesson, studioEnvelopeGateMeasured, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
@@ -55,7 +57,7 @@ import {
   type LessonStudioRefusal,
   type StudioSessionData,
 } from "../services/lesson-studio-generation.js";
-import { studioLearnerKey, type ResolvedStudioPlan, type StudioAssignmentRow, type StudioHostKey, type StudioRubric } from "../services/lesson-studio-plan.js";
+import { studioLearnerKey, type ResolvedStudioPlan, type StudioAssignmentRow, type StudioHostKey, type StudioObjective, type StudioPlanRecord, type StudioRubric } from "../services/lesson-studio-plan.js";
 import {
   STUDIO_ADULT_REVIEW_PENDING_REASONS,
   STUDIO_CHECK_EVENT,
@@ -477,6 +479,21 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
           response,
         },
       });
+      if (ctx.who.callerIsLearner && verdict.scorer === SUBJECT_CHECKER_VERSION &&
+          verdict.check.subject?.misconception && !body.hintUsed && !ledger.hintUsed && ledger.attempts === 0) {
+        const objective = ctx.assignment.objective as StudioObjective;
+        await enqueueLessonMisconception(tx, {
+          tenantId: ctx.assignment.tenantId,
+          learnerId: ctx.assignment.learnerId,
+          subject: (ctx.assignment.plan as StudioPlanRecord).subject,
+          sessionId: ctx.lessonSessionId,
+          skillId: objective.graphSkillId ?? objective.id,
+          code: verdict.check.subject.misconception,
+          evidenceId: createHash("sha256").update(`${ctx.lessonSessionId}:${clientEventId}`).digest("hex"),
+          observedAt: now,
+          detectorVersion: SUBJECT_CHECKER_VERSION,
+        });
+      }
       const next: StudioStepLedger = {
         ...ledger,
         checked: { attemptKey: body.attemptKey, revision: ledger.revision, workDigest: verdict.workDigest, receipt: verdict.receipt, check: verdict.check, hintUsed: body.hintUsed || ledger.hintUsed, at: now },

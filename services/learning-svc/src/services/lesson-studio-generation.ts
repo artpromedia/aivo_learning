@@ -39,6 +39,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { lessonSessions, lessonStudioAssignments, lessonStudioGenerations, lessonStudioReviews } from "@aivo/db";
 import { TUTOR_KEY_TO_SKU, type TutorKey } from "@aivo/billing-entitlements";
 import type { StudioCompletionRecord } from "./lesson-completion-effects.js";
+import { learnerHistoryWire } from "./lesson-learner-history.js";
 import { studioCurriculumColumns } from "./lesson-studio-provenance.js";
 import { overviewLevelForLessonCell, readStoredOverviewLevel } from "./lesson-overview-level.js";
 import { groundStudioResolution, studioClassGroundingContext, studioClassGroundingProvenance, studioGroundingPassages, type StudioClassGrounding } from "./studio-class-grounding.js";
@@ -483,6 +484,7 @@ function curriculumContextFor(ctx: StudioGenerationContext): Record<string, unkn
     instructionLanguage: instructionLanguageOf(ctx.resolved.context.language),
     // CC6: the Lesson Shell's unit, class-objective and class-source blocks.
     ...studioClassGroundingContext(ctx.classGrounding ?? null),
+    ...(ctx.resolved.server.learnerHistory ? { learner_history: learnerHistoryWire(ctx.resolved.server.learnerHistory) } : {}),
   };
 }
 

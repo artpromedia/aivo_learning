@@ -20,6 +20,7 @@
 import { createHash } from "node:crypto";
 import { and, asc, eq, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { learnerPlanTaskOccurrences, lessonReserveItems, lessonStudioAssignments, plusDaysIso, withTenantContext } from "@aivo/db";
+import { stableStringify } from "@aivo/lesson-shell";
 import { getSubjectsForTutor, type TutorKey } from "@aivo/billing-entitlements";
 import { resolveSessionAccess } from "@aivo/entitlement-runtime";
 import { compileLesson, LessonGenerationError, type StoredGeneratedLesson } from "./generated-studio-v1/index.js";
@@ -472,6 +473,9 @@ export async function serveStudioReserve(
       const stored = (item.qualityGateResult as { provenance?: { classGrounding?: unknown } } | null)?.provenance?.classGrounding;
       if (!studioReserveGroundingMatches(stored, grounding)) return "curriculum_changed";
       return !input.accept || input.accept(item);
+      const snapshot = (item.qualityGateResult as { resolvedPlan?: ResolvedStudioPlan } | null)?.resolvedPlan;
+      if (stableStringify(snapshot?.server?.learnerHistory ?? null) !==
+          stableStringify(input.resolved.server.learnerHistory ?? null)) return "plan_changed";
     },
   });
   if (!claimed) return null;

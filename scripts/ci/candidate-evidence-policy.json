@@ -801,6 +801,7 @@
                 "tests/cc5-instructional-target.test.ts": 7,
                 "tests/cc6-studio-class-grounding.test.ts": 10,
                 "tests/cc6-teacher-material.test.ts": 6,
+                "tests/lesson-video-learner-history.integration.test.ts": 4,
                 "tests/lesson-video-served-level.integration.test.ts": 4,
                 "tests/cc9-reserve-curriculum-check.test.ts": 10,
                 "tests/cc9-reserve-curriculum-events.test.ts": 10,

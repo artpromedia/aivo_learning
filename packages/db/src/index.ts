@@ -108,3 +108,4 @@ export * from "./staff-audit.js";
 export * from "./staff-audit-evidence.js";
 
 export * from "./family-erasure-scope.js";
+export * from "./lesson-history-misconceptions.js";

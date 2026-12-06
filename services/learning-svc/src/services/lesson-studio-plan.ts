@@ -49,7 +49,9 @@ import { ALL_SUBJECT_IDS, getSubjectMeta, getSubjectsForTutor, getTutorKeyForSub
 import { normalizeCurriculumSkillId, SERVING_GRAPHS, type Skill } from "@aivo/skill-graphs";
 import { breakDownTask, type TaskBreakdown } from "@aivo/executive-function";
 import { applyRequiredSupportFloor, resolveAccessLevel, type AccessPlan } from "@aivo/pedagogy";
-import { stableStringify } from "@aivo/lesson-shell";
+import { stableStringify, subjectFamilyKey } from "@aivo/lesson-shell";
+import type { LearnerHistoryForGeneration } from "@aivo/aivo-intelligence-contracts";
+import { learnerHistoryPriorEvidence, readLessonLearnerHistory } from "./lesson-learner-history.js";
 import { STUDIO_RESPONSE_MODES, type LessonErrorCode, type StudioResponseMode } from "@aivo/lesson-studio";
 import type { ModelLessonContext, TrustedLessonPlan } from "./generated-studio-v1/index.js";
 import type { GeneratedTool } from "./generated-studio-v1/model-kit/validate.js";
@@ -471,6 +473,7 @@ export interface ResolvedStudioPlan {
     /** D-08: the approved difficulty variation this plan applied, if any. */
     appliedVariation: Pick<ActiveAppliedVariation, "kind" | "recommendationId" | "servedBand" | "deferred"> | null;
     learnerContextFingerprint: string | null;
+    learnerHistory?: LearnerHistoryForGeneration | null;
   };
 }
 
@@ -937,6 +940,26 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     assets: authorizedAssets(planRecord.resources),
   };
 
+  // Reopening an accepted occurrence must keep its immutable content.
+  // A newly prepared occurrence is free to use the latest bounded history.
+  const levels = brainRow.masteryLevels as Record<string, unknown> | null;
+  const subjectMastery = levels?.[subjectFamilyKey(subject)];
+  const estimate = typeof subjectMastery === "number" ? subjectMastery
+    : (subjectMastery as { mastery?: unknown } | null)?.mastery;
+  const learnerHistory = assignment.authorizedGenerationId || options.recordPlacementMarker === false
+    ? null
+    : await readLessonLearnerHistory(db, {
+        tenantId,
+        learnerId,
+        subject,
+        enrolledBand: targets.gradeTarget,
+        fallbackMastery: typeof estimate === "number" && Number.isFinite(estimate)
+          ? Math.max(0, Math.min(1, estimate > 1 ? estimate / 100 : estimate))
+          : null,
+      });
+  const priorEvidence = planRecord.priorEvidence ??
+    (assignment.taskOccurrenceId && learnerHistory ? learnerHistoryPriorEvidence(learnerHistory) : null);
+
   const context: ModelLessonContext = {
     objective: objective.text,
     rubricCriteria: rubric.criteria.map((criterion) => criterion.text),
@@ -944,7 +967,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     language: planRecord.language ?? "English",
     supports,
     audienceBand: planRecord.audienceBand ?? audienceFor(targetGrade),
-    ...(planRecord.priorEvidence ? { priorEvidence: planRecord.priorEvidence } : {}),
+    ...(priorEvidence ? { priorEvidence } : {}),
     ...(planRecord.sourceMaterials?.length ? { sourceMaterials: planRecord.sourceMaterials.map((m) => ({ label: m.label, text: m.text })) } : {}),
   };
 
@@ -976,6 +999,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
         ? { kind: appliedVariation.kind, recommendationId: appliedVariation.recommendationId, servedBand: appliedVariation.servedBand, deferred: appliedVariation.deferred }
         : null,
       learnerContextFingerprint: learnerContext.fingerprint ?? null,
+      ...(learnerHistory ? { learnerHistory } : {}),
     },
   };
 }

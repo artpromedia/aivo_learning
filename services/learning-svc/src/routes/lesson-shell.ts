@@ -18,6 +18,7 @@
  * The lesson script + shell state live in lesson_sessions.session_data under
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
+import { enqueueLessonMisconception, readLessonLearnerHistory } from "../services/lesson-learner-history.js";
 import { assignmentPlannerTarget } from "../services/teacher-assignment-objective.js";
 import { initialTeachingVariantFor, realizeTeachingForLearner, resolveHomeworkInterestTheme, type TeachingRealizationReceipt } from "../services/teaching-personalization.js";
 import { emitTransferTrials, planCrossDomainForPrepare, type CrossDomainReceipt } from "../services/cross-domain-support.js";
@@ -4362,6 +4363,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .where(
             and(
               eq(lessonSessions.learnerId, learnerId),
+      const lessonHistoryFor = (skillId: string | undefined, enrolledBand: string) =>
+        readLessonLearnerHistory(db, {
+          tenantId,
+          learnerId,
+          subject: identity.subject,
+          enrolledBand,
+          fallbackMastery: reserveAssumeMastered.length === 0
+            ? generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId })
+            : undefined,
+        });
+
               gte(lessonSessions.startedAt, midnightUtc),
               sql`${lessonSessions.sessionData} -> 'lessonShell' -> 'openTopic' IS NOT NULL`,
             ),
@@ -4394,6 +4406,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           instructionContract: null,
           pinnedSources: [],
           readingDemand: adaptivePlan.accessPlan.readingDemand,
+        const openHistory = await lessonHistoryFor(undefined, adaptivePlan.targets.gradeTarget);
           brainContext: {
             learner_id: learnerId,
             tenant_id: tenantId,
@@ -4413,6 +4426,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           learningRouteLog.logger.warn(
             // Never the slug: it is the learner's typed topic, lowercased.
             { event: "open_topic_unavailable", learnerId, tutorSlug, reason },
+          learnerHistory: openHistory,
+          masteryTrend: openHistory?.masteryTrend,
             "open-topic lesson could not be generated",
           );
           return reply.code(503).send({
@@ -4784,11 +4799,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               brainContext: {
                 learner_id: learnerId,
                 tenant_id: tenantId,
+            const learnerHistory = await lessonHistoryFor(nextSkill.skillId, adaptivePlan.targets.gradeTarget);
                 access_plan: adaptivePlan.accessPlan,
               },
-              // D-B: masteryBySkill is family-keyed (never a skill id); read
-              // it, and the skill's own evidence, through the one helper.
-              currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: nextSkill.skillId }),
+              learnerHistory,
+              masteryTrend: learnerHistory?.masteryTrend,
               learnerContext: await generationLearnerContextFor!({ skillCode: nextSkill.skillId, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
             } as const;
             const certifiedEmpty = await resolveCertifiedTemplate(db, emptyCell, learningRouteLog.logger);
@@ -5068,7 +5083,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           selection.context.objectiveBinding === "bridge";
         // CC6: the teacher's material for the unit objective this lesson
         // teaches (off unless LEARNING_TEACHER_MATERIAL=on; [] on any failure).
-        const teacherMaterial = await fetchTeacherMaterial({ tenantId, contract: instructionContract });
+        const [teacherMaterial, learnerHistory] = await Promise.all([
+          fetchTeacherMaterial({ tenantId, contract: instructionContract }),
+          lessonHistoryFor(skillCode, targets.gradeTarget),
+        ]);
         const generationCell = {
             tutorSlug,
             subject: identity.subject,
@@ -5102,9 +5120,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               tenant_id: tenantId,
               access_plan: adaptivePlan.accessPlan,
             },
-            // D-B: masteryBySkill is family-keyed (never a skill id); read
-            // it, and the skill's own evidence, through the one helper.
-            currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: skillCode }),
+            learnerHistory,
+            masteryTrend: learnerHistory?.masteryTrend,
             learnerContext: await generationLearnerContextFor!({ skillCode, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
             // CR-E: the concept bundle's reviewed distinctions, corrections
             // and glossary, as quoted source material under its pinned id.
@@ -8713,6 +8730,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // reply was written for it; the id is recorded with the scaffold so
           // adult surfaces and the next plan can read what the answer showed.
           const misconceptionId = (outcome as { misconceptionId?: string }).misconceptionId;
+        const observedMisconception = subjectCheck?.misconceptionCode ??
+          ("misconceptionId" in outcome ? outcome.misconceptionId : null);
+        if (outcome.result === "incorrect" && observedMisconception && !practice &&
+            access.relationship === "self" && !rapidGuess && !isItemExposed(prior, step.id) &&
+            prior.attempts === 0 && Math.max(prior.hintLevel, body.hintsUsed) === 0) {
+          await enqueueLessonMisconception(tx, {
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            subject: row.subject,
+            sessionId,
+            skillId: stepConstructSkill,
+            code: observedMisconception,
+            evidenceId: verdictRow.id,
+            observedAt: isoOf(verdictRow.createdAt),
+            detectorVersion: subjectCheck ? "subject-checker/1" : "lesson-shell-answer/1",
+          });
+        }
+
           await recordShellEventStrict(tx, {
             ...scope,
             eventType: "scaffold_applied", stepId: step.id, clientEventId: `${attemptKey}${ATTEMPT_EVENT_SUFFIXES.scaffold}`,
