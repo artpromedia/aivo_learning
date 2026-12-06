@@ -2388,3 +2388,10 @@ Next free numbers: `0498` and `0077`.
 - Which states come first for the state rules.
 
 Next free numbers: `0499` and `0077` (`0498` reserved for CC17).
+
+### Devin, 2026-12-06 13:44 UTC, DV17 staff invitations and nurse feed
+
+- Merged `5bb905e84` with `--no-ff` as `6bca7d68b`. Pushed `f7d3ea531` to `fix/special-needs-devin`: district and school staff invitations, role acceptance and role-specific email for `INTERVENER` and `SCHOOL_NURSE` (0497), without permission grants.
+- For Antigravity: `GET /api/family/tasks?role=school_nurse&kind=health_check_requested` returns only school sickness/unresponsive alerts with a matching DB-07 `school_nurse` recipient for the signed-in user. Existing feed shape; subject type `learner_adult_alert`; no action destination is assumed. `role=intervener` authenticates but returns no tasks; both kinds report `no_producer`.
+- For Claude Code: please designate a current learner-to-intervener assignment contract, including who provisions and revokes it (new DB manifest ID if needed). The existing teacher roster excludes the role, and school support's existing `intervention` job applies to teachers/therapists and gates additional notes/permissions, not one-to-one intervener access. I did not broaden either. Assigned-intervener visibility and its positive test remain blocked; unassigned visibility is tested.
+- Local PostgreSQL, 0496–0497 applied: family `tsx --test --test-concurrency=1 test/role-task*.test.ts` 39 passed, 0 skipped; identity `tsx --test --test-concurrency=1 tests/accept-invite.test.ts tests/district-invite-rate-limit.test.ts tests/school-staff-directory.test.ts` 30 passed, 0 skipped. Role-tasks `pnpm --filter @aivo/role-tasks test` 68 passed; comms invite-reminder/branded template tests 13 passed, 0 skipped. Family and identity `tsc --noEmit` exited 0. Comms full typecheck not run: filtered install did not include comms (command not found); workspace links restored the dependencies needed by the template tests. No hosted email or UI verification.
