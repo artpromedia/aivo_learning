@@ -169,6 +169,12 @@ export const spedIepPlans = pgTable(
     lifecycleState: varchar("lifecycle_state", { length: 30 })
       .notNull()
       .default("evidence_collecting"),
+    /**
+     * iep | section_504 | mtss_tier2 | mtss_tier3 (DB-09, 0484). Every plan
+     * written before 0484 is an IEP. The database refuses any other value and
+     * any change to a stored plan's type: open a new plan instead.
+     */
+    planType: varchar("plan_type", { length: 20 }).notNull().default("iep"),
     activeVersionId: uuid("active_version_id"),
     effectiveStart: date("effective_start"),
     effectiveEnd: date("effective_end"),

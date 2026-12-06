@@ -3382,6 +3382,20 @@
       "when": 1795564800046,
       "tag": "0483_learner_trial_records",
       "breakpoints": true
+    },
+    {
+      "idx": 483,
+      "version": "7",
+      "when": 1795564800047,
+      "tag": "0484_sped_plan_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 484,
+      "version": "7",
+      "when": 1795564800048,
+      "tag": "0485_content_exclusion_vocabulary",
+      "breakpoints": true
     }
   ]
 }
