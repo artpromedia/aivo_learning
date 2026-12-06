@@ -24,6 +24,7 @@ const FILES = [
   "flows/learner-lesson-complete.yaml",
   "helpers/walk-lesson-fast.yaml",
   "helpers/drive-teaching-studio.yaml",
+  "helpers/drive-generated-studio.yaml",
   "helpers/settle-docked-lesson-control.yaml",
   "helpers/submit-lesson-band.yaml",
 ];
@@ -153,6 +154,35 @@ test("the walk tries the choices in turn: a wrong first pick is answered differe
     for (let i = 1; i < picks.length; i += 1) {
       // Two consecutive picks on one step are never the same choice.
       if (run.sim.taps[run.sim.taps.indexOf(picks[i]!) - 1] === picks[i - 1]) assert.notEqual(picks[i], picks[i - 1], device);
+    }
+  }
+});
+
+/**
+ * Mobile E2E run 47560151551 (android shard 1, both lesson flows): a
+ * generated Studio "mark" step held the walk for all 40 iterations. The
+ * walk answers it by position, moves its pick one option down after each
+ * "not yet", never sends the same pick twice, and leaves the step to
+ * lesson-next once the server takes the answer.
+ */
+test("the loop answers a generated Studio mark step by position and moves its pick after each not-yet", () => {
+  const cases: [Step, number][] = [
+    [{ kind: "generated", options: 3, correct: 0 }, 1],
+    // run 47560151551's step: three options, the third one right
+    [{ kind: "generated", options: 3, correct: 2 }, 3],
+    [{ kind: "generated", options: 5, correct: 4 }, 5],
+    // the server's ladder takes a second wrong answer and offers Next
+    [{ kind: "generated", options: 4, correct: 3, ladder: true }, 2],
+  ];
+  for (const [step, sends] of cases) {
+    for (const [device, platform, extra] of DEVICES) {
+      const where = `${JSON.stringify(step)} on ${device}`;
+      const run = walk({ steps: [{ kind: "teach" }, step, { kind: "choice", correct: 0 }], ...extra }, platform, "fast+loop");
+      assert.equal(run.failure, null, where);
+      assert.equal(run.screen.completed, true, `${where}: completed`);
+      assert.deepEqual(run.screen.wasted, [], `${where}: a tap could not act, or the same pick was sent again`);
+      assert.equal(run.screen.supportSheet, false, `${where}: a tap opened Support`);
+      assert.equal(run.sim.taps.filter((id) => id === "studio-send").length, sends, `${where}: one Send per pick`);
     }
   }
 });

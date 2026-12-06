@@ -15,6 +15,14 @@ import { useNavBadge } from "@mobile/navigation/navBadges";
 import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 import { navIntent } from "@mobile/routeParity";
 
+/**
+ * The nav registry's only web-handoff destination, written out so
+ * check-route-intent-contract can audit the CTA target. A new web-handoff row
+ * gets no intent until it is added here, and nav-review-queue-handoff.test.tsx
+ * fails until then.
+ */
+const REVIEW_QUEUE_PATH = "/teacher/review-queue";
+
 /** Resolve navigate options for a nav-registry item (B15 / RT-38). */
 function navOptionsFor(role: Role, item: NavItem) {
   if (item.id !== "web-handoff") return undefined;
@@ -23,10 +31,10 @@ function navOptionsFor(role: Role, item: NavItem) {
   const dest = nativeDestinations(resolvedRole).find(
     (d) => d.mobileScreen === "web-handoff" && d.nativeLabelKey === item.labelKey,
   );
-  return dest
+  return dest?.route === REVIEW_QUEUE_PATH
     ? {
         intent: navIntent({
-          canonicalPath: dest.route,
+          canonicalPath: REVIEW_QUEUE_PATH,
           role: resolvedRole,
           screen: "web-handoff",
         }),

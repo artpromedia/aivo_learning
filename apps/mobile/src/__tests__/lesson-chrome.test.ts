@@ -328,6 +328,48 @@ test("Maestro lesson walks drive a mounted teaching studio before the shell's ow
   }
 });
 
+/**
+ * Mobile E2E run 47560151551 (android shard 1): a generated Studio "mark"
+ * step held both lesson walks for all 40 iterations. Its controls were a
+ * switch-scan target around plain text, which no finger could press, and
+ * carried no contract ids. Every walk now answers it by position, between
+ * the teaching studio and the shell's own controls, and never by text.
+ */
+test("Maestro lesson walks answer a generated Studio task by positional contract ids", () => {
+  const helper = read("apps/mobile/.maestro/helpers/drive-generated-studio.yaml");
+  assert.match(helper, /when:\s*\n\s*visible:\s*\n\s*id: "generated-studio-workspace-native"/, "the helper is a no-op unless a generated Studio task is mounted");
+  for (const id of ["studio-option-0", "studio-tile-.*", "studio-revise", "studio-send"]) assert.ok(helper.includes(`id: "${id}"`), `the helper must use ${id}`);
+  assert.doesNotMatch(helper, /\btext:|inputText|correct/, "the walk picks by position; it never reads an option or names a right answer");
+  // Send is only ever tapped armed, and a pick moves only after the server's "not yet".
+  assert.match(helper, /- tapOn:\s*\n\s*id: "studio-send"\s*\n\s*enabled: true/);
+  assert.match(helper, /visible:\s*\n\s*id: "studio-revise"/);
+  const workspace = read("apps/mobile/src/components/lessonShellGeneratedActivity.tsx");
+  const surface = read("packages/studio-slices/src/native/StudioWorkSurface.tsx");
+  for (const id of ["studio-send", "studio-revise", "studio-hint", "studio-exit", "studio-start-fresh", "activity-send", "activity-skip", "activity-exit"]) {
+    assert.ok(workspace.includes(`testID="${id}"`), `the generated workspace must expose ${id}`);
+  }
+  assert.ok(surface.includes("testID={`studio-option-${index}`}"), "StudioWorkSurface must expose positional studio-option-<i> ids");
+  assert.ok(surface.includes("testID={`studio-tile-${studio.options.indexOf(o)}`}"), "StudioWorkSurface must expose positional studio-tile-<i> ids");
+  // A ScanTarget is a View with accessibility handlers only: a control built
+  // from one around plain Text cannot be pressed. Workspace controls are
+  // studio Actions (Pressables) that register with scanning instead.
+  assert.doesNotMatch(workspace, /<ScanTarget(?![^>]*asChild)[^>]*>\s*<Text/, "no workspace control may be a ScanTarget around Text");
+  const settle = read("apps/mobile/.maestro/helpers/settle-docked-lesson-control.yaml");
+  assert.ok(settle.includes("studio-send"), "Send is settled clear of the docked Support bar like every column-ending control");
+  assert.match(helper, /- runFlow:\s*\n\s*file: settle-docked-lesson-control\.yaml\s*\n\s*- tapOn:\s*\n\s*id: "studio-send"/, "the Send tap follows the settle");
+
+  for (const name of ["learner-lesson-complete", "learner-lesson-complete-recovery", "learner-lesson-lock"]) {
+    const flow = read(`apps/mobile/.maestro/flows/${name}.yaml`);
+    const calls = flow.match(/- runFlow:\s*\n\s*file: \.\.\/helpers\/drive-generated-studio\.yaml/g)?.length ?? 0;
+    assert.equal(calls, 1, `${name}: the generated Studio helper runs once per iteration`);
+    const call = flow.indexOf("../helpers/drive-generated-studio.yaml");
+    const teaching = flow.indexOf("../helpers/drive-teaching-studio.yaml");
+    const reveal = flow.indexOf('id: "lesson-root-step"\n', flow.indexOf("- repeat:"));
+    assert.ok(call > teaching, `${name}: after the teaching studio`);
+    assert.ok(call < reveal, `${name}: before the shell reveal and taps`);
+  }
+});
+
 test("all lesson walks submit native band controls initially and after a server retry", () => {
   for (const name of ["learner-lesson-complete", "learner-lesson-complete-recovery", "learner-lesson-lock"]) {
     const flow = read(`apps/mobile/.maestro/flows/${name}.yaml`);
@@ -397,7 +439,7 @@ test("lesson walks reveal Start through the shared helper, without a centring sc
  */
 test("iOS phone lesson walks settle column-ending controls clear of the docked Support bar before tapping", () => {
   const helper = read("apps/mobile/.maestro/helpers/settle-docked-lesson-control.yaml");
-  const controls = String.raw`"\(lesson-next\|lesson-advance\|band-check\|teaching-next\|teaching-your-turn\|teaching-check\|teaching-guided-next\|teaching-claim-yes\|teaching-reteach\|teaching-done\)"`;
+  const controls = String.raw`"\(lesson-next\|lesson-advance\|band-check\|teaching-next\|teaching-your-turn\|teaching-check\|teaching-guided-next\|teaching-claim-yes\|teaching-reteach\|teaching-done\|studio-send\)"`;
   assert.match(helper, /when:\s*\n\s*platform: iOS\s*\n\s*visible:\s*\n\s*id: "lesson-support-fab-slot"/);
   assert.match(
     helper,

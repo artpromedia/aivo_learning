@@ -6,7 +6,8 @@
  * phones report a control under the docked Support bar as visible.
  *
  * The ids are the app's own (lessonShell.tsx, TutorStage.tsx,
- * TeachingStudioNative.tsx, MathSceneStudioNative.tsx). The behaviour is the
+ * TeachingStudioNative.tsx, MathSceneStudioNative.tsx,
+ * lessonShellGeneratedActivity.tsx and studio-slices' StudioWorkSurface). The behaviour is the
  * documented contract of those components, reduced to what a walk can see.
  */
 import type { Element, Screen } from "./maestro-sim.ts";
@@ -21,6 +22,13 @@ export type Step =
   /** BalanceAlgebraNative: Check stays disabled until `units` ones are removed */
   | { kind: "balance"; units: number }
   | { kind: "studio"; beats: number; reteachBeats: number; task: "fraction" | "scene"; correct?: number }
+  /**
+   * A generated Studio "mark" task (lessonShellGeneratedActivity.tsx): pick
+   * options, Send. A wrong answer keeps the step ("Change my answer" shows,
+   * Send arms again); with `ladder` the server advances after a second wrong
+   * answer, as it does for shell choices.
+   */
+  | { kind: "generated"; options: number; correct: number; ladder?: boolean }
   | { kind: "unknown" }
   | { kind: "error" };
 
@@ -53,6 +61,9 @@ export class LessonScreen implements Screen {
   solved = false;
   hinted = false;
   increments = 0;
+  /** generated Studio: the options picked now, and every pick already sent */
+  picked = new Set<number>();
+  sent: string[] = [];
   completed = false;
   supportSheet = false;
   /** taps that landed on a control that could not act */
@@ -102,6 +113,7 @@ export class LessonScreen implements Screen {
     this.later(400, () => {
       this.index += 1;
       this.attempts = 0; this.beat = 0; this.parts = new Set(); this.solved = false; this.hinted = false; this.increments = 0;
+      this.picked = new Set(); this.sent = [];
       this.enter();
     }, now);
   }
@@ -188,6 +200,18 @@ export class LessonScreen implements Screen {
       case "studio":
         this.studio(step, out, push);
         break;
+      case "generated": {
+        const open = this.phase === "ask" || this.phase === "retry";
+        out.push({ id: "generated-studio-workspace-native", y: 150 });
+        for (let i = 0; i < step.options; i += 1) out.push({ id: `studio-option-${i}`, enabled: open, selected: this.picked.has(i), y: 200 + i * 50 });
+        if (this.phase !== "ask") out.push({ id: "studio-revise", y: 460 });
+        push(this.ending("studio-send", open && this.picked.size > 0));
+        if (this.phase === "feedback") {
+          push(this.ending("lesson-next"));
+          if (this.opts.finishArmed && lastFeedback) out.push({ id: "lesson-finish-armed", y: 10 });
+        }
+        break;
+      }
       case "unknown":
         out.push({ id: "lesson-some-new-control", y: 300 });
         break;
@@ -301,6 +325,23 @@ export class LessonScreen implements Screen {
       if (id === "band-check") return this.later(latency, () => this.enter("feedback"), now);
     }
     if (id === "lesson-next" && (this.phase === "feedback" || this.phase === "handback")) return this.nextStep(now);
+    if (step.kind === "generated" && (this.phase === "ask" || this.phase === "retry")) {
+      const option = /^studio-option-(\d+)$/.exec(id);
+      if (option) {
+        const n = Number(option[1]);
+        if (this.picked.has(n)) this.picked.delete(n); else this.picked.add(n);
+        return;
+      }
+      if (id === "studio-send" && this.picked.size > 0) {
+        const pick = [...this.picked].sort().join(",");
+        // The same work sent again is a tap that cannot change the verdict.
+        if (this.sent.includes(pick)) this.wasted.push("studio-send (same work again)");
+        this.sent.push(pick);
+        this.attempts += 1;
+        const right = this.picked.size === 1 && this.picked.has(step.correct);
+        return this.later(latency, () => this.enter(right || (step.ladder && this.attempts > 1) ? "feedback" : "retry"), now);
+      }
+    }
     if (step.kind === "studio") {
       const go = (phase: Phase) => { this.beat = 0; this.parts = new Set(); this.solved = false; this.hinted = false; this.enter(phase); };
       if ((this.phase === "model" || this.phase === "reteach") && id === "teaching-next") { this.beat += 1; return; }
