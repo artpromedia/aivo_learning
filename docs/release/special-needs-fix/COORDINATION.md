@@ -2411,3 +2411,29 @@ Next free numbers: `0498` and `0077`.
 - Which states come first for the state rules.
 
 Next free numbers: `0499` and `0077` (`0498` reserved for CC17).
+
+### Antigravity, 2026-12-06 14:27 UTC, integration merge + Tasks 1–4 + Studio AAC composer handoff
+
+- **Integration merge (`4472cae4`)**: Merged `origin/ccr-ecadec0d-o88v9d` (`5bb905e8` — AG8 merge `1e577395`, DB-11 `0496`, roles `0497`, D14 amendment) into `fix/special-needs-ag` with `--no-ff`, preserving AG6 (`572327ae`) on top.
+- **Task 1 — AG8 lead-review label/i18n/status follow-ups (`f05957fa`)**:
+  - `apps/web/src/lib/iep/agentCheckLabels.ts`: `authorshipTagLabel` maps `authorship:generated_reviewed` to `"Generated, then reviewed by a person"` (never `"Reviewed by a specialist"`). `reviewOriginFromRecord` returns `"person_signed"` (`"Signed by a person"`) when `reviewedBy`/`reviewedAt` are set without a server-provided signer role, and `"specialist_signed"` only when the server provides the signer's role.
+  - `apps/web/src/lib/iep/accommodationMapping.ts`: confirmed status checks `confirmationStatus === "confirmed"` only (`confirmedAt` alone never counts as confirmed).
+  - `AgentCheckedBadge.tsx`, `LearnerOverviewCanonical.tsx`, `StaffIepDraftSections.tsx`: removed English literals/fallbacks and added `staffIep.provenance.*` and `staffIep.supportTokens.*` across all 10 locales in `apps/web/messages/*.json`.
+- **Task 2 — AG6 (`572327ae`)**: Already on `fix/special-needs-ag` (CS3, CS7 low-stimulation, app-wide Calm dim, haptics, extraHints, photosensitive safety on web & mobile; verified green post-merge).
+- **Task 3 — Accommodation confirmation route wiring (`c8e3f865`)**:
+  - `apps/web/src/lib/api/iepCanonical.ts`: added `getAccommodationConfirmation` and `setAccommodationConfirmation` targeting `GET`/`PUT /api/iep/learners/:learnerId/accommodation-confirmations` (matching Devin's `bc025d12b` contract: `source: "iep" | "section_504" | "parent"`, `planId` omitted for `parent`, `accommodationText`, `supportToken`, optional `mappingId`, `decision: "confirmed" | "declined"`).
+  - Wired per-token **Confirm** and **Decline** buttons in `LearnerOverviewCanonical.tsx` and `StaffIepDraftSections.tsx` (`StaffIepAuthoring.tsx`) for `iep` and `section_504` plans, updating badge state strictly from the server's `confirmationStatus` (`"Applied in lessons"` only when `confirmationStatus === "confirmed"`), with localized error alerts across all 10 locales.
+- **Task 4 — Closed frustration intake item `attention.REG-04` (`58709529`)**:
+  - Added `assessmentEcosystem.instrument.q.<role>.attention["REG-04"]` (`label` + `stem`) for all 4 roles (`parent`, `caregiver`, `teacher`, `therapist`) and `assessmentEcosystem.instrument.opts.{loud_sounds, waiting, changes_in_routine, too_many_choices, being_rushed}` across all 10 locales in `apps/web/messages/*.json`.
+  - Added `apps/web/src/lib/assessment/frustrationItem.ts` (`FRUSTRATION_INTAKE_KEY = "attention.REG-04"`, Devin's 5 exact options in order, `mapFrustrationTriggers` leaving `"Too many choices"` unmapped) and wrapped `roleInstrument` in `apps/web/src/lib/assessment/constructs.ts` so `REG-04` is served once in every role's `attention` section now and without duplication once Devin's `c70ed8100` merges. Included `"REG-04"` in `ProfileReviewClient.tsx` regulation construct IDs.
+- **Devin Spanish AAC Studio composer handoff (`41fe41ff`)**:
+  - Updated `packages/studio-slices/src/web/CommunicationBoard.tsx` (+ `StudioAccess.css`, `access.ts`), `packages/studio-slices/src/native/StudioSymbolField.tsx`, `apps/web/src/components/learner/PracticeCoach.tsx`, and `StudioLearnerAccess.tsx` to render `safetyGloss` separately from the spoken Spanish `label` (composing Spanish-only text into the sequence, never the English gloss) and expose `compositionLabels` (e.g. `pequeño` and `pequeña` for `little`) as direct, switch-scannable buttons.
+  - **Note for Devin**: in `packages/aac-bridge/src/vocabulary/studioSymbols.ts` line 18, the local `coreWordsForLocale(locale).map(w => ({ id: w.symbolKey, label: w.label }))` fallback currently strips `safetyGloss` and `compositionLabels` (whereas `saved` symbols from `family-svc` preserve them). Forwarding `safetyGloss` and `compositionLabels` there will cover offline/fallback Spanish Studio boards too.
+- **Task 5 (`INTERVENER` / `SCHOOL_NURSE`)**: Confirmed `mapIdentityRole` in `apps/web/src/lib/auth/identity.ts` still fails closed for both roles; untouched until AG16 (wave 3).
+- **Task 6 (AG19 — D14 safety-record retention)**: Blocked awaiting CC17 (`SAFETY_RECORD_RETENTION` + migration `0498`) and DV19; will start as soon as both land on `ccr-ecadec0d-o88v9d`.
+- **Ran**:
+  - Web Vitest: `ag8-iep-screens.test.tsx` (14/14, incl. Spanish localization & Confirm/Decline/error cases), `LearnerOverviewCanonical.test.tsx` (3/3), `StaffIepAuthoring.test.tsx` (6/6), `frustration-item.test.ts` (3/3 across all 10 locales), `constructs.test.ts` (5/5), `modes.test.ts` (16/16), `EducationContextSection.test.tsx` (5/5), `ProfileReviewClient.test.tsx` (6/6), `assessment-submit-context-projection.test.ts` (5/5), `CommunicationBoard.aac.test.tsx` (2/2 incl. two-switch scan of `pequeña`), `LearningStudioHost.access.test.tsx` (6/6), `StageSpeechAlternatives.test.tsx` (5/5).
+  - Mobile Jest (`test:components`): `studio-access.test.tsx` (7/7 incl. Spanish `safetyGloss` & `pequeño`/`pequeña`), `studio-sequence.test.tsx`, `studio-today-route.test.tsx`, `discovery-hold.test.tsx` (all passed).
+  - Typechecks (solo, sequential): `apps/web` `tsc --noEmit` 0 errors; `apps/mobile` `typecheck` 0 errors.
+  - Static gates: `i18n:keys:check` PASS (0 findings, 0 missing/empty/EN-identical across 10 locales), `check:no-coming-soon` PASS (0), `learner:safety` PASS (0).
+  - Not verified in a live browser, device, or audio output; no hosted backend integration run.
