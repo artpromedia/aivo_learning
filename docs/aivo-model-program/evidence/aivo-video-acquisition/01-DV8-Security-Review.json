@@ -1,354 +1,354 @@
 {
-  "title": "DV8 Evaluation Review: Security",
-  "reviewId": "DV8-SEC-22c253704188",
-  "reviewer": "Nnamdi Uzokwe",
-  "role": "Security",
-  "dateUtc": "2026-12-06",
-  "repository": "artpromedia/aivo_learning",
-  "branch": "fix/lesson-video-runpod-provisioning",
-  "commit": "22c25370418841f1b622371008143dc772159d76",
-  "scope": "My model approval covers the six snapshots listed below. The off-pod verification design has a separate Security sign-off.",
-  "modelReviewStatus": "security_reviewed",
-  "decision": {
-    "scope": "Six model snapshots for DV8 evaluation",
-    "outcome": "Approved",
-    "statement": "I approve the six listed snapshots for DV8 evaluation at the security_reviewed stage. My approval is limited to their recorded snapshot IDs and weights digests.",
-    "validity": "The six signed model records specify no expiration date. Any change to a snapshot or its weights requires a new review.",
-    "scopeLimit": "This decision covers the listed model snapshots only. GPU spending and pod launch require separate authorization."
-  },
-  "authorizesKeyExposure": false,
-  "authorizesPodLaunch": false,
-  "keyException": {
-    "status": "superseded",
-    "required": false,
-    "policyOwnerOverrideRequired": false,
-    "reason": "Option 2 keeps V4 on the Vault host. The evaluation pod receives no receipt key. No key exception, exception signature or exception expiry applies."
-  },
-  "verificationDesign": {
-    "option": 2,
-    "method": "Off-pod signature verification",
-    "receiptKeyOnPod": false,
-    "securitySignOff": {
-      "status": "pending",
-      "role": "Security",
-      "statementForSignature": "I approve option 2 for DV8 evaluation of the six listed snapshots at commit 22c25370418841f1b622371008143dc772159d76. V4 remains on the Vault host. I require the operator to verify all six signed approval chains there and deliver the resulting document digests through a trusted configuration channel. The evaluation pod must reject unapproved documents and mismatched model files. I authorize no receipt key on the pod.",
-      "signedAtUtc": null,
-      "signatureReference": null
-    },
-    "vaultHost": "aivo-app1",
-    "attestationScript": "ml/scripts/attest_video_ladders.py",
-    "attestationStatus": "No completed Vault-host attestation with the real key was supplied.",
-    "requiredDocumentCount": 6,
-    "workerDocumentDigestVariables": {
-      "base": "AIVO_VIDEO_SNAPSHOT_DOCUMENT_DIGEST",
-      "highNoiseAdapter": "AIVO_VIDEO_LORA_HIGH_DOCUMENT_DIGEST",
-      "lowNoiseAdapter": "AIVO_VIDEO_LORA_LOW_DOCUMENT_DIGEST"
-    },
-    "mapping": "Use the I2V base and its high- and low-noise adapters together. Use the separate T2V set for T2V. Each run uses three document digests from the verified set of six.",
-    "digestSource": "Use the documentDigest values from the verified Vault-host output. The model weights, manifest and approval payload hashes in this review identify different data."
-  },
-  "beforeLaunch": [
-    "Record Security sign-off on the off-pod design for this revision.",
-    "On aivo-app1, verify all six approval documents using the Vault-host script. Match every candidate, snapshot ID and weights digest to this review. Preserve the verified output and transfer the six document digests through trusted configuration.",
-    "Review and merge PR #554, then build the worker image. Verify its immutable digest, signature, provenance, software bill of materials and vulnerability scan.",
-    "Obtain separate GPU spending approval within the existing USD 100 cap."
-  ],
-  "pullRequest": "https://github.com/artpromedia/aivo_learning/pull/554",
-  "whatIReviewed": {
-    "reviewPacket": {
-      "checked": true,
-      "path": "docs/aivo-model-program/evidence/aivo-video-acquisition/REVIEW-PACKET.md"
-    },
-    "evidenceFolder": {
-      "checked": true,
-      "url": "https://github.com/artpromedia/aivo_learning/tree/22c25370418841f1b622371008143dc772159d76/docs/aivo-model-program/evidence/aivo-video-acquisition/",
-      "contents": [
-        "evidence/dv6.log",
-        "Acquisition, verification and offline verification JSON logs for all six models.",
-        "Comparison of 00-snapshot.json, 01-security.json and 02-legal.json for each model."
-      ]
-    },
-    "videoWorkerTemplateAndImagePlan": {
-      "checked": true,
-      "paths": [
-        "infra/runpod/templates/README.md",
-        "infra/runpod/templates/video-worker.json",
-        "docker/Dockerfile.video-worker",
-        ".github/workflows/model-video-image-supply-chain.yml"
-      ]
-    },
-    "other": [
-      "ml/approvals/signing-policy.json",
-      "ml/runtime/video_startup.py",
-      "ml/runtime/video_worker.py",
-      "ml/runtime/video_backend.py",
-      "ml/evals/lesson_video/README.md",
-      "ml/src/aivo_ml/acquisition/approvals.py",
-      "ml/src/aivo_ml/acquisition/cache.py",
-      "ml/src/aivo_ml/acquisition/receipts.py",
-      "ml/scripts/attest_video_ladders.py",
-      "ml/runtime/tests/test_video_worker.py",
-      "ml/src/aivo_ml/acquisition/weights_validation.py",
-      "docs/release/lesson-video-fix/RUNPOD-HANDOFF.md"
-    ],
-    "limits": "The review of repository records and source code did not include running the Vault-host script with V4, independently authenticating the HMACs, rehashing the model binaries or testing a live pod.",
-    "designChange": "https://github.com/artpromedia/aivo_learning/commit/22c25370418841f1b622371008143dc772159d76"
-  },
-  "artifactsCovered": [
-    {
-      "model": "wan-video",
-      "variant": "I2V base",
-      "snapshotId": "snap-183cf8c15f73c422",
-      "covered": true,
-      "weightsDigest": "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c",
-      "upstream": "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
-      "revision": "596658fd9ca6b7b71d5057529bbf319ecbc61d74",
-      "fileCount": 42,
-      "fileManifestDigest": "sha256:626b03340b6a40ce99d22e3c6df394ee925eddfb3ff6291adab72024c31d6e81",
-      "acquisitionHashCheck": "passed",
-      "offlineCheck": "PASS",
-      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video/01-security.json",
-      "recordedDecisionAtUtc": "2026-12-06T17:12:37Z",
-      "approvalPayloadSha256": "sha256:1a8989da7c10c227a204a470d7e00296776608a456763ff10e778310b749cc8e"
-    },
-    {
-      "model": "wan-video-lora-i2v-high",
-      "variant": "I2V high-noise LoRA",
-      "snapshotId": "snap-24dd46f266eadb23",
-      "covered": true,
-      "weightsDigest": "sha256:88bfe115427e4fc71029a4664a3ee4a56970077c79fdb615e3ef88184d28201c",
-      "upstream": "lightx2v/Wan2.2-Lightning",
-      "revision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
-      "baseSnapshotId": "snap-183cf8c15f73c422",
-      "fileCount": 2,
-      "fileManifestDigest": "sha256:1f9016ee7dd30ce21370dd21e552ef02f2f5cc28eaa6a5de8e0b4a544480ecf8",
-      "acquisitionHashCheck": "passed",
-      "offlineCheck": "PASS",
-      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-i2v-high/01-security.json",
-      "recordedDecisionAtUtc": "2026-12-06T17:12:52Z",
-      "approvalPayloadSha256": "sha256:8f52ed196bbe7206c4962324b1bda9811b7b36514a785fd3ecdc4d868eb7f800"
-    },
-    {
-      "model": "wan-video-lora-i2v-low",
-      "variant": "I2V low-noise LoRA",
-      "snapshotId": "snap-799602bbb792c2dc",
-      "covered": true,
-      "weightsDigest": "sha256:611bc55fa970045ae64682de54c34b2ea0340062d32b54c1950a47b22cbdc85a",
-      "upstream": "lightx2v/Wan2.2-Lightning",
-      "revision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
-      "baseSnapshotId": "snap-183cf8c15f73c422",
-      "fileCount": 2,
-      "fileManifestDigest": "sha256:df785b2d8e7a6f692e1ccba29e4cbd1636552822d67fd52ee05c7f60f19a60c1",
-      "acquisitionHashCheck": "passed",
-      "offlineCheck": "PASS",
-      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-i2v-low/01-security.json",
-      "recordedDecisionAtUtc": "2026-12-06T17:12:57Z",
-      "approvalPayloadSha256": "sha256:0b56061f3e65c862690ea0d2da84c88572d27127fea4b5a15250224b47c87777"
-    },
-    {
-      "model": "wan-video-t2v",
-      "variant": "T2V base",
-      "snapshotId": "snap-d31041695b0dee57",
-      "covered": true,
-      "weightsDigest": "sha256:36c82a1d77846181699263ea9702a7a54bd92e60749f8fd5affedaad61e0413e",
-      "upstream": "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
-      "revision": "5be7df9619b54f4e2667b2755bc6a756675b5cd7",
-      "fileCount": 42,
-      "fileManifestDigest": "sha256:24f3c8f50a075f822a2ae6c7e4a808a89ce8deef034a0b747ee0ba22ab9d580e",
-      "acquisitionHashCheck": "passed",
-      "offlineCheck": "PASS",
-      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-t2v/01-security.json",
-      "recordedDecisionAtUtc": "2026-12-06T17:13:01Z",
-      "approvalPayloadSha256": "sha256:b55339f7c9be18ba4ae50e7248f88e1320925ce361834a40ecf77afa39063571"
-    },
-    {
-      "model": "wan-video-lora-t2v-high",
-      "variant": "T2V high-noise LoRA",
-      "snapshotId": "snap-0528bc45119d11b5",
-      "covered": true,
-      "weightsDigest": "sha256:366c9b11a3ce496a3ffeccadf64c1f5823b0681b7aef86d741ae06b090afd1d3",
-      "upstream": "lightx2v/Wan2.2-Lightning",
-      "revision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
-      "baseSnapshotId": "snap-d31041695b0dee57",
-      "fileCount": 2,
-      "fileManifestDigest": "sha256:3cb3c506899fb9c477e2740129630cdf6f7af5ef9dda21b5c761d9bb020b5e96",
-      "acquisitionHashCheck": "passed",
-      "offlineCheck": "PASS",
-      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-t2v-high/01-security.json",
-      "recordedDecisionAtUtc": "2026-12-06T17:13:04Z",
-      "approvalPayloadSha256": "sha256:4f84e35b8773d874af8b9b4eb52cf3e1cda2e3b495153817f292d89a5e4cf722"
-    },
-    {
-      "model": "wan-video-lora-t2v-low",
-      "variant": "T2V low-noise LoRA",
-      "snapshotId": "snap-93b0ba5128791163",
-      "covered": true,
-      "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f",
-      "upstream": "lightx2v/Wan2.2-Lightning",
-      "revision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
-      "baseSnapshotId": "snap-d31041695b0dee57",
-      "fileCount": 2,
-      "fileManifestDigest": "sha256:96eb41b6e1875b741dd07f58b965187e08c499ae111a4fde21a6e18bcdf97fae",
-      "acquisitionHashCheck": "passed",
-      "offlineCheck": "PASS",
-      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-t2v-low/01-security.json",
-      "recordedDecisionAtUtc": "2026-12-06T17:13:10Z",
-      "approvalPayloadSha256": "sha256:7237aeb5ad6c9bcad77606aea25061f295a01d70cfe5bace90c5199e1c8eec07"
-    }
-  ],
-  "findings": [
-    "I base my decision on the six acquisition records and their verification results. All six report matching file hashes. The 92 manifest entries include 60 safetensors files and no listed Python or pickle-family files.",
-    "The six manifest digests, aggregate weight digests and model-card digests match the recorded metadata. Each high- and low-noise adapter references the correct base snapshot. All twelve approval payload hashes match their records.",
-    "The offline checks passed with sockets disabled and remote code disallowed. They covered configuration and safetensors headers. They do not establish GPU performance or runtime safety.",
-    "The Vault-host script verifies the approval chain before it returns the SHA-256 digest of the exact document bytes. It rejects an empty key or an ineligible approval chain.",
-    "The evaluation worker rejects environment variable names containing RECEIPT_KEY. It checks each document digest, the approval sequence, the base and adapter pairing, and the model files. The production path still requires verified signatures.",
-    "The worker trusts the expected digest supplied by the operator. Keep that configuration separate from the writable model store and protect it against substitution.",
-    "The worker hashes the document and then reopens it to parse it. If another writer can change the file between reads, the worker could parse different bytes. Use immutable storage or parse the same bounded byte buffer that was hashed.",
-    "The new unit test uses simulated approval and file checks. It covers missing and incorrect document digests, a matching digest, rejection of a receipt key and the production signature requirement. It does not establish that the six real documents passed Vault verification."
-  ],
-  "roleSpecificQuestions": {
-    "verificationOption": 2,
-    "verificationMethod": "Verify the signatures on the Vault host. Send only the resulting document digests to the evaluation pod through trusted configuration.",
-    "otherSecurityRequirements": [
-      "Start the worker with --evaluation-only. Confirm that it binds to 127.0.0.1, publishes no public ports and cannot make outbound network connections.",
-      "Run the signed image as a non-root user. Mount the approved documents and model files read-only. Ensure no other writer can replace the documents during verification.",
-      "Keep all receipt keys off the pod, including its environment, images, mounted files and logs.",
-      "Stop on any missing or mismatched digest, invalid approval chain or incorrect adapter pairing. Do not fall back to placing V4 on the pod.",
-      "Use synthetic test inputs, restrict access to evaluation outputs and record pod shutdown."
-    ]
-  },
-  "notCoveredByThisReview": [
-    "GPU spend",
-    "Production serving",
-    "Tutor or reasoner integration"
-  ],
-  "references": [
-    {
-      "title": "DV8 verification design and runtime changes",
-      "url": "https://github.com/artpromedia/aivo_learning/commit/22c25370418841f1b622371008143dc772159d76"
-    },
-    {
-      "title": "DV8 review packet",
-      "url": "https://github.com/artpromedia/aivo_learning/blob/22c25370418841f1b622371008143dc772159d76/docs/aivo-model-program/evidence/aivo-video-acquisition/REVIEW-PACKET.md"
-    }
-  ],
-  "signOff": {
-    "name": "Nnamdi Uzokwe",
-    "role": "Security",
-    "dateUtc": "2026-12-06",
-    "scope": "The six individual model approvals below. Each signature covers its original payload only.",
-    "signatureFormat": "HMAC-SHA256 v4",
-    "payloadDigestsMatched": true,
-    "macsIndependentlyVerified": false,
-    "signedModelRecords": [
-      {
-        "decidedAt": "2026-12-06T17:12:37Z",
-        "fromState": "metadata_unverified",
-        "rationale": "I2V A14B base (Wan-AI/Wan2.2-I2V-A14B-Diffusers @ 596658fd9ca6b7b71d5057529bbf319ecbc61d74). The snapshot holds 42 files (126.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked component configuration and safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
-        "reviewKind": "security",
-        "reviewer": "Nnamdi Uzokwe",
-        "signature": {
-          "alg": "hmac-sha256",
-          "keyVersion": 4,
-          "payloadSha256": "sha256:1a8989da7c10c227a204a470d7e00296776608a456763ff10e778310b749cc8e",
-          "signature": "a3597d5d14a67b2432bef8df1a875e68c5a2992161962d6fc10599f2a5cc90cb",
-          "signedAt": "2026-12-06T17:12:37Z",
-          "signer": "Nnamdi Uzokwe"
-        },
-        "snapshotId": "snap-183cf8c15f73c422",
-        "toState": "security_reviewed",
-        "weightsDigest": "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c"
-      },
-      {
-        "decidedAt": "2026-12-06T17:12:52Z",
-        "fromState": "metadata_unverified",
-        "rationale": "I2V high-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
-        "reviewKind": "security",
-        "reviewer": "Nnamdi Uzokwe",
-        "signature": {
-          "alg": "hmac-sha256",
-          "keyVersion": 4,
-          "payloadSha256": "sha256:8f52ed196bbe7206c4962324b1bda9811b7b36514a785fd3ecdc4d868eb7f800",
-          "signature": "71195c9283ab3a0bda68589173c3cb1805804133b6961bbc14676d076b6b7933",
-          "signedAt": "2026-12-06T17:12:52Z",
-          "signer": "Nnamdi Uzokwe"
-        },
-        "snapshotId": "snap-24dd46f266eadb23",
-        "toState": "security_reviewed",
-        "weightsDigest": "sha256:88bfe115427e4fc71029a4664a3ee4a56970077c79fdb615e3ef88184d28201c"
-      },
-      {
-        "decidedAt": "2026-12-06T17:12:57Z",
-        "fromState": "metadata_unverified",
-        "rationale": "I2V low-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
-        "reviewKind": "security",
-        "reviewer": "Nnamdi Uzokwe",
-        "signature": {
-          "alg": "hmac-sha256",
-          "keyVersion": 4,
-          "payloadSha256": "sha256:0b56061f3e65c862690ea0d2da84c88572d27127fea4b5a15250224b47c87777",
-          "signature": "3663d7e739b601efd5781f6ecd8c1e7bec6014f1301e2690ccdf7631a1749a67",
-          "signedAt": "2026-12-06T17:12:57Z",
-          "signer": "Nnamdi Uzokwe"
-        },
-        "snapshotId": "snap-799602bbb792c2dc",
-        "toState": "security_reviewed",
-        "weightsDigest": "sha256:611bc55fa970045ae64682de54c34b2ea0340062d32b54c1950a47b22cbdc85a"
-      },
-      {
-        "decidedAt": "2026-12-06T17:13:01Z",
-        "fromState": "metadata_unverified",
-        "rationale": "T2V A14B base (Wan-AI/Wan2.2-T2V-A14B-Diffusers @ 5be7df9619b54f4e2667b2755bc6a756675b5cd7). The snapshot holds 42 files (126.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked component configuration and safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
-        "reviewKind": "security",
-        "reviewer": "Nnamdi Uzokwe",
-        "signature": {
-          "alg": "hmac-sha256",
-          "keyVersion": 4,
-          "payloadSha256": "sha256:b55339f7c9be18ba4ae50e7248f88e1320925ce361834a40ecf77afa39063571",
-          "signature": "0dc356d40bf1eff8b69e683a16f11d827f776e7b1530555c320c4d065e68c642",
-          "signedAt": "2026-12-06T17:13:01Z",
-          "signer": "Nnamdi Uzokwe"
-        },
-        "snapshotId": "snap-d31041695b0dee57",
-        "toState": "security_reviewed",
-        "weightsDigest": "sha256:36c82a1d77846181699263ea9702a7a54bd92e60749f8fd5affedaad61e0413e"
-      },
-      {
-        "decidedAt": "2026-12-06T17:13:04Z",
-        "fromState": "metadata_unverified",
-        "rationale": "T2V high-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
-        "reviewKind": "security",
-        "reviewer": "Nnamdi Uzokwe",
-        "signature": {
-          "alg": "hmac-sha256",
-          "keyVersion": 4,
-          "payloadSha256": "sha256:4f84e35b8773d874af8b9b4eb52cf3e1cda2e3b495153817f292d89a5e4cf722",
-          "signature": "0bebeb5003cfd2459fb8d53737f93cf266a35adc0b5025d7b73f419e08331304",
-          "signedAt": "2026-12-06T17:13:04Z",
-          "signer": "Nnamdi Uzokwe"
-        },
-        "snapshotId": "snap-0528bc45119d11b5",
-        "toState": "security_reviewed",
-        "weightsDigest": "sha256:366c9b11a3ce496a3ffeccadf64c1f5823b0681b7aef86d741ae06b090afd1d3"
-      },
-      {
-        "decidedAt": "2026-12-06T17:13:10Z",
-        "fromState": "metadata_unverified",
-        "rationale": "T2V low-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
-        "reviewKind": "security",
-        "reviewer": "Nnamdi Uzokwe",
-        "signature": {
-          "alg": "hmac-sha256",
-          "keyVersion": 4,
-          "payloadSha256": "sha256:7237aeb5ad6c9bcad77606aea25061f295a01d70cfe5bace90c5199e1c8eec07",
-          "signature": "ecace8eedf4a0ecd1a91d0c5f4ba8bca38a140eb4f0eda064ca9f372b2f2941d",
-          "signedAt": "2026-12-06T17:13:10Z",
-          "signer": "Nnamdi Uzokwe"
-        },
-        "snapshotId": "snap-93b0ba5128791163",
-        "toState": "security_reviewed",
-        "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f"
-      }
-    ]
-  }
+    "title":  "DV8 Evaluation Review: Security",
+    "reviewId":  "DV8-SEC-22c253704188",
+    "reviewer":  "Nnamdi Uzokwe",
+    "role":  "Security",
+    "dateUtc":  "2026-12-06",
+    "repository":  "artpromedia/aivo_learning",
+    "branch":  "fix/lesson-video-runpod-provisioning",
+    "commit":  "04b6d2b6f87bc91696e8833e727463268d14e823",
+    "scope":  "My model approval covers the six snapshots listed below. The off-pod verification design has a separate Security sign-off.",
+    "modelReviewStatus":  "security_reviewed",
+    "decision":  {
+                     "scope":  "Six model snapshots for DV8 evaluation",
+                     "outcome":  "Approved",
+                     "statement":  "I approve the six listed snapshots for DV8 evaluation at the security_reviewed stage. My approval is limited to their recorded snapshot IDs and weights digests.",
+                     "validity":  "The six signed model records specify no expiration date. Any change to a snapshot or its weights requires a new review.",
+                     "scopeLimit":  "This decision covers the listed model snapshots only. GPU spending and pod launch require separate authorization."
+                 },
+    "authorizesKeyExposure":  false,
+    "authorizesPodLaunch":  false,
+    "keyException":  {
+                         "status":  "superseded",
+                         "required":  false,
+                         "policyOwnerOverrideRequired":  false,
+                         "reason":  "Option 2 keeps V4 on the Vault host. The evaluation pod receives no receipt key. No key exception, exception signature or exception expiry applies."
+                     },
+    "verificationDesign":  {
+                               "option":  2,
+                               "method":  "Off-pod signature verification",
+                               "receiptKeyOnPod":  false,
+                               "securitySignOff":  {
+                                                       "status":  "signed",
+                                                       "role":  "Security",
+                                                       "statementForSignature":  "I approve option 2 for DV8 evaluation of the six listed snapshots at commit 04b6d2b6f87bc91696e8833e727463268d14e823. V4 remains on the Vault host. I require the operator to verify all six signed approval chains there and deliver the resulting document digests through a trusted configuration channel. The evaluation pod must hash and parse the same bounded approval-document bytes, reject unapproved documents and mismatched model files, and receive no receipt key. Signed at UTC: 2026-12-06T18:25:00Z.",
+                                                       "signedAtUtc":  "2026-12-06T18:25:00Z",
+                                                       "signatureReference":  "VideoModelSignoff"
+                                                   },
+                               "vaultHost":  "aivo-app1",
+                               "attestationScript":  "ml/scripts/attest_video_ladders.py",
+                               "attestationStatus":  "No completed Vault-host attestation with the real key was supplied.",
+                               "requiredDocumentCount":  6,
+                               "workerDocumentDigestVariables":  {
+                                                                     "base":  "AIVO_VIDEO_SNAPSHOT_DOCUMENT_DIGEST",
+                                                                     "highNoiseAdapter":  "AIVO_VIDEO_LORA_HIGH_DOCUMENT_DIGEST",
+                                                                     "lowNoiseAdapter":  "AIVO_VIDEO_LORA_LOW_DOCUMENT_DIGEST"
+                                                                 },
+                               "mapping":  "Use the I2V base and its high- and low-noise adapters together. Use the separate T2V set for T2V. Each run uses three document digests from the verified set of six.",
+                               "digestSource":  "Use the documentDigest values from the verified Vault-host output. The model weights, manifest and approval payload hashes in this review identify different data."
+                           },
+    "beforeLaunch":  [
+                         "Record Security sign-off on the off-pod design for this revision.",
+                         "On aivo-app1, verify all six approval documents using the Vault-host script. Match every candidate, snapshot ID and weights digest to this review. Preserve the verified output and transfer the six document digests through trusted configuration.",
+                         "Review and merge PR #554, then build the worker image. Verify its immutable digest, signature, provenance, software bill of materials and vulnerability scan.",
+                         "Obtain separate GPU spending approval within the existing USD 100 cap."
+                     ],
+    "pullRequest":  "https://github.com/artpromedia/aivo_learning/pull/554",
+    "whatIReviewed":  {
+                          "reviewPacket":  {
+                                               "checked":  true,
+                                               "path":  "docs/aivo-model-program/evidence/aivo-video-acquisition/REVIEW-PACKET.md"
+                                           },
+                          "evidenceFolder":  {
+                                                 "checked":  true,
+                                                 "url":  "https://github.com/artpromedia/aivo_learning/tree/22c25370418841f1b622371008143dc772159d76/docs/aivo-model-program/evidence/aivo-video-acquisition/",
+                                                 "contents":  [
+                                                                  "evidence/dv6.log",
+                                                                  "Acquisition, verification and offline verification JSON logs for all six models.",
+                                                                  "Comparison of 00-snapshot.json, 01-security.json and 02-legal.json for each model."
+                                                              ]
+                                             },
+                          "videoWorkerTemplateAndImagePlan":  {
+                                                                  "checked":  true,
+                                                                  "paths":  [
+                                                                                "infra/runpod/templates/README.md",
+                                                                                "infra/runpod/templates/video-worker.json",
+                                                                                "docker/Dockerfile.video-worker",
+                                                                                ".github/workflows/model-video-image-supply-chain.yml"
+                                                                            ]
+                                                              },
+                          "other":  [
+                                        "ml/approvals/signing-policy.json",
+                                        "ml/runtime/video_startup.py",
+                                        "ml/runtime/video_worker.py",
+                                        "ml/runtime/video_backend.py",
+                                        "ml/evals/lesson_video/README.md",
+                                        "ml/src/aivo_ml/acquisition/approvals.py",
+                                        "ml/src/aivo_ml/acquisition/cache.py",
+                                        "ml/src/aivo_ml/acquisition/receipts.py",
+                                        "ml/scripts/attest_video_ladders.py",
+                                        "ml/runtime/tests/test_video_worker.py",
+                                        "ml/src/aivo_ml/acquisition/weights_validation.py",
+                                        "docs/release/lesson-video-fix/RUNPOD-HANDOFF.md"
+                                    ],
+                          "limits":  "The review of repository records and source code did not include running the Vault-host script with V4, independently authenticating the HMACs, rehashing the model binaries or testing a live pod.",
+                          "designChange":  "https://github.com/artpromedia/aivo_learning/commit/22c25370418841f1b622371008143dc772159d76"
+                      },
+    "artifactsCovered":  [
+                             {
+                                 "model":  "wan-video",
+                                 "variant":  "I2V base",
+                                 "snapshotId":  "snap-183cf8c15f73c422",
+                                 "covered":  true,
+                                 "weightsDigest":  "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c",
+                                 "upstream":  "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+                                 "revision":  "596658fd9ca6b7b71d5057529bbf319ecbc61d74",
+                                 "fileCount":  42,
+                                 "fileManifestDigest":  "sha256:626b03340b6a40ce99d22e3c6df394ee925eddfb3ff6291adab72024c31d6e81",
+                                 "acquisitionHashCheck":  "passed",
+                                 "offlineCheck":  "PASS",
+                                 "approvalRecord":  "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video/01-security.json",
+                                 "recordedDecisionAtUtc":  "2026-12-06T17:12:37Z",
+                                 "approvalPayloadSha256":  "sha256:1a8989da7c10c227a204a470d7e00296776608a456763ff10e778310b749cc8e"
+                             },
+                             {
+                                 "model":  "wan-video-lora-i2v-high",
+                                 "variant":  "I2V high-noise LoRA",
+                                 "snapshotId":  "snap-24dd46f266eadb23",
+                                 "covered":  true,
+                                 "weightsDigest":  "sha256:88bfe115427e4fc71029a4664a3ee4a56970077c79fdb615e3ef88184d28201c",
+                                 "upstream":  "lightx2v/Wan2.2-Lightning",
+                                 "revision":  "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+                                 "baseSnapshotId":  "snap-183cf8c15f73c422",
+                                 "fileCount":  2,
+                                 "fileManifestDigest":  "sha256:1f9016ee7dd30ce21370dd21e552ef02f2f5cc28eaa6a5de8e0b4a544480ecf8",
+                                 "acquisitionHashCheck":  "passed",
+                                 "offlineCheck":  "PASS",
+                                 "approvalRecord":  "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-i2v-high/01-security.json",
+                                 "recordedDecisionAtUtc":  "2026-12-06T17:12:52Z",
+                                 "approvalPayloadSha256":  "sha256:8f52ed196bbe7206c4962324b1bda9811b7b36514a785fd3ecdc4d868eb7f800"
+                             },
+                             {
+                                 "model":  "wan-video-lora-i2v-low",
+                                 "variant":  "I2V low-noise LoRA",
+                                 "snapshotId":  "snap-799602bbb792c2dc",
+                                 "covered":  true,
+                                 "weightsDigest":  "sha256:611bc55fa970045ae64682de54c34b2ea0340062d32b54c1950a47b22cbdc85a",
+                                 "upstream":  "lightx2v/Wan2.2-Lightning",
+                                 "revision":  "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+                                 "baseSnapshotId":  "snap-183cf8c15f73c422",
+                                 "fileCount":  2,
+                                 "fileManifestDigest":  "sha256:df785b2d8e7a6f692e1ccba29e4cbd1636552822d67fd52ee05c7f60f19a60c1",
+                                 "acquisitionHashCheck":  "passed",
+                                 "offlineCheck":  "PASS",
+                                 "approvalRecord":  "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-i2v-low/01-security.json",
+                                 "recordedDecisionAtUtc":  "2026-12-06T17:12:57Z",
+                                 "approvalPayloadSha256":  "sha256:0b56061f3e65c862690ea0d2da84c88572d27127fea4b5a15250224b47c87777"
+                             },
+                             {
+                                 "model":  "wan-video-t2v",
+                                 "variant":  "T2V base",
+                                 "snapshotId":  "snap-d31041695b0dee57",
+                                 "covered":  true,
+                                 "weightsDigest":  "sha256:36c82a1d77846181699263ea9702a7a54bd92e60749f8fd5affedaad61e0413e",
+                                 "upstream":  "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+                                 "revision":  "5be7df9619b54f4e2667b2755bc6a756675b5cd7",
+                                 "fileCount":  42,
+                                 "fileManifestDigest":  "sha256:24f3c8f50a075f822a2ae6c7e4a808a89ce8deef034a0b747ee0ba22ab9d580e",
+                                 "acquisitionHashCheck":  "passed",
+                                 "offlineCheck":  "PASS",
+                                 "approvalRecord":  "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-t2v/01-security.json",
+                                 "recordedDecisionAtUtc":  "2026-12-06T17:13:01Z",
+                                 "approvalPayloadSha256":  "sha256:b55339f7c9be18ba4ae50e7248f88e1320925ce361834a40ecf77afa39063571"
+                             },
+                             {
+                                 "model":  "wan-video-lora-t2v-high",
+                                 "variant":  "T2V high-noise LoRA",
+                                 "snapshotId":  "snap-0528bc45119d11b5",
+                                 "covered":  true,
+                                 "weightsDigest":  "sha256:366c9b11a3ce496a3ffeccadf64c1f5823b0681b7aef86d741ae06b090afd1d3",
+                                 "upstream":  "lightx2v/Wan2.2-Lightning",
+                                 "revision":  "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+                                 "baseSnapshotId":  "snap-d31041695b0dee57",
+                                 "fileCount":  2,
+                                 "fileManifestDigest":  "sha256:3cb3c506899fb9c477e2740129630cdf6f7af5ef9dda21b5c761d9bb020b5e96",
+                                 "acquisitionHashCheck":  "passed",
+                                 "offlineCheck":  "PASS",
+                                 "approvalRecord":  "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-t2v-high/01-security.json",
+                                 "recordedDecisionAtUtc":  "2026-12-06T17:13:04Z",
+                                 "approvalPayloadSha256":  "sha256:4f84e35b8773d874af8b9b4eb52cf3e1cda2e3b495153817f292d89a5e4cf722"
+                             },
+                             {
+                                 "model":  "wan-video-lora-t2v-low",
+                                 "variant":  "T2V low-noise LoRA",
+                                 "snapshotId":  "snap-93b0ba5128791163",
+                                 "covered":  true,
+                                 "weightsDigest":  "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f",
+                                 "upstream":  "lightx2v/Wan2.2-Lightning",
+                                 "revision":  "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+                                 "baseSnapshotId":  "snap-d31041695b0dee57",
+                                 "fileCount":  2,
+                                 "fileManifestDigest":  "sha256:96eb41b6e1875b741dd07f58b965187e08c499ae111a4fde21a6e18bcdf97fae",
+                                 "acquisitionHashCheck":  "passed",
+                                 "offlineCheck":  "PASS",
+                                 "approvalRecord":  "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-t2v-low/01-security.json",
+                                 "recordedDecisionAtUtc":  "2026-12-06T17:13:10Z",
+                                 "approvalPayloadSha256":  "sha256:7237aeb5ad6c9bcad77606aea25061f295a01d70cfe5bace90c5199e1c8eec07"
+                             }
+                         ],
+    "findings":  [
+                     "I base my decision on the six acquisition records and their verification results. All six report matching file hashes. The 92 manifest entries include 60 safetensors files and no listed Python or pickle-family files.",
+                     "The six manifest digests, aggregate weight digests and model-card digests match the recorded metadata. Each high- and low-noise adapter references the correct base snapshot. All twelve approval payload hashes match their records.",
+                     "The offline checks passed with sockets disabled and remote code disallowed. They covered configuration and safetensors headers. They do not establish GPU performance or runtime safety.",
+                     "The Vault-host script verifies the approval chain before it returns the SHA-256 digest of the exact document bytes. It rejects an empty key or an ineligible approval chain.",
+                     "The evaluation worker rejects environment variable names containing RECEIPT_KEY. It checks each document digest, the approval sequence, the base and adapter pairing, and the model files. The production path still requires verified signatures.",
+                     "The worker trusts the expected digest supplied by the operator. Keep that configuration separate from the writable model store and protect it against substitution.",
+                     "The worker hashes the document and then reopens it to parse it. If another writer can change the file between reads, the worker could parse different bytes. Use immutable storage or parse the same bounded byte buffer that was hashed.",
+                     "The new unit test uses simulated approval and file checks. It covers missing and incorrect document digests, a matching digest, rejection of a receipt key and the production signature requirement. It does not establish that the six real documents passed Vault verification."
+                 ],
+    "roleSpecificQuestions":  {
+                                  "verificationOption":  2,
+                                  "verificationMethod":  "Verify the signatures on the Vault host. Send only the resulting document digests to the evaluation pod through trusted configuration.",
+                                  "otherSecurityRequirements":  [
+                                                                    "Start the worker with --evaluation-only. Confirm that it binds to 127.0.0.1, publishes no public ports and cannot make outbound network connections.",
+                                                                    "Run the signed image as a non-root user. Mount the approved documents and model files read-only. Ensure no other writer can replace the documents during verification.",
+                                                                    "Keep all receipt keys off the pod, including its environment, images, mounted files and logs.",
+                                                                    "Stop on any missing or mismatched digest, invalid approval chain or incorrect adapter pairing. Do not fall back to placing V4 on the pod.",
+                                                                    "Use synthetic test inputs, restrict access to evaluation outputs and record pod shutdown."
+                                                                ]
+                              },
+    "notCoveredByThisReview":  [
+                                   "GPU spend",
+                                   "Production serving",
+                                   "Tutor or reasoner integration"
+                               ],
+    "references":  [
+                       {
+                           "title":  "DV8 verification design and runtime changes",
+                           "url":  "https://github.com/artpromedia/aivo_learning/commit/22c25370418841f1b622371008143dc772159d76"
+                       },
+                       {
+                           "title":  "DV8 review packet",
+                           "url":  "https://github.com/artpromedia/aivo_learning/blob/22c25370418841f1b622371008143dc772159d76/docs/aivo-model-program/evidence/aivo-video-acquisition/REVIEW-PACKET.md"
+                       }
+                   ],
+    "signOff":  {
+                    "name":  "Nnamdi Uzokwe",
+                    "role":  "Security",
+                    "dateUtc":  "2026-12-06",
+                    "scope":  "The six individual model approvals below. Each signature covers its original payload only.",
+                    "signatureFormat":  "HMAC-SHA256 v4",
+                    "payloadDigestsMatched":  true,
+                    "macsIndependentlyVerified":  false,
+                    "signedModelRecords":  [
+                                               {
+                                                   "decidedAt":  "2026-12-06T17:12:37Z",
+                                                   "fromState":  "metadata_unverified",
+                                                   "rationale":  "I2V A14B base (Wan-AI/Wan2.2-I2V-A14B-Diffusers @ 596658fd9ca6b7b71d5057529bbf319ecbc61d74). The snapshot holds 42 files (126.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked component configuration and safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
+                                                   "reviewKind":  "security",
+                                                   "reviewer":  "Nnamdi Uzokwe",
+                                                   "signature":  {
+                                                                     "alg":  "hmac-sha256",
+                                                                     "keyVersion":  4,
+                                                                     "payloadSha256":  "sha256:1a8989da7c10c227a204a470d7e00296776608a456763ff10e778310b749cc8e",
+                                                                     "signature":  "a3597d5d14a67b2432bef8df1a875e68c5a2992161962d6fc10599f2a5cc90cb",
+                                                                     "signedAt":  "2026-12-06T17:12:37Z",
+                                                                     "signer":  "Nnamdi Uzokwe"
+                                                                 },
+                                                   "snapshotId":  "snap-183cf8c15f73c422",
+                                                   "toState":  "security_reviewed",
+                                                   "weightsDigest":  "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c"
+                                               },
+                                               {
+                                                   "decidedAt":  "2026-12-06T17:12:52Z",
+                                                   "fromState":  "metadata_unverified",
+                                                   "rationale":  "I2V high-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
+                                                   "reviewKind":  "security",
+                                                   "reviewer":  "Nnamdi Uzokwe",
+                                                   "signature":  {
+                                                                     "alg":  "hmac-sha256",
+                                                                     "keyVersion":  4,
+                                                                     "payloadSha256":  "sha256:8f52ed196bbe7206c4962324b1bda9811b7b36514a785fd3ecdc4d868eb7f800",
+                                                                     "signature":  "71195c9283ab3a0bda68589173c3cb1805804133b6961bbc14676d076b6b7933",
+                                                                     "signedAt":  "2026-12-06T17:12:52Z",
+                                                                     "signer":  "Nnamdi Uzokwe"
+                                                                 },
+                                                   "snapshotId":  "snap-24dd46f266eadb23",
+                                                   "toState":  "security_reviewed",
+                                                   "weightsDigest":  "sha256:88bfe115427e4fc71029a4664a3ee4a56970077c79fdb615e3ef88184d28201c"
+                                               },
+                                               {
+                                                   "decidedAt":  "2026-12-06T17:12:57Z",
+                                                   "fromState":  "metadata_unverified",
+                                                   "rationale":  "I2V low-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
+                                                   "reviewKind":  "security",
+                                                   "reviewer":  "Nnamdi Uzokwe",
+                                                   "signature":  {
+                                                                     "alg":  "hmac-sha256",
+                                                                     "keyVersion":  4,
+                                                                     "payloadSha256":  "sha256:0b56061f3e65c862690ea0d2da84c88572d27127fea4b5a15250224b47c87777",
+                                                                     "signature":  "3663d7e739b601efd5781f6ecd8c1e7bec6014f1301e2690ccdf7631a1749a67",
+                                                                     "signedAt":  "2026-12-06T17:12:57Z",
+                                                                     "signer":  "Nnamdi Uzokwe"
+                                                                 },
+                                                   "snapshotId":  "snap-799602bbb792c2dc",
+                                                   "toState":  "security_reviewed",
+                                                   "weightsDigest":  "sha256:611bc55fa970045ae64682de54c34b2ea0340062d32b54c1950a47b22cbdc85a"
+                                               },
+                                               {
+                                                   "decidedAt":  "2026-12-06T17:13:01Z",
+                                                   "fromState":  "metadata_unverified",
+                                                   "rationale":  "T2V A14B base (Wan-AI/Wan2.2-T2V-A14B-Diffusers @ 5be7df9619b54f4e2667b2755bc6a756675b5cd7). The snapshot holds 42 files (126.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked component configuration and safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
+                                                   "reviewKind":  "security",
+                                                   "reviewer":  "Nnamdi Uzokwe",
+                                                   "signature":  {
+                                                                     "alg":  "hmac-sha256",
+                                                                     "keyVersion":  4,
+                                                                     "payloadSha256":  "sha256:b55339f7c9be18ba4ae50e7248f88e1320925ce361834a40ecf77afa39063571",
+                                                                     "signature":  "0dc356d40bf1eff8b69e683a16f11d827f776e7b1530555c320c4d065e68c642",
+                                                                     "signedAt":  "2026-12-06T17:13:01Z",
+                                                                     "signer":  "Nnamdi Uzokwe"
+                                                                 },
+                                                   "snapshotId":  "snap-d31041695b0dee57",
+                                                   "toState":  "security_reviewed",
+                                                   "weightsDigest":  "sha256:36c82a1d77846181699263ea9702a7a54bd92e60749f8fd5affedaad61e0413e"
+                                               },
+                                               {
+                                                   "decidedAt":  "2026-12-06T17:13:04Z",
+                                                   "fromState":  "metadata_unverified",
+                                                   "rationale":  "T2V high-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
+                                                   "reviewKind":  "security",
+                                                   "reviewer":  "Nnamdi Uzokwe",
+                                                   "signature":  {
+                                                                     "alg":  "hmac-sha256",
+                                                                     "keyVersion":  4,
+                                                                     "payloadSha256":  "sha256:4f84e35b8773d874af8b9b4eb52cf3e1cda2e3b495153817f292d89a5e4cf722",
+                                                                     "signature":  "0bebeb5003cfd2459fb8d53737f93cf266a35adc0b5025d7b73f419e08331304",
+                                                                     "signedAt":  "2026-12-06T17:13:04Z",
+                                                                     "signer":  "Nnamdi Uzokwe"
+                                                                 },
+                                                   "snapshotId":  "snap-0528bc45119d11b5",
+                                                   "toState":  "security_reviewed",
+                                                   "weightsDigest":  "sha256:366c9b11a3ce496a3ffeccadf64c1f5823b0681b7aef86d741ae06b090afd1d3"
+                                               },
+                                               {
+                                                   "decidedAt":  "2026-12-06T17:13:10Z",
+                                                   "fromState":  "metadata_unverified",
+                                                   "rationale":  "T2V low-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
+                                                   "reviewKind":  "security",
+                                                   "reviewer":  "Nnamdi Uzokwe",
+                                                   "signature":  {
+                                                                     "alg":  "hmac-sha256",
+                                                                     "keyVersion":  4,
+                                                                     "payloadSha256":  "sha256:7237aeb5ad6c9bcad77606aea25061f295a01d70cfe5bace90c5199e1c8eec07",
+                                                                     "signature":  "ecace8eedf4a0ecd1a91d0c5f4ba8bca38a140eb4f0eda064ca9f372b2f2941d",
+                                                                     "signedAt":  "2026-12-06T17:13:10Z",
+                                                                     "signer":  "Nnamdi Uzokwe"
+                                                                 },
+                                                   "snapshotId":  "snap-93b0ba5128791163",
+                                                   "toState":  "security_reviewed",
+                                                   "weightsDigest":  "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f"
+                                               }
+                                           ]
+                }
 }
