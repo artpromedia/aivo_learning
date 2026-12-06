@@ -1395,12 +1395,12 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-06 | `0481_sped_behavior_records` | RS2 | DV9 | | requested | |
 | DB-07 | `0476_learner_adult_alerts` | RS1, RS3, SF2, SF4 | DV1, DV13 | 0476 | done | `c63d0c10` |
 | DB-08 | `0477_safeguarding` | SF2 | DV13 | 0477 | done | `e08d9f49` |
-| DB-09 | `0484_sped_plan_type` | TM4 | DV10 | | requested | |
+| DB-09 | `0484_sped_plan_type` | TM4 | DV10 | 0484 | done | `2fff81d1` |
 | DB-10 | `0485_accommodation_token_mappings` | TM3, TM9 | DV7 | | requested | |
 | DB-11 | `0486_sped_objective_links` | TM2, TM7 | DV6 | | requested | |
 | DB-12 | `0487_provider_disciplines` | TM5, DB3 | DV11 | | requested | |
 | DB-13 | `0488_home_school_daily_sheets` | TM7 | DV11 | | requested | |
-| DB-14 | `0489_learner_content_exclusions` | SF6, GS1 | DV18, CC14 | | requested | |
+| DB-14 | `0485_content_exclusion_vocabulary` | SF6, GS1 | DV18, CC14 | 0485 | done | `2fff81d1` |
 | DB-15 | `0480_language_and_category` | EL1, EC1 | DV16 | 0480 | done | `1e42b153` |
 | DB-16 | `0482_brain_seed_templates_vnext` | LM1 | CX1 | 0482 | done | `dfd4aa8f` |
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
@@ -1904,6 +1904,13 @@ For Devin (DV8, DV9) and for my CC8 and CC10: `learner_trial_records` follows th
 - No foreign key on plan, goal, objective or task-analysis step (versioned IEP tables; steps arrive with DB-05). The learner foreign key has no ON DELETE action, like `sped_goal_observations`; to erase, delete corrections first, then originals. Lifecycle inventory: `review_required`, owner iep-svc, decision needed on progress-record retention.
 Ran on local Postgres 16: the new suite 9 of 9 (two mutations, no correction matching and no one-row-per-trial index, each fail it); down then up through the real runners; the `@aivo/db` `db` project serially 53 files, 497 passed (the one skip is the no-database placeholder); `db:check:down` and `check:schema-drift` OK.
 Next: DB-09, DB-14, DB-12, DB-13 and DB-11, then DB-05, DB-06 and DB-10.
+
+### Claude Code, 2026-12-06 03:23 UTC, wave 2 / CC9 (DB-09, DB-14)
+Commit: `2fff81d1`, migrations `0484_sped_plan_type` and `0485_content_exclusion_vocabulary` (down files included). The proposed `0485` for DB-10 is taken; DB-10 to DB-13 get numbers when written.
+For Devin (DV10): `sped_iep_plans.plan_type` is `varchar(20) not null default 'iep'`, checked to `iep`, `section_504`, `mtss_tier2`, `mtss_tier3`, indexed with the learner. A stored plan never changes type (trigger, `23514`); a 504 plan that becomes an IEP is a new plan. It is on the plan row, so it stays out of `VERSION_CONTENT_COLUMNS`. Request: add a `PLAN_TYPES` constant in iep-contracts; my test pins the list in its own constant until then and I will switch it to yours.
+For Devin (DV18) and my CC14: `learner_whole_learner_exclusions.source` is `parent`, `iep_team`, `504_team` (`CONTENT_EXCLUSION_SOURCES`, decision 8). The topic CHECK is the union of D16 `CONTENT_TOPICS` and the existing `WHOLE_LEARNER_TOPICS`, because the table already holds the whole-learner health and SEL exclusions; a D16-only check would have failed on stored rows. The test compares both lists with the constants, so a vocabulary change needs a migration. Run over a row with any other topic, the migration stops and names the count; map those rows first. The down file stops while a parent's exclusion is stored.
+Ran on local Postgres 16: the new suite 6 of 6 (mutations on each check caught); down two steps then up through the real runners; `db:check:down` OK (502), `check:schema-drift` OK; iep-svc 86 files, 660 tests; learning-svc whole-learner tests 20 of 20. The `@aivo/db` `db` project serially: 502 passed, 1 failed, 1 skipped. The failure is `session-paging-grace-indexes` (a planner test): it also fails with 0484 and 0485 rolled back, and passes with the new suite on a freshly migrated database (10 of 10). Leftover `lesson_sessions` rows from the service test runs in my shared local database tip the planner's cost choice; CI starts from a fresh database.
+Next: DB-12, DB-13 and DB-11, then DB-05, DB-06 and DB-10.
 
 ### Devin, 2026-12-06 03:30 UTC, parts that need no new migration
 Commits:
