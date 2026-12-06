@@ -13,5 +13,10 @@
     "add": ["death_and_grief"],
     "reason": "A disease 'wipes out 90%' of a valley's prairie dogs and hunting 'eliminated sea otters': animals dying, not an extinct species.",
     "reviewer": "agent review, topic sample v2 (reviewer A), 2026-12-06"
+  },
+  "pe-health-g8-aivo-physical-education-8-connect-friend-help-independent": {
+    "add": ["suicide_and_self_harm"],
+    "reason": "Part of the safe-handoff lesson about a friend's hopelessness. The friend's two weeks of withdrawal, snapping and mood swings are the warning signs the lesson teaches; every other activity in the lesson carries the tag.",
+    "reviewer": "lead (Claude Code), regeneration after the CX4 variant removal, 2026-12-06"
   }
 }

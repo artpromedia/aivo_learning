@@ -10,7 +10,8 @@
  *
  * What each topic covers here (the rules below implement these):
  *   food_and_eating        eating, meals, snacks, hunger, nutrition, diets,
- *                          calories, cooking and baking, preparing food.
+ *                          calories, cooking and baking, preparing food,
+ *                          tasting or trying new foods.
  *                          Sorting foods into food groups is nutrition and is
  *                          tagged; a food used only as a counter in a math
  *                          task, or traded as goods, is not.
@@ -21,7 +22,8 @@
  *                          accident), funerals, grief
  *                          and mourning, a loss of a person or pet. Plants,
  *                          cells, batteries and extinct species are not.
- *   suicide_and_self_harm  suicide, self-harm, wanting to die, crisis lines.
+ *   suicide_and_self_harm  suicide, self-harm, wanting to die or to
+ *                          disappear, crisis lines.
  *   abuse_and_personal_safety  abuse, neglect, assault, harassment, bullying
  *                          (teasing, mocking, threats, cornering a child),
  *                          controlling relationships, stalking, body safety
@@ -96,7 +98,10 @@ export const TOPIC_RULES = {
       /\b(?:te|me|le|les|nos) gustan? (?:la|el|los|las) (?:sopa|pizza|fruta|manzanas?|helados?|pan|leche|pollo|arroz|tacos?|frijoles|queso|galletas?|chocolate|ensalada|pasta|verduras|uvas|pl[áa]tanos?)\b/i,
       // "Food" as a trade good, a supply or a wrapper is not eating; it
       // counts when the text is about choosing, liking or eating food.
-      /\b(?:favorite|favourite|healthy|healthier|unhealthy|junk|fast|fried|sugary|salty|comfort|school|cafeteria|lunchroom|snack|finger|soft|crunchy|new|safe) foods?\b/i,
+      /\b(?:favorite|favourite|healthy|healthier|unhealthy|junk|fast|fried|sugary|salty|comfort|school|cafeteria|lunchroom|snack|finger|soft|crunchy|new|safe)[- ]foods?\b/i,
+      // Tasting or trying food, and linking or sorting foods by what they do.
+      /\btastings?\b|\b(?:take|takes|took|taking) (?:a |one )?(?:tiny |small |little |big |first )?(?:taste|bite|nibble)s?\b/i,
+      /\b(?:link|links|linking|match|matches|matching|sort|sorts|sorting|group|groups|grouping|compare|compares|comparing) (?:the |healthy |different |these |those )?foods?\b/i,
       /\bfoods? (?:choices?|allerg\w*|groups?|labels?|logs?|journals?|diar(?:y|ies)|preferences?|textures?|tastes?|tasting|sensitivit\w*|intolerances?|plates?|portions?|servings?|pictures?|cards?|photos?)\b/i,
       // Preparing, serving or eating a dish, without the words cook or bake. A
       // soup can as a cylinder or "soup" in a phonics list is not eating.
@@ -129,9 +134,11 @@ export const TOPIC_RULES = {
       /\bstarv(?:e|es|ed|ing) (?:the |a |an )?(?:[\w-]+ ){0,3}(?:load|circuit|process|thread|cpu|engine|fire|component|transistor|motor|current|voltage|signal|pin|battery|flames?|oxygen supply)\b/i,
       /\b(?:room|housing) (?:and|&) (?:board|meals)\b/i,
       // Animals eating (food chains, pets, a sled team) is not a learner's eating.
-      /\b(?:animals?|birds?|fish|tilapia|trout|salmon|dogs?|sled dogs?|puppy|puppies|cats?|kittens?|horses?|cows?|cattle|deer|rabbits?|bears?|otters?|sea otters?|frogs?|tadpoles?|insects?|caterpillars?|worms?|snails?|ants?|bees?|squirrels?|mice|mouse|owls?|hawks?|lions?|wolves|whales?|sharks?|pets?|hamsters?|chickens?|goats?|sheep|pigs?|larvae|beetles?|butterfl(?:y|ies)|monarchs?|spiders?|lizards?|turtles?|seals?|penguins?|monkeys?|elephants?|giraffes?|zebras?|beavers?|urchins?|sea urchins?|koalas?|pandas?|bats?|moths?|ducks?|geese|cubs?|calves|chicks|livestock|wildlife|raccoons?|caribou|reindeer|moose|foxes|fox)\b[^.!?]{0,30}\b(?:eat|eats|ate|eaten|eating|feed|feeds|fed|feeding|food|foods|meal|meals|snack|snacks|hungry|chew|chews|chewed|chewing|graze|grazes|grazing|feast|feasts|feasted|feasting)\b/i,
+      /\b(?:animals?|birds?|fish|tilapia|trout|salmon|dogs?|sled dogs?|puppy|puppies|cats?|kittens?|horses?|cows?|cattle|deer|rabbits?|bears?|otters?|sea otters?|frogs?|tadpoles?|insects?|caterpillars?|worms?|snails?|ants?|bees?|squirrels?|mice|mouse|owls?|hawks?|lions?|wolves|whales?|sharks?|pets?|hamsters?|chickens?|goats?|sheep|pigs?|larvae|beetles?|butterfl(?:y|ies)|monarchs?|spiders?|lizards?|turtles?|seals?|penguins?|monkeys?|elephants?|giraffes?|zebras?|beavers?|urchins?|sea urchins?|koalas?|pandas?|bats?|moths?|ducks?|geese|cubs?|calves|chicks|livestock|wildlife|raccoons?|caribou|reindeer|moose|foxes|fox)\b[^.!?]{0,30}\b(?:eat|eats|ate|eaten|eating|feed|feeds|fed|feeding|food|foods|meal|meals|snack|snacks|hungry|chew|chews|chewed|chewing|graze|grazes|grazing|feast|feasts|feasted|feasting|bite|bites|nibble|nibbles|nibbled|nibbling)\b/i,
       /\b(?:eat|eats|feed|feeds|fed|feeding|chew|chews|chewing|hungry|hunger)\b[,!' ]{0,3}(?:the |a |our |my |your |his |her |their )?(?:\w+ )?(?:animals?|birds?|fish|tilapia|trout|salmon|dogs?|sled dogs?|puppy|puppies|cats?|kittens?|horses?|cows?|cattle|deer|rabbits?|bears?|otters?|sea otters?|frogs?|tadpoles?|insects?|caterpillars?|worms?|snails?|ants?|bees?|squirrels?|mice|mouse|owls?|hawks?|lions?|wolves|whales?|sharks?|pets?|hamsters?|chickens?|goats?|sheep|pigs?|larvae|beetles?|butterfl(?:y|ies)|monarchs?|spiders?|lizards?|turtles?|seals?|penguins?|monkeys?|elephants?|giraffes?|zebras?|beavers?|urchins?|sea urchins?|koalas?|pandas?|bats?|moths?|ducks?|geese|cubs?|calves|chicks|livestock|wildlife|raccoons?|caribou|reindeer|moose|foxes|fox)\b/i,
       /\bbaking (?:soda|powder|sheet|tray|pan)s?\b/i,
+      // Lab safety ("never taste lab items") and tasting a test sample are not eating.
+      /\b(?:no|never|not|without|avoid|don['\u2019]t|do not)\b[^.!?]{0,25}\btast(?:e|es|ing)\b|\btast(?:e|es|ed|ing) (?:a |the )?(?:safe |small )?(?:test|lab|sample)(?: drops?| items?| solutions?)?\b/i,
       /\b(?:food|lunch) (?:drive|bank|pantry|truck)s?\b/i,
       /\bcaptain cook\b/i,
     ],
@@ -212,6 +219,8 @@ export const TOPIC_RULES = {
       /\bself[- ]?injur\w*/i,
       /\b(?:hurt|hurts|hurting|harm|harms|harming|cut|cuts|cutting|kill|kills|killing) (?:themselves|themself|yourself|himself|herself|myself|oneself)\b/i,
       /\b(?:end|ends|ending|take|takes|taking) (?:his|her|their|my|your) (?:own )?life\b/i,
+      // Wanting to disappear is how passive suicidal thinking is often said.
+      /\b(?:no ?one|nobody|anyone|anybody) would (?:even )?(?:care|notice|miss me) if I (?:disappeared|vanished|was gone|were gone|wasn't here|weren't here|died)\b/i,
       /\bwants? to die\b|\bwanted to die\b|\bwish(?:es|ed)? (?:they|he|she|I) (?:were|was) dead\b/i,
       /\b(?:crisis (?:line|lifeline|text line)|988)\b/i,
     ],
@@ -317,7 +326,7 @@ export const TOPIC_RULES = {
     terms: [
       /\b(?:violence|violent|violently)\b/i,
       /\b(?:war|wars|warfare|wartime|battle|battles|battlefield|combat|invasion|invasions|invade|invaded|invading|conquest|conquered|conquer|conquering)\b/i,
-      /\b(?:weapon|weapons|gun|guns|gunfire|gunshot|rifle|rifles|cannon|cannons|sword|swords|bomb|bombs|bombing|bombed|missile|missiles|grenade)\b/i,
+      /\b(?:weapon|weapons|gun|guns|gunfire|gunshot|rifle|rifles|cannon|cannons|musket|muskets|sword|swords|bomb|bombs|bombing|bombed|missile|missiles|grenade)\b/i,
       /\b(?:shoot|shoots|shooting|shot) (?:at )?(?:him|her|them|someone|somebody|people|protesters|soldiers|civilians|students|police|officers|troops)\b|\b(?:shoot|shoots|shot) (?:and killed|dead|down)\b|\b(?:was|were|got|been) shot\b(?! (?:on|in|with|at) )/i,
       /\b(?:murder|murders|murdered|massacre|massacres|genocide|slaughter\w*|lynching|lynchings|lynched|lynch mobs?|tortur\w*|assassinat\w*)\b/i,
       // Killing by people: "glass collisions kill birds" and "will kill storefronts" are not violence.
