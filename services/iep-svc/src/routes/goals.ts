@@ -9,7 +9,7 @@
  */
 import { and, asc, desc, eq, max } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { spedGoals, spedIepVersions, spedMeasurementPlans, spedObjectives, type Database } from "@aivo/db";
+import { spedIepPlans, spedGoals, spedIepVersions, spedMeasurementPlans, spedObjectives, type Database } from "@aivo/db";
 import type { IepGoalMeasurementPlan } from "@aivo/iep-contracts";
 import { validateMeasurementPlan } from "@aivo/iep-contracts/schema";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
@@ -105,6 +105,14 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
 
       const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: version.learnerId, planId: version.planId });
       if (!access) return;
+
+      const [plan] = await db.select({ planType: spedIepPlans.planType }).from(spedIepPlans).where(and(eq(spedIepPlans.id, version.planId), eq(spedIepPlans.tenantId, version.tenantId))).limit(1);
+      if (plan?.planType === "section_504") {
+        return reply.status(409).send({
+          error: "A Section 504 plan carries accommodations, not annual goals (D9).",
+          code: "no_goals_on_504_plan",
+        });
+      }
 
       if (version.state !== "draft") {
         return reply.status(409).send({
