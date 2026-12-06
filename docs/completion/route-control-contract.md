@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 402 | 308 | 777 |
+| apps/web | 403 | 308 | 777 |
 | apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 15 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 302 |
-| **Repo** | **501 + 119 screens** | **338** | **1856** |
+| **Repo** | **502 + 119 screens** | **338** | **1856** |
 
 ## apps/web
 
@@ -87,6 +87,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/school/learners/provision` | school_admin | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | `/admin/school/notifications` | school_admin | getSchoolNotifications (service → services/admin-svc)<br>saveSchoolNotifications (service → services/admin-svc) |
 | `/admin/school/reports` | school_admin | getSchoolReports (service → services/admin-svc)<br>runSchoolReport (service → services/admin-svc) |
+| `/admin/school/safeguarding-access` | school_admin | — |
 | `/admin/school/sped` | school_admin | — |
 | `/admin/school/sped/caseload` | school_admin | — |
 | `/admin/school/sped/interventions` | school_admin | — |
