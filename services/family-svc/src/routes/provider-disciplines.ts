@@ -55,7 +55,13 @@ export async function registerProviderDisciplineRoutes(app: FastifyInstance) {
     const { discipline } = request.params as { discipline: string };
     if (!DISCIPLINES.has(discipline)) return reply.code(400).send({ error: "unknown_discipline", disciplines: [...DISCIPLINES] });
     const [template] = await db
-      .select({ id: disciplineDataTemplates.id, discipline: disciplineDataTemplates.discipline, version: disciplineDataTemplates.version, fields: disciplineDataTemplates.fields, publishedAt: disciplineDataTemplates.publishedAt })
+      .select({
+        id: disciplineDataTemplates.id, discipline: disciplineDataTemplates.discipline,
+        version: disciplineDataTemplates.version, fields: disciplineDataTemplates.fields,
+        publishedAt: disciplineDataTemplates.publishedAt, reviewedAt: disciplineDataTemplates.reviewedAt,
+        reviewedBy: disciplineDataTemplates.reviewedBy, agentReviewedAt: disciplineDataTemplates.agentReviewedAt,
+        agentBatch: disciplineDataTemplates.agentBatch,
+      })
       .from(disciplineDataTemplates)
       .where(and(eq(disciplineDataTemplates.discipline, discipline), isNotNull(disciplineDataTemplates.publishedAt), isNull(disciplineDataTemplates.retiredAt)))
       .limit(1);
