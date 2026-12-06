@@ -150,8 +150,8 @@ Production readiness requires deployed, self-checked workers and a production sh
 | DV7 | Devin | 2 | MW2 (GPU image; staging and production pools and values) | VD4 | blocked | — | Approved GPU spend |
 | DV8 | Devin | 3 | measurement on the staging and production pods | DV6, DV7, CX6 | blocked | — | DV6, DV7 and CX6 |
 | DV9 | Devin | 4 | production readiness: self-check, alerts, runbook, rollback drill | CC13, DV8 | blocked | — | CC13 and DV8 |
-| AG1 | Antigravity | 1 | EX7 | — | todo | — | — |
-| AG2 | Antigravity | 1 | EX6 | — | todo | — | — |
+| AG1 | Antigravity | 1 | EX7 | — | done | 6a2a733ee | BFF relays range headers and streams explainer media; 3-min MP4 Playwright 2:30 seek passed in Chromium. |
+| AG2 | Antigravity | 1 | EX6 | — | done | 74f10dd9d | Native `expo-video` (~3.0.16) player with WebVTT captions, 48 dp ScanTarget/switch controls, ±5 s seek, expanded video playback, error/offline storyboard fallback, and Maestro flow. |
 | AG3 | Antigravity | 2 | EX1, EX9, EX10 | CC6 | todo | — | — |
 | AG4 | Antigravity | 2 | EX5 | CC9 | todo | — | — |
 | AG5 | Antigravity | 2 | PD6 | DV1, DV4 | todo | — | — |
@@ -174,3 +174,17 @@ Devin records artifacts here as they are acquired. Record a 40-character source 
 - Phase 0 — Shared contracts, closed shot vocabularies and TypeScript/Python JSON Schemas. The package build, schema generation and 22 contract fixture checks passed. This commit is the starting point for Devin and Antigravity. DV6 also requires CX1 and approved GPU spend.
 - Wave 1 — CC1 and CC2 passed the full local PostgreSQL 16 media suite (10 cases). A 240 s overview encoded in 26 s and passed QC. The timeout test verified the durable requeue, terminal failure on the second timeout and Prometheus metrics. CC3 passed six real-Postgres cases. CC4 passed 19 DB cases across level parity, stale reserve and placement deferral. The 0476 and 0477 upgrade, rollback and reapply matched both reference schemas. CX2 passed 92 Python gateway and binding contract cases plus 64 corpus cases.
 - CX1 pushed at `4f1af6974`. DV6 can proceed once GPU spend is approved. 280 ML cases and six gateway registry cases passed. Metadata-only recheck verified all eight candidate layouts. The revisions remain unpinned in this commit. No weights or signed approvals are in the ledger. The LongCat acquisition path supports quarantine inspection. Full loading requires a reviewed compatible runtime. The Wan TI2V-5B upstream listing has no compatible reviewed four-step adapter. The I2V and T2V A14B downloads each require a higher acquisition byte cap than the default. Use a 150 GiB cap where the measured metadata size fits, and use 110 GiB for LongCat. Each LightX2V high/low adapter needs its verified base recorded before acquisition.
+- 2026-12-05 — Antigravity Wave 1 (`fix/lesson-video-ag`) ready for review and merge:
+  - Commits: `6a2a733ee` (AG1: BFF range-header relay + explainer media streaming + 3-min MP4 Playwright seek test), `74f10dd9d` (AG2: mobile `expo-video` ~3.0.16 native player for quick & expanded explainers, WebVTT captions on by default, 48 dp ScanTarget/switch controls, ±5 s adjustable seek, zero autoplay audio, offline/error storyboard fallback, and `lesson-explainer-video.yaml` Maestro flow).
+  - Verification pass counts:
+    - `pnpm --filter @aivo/web exec vitest run src/server/__tests__/bff-explainer-media-range.test.ts src/server/__tests__/bff-rate-limit-headers.test.ts src/server/__tests__/bff-header-allowlist.test.ts src/server/__tests__/bff-allowlist.test.ts src/server/__tests__/bff.test.ts src/components/learner/lesson-shell/explainer/ExplainerCard.test.tsx src/components/learner/lesson-shell/explainer/ExpandedExplanation.test.tsx`: 7 files / 77 passed, 0 failed.
+    - `NODE_PATH=$PWD/node_modules PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome ./node_modules/.bin/playwright test --config ../apps/web/playwright.explainer.config.ts` (from `e2e/`): 1 passed (3-min faststart MP4 streamed through real Next.js BFF, 206 partial-content range seek to 2:30, playback verified).
+    - `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit`: 0 errors.
+    - `node apps/web/scripts/extract-bff-calls.mjs --check`: pass (882 web sites / 914 requests, 236 platform-admin sites / 271 requests).
+    - `pnpm run check:mobile-web-parity` and `pnpm run check:no-coming-soon`: pass (0 findings across 7,705 files).
+    - `apps/mobile` `npx jest --config jest.config.cjs src/__tests__/components/explainer-shell.test.tsx src/__tests__/components/required-supports-native.test.tsx`: 2 suites / 21 passed, 0 failed.
+    - `apps/mobile` `node --experimental-strip-types --test src/__tests__/e2e-journey-groups.test.ts src/__tests__/e2e-plan.test.ts src/__tests__/webvtt.test.ts`: 90 passed, 0 failed (full `npm test` run passed 1,559/1,562 before registering `lesson-explainer-video` in `e2e-journey-groups.mjs`, and all 3 affected tests now pass).
+    - `apps/mobile` `npm run audit:e2e`: pass (322 catalog strings matched, Maestro transport tags OK).
+    - `apps/mobile` `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck`: 0 errors.
+  - Backend fields relied on: existing `LessonExplainerDescriptor` and `ExpandedExplainerDescriptor` `media[]` (`kind: "mp4" | "low_data_mp4" | "captions"`, `endpoint`, `durationMs`, `language`), `render.status`, `playbackMode`, `fallbackReason`, and `/api/learning/lesson-shell/:sessionId/explainer/media/:renditionId` HTTP 206 byte-range responses.
+  - Ready for Wave 2 (`AG3`–`AG6`) once Codex lands `CC6`, `CC9`, `CC11` and Devin lands `DV1`, `DV4`. No open questions for Wave 1.
