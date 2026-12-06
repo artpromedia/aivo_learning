@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "Mode apaisé",
-        "body": "Ça tamise l'Espace calme et arrête ce qui bouge.",
+        "body": "Cela tamise toute l’application et arrête les mouvements jusqu’à ce que tu le désactives.",
         "on": "Mode apaisé activé",
         "off": "Mode apaisé désactivé",
-        "scope": "Ça change seulement l'Espace calme. Pour changer tous les écrans, va dans Mes réglages d'apprentissage."
+        "scope": "Reste activé dans Aujourd’hui, les leçons et le Studio jusqu’à ce que tu le désactives ici ou dans Mon espace d’apprentissage."
       },
       "aac": {
         "title": "J'ai besoin…",
@@ -27695,7 +27695,11 @@
           "suggestedBadge": "Suggéré : confirmer pour appliquer — {support}",
           "suggestedBannerBody": "Les réglages suggérés ne s’appliquent aux leçons de l’élève qu’après confirmation du référent.",
           "declinedBadge": "Refusé — soutien manuel en classe",
-          "agentCheckedBadge": "Vérifié par agent"
+          "agentCheckedBadge": "Vérifié par agent",
+          "confirmAction": "Confirmer",
+          "declineAction": "Refuser",
+          "confirmSaving": "Enregistrement…",
+          "confirmError": "Impossible d’enregistrer votre décision. Seul le responsable de dossier désigné peut confirmer ou refuser les réglages IEP ou 504."
         },
         "services": {
           "empty": "Aucun service prescrit",
@@ -28571,6 +28575,58 @@
       "kind_other": "Mise à jour",
       "adoptReviewed": "Ajouter les éléments révisés au brouillon de l'école",
       "adoptionResult": "Nouveaux éléments {imported} ajoutés. Les services {services} nécessitent un fournisseur, une durée de session et une fréquence dans le projet."
+    },
+    "provenance": {
+      "agentChecked": "Vérifié par agent",
+      "agentCheckedTitle": "Vérifié par un agent automatisé ; non signé par un spécialiste",
+      "personSigned": "Signé par une personne",
+      "specialistSigned": "Signé par un spécialiste",
+      "unchecked": "Non vérifié",
+      "authorship": {
+        "agent_checked": "Rédigé et vérifié par des agents ; non relu par un spécialiste",
+        "human": "Rédigé par une personne pour ce niveau de soutien",
+        "generated_reviewed": "Généré, puis relu par une personne",
+        "template": "Modèle standard avec repères de soutien"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "Temps supplémentaire",
+      "read_aloud": "Lecture à voix haute",
+      "speech_to_text": "Dictée vocale",
+      "captions": "Sous-titres",
+      "audio_description": "Audiodescription",
+      "large_text": "Grand texte",
+      "high_contrast": "Contraste élevé",
+      "reduced_motion": "Mouvement réduit",
+      "chunking": "Étapes découpées",
+      "simplified_language": "Langage simplifié",
+      "visual_supports": "Supports visuels",
+      "visual_schedule": "Emploi du temps visuel",
+      "visual_timer": "Minuteur visuel",
+      "first_then": "Tableau d’abord / ensuite",
+      "transition_warnings": "Alertes de transition",
+      "reduced_choices": "Choix réduits",
+      "breaks": "Pauses planifiées",
+      "movement_breaks": "Pauses actives",
+      "switch_access": "Accès par contacteur",
+      "aac": "Communication CAA",
+      "keyboard_input": "Saisie au clavier",
+      "scribe": "Secrétaire de rédaction",
+      "alternative_response": "Réponse alternative",
+      "calculator": "Calculatrice",
+      "manipulatives": "Objets de manipulation",
+      "graphic_organizer": "Organiseur graphique",
+      "dyslexia_font": "Police facile à lire",
+      "low_stimulation": "Faible stimulation",
+      "confirm_before_submit": "Confirmer avant d’envoyer",
+      "screen_reader": "Lecteur d’écran",
+      "haptic_cues": "Repères haptiques",
+      "cvi_presentation": "Présentation CVI",
+      "speech_optional": "Parole facultative",
+      "fluency_support": "Aide à la fluence",
+      "speech_intelligibility_support": "Aide à la clarté de la parole",
+      "declarative_language": "Langage déclaratif",
+      "literal_language": "Langage littéral"
     }
   },
   "integrations": {
@@ -29728,6 +29784,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "home": {
@@ -29826,6 +29886,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "routines": {
@@ -29890,6 +29954,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "classroom": {
@@ -29944,6 +30012,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "service": {
@@ -30111,7 +30183,12 @@
         "social_studies": "Sciences sociales",
         "arts": "Arts",
         "world_languages": "Langues",
-        "physical_education": "Éducation physique"
+        "physical_education": "Éducation physique",
+        "loud_sounds": "Sons forts",
+        "waiting": "Attendre",
+        "changes_in_routine": "Changements de routine",
+        "too_many_choices": "Trop de choix",
+        "being_rushed": "Être pressé"
       },
       "settings": {
         "home": "Maison",

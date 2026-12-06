@@ -242,7 +242,9 @@ export function classifyAccommodationMapping(
     if (valid.length === 0 || input.unmapped === true) {
       return { status: "unmapped", mappedTokens: [], unmapped: true, reviewOrigin, source: "server" };
     }
-    const isConfirmed = input.confirmationStatus === "confirmed" || Boolean(input.confirmedAt);
+    // Use confirmationStatus only so a declined or superseded row's confirmedAt
+    // timestamp can never read as applied in lessons.
+    const isConfirmed = input.confirmationStatus === "confirmed";
     return {
       status: isConfirmed ? "confirmed" : "suggested",
       mappedTokens: valid,

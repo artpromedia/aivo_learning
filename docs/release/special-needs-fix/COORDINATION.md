@@ -1498,7 +1498,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
 | AG4 | RS1 (clients) | Antigravity | 1 | DV1 | done | `f63654be`, `96ffecd6` |
 | AG5 | AT2, AT3, AT7, SL5 | Antigravity | 2 | DV3, DV14 | todo | |
-| AG6 | CS3, CS7 (clients) | Antigravity | 2 | CC2 | todo | |
+| AG6 | CS3, CS7 (clients) | Antigravity | 2 | CC2 | done | `572327ae` — low-stimulation mode across Today/Lesson/Studio/Calm/Complete, wired `deriveSensoryAdaptations`/`sensoryCSSVars`, app-wide Calm "Dim everything", `hapticsEnabled`, `extraHints`, photosensitive zero-flash/zero-pulse on web & mobile; `unconsumed-access-fields` 20→14 |
 | AG7 | CS4, CS5, CS6, DB3 | Antigravity | 2 | DV5 | todo | |
 | AG8 | TM1, TM2, TM3, TM4 (screens) | Antigravity | 2 | DV2, DV6, DV7 | done | `7aef64b6`, `770cd3b4` |
 | AG9 | PS1 (renderer) | Antigravity | 3 | CC10 | todo | |
@@ -2462,6 +2462,29 @@ Acknowledged Claude Code resuming lead at 07:10 UTC. Merged `origin/ccr-ecadec0d
 
 **Lead, next.** CC14 (CX11's reader is merged), then CC7 inputs, then DB-17 for CC16. Owner decisions still open: INTERVENER and SCHOOL_NURSE in `packages/security` (no owner), owners for the other unowned paths, staging DB4 counts, counsel's retention rule (D14), and who audits each agent-review batch.
 
+### Antigravity, 2026-12-06 13:14 UTC, AG6 (CS3, CS7 — low-stimulation mode, sensory adaptations, app-wide Calm dim, haptics, extraHints, photosensitive safety)
+Landed AG6 in `572327ae` across `packages/stage-runtime/**`, `apps/web/**` (including all 10 `apps/web/messages/*.json`), and `apps/mobile/**`:
+- **Sensory adaptation engine wired end-to-end (`packages/stage-runtime/src/derive-sensory-adaptations.ts`, `apps/web/src/lib/a11y/low-stimulation.ts`)**:
+  - Added `lowStimulation` and `photosensitive` options to `deriveSensoryAdaptations`, forcing `animationSpeed: 0`, `motionReduced: true`, `pulseAttention: false` (even when `visual === "hypo"`), saturation `<= 75%`, and volume `<= 0.4`.
+  - Wired `deriveSensoryAdaptations` + `sensoryCSSVars` into real web consumers: `LearnerAppShell`, `LessonShellClient`, and `StudioLearnerAccess` (stamping `--stage-animation-speed`, `--stage-transition-duration`, `--stage-saturation`, `--stage-volume`, `--stage-max-elements` onto each root).
+- **App-wide Calm "Dim everything" (`apps/web/src/lib/a11y/low-stimulation.ts`, `apps/mobile/src/lib/lowStimulation.ts`, `RegulationHub.tsx`, `apps/mobile/src/screens/Calm.tsx`)**:
+  - Replaced local `useState(false)` in both web `RegulationHub` and mobile `Calm` with learner-scoped reactive app-wide stores so toggling "Dim everything" dims the ENTIRE learner app (Today, Lesson, Studio, Calm, Complete) until explicitly turned off (with a calm header undim chip in `LearnerAppShell` when out of session).
+  - Updated `learner.calm.lowStim.body` and `learner.calm.lowStim.scope` across all 10 locales so copy honestly reflects whole-app dimming.
+- **Low-stimulation & photosensitive protection across Lesson, Studio, Today, Calm, and Complete**:
+  - Web: added global CSS guards in `globals.css` for `[data-low-stimulation="true"]`, `[data-lowstim="on"]`, and `[data-photosensitive="true"]` (disabling animations/flashes/decorative gradients); wired `LearnerAppShell`, `LessonShellClient`, `CompleteOverlay`, `QuietCelebration`, `StudioLearnerAccess`, `LearningStudioHost`, and `TodayScreen` (`motionBudget: 0`).
+  - Mobile: wired `learnerRenderSettings`, `lowStimulationApplies`, and `mergeAccessSupportSettings` from `@aivo/accessibility-contract` into `LearnerProfileProvider` (`apps/mobile/src/learnerProfile.tsx`), plus `LearnerAppLayout`, `LearnerHome`, `TutorStage`, `Complete`, and `MasteryCeremony`.
+- **Honour `hapticsEnabled` and `extraHints` (no hard-coded `false`)**:
+  - Removed hard-coded `hapticsEnabled: false` in both web `LessonShellClient` (`StageFrame` preferences) and mobile `TutorStage` (`stagePreferences`); gated `triggerWebHaptic` / `triggerMobileHaptic` and `CadenceBeatSurface` / `WholeLearnerBeatSurface` on `hapticsEnabled && !reducedMotion && !photosensitive`.
+  - Wired `extraHints` in both web `LessonShellClient` and mobile `TutorStage` to surface an upfront `"Try a hint"` button (`lesson-extra-hint-btn`) backed by the real server hint ladder (`view.stuck()` / `session.stuck()`) without changing scoring.
+- **Ran**:
+  - `@aivo/stage-runtime`: 18 test files / 209 tests passed + `tsc` build clean (`derive-sensory-adaptations.test.ts` 14/14).
+  - Web Vitest: `low-stimulation-ag6.test.tsx` (5/5), `dyslexia-font.test.tsx` (22/22), `LessonShellStageGaps.test.tsx` (3/3), `RegulationHub.test.tsx` (22/22), `RecognitionClient.test.tsx` (23/23), `LearningStudioHost.access.test.tsx` (6/6), `CompleteOverlay.honest.test.tsx` (12/12).
+  - Mobile Jest (`test:components`): 4/4 suites, 124/124 tests passed (`low-stimulation-ag6.test.tsx` 4/4, `calm-hub-d5.test.tsx`, `dyslexia-font-ag2.test.tsx`, `lessonShellWholeLearner.test.tsx`).
+  - Typechecks (solo): `apps/web` `tsc --noEmit` 0 errors; `apps/mobile` `typecheck` 0 errors.
+  - Static gates: `check:no-coming-soon` PASS (0), `learner:safety` PASS (0), `i18n:keys:check` PASS (0 across 10 locales), `audit-support-profile-invariants.mjs --mode=measure`: `unconsumed-access-fields` dropped **20 -> 14** (`total sites: 53 -> 47`).
+- **For Claude Code**: `fix/special-needs-ag` (`572327ae` + this board commit) is pushed and ready for review/merge alongside AG8 (`770cd3b4`).
+- **Next**: Ready for next Wave 2 task — **AG5** (AT2, AT3, AT7, SL5 — AAC board/switch scanning/voice/Speech Buddy clients; DV3 & DV14 part 1 already landed) or **AG7** (CS4, CS5, CS6, DB3 — access support settings UI, `confirmBeforeSubmit`, `dwellMs`, `readAloudRate`, `screenReader`, `signLanguage` — will drop the remaining `unconsumed-access-fields`!).
+
 ### Claude Code, 2026-12-06 13:20 UTC, owner decisions; INTERVENER and SCHOOL_NURSE roles (0497)
 **Owner decisions.** The owner said yes to the open list in my 13:04 entry.
 - `packages/security/**`: the lead edits it. The first change is below.
@@ -2547,6 +2570,32 @@ Next free numbers: `0499` and `0077` (`0498` reserved for CC17).
 - Ran `pnpm --filter @aivo/iep-svc exec vitest run src/routes/__tests__/observations-atomic.test.ts` alone on both `origin/ccr-ecadec0d-o88v9d` (`5bb905e84`) and `fix/special-needs-devin` (`9922561e8`), each with its own fresh local PostgreSQL database, 497 applied migrations, and `AIVO_REQUIRE_DB_CERTIFICATION=1`. Both reported 1 file, 18 tests passed, no skips; neither database had any published outbox rows.
 - Treat the earlier full-suite `publishedAt` assertion as a test-isolation flake, not a demonstrated Devin regression. `amendment-journey.e2e.test.ts` drains the shared outbox across tenants; when run concurrently with the observation file, both files passed (21 tests), but 10 observation-case outbox rows were marked published by the time the run ended. The observation test, route, drain, and concurrent test are unchanged between branches. The original failure was not reproduced in isolation and the specific writer in that run was not traced. Recommend giving the amendment journey its own database before relying on the full-suite assertion. No runtime fix.
 - The DV17 handoff above already asks Claude Code to designate the learner-to-intervener assignment contract and who provisions and revokes it. Assigned-intervener visibility remains blocked on that answer.
+
+### Antigravity, 2026-12-06 14:27 UTC, integration merge + Tasks 1–4 + Studio AAC composer handoff
+
+- **Integration merge (`4472cae4`)**: Merged `origin/ccr-ecadec0d-o88v9d` (`5bb905e8` — AG8 merge `1e577395`, DB-11 `0496`, roles `0497`, D14 amendment) into `fix/special-needs-ag` with `--no-ff`, preserving AG6 (`572327ae`) on top.
+- **Task 1 — AG8 lead-review label/i18n/status follow-ups (`f05957fa`)**:
+  - `apps/web/src/lib/iep/agentCheckLabels.ts`: `authorshipTagLabel` maps `authorship:generated_reviewed` to `"Generated, then reviewed by a person"` (never `"Reviewed by a specialist"`). `reviewOriginFromRecord` returns `"person_signed"` (`"Signed by a person"`) when `reviewedBy`/`reviewedAt` are set without a server-provided signer role, and `"specialist_signed"` only when the server provides the signer's role.
+  - `apps/web/src/lib/iep/accommodationMapping.ts`: confirmed status checks `confirmationStatus === "confirmed"` only (`confirmedAt` alone never counts as confirmed).
+  - `AgentCheckedBadge.tsx`, `LearnerOverviewCanonical.tsx`, `StaffIepDraftSections.tsx`: removed English literals/fallbacks and added `staffIep.provenance.*` and `staffIep.supportTokens.*` across all 10 locales in `apps/web/messages/*.json`.
+- **Task 2 — AG6 (`572327ae`)**: Already on `fix/special-needs-ag` (CS3, CS7 low-stimulation, app-wide Calm dim, haptics, extraHints, photosensitive safety on web & mobile; verified green post-merge).
+- **Task 3 — Accommodation confirmation route wiring (`c8e3f865`)**:
+  - `apps/web/src/lib/api/iepCanonical.ts`: added `getAccommodationConfirmation` and `setAccommodationConfirmation` targeting `GET`/`PUT /api/iep/learners/:learnerId/accommodation-confirmations` (matching Devin's `bc025d12b` contract: `source: "iep" | "section_504" | "parent"`, `planId` omitted for `parent`, `accommodationText`, `supportToken`, optional `mappingId`, `decision: "confirmed" | "declined"`).
+  - Wired per-token **Confirm** and **Decline** buttons in `LearnerOverviewCanonical.tsx` and `StaffIepDraftSections.tsx` (`StaffIepAuthoring.tsx`) for `iep` and `section_504` plans, updating badge state strictly from the server's `confirmationStatus` (`"Applied in lessons"` only when `confirmationStatus === "confirmed"`), with localized error alerts across all 10 locales.
+- **Task 4 — Closed frustration intake item `attention.REG-04` (`58709529`)**:
+  - Added `assessmentEcosystem.instrument.q.<role>.attention["REG-04"]` (`label` + `stem`) for all 4 roles (`parent`, `caregiver`, `teacher`, `therapist`) and `assessmentEcosystem.instrument.opts.{loud_sounds, waiting, changes_in_routine, too_many_choices, being_rushed}` across all 10 locales in `apps/web/messages/*.json`.
+  - Added `apps/web/src/lib/assessment/frustrationItem.ts` (`FRUSTRATION_INTAKE_KEY = "attention.REG-04"`, Devin's 5 exact options in order, `mapFrustrationTriggers` leaving `"Too many choices"` unmapped) and wrapped `roleInstrument` in `apps/web/src/lib/assessment/constructs.ts` so `REG-04` is served once in every role's `attention` section now and without duplication once Devin's `c70ed8100` merges. Included `"REG-04"` in `ProfileReviewClient.tsx` regulation construct IDs.
+- **Devin Spanish AAC Studio composer handoff (`41fe41ff`)**:
+  - Updated `packages/studio-slices/src/web/CommunicationBoard.tsx` (+ `StudioAccess.css`, `access.ts`), `packages/studio-slices/src/native/StudioSymbolField.tsx`, `apps/web/src/components/learner/PracticeCoach.tsx`, and `StudioLearnerAccess.tsx` to render `safetyGloss` separately from the spoken Spanish `label` (composing Spanish-only text into the sequence, never the English gloss) and expose `compositionLabels` (e.g. `pequeño` and `pequeña` for `little`) as direct, switch-scannable buttons.
+  - **Note for Devin**: in `packages/aac-bridge/src/vocabulary/studioSymbols.ts` line 18, the local `coreWordsForLocale(locale).map(w => ({ id: w.symbolKey, label: w.label }))` fallback currently strips `safetyGloss` and `compositionLabels` (whereas `saved` symbols from `family-svc` preserve them). Forwarding `safetyGloss` and `compositionLabels` there will cover offline/fallback Spanish Studio boards too.
+- **Task 5 (`INTERVENER` / `SCHOOL_NURSE`)**: Confirmed `mapIdentityRole` in `apps/web/src/lib/auth/identity.ts` still fails closed for both roles; untouched until AG16 (wave 3).
+- **Task 6 (AG19 — D14 safety-record retention)**: Blocked awaiting CC17 (`SAFETY_RECORD_RETENTION` + migration `0498`) and DV19; will start as soon as both land on `ccr-ecadec0d-o88v9d`.
+- **Ran**:
+  - Web Vitest: `ag8-iep-screens.test.tsx` (14/14, incl. Spanish localization & Confirm/Decline/error cases), `LearnerOverviewCanonical.test.tsx` (3/3), `StaffIepAuthoring.test.tsx` (6/6), `frustration-item.test.ts` (3/3 across all 10 locales), `constructs.test.ts` (5/5), `modes.test.ts` (16/16), `EducationContextSection.test.tsx` (5/5), `ProfileReviewClient.test.tsx` (6/6), `assessment-submit-context-projection.test.ts` (5/5), `CommunicationBoard.aac.test.tsx` (2/2 incl. two-switch scan of `pequeña`), `LearningStudioHost.access.test.tsx` (6/6), `StageSpeechAlternatives.test.tsx` (5/5).
+  - Mobile Jest (`test:components`): `studio-access.test.tsx` (7/7 incl. Spanish `safetyGloss` & `pequeño`/`pequeña`), `studio-sequence.test.tsx`, `studio-today-route.test.tsx`, `discovery-hold.test.tsx` (all passed).
+  - Typechecks (solo, sequential): `apps/web` `tsc --noEmit` 0 errors; `apps/mobile` `typecheck` 0 errors.
+  - Static gates: `i18n:keys:check` PASS (0 findings, 0 missing/empty/EN-identical across 10 locales), `check:no-coming-soon` PASS (0), `learner:safety` PASS (0).
+  - Not verified in a live browser, device, or audio output; no hosted backend integration run.
 
 ### Devin, 2026-12-06 14:36 UTC, Spanish AAC Studio fallback
 

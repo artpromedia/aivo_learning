@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "Modo tranquilo",
-        "body": "Isto deixa o Espaço da Calma mais suave e para o que se mexe.",
+        "body": "Isso diminui o brilho de todo o aplicativo e para os movimentos até você desligar.",
         "on": "Modo tranquilo ligado",
         "off": "Modo tranquilo desligado",
-        "scope": "Isto muda só o Espaço da Calma. Para mudar todas as telas, vá em Meu Jeito de Aprender."
+        "scope": "Fica ligado em Hoje, nas lições e no Estúdio até você desligar aqui ou em Minhas configurações de aprendizagem."
       },
       "aac": {
         "title": "Eu preciso…",
@@ -27695,7 +27695,11 @@
           "suggestedBadge": "Sugerido: confirmar para aplicar — {support}",
           "suggestedBannerBody": "Configurações sugeridas não são aplicadas às aulas do estudante até que o gestor de caso as confirme.",
           "declinedBadge": "Recusado — apoio manual em sala",
-          "agentCheckedBadge": "Verificado por agente"
+          "agentCheckedBadge": "Verificado por agente",
+          "confirmAction": "Confirmar",
+          "declineAction": "Recusar",
+          "confirmSaving": "Salvando…",
+          "confirmError": "Não foi possível salvar sua decisão. Apenas o gestor de caso designado pode confirmar ou recusar ajustes de IEP ou 504."
         },
         "services": {
           "empty": "Nenhum serviço prescrito",
@@ -28571,6 +28575,58 @@
       "kind_other": "Atualização",
       "adoptReviewed": "Adicionar itens revisados ​​ao rascunho escolar",
       "adoptionResult": "Novos itens {imported} adicionados. Os serviços {services} precisam de um provedor, duração da sessão e frequência no rascunho."
+    },
+    "provenance": {
+      "agentChecked": "Verificado por agente",
+      "agentCheckedTitle": "Verificado por execução automática de agente; sem assinatura de especialista",
+      "personSigned": "Assinado por uma pessoa",
+      "specialistSigned": "Assinado por especialista",
+      "unchecked": "Não verificado",
+      "authorship": {
+        "agent_checked": "Escrito e verificado por agentes; não revisado por um especialista",
+        "human": "Elaborado por uma pessoa para este nível de apoio",
+        "generated_reviewed": "Gerado e depois revisado por uma pessoa",
+        "template": "Modelo padrão com pistas de apoio"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "Tempo estendido",
+      "read_aloud": "Leitura em voz alta",
+      "speech_to_text": "Voz para texto",
+      "captions": "Legendas",
+      "audio_description": "Audiodescrição",
+      "large_text": "Texto grande",
+      "high_contrast": "Alto contraste",
+      "reduced_motion": "Movimento reduzido",
+      "chunking": "Etapas fracionadas",
+      "simplified_language": "Linguagem simplificada",
+      "visual_supports": "Apoios visuais",
+      "visual_schedule": "Rotina visual",
+      "visual_timer": "Temporizador visual",
+      "first_then": "Quadro primeiro / depois",
+      "transition_warnings": "Avisos de transição",
+      "reduced_choices": "Menos opções",
+      "breaks": "Pausas programadas",
+      "movement_breaks": "Pausas de movimento",
+      "switch_access": "Acesso por acionador",
+      "aac": "Comunicação CAA",
+      "keyboard_input": "Entrada por teclado",
+      "scribe": "Transcritor",
+      "alternative_response": "Resposta alternativa",
+      "calculator": "Calculadora",
+      "manipulatives": "Materiais manipuláveis",
+      "graphic_organizer": "Organizador gráfico",
+      "dyslexia_font": "Fonte de fácil leitura",
+      "low_stimulation": "Baixa estimulação",
+      "confirm_before_submit": "Confirmar antes de enviar",
+      "screen_reader": "Leitor de tela",
+      "haptic_cues": "Sinais táteis",
+      "cvi_presentation": "Apresentação CVI",
+      "speech_optional": "Fala opcional",
+      "fluency_support": "Apoio à fluência",
+      "speech_intelligibility_support": "Apoio à clareza da fala",
+      "declarative_language": "Linguagem declarativa",
+      "literal_language": "Linguagem literal"
     }
   },
   "integrations": {
@@ -29728,6 +29784,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "home": {
@@ -29826,6 +29886,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "routines": {
@@ -29890,6 +29954,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "classroom": {
@@ -29944,6 +30012,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "service": {
@@ -30111,7 +30183,12 @@
         "social_studies": "Estudos sociais",
         "arts": "Artes",
         "world_languages": "Idiomas",
-        "physical_education": "Educação física"
+        "physical_education": "Educação física",
+        "loud_sounds": "Sons altos",
+        "waiting": "Esperar",
+        "changes_in_routine": "Mudanças na rotina",
+        "too_many_choices": "Muitas opções",
+        "being_rushed": "Ser apressado"
       },
       "settings": {
         "home": "Casa",

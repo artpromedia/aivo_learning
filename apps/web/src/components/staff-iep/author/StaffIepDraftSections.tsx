@@ -24,7 +24,6 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { AgentCheckedBadge } from "@/components/iep-canonical/AgentCheckedBadge";
 import {
   classifyAccommodationMapping,
-  SUPPORT_TOKEN_LABELS,
 } from "@/lib/iep/accommodationMapping";
 import {
   createVersionAccommodation,
@@ -50,12 +49,18 @@ const inputCls = STAFF_INPUT;
 /* ------------------------------ Accommodations ----------------------------- */
 
 export function AccommodationsSection({
+  learnerId,
+  planId,
+  planType,
   versionId,
   rows,
   readOnly,
   runSave,
   onSaved,
 }: {
+  learnerId?: string;
+  planId?: string;
+  planType?: string;
   versionId: string;
   rows: AccommodationWire[];
   readOnly: boolean;
@@ -73,6 +78,40 @@ export function AccommodationsSection({
     contexts: "",
     settings: "",
   });
+  const [decisions, setDecisions] = React.useState<
+    Record<string, import("@/lib/api/iepCanonical").AccommodationConfirmationWire>
+  >({});
+  const [busyDecisionKey, setBusyDecisionKey] = React.useState<string | null>(null);
+  const [decisionError, setDecisionError] = React.useState<string | null>(null);
+
+  const confirmSource: "iep" | "section_504" | null =
+    learnerId && planId && (planType === "iep" || planType === "section_504") ? planType : null;
+
+  const submitDecision = async (
+    rowId: string,
+    accommodationText: string,
+    supportToken: string,
+    decision: "confirmed" | "declined",
+  ) => {
+    if (!confirmSource || !learnerId || !planId || !accommodationText.trim()) return;
+    const key = `${rowId}:${supportToken}`;
+    setBusyDecisionKey(key);
+    setDecisionError(null);
+    const { setAccommodationConfirmation } = await import("@/lib/api/iepCanonical");
+    const res = await setAccommodationConfirmation(learnerId, {
+      source: confirmSource,
+      planId,
+      accommodationText: accommodationText.trim(),
+      supportToken,
+      decision,
+    });
+    setBusyDecisionKey(null);
+    if (res.status === "success" && res.data) {
+      setDecisions((prev) => ({ ...prev, [key]: res.data! }));
+    } else {
+      setDecisionError(t("confirmError"));
+    }
+  };
 
   const draftFor = (row: AccommodationWire): Draft =>
     drafts[row.id] ?? {
@@ -143,38 +182,90 @@ export function AccommodationsSection({
       ? classifyAccommodationMapping({ name: newRow.name, description: newRow.description })
       : null;
 
-  const renderMappingBadges = (mapping: ReturnType<typeof classifyAccommodationMapping>) => {
-    if (mapping.status === "confirmed") {
+  const tSupports = useTranslations("staffIep.supportTokens");
+
+  const renderMappingBadges = (
+    mapping: ReturnType<typeof classifyAccommodationMapping>,
+    rowCtx?: { id: string; text: string },
+  ) => {
+    if (mapping.mappedTokens.length > 0) {
       return (
         <>
-          {mapping.mappedTokens.map((tok) => (
-            <span
-              key={tok}
-              data-mapping-status="confirmed"
-              className="rounded-chip bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800"
-            >
-              <span aria-hidden>✓ </span>
-              {t("appliedBadge", { support: SUPPORT_TOKEN_LABELS[tok] })}
-            </span>
-          ))}
-          <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} labelOverride={t("agentCheckedBadge")} />
-        </>
-      );
-    }
-    if (mapping.status === "suggested") {
-      return (
-        <>
-          {mapping.mappedTokens.map((tok) => (
-            <span
-              key={tok}
-              data-mapping-status="suggested"
-              className="rounded-chip border border-dashed border-sky-400 bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-900"
-            >
-              <span aria-hidden>◌ </span>
-              {t("suggestedBadge", { support: SUPPORT_TOKEN_LABELS[tok] })}
-            </span>
-          ))}
-          <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} labelOverride={t("agentCheckedBadge")} />
+          {mapping.mappedTokens.map((tok) => {
+            const key = rowCtx ? `${rowCtx.id}:${tok}` : null;
+            const live = key ? decisions[key] : undefined;
+            const tokMapping = live
+              ? classifyAccommodationMapping({
+                  name: rowCtx?.text,
+                  supportTokens: [tok],
+                  confirmationStatus: live.confirmationStatus,
+                  confirmedAt: live.confirmedAt,
+                  reviewedAt: live.reviewedAt,
+                  agentReviewedAt: live.agentReviewedAt,
+                })
+              : mapping;
+            const isBusy = key !== null && busyDecisionKey === key;
+            if (tokMapping.status === "confirmed") {
+              return (
+                <React.Fragment key={tok}>
+                  <span
+                    data-mapping-status="confirmed"
+                    className="rounded-chip bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800"
+                  >
+                    <span aria-hidden>✓ </span>
+                    {t("appliedBadge", { support: tSupports(tok) })}
+                  </span>
+                  <AgentCheckedBadge reviewOrigin={tokMapping.reviewOrigin} labelOverride={t("agentCheckedBadge")} />
+                </React.Fragment>
+              );
+            }
+            if (tokMapping.status === "declined") {
+              return (
+                <span
+                  key={tok}
+                  data-mapping-status="declined"
+                  className="rounded-chip bg-surface px-2 py-0.5 text-xs font-bold text-muted"
+                >
+                  <span aria-hidden>✕ </span>
+                  {t("declinedBadge")}
+                </span>
+              );
+            }
+            return (
+              <React.Fragment key={tok}>
+                <span
+                  data-mapping-status="suggested"
+                  className="rounded-chip border border-dashed border-sky-400 bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-900"
+                >
+                  <span aria-hidden>◌ </span>
+                  {t("suggestedBadge", { support: tSupports(tok) })}
+                </span>
+                <AgentCheckedBadge reviewOrigin={tokMapping.reviewOrigin} labelOverride={t("agentCheckedBadge")} />
+                {rowCtx && confirmSource && (
+                  <>
+                    <button
+                      type="button"
+                      data-testid={`confirm-accommodation-${rowCtx.id}-${tok}`}
+                      disabled={isBusy}
+                      onClick={() => void submitDecision(rowCtx.id, rowCtx.text, tok, "confirmed")}
+                      className="rounded-input border border-emerald-600 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50"
+                    >
+                      {isBusy ? t("confirmSaving") : t("confirmAction")}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid={`decline-accommodation-${rowCtx.id}-${tok}`}
+                      disabled={isBusy}
+                      onClick={() => void submitDecision(rowCtx.id, rowCtx.text, tok, "declined")}
+                      className="rounded-input border border-default bg-surface px-2 py-0.5 text-xs font-bold text-ink-2 hover:bg-card disabled:opacity-50"
+                    >
+                      {t("declineAction")}
+                    </button>
+                  </>
+                )}
+              </React.Fragment>
+            );
+          })}
         </>
       );
     }
@@ -202,6 +293,11 @@ export function AccommodationsSection({
 
   return (
     <div className="flex flex-col gap-3">
+      {decisionError && (
+        <StaffNotice role="alert" tone="warning">
+          {decisionError}
+        </StaffNotice>
+      )}
       {unmappedRows.length > 0 && (
         <StaffNotice role="status" tone="warning">
           <strong>{t("unmappedBannerTitle", { count: unmappedRows.length })}</strong>{" "}
@@ -246,7 +342,10 @@ export function AccommodationsSection({
           <div key={row.id} className="rounded-lg border border-default bg-card p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                {renderMappingBadges(mapping)}
+                {renderMappingBadges(
+                  mapping,
+                  !editing ? { id: row.id, text: (d.name || d.description).trim() } : undefined,
+                )}
               </div>
               {!readOnly && (
                 <button

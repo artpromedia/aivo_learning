@@ -12,6 +12,7 @@ import { useLocale, useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { recognitionMarkerStore } from "@mobile/lib/recognitionStorage";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 import { StageAction } from "./StageAction.native";
 
 export function MasteryCeremony({ state, accountId, early = false, quiet = false, reducedMotion = false, minimumTarget = 56, onDone, onReview, onCollection }: {
@@ -94,6 +95,7 @@ export function CompletionCeremony({ accountId, learnerId, sessionId, result, ..
   accountId: string; learnerId: string; sessionId: string; result?: CompleteLessonShellResult | null; early?: boolean; minimumTarget?: number; reducedMotion?: boolean;
   onDone: () => void; onReview?: () => void; onCollection: () => void;
 }) {
+  const { lowStimulation, quietCelebration, a11y } = useLearnerProfile();
   const state = useCompletionRecognition(accountId, learnerId, sessionId, result);
   const recognition = useData(() => getLearnerRecognition(learnerId), [accountId, learnerId], undefined as never);
   const [reduceMotion, setReduceMotion] = React.useState(true);
@@ -103,5 +105,5 @@ export function CompletionCeremony({ accountId, learnerId, sessionId, result, ..
     const listener = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
     return () => { live = false; listener.remove(); };
   }, []);
-  return <MasteryCeremony key={`${accountId}:${sessionId}`} {...props} accountId={accountId} state={state} quiet={recognition.status !== "success" || recognition.data?.quietMode !== false} reducedMotion={reduceMotion || props.reducedMotion} />;
+  return <MasteryCeremony key={`${accountId}:${sessionId}`} {...props} accountId={accountId} state={state} quiet={lowStimulation || quietCelebration || recognition.status !== "success" || recognition.data?.quietMode !== false} reducedMotion={reduceMotion || lowStimulation || a11y.reduceMotion || props.reducedMotion} />;
 }

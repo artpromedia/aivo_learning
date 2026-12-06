@@ -7,6 +7,7 @@ import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { ChevronLeft } from "lucide-react";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
+import { useCalmDimEverything } from "@/lib/a11y/low-stimulation";
 import { readingSurfaceStyle } from "@/lib/a11y/accessibility-profile";
 import {
   LEARNER_SURFACE_IDS,
@@ -98,7 +99,7 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
   const [tool, setTool] = React.useState<RegulationToolId | null>(
     isRegulationToolId(initialTool) ? initialTool : null,
   );
-  const [lowStim, setLowStim] = React.useState(false);
+  const { dimmed: lowStim, toggleDimmed } = useCalmDimEverything(learnerId);
   const [offline, setOffline] = React.useState(false);
 
   const backHref = safeLearnerReturnHref(returnHref);
@@ -140,13 +141,11 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
   }, []);
 
   // Dimming is a switch, not a screen, so the grid card and the header chip
-  // drive the same state and only the ON edge counts as picking the tool.
+  // drive the same app-wide state and only the ON edge counts as picking the tool.
   const toggleLowStim = React.useCallback(() => {
-    setLowStim((on) => {
-      if (!on) trackLearnerEvent("regulation_selected", { tool: "low_stim" });
-      return !on;
-    });
-  }, []);
+    const next = toggleDimmed();
+    if (next) trackLearnerEvent("regulation_selected", { tool: "low_stim" });
+  }, [toggleDimmed]);
 
   const openTool = (id: RegulationToolId) => {
     if (id === "low_stim") {
@@ -168,6 +167,7 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
   return (
     <main
       data-lowstim={lowStim ? "on" : "off"}
+      data-low-stimulation={lowStim ? "true" : "false"}
       data-testid="regulation-hub"
       data-learner-reading-surface={readingVars["--learner-font-family"] ? "dyslexia" : "default"}
       aria-labelledby="calm-hub-title"

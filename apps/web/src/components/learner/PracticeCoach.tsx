@@ -23,9 +23,20 @@ export function PracticeCoach({ attempt, feedback, hint, onRevise, canRevise = t
     {(["write", "voice", "aac"] as const).map(key => action(key, () => { setMode(key); setSaved(false); }))}
     {mode && !saved && <>
       {mode === "voice" && <p>{t("dictate")}</p>}
-      {mode === "aac" && studioCommunicationSymbols(board.saved, ["noticed", "changed", "compared", "checked"].map(id => ({ id, label: t(id) })), board.locale).map(symbol => {
-          return <button type="button" key={symbol.id} aria-label={symbol.label} className="min-h-11 rounded-lg border border-default px-3"
-            onClick={() => setDraft(current => (current + " " + symbol.label).trim().slice(0, 500))}>{symbol.glyph} {symbol.label}</button>;
+      {mode === "aac" && (studioCommunicationSymbols(board.saved, ["noticed", "changed", "compared", "checked"].map(id => ({ id, label: t(id) })), board.locale) as Array<{ id: string; label: string; glyph?: string; safetyGloss?: string; compositionLabels?: readonly string[] }>).flatMap(symbol => {
+          const choices = (symbol.compositionLabels ?? []).map(c => c.trim()).filter((c, i, all) => c.length > 0 && all.indexOf(c) === i);
+          const labels = choices.length > 0 ? choices : [symbol.label];
+          const gloss = symbol.safetyGloss?.trim() || undefined;
+          return labels.map(choice => (
+            <button type="button" key={labels.length > 1 ? `${symbol.id}:${choice}` : symbol.id} aria-label={choice} className="min-h-11 rounded-lg border border-default px-3"
+              onClick={() => setDraft(current => (current + " " + choice).trim().slice(0, 500))}>
+              {symbol.glyph ? <span aria-hidden="true">{symbol.glyph} </span> : null}
+              <span>{choice}</span>
+              {gloss && gloss.toLowerCase() !== choice.toLowerCase() ? (
+                <span className="ml-1 text-xs opacity-75" data-aac-safety-gloss={gloss}>({gloss})</span>
+              ) : null}
+            </button>
+          ));
         })}
       <textarea aria-label={t("reflection")} className="block w-full rounded border border-default p-2" maxLength={500}
           key={mode} autoFocus={mode === "voice"} value={draft} onChange={event => setDraft(event.target.value)} />

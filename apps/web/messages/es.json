@@ -2938,10 +2938,10 @@
       },
       "lowStim": {
         "title": "Modo tranquilo",
-        "body": "Esto baja la luz del Espacio de Calma y detiene el movimiento.",
+        "body": "Esto atenúa toda la aplicación y detiene el movimiento hasta que lo apagues.",
         "on": "Modo tranquilo activado",
         "off": "Modo tranquilo desactivado",
-        "scope": "Esto cambia solo el Espacio de Calma. Para cambiar todas las pantallas, ve a Mi configuración de aprendizaje."
+        "scope": "Sigue activado en Hoy, las lecciones y el Estudio hasta que lo apagues aquí o en Mi configuración de aprendizaje."
       },
       "aac": {
         "title": "Necesito…",
@@ -27749,7 +27749,11 @@
           "suggestedBadge": "Sugerido: confirmar para aplicar — {support}",
           "suggestedBannerBody": "Los ajustes sugeridos no se aplican a las lecciones del estudiante hasta que el gestor del caso los confirme.",
           "declinedBadge": "Rechazado — apoyo manual en el aula",
-          "agentCheckedBadge": "Verificado por agente"
+          "agentCheckedBadge": "Verificado por agente",
+          "confirmAction": "Confirmar",
+          "declineAction": "Rechazar",
+          "confirmSaving": "Guardando…",
+          "confirmError": "No se pudo guardar tu decisión. Solo el coordinador del caso asignado puede confirmar o rechazar ajustes de IEP o 504."
         },
         "services": {
           "empty": "No hay servicios prescritos",
@@ -28625,6 +28629,58 @@
       "kind_staff_response": "La escuela respondió",
       "kind_closed": "Cerrada",
       "kind_other": "Actualización"
+    },
+    "provenance": {
+      "agentChecked": "Verificado por agente",
+      "agentCheckedTitle": "Verificado por una ejecución automática de agente; sin firma de especialista",
+      "personSigned": "Firmado por una persona",
+      "specialistSigned": "Firmado por especialista",
+      "unchecked": "Sin verificar",
+      "authorship": {
+        "agent_checked": "Escrito y verificado por agentes; no revisado por un especialista",
+        "human": "Redactado por una persona para este nivel de apoyo",
+        "generated_reviewed": "Generado y luego revisado por una persona",
+        "template": "Plantilla estándar con apoyos visuales"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "Tiempo adicional",
+      "read_aloud": "Lectura en voz alta",
+      "speech_to_text": "Voz a texto",
+      "captions": "Subtítulos",
+      "audio_description": "Audiodescripción",
+      "large_text": "Texto grande",
+      "high_contrast": "Alto contraste",
+      "reduced_motion": "Movimiento reducido",
+      "chunking": "Pasos divididos",
+      "simplified_language": "Lenguaje simplificado",
+      "visual_supports": "Apoyos visuales",
+      "visual_schedule": "Horario visual",
+      "visual_timer": "Temporizador visual",
+      "first_then": "Tablero primero / después",
+      "transition_warnings": "Avisos de transición",
+      "reduced_choices": "Menos opciones",
+      "breaks": "Pausas programadas",
+      "movement_breaks": "Pausas de movimiento",
+      "switch_access": "Acceso por pulsador",
+      "aac": "Comunicación CAA",
+      "keyboard_input": "Entrada por teclado",
+      "scribe": "Escriba",
+      "alternative_response": "Respuesta alternativa",
+      "calculator": "Calculadora",
+      "manipulatives": "Material manipulativo",
+      "graphic_organizer": "Organizador gráfico",
+      "dyslexia_font": "Fuente de fácil lectura",
+      "low_stimulation": "Baja estimulación",
+      "confirm_before_submit": "Confirmar antes de enviar",
+      "screen_reader": "Lector de pantalla",
+      "haptic_cues": "Señales hápticas",
+      "cvi_presentation": "Presentación CVI",
+      "speech_optional": "Habla opcional",
+      "fluency_support": "Apoyo de fluidez",
+      "speech_intelligibility_support": "Apoyo de claridad del habla",
+      "declarative_language": "Lenguaje declarativo",
+      "literal_language": "Lenguaje literal"
     }
   },
   "integrations": {
@@ -29782,6 +29838,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "home": {
@@ -29880,6 +29940,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "routines": {
@@ -29944,6 +30008,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "classroom": {
@@ -29998,6 +30066,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "service": {
@@ -30165,7 +30237,12 @@
         "social_studies": "Estudios sociales",
         "arts": "Artes",
         "world_languages": "Idiomas",
-        "physical_education": "Educación física"
+        "physical_education": "Educación física",
+        "loud_sounds": "Sonidos fuertes",
+        "waiting": "Esperar",
+        "changes_in_routine": "Cambios en la rutina",
+        "too_many_choices": "Demasiadas opciones",
+        "being_rushed": "Que le apuren"
       },
       "settings": {
         "home": "Casa",
