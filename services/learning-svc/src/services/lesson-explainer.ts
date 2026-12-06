@@ -7,9 +7,9 @@
  *    lessonExplainerStoryboardPilot rollout gate) +
  *    AIVO_KILL_LESSON_EXPLAINERS kill switch +
  *    AIVO_LESSON_EXPLAINER_MODE (off | storyboard_only | deterministic_video
- *    | deterministic_plus_generated_clips). Only the storyboard baseline is
- *    implemented: the video modes serve the storyboard and never fabricate
- *    a rendition: `media[]` stays absent until the render pipeline exists.
+ *    | deterministic_plus_generated_clips). The job pipeline attaches
+ *    encoded renditions after QC. A ready storyboard is available during
+ *    rendering and when narration or clip generation is unavailable.
  *  - ensure: derive the learner-safe ExplainerProfile from the RenderProfile
  *    (never the raw adaptation profile), compose the deterministic storyboard
  *    from the exact served lesson, and cache it in lesson_explainer_assets
