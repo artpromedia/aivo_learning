@@ -3,8 +3,7 @@ import { StudioPracticeCoach } from "@aivo/studio-slices/core";
 import { PracticeCoach } from "../PracticeCoach";
 import * as React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { StudioAccessRegion, StudioCommunicationContext } from '@aivo/studio-slices/web/access';
-import type { StudioCommunicationSymbol } from '@aivo/aac-bridge/studio-symbols';
+import { StudioAccessRegion, StudioCommunicationContext, type CommunicationBoardSymbol } from '@aivo/studio-slices/web/access';
 import { apiUrl, authHeaders } from '@/lib/api/wire/base';
 import { useLearnerAccessibilityProfile } from '@/hooks/useLearnerReadingPrefs';
 import { readingPrefCssVars, readingSurfaceStyle, type LearnerPrefCssVars } from '@/lib/a11y/accessibility-profile';
@@ -38,7 +37,7 @@ export function StudioLearnerAccess({ children, learnerId, scan, delay, aac = fa
       }),
     [lowStimulation, reducedMotion, photosensitive],
   );
-  const [board, setBoard] = React.useState<{ owner: string; locale: string; symbols: StudioCommunicationSymbol[] } | null>(null);
+  const [board, setBoard] = React.useState<{ owner: string; locale: string; symbols: CommunicationBoardSymbol[] } | null>(null);
   React.useEffect(() => {
     if (!learnerId) return;
     const controller = new AbortController();
@@ -49,7 +48,7 @@ export function StudioLearnerAccess({ children, learnerId, scan, delay, aac = fa
         if (!res.ok) return;
         const doc = await res.json();
         if (!controller.signal.aborted && Array.isArray(doc.symbols) && typeof doc.locale === 'string')
-          setBoard({ owner: learnerId, locale: doc.locale, symbols: doc.symbols.filter((item: StudioCommunicationSymbol) => item && typeof item.id === 'string' && typeof item.label === 'string') });
+          setBoard({ owner: learnerId, locale: doc.locale, symbols: doc.symbols.filter((item: CommunicationBoardSymbol) => item && typeof item.id === 'string' && typeof item.label === 'string') });
       } catch { /* The local core vocabulary remains operable if the saved board is offline. */ }
     })();
     return () => controller.abort();
