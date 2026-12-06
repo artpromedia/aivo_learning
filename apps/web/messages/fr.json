@@ -7312,14 +7312,14 @@
       "schoolRecordsRequest": {
         "title": "Demandes relatives aux dossiers scolaires",
         "body": "Si votre enfant utilise AIVO via une école, celle-ci est dépositaire des dossiers éducatifs et de sécurité. Envoyez une demande au responsable des dossiers scolaires pour consulter ou détruire les dossiers.",
-        "chooseLearner": "Choisir un élève",
+        "chooseLearner": "Choisir un apprenant",
         "requestView": "Demander à consulter les dossiers scolaires",
         "requestDestroy": "Demander la destruction des dossiers scolaires",
         "sending": "Envoi de la demande…",
         "queuedViewTitle": "Demande de consultation transmise au responsable des dossiers",
         "queuedDestroyTitle": "Demande de destruction transmise au responsable des dossiers",
         "queuedNeutralNote": "Le responsable des dossiers examinera cette demande en tant que dépositaire. L’envoi d’une demande ne confirme l’existence d’aucun dossier.",
-        "custodianUnavailable": "Aucun responsable des dossiers scolaires n’est désigné dans AIVO pour cet élève. Veuillez contacter directement l’école.",
+        "custodianUnavailable": "Aucun responsable des dossiers scolaires n’est désigné dans AIVO pour cet apprenant. Veuillez contacter directement l’école.",
         "error": "Impossible d’envoyer la demande à l’école. Réessayez ou contactez directement l’établissement.",
         "rateLimited": "Trop de demandes de dossiers scolaires ont été envoyées récemment. Veuillez patienter avant de réessayer."
       }
@@ -27437,7 +27437,7 @@
         "receiptLabel": "Enregistré",
         "done": "Terminé",
         "planTypeLabel": "Type de plan",
-        "noSchoolForPlan": "Cet élève n’est rattaché à aucune école. Les plans IEP, 504 et MTSS nécessitent une école ; les parents enregistrent les aménagements dans le profil de soutien."
+        "noSchoolForPlan": "Cet apprenant n’est rattaché à aucune école. Les plans IEP, 504 et MTSS nécessitent une école ; les parents enregistrent les aménagements dans le profil de soutien."
       }
     },
     "livingCanonical": {
@@ -27742,7 +27742,7 @@
           "cancel": "Annuler",
           "appliedBadge": "Appliqué dans les leçons : {support}",
           "suggestedBadge": "Suggéré : confirmer pour appliquer — {support}",
-          "suggestedBannerBody": "Les réglages suggérés ne s’appliquent aux leçons de l’élève qu’après confirmation du référent.",
+          "suggestedBannerBody": "Les réglages suggérés ne s’appliquent aux leçons de l’apprenant qu’après confirmation du référent.",
           "declinedBadge": "Refusé — soutien manuel en classe",
           "agentCheckedBadge": "Vérifié par agent",
           "confirmAction": "Confirmer",
@@ -27784,7 +27784,7 @@
         },
         "transition": {
           "title": "Plan de transition",
-          "learnerVoiceLabel": "Paroles de l’élève (textuelles — lecture seule)",
+          "learnerVoiceLabel": "Paroles de l’apprenant (textuelles — lecture seule)",
           "postsecondaryLabel": "Objectifs postsecondaires",
           "addGoal": "+ Ajouter un objectif postsecondaire",
           "areaLabel": "Domaine (ex. études, emploi)",
@@ -28658,7 +28658,7 @@
       "breaks": "Pauses planifiées",
       "movement_breaks": "Pauses actives",
       "switch_access": "Accès par contacteur",
-      "aac": "Communication CAA",
+      "aac": "Communication AAC",
       "keyboard_input": "Saisie au clavier",
       "scribe": "Secrétaire de rédaction",
       "alternative_response": "Réponse alternative",

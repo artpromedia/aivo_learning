@@ -545,12 +545,12 @@ export function GoalMeasurementPlanBuilder({
                       <td className="px-3 py-2 text-xs text-muted">
                         <span className="font-semibold text-ink-2">{label}</span>
                         {needsChoice && (
-                          <span className="ml-1.5 inline-block rounded-chip bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-900">
+                          <span className="ml-1.5 inline-block rounded-chip bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">
                             Choose a canonical rule
                           </span>
                         )}
                         {isAlias && (
-                          <span className="ml-1.5 inline-block rounded-chip bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-muted">
+                          <span className="ml-1.5 inline-block rounded-chip bg-surface px-1.5 py-0.5 text-xs font-semibold text-muted">
                             Reads as {DECISION_RULE_LABELS.consecutive_vs_aimline}
                           </span>
                         )}

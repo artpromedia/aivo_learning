@@ -64,7 +64,7 @@ export function SafetyRetentionBadge({
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="font-bold">{t("ruledTitle")}</span>
-          <span className="font-mono text-[11px] text-muted-strong">{display.ruleIds.join(", ")}</span>
+          <span className="font-mono text-xs text-muted-strong">{display.ruleIds.join(", ")}</span>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-muted-strong">
           {display.retainUntil ? (
@@ -85,7 +85,7 @@ export function SafetyRetentionBadge({
           )}
         </div>
         {display.citations.length > 0 && (
-          <ul className="space-y-0.5 pt-0.5 text-[11px] text-muted">
+          <ul className="space-y-0.5 pt-0.5 text-xs text-muted">
             {display.citations.map((citation) => (
               <li key={`${citation.provision}:${citation.url}`}>
                 <a

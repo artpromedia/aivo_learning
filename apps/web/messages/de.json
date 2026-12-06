@@ -7312,7 +7312,7 @@
       "schoolRecordsRequest": {
         "title": "Anfragen zu Schulakten",
         "body": "Wenn Ihr Kind AIVO über eine Schule nutzt, verwaltet die Schule die Bildungs- und Sicherheitsakten. Senden Sie eine Anfrage zur Einsicht oder Vernichtung direkt an die Aktenbeauftragten der Schule.",
-        "chooseLearner": "Lernende Person wählen",
+        "chooseLearner": "Lernende:r wählen",
         "requestView": "Einsicht in Schulakten anfragen",
         "requestDestroy": "Vernichtung von Schulakten anfragen",
         "sending": "Anfrage wird gesendet…",
@@ -28658,7 +28658,7 @@
       "breaks": "Geplante Pausen",
       "movement_breaks": "Bewegungspausen",
       "switch_access": "Tastersteuerung",
-      "aac": "UK-Kommunikation",
+      "aac": "AAC-Kommunikation",
       "keyboard_input": "Tastatureingabe",
       "scribe": "Schreibassistenz",
       "alternative_response": "Alternative Antwortform",

@@ -239,7 +239,7 @@
 [data-low-stimulation="true"][data-learner-studio-surface],
 [data-photosensitive="true"][data-learner-shell],
 [data-photosensitive="true"][data-learner-lesson-shell] {
-  background: var(--lowstim-page, #F4F5F6) !important;
+  background: var(--lowstim-page) !important;
   background-image: none !important;
 }
 

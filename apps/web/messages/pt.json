@@ -7312,14 +7312,14 @@
       "schoolRecordsRequest": {
         "title": "Solicitações de registros escolares",
         "body": "Se seu filho usa a AIVO por meio de uma escola, a escola é a guardiã dos registros educacionais e de segurança. Envie uma solicitação ao responsável pelos registros escolares para consultar ou destruir registros.",
-        "chooseLearner": "Selecionar estudante",
+        "chooseLearner": "Selecionar aluno",
         "requestView": "Solicitar visualização de registros escolares",
         "requestDestroy": "Solicitar destruição de registros escolares",
         "sending": "Enviando solicitação…",
         "queuedViewTitle": "Solicitação de visualização enviada à escola",
         "queuedDestroyTitle": "Solicitação de destruição enviada à escola",
         "queuedNeutralNote": "O responsável pelos registros escolares analisará esta solicitação. O envio não confirma a existência de nenhum registro.",
-        "custodianUnavailable": "Não há responsável por registros escolares nomeado na AIVO para este estudante. Entre em contato diretamente com a escola.",
+        "custodianUnavailable": "Não há responsável por registros escolares nomeado na AIVO para este aluno. Entre em contato diretamente com a escola.",
         "error": "Não foi possível enviar a solicitação à escola. Tente novamente ou fale diretamente com a escola.",
         "rateLimited": "Muitas solicitações de registros escolares foram enviadas recentemente. Aguarde e tente novamente mais tarde."
       }
@@ -27437,7 +27437,7 @@
         "receiptLabel": "Registrado",
         "done": "Concluído",
         "planTypeLabel": "Tipo de plano",
-        "noSchoolForPlan": "Este estudante não está vinculado a uma escola. Planos IEP, 504 e MTSS exigem vínculo escolar — os responsáveis registram adaptações no perfil de apoio."
+        "noSchoolForPlan": "Este aluno não está vinculado a uma escola. Planos IEP, 504 e MTSS exigem vínculo escolar — os responsáveis registram adaptações no perfil de apoio."
       }
     },
     "livingCanonical": {
@@ -27742,7 +27742,7 @@
           "cancel": "Cancelar",
           "appliedBadge": "Aplicado nas aulas: {support}",
           "suggestedBadge": "Sugerido: confirmar para aplicar — {support}",
-          "suggestedBannerBody": "Configurações sugeridas não são aplicadas às aulas do estudante até que o gestor de caso as confirme.",
+          "suggestedBannerBody": "Configurações sugeridas não são aplicadas às aulas do aluno até que o gestor de caso as confirme.",
           "declinedBadge": "Recusado — apoio manual em sala",
           "agentCheckedBadge": "Verificado por agente",
           "confirmAction": "Confirmar",
@@ -27784,7 +27784,7 @@
         },
         "transition": {
           "title": "Plano de transição",
-          "learnerVoiceLabel": "Palavras do estudante (literais — somente leitura)",
+          "learnerVoiceLabel": "Palavras do aluno (literais — somente leitura)",
           "postsecondaryLabel": "Metas pós-escolares",
           "addGoal": "+ Adicionar meta pós-escolar",
           "areaLabel": "Área (ex.: educação, emprego)",
@@ -28658,7 +28658,7 @@
       "breaks": "Pausas programadas",
       "movement_breaks": "Pausas de movimento",
       "switch_access": "Acesso por acionador",
-      "aac": "Comunicação CAA",
+      "aac": "Comunicação AAC",
       "keyboard_input": "Entrada por teclado",
       "scribe": "Transcritor",
       "alternative_response": "Resposta alternativa",
