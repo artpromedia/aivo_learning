@@ -1,5 +1,5 @@
 import { createServer, type Server } from "node:http";
-import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import { test, expect, type BrowserContext, type Page, type Request } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mintTenantCookie } from "../../utils/session";
 
@@ -490,6 +490,17 @@ function collectHygiene(page: Page) {
   const failedRequests: string[] = [];
   const errorResponses: string[] = [];
   let collecting = true;
+  // Network outcomes belong to the surface that ISSUED the request, not to
+  // whichever page is showing when the response lands. A drill-down
+  // subpage's reads can still be in flight after goBack() (a client-side
+  // back navigation is same-document, so no load state waits for them);
+  // E2E run 47707721337 counted three such 404s against the dashboard.
+  // Every request the dashboard issues while armed still counts, wherever
+  // its response lands.
+  const issuedWhileCollecting = new WeakSet<Request>();
+  page.on("request", (req) => {
+    if (collecting) issuedWhileCollecting.add(req);
+  });
   page.on("console", (msg) => {
     if (!collecting || msg.type() !== "error") return;
     // The browser's network-failure mirror ("Failed to load resource…")
@@ -500,14 +511,14 @@ function collectHygiene(page: Page) {
   });
   page.on("pageerror", (err) => pageErrors.push(String(err)));
   page.on("requestfailed", (req) => {
-    if (!collecting) return;
+    if (!issuedWhileCollecting.has(req)) return;
     // ERR_ABORTED is a client-initiated cancellation (the Next router aborts
     // superseded RSC fetches by design), not a network failure.
     if (req.failure()?.errorText === "net::ERR_ABORTED") return;
     failedRequests.push(`${req.method()} ${req.url()} — ${req.failure()?.errorText ?? "?"}`);
   });
   page.on("response", (res) => {
-    if (!collecting || res.status() < 400) return;
+    if (!issuedWhileCollecting.has(res.request()) || res.status() < 400) return;
     if (isDesignedUnconfiguredFallback(res.status(), res.url())) return;
     errorResponses.push(`${res.status()} ${res.url()}`);
   });
