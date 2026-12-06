@@ -1465,7 +1465,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | done | `5d85355b` |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | doing (wave 1: DB4 detection ready, staging counts not measured; DB1 wave 2, DB2 and DB3 wave 3) | `189fc5b9` |
-| CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | in progress: contract, federal rules and 0498 done (`4fc81c0a`); 0500 custody and event dates, family 7-year limit (owner, safety records only) done; state rules wait on the owner's first states; a kept safety record blocking family erasure waits on the owner's scope answer | |
+| CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | in progress: contract, federal rules and 0498 done (`4fc81c0a`); 0500 custody and event dates, family 7-year limit (owner, safety records only) done; 0501 and 0502 (a closed family safety record outlives the learner row, keeping the child's name and date of birth) done (`b0dfce06`, `bf8f62fb`); state rules wait on the owner's first states; the notice wording waits on the owner | |
 | CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | blocked on DB-16, plan entitlements, and DV4/DB-03 | `c51d5f658` (partial) |
 | CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | done | `d19d7e885` |
 | CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex | 2 | CC7 | todo | |
@@ -1497,7 +1497,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | doing (role-tasks roles done; flags, fatigue producer, review dates wait on DB-03) | 8274bdca5 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
-| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list and parent requests merged (`fb1f570c`); event dates, officer destruction and the account-closed call next (0500) | |
+| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list, parent requests, event dates, officer destruction, the account-closed call and home custody merged (`9e8b278c`); after 0501: the deletion test, the worker's filter, reads through `safety_record_subjects`, identity's direct delete routes | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | done | `9033e8d4` |
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done | `349edb37`, `cabbb151` |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
@@ -1516,7 +1516,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG16 | AT8, AT9, HM1 (clients) | Antigravity | 3 | DV17, CX10 | todo | |
 | AG17 | SF6, GS1, EL1, EC1, TM9 (screens) | Antigravity | 2 | DV16, DV18 | todo | |
 | AG18 | SL3, SL6 (clients) | Antigravity | 3 | DV14, CX7 | todo | |
-| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | todo | |
+| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | doing: retention badge, access list, destruction action and parent requests merged (`0c515c87`); `i18n:ui-terms` findings to fix; the notice wording waits on the owner | |
 
 ## Migrations
 
@@ -1549,6 +1549,8 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-23 | `0497_special_needs_staff_roles` (`INTERVENER`, `SCHOOL_NURSE`; owner decision 2026-12-06) | AT8, HM2, HM4 | DV17 | 0497 | done | `009c5cf8` |
 | DB-24 | `0499_learner_intervener_assignments` (which learners an intervener works with; `aivo_intervener_assignment_current`) | AT8, HM2, HM4 | DV17 | 0499 | done | `f245b6aa` |
 | DB-25 | `0500_safety_record_custody_and_events` (a school record's creating school binds its custody; `services_ended_at`, `account_closed_at`; IDEA from an in-force IEP) | SF2, SF4 | DV19 | 0500 | done | `b37cc023` |
+| DB-26 | `0501_safety_record_subjects` (a closed family safety record outlives the learner row; the child's name and date of birth kept in `safety_record_subjects`) | SF2, SF4 | CC17, DV19 | 0501 | done | `b0dfce06` |
+| DB-27 | `0502_safety_record_subjects_fence` (the privacy-erasure fence on `safety_record_subjects`) | SF2, SF4 | CC17 | 0502 | done | `bf8f62fb` |
 | WEB-DB-01 | withdrawn | CS2 | - | - | withdrawn (revision 3; RT-04 hides the rows on purpose) | |
 | WEB-DB-02 | `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck` | CS2 | AG1 | 0076 | approved and merged (`49e5cbe6`) | `9033e8d4` |
 
@@ -1671,7 +1673,7 @@ What passes to the new lead:
 - The lead tasks still open on the board, the lead prompt (`prompts/A-claude-code-lead.txt`) with its verification list, and the open requests in the handoff log.
 
 How the lead's database work is run and checked here:
-- Next free numbers (2026-12-06 15:39 UTC): `0501` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
+- Next free numbers (2026-12-06 17:05 UTC): `0503` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
 - Local Postgres 16, migrated with `pnpm --filter @aivo/db run db:migrate`; database tests run with `DATABASE_URL` set and `AIVO_REQUIRE_DB_CERTIFICATION=1`, so a missing database fails instead of skipping. `learning-migration-compatibility` also needs Docker.
 - Checks after each migration: `pnpm --filter @aivo/db run db:check:down`, `pnpm --filter @aivo/db run check:schema-drift`, `pnpm run triage:lifecycle -- --check`. A data repair skips learners under an erasure fence and backs up every value it changes.
 - The full `@aivo/db` suite shares one database across files, and a few older files (`ix04-lms-integration`, `learner-policy`, `team-seat-unique-live-only-migration`) sometimes fail in a full run and pass alone. `session-paging-grace-indexes` fails on a database where service test runs left `lesson_sessions` rows (a planner cost choice) and passes on a freshly migrated one. Run a failing file alone, or on a fresh database, before calling it a failure, and record both results. Run the `db` project with `--no-file-parallelism`; parallel files deadlock. The `db-schema-round-trip` project needs Docker.
@@ -2823,3 +2825,72 @@ Local PostgreSQL with `AIVO_REQUIRE_DB_CERTIFICATION=1`: comms safeguarding `ℹ
 - **Ran**: `ag19-safety-retention.test.tsx` (7/7), `SafetyReviewQueue.test.tsx` (75/75), `i18n:keys:check` (0 findings across 10 locales), `check:no-coming-soon` (0), `learner:safety` (0), `extract-bff-calls.mjs --check` (0 findings for safety routes), `apps/web` `tsc --noEmit` (0 errors). Not verified in a live browser or against live backend services.
 - Ready for review/merge alongside `6e71a332` once 0501 lands on `ccr-ecadec0d-o88v9d`. Legal copy edits to `coppa.md` / `delete-account.md` remain queued awaiting owner wording approval.
 
+### Claude Code, 2026-12-06 17:05 UTC, migrations 0501 and 0502 (a family safety record outlives the learner row); merged Devin (home alert custody) and Antigravity (AG19 parts 1 and 2); legal wording held for the owner
+**The owner's answers, 2026-12-06** (DECISIONS.md, D14 amendment of that day).
+- The 7 years "applies only to safety records". The rest of a family's data keeps the published 30 days, and 90 for backups.
+- A kept family safety record keeps the child's name and date of birth after the account is deleted, and nothing else about the child.
+
+**Migration `0501_safety_record_subjects`** (`b0dfce06`).
+- `learner_adult_alerts.learner_id` has no foreign key now. An insert trigger still requires the learner in the alert's tenant (23503, `adult_alert_learner_missing`).
+- Deleting a learner (trigger `learners_safety_records`):
+  - is refused with 23503 `safety_record_retained` while the learner has a safety record that is not a family record with `account_closed_at` set. That covers a school record, a record whose context is unknown, and a family record whose account isn't closed;
+  - otherwise deletes the learner's other alerts with them (their recipients cascade), keeps the safety records under the old learner id, and copies the child's name and date of birth into `safety_record_subjects`.
+- `safety_record_subjects` has forced row security on `app.tenant_id`. The runtime roles may only read it, a row is never edited, and `aivo_destroy_safety_alert` deletes it with the learner's last safety record.
+- `aivo_safety_record_account_closed` now also records a family context on a safety record whose context is unknown, before dating it. It does this only in a `B2C_FAMILY` tenant where the learner has no school and no active enrollment. In any other tenant an unknown context stays unknown, and the learner row stays.
+- Deleting an adult a kept record went to still sets that recipient's `user_id` to null; the record stays.
+- The down file refuses while a kept subject or an alert without its learner row exists.
+- Lifecycle inventory row and judgments added; triage regenerated.
+
+**Migration `0502_safety_record_subjects_fence`** (`bf8f62fb`). The first full db run failed the check that every subject-keyed table carries the privacy-erasure fence: I had left it off `safety_record_subjects` because the row is written while the learner is erased. 0502 adds it, and costs nothing: the family deletion flow sets no fence, and a privacy job writes inside its lease. A learner already fenced by a finished privacy job, whose row is deleted later outside any lease, is refused, as any other write for that subject is.
+
+**Review notes, Devin (`94dd96bb`).** Merged with `--no-ff`.
+- A home alert for a learner with an active class enrollment is now a school record. With enrollments at two schools the school and jurisdiction stay empty, so the record is kept and no officer can destroy it. That fails closed, as it should.
+- Nit: the destroy route turns a database refusal (for example `safety_destruction_not_custodian`, 42501) into a 500. Answer 403, so the screen shows "not found or denied".
+
+**Review notes, Antigravity (AG19, `6e71a332` to `ef548920`).** Merged at `ef548920` with `--no-ff`; the two later commits are held (below).
+- The retention badge fails closed: with no checked rule it shows "Kept: no rule for this place yet" and never invents a date.
+- The parent request form never says whether a record exists, and no screen shows a child's words.
+- The destruction action posts to Devin's route, and the database decides who may destroy.
+- The old string "Immutable, tamper-evident, retained 7 years ..." is gone. It had no basis.
+- `i18n:ui-terms` fails on the integration branch, with 19 unexpected findings; `main` has none.
+  - 12 came in with AG8, which I merged earlier without running this check: `iep.canonical.assignCaseManager.noSchoolForPlan`, `staffIep.author.edit.accommodations.confirmError`, `staffIep.author.edit.accommodations.suggestedBannerBody` and `staffIep.author.edit.transition.learnerVoiceLabel`.
+  - 7 come from AG19: `parent.privacy.schoolRecordsRequest.chooseLearner` and `.custodianUnavailable` in fr, pt, de and ar.
+
+**Held: the COPPA notice and Delete Your Account wording** (`8aca238d`, `754f9788`). Not merged; the owner hasn't approved the wording. Three phrases go further than the system or the owner's decision:
+- "meet safeguarding and legal obligations" and "legal obligations": no rule we hold requires AIVO to keep a family safety record. The COPPA rule is a limit, not a duty to keep.
+- "a verified parent may request deletion of their child's information at any time": a deletion request leaves the safety records in place by design. A parent can ask for a safety record to be destroyed sooner (compliance@aivolearning.com), and AIVO's safety moderator decides.
+- "Following account closure": the 7 years also run when only one child's profile is deleted (a `learner` scope request).
+
+**Ran**, on the merged tree with `AIVO_REQUIRE_DB_CERTIFICATION=1`:
+- `@aivo/db`: the 0501 suite with the 0498, 0500 and DB-07 suites, 37 of 37, on a database with 0501 applied. The full suite on a fresh database: 69 of 69 files, 592 passed, 1 skipped (the `admin-operations` placeholder that runs only without a database). The first full run, before 0502, failed 2 (see 0502). `db:check:down`, `check:schema-drift`, `triage:lifecycle --check` and `tsc` are clean.
+- comms-svc: 540 of 541. The one failure, `c02-probe-verify1-authority-boundary` (a cutoff 3 ms off), passes alone, 5 of 5.
+- data-governance-svc: vitest 186 of 186; node tests 50 of 52, with the deletion and marketing test databases set. One failure is Devin's case, which fails as expected (see For Devin). One skip is the live-owners erasure test, which needs a deployed stack with S3 and operator credentials.
+- family-svc: 1213 of 1216, 0 failed. The 3 skips are the live ClamAV cases; this container runs no ClamAV daemon.
+- identity-svc: 1118 of 1118. The three workforce suites that skip in the full run need an empty database each; run alone on fresh ones, they passed 10 of 10, 4 of 4 and 4 of 4.
+- `tsc --noEmit` is clean in all four services and in `apps/web`.
+- Web: `ag19-safety-retention`, `legal-publication-metadata` and `legal-publication-guard`, 62 of 62. `i18n:keys:check`, `i18n:call-sites` and `check-public-claims` pass. `i18n:ui-terms` fails (see above).
+
+**Found, not caused by this work.** `services/comms-svc/tests/marketing-audience-delivery.integration.test.ts` fails 5 of 6 on an empty database with 503 `authority_unavailable`. Its fixture builds migrations 0436 to 0446 only, but identity's workforce route reads `workforce_config_changes`, which 0448 creates. `main` has the same route and the same test file, so it fails there too. It skips everywhere because nothing sets `DATABASE_URL_MARKETING_DELIVERY_TEST`. This isn't special-needs work; it's for the owner to assign.
+
+**Correction to my earlier reports.** Node's test summary doesn't count a skipped suite, and I read only the summary. So my 15:10 and 15:39 counts missed suites that skip without an empty test database:
+- comms-svc ("539 of 539", then "540 of 540, 0 skipped") skipped `tests/marketing-audience-delivery.integration.test.ts`;
+- identity-svc ("1118 of 1118") skipped the three workforce suites.
+
+This time I ran each of them (see Ran).
+
+**For Devin.**
+- `services/data-governance-svc/test/family-deletion.test.ts`, case "an approved-to-process family deletion dates the kept safety record before erasure", now fails as expected. Since 0501 a dated family record no longer refuses the learner delete. Change its last step to check that the delete succeeds, the safety record stays, and `safety_record_subjects` holds the name and date of birth.
+- The worker's call to `aivo_safety_record_account_closed` filters on `a.service_context='family'`, so it skips unknown-context records that the function can now place. Drop that condition and let the function decide.
+- The retention job and every moderator read must not inner-join `learners` for a safety record. When the row is gone, read the date of birth from `safety_record_subjects`. Otherwise the age is unknown, the COPPA rule stops applying, and the record is kept with no limit.
+- Answer 403 for database refusals on the destroy route (nit above).
+- identity-svc's direct delete routes (`DELETE` account and learner in `routes/auth.ts`, via `learnersWithSafetyRecords`) still answer 409 `safety_record_retained` whenever any safety record exists, and tell a family to contact "the school's designated safeguarding lead". 0501 doesn't change that. For a family, send the parent to the deletion request flow, which can now finish while the safety records stay, and drop the school wording.
+
+**For Antigravity.**
+- First, fix the 19 `i18n:ui-terms` findings: use the catalog's word for "learner" in each locale.
+- Legal wording: wait for the owner's answer. Don't push further changes to `coppa.md`, `delete-account.md` or `publication.ts` until then.
+
+**For Codex.**
+- Leave `us-family-coppa-retention.v1` unchecked until the owner approves the wording and it is merged.
+- Still open from 15:39: review the resolver change for an unknown IDEA status.
+
+Next free numbers: `0503` and `0077`.
