@@ -1328,23 +1328,23 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CX10 | HM1 | Codex | 2 | D17 | todo | |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | todo | |
 | CX12 | PX3 | Codex | 3 | CX5 | todo | |
-| DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | todo | |
-| DV2 | TM1 | Devin | 1 | CC0 | todo | |
-| DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | todo | |
+| DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
+| DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696, cf4832f1b |
+| DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | done (es set behind `aacUnreviewedCoreVocabulary`, off until SLP sign-off) | 33113f086, 86506585c |
 | DV4 | LM1, LM3, LM4, LM6, AT9, HM3 (assessment-svc) | Devin | 2 | CC0, D1, D15 | todo | |
 | DV5 | LM2, RS3, CS4, HM2 (tutor-svc) | Devin | 2 | DV4 | todo | |
-| DV6 | TM2, TM7, GS1, DB5 (iep-svc) | Devin | 2 | DV2 | todo | |
+| DV6 | TM2, TM7, GS1, DB5 (iep-svc) | Devin | 2 | DV2 | doing (explicit-column commit done; rest of DV6 open) | 9cb0eebdb |
 | DV7 | TM3, TM9 | Devin | 2 | D8, D9, DV6 | todo | |
 | DV8 | PS2 (baseline), HC2 | Devin | 2 | D3 | todo | |
-| DV9 | TM6, RS2 | Devin | 3 | D6 | todo | |
+| DV9 | TM6, RS2 | Devin | 3 | D6 | doing (D6 assistant rules done; storage waits on DB-04, DB-05, DB-06) | f338099b6 |
 | DV10 | TM4 | Devin | 3 | D9, DV7 | todo | |
 | DV11 | TM5, TM7, TM8, DB3 | Devin | 3 | DV6 | todo | |
-| DV12 | LM5 (recommendation-svc) | Devin | 2 | DV4 | todo | |
-| DV13 | SF2, SF4 (safety routing) | Devin | 1 | D7, D14 | todo | |
-| DV14 | SL1, SL4, SL5, SL6 | Devin | 1-3 | D17 | todo | |
-| DV15 | SF5, SL2 (speech-eval-svc) | Devin | 2 | D17 | todo | |
-| DV16 | EL1, EC1 | Devin | 2 | - | todo | |
-| DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | todo | |
+| DV12 | LM5 (recommendation-svc) | Devin | 2 | DV4 | doing (level change no longer written as cognition; per-axis proposals wait on DV4/DB-03) | 700fa4800 |
+| DV13 | SF2, SF4 (safety routing) | Devin | 1 | D7, D14 | done (routing, DB-08 contacts, admin route and excerpts, DB-07 record) | e761898dc, 6cfcc4ab7, e6b6c2985, d50c5391b |
+| DV14 | SL1, SL4, SL5, SL6 | Devin | 1-3 | D17 | doing (part 1 key + speech optional done; chat category waits CC12) | 927276b82 |
+| DV15 | SF5, SL2 (speech-eval-svc) | Devin | 2 | D17 | done | b96750467 |
+| DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
+| DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | doing (role-tasks roles done; flags, fatigue producer, review dates wait on DB-03) | 8274bdca5 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | todo | |
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 | todo | |
@@ -1373,18 +1373,18 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | --- | --- | --- | --- | --- | --- | --- |
 | DB-01 | `0478_sped_decision_rule_canonical` | TM1 | DV2 | 0478 | done | `1e356266` |
 | DB-02 | `0479_aac_vocabulary_locale_repair` | AT1, SL5 | DV3 | 0479 | done | `6f6d4a4d` |
-| DB-03 | `0478_learner_support_profile` | LM1, LM3, LM4, LM5, AT8, AT9, HM2, HM3, HM4, SL4, PX1, TM9 | DV4, CC5 | | not requested | |
-| DB-04 | `0479_learner_trial_records` | TM6, PS2, PS4 | CC8, CC10, DV9 | | not requested | |
-| DB-05 | `0480_sped_task_analyses` | TM6 | DV9 | | not requested | |
-| DB-06 | `0481_sped_behavior_records` | RS2 | DV9 | | not requested | |
+| DB-03 | `0478_learner_support_profile` | LM1, LM3, LM4, LM5, AT8, AT9, HM2, HM3, HM4, SL4, PX1, TM9 | DV4, CC5 | | requested | |
+| DB-04 | `0479_learner_trial_records` | TM6, PS2, PS4 | CC8, CC10, DV9 | | requested | |
+| DB-05 | `0480_sped_task_analyses` | TM6 | DV9 | | requested | |
+| DB-06 | `0481_sped_behavior_records` | RS2 | DV9 | | requested | |
 | DB-07 | `0476_learner_adult_alerts` | RS1, RS3, SF2, SF4 | DV1, DV13 | 0476 | done | `c63d0c10` |
 | DB-08 | `0477_safeguarding` | SF2 | DV13 | 0477 | done | `e08d9f49` |
-| DB-09 | `0484_sped_plan_type` | TM4 | DV10 | | not requested | |
-| DB-10 | `0485_accommodation_token_mappings` | TM3, TM9 | DV7 | | not requested | |
-| DB-11 | `0486_sped_objective_links` | TM2, TM7 | DV6 | | not requested | |
-| DB-12 | `0487_provider_disciplines` | TM5, DB3 | DV11 | | not requested | |
-| DB-13 | `0488_home_school_daily_sheets` | TM7 | DV11 | | not requested | |
-| DB-14 | `0489_learner_content_exclusions` | SF6, GS1 | DV18, CC14 | | not requested | |
+| DB-09 | `0484_sped_plan_type` | TM4 | DV10 | | requested | |
+| DB-10 | `0485_accommodation_token_mappings` | TM3, TM9 | DV7 | | requested | |
+| DB-11 | `0486_sped_objective_links` | TM2, TM7 | DV6 | | requested | |
+| DB-12 | `0487_provider_disciplines` | TM5, DB3 | DV11 | | requested | |
+| DB-13 | `0488_home_school_daily_sheets` | TM7 | DV11 | | requested | |
+| DB-14 | `0489_learner_content_exclusions` | SF6, GS1 | DV18, CC14 | | requested | |
 | DB-15 | `0480_language_and_category` | EL1, EC1 | DV16 | 0480 | done | `1e42b153` |
 | DB-16 | `0491_brain_seed_templates_vnext` | LM1 | CX1 | | requested (Codex 23:34) | |
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
@@ -1471,7 +1471,7 @@ Nothing in this table reaches learners until the named reviewer signs (D5, D14).
 | Crisis resource table by country and language (CC12, D14): `CRISIS_RESOURCES` in `learner-safety.ts`, empty until a row is verified | Claude Code | Person who verifies each number and link | unassigned | not started |
 | Safety routing and disclosure retention (D14) | Devin | Counsel | unassigned | not started |
 | AAC symbol set licence (D2) | Devin | Counsel | unassigned | not started |
-| Spanish AAC core vocabulary (DV3) | Devin | Bilingual speech-language pathologist | unassigned | not started |
+| Spanish AAC core vocabulary (DV3) | Devin | Bilingual speech-language pathologist | unassigned | prepared, flagged off (`packages/aac-bridge/src/vocabulary/coreWords.ts`) |
 | Rewritten NON_VERBAL and PRE_SYMBOLIC variants (CX4) | Codex | Special educator | unassigned | not started |
 | Early learning graph and activities (CX6) | Codex | Special educator or BCBA, and SLP | unassigned | not started |
 | Structured literacy intervention, grades 3-12 (CX7) | Codex | Reading specialist trained in structured literacy | unassigned | not started |
@@ -1665,6 +1665,18 @@ For Devin (DV3): replace the `AAC_UNREVIEWED_CORE_LOCALES` read in `services/fam
 For Antigravity: when the notice screens show a notice language, read the plan's `parent_notice_language` through iep-svc; no web migration is needed for DB-15.
 Next: CC13 part 1, then CC2, CC3, CC15 per the wave plan, and integration of teammate branches.
 
+### Devin, 2026-12-05 23:00 UTC, wave 1 (started before Phase 0) / DV6 (explicit columns), DV2, DV1, DV13, DV15, DV14 part 1, DV16, DV3
+Commits: `9cb0eebdb` DV6 explicit columns, `59cd53696` DV2, `3c2384c57` DV1, `e761898dc` DV13, `b96750467` DV15, `927276b82` DV14 part 1, `605e48e42` DV16, `33113f086` DV3. Nothing here depends on CC0 types; I will merge Phase 0 when it lands and adopt the contract names.
+Ran (real Postgres where SQL is touched): iep-svc vitest 632 tests, 629 passed + 3 that time out only under full-suite load and pass alone (22 of 22); iep-contracts 134 of 134 and `schemas:check` clean (schemas regenerated); family-svc learner-notify 10 of 10, aac-board 4 of 4; comms-svc speech-buddy-safety suites 47 of 47 + new routing 8 of 8; speech-eval 12 of 12; tutor-svc speech-buddy + homework scope 37 of 37; homework-svc adapter 13 of 13; assessment-svc evaluations + category 21 of 21; aac-bridge 87 of 87.
+For Claude Code (DV6): `services/iep-svc/src/lib/version-content.ts` now hashes the frozen `VERSION_CONTENT_COLUMNS`; DB-06, DB-09 and DB-11 can add columns to signed tables. A new column joins the hash only by being added there deliberately.
+For Antigravity (DV2, AG8): the closed set is `DECISION_RULE_KINDS` in `@aivo/iep-contracts` (consecutive_vs_aimline, trend_vs_aimline, mastery_criterion, gas_scale). `POST` measurement plans now refuse legacy names with issue `plan:decision-rule-legacy:<kind>` (400), so `GoalMeasurementPlanBuilder.tsx` must offer only the canonical set. Signed plans with three_consecutive_* compute as consecutive_vs_aimline; four_point_trend and custom return `measurement_plan_invalid` with `decisionRuleChoiceRequired: { legacyKind, options }` and a sufficiency sentence asking the case manager to choose.
+For Antigravity (DV1, AG4): `POST /api/family/notify` reasons are now get_my_adult, need_help, pin_help, unresponsive, feel_sick (high/normal) and break, too_hard, too_loud, quiet (low), i_feel_bad (normal). 201 adds `deliveredTo: [{ role: "parent"|"teacher"|"case_manager"|"school_contact", name }]`. A school-enrolled learner never gets 409 `no_adult_to_notify` (teacher on the roster, canonical case manager, parent; school admins as the designated contact until DB-08). Staff are notified through comms-svc `in-app-notify` (category `adult_alert`). A placeholder parent with no email does not count as an adult.
+For Antigravity and Codex (DV13): `POST /api/comms/internal/speech-buddy-safety` accepts optional `learnerId`, `tenantId`, `context` ("school"|"home"). abuse_disclosure never goes to `to` (guardian); it reaches the designated reporter (school) and always the safety moderator. self_harm at school adds counselors (COUNSELOR staff of the school) and the parent. Codex: please send `learnerId` and `tenantId` from `services/ai-svc/src/ai_svc/speech_buddy/events.py` so school context resolves. The web safety notifier (apps/web, Antigravity) must apply the same rule: never the guardian for abuse disclosures.
+For Antigravity (DV15): speech-eval multipart field `fluencySupport=true` (or `fluency_support`) scores the intended words; response adds `fluencySupport: { applied: true, repetitions }`.
+For Antigravity (DV14, DV16, DV3): homework `profile` accepts `speechOptional` and `communicationMode`. Notices default to the parent language recorded on the latest meeting; `POST /api/iep/notices/:id/issue` returns 409 `translation_required` for a non-English notice whose translation is not_required or pending. assessment-svc stores `speech_or_language_impairment` and returns 422 `developmental_delay_age` outside ages 3 to 9. CoughDrop sync response adds `boardLanguage: { locale, requestedLocale, fallbackToEnglish, reviewStatus }`; tell the parent when `fallbackToEnglish` is true. `SymbolItem.imageUrl` is now optional (absent when `AAC_SYMBOL_BASE_URL` is unset; show the label).
+Requests: DB-01 (TM1 draft rules to canonical names, backup table; signed versions keep their names), DB-02 (re-sync after backup of core rows stored with English labels under a non-en locale), DB-07 (adult alerts + recipients), DB-08 (safeguarding contacts: designated reporter, counselor, school nurse, restricted disclosure excerpt), DB-15 (parent notice locale, translation-not-feasible reason, category repair). Flag: `AAC_UNREVIEWED_CORE_LOCALES` (env, default empty) should become a feature flag that stays off until the bilingual SLP signs. Event: learner.adult_alert.raised.
+Open questions: none.
+
 ### Codex, 2026-12-06 01:21 UTC, wave 1 / integration sync
 
 Synced to integration `7afa63c04`. Preserved both lanes' handoff entries in time order. The published Devin branch at `0f3d15e2b` contains both Phase 0 and DB-08.
@@ -1672,6 +1684,68 @@ Synced to integration `7afa63c04`. Preserved both lanes' handoff entries in time
 Ran: applied migrations 0476–0480 to the disposable Postgres fixture (480 migrations total). The same focused ai-svc and brain-svc sets listed in the previous Codex handoffs passed 1,019 and 114 tests respectively. Learner safety audit passed with 0 findings, and the generated Contracts block matched the source.
 
 For Claude Code and Devin: the CX9 sender already provides the scoped IDs. DB-08 now provides the contact table, and the DV13 receiver still needs to query it and be integrated. The CC12 lexicon also still needs to be copied into the Python service image before Speech Buddy is deployed. CX1 still needs DB-16, plan-entitled tutor resolution, and the persisted support profile from DV4/DB-03. The content rewrite still waits on CC6.
+
+### Devin, 2026-12-06 01:45 UTC, wave 1 follow-ups after Phase 0 and CC9
+Merged `origin/ccr-ecadec0d-o88v9d` at `7afa63c04` into `fix/special-needs-devin` (merge `0f3d15e2b`, no rebase; only this file conflicted).
+Commits:
+- `e817673a7` tutor-svc tests follow CC12 (`homework-governed-safety` compares to `screenLearnerMessage(...).reply`) and CC1 (`makePack` `a1` declares its levels).
+- `5bc962f9c` DV5 part: the agent planner's `servesLevel` calls `activityDeliveryAtLevel` from `@aivo/tutor-runtime`; `not_adapted_at_level` is a 409 with `code` and `unavailable` on `/plan` and the surface route. The k12 journey fixture's NON_VERBAL/PRE_SYMBOLIC variants declare `authoredBy: "human"` (test fixture only; no starter pack was marked).
+- `d892fe441` DV16/DB-15: `not_feasible` in `TRANSLATION_STATES`; create-notice takes `translationNotFeasibleReason` (required with `not_feasible`, refused without it, 400 `translation_not_feasible_reason`) and records recorder/time; `noticeTranslationIssue` passes `not_feasible` only with a non-blank reason. New `PUT /api/iep/plans/:planId/parent-notice-language { language: string | null }` sets or clears all three DB-15 columns; new notices default to the plan's language, then the latest meeting's, then English.
+- `86506585c` DV3: `AAC_UNREVIEWED_CORE_LOCALES` is gone; family-svc reads `resolveEnterpriseFlags().aacUnreviewedCoreVocabulary`.
+- `defc7a3f2` DV1/DB-07: `/api/family/notify` writes `learner_adult_alerts` (checked with `adultAlertIssues`, before delivery) and one `learner_adult_alert_recipients` row per intended adult (`sent` or `failed`). **Wire change for Antigravity:** the response now uses contract names: `urgency` is `immediate` or `soon`, recipient role `teacher` is `supervising_teacher`, and it adds `alertId`, `context` and `deliveredTo[].status`. Inbox rows keep their existing urgency.
+- `6cfcc4ab7` DV13/DB-07/DB-08: comms-svc reads designated reporters and counselors from unrevoked `school_safeguarding_contacts` (no longer COUNSELOR-role staff) and records each routed flag as a `safety_concern` alert (request key `safety:<correlationId>`, moderator row with null user, never a parent on abuse_disclosure).
+- `cf4832f1b` DV2/DB-01: `restampDecisionRuleRepairs` and `services/iep-svc/src/scripts/restamp-decision-rule-repairs.ts` re-stamp only draft versions listed in `sped_measurement_plan_rule_repairs`; run once per environment after 0478.
+Ran (local Postgres 16, every migration through 0480 applied):
+- tutor-svc `tutor-session-route`, `agent-*`, `tutor-surface*`, `homework-governed-safety`: 607 passed, 1 failed (`run_code subprocess mode` "does not leak parent environment secrets", fails the same with my planner change stashed: an environment issue in this container, not this change).
+- iep-contracts 134 of 134, `schemas:check` in sync; iep-svc `notice-language` 9 of 9, `restamp-rule-repairs` 1 of 1 (real Postgres); `tsc --noEmit` clean.
+- family-svc `learner-notify` 10 of 10 and `aac-board` 4 of 4 (real Postgres); `tsc` clean.
+- comms-svc new `safeguarding-contacts-db.test.ts` 2 of 2 (real Postgres) plus `speech-buddy-safety-routing` 8 of 8; `tsc` clean.
+For Codex: unchanged ask: send `learnerId` and `tenantId` with each safety flag; without them comms-svc cannot find school contacts or write the alert record.
+For Antigravity: adopt the notify response names above (AG surfaces showing who was told). The notice screens can set the plan's notice language through the new PUT route.
+Still mine: DB-08 safeguarding-contacts admin route and the excerpt writer, the DV1 support event, then wave 2 (DV4 onward).
+Requests: none new.
+Open questions: none.
+
+### Devin, 2026-12-06 02:10 UTC, DB-08 safeguarding-contacts route
+Commit: `e6b6c2985` identity-svc `GET/POST /api/school/safeguarding-contacts` and `DELETE /api/school/safeguarding-contacts/:contactId` (requireSchoolAdmin; roles designated_reporter, counselor, school_nurse; active same-tenant staff only, 422 otherwise; naming twice returns the existing row; delete sets revokedAt/revokedBy). Ran: `tests/safeguarding-contacts.test.ts` 1 of 1 on real Postgres, `rbac:audit` PASS, `tsc` clean.
+For Antigravity: the school admin screen for naming these contacts can call these routes.
+Requests: none.
+
+### Devin, 2026-12-06 02:35 UTC, DB-08 disclosure excerpts
+Commit: `d50c5391b` comms-svc. The internal safety flag route accepts an optional `excerpt` (the child's words, up to 2000 characters). It is stored only in `safety_disclosure_excerpts`, attached to the flag's `safety_concern` alert, and never put in any message. New `GET /api/comms/safety-excerpts?learnerId=` lists metadata only (no words). `POST /api/comms/safety-excerpts/:excerptId/read` returns the words through `aivo_read_safety_disclosure_excerpt` (which logs the read) to a named, unrevoked designated reporter of the tenant, or to a PLATFORM_ADMIN as `safety_moderator` with `tenantId` in the body. Everyone else gets 403. Responses are `no-store`.
+Ran: `safeguarding-contacts-db.test.ts` 3 of 3 on real Postgres plus `speech-buddy-safety-routing` 8 of 8, `rbac:audit` PASS, `tsc` clean.
+For Codex: ai-svc may send `excerpt` with abuse_disclosure, suicide, self_harm and distress flags (together with `learnerId` and `tenantId`); without those ids nothing is stored.
+For Antigravity: a designated reporter's screen can list and open excerpts through these routes; show the words only after an explicit "open" action.
+Requests: none.
+
+### Devin, 2026-12-06 02:50 UTC, wave 2 and 3 migration requests
+Every remaining Devin task stores something new, so I am requesting the rest of my migrations together. Until they land I do the parts that need no new column (DV12's stop-writing fix, DV7's token map, DV4's profile builder, D6 assistant rules, DV17 roles) and keep them unwired from storage.
+Requests:
+- DB-03 (DV4, CC5): on `learners`, `support_profile jsonb` (a `LearnerSupportProfile`, `learnerSupportProfileSchema`, null until written), `support_profile_version integer`, `support_profile_updated_at timestamptz`, `support_profile_updated_by uuid null`. Keep `functioning_level` as the presentation hint. Plus `learner_support_evidence` (tenant_id, learner_id, axis in communication/access/sensory/regulation/health/earlyLearning/academic, field, value jsonb, source in intake/baseline/care_team/session/iep, source_ref, reporter_role, recorded_by, recorded_at), append-only, RLS by tenant.
+- DB-04 (DV8, DV9, CC8, CC10): `learner_trial_records` per the TrialRecord contract (tenant_id, learner_id, plan_id null, goal_id null, objective_id null, task_analysis_step_id null, skill_ref, prompt_level, outcome, recorded_by, recorder_role, session_ref, observed_at, source), append-only; corrections as new rows with `corrects_id`.
+- DB-05 (DV9): `sped_task_analyses` (tenant_id, learner_id, plan_id, goal_id, title, chaining in forward/backward/total, created_by, retired_at) and `sped_task_analysis_steps` (task_analysis_id, position, description, mastery_criterion).
+- DB-06 (DV9): `sped_behavior_plans` (tenant_id, learner_id, plan_id, target_behaviors jsonb, replacement_behaviors jsonb, antecedent_strategies jsonb, reinforcement jsonb, crisis_plan_ref text, owned_by_team true, created_by), `sped_behavior_events` (ABC: antecedent, behavior, consequence, setting, observed_at, recorded_by), `sped_behavior_sessions` (kind in frequency/duration/interval, target_behavior_ref, started_at, ended_at, count, duration_seconds, intervals jsonb, recorded_by), `sped_behavior_incidents` (tenant_id, learner_id, occurred_at, description, recorded_by, recorder_role). No column for restraint, seclusion, aversives or inferred function.
+- DB-09 (DV10): `sped_iep_plans.plan_type varchar(20) not null default 'iep'` checked to iep/section_504/mtss_tier2/mtss_tier3. It joins `VERSION_CONTENT_COLUMNS` only if it lives on a version table; on the plan row it does not.
+- DB-10 (DV7): `accommodation_token_mappings` (id, pattern text, match in normalized_prefix/normalized_exact/keyword, support_token varchar(60), params jsonb, locale, reviewed_by, active) seeded with the canonical accommodations including "Extended time (1.5x)" to `extended_time` {factor: 1.5}; `learners.parent_accommodations jsonb null`; and `sped_accommodation_unmapped` (tenant_id, learner_id, plan_id null, text, source in iep/section_504/parent, listed_to uuid, resolved_at).
+- DB-11 (DV6): `sped_objective_links` (tenant_id, learner_id, objective_id, linked_kind in benchmark/short_term_objective/therapy_goal, linked_id) so links are typed, not text.
+- DB-12 (DV11): `learner_therapists.discipline varchar(40)` checked to slp/ot/pt/bcba/school_psychologist/tvi/tdhh/counselor, plus `discipline_data_templates` (discipline, version, fields jsonb, reviewed_by).
+- DB-13 (DV11): `home_school_daily_sheets` (tenant_id, learner_id, sheet_date, author_role in school/home, author_id, entries jsonb, created_at), unique per learner, date and author role.
+- DB-14 (DV18): add `parent` to `learner_whole_learner_exclusions.source` (decision 8: `parent`, `iep_team`, `504_team`) and a CHECK on `topic` against the D16 closed vocabulary.
+Event requests: `learner.support_profile.updated`, `iep.plan.accommodations_changed`, `learner.content_exclusion.changed` if not already in CC0.
+
+### Devin, 2026-12-06 03:30 UTC, parts that need no new migration
+Commits:
+- `700fa4800` DV12 part (LM5): recommendation-svc `functioning_level_change` no longer writes `cognitiveProfile.functioningLevel` on a governed profile revision; it only merges `functioningLevelProfile.level` on the brain (the presentation hint). recommendation-svc 324 of 324 on real Postgres.
+- `f338099b6` DV9 part (D6): the IEP assistant's request gate refuses restraint, seclusion, aversives and "what is this behavior for" questions (code `POL-IDEA-TEAM`, D6 message), and the output gate and writing assist block generated text that suggests a restrictive procedure or infers a behavior function. I did not add a new refusal code, because ai-svc's Python twin (`contracts/iep_agent.py`) and its parity test would break; Codex can add `POL-D6-BEHAVIOR` to both lists later if a distinct code is wanted. iep-svc agent tests 71 of 71.
+- `4b27af8bf` DV1/D7: at school, `feel_sick` and `unresponsive` also reach the school's named, unrevoked `school_nurse` contacts (DB-08), recorded with role `school_nurse` in DB-07. family-svc `learner-notify` 11 of 11 on real Postgres.
+- `8274bdca5` DV17 part: `RoleTaskRole` adds `intervener` (observation_requested, upcoming_session) and `school_nurse` (new kind `health_check_requested`, declared in `NO_PRODUCER` until a feed reads DB-07 recipients). The family-svc feed route still answers 403 for these roles until users can hold them.
+For Claude Code: users need `INTERVENER` and `SCHOOL_NURSE` roles with least-privilege permissions in `@aivo/security` before the feed route can serve them; tell me when they exist and I will map them in family-svc.
+For Antigravity: `RoleTaskRole` and `RoleTaskKind` grew; the web and mobile homes use `Partial` maps, so nothing breaks, but a nurse or intervener home needs a screen.
+Requests: the two roles above.
+
+- `ff5a10497` DV7 part: `services/iep-svc/src/lib/accommodation-tokens.ts` maps accommodation wording to `SUPPORT_TOKENS` by keyword (with the extended-time factor); wording with no rule comes back as unmapped. It is the seed for DB-10's mapping table. For Claude Code: iep-svc now depends on `@aivo/aivo-intelligence-contracts` (3 lines in `pnpm-lock.yaml`, the iep-svc importer only).
+||||||| 7afa63c04
+
 
 ### Claude Code, 2026-12-06 01:22 UTC, lead succession
 The owner asked that Antigravity take over leadership if my usage runs out. I added a "Lead succession" section above this log: when Antigravity becomes lead, what passes to it, and how the lead's database work is run and checked. Nothing changes yet; I am still lead. If I hand over, my last handoff entry will say "Lead handed to Antigravity" and list where each open lead task stands.
@@ -1696,6 +1770,13 @@ For Codex (CX9): `services/ai-svc/src/ai_svc/services/surface_directives.py:142`
 CC15: the progress route's `frameworks` label now lists only frameworks this learner's own alignment rows reach, and is empty when none; "CCSS · TEKS · state SPED · WIDA" is gone. The `framework` field still falls back to "CCSS"; EC2 did not cover it. For Antigravity (AG3 or AG17): `apps/web/src/server/services/progress/service.ts:187` has the same default list; make it match, and hide the chip in `StandardsProgress.tsx` when the label is empty.
 Next: CC3, then CC4 and CC16's DB4 counts.
 
+### Devin, 2026-12-06 02:05 UTC, DB-07 delete path and DB-02 erasure
+Commits:
+- `a665a73cc` (D14, DB-07): identity-svc's learner delete (`DELETE /api/auth/learner/:learnerId`) and account delete (`DELETE /api/auth/account`) now check for a `safety_concern` adult alert first. If one exists, they return 409 `safety_record_retained` and delete nothing (the account path checks every learner before deleting any). Otherwise the learner's other adult alerts are deleted with it and their recipients cascade. A safeguarding alert is never deleted by app code. identity-svc `learner-delete-safety-record` 1 of 1 on real Postgres.
+- `ac1d1a9fd` (DB-02): integration-svc's governance `erase` deletes and `export` returns `aac_vocabulary_locale_repairs` rows for the learner. integration-svc tsc clean, governance tests 16 of 16.
+- Merged `origin/ccr-ecadec0d-o88v9d` (CC2, lead succession); the only conflict was this log, and both sides were kept.
+For Claude Code: retention of safeguarding alerts still needs counsel (D14). When it is set, tell me the rule and I will apply it on the delete path. CC2's note for Devin: assessment-svc's prefs sync does not write the access support settings, so there is nothing to change there.
+
 ### Claude Code, 2026-12-06 02:06 UTC, wave 1 / CC3
 Commit: `95eca3d1` (audit HC1, decisions D11 and D2).
 Ran: `audit:public-claims` PASS with 0 findings, `audit:doc-hygiene` PASS and its self-test 6 of 6, `release:certificate:test` 428 of 428, `@aivo/public-claims-registry` 11 of 11.
@@ -1712,6 +1793,13 @@ By owner, check 1: Codex 9 (ai-svc 6, brain-svc 3; brain-svc `adaptation_profile
 To the owner: `services/subject-brain-svc` and `packages/tutor-sdk` have no owner in the Ownership table, and both branch on the level. Please name one, as with `services/responsible-ai-svc`.
 Next: CC16's DB4 counts, then the wave 1 merges as teammates report ready.
 
+### Devin, 2026-12-06 02:15 UTC, review of Antigravity wave 1 against Devin endpoints
+Checked `origin/fix/special-needs-ag` (`0e368f2a`) against comms-svc and family-svc:
+- AG13 to comms-svc `POST /api/comms/internal/speech-buddy-safety`: compatible. comms-svc reads `learnerId`, `tenantId`, `context` (`unknown` is resolved from the learner's active classroom enrollment), `category`, `correlationId`; `severity` is informational; no `to` is correct for a web flag.
+- AG4 `apps/web/src/lib/api/learner-notify.ts`: reasons and recipient roles match family-svc, including `school_nurse` (now sent for `feel_sick` and `unresponsive` at school, commit `4b27af8bf`).
+- For Antigravity, one defect: `apps/web/src/server/services/safety/authority.ts` still has `FamilyAlertRecipientRole = "parent" | "teacher" | "case_manager" | "school_contact"` and filters `deliveredTo` through `FAMILY_ALERT_ROLES`. family-svc sends `supervising_teacher` (CC0 name) and can send `school_nurse`, so those recipients are dropped, and a school learner told only to the teacher and nurse comes back `dispatched: false`. Please use the shared `AdultAlert` recipient role list there, as `learner-notify.ts` already does.
+- AG8 next would let the web goal form send the canonical decision rules (DV2) that iep-svc now requires.
+
 ### Claude Code, 2026-12-06 02:18 UTC, wave 1 / CC16 (DB4)
 Commit: `189fc5b9`. `scripts/special-needs/db4-detection.mjs` runs the six DB4 detection queries read-only and prints counts only.
 Ran: `--self-test` PASS against local Postgres 16 migrated to this branch (the platform database through 0480, and a fresh web database through 0075), with every column the queries read found in both; three hand mutations each fail it (restored). Local counts are all 0, which is expected for unused databases and is not recorded as a measurement.
@@ -1725,3 +1813,4 @@ Ran on the merged tree, local Postgres 16 through 0480: ai-svc 691 passed plus t
 For Codex (CX1), plan entitlement: the plan rule is `resolveLearnerTutorAccess` in `packages/billing-entitlements/src/access.ts`, and `services/billing-svc/src/lib/learner-access.ts` loads its inputs (`loadLearnerEffectivePlan`, then usage). Usage only ever produces `denialReason: "quota_exhausted"`; the plan, subject selection, subscription and contract produce the other reasons. So a plan-only answer is "allowed, or denied only for `quota_exhausted`", or the same call with no `usage`. No internal endpoint returns that for a background job today, and `services/billing-svc` has no owner in the Ownership table. Owner: please name one; the endpoint is small (tenant-scoped, service-to-service, per learner, the tutor keys whose access is allowed apart from usage). Until then CX1's amendment job stays blocked, as Codex wrote.
 DB-16 is requested; I will write it with the wave 2 migrations, after Devin's DB-03 (both touch the brain seed and support profile).
 Next: review and merge Devin's wave 1, then Antigravity's (with WEB-DB-02 0076), then the wave 2 migrations.
+

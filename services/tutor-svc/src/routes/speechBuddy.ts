@@ -199,12 +199,22 @@ function isAgeBand(v: unknown): v is SpeechBuddyAgeBand {
 export function resolveSpeechBuddyCommunicationMode(fetch: BrainContextFetch): string {
   const KNOWN = new Set(["verbal", "low_verbal", "aac", "nonverbal", "mixed"]);
   if (fetch.state === "usable") {
-    const signals = fetch.context.disability_signals as { communication_mode?: string } | undefined;
-    const raw = String(signals?.communication_mode ?? "").trim().toLowerCase();
+    const raw = readCommunicationMode(fetch.context.disability_signals);
     if (KNOWN.has(raw)) return raw;
-    if (!raw) return "verbal";
   }
+  // An empty or unrecognized mode is not evidence the child speaks (SL1):
+  // offer choices alongside speech rather than a speech-only session.
   return "mixed";
+}
+
+/**
+ * The brain's governed communication mode. brain-svc has written it as
+ * `communication_needs` (SL1); `communication_mode` wins once it is written.
+ */
+export function readCommunicationMode(disabilitySignals: unknown): string {
+  const signals = (disabilitySignals ?? {}) as { communication_mode?: unknown; communication_needs?: unknown };
+  const pick = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  return pick(signals.communication_mode) || pick(signals.communication_needs);
 }
 
 export function resolveSpeechBuddyFunctioningLevel(fetch: BrainContextFetch): {

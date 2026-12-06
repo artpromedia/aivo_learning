@@ -36,7 +36,11 @@
  *                there is nothing to do.
  */
 
-export type RoleTaskRole = "teacher" | "therapist" | "caregiver";
+/**
+ * `intervener` (a deaf-blind learner's one-to-one intervener) and
+ * `school_nurse` (DV17) carry only the kinds they act on: least privilege.
+ */
+export type RoleTaskRole = "teacher" | "therapist" | "caregiver" | "intervener" | "school_nurse";
 
 /**
  * Task kinds. Each maps onto an input its role's priority resolver already
@@ -62,7 +66,9 @@ export type RoleTaskKind =
   /** A durable caregiver observation request from a professional. */
   | "observation_requested"
   /** A durable IEP-input request addressed to this practitioner. */
-  | "iep_input_requested";
+  | "iep_input_requested"
+  /** A learner's feel_sick or unresponsive alert sent to this school nurse (D7). */
+  | "health_check_requested";
 
 export type RoleTaskCoverageVerdict = "available" | "unavailable" | "no_producer";
 
@@ -148,6 +154,8 @@ export const KINDS_BY_ROLE: Record<RoleTaskRole, readonly RoleTaskKind[]> = {
     "iep_input_requested",
   ],
   caregiver: ["observation_requested", "shared_assignment_today", "upcoming_session"],
+  intervener: ["observation_requested", "upcoming_session"],
+  school_nurse: ["health_check_requested"],
 };
 
 /**
@@ -160,6 +168,9 @@ export const NO_PRODUCER: Partial<Record<RoleTaskKind, string>> = {
   class_starting_soon:
     "no class-schedule source carries start times (enterprise_classes has none), " +
     "so 'starting soon' cannot be derived from a fact",
+  health_check_requested:
+    "learner_adult_alert_recipients (DB-07) records each school_nurse alert, " +
+    "but no task feed reads it yet, so an open health check cannot be listed",
   // observation_requested and iep_input_requested left this list on
   // 2026-09-17 (R19): role_task_requests is their durable producer — a real
   // request record with requester/recipient authority, lifecycle and

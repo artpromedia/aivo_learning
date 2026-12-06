@@ -18,6 +18,7 @@
  * deterministic session path uses). A scaffold band never silently plans.
  */
 import { randomUUID } from "node:crypto";
+import { activityDeliveryAtLevel } from "@aivo/tutor-runtime";
 import {
   TUTOR_PLAN_CONTRACT_VERSION,
   TUTOR_SUBJECTS,
@@ -133,14 +134,9 @@ const SELECTION_ACCESS_METHODS: readonly TutorResponseMethod[] = [
   "partner_assisted",
 ];
 
-function activityLevels(activity: Activity): readonly string[] {
-  return activity.adaptations?.functioningLevels ?? [];
-}
-
-/** Does this activity serve the session's functioning level? */
+/** Does this activity serve the session's functioning level? One rule, owned by tutor-runtime (D4). */
 function servesLevel(activity: Activity, level: TutorFunctioningLevel): boolean {
-  const levels = activityLevels(activity);
-  return levels.length === 0 ? level === "STANDARD" : levels.includes(level);
+  return activityDeliveryAtLevel(activity, level).status === "served";
 }
 
 function expandResponseMode(mode: ResponseMode): readonly TutorResponseMethod[] {

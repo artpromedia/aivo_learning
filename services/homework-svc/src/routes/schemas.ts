@@ -38,6 +38,8 @@ export const createHomeworkSessionSchema = {
           accommodations: shortList(50, 128),
           sensoryProfile: { type: "object", maxProperties: 20, additionalProperties: true },
           preferredSurfaces: shortList(20, 64),
+          speechOptional: { type: "boolean" },
+          communicationMode: { type: "string", maxLength: 32 },
         },
       },
     },

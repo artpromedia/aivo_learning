@@ -56,6 +56,30 @@ async function bestEffortInAppNotify(payload: {
 }
 
 const IS_PROD = process.env.NODE_ENV === "production";
+/** Older spellings of IDEA categories, read as iep-svc's federal-baseline names (EC1). */
+const LEGACY_DISABILITY_CATEGORY_SPELLINGS: Readonly<Record<string, string>> = {
+  speech_language_impairment: "speech_or_language_impairment",
+};
+
+export function canonicalDisabilityCategory(category: unknown): string | null {
+  if (typeof category !== "string") return null;
+  const key = category.trim().toLowerCase();
+  return LEGACY_DISABILITY_CATEGORY_SPELLINGS[key] ?? key;
+}
+
+/** Developmental delay applies from age 3 through 9 (34 CFR 300.8(b)) unless a state narrows it. */
+export function developmentalDelayAgeAllowed(dateOfBirth: string | null | undefined, asOf: Date): boolean {
+  if (!dateOfBirth) return true;
+  const dob = new Date(`${dateOfBirth.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(dob.getTime())) return true;
+  let age = asOf.getUTCFullYear() - dob.getUTCFullYear();
+  const beforeBirthday =
+    asOf.getUTCMonth() < dob.getUTCMonth() ||
+    (asOf.getUTCMonth() === dob.getUTCMonth() && asOf.getUTCDate() < dob.getUTCDate());
+  if (beforeBirthday) age -= 1;
+  return age >= 3 && age <= 9;
+}
+
 function requireUrl(name: string, devDefault: string): string {
   const v = process.env[name];
   if (v) return v;
@@ -592,7 +616,7 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
       const ALLOWED_CATEGORIES = new Set([
         "autism",
         "specific_learning_disability",
-        "speech_language_impairment",
+        "speech_or_language_impairment",
         "other_health_impairment",
         "emotional_disturbance",
         "intellectual_disability",
@@ -605,9 +629,26 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
         "deaf_blindness",
         "deafness",
       ]);
+      // One category vocabulary, spelled as iep-svc's federal baseline does;
+      // the older assessment-svc spelling is accepted and stored canonically.
       const cleanCategories = Array.isArray(body.categories)
-        ? body.categories.filter((c) => typeof c === "string" && ALLOWED_CATEGORIES.has(c))
+        ? [...new Set(body.categories.map(canonicalDisabilityCategory))].filter(
+            (c): c is string => !!c && ALLOWED_CATEGORIES.has(c),
+          )
         : [];
+      if (cleanCategories.includes("developmental_delay")) {
+        const [learnerRow] = await db
+          .select({ dateOfBirth: learners.dateOfBirth })
+          .from(learners)
+          .where(eq(learners.id, existing.learnerId))
+          .limit(1);
+        if (!developmentalDelayAgeAllowed(learnerRow?.dateOfBirth ?? null, new Date())) {
+          return reply.code(422).send({
+            error: "developmental_delay_age",
+            message: "Developmental delay can be used for children aged 3 through 9. Choose the category that fits this learner.",
+          });
+        }
+      }
       // Status-guarded update prevents races with concurrent PATCH/decision requests.
       const updated = await db
         .update(iepEvaluations)

@@ -201,6 +201,8 @@ describe("writing-assist domain invariants", () => {
 
     expect(containsForbiddenDecisionClaim("I hereby consent to all services.")).toBe(true);
     expect(containsForbiddenDecisionClaim("The child is officially diagnosed with ADHD.")).toBe(true);
+    expect(containsForbiddenDecisionClaim("You could try a restraint during meltdowns.")).toBe(true);
+    expect(containsForbiddenDecisionClaim("Her screaming is escape-maintained.")).toBe(true);
 
     const rejected = extractValidatedModelSuggestion(
       {
