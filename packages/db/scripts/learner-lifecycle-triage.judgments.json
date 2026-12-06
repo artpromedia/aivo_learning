@@ -932,6 +932,28 @@
     "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
     "note": "Written by assessment-svc and recommendation-svc, erased by brain-svc."
   },
+  "learnerAdultAlertRecipients": {
+    "pd": "yes",
+    "kind": "safeguarding: which adults an alert went to and its delivery status",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-07 (0476). Rows cascade from learner_adult_alerts; user_id is set null when the adult's account is deleted.",
+    "spot": true
+  },
+  "learnerAdultAlerts": {
+    "pd": "yes",
+    "kind": "safeguarding: alerts raised for the learner (reason code, urgency, safety category; no free text)",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-07 (0476). Written by family-svc and comms-svc. The foreign key to learners has no ON DELETE action, so a learner with alerts cannot be deleted until an owner handles them (D14 leaves safety retention to counsel).",
+    "spot": true
+  },
   "learnerAffiliationHistory": {
     "pd": "yes",
     "kind": "school affiliation changes with previous and next values and evidence",

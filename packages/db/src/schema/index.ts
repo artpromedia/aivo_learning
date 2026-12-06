@@ -198,3 +198,6 @@ export * from "./district-launch.js";
 
 export * from "./recovery-phone.js";
 export * from "./community-facilitator.js";
+
+// Special-needs fix (CC9): adult alerts and who was told (DB-07, 0476).
+export * from "./learner-adult-alerts.js";
