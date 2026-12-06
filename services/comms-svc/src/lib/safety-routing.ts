@@ -138,6 +138,8 @@ export function dbSafetyContactResolver(db: any): SafetyContactResolver {
   };
 }
 
+const EXCERPT_CATEGORIES = new Set(["suicide", "self_harm", "abuse_disclosure", "distress"]);
+
 const ALERT_ROLE: Record<SafetyRecipientRole, string> = {
   guardian: "parent",
   designated_reporter: "designated_reporter",
@@ -160,6 +162,9 @@ export async function recordSafetyAlert(
     category: string;
     contacts: SchoolSafetyContacts;
     recipients: Array<{ address: string; role: SafetyRecipientRole; status: "sent" | "queued" | "failed"; messageId?: string | null }>;
+    /** The child's words, kept only in the restricted excerpt table (DB-08), never in a message. */
+    excerpt?: string | null;
+    sourceSurface?: string;
   },
 ): Promise<string | null> {
   const { learnerId, tenantId } = input;
@@ -211,6 +216,18 @@ export async function recordSafetyAlert(
             })),
           )
           .onConflictDoNothing();
+      }
+      const excerpt = typeof input.excerpt === "string" ? input.excerpt.trim().slice(0, 2000) : "";
+      if (excerpt && EXCERPT_CATEGORIES.has(input.category)) {
+        const { safetyDisclosureExcerpts } = await import("@aivo/db");
+        await tx.insert(safetyDisclosureExcerpts).values({
+          tenantId,
+          learnerId,
+          alertId: row.id,
+          safetyCategory: input.category,
+          excerpt,
+          sourceSurface: (input.sourceSurface ?? "speech_buddy").slice(0, 40),
+        });
       }
       return row.id as string;
     });

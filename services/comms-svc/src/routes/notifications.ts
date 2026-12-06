@@ -2912,7 +2912,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { to, learnerIdHash, category, severity, correlationId, ageBand, raisedAt, learnerId, tenantId, context } =
+      const { to, learnerIdHash, category, severity, correlationId, ageBand, raisedAt, learnerId, tenantId, context, excerpt } =
         (request.body as any) || {};
       if (!category || !correlationId) {
         return reply.code(400).send({ error: "category and correlationId required" });
@@ -3062,6 +3062,8 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         correlationId: String(correlationId),
         category: String(category),
         contacts,
+        excerpt: typeof excerpt === "string" ? excerpt : null,
+        sourceSurface: "speech_buddy",
         recipients: [
           ...routing.recipients.map((r) => {
             const sent = results.find((x) => x.to === r.address);

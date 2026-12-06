@@ -95,3 +95,53 @@ test("a routed abuse disclosure is recorded without the guardian, idempotent on 
     await (db as any).$client?.end?.({ timeout: 2 });
   }
 });
+
+test("the child's words are kept apart and read only by a named reporter, every read logged", { skip: SKIP }, async () => {
+  const Fastify = (await import("fastify")).default;
+  const { createDb, safetyDisclosureExcerptReads, withTenantContext } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const { signJWT, initKeys } = await import("@aivo/security");
+  await initKeys();
+  const { dbSafetyContactResolver, recordSafetyAlert } = await import("../src/lib/safety-routing.js");
+  const { registerSafetyExcerptRoutes } = await import("../src/routes/safety-excerpts.js");
+  const db = createDb(process.env.DATABASE_URL!);
+  const app = Fastify();
+  registerSafetyExcerptRoutes(app, db);
+  await app.ready();
+  try {
+    const s = await seed(db);
+    const contacts = await dbSafetyContactResolver(db)({ learnerId: s.learner.id, tenantId: s.tenant.id });
+    const alertId = await recordSafetyAlert(db, {
+      learnerId: s.learner.id,
+      tenantId: s.tenant.id,
+      correlationId: crypto.randomUUID(),
+      category: "abuse_disclosure",
+      contacts,
+      excerpt: "  he hurts me when mum is out  ",
+      recipients: [{ address: s.reporter.email, role: "designated_reporter", status: "sent" }],
+    });
+    assert.ok(alertId);
+    const bearer = async (u: any) => ({ authorization: `Bearer ${await signJWT({ sub: u.id, tenantId: s.tenant.id, role: u.role } as any)}` });
+
+    const list = await app.inject({ method: "GET", url: `/api/comms/safety-excerpts?learnerId=${s.learner.id}`, headers: await bearer(s.reporter) });
+    assert.equal(list.statusCode, 200, list.body);
+    const [meta] = list.json().excerpts;
+    assert.equal(meta.alertId, alertId);
+    assert.equal(meta.excerpt, undefined, "a list never carries the words");
+
+    for (const outsider of [s.revoked, s.counselor, s.parent]) {
+      const r = await app.inject({ method: "POST", url: `/api/comms/safety-excerpts/${meta.id}/read`, headers: await bearer(outsider), payload: {} });
+      assert.equal(r.statusCode, 403, `${outsider.role}: ${r.body}`);
+    }
+    const read = await app.inject({ method: "POST", url: `/api/comms/safety-excerpts/${meta.id}/read`, headers: await bearer(s.reporter), payload: {} });
+    assert.equal(read.statusCode, 200, read.body);
+    assert.equal(read.json().excerpt, "he hurts me when mum is out");
+    const reads = await withTenantContext(db, s.tenant.id, (tx: any) =>
+      tx.select().from(safetyDisclosureExcerptReads).where(eq(safetyDisclosureExcerptReads.excerptId, meta.id)),
+    );
+    assert.deepEqual((reads as any[]).map((r) => [r.readerUserId, r.readerRole]), [[s.reporter.id, "designated_reporter"]]);
+  } finally {
+    await app.close();
+    await (db as any).$client?.end?.({ timeout: 2 });
+  }
+});
