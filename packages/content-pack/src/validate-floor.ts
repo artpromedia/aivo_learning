@@ -35,6 +35,7 @@ import type {
   ResponseMode,
   Rubric,
 } from "./types.js";
+import { variantAuthorship, variantScoring } from "./types.js";
 import { validateContentPack } from "./validate.js";
 import { computeContentDigest, sha256Hex, SHA256_HEX_RE } from "./digest.js";
 
@@ -641,6 +642,206 @@ function unclaimedLevelsOf(pack: ContentPack, issues: ContentPackIssue[]): Set<F
     out.add(level as FunctioningLevelName);
   }
   return out;
+}
+
+// ─────────────── level-claim checks (CC6, measure mode) ───────────────
+//
+// The floor above checks that a NON_VERBAL or PRE_SYMBOLIC variant EXISTS.
+// These checks ask whether it is a different task fit for that level (audit
+// CT1, CT3). They run in measure mode: `measureLevelClaims` reports findings
+// and counts and blocks nothing, because most seed variants are templates
+// today and the seed registry refuses to load a pack with any floor issue.
+// CC11 folds them into `validateAuthoredPackFloor` once the counts are zero
+// or the levels are honestly unclaimed. There is no allowlist.
+
+/** How the level-claim checks run. CC11 switches this to "enforce". */
+export const LEVEL_CLAIM_CHECK_MODE: "measure" | "enforce" = "measure";
+
+/** The two levels whose claims these checks measure. */
+export const LEVEL_CLAIM_LEVELS = ["NON_VERBAL", "PRE_SYMBOLIC"] as const;
+export type LevelClaimLevel = (typeof LEVEL_CLAIM_LEVELS)[number];
+
+/**
+ * What a variant at each level may ask of the learner. `readingLoad` names
+ * the `READING_LOADS` step in `@aivo/aivo-intelligence-contracts` the level
+ * sits at; `maxPromptWords` is how this floor measures it on the variant's
+ * prompt. `maxChoices` matches the two-cell limit of the NON_VERBAL
+ * transform and the choice load of the early communication stages (D3).
+ * The word limits are the lead's working numbers for measure mode, not a
+ * specialist's: confirm them with the SLP sign-off before CC11 enforces.
+ */
+export interface LevelClaimLimits {
+  readingLoad: "short" | "symbols";
+  maxPromptWords: number;
+  maxChoices: number;
+  maxChoiceLabelWords: number;
+}
+
+export const LEVEL_CLAIM_LIMITS: Readonly<Record<LevelClaimLevel, LevelClaimLimits>> = Object.freeze({
+  NON_VERBAL: Object.freeze({ readingLoad: "short", maxPromptWords: 20, maxChoices: 2, maxChoiceLabelWords: 3 }),
+  PRE_SYMBOLIC: Object.freeze({ readingLoad: "symbols", maxPromptWords: 12, maxChoices: 2, maxChoiceLabelWords: 2 }),
+});
+
+/**
+ * A STANDARD prompt shorter than this (in words, after normalising) is not
+ * compared: "Tap the cat." can be the right prompt at every level. The
+ * templates the audit found repeat whole grade-level prompts.
+ */
+export const MIN_COMPARED_STANDARD_WORDS = 4;
+
+export type LevelClaimFindingCode =
+  | "level_variant_missing"
+  | "level_variant_authorship_undeclared"
+  | "level_variant_template"
+  | "level_variant_repeats_standard_prompt"
+  | "level_variant_reading_load"
+  | "level_variant_choice_count"
+  | "level_variant_label_length"
+  | "pre_symbolic_literacy_claim_unobserved";
+
+export interface LevelClaimFinding {
+  code: LevelClaimFindingCode;
+  activityId: string;
+  level: LevelClaimLevel;
+  detail: string;
+}
+
+export interface LevelClaimCount {
+  /** Activities that declare the level (in a pack that has not left it unclaimed). */
+  claimed: number;
+  /** Claimed activities with no finding at that level: the claims that count. */
+  counted: number;
+}
+
+export interface LevelClaimMeasure {
+  packId: string;
+  mode: "measure" | "enforce";
+  levels: Record<LevelClaimLevel, LevelClaimCount>;
+  findings: LevelClaimFinding[];
+}
+
+/** Lower case, letters and digits only, single spaces. */
+export function normaliseClaimText(text: string): string {
+  return text
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+function wordCount(text: string): number {
+  const n = normaliseClaimText(text);
+  return n.length === 0 ? 0 : n.split(" ").length;
+}
+
+/**
+ * True when a skill asks the learner to decode, encode (spell) or write:
+ * CCSS RF.3 and RF.4, L.2, any W standard, and every skill in a writing
+ * pack. Phonological awareness (RF.2) is oral and is not included.
+ */
+export function isDecodingEncodingOrWritingSkill(skillId: string, packSubject?: string): boolean {
+  if (packSubject === "writing") return true;
+  return /(^|\.)RF\.[34]([a-z.]|$)/.test(skillId) || /(^|\.)L\.2([a-z.]|$)/.test(skillId) || /(^|\.)W\.\d/.test(skillId);
+}
+
+/**
+ * Measure the NON_VERBAL and PRE_SYMBOLIC claims of one pack. Read-only;
+ * never throws on content. A claim counts only when its variant exists, was
+ * written by a person or generated and reviewed (never a template, never
+ * undeclared), does not repeat the STANDARD prompt, and meets the level's
+ * reading load, choice count and label length. A PRE_SYMBOLIC claim on a
+ * decoding, encoding or writing skill also needs observational scoring and
+ * an evidence claim, except in the unscored instruction and reteach phases.
+ */
+export function measureLevelClaims(pack: ContentPack): LevelClaimMeasure {
+  const findings: LevelClaimFinding[] = [];
+  const levels = {
+    NON_VERBAL: { claimed: 0, counted: 0 },
+    PRE_SYMBOLIC: { claimed: 0, counted: 0 },
+  } as Record<LevelClaimLevel, LevelClaimCount>;
+  const unclaimed = new Set(Object.keys(pack.unclaimedLevels ?? {}));
+
+  for (const activity of pack.activities ?? []) {
+    const declared = new Set(declaredLevels(activity));
+    const standardPrompts = [activity.prompt, activity.adaptations?.variants?.STANDARD?.prompt]
+      .filter((p): p is string => typeof p === "string")
+      .map(normaliseClaimText)
+      .filter((p) => p.split(" ").length >= MIN_COMPARED_STANDARD_WORDS);
+
+    for (const level of LEVEL_CLAIM_LEVELS) {
+      if (!declared.has(level) || unclaimed.has(level)) continue;
+      levels[level].claimed += 1;
+      const before = findings.length;
+      const add = (code: LevelClaimFindingCode, detail: string) =>
+        findings.push({ code, activityId: activity.id, level, detail });
+      const limits = LEVEL_CLAIM_LIMITS[level];
+      const variant = activity.adaptations?.variants?.[level];
+
+      if (!variant || !nonEmpty(variant.prompt)) {
+        add("level_variant_missing", `Activity "${activity.id}" claims ${level} with no authored variant prompt.`);
+        continue;
+      }
+
+      const authorship = variantAuthorship(level, variant);
+      if (!variant.authoredBy) {
+        add(
+          "level_variant_authorship_undeclared",
+          `Activity "${activity.id}" ${level} variant does not declare authoredBy, so it reads as a template and does not count.`,
+        );
+      } else if (authorship === "template") {
+        add("level_variant_template", `Activity "${activity.id}" ${level} variant is a template; templates never count toward a level claim.`);
+      }
+
+      const variantPrompt = normaliseClaimText(variant.prompt);
+      if (standardPrompts.some((p) => variantPrompt.includes(p))) {
+        add(
+          "level_variant_repeats_standard_prompt",
+          `Activity "${activity.id}" ${level} variant contains the STANDARD prompt; a level variant is a different task, not the grade-level prompt with a sentence added.`,
+        );
+      }
+
+      const words = wordCount(variant.prompt);
+      if (words > limits.maxPromptWords) {
+        add(
+          "level_variant_reading_load",
+          `Activity "${activity.id}" ${level} variant prompt has ${words} words; ${level} allows ${limits.maxPromptWords} (reading load "${limits.readingLoad}").`,
+        );
+      }
+
+      const choices =
+        variant.choices ?? (variant.type !== undefined && variant.type !== activity.type ? undefined : activity.choices);
+      if (choices && choices.length > limits.maxChoices) {
+        add(
+          "level_variant_choice_count",
+          `Activity "${activity.id}" ${level} offers ${choices.length} choices${variant.choices ? "" : " (the STANDARD list)"}; ${level} allows ${limits.maxChoices}.`,
+        );
+      }
+      const longLabels = (choices ?? []).filter((c) => wordCount(c.label) > limits.maxChoiceLabelWords);
+      if (longLabels.length > 0) {
+        add(
+          "level_variant_label_length",
+          `Activity "${activity.id}" ${level} has ${longLabels.length} choice label(s) over ${limits.maxChoiceLabelWords} words (first: "${longLabels[0]!.id}").`,
+        );
+      }
+
+      if (
+        level === "PRE_SYMBOLIC" &&
+        !UNSCORED_PHASES.has(activity.phase ?? "") &&
+        isDecodingEncodingOrWritingSkill(activity.skillId, String(pack.subject)) &&
+        (variantScoring(variant) !== "observational" || !variant.evidenceClaim)
+      ) {
+        add(
+          "pre_symbolic_literacy_claim_unobserved",
+          `Activity "${activity.id}" claims PRE_SYMBOLIC on decoding, encoding or writing skill "${activity.skillId}" without observational scoring and an evidence claim; leave the level unclaimed or say what the learner's response can show.`,
+        );
+      }
+
+      if (findings.length === before) levels[level].counted += 1;
+    }
+  }
+
+  return { packId: pack.id, mode: LEVEL_CLAIM_CHECK_MODE, levels, findings };
 }
 
 // ─────────────────────── instructional sequence ────────────────────────
