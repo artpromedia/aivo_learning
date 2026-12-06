@@ -355,6 +355,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ],
   ["deletionRequests", "deletion_requests", ["learner_id"], "review_required"],
   [
+    "disabilityCategoryRepairs",
+    "disability_category_repairs",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "districtAdminInvites",
     "district_admin_invites",
     ["learner_id"],

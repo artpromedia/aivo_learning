@@ -207,3 +207,5 @@ export * from "./safeguarding.js";
 export * from "./sped-measurement-plan-rule-repairs.js";
 // Special-needs fix (CC9): backup of English core AAC rows removed from non-English boards (DB-02, 0479).
 export * from "./aac-vocabulary-locale-repairs.js";
+// Special-needs fix (CC9): backup of disability categories respelled to the federal-baseline name (DB-15, 0480).
+export * from "./disability-category-repairs.js";

@@ -190,6 +190,15 @@ export const spedIepPlans = pgTable(
      */
     rightsTransferredAt: timestamp("rights_transferred_at", { withTimezone: true }),
     rightsTransferNoticeId: uuid("rights_transfer_notice_id"),
+    /**
+     * The language (BCP 47 tag) the team recorded for written notice to the
+     * parent (34 C.F.R. §300.503(c); DB-15, 0480). A new notice defaults to
+     * it. Set together with who recorded it and when, or not at all (CHECK
+     * in the migration).
+     */
+    parentNoticeLanguage: varchar("parent_notice_language", { length: 30 }),
+    parentNoticeLanguageRecordedBy: uuid("parent_notice_language_recorded_by"),
+    parentNoticeLanguageRecordedAt: timestamp("parent_notice_language_recorded_at", { withTimezone: true }),
     ...spedAudit(),
     ...spedLineage(),
     ...spedGovernance("iep_legal_record", "legal_record_retention"),

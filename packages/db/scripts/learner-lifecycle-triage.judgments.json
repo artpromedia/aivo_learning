@@ -575,6 +575,17 @@
     "decision": "How long is the record of a deletion request kept as proof that it was handled, and which learner fields may it keep?",
     "note": "No tenant_id column. account_deletion_requests, the newer table, is already marked data-governance-svc/deletion-receipt."
   },
+  "disabilityCategoryRepairs": {
+    "pd": "yes",
+    "kind": "special education: backup of a learner's disability category values before a spelling repair",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "DB-15 (0480). A repair backup holding the previous category values of iep_evaluations, iep_profiles, iep_records and sped_iep_plans rows; the foreign key to learners is ON DELETE CASCADE. Can be dropped once the repair is confirmed.",
+    "spot": true
+  },
   "districtAdminInvites": {
     "pd": "yes",
     "kind": "adult contact (staff invite email and name); learner_id is an optional link",
