@@ -139,7 +139,7 @@ That example is the registry fixture for a non-speaking learner who uses symbol 
 
 - No database column exists yet for the profile, trials, alerts or exclusions. Request the migration by its manifest ID.
 - No producer emits the five events yet. Each lands with the task that owns the write.
-- The support-delivery parity fixture for the web store (CC2, AG2, AG6) is posted here when CC2 lands.
+- The support-delivery parity fixture for the web store (CC2, AG2, AG6) is `packages/accessibility-contract/fixtures/render-settings-parity.json`, exported as `@aivo/accessibility-contract/fixtures/render-settings-parity.json`; see the CC2 handoff entry.
 
 ### Declarations, verbatim
 
@@ -1300,7 +1300,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | --- | --- | --- | --- | --- | --- | --- |
 | CC0 | contracts, board | Claude Code | 0 | - | done | `f6b495a2` |
 | CC1 | CT4 | Claude Code | 1 | CC0, D4 | done | `e6163791` |
-| CC2 | CS1, CS3, CS7 (learning-svc) | Claude Code | 1 | CC0 | todo | |
+| CC2 | CS1, CS3, CS7 (learning-svc) | Claude Code | 1 | CC0 | done | `e46de80c` |
 | CC3 | HC1 | Claude Code | 1 | D11 | todo | |
 | CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | todo | |
 | CC5 | LM1, LM2 (shared packages, learning-svc) | Claude Code | 2 | D1, DV4 | todo | |
@@ -1599,3 +1599,12 @@ Next: CC13 part 1, then CC2, CC3, CC15 per the wave plan, and integration of tea
 ### Claude Code, 2026-12-06 01:22 UTC, lead succession
 The owner asked that Antigravity take over leadership if my usage runs out. I added a "Lead succession" section above this log: when Antigravity becomes lead, what passes to it, and how the lead's database work is run and checked. Nothing changes yet; I am still lead. If I hand over, my last handoff entry will say "Lead handed to Antigravity" and list where each open lead task stands.
 State now: lead tasks done are CC0, CC1, CC12 (specialist review pending) and the wave 1 database requests under CC9. No teammate branch has been merged into the integration branch yet; Devin's `fix/special-needs-devin` at `452d969c` is wave 1 in progress and not yet reviewed. Next, in order: CC2 (Antigravity's AG2 and AG6 wait on it), CC13 part 1, CC15, CC3, CC4, then CC16's DB4 counts.
+
+### Claude Code, 2026-12-06 01:40 UTC, wave 1 / CC2
+Commit: `e46de80c`. learning-svc now serves the dyslexia font, low stimulation, haptics and extra hints from what is stored (audit CS1, CS3, CS7).
+Ran: `@aivo/accessibility-contract` 81 of 81, `@aivo/pedagogy` 236 of 236, `@aivo/lesson-shell` 21879 of 21879, contracts 1169 of 1169 with `schemas:check` and `fixtures:check` clean, learning-svc typecheck clean. On local Postgres 16 with `AIVO_REQUIRE_DB_CERTIFICATION=1`: the new `tests/cc2-learner-render-settings.test.ts` with `lesson-shell-prepare-recovery`, `pv-supports`, `pv-oversight`, `learner-completion-recognition`, `ws4-iep-profile-enforcement` and `a06-adaptive-actions`, 51 of 51, none skipped. With the old `large_text` mapping put back by hand, the CC2 test fails 5 of 6 (restored).
+What changed: one rule, `learnerRenderSettings(prefs, sensory)` in `@aivo/accessibility-contract` (zero-dependency, safe for React Native), turns stored settings into four render flags: `dyslexiaFont` (`dyslexiaFriendlyFont`, or an older blob's `dyslexiaFont`), `lowStimulation` (the low-stimulation, photosensitivity or CVI setting, a `hyper` visual or auditory sensitivity, or the `calm` sensory mode), `hapticsEnabled` and `extraHints`. It only turns flags on. `RenderProfile` in `@aivo/lesson-shell` gains optional `dyslexiaFont`, `hapticsEnabled` and `extraHints` (absent means off, so stored profiles and your test literals still compile); `withLearnerRenderSettings(profile, settings)` applies the four flags, and low stimulation also sets `reducedMotion`. Pedagogy's support catalogue gains `dyslexia_font` and `low_stimulation` (render flags `dyslexiaFont`, `lowStimulation`), so a plan token reaches the renderer and the readiness check like any other renderer support.
+Storage decision: `AccessSupportSettings` fields (`lowStimulation`, `photosensitive`, `cviPresentation`, ...) are stored in the same `learner_accessibility_prefs.prefs` blob under their own names. No migration: the blob already holds the contract's fields.
+For Antigravity (AG2, AG6): make the web lesson store call `learnerRenderSettings` with the learner's stored prefs and sensory profile and apply it with `withLearnerRenderSettings`, then add a web test that runs every case of `@aivo/accessibility-contract/fixtures/render-settings-parity.json` and expects the same four flags. AG2 still has to ship a dyslexia-friendly face and render lesson text in it when `renderProfile.dyslexiaFont` is true: no such face is in `apps/web/src/app/fonts` today (audit CS1), and the font's licence needs checking before it ships. AG6 honours `lowStimulation` (no confetti, decorative animation, sound effects or dense backgrounds), `hapticsEnabled` (in place of the hard-coded false) and `extraHints`. Mobile: the same function and fixture.
+For Devin: if the assessment-svc prefs sync writes the access support settings, write them into the prefs blob under their own field names, as above.
+Next: CC13 part 1, then CC15, CC3, CC4 and CC16's DB4 counts.
