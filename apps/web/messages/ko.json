@@ -27695,7 +27695,11 @@
           "suggestedBadge": "제안: 적용하려면 확인하세요 — {support}",
           "suggestedBannerBody": "제안된 수업 설정은 사례 관리자가 확인하기 전까지 학습자의 수업에 적용되지 않습니다.",
           "declinedBadge": "거절됨 — 교실 수동 지원",
-          "agentCheckedBadge": "에이전트 점검"
+          "agentCheckedBadge": "에이전트 점검",
+          "confirmAction": "확인",
+          "declineAction": "거절",
+          "confirmSaving": "저장 중…",
+          "confirmError": "결정을 저장할 수 없습니다. 지정된 사례 관리자만 IEP 또는 504 수업 설정을 확인하거나 거절할 수 있습니다."
         },
         "services": {
           "empty": "처방된 서비스가 없습니다",

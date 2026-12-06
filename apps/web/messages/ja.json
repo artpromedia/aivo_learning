@@ -27695,7 +27695,11 @@
           "suggestedBadge": "提案：適用するには確認してください — {support}",
           "suggestedBannerBody": "提案された設定は、ケースマネージャーが確認するまで学習者のレッスンには適用されません。",
           "declinedBadge": "却下 — 教室での手動支援",
-          "agentCheckedBadge": "エージェント確認済み"
+          "agentCheckedBadge": "エージェント確認済み",
+          "confirmAction": "確定する",
+          "declineAction": "却下する",
+          "confirmSaving": "保存中…",
+          "confirmError": "判断を保存できませんでした。IEP または 504 の授業設定を確定・却下できるのは担当ケースマネージャーのみです。"
         },
         "services": {
           "empty": "支援サービスは記録されていません",

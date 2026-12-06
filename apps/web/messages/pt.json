@@ -27695,7 +27695,11 @@
           "suggestedBadge": "Sugerido: confirmar para aplicar — {support}",
           "suggestedBannerBody": "Configurações sugeridas não são aplicadas às aulas do estudante até que o gestor de caso as confirme.",
           "declinedBadge": "Recusado — apoio manual em sala",
-          "agentCheckedBadge": "Verificado por agente"
+          "agentCheckedBadge": "Verificado por agente",
+          "confirmAction": "Confirmar",
+          "declineAction": "Recusar",
+          "confirmSaving": "Salvando…",
+          "confirmError": "Não foi possível salvar sua decisão. Apenas o gestor de caso designado pode confirmar ou recusar ajustes de IEP ou 504."
         },
         "services": {
           "empty": "Nenhum serviço prescrito",

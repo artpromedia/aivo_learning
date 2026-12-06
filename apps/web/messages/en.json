@@ -27662,7 +27662,11 @@
           "suggestedBadge": "Suggested: confirm to apply — {support}",
           "suggestedBannerBody": "Suggested lesson settings do not apply to the learner’s lessons until the case manager confirms them.",
           "declinedBadge": "Declined — manual classroom support",
-          "agentCheckedBadge": "Agent-checked"
+          "agentCheckedBadge": "Agent-checked",
+          "confirmAction": "Confirm",
+          "declineAction": "Decline",
+          "confirmSaving": "Saving…",
+          "confirmError": "Could not save your decision. Only the assigned case manager can confirm or decline IEP or 504 lesson settings."
         },
         "services": {
           "empty": "No services prescribed",

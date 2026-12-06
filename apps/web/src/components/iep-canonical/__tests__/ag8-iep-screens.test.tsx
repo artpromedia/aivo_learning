@@ -71,6 +71,7 @@ const getRecommendation = vi.fn();
 const assignCaseManager = vi.fn();
 const getCanonicalLearnerOverview = vi.fn();
 const getLearnerImplementation = vi.fn();
+const setAccommodationConfirmation = vi.fn();
 
 vi.mock("@/lib/api/iepCanonical", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
@@ -88,6 +89,7 @@ vi.mock("@/lib/api/iepCanonical", async () => {
     assignCaseManager: (...a: unknown[]) => assignCaseManager(...a),
     getCanonicalLearnerOverview: (...a: unknown[]) => getCanonicalLearnerOverview(...a),
     getLearnerImplementation: (...a: unknown[]) => getLearnerImplementation(...a),
+    setAccommodationConfirmation: (...a: unknown[]) => setAccommodationConfirmation(...a),
   };
 });
 
@@ -127,15 +129,10 @@ vi.mock("@/components/staff-iep/decide/canonicalWire", async () => {
   };
 });
 
+const usePlanVersions = vi.fn();
+
 vi.mock("@/components/staff-iep/decide/usePlanVersions", () => ({
-  usePlanVersions: () => ({
-    state: {
-      status: "ready",
-      plan: { id: "plan-1", learnerId: "l1", lifecycleState: "draft", planType: "mtss_tier2" },
-      versions: [{ id: "v1", versionNumber: 1, state: "draft" }],
-    },
-    reload: () => {},
-  }),
+  usePlanVersions: (...a: unknown[]) => usePlanVersions(...a),
 }));
 
 import { GoalMeasurementPlanBuilder } from "../GoalMeasurementPlanBuilder";
@@ -149,6 +146,14 @@ let root: Root | null = null;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  usePlanVersions.mockReturnValue({
+    state: {
+      status: "ready",
+      plan: { id: "plan-1", learnerId: "l1", lifecycleState: "draft", planType: "mtss_tier2" },
+      versions: [{ id: "v1", versionNumber: 1, state: "draft" }],
+    },
+    reload: () => {},
+  });
   getGoal.mockResolvedValue({
     status: "success",
     data: {
@@ -810,4 +815,204 @@ describe("AG8 — D9 plan type selection & overview unmapped accommodations", ()
     expect(container!.textContent).toContain("Agent-checked");
     expect(container!.textContent).toContain("Applied in lessons: Extended time");
   });
+
+  it("wires Confirm and Decline buttons in LearnerOverviewCanonical to setAccommodationConfirmation and shows 'Applied in lessons' only when confirmationStatus is 'confirmed'", async () => {
+    getCanonicalLearnerOverview.mockResolvedValue({
+      status: "success",
+      data: {
+        learnerId: "l1",
+        plan: {
+          id: "p-504",
+          learnerId: "l1",
+          lifecycleState: "active",
+          planType: "section_504",
+          activeVersionId: "v1",
+          effectiveStart: "2026-03-01",
+          effectiveEnd: null,
+          annualReviewDue: null,
+          reevaluationDue: null,
+          rightsTransferredAt: null,
+        },
+        versions: [
+          {
+            id: "v1",
+            planId: "p-504",
+            versionNumber: 1,
+            state: "active",
+            reason: "initial",
+            effectiveStart: "2026-03-01",
+            effectiveEnd: null,
+            activatedAt: "2026-03-01T00:00:00Z",
+            supersededAt: null,
+            amendmentOfVersionId: null,
+            contentHash: "h1",
+          },
+        ],
+        renderedVersion: {
+          id: "v1",
+          versionNumber: 1,
+          state: "active",
+          reason: "initial",
+          goals: [],
+          servicePrescriptions: [],
+        },
+        signatureStatus: null,
+        consents: [],
+        meetings: [],
+        openRecommendations: [],
+        recentNotices: [],
+        assembledAt: "2026-03-01T00:00:00Z",
+      },
+    });
+    getLearnerImplementation.mockResolvedValue({
+      status: "success",
+      data: {
+        learnerId: "l1",
+        planStatus: "in_force",
+        version: { id: "v1", versionNumber: 1, effectiveStart: "2026-03-01", effectiveEnd: null, activatedAt: "2026-03-01T00:00:00Z", contentHash8: "h1000000" },
+        scheduledVersion: null,
+        responsibilities: [],
+        goals: [],
+        accommodations: [
+          { id: "a-confirm", name: "Read aloud", description: "TTS on checks", supportTokens: ["read_aloud"], confirmationStatus: "pending" },
+          { id: "a-decline", name: "Extended time", description: "1.5x time", supportTokens: ["extended_time"], confirmationStatus: "pending" },
+          { id: "a-stale", name: "Calm space", description: "Quiet room", supportTokens: ["low_stimulation"], confirmationStatus: "pending" },
+        ],
+      },
+    });
+
+    await render(<LearnerOverviewCanonical learnerId="l1" />);
+
+    // 1. Confirm Read aloud -> server returns confirmationStatus: "confirmed"
+    setAccommodationConfirmation.mockResolvedValueOnce({
+      status: "success",
+      data: {
+        confirmationStatus: "confirmed",
+        confirmedAt: "2026-03-02T10:00:00Z",
+        reviewedAt: "2026-03-02T10:00:00Z",
+        agentReviewedAt: null,
+      },
+    });
+    const confirmReadAloud = container!.querySelector<HTMLButtonElement>('[data-testid="confirm-accommodation-a-confirm-read_aloud"]')!;
+    expect(confirmReadAloud).toBeTruthy();
+    await act(async () => {
+      confirmReadAloud.click();
+      for (let i = 0; i < 6; i++) await Promise.resolve();
+    });
+    expect(setAccommodationConfirmation).toHaveBeenCalledWith("l1", {
+      source: "section_504",
+      planId: "p-504",
+      accommodationText: "Read aloud",
+      supportToken: "read_aloud",
+      decision: "confirmed",
+    });
+    expect(container!.querySelector('[data-mapping-status="confirmed"]')?.textContent).toContain("Applied in lessons: Read aloud");
+
+    // 2. Decline Extended time -> server returns confirmationStatus: "declined"
+    setAccommodationConfirmation.mockResolvedValueOnce({
+      status: "success",
+      data: {
+        confirmationStatus: "declined",
+        confirmedAt: null,
+        reviewedAt: "2026-03-02T10:05:00Z",
+        agentReviewedAt: null,
+      },
+    });
+    const declineExt = container!.querySelector<HTMLButtonElement>('[data-testid="decline-accommodation-a-decline-extended_time"]')!;
+    expect(declineExt).toBeTruthy();
+    await act(async () => {
+      declineExt.click();
+      for (let i = 0; i < 6; i++) await Promise.resolve();
+    });
+    expect(setAccommodationConfirmation).toHaveBeenCalledWith("l1", {
+      source: "section_504",
+      planId: "p-504",
+      accommodationText: "Extended time",
+      supportToken: "extended_time",
+      decision: "declined",
+    });
+    expect(container!.querySelector('[data-mapping-status="declined"]')?.textContent).toContain("Declined — manual classroom support");
+
+    // 3. Server returns confirmationStatus: "pending" even with confirmedAt populated -> MUST NOT show "Applied in lessons"
+    setAccommodationConfirmation.mockResolvedValueOnce({
+      status: "success",
+      data: {
+        confirmationStatus: "pending",
+        confirmedAt: "2026-03-02T10:10:00Z",
+        reviewedAt: null,
+        agentReviewedAt: null,
+      },
+    });
+    const confirmCalm = container!.querySelector<HTMLButtonElement>('[data-testid="confirm-accommodation-a-stale-low_stimulation"]')!;
+    await act(async () => {
+      confirmCalm.click();
+      for (let i = 0; i < 6; i++) await Promise.resolve();
+    });
+    expect(container!.querySelectorAll('[data-mapping-status="confirmed"]').length).toBe(1);
+    expect(container!.textContent).toContain("Suggested: confirm to apply — Low stimulation");
+
+    // 4. Server error surfaces localized alert and does not flip badge to confirmed
+    setAccommodationConfirmation.mockResolvedValueOnce({
+      status: "error",
+      error: { code: "FORBIDDEN", message: "Only the assigned case manager can confirm.", retryable: false },
+    });
+    await act(async () => {
+      container!.querySelector<HTMLButtonElement>('[data-testid="confirm-accommodation-a-stale-low_stimulation"]')!.click();
+      for (let i = 0; i < 6; i++) await Promise.resolve();
+    });
+    expect(container!.querySelector('[role="alert"]')?.textContent).toContain(en.staffIep.author.edit.accommodations.confirmError);
+    expect(container!.querySelectorAll('[data-mapping-status="confirmed"]').length).toBe(1);
+  });
+
+  it("wires Confirm and Decline buttons in StaffIepAuthoring for IEP plans", async () => {
+    usePlanVersions.mockReturnValue({
+      state: {
+        status: "ready",
+        plan: { id: "p-iep", learnerId: "l1", lifecycleState: "draft", planType: "iep" },
+        versions: [{ id: "v1", versionNumber: 1, state: "draft" }],
+      },
+      reload: () => {},
+    });
+    listVersionAccommodations.mockResolvedValue({
+      status: "success",
+      data: [
+        {
+          id: "acc-draft-1",
+          versionId: "v1",
+          learnerId: "l1",
+          name: "Extended time (1.5x)",
+          description: "Time and a half on timed checks",
+        },
+      ],
+    });
+    setAccommodationConfirmation.mockResolvedValueOnce({
+      status: "success",
+      data: {
+        confirmationStatus: "confirmed",
+        confirmedAt: "2026-03-02T12:00:00Z",
+        reviewedAt: "2026-03-02T12:00:00Z",
+        agentReviewedAt: null,
+      },
+    });
+
+    await render(<StaffIepAuthoring learnerId="l1" />);
+    const nav = [...container!.querySelectorAll<HTMLButtonElement>("nav button")].find((b) => /Accommodations/i.test(b.textContent ?? ""))!;
+    act(() => nav.click());
+
+    const confirmBtn = container!.querySelector<HTMLButtonElement>('[data-testid="confirm-accommodation-acc-draft-1-extended_time"]')!;
+    expect(confirmBtn).toBeTruthy();
+    await act(async () => {
+      confirmBtn.click();
+      for (let i = 0; i < 6; i++) await Promise.resolve();
+    });
+    expect(setAccommodationConfirmation).toHaveBeenCalledWith("l1", {
+      source: "iep",
+      planId: "p-iep",
+      accommodationText: "Extended time (1.5x)",
+      supportToken: "extended_time",
+      decision: "confirmed",
+    });
+    expect(container!.querySelector('[data-mapping-status="confirmed"]')?.textContent).toContain("Applied in lessons: Extended time");
+  });
 });
+

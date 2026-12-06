@@ -10,6 +10,9 @@ import {
   isCanonicalNotEnabled,
   isCanonicalRetired,
   isSupportReasonRequired,
+  setAccommodationConfirmation,
+  type AccommodationConfirmationDecision,
+  type AccommodationConfirmationWire,
   type CanonicalLearnerOverview,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
@@ -61,6 +64,9 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
   const tSupports = useTranslations("staffIep.supportTokens");
   const r = useResult(() => getCanonicalLearnerOverview(learnerId), [learnerId], { identity: learnerId });
   const implR = useResult(() => getLearnerImplementation(learnerId), [learnerId], { identity: learnerId });
+  const [decisions, setDecisions] = React.useState<Record<string, AccommodationConfirmationWire>>({});
+  const [busyKey, setBusyKey] = React.useState<string | null>(null);
+  const [decisionError, setDecisionError] = React.useState<string | null>(null);
 
   if (r.status === "loading") return <StaffPage><StaffPageHeader title="IEP overview — canonical" /><StaffStateBlock kind="loading" title="Loading canonical IEP overview…" /></StaffPage>;
 
@@ -250,44 +256,122 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
               <span className="font-semibold">{unmappedAccommodations.join("; ")}</span>
             </StaffNotice>
           )}
+          {decisionError && (
+            <StaffNotice role="alert" tone="warning">
+              {decisionError}
+            </StaffNotice>
+          )}
           {implAccommodations.length > 0 && (
             <ul className="flex flex-col gap-2">
               {implAccommodations.map((acc) => {
-                const mapping = classifyAccommodationMapping(acc);
+                const baseMapping = classifyAccommodationMapping(acc);
+                const confirmSource: "iep" | "section_504" | null =
+                  planType === "iep" || planType === "section_504" ? planType : null;
+                const accommodationText = (acc.name || acc.description || "").trim();
+                const submitDecision = async (
+                  supportToken: string,
+                  decision: AccommodationConfirmationDecision,
+                ) => {
+                  if (!confirmSource || !accommodationText) return;
+                  const key = `${acc.id}:${supportToken}`;
+                  setBusyKey(key);
+                  setDecisionError(null);
+                  const res = await setAccommodationConfirmation(learnerId, {
+                    source: confirmSource,
+                    planId: overview.plan.id,
+                    accommodationText,
+                    supportToken,
+                    decision,
+                  });
+                  setBusyKey(null);
+                  if (res.status === "success" && res.data) {
+                    setDecisions((prev) => ({ ...prev, [key]: res.data! }));
+                  } else {
+                    setDecisionError(tAcc("confirmError"));
+                  }
+                };
                 return (
                   <li key={acc.id} className="rounded-input border border-default bg-card p-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-ink">{acc.name || acc.description}</span>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {mapping.status === "confirmed" ? (
-                          <>
-                            {mapping.mappedTokens.map((tok) => (
-                              <span
-                                key={tok}
-                                data-mapping-status="confirmed"
-                                className="rounded-chip bg-emerald-50 px-2 py-0.5 font-bold text-emerald-800"
-                              >
-                                <span aria-hidden>✓ </span>
-                                {tAcc("appliedBadge", { support: tSupports(tok) })}
-                              </span>
-                            ))}
-                            <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} />
-                          </>
-                        ) : mapping.status === "suggested" ? (
-                          <>
-                            {mapping.mappedTokens.map((tok) => (
-                              <span
-                                key={tok}
-                                data-mapping-status="suggested"
-                                className="rounded-chip border border-dashed border-sky-400 bg-sky-50 px-2 py-0.5 font-bold text-sky-900"
-                              >
-                                <span aria-hidden>◌ </span>
-                                {tAcc("suggestedBadge", { support: tSupports(tok) })}
-                              </span>
-                            ))}
-                            <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} />
-                          </>
-                        ) : mapping.status === "declined" ? (
+                        {baseMapping.mappedTokens.length > 0 ? (
+                          baseMapping.mappedTokens.map((tok) => {
+                            const key = `${acc.id}:${tok}`;
+                            const live = decisions[key];
+                            const tokMapping = live
+                              ? classifyAccommodationMapping({
+                                  ...acc,
+                                  supportTokens: [tok],
+                                  confirmationStatus: live.confirmationStatus,
+                                  confirmedAt: live.confirmedAt,
+                                  reviewedAt: live.reviewedAt,
+                                  agentReviewedAt: live.agentReviewedAt,
+                                })
+                              : baseMapping;
+                            const isBusy = busyKey === key;
+                            if (tokMapping.status === "confirmed") {
+                              return (
+                                <React.Fragment key={tok}>
+                                  <span
+                                    data-mapping-status="confirmed"
+                                    className="rounded-chip bg-emerald-50 px-2 py-0.5 font-bold text-emerald-800"
+                                  >
+                                    <span aria-hidden>✓ </span>
+                                    {tAcc("appliedBadge", { support: tSupports(tok) })}
+                                  </span>
+                                  <AgentCheckedBadge reviewOrigin={tokMapping.reviewOrigin} />
+                                </React.Fragment>
+                              );
+                            }
+                            if (tokMapping.status === "declined") {
+                              return (
+                                <span
+                                  key={tok}
+                                  data-mapping-status="declined"
+                                  className="rounded-chip bg-surface px-2 py-0.5 font-bold text-muted"
+                                >
+                                  <span aria-hidden>✕ </span>
+                                  {tAcc("declinedBadge")}
+                                </span>
+                              );
+                            }
+                            return (
+                              <React.Fragment key={tok}>
+                                <span
+                                  data-mapping-status="suggested"
+                                  className="rounded-chip border border-dashed border-sky-400 bg-sky-50 px-2 py-0.5 font-bold text-sky-900"
+                                >
+                                  <span aria-hidden>◌ </span>
+                                  {tAcc("suggestedBadge", { support: tSupports(tok) })}
+                                </span>
+                                <AgentCheckedBadge reviewOrigin={tokMapping.reviewOrigin} />
+                                {confirmSource && accommodationText && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      data-testid={`confirm-accommodation-${acc.id}-${tok}`}
+                                      disabled={isBusy}
+                                      onClick={() => void submitDecision(tok, "confirmed")}
+                                      className="rounded-input border border-emerald-600 bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50"
+                                    >
+                                      {isBusy ? tAcc("confirmSaving") : tAcc("confirmAction")}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      data-testid={`decline-accommodation-${acc.id}-${tok}`}
+                                      disabled={isBusy}
+                                      onClick={() => void submitDecision(tok, "declined")}
+                                      className="rounded-input border border-default bg-surface px-2 py-0.5 text-xs font-bold text-ink-2 hover:bg-card disabled:opacity-50"
+                                    >
+                                      {tAcc("declineAction")}
+                                    </button>
+                                  </>
+                                )}
+                              </React.Fragment>
+                            );
+                          })
+                        ) : baseMapping.status === "declined" ? (
                           <span
                             data-mapping-status="declined"
                             className="rounded-chip bg-surface px-2 py-0.5 font-bold text-muted"

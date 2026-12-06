@@ -27695,7 +27695,11 @@
           "suggestedBadge": "مقترح: أكّد للتطبيق — {support}",
           "suggestedBannerBody": "لا تُطبّق الإعدادات المقترحة على دروس المتعلم حتى يؤكدها مدير الحالة.",
           "declinedBadge": "مرفوض — دعم صفي يدوي",
-          "agentCheckedBadge": "مُفحوص بواسطة وكيل"
+          "agentCheckedBadge": "مُفحوص بواسطة وكيل",
+          "confirmAction": "تأكيد",
+          "declineAction": "رفض",
+          "confirmSaving": "جارٍ الحفظ…",
+          "confirmError": "تعذّر حفظ القرار. يحق لمدير الحالة المعيّن فقط تأكيد أو رفض إعدادات خطة IEP أو 504."
         },
         "services": {
           "empty": "لا توجد خدمات محددة",

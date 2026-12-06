@@ -27695,7 +27695,11 @@
           "suggestedBadge": "Vorschlag: zum Anwenden bestätigen — {support}",
           "suggestedBannerBody": "Vorgeschlagene Einstellungen gelten erst für die Lektionen des Lernenden, wenn die Fallleitung sie bestätigt.",
           "declinedBadge": "Abgelehnt — manuelle Unterstützung im Unterricht",
-          "agentCheckedBadge": "Agenten-geprüft"
+          "agentCheckedBadge": "Agenten-geprüft",
+          "confirmAction": "Bestätigen",
+          "declineAction": "Ablehnen",
+          "confirmSaving": "Wird gespeichert…",
+          "confirmError": "Entscheidung konnte nicht gespeichert werden. Nur die zuständige Fallleitung darf IEP- oder 504-Einstellungen bestätigen oder ablehnen."
         },
         "services": {
           "empty": "Keine Förderleistungen eingetragen",

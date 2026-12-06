@@ -2322,6 +2322,61 @@ export function getLearnerImplementation(
   });
 }
 
+export type AccommodationConfirmationSource = "iep" | "section_504" | "parent";
+export type AccommodationConfirmationDecision = "confirmed" | "declined";
+export type AccommodationConfirmationStatus = "confirmed" | "declined" | "pending";
+
+export interface AccommodationConfirmationWire {
+  confirmationStatus: AccommodationConfirmationStatus;
+  confirmedAt: string | null;
+  reviewedAt: string | null;
+  agentReviewedAt: string | null;
+}
+
+export interface AccommodationConfirmationQuery {
+  source: AccommodationConfirmationSource;
+  planId?: string;
+  accommodationText: string;
+  supportToken: string;
+  mappingId?: string;
+}
+
+/** DB-19 / 0495: Read the live confirmation decision for one accommodation-to-support mapping. */
+export function getAccommodationConfirmation(
+  learnerId: string,
+  query: AccommodationConfirmationQuery,
+): Promise<Result<AccommodationConfirmationWire>> {
+  const params = new URLSearchParams({
+    source: query.source,
+    accommodationText: query.accommodationText,
+    supportToken: query.supportToken,
+  });
+  if (query.planId) params.set("planId", query.planId);
+  if (query.mappingId) params.set("mappingId", query.mappingId);
+  return callCanonical(
+    `/learners/${encodeURIComponent(learnerId)}/accommodation-confirmations?${params.toString()}`,
+  );
+}
+
+/** DB-19 / 0495: Case manager (IEP/504) or parent confirms or declines an automated lesson support. */
+export function setAccommodationConfirmation(
+  learnerId: string,
+  input: AccommodationConfirmationQuery & { decision: AccommodationConfirmationDecision },
+): Promise<Result<AccommodationConfirmationWire>> {
+  const body: Record<string, string> = {
+    source: input.source,
+    accommodationText: input.accommodationText.trim(),
+    supportToken: input.supportToken,
+    decision: input.decision,
+  };
+  if (input.planId) body.planId = input.planId;
+  if (input.mappingId) body.mappingId = input.mappingId;
+  return callCanonical(
+    `/learners/${encodeURIComponent(learnerId)}/accommodation-confirmations`,
+    { method: "PUT", body },
+  );
+}
+
 export function reassignResponsibility(
   responsibilityId: string,
   input: { personId: string; staffRole?: string; reason?: string; idempotencyKey?: string },

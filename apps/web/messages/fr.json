@@ -27695,7 +27695,11 @@
           "suggestedBadge": "Suggéré : confirmer pour appliquer — {support}",
           "suggestedBannerBody": "Les réglages suggérés ne s’appliquent aux leçons de l’élève qu’après confirmation du référent.",
           "declinedBadge": "Refusé — soutien manuel en classe",
-          "agentCheckedBadge": "Vérifié par agent"
+          "agentCheckedBadge": "Vérifié par agent",
+          "confirmAction": "Confirmer",
+          "declineAction": "Refuser",
+          "confirmSaving": "Enregistrement…",
+          "confirmError": "Impossible d’enregistrer votre décision. Seul le responsable de dossier désigné peut confirmer ou refuser les réglages IEP ou 504."
         },
         "services": {
           "empty": "Aucun service prescrit",
