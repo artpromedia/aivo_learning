@@ -17,7 +17,7 @@
  * responsible for wiring those in.
  */
 import type { Activity, AdaptationProfile, ContentPack, LevelVariant, VariantScoring } from "@aivo/content-pack";
-import { variantAuthorship } from "@aivo/content-pack";
+import { levelVariantFindings, variantAuthorship } from "@aivo/content-pack";
 import type { TutorDefinition, TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import { assertValidTutorDefinition, getCoverageStatus } from "@aivo/tutor-sdk";
 import type { GradeBand } from "@aivo/skill-graphs";
@@ -120,7 +120,11 @@ export const UNDECLARED_ACTIVITY_LEVELS: readonly TutorFunctioningLevel[] = ["ST
  *   needs_authored_variant
  *                       the generic transform returned `unavailable_at_level`
  */
-export type ActivityUnavailableReason = "level_not_declared" | "template_variant" | UnadaptableReason;
+export type ActivityUnavailableReason =
+  | "level_not_declared"
+  | "template_variant"
+  | "agent_variant_fails_checks"
+  | UnadaptableReason;
 
 /** Whether, and how, an activity can be served at a level. */
 export type ActivityDelivery =
@@ -164,17 +168,33 @@ export class TutorPolicyError extends Error {
  *   2. An authored variant for the level is served, except a template
  *      variant at NON_VERBAL or PRE_SYMBOLIC. An undeclared `authoredBy` at
  *      those levels reads as `template` (`variantAuthorship`).
- *   3. With no variant, the generic transform decides; its
+ *   3. At NON_VERBAL and PRE_SYMBOLIC an `agent_checked` variant (written
+ *      and reviewed by agents, no person) is served only when it passes the
+ *      floor's level checks (`levelVariantFindings`), its review record
+ *      included (D4 as amended 2026-12-06). Pass `packSubject` so the
+ *      writing-pack rule applies.
+ *   4. With no variant, the generic transform decides; its
  *      `unavailable_at_level` marker means the activity is not served.
  */
-export function activityDeliveryAtLevel(activity: Activity, level: TutorFunctioningLevel): ActivityDelivery {
+export function activityDeliveryAtLevel(
+  activity: Activity,
+  level: TutorFunctioningLevel,
+  packSubject?: string,
+): ActivityDelivery {
   const declared = activity.adaptations?.functioningLevels;
   const claims = declared === undefined ? UNDECLARED_ACTIVITY_LEVELS.includes(level) : declared.includes(level);
   if (!claims) return { status: "unavailable", reason: "level_not_declared" };
   const variant = activity.adaptations?.variants?.[level];
   if (variant) {
-    if (AUTHORED_ONLY_LEVELS.includes(level) && variantAuthorship(level, variant) === "template") {
-      return { status: "unavailable", reason: "template_variant" };
+    if (AUTHORED_ONLY_LEVELS.includes(level)) {
+      const authorship = variantAuthorship(level, variant);
+      if (authorship === "template") return { status: "unavailable", reason: "template_variant" };
+      if (
+        authorship === "agent_checked" &&
+        levelVariantFindings(activity, level as "NON_VERBAL" | "PRE_SYMBOLIC", packSubject).length > 0
+      ) {
+        return { status: "unavailable", reason: "agent_variant_fails_checks" };
+      }
     }
     return { status: "served", via: "authored_variant" };
   }
@@ -186,6 +206,10 @@ export function activityDeliveryAtLevel(activity: Activity, level: TutorFunction
 const UNAVAILABLE_REASON_TEXT: Record<ActivityUnavailableReason, readonly [one: string, many: string]> = {
   level_not_declared: ["is not written for this level", "are not written for this level"],
   template_variant: ["has only a templated version", "have only a templated version"],
+  agent_variant_fails_checks: [
+    "has an agent-written version that fails the level checks",
+    "have agent-written versions that fail the level checks",
+  ],
   requires_speech: ["needs a spoken answer", "need a spoken answer"],
   requires_dragging: ["needs dragging", "need dragging"],
   requires_matching: ["needs matching pairs", "need matching pairs"],
@@ -320,9 +344,20 @@ export function applyLevelVariant(
         ...(activity.tags ?? []).filter((t) => !t.startsWith("level:")),
         `level:${level.toLowerCase()}`,
         "authored_variant",
+        ...authorshipTags(level, variant),
       ]),
     ),
   };
+}
+
+/**
+ * The served activity says how its variant was written and checked, so an
+ * adult surface can label it (`authorship:agent_checked` means no person
+ * reviewed it). No tag when the authorship is not declared at that level.
+ */
+function authorshipTags(level: TutorFunctioningLevel, variant: LevelVariant): string[] {
+  const authorship = variantAuthorship(level, variant);
+  return authorship ? [`authorship:${authorship}`] : [];
 }
 
 /**
@@ -391,7 +426,7 @@ export function planSession(
   const deliveryOf = (a: Activity): ActivityDelivery => {
     let d = deliveries.get(a);
     if (!d) {
-      d = activityDeliveryAtLevel(a, level);
+      d = activityDeliveryAtLevel(a, level, String(pack.subject));
       deliveries.set(a, d);
     }
     return d;

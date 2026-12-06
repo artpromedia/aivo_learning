@@ -387,7 +387,7 @@ describe("LevelVariant v2 (CC6, CT2): the variant's own task replaces the STANDA
     expect(served.evidenceClaim).toBeDefined();
     // The voice answer key keyed a different task, so it is not carried.
     expect(served).not.toHaveProperty("expectedAnswer");
-    expect(served.tags).toEqual(["level:pre_symbolic", "authored_variant"]);
+    expect(served.tags).toEqual(["level:pre_symbolic", "authored_variant", "authorship:human"]);
     // The base activity is not changed.
     expect(base.type).toBe("voice");
     expect(base.expectedAnswer).toBe("drum|a drum");
@@ -400,7 +400,7 @@ describe("LevelVariant v2 (CC6, CT2): the variant's own task replaces the STANDA
     expect(served.choices).toEqual(choices);
     expect(served.prompt).toBe("Tap two.");
     expect(served.scoring).toBe("observational");
-    expect(served.tags).toEqual(["x", "level:non_verbal", "authored_variant"]);
+    expect(served.tags).toEqual(["x", "level:non_verbal", "authored_variant", "authorship:template"]);
   });
 
   it("keeps the expected answer when the type does not change, and an absent scoring stays absent", () => {
@@ -433,5 +433,73 @@ describe("LevelVariant v2 (CC6, CT2): the variant's own task replaces the STANDA
     const standard = planSession(tutor, ctxAt("STANDARD"), pack, { rng: () => 0 }).activities[0]!;
     expect(standard.choices!.map((c) => c.label)).toEqual(["One", "Two", "Three"]);
     expect(standard).not.toHaveProperty("scoring");
+  });
+});
+
+describe("agent_checked variants (D4 as amended 2026-12-06)", () => {
+  const review = {
+    writer: "codex:cx4-run-1",
+    reviewer: "devin:review-run-1",
+    reviewedAt: "2026-12-06T05:00:00Z",
+    batch: "cx4-k-math-001",
+  };
+  const twoChoices = [
+    { id: "a", label: "Two", correct: true },
+    { id: "b", label: "Five", correct: false },
+  ];
+  const agentVariant = (extra: Partial<LevelVariant> = {}): LevelVariant =>
+    variant("Tap two dots.", { authoredBy: "agent_checked", agentReview: review, choices: twoChoices, ...extra });
+  const claimed = (v: LevelVariant): Activity =>
+    mc("ag", "s1", { functioningLevels: ["STANDARD", "NON_VERBAL"], variants: { NON_VERBAL: v } }, {
+      prompt: "How many dots are on the card that Maya is holding up?",
+    });
+
+  it("is served at NON_VERBAL when it passes the level checks, and says how it was checked", () => {
+    const a = claimed(agentVariant());
+    expect(activityDeliveryAtLevel(a, "NON_VERBAL")).toEqual({ status: "served", via: "authored_variant" });
+    const plan = planSession(tutor, ctxAt("NON_VERBAL"), packOf([a]));
+    expect(plan.activities[0]!.choices).toEqual(twoChoices);
+    expect(plan.activities[0]!.tags).toContain("authorship:agent_checked");
+  });
+
+  it("is not served without an independent review record", () => {
+    expect(activityDeliveryAtLevel(claimed(agentVariant({ agentReview: undefined })), "NON_VERBAL")).toEqual({
+      status: "unavailable",
+      reason: "agent_variant_fails_checks",
+    });
+    const self = agentVariant({ agentReview: { ...review, reviewer: review.writer } });
+    expect(activityDeliveryAtLevel(claimed(self), "NON_VERBAL")).toEqual({
+      status: "unavailable",
+      reason: "agent_variant_fails_checks",
+    });
+  });
+
+  it("is not served when it repeats the STANDARD prompt or offers the STANDARD choices", () => {
+    const repeats = agentVariant({ prompt: "How many dots are on the card that Maya is holding up? Tap one." });
+    expect(activityDeliveryAtLevel(claimed(repeats), "NON_VERBAL").status).toBe("unavailable");
+    const { choices: _c, ...noChoices } = agentVariant();
+    expect(activityDeliveryAtLevel(claimed(noChoices as LevelVariant), "NON_VERBAL")).toEqual({
+      status: "unavailable",
+      reason: "agent_variant_fails_checks",
+    });
+  });
+
+  it("a plan with only a failing agent variant says so to the adult", () => {
+    const a = claimed(agentVariant({ agentReview: undefined }));
+    try {
+      planSession(tutor, ctxAt("NON_VERBAL"), packOf([a]));
+      expect.unreachable("planSession should refuse");
+    } catch (err) {
+      expect(err).toBeInstanceOf(TutorPolicyError);
+      expect((err as TutorPolicyError).code).toBe("not_adapted_at_level");
+      expect(unavailableSkillMessage([{ reason: "agent_variant_fails_checks" }])).toContain(
+        "has an agent-written version that fails the level checks",
+      );
+    }
+  });
+
+  it("human and person-reviewed variants are served as before, without the agent checks", () => {
+    const human = claimed(variant("How many dots are on the card that Maya is holding up? Tap.", { authoredBy: "human" }));
+    expect(activityDeliveryAtLevel(human, "NON_VERBAL")).toEqual({ status: "served", via: "authored_variant" });
   });
 });

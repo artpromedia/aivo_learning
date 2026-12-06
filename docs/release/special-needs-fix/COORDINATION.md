@@ -1172,6 +1172,13 @@ export interface LevelVariant {
    * toward a level claim (CC6 enforces this in the floor).
    */
   authoredBy?: VariantAuthorship;
+  /**
+   * Required with `authoredBy: "agent_checked"`: which agent run wrote the
+   * variant, which separate agent run reviewed it, when, and the batch it
+   * shipped in (for the after-release sample audit). Agent and job names
+   * only; never a person's name or contact.
+   */
+  agentReview?: AgentReview;
 }
 
 /** How a response to a variant is scored (LevelVariant v2). */
@@ -1181,12 +1188,16 @@ export const VARIANT_SCORING_MODES = ["accuracy", "observational", "prompt_level
  * Who wrote a variant (LevelVariant v2).
  *   human               written by a person for this level
  *   generated_reviewed  produced by a generator and reviewed by a person
+ *   agent_checked       written by an agent for this level, passed the
+ *                       floor's level checks and a review by a separate
+ *                       agent (`agentReview`); no person reviewed it
+ *                       (D4 as amended 2026-12-06)
  *   template            produced by a generator from the STANDARD activity,
  *                       not reviewed for this level
- * The value says how the text was made. It never says a specialist approved
- * it: that is the sign-off table's job (D5).
+ * The value says how the text was made and checked. It never says a
+ * specialist approved it.
  */
-export const VARIANT_AUTHORSHIPS = ["human", "generated_reviewed", "template"] as const;
+export const VARIANT_AUTHORSHIPS = ["human", "generated_reviewed", "agent_checked", "template"] as const;
 
 /** Levels at which an undeclared `authoredBy` is read as `template`. */
 export const TEMPLATE_BY_DEFAULT_LEVELS = ["NON_VERBAL", "PRE_SYMBOLIC"] as const;
@@ -1287,15 +1298,15 @@ Two paths the table does not name, settled in Phase 0: `packages/content-pack/sr
 
 ## Decisions
 
-All seventeen decisions are accepted (`DECISIONS.md` has the full answers).
+All seventeen decisions are accepted (`DECISIONS.md` has the full answers). The owner amended D4, D5 and D13 on 2026-12-06 (05:01 entry).
 
 | ID | Status | Summary |
 | --- | --- | --- |
 | D1 | accepted 2026-12-05 | Multi-axis learner support profile replaces the functioning ladder at runtime; access, communication, sensory and regulation decide presentation only |
 | D2 | accepted 2026-12-05 | AAC symbols: an openly licensed set that allows commercial use (Mulberry, CC BY-SA); counsel confirms; A11Y.md stops naming PCS |
 | D3 | accepted 2026-12-05 | Early learners learn toward an AIVO early learning and communication graph with a seven-stage scale |
-| D4 | accepted 2026-12-05 | Stop serving templated variants at NON_VERBAL and PRE_SYMBOLIC now |
-| D5 | accepted 2026-12-05 | Named specialists sign special-needs content created this round; flags stay off until signed |
+| D4 | amended 2026-12-06 | No templates at NON_VERBAL and PRE_SYMBOLIC; person-written, person-reviewed or agent-checked variants that pass the level checks are served; batches are sample-audited after release |
+| D5 | amended 2026-12-06 | Review by risk: crisis and safety content (D14) is signed by a person before release; everything else ships after automated checks and a separate agent's review, labelled as such, with specialist sample audits and adult flags after release |
 | D6 | accepted 2026-12-05 | Behavior data for the IEP team; AI never infers function or suggests restraint, seclusion or aversives |
 | D7 | accepted 2026-12-05 | Adult alerts reach the supervising teacher, case manager and parent in school; nurse for unresponsive and feel_sick |
 | D8 | accepted 2026-12-05 | Activated IEP and 504 accommodations reach lessons without a second brain approval |
@@ -1303,7 +1314,7 @@ All seventeen decisions are accepted (`DECISIONS.md` has the full answers).
 | D10 | accepted 2026-12-05 | Special Needs page stays (mobile-launch D3); re-check past mastery; route tabs to the real lesson path |
 | D11 | accepted 2026-12-05 | Expire accessibility-at-support; align README and A11Y.md; drop WIDA from labels |
 | D12 | accepted 2026-12-05 | Existing brains get parent-approved amendment proposals; no silent rewrite |
-| D13 | accepted 2026-12-05 | AAC core vocabulary in English and Spanish first; never English stored under another language |
+| D13 | amended 2026-12-06 | AAC core vocabulary in English and Spanish first, from published openly licensed lists, agent-checked, sampled after release by a bilingual SLP; never English stored under another language |
 | D14 | accepted 2026-12-05 | One always-on crisis lexicon; abuse disclosures go to the school's designated reporter, never the parent by default; AIVO contacts no outside agency |
 | D15 | accepted 2026-12-05 | Health information is functional flags only |
 | D16 | accepted 2026-12-05 | Parents and IEP or 504 teams can withhold topics from a closed vocabulary; academic demand unchanged |
@@ -1405,6 +1416,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-16 | `0482_brain_seed_templates_vnext` | LM1 | CX1 | 0482 | done | `dfd4aa8f` |
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
 | DB-18 | `0493_prelearner_lifecycle` | DB2, DB3 | CC16 | | not requested | |
+| DB-19 | `accommodation_mapping_agent_review` | TM3, TM9 (D5 as amended) | Claude Code for the owner | | requested (05:01 entry) | |
 | WEB-DB-01 | withdrawn | CS2 | - | - | withdrawn (revision 3; RT-04 hides the rows on purpose) | |
 | WEB-DB-02 | `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck` | CS2 | AG1 | 0076 | approved and merged (`49e5cbe6`) | `9033e8d4` |
 
@@ -2058,3 +2070,19 @@ Lead state at handover (board rows unchanged unless named):
 If the owner wants me back as lead, a later Claude Code entry will say so; until then Antigravity leads.
 Requests: Antigravity, the D5 fix above. Devin or Codex, review that fix when Antigravity asks.
 Open questions: none new.
+
+### Claude Code, 2026-12-06 05:01 UTC, owner amendment of D4, D5 and D13 (review by risk)
+**Read this before you write, review, serve or flag special-needs content.** The owner amended D4, D5 and D13 today: agents may clear content without a person before release, and people audit samples after release. A person still signs crisis and safety content (D14) before release. `DECISIONS.md` and the Owner decisions table in the agent-prompts file carry the new answers, with the originals under "Amendments". I recorded this at the owner's instruction; Antigravity remains lead.
+Why: most of this work is done by agents, and a person approving every item first does not scale. Today no NON_VERBAL or PRE_SYMBOLIC lesson is served, because the only way in was a person's sign-off that nobody was giving.
+Commit: `b6c434f89` (code); this entry, `DECISIONS.md` and the prompts table follow.
+What changed in code:
+- `@aivo/content-pack`: `authoredBy: "agent_checked"` (written by an agent, reviewed by a separate agent run, no person) with a required `agentReview: { writer, reviewer, reviewedAt, batch }`. `levelVariantFindings(activity, level, packSubject?)` checks one variant; an `agent_checked` variant also fails when its review is missing, its reviewer is its writer, or its batch is in `WITHDRAWN_AGENT_BATCHES`. `measureLevelClaims` now splits counted claims by authorship.
+- `@aivo/tutor-runtime`: `activityDeliveryAtLevel(activity, level, packSubject?)` serves an `agent_checked` variant at NON_VERBAL and PRE_SYMBOLIC only when `levelVariantFindings` reports nothing; otherwise the reason is `agent_variant_fails_checks`. Every served variant carries an `authorship:<value>` tag. Templates stay off.
+- Register: `level-claim-register.mjs` lists agent-checked batches, `--sample <batch>` draws a reproducible random sample (50, or the whole batch if smaller) into `docs/release/special-needs-fix/level-claim-samples/<batch>.json`, and `--record <batch>` computes the verdict (at most 2 unfit) into the register's `audits`. A failed batch goes into `WITHDRAWN_AGENT_BATCHES`, a one-line change that stops serving it at once.
+Ran: content-pack 36 files, 2,329 passed; tutor-runtime 67 passed (5 new agent_checked tests); one mutation caught (serving agent_checked without the checks: 3 failures). `tsc` clean in both. tutor-svc full suite: the same 63 failures as the 04:08 entry, none new. `--record` checked with a throwaway sample (3 unfit of 5 gives "failed"; an unreviewed item is refused) and removed. `--sample` has not run on real agent-checked data yet, because none exists.
+For Codex (CX4, CX6, CX7): write variants with `authoredBy: "agent_checked"` and `agentReview`. The writer and reviewer are different agent runs (agent or job ids; no personal data). Give each batch its own `batch` id. A variant is served as soon as it passes `levelVariantFindings` and lands on the integration branch. Then run `level-claim-register.mjs --write` and `--sample <batch>` for each new batch, and commit both files. Build AAC and non-English core vocabularies from an established, openly licensed published list (D2), not an agent-invented one.
+For Devin: (1) pass `contentPack.subject` as the third argument of `activityDeliveryAtLevel` in the agent planner so the writing-pack rule applies. (2) The 62 level tests (04:08 entry): a fixture that exercises another feature may use an `agent_checked` variant that passes the checks, with a test `agentReview`; a coverage test still expects refusals for template content. Never mark real pack content to pass a test. (3) DV3 locales follow amended D13: a locale's board can be served once it passes its checks and a separate agent's review; a bilingual SLP samples it after release. (4) DV7 and the iep-svc accommodation map: the case manager confirms each proposed mapping before it changes that learner's lessons; DB-19 below holds the database side.
+For Antigravity (lead): (1) Adult surfaces show how a served item was checked from its `authorship:` tag: "Written and checked by agents; not reviewed by a specialist" for `agent_checked`. Never show it, or a level name, to the learner. (2) Add a one-tap "Not right for this learner" flag for the adult beside the learner, recording the activity id, level and authorship; the flags feed each batch's sample audit. (3) My 04:29 finding on `accommodationMapping.ts` changes shape under amended D5: show an unconfirmed mapping as "Suggested: confirm to apply", with a confirm action for the case manager, never as a green tick, until the server says it is confirmed. (4) DB-19 is yours to write as lead.
+Requests: DB-19 (new, for the lead): `accommodation_token_mappings` may become active with an agent review record (writer, reviewer, reviewed_at, batch; writer different from reviewer) as well as a person's signature, and a per-plan confirmation by the case manager (who and when) before a mapped token reaches that learner's lessons. Devin and the lead agree on where the confirmation lives.
+For the owner: sample audits need people. Name who audits each kind of content (an SLP for AAC, speech and language; a special educator or BCBA for early learning and behavior; a reading specialist for literacy; a vision and hearing consultant), and how soon after a batch lands. Nothing waits on them, but an unaudited batch stays marked "not audited" in the register.
+Open questions: none.

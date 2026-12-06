@@ -3,7 +3,9 @@ import type { Activity, ContentPack, LevelVariant } from "../types.js";
 import {
   LEVEL_CLAIM_CHECK_MODE,
   LEVEL_CLAIM_LIMITS,
+  WITHDRAWN_AGENT_BATCHES,
   isDecodingEncodingOrWritingSkill,
+  levelVariantFindings,
   measureLevelClaims,
   normaliseClaimText,
 } from "../validate-floor.js";
@@ -74,7 +76,7 @@ describe("measureLevelClaims (CC6, measure mode)", () => {
         }),
       ]),
     );
-    expect(m.levels.NON_VERBAL).toEqual({ claimed: 1, counted: 0 });
+    expect(m.levels.NON_VERBAL).toMatchObject({ claimed: 1, counted: 0 });
     expect(codes(m)).toEqual([
       "level_variant_authorship_undeclared",
       "level_variant_choice_count",
@@ -87,7 +89,11 @@ describe("measureLevelClaims (CC6, measure mode)", () => {
   it("an authored variant with its own two short choices counts", () => {
     const m = measureLevelClaims(pack([activity({ variants: { NON_VERBAL: authored } })]));
     expect(m.findings).toEqual([]);
-    expect(m.levels.NON_VERBAL).toEqual({ claimed: 1, counted: 1 });
+    expect(m.levels.NON_VERBAL).toEqual({
+      claimed: 1,
+      counted: 1,
+      countedBy: { human: 1, generated_reviewed: 0, agent_checked: 0 },
+    });
   });
 
   it("a variant declared as a template does not count, and generated_reviewed does", () => {
@@ -155,15 +161,68 @@ describe("measureLevelClaims (CC6, measure mode)", () => {
   it("a claimed level with no variant is reported and does not count", () => {
     const m = measureLevelClaims(pack([activity({ variants: {} })]));
     expect(codes(m)).toEqual(["level_variant_missing"]);
-    expect(m.levels.NON_VERBAL).toEqual({ claimed: 1, counted: 0 });
+    expect(m.levels.NON_VERBAL).toMatchObject({ claimed: 1, counted: 0 });
   });
 
   it("a level the pack leaves unclaimed is not counted as claimed", () => {
     const m = measureLevelClaims(
       pack([activity({ phase: "instruction", variants: {} })], { unclaimedLevels: { NON_VERBAL: "x".repeat(60) } } as never),
     );
-    expect(m.levels.NON_VERBAL).toEqual({ claimed: 0, counted: 0 });
+    expect(m.levels.NON_VERBAL).toMatchObject({ claimed: 0, counted: 0 });
     expect(m.findings).toEqual([]);
+  });
+
+  describe("agent_checked variants (D4 as amended 2026-12-06)", () => {
+    const review = { writer: "codex:cx4-run-17", reviewer: "devin:review-run-4", reviewedAt: "2026-12-06T05:00:00Z", batch: "cx4-math-g3-001" };
+    const agentVariant = (over: Partial<LevelVariant> = {}): LevelVariant => ({
+      ...authored,
+      authoredBy: "agent_checked",
+      agentReview: review,
+      ...over,
+    });
+
+    it("count when they pass the checks and carry an independent review", () => {
+      const m = measureLevelClaims(pack([activity({ variants: { NON_VERBAL: agentVariant() } })]));
+      expect(m.findings).toEqual([]);
+      expect(m.levels.NON_VERBAL.countedBy).toEqual({ human: 0, generated_reviewed: 0, agent_checked: 1 });
+    });
+
+    it("do not count without a review record, or when the writer reviewed its own work", () => {
+      const none = measureLevelClaims(pack([activity({ variants: { NON_VERBAL: agentVariant({ agentReview: undefined }) } })]));
+      expect(codes(none)).toEqual(["agent_checked_without_review"]);
+      const self = measureLevelClaims(
+        pack([activity({ variants: { NON_VERBAL: agentVariant({ agentReview: { ...review, reviewer: " Codex:CX4-run-17 " } }) } })]),
+      );
+      expect(codes(self)).toEqual(["agent_checked_without_review"]);
+      const noBatch = measureLevelClaims(
+        pack([activity({ variants: { NON_VERBAL: agentVariant({ agentReview: { ...review, batch: " " } }) } })]),
+      );
+      expect(codes(noBatch)).toEqual(["agent_checked_without_review"]);
+      const badDate = measureLevelClaims(
+        pack([activity({ variants: { NON_VERBAL: agentVariant({ agentReview: { ...review, reviewedAt: "yesterday" } }) } })]),
+      );
+      expect(codes(badDate)).toEqual(["agent_checked_without_review"]);
+    });
+
+    it("still have to pass every level check", () => {
+      const m = measureLevelClaims(
+        pack([activity({ variants: { NON_VERBAL: agentVariant({ prompt: `${STANDARD_PROMPT} Tap one.` }) } })]),
+      );
+      expect(codes(m)).toEqual(["level_variant_repeats_standard_prompt"]);
+    });
+
+    it("stop counting when their batch is withdrawn", () => {
+      const m = measureLevelClaims(pack([activity({ variants: { NON_VERBAL: agentVariant() } })]), {
+        withdrawnBatches: ["cx4-math-g3-001"],
+      });
+      expect(codes(m)).toEqual(["agent_batch_withdrawn"]);
+      expect(m.levels.NON_VERBAL.counted).toBe(0);
+    });
+
+    it("levelVariantFindings checks one variant the same way", () => {
+      expect(levelVariantFindings(activity({ variants: { NON_VERBAL: agentVariant() } }), "NON_VERBAL")).toEqual([]);
+      expect(WITHDRAWN_AGENT_BATCHES).toEqual([]);
+    });
   });
 
   describe("PRE_SYMBOLIC claims on decoding, encoding and writing skills", () => {

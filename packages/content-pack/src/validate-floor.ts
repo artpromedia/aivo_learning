@@ -36,6 +36,7 @@ import type {
   Rubric,
 } from "./types.js";
 import { variantAuthorship, variantScoring } from "./types.js";
+import type { AgentReview } from "./types.js";
 import { validateContentPack } from "./validate.js";
 import { computeContentDigest, sha256Hex, SHA256_HEX_RE } from "./digest.js";
 
@@ -693,6 +694,8 @@ export type LevelClaimFindingCode =
   | "level_variant_missing"
   | "level_variant_authorship_undeclared"
   | "level_variant_template"
+  | "agent_checked_without_review"
+  | "agent_batch_withdrawn"
   | "level_variant_repeats_standard_prompt"
   | "level_variant_reading_load"
   | "level_variant_choice_count"
@@ -706,11 +709,17 @@ export interface LevelClaimFinding {
   detail: string;
 }
 
+/** Authorships whose claims can count: every one except `template`. */
+export const COUNTED_AUTHORSHIPS = ["human", "generated_reviewed", "agent_checked"] as const;
+export type CountedAuthorship = (typeof COUNTED_AUTHORSHIPS)[number];
+
 export interface LevelClaimCount {
   /** Activities that declare the level (in a pack that has not left it unclaimed). */
   claimed: number;
   /** Claimed activities with no finding at that level: the claims that count. */
   counted: number;
+  /** The counted claims by how the variant was written and checked. */
+  countedBy: Record<CountedAuthorship, number>;
 }
 
 export interface LevelClaimMeasure {
@@ -720,11 +729,30 @@ export interface LevelClaimMeasure {
   findings: LevelClaimFinding[];
 }
 
+/**
+ * Batches of `agent_checked` variants withdrawn after a failed sample audit
+ * (D4 as amended 2026-12-06). A variant whose `agentReview.batch` is listed
+ * here is not served and does not count, so withdrawing a batch is a
+ * one-line change. Remove the batch once its variants are rewritten under
+ * a new batch id.
+ */
+export const WITHDRAWN_AGENT_BATCHES: readonly string[] = Object.freeze([]);
+
+/**
+ * After-release sample audit of `agent_checked` batches (D4 as amended
+ * 2026-12-06): a reviewer checks a random sample of this many variants from
+ * each batch (all of them when the batch is smaller). The batch stays when
+ * at most `AGENT_BATCH_MAX_UNFIT` are judged unfit for the level; otherwise
+ * it is withdrawn and rewritten. Working numbers, set by the lead.
+ */
+export const AGENT_BATCH_SAMPLE_SIZE = 50;
+export const AGENT_BATCH_MAX_UNFIT = 2;
+
 /** Lower case, letters and digits only, single spaces. */
 export function normaliseClaimText(text: string): string {
   return text
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
@@ -745,99 +773,155 @@ export function isDecodingEncodingOrWritingSkill(skillId: string, packSubject?: 
   return /(^|\.)RF\.[34]([a-z.]|$)/.test(skillId) || /(^|\.)L\.2([a-z.]|$)/.test(skillId) || /(^|\.)W\.\d/.test(skillId);
 }
 
+/** Why an `agentReview` record does not show an independent review, or null. */
+export function agentReviewIssue(review: AgentReview | undefined): string | null {
+  if (!review) return "has no agentReview record";
+  for (const key of ["writer", "reviewer", "reviewedAt", "batch"] as const) {
+    if (!nonEmpty(review[key])) return `has an empty agentReview.${key}`;
+  }
+  if (Number.isNaN(Date.parse(review.reviewedAt))) return "has an agentReview.reviewedAt that is not a date";
+  if (review.writer.trim().toLowerCase() === review.reviewer.trim().toLowerCase()) {
+    return "was reviewed by the agent run that wrote it";
+  }
+  return null;
+}
+
+export interface LevelVariantCheckOptions {
+  /** Defaults to `WITHDRAWN_AGENT_BATCHES`. */
+  withdrawnBatches?: readonly string[];
+}
+
 /**
- * Measure the NON_VERBAL and PRE_SYMBOLIC claims of one pack. Read-only;
- * never throws on content. A claim counts only when its variant exists, was
- * written by a person or generated and reviewed (never a template, never
- * undeclared), does not repeat the STANDARD prompt, and meets the level's
- * reading load, choice count and label length. A PRE_SYMBOLIC claim on a
- * decoding, encoding or writing skill also needs observational scoring and
- * an evidence claim, except in the unscored instruction and reteach phases.
+ * The level-claim findings for one activity's variant at NON_VERBAL or
+ * PRE_SYMBOLIC. The caller decides whether the activity claims the level.
+ * A variant passes when it exists, is not a template (declared or by
+ * default), carries an independent `agentReview` if it is `agent_checked`
+ * and its batch is not withdrawn, does not contain the STANDARD prompt, and
+ * meets the level's reading load, choice count and label length. A
+ * PRE_SYMBOLIC variant for a decoding, encoding or writing skill also needs
+ * observational scoring and an evidence claim, except in the unscored
+ * instruction and reteach phases. tutor-runtime serves an `agent_checked`
+ * variant only when this returns nothing (D4 as amended 2026-12-06).
  */
-export function measureLevelClaims(pack: ContentPack): LevelClaimMeasure {
+export function levelVariantFindings(
+  activity: Activity,
+  level: LevelClaimLevel,
+  packSubject?: string,
+  opts: LevelVariantCheckOptions = {},
+): LevelClaimFinding[] {
   const findings: LevelClaimFinding[] = [];
-  const levels = {
-    NON_VERBAL: { claimed: 0, counted: 0 },
-    PRE_SYMBOLIC: { claimed: 0, counted: 0 },
-  } as Record<LevelClaimLevel, LevelClaimCount>;
+  const add = (code: LevelClaimFindingCode, detail: string) =>
+    findings.push({ code, activityId: activity.id, level, detail });
+  const limits = LEVEL_CLAIM_LIMITS[level];
+  const variant = activity.adaptations?.variants?.[level];
+
+  if (!variant || !nonEmpty(variant.prompt)) {
+    add("level_variant_missing", `Activity "${activity.id}" claims ${level} with no authored variant prompt.`);
+    return findings;
+  }
+
+  const authorship = variantAuthorship(level, variant);
+  if (!variant.authoredBy) {
+    add(
+      "level_variant_authorship_undeclared",
+      `Activity "${activity.id}" ${level} variant does not declare authoredBy, so it reads as a template and does not count.`,
+    );
+  } else if (authorship === "template") {
+    add("level_variant_template", `Activity "${activity.id}" ${level} variant is a template; templates never count toward a level claim.`);
+  } else if (authorship === "agent_checked") {
+    const issue = agentReviewIssue(variant.agentReview);
+    if (issue) {
+      add(
+        "agent_checked_without_review",
+        `Activity "${activity.id}" ${level} variant is agent_checked but ${issue}; an agent-written variant needs a review by a separate agent run.`,
+      );
+    } else if ((opts.withdrawnBatches ?? WITHDRAWN_AGENT_BATCHES).includes(variant.agentReview!.batch)) {
+      add(
+        "agent_batch_withdrawn",
+        `Activity "${activity.id}" ${level} variant is in batch "${variant.agentReview!.batch}", withdrawn after its sample audit.`,
+      );
+    }
+  }
+
+  const standardPrompts = [activity.prompt, activity.adaptations?.variants?.STANDARD?.prompt]
+    .filter((p): p is string => typeof p === "string")
+    .map(normaliseClaimText)
+    .filter((p) => p.split(" ").length >= MIN_COMPARED_STANDARD_WORDS);
+  const variantPrompt = normaliseClaimText(variant.prompt);
+  if (standardPrompts.some((p) => variantPrompt.includes(p))) {
+    add(
+      "level_variant_repeats_standard_prompt",
+      `Activity "${activity.id}" ${level} variant contains the STANDARD prompt; a level variant is a different task, not the grade-level prompt with a sentence added.`,
+    );
+  }
+
+  const words = wordCount(variant.prompt);
+  if (words > limits.maxPromptWords) {
+    add(
+      "level_variant_reading_load",
+      `Activity "${activity.id}" ${level} variant prompt has ${words} words; ${level} allows ${limits.maxPromptWords} (reading load "${limits.readingLoad}").`,
+    );
+  }
+
+  const choices =
+    variant.choices ?? (variant.type !== undefined && variant.type !== activity.type ? undefined : activity.choices);
+  if (choices && choices.length > limits.maxChoices) {
+    add(
+      "level_variant_choice_count",
+      `Activity "${activity.id}" ${level} offers ${choices.length} choices${variant.choices ? "" : " (the STANDARD list)"}; ${level} allows ${limits.maxChoices}.`,
+    );
+  }
+  const longLabels = (choices ?? []).filter((c) => wordCount(c.label) > limits.maxChoiceLabelWords);
+  if (longLabels.length > 0) {
+    add(
+      "level_variant_label_length",
+      `Activity "${activity.id}" ${level} has ${longLabels.length} choice label(s) over ${limits.maxChoiceLabelWords} words (first: "${longLabels[0]!.id}").`,
+    );
+  }
+
+  if (
+    level === "PRE_SYMBOLIC" &&
+    !UNSCORED_PHASES.has(activity.phase ?? "") &&
+    isDecodingEncodingOrWritingSkill(activity.skillId, packSubject) &&
+    (variantScoring(variant) !== "observational" || !variant.evidenceClaim)
+  ) {
+    add(
+      "pre_symbolic_literacy_claim_unobserved",
+      `Activity "${activity.id}" claims PRE_SYMBOLIC on decoding, encoding or writing skill "${activity.skillId}" without observational scoring and an evidence claim; leave the level unclaimed or say what the learner's response can show.`,
+    );
+  }
+
+  return findings;
+}
+
+/**
+ * Measure the NON_VERBAL and PRE_SYMBOLIC claims of one pack with
+ * `levelVariantFindings`. Read-only; never throws on content. A claim counts
+ * only with no finding; counted claims are split by authorship so the
+ * register shows how much rests on agent checks alone.
+ */
+export function measureLevelClaims(pack: ContentPack, opts: LevelVariantCheckOptions = {}): LevelClaimMeasure {
+  const findings: LevelClaimFinding[] = [];
+  const emptyCount = (): LevelClaimCount => ({
+    claimed: 0,
+    counted: 0,
+    countedBy: { human: 0, generated_reviewed: 0, agent_checked: 0 },
+  });
+  const levels: Record<LevelClaimLevel, LevelClaimCount> = { NON_VERBAL: emptyCount(), PRE_SYMBOLIC: emptyCount() };
   const unclaimed = new Set(Object.keys(pack.unclaimedLevels ?? {}));
+  const subject = String(pack.subject);
 
   for (const activity of pack.activities ?? []) {
     const declared = new Set(declaredLevels(activity));
-    const standardPrompts = [activity.prompt, activity.adaptations?.variants?.STANDARD?.prompt]
-      .filter((p): p is string => typeof p === "string")
-      .map(normaliseClaimText)
-      .filter((p) => p.split(" ").length >= MIN_COMPARED_STANDARD_WORDS);
-
     for (const level of LEVEL_CLAIM_LEVELS) {
       if (!declared.has(level) || unclaimed.has(level)) continue;
       levels[level].claimed += 1;
-      const before = findings.length;
-      const add = (code: LevelClaimFindingCode, detail: string) =>
-        findings.push({ code, activityId: activity.id, level, detail });
-      const limits = LEVEL_CLAIM_LIMITS[level];
-      const variant = activity.adaptations?.variants?.[level];
-
-      if (!variant || !nonEmpty(variant.prompt)) {
-        add("level_variant_missing", `Activity "${activity.id}" claims ${level} with no authored variant prompt.`);
-        continue;
-      }
-
-      const authorship = variantAuthorship(level, variant);
-      if (!variant.authoredBy) {
-        add(
-          "level_variant_authorship_undeclared",
-          `Activity "${activity.id}" ${level} variant does not declare authoredBy, so it reads as a template and does not count.`,
-        );
-      } else if (authorship === "template") {
-        add("level_variant_template", `Activity "${activity.id}" ${level} variant is a template; templates never count toward a level claim.`);
-      }
-
-      const variantPrompt = normaliseClaimText(variant.prompt);
-      if (standardPrompts.some((p) => variantPrompt.includes(p))) {
-        add(
-          "level_variant_repeats_standard_prompt",
-          `Activity "${activity.id}" ${level} variant contains the STANDARD prompt; a level variant is a different task, not the grade-level prompt with a sentence added.`,
-        );
-      }
-
-      const words = wordCount(variant.prompt);
-      if (words > limits.maxPromptWords) {
-        add(
-          "level_variant_reading_load",
-          `Activity "${activity.id}" ${level} variant prompt has ${words} words; ${level} allows ${limits.maxPromptWords} (reading load "${limits.readingLoad}").`,
-        );
-      }
-
-      const choices =
-        variant.choices ?? (variant.type !== undefined && variant.type !== activity.type ? undefined : activity.choices);
-      if (choices && choices.length > limits.maxChoices) {
-        add(
-          "level_variant_choice_count",
-          `Activity "${activity.id}" ${level} offers ${choices.length} choices${variant.choices ? "" : " (the STANDARD list)"}; ${level} allows ${limits.maxChoices}.`,
-        );
-      }
-      const longLabels = (choices ?? []).filter((c) => wordCount(c.label) > limits.maxChoiceLabelWords);
-      if (longLabels.length > 0) {
-        add(
-          "level_variant_label_length",
-          `Activity "${activity.id}" ${level} has ${longLabels.length} choice label(s) over ${limits.maxChoiceLabelWords} words (first: "${longLabels[0]!.id}").`,
-        );
-      }
-
-      if (
-        level === "PRE_SYMBOLIC" &&
-        !UNSCORED_PHASES.has(activity.phase ?? "") &&
-        isDecodingEncodingOrWritingSkill(activity.skillId, String(pack.subject)) &&
-        (variantScoring(variant) !== "observational" || !variant.evidenceClaim)
-      ) {
-        add(
-          "pre_symbolic_literacy_claim_unobserved",
-          `Activity "${activity.id}" claims PRE_SYMBOLIC on decoding, encoding or writing skill "${activity.skillId}" without observational scoring and an evidence claim; leave the level unclaimed or say what the learner's response can show.`,
-        );
-      }
-
-      if (findings.length === before) levels[level].counted += 1;
+      const found = levelVariantFindings(activity, level, subject, opts);
+      findings.push(...found);
+      if (found.length > 0) continue;
+      levels[level].counted += 1;
+      const authorship = variantAuthorship(level, activity.adaptations?.variants?.[level]);
+      if (authorship && authorship !== "template") levels[level].countedBy[authorship] += 1;
     }
   }
 
