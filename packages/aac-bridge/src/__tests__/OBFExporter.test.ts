@@ -10,6 +10,17 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixture = JSON.parse(readFileSync(join(__dirname, "fixtures/sample.obf.json"), "utf-8"));
 
 describe("OBFExporter", () => {
+  it("displays the unsigned safety gloss but vocalizes only the Spanish label", () => {
+    const board: SymbolBoard = {
+      id: "es", name: "Spanish", locale: "es",
+      items: [{ id: "all_done", label: "terminé", safetyGloss: "all done", boardId: "es", position: { row: 0, col: 0 } }],
+      grid: { rows: 1, cols: 1 },
+    };
+    expect(exportToOBF(board)).toMatchObject({
+      buttons: [{ id: "all_done", label: "terminé / all done", vocalization: "terminé" }],
+    });
+  });
+
   it("exportToOBF produces a valid OBF document (zero validation errors)", () => {
     const board = parseOBF(fixture);
     const exported = exportToOBF(board);

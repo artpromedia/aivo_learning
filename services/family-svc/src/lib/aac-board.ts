@@ -7,7 +7,7 @@
  * learner has no rows yet, the core set for their locale is seeded so the very
  * first sync is meaningful rather than empty.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { aacVocabulary } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import {
@@ -50,8 +50,8 @@ export type LearnerSymbolBoard = SymbolBoard & {
 
 /**
  * Ensure the learner has at least the curated core vocabulary for `locale`.
- * Idempotent: the unique (learner, locale, symbol_key) index makes a repeat
- * call a no-op via onConflictDoNothing. Returns the number of rows inserted.
+ * Refreshes untouched Spanish core labels without altering board positions.
+ * Returns the number of rows inserted.
  */
 export async function ensureCoreVocabulary(
   db: any,
@@ -72,14 +72,23 @@ export async function ensureCoreVocabulary(
     gridCol: w.col,
     backgroundColor: w.backgroundColor,
   }));
-  const inserted = await db
+  const seed = db
     .insert(aacVocabulary)
-    .values(rows)
-    .onConflictDoNothing({
-      target: [aacVocabulary.learnerId, aacVocabulary.locale, aacVocabulary.symbolKey],
+    .values(rows);
+  const target = [aacVocabulary.learnerId, aacVocabulary.locale, aacVocabulary.symbolKey];
+  const inserted = await (locale === "es"
+    ? seed.onConflictDoUpdate({
+      target,
+      set: { label: sql`excluded.label` },
+      setWhere: and(
+        eq(aacVocabulary.kind, "core"),
+        eq(aacVocabulary.updatedAt, aacVocabulary.createdAt),
+        sql`${aacVocabulary.label} is distinct from excluded.label`,
+      ),
     })
-    .returning({ id: aacVocabulary.id });
-  return inserted.length;
+    : seed.onConflictDoNothing({ target }))
+    .returning({ inserted: sql<boolean>`xmax = 0` });
+  return inserted.filter((row: { inserted: boolean }) => row.inserted).length;
 }
 
 /**
@@ -107,14 +116,20 @@ export async function buildSymbolBoard(
 
   const base = symbolBaseUrl();
   const boardId = `aivo-${learnerId}`;
-  const items: SymbolItem[] = words.map((w: any) => ({
-    id: w.symbolKey,
-    label: w.label,
-    ...(resolveSymbolUrl(w.symbolKey, base) ? { imageUrl: resolveSymbolUrl(w.symbolKey, base) } : {}),
-    boardId,
-    position: { row: w.gridRow, col: w.gridCol },
-    backgroundColor: w.backgroundColor ?? undefined,
-  }));
+  const core = new Map(language.words.map((word) => [word.symbolKey, word]));
+  const items: SymbolItem[] = words.map((w: any) => {
+    const word = w.kind === "core" ? core.get(w.symbolKey) : undefined;
+    return {
+      id: w.symbolKey,
+      label: w.label,
+      ...(word?.safetyGloss ? { safetyGloss: word.safetyGloss } : {}),
+      ...(word?.compositionLabels ? { compositionLabels: word.compositionLabels } : {}),
+      ...(resolveSymbolUrl(w.symbolKey, base) ? { imageUrl: resolveSymbolUrl(w.symbolKey, base) } : {}),
+      boardId,
+      position: { row: w.gridRow, col: w.gridCol },
+      backgroundColor: w.backgroundColor ?? undefined,
+    };
+  });
 
   const maxRow = Math.max(...items.map((i) => i.position.row));
   const maxCol = Math.max(...items.map((i) => i.position.col), CORE_GRID_COLS - 1);

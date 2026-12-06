@@ -168,11 +168,21 @@ test("a Spanish request is served the English board labelled as English until th
     }
 
     process.env.AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY = "true";
+    const seededAt = new Date("2026-01-01T00:00:00Z");
+    const prior = { learnerId: ids.learner.id, locale: "es", kind: "core", createdAt: seededAt, updatedAt: seededAt };
+    await db.insert(aacVocabulary).values([
+      { ...prior, symbolKey: "sick", label: "enfermo / sick", gridRow: 4, gridCol: 2 },
+      { ...prior, symbolKey: "want", label: "quiero algo", gridRow: 0, gridCol: 2, updatedAt: new Date("2026-02-01T00:00:00Z") },
+    ]);
     const es = await buildSymbolBoard(db, ids.learner.id, "es-US");
     assert.equal(es.locale, "es");
     assert.equal(es.language.reviewStatus, "pending_agent_review");
-    assert.ok(es.items.some((i) => i.label === "me duele / hurt"), "an unsigned safety word keeps the English beside it");
-    assert.ok(es.items.some((i) => i.label === "quiero"));
+    assert.equal(es.items.find((i) => i.id === "hurt")?.safetyGloss, "hurt");
+    assert.equal(es.items.find((i) => i.id === "all_done")?.safetyGloss, "all done");
+    assert.equal(es.items.find((i) => i.id === "sick")?.label, "me siento mal");
+    assert.equal(es.items.find((i) => i.id === "want")?.label, "quiero algo");
+    const saved = await db.select().from(aacVocabulary).where(eq(aacVocabulary.learnerId, ids.learner.id));
+    assert.equal(saved.find((row: any) => row.locale === "es" && row.symbolKey === "sick")?.label, "me siento mal");
   } finally {
     delete process.env.AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY;
     await cleanupLearner(db, ids);
