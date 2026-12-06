@@ -586,3 +586,27 @@ export const AGENT_REASON_CODES = [
   "RC-HUMAN-DECISION-REQUIRED",
 ] as const;
 export type AgentReasonCode = (typeof AGENT_REASON_CODES)[number];
+
+/**
+ * DV11 (TM7, DB-13): topics on the daily home-school sheet. Each entry is one
+ * topic and a short free-text note; the sheet is a two-way log between the
+ * classroom and home, never a diagnosis or a behavior-function record.
+ */
+export const DAILY_SHEET_TOPICS = [
+  "communication",
+  "mood",
+  "meals",
+  "sleep",
+  "toileting",
+  "health",
+  "activities",
+  "successes",
+  "for_tomorrow",
+  "note",
+] as const;
+export type DailySheetTopic = (typeof DAILY_SHEET_TOPICS)[number];
+
+export interface DailySheetEntry {
+  topic: DailySheetTopic;
+  text: string;
+}

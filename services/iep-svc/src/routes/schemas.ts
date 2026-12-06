@@ -2536,6 +2536,8 @@ export const getIepTeacherImplementationLearnerSchema = {
  * with the committed OpenAPI document in both directions.
  */
 export const INLINE_ROUTE_OPERATION_IDS = [
+  "writeSchoolDailySheet",
+  "listDailySheets",
   "createBehaviorPlan",
   "getBehaviorPlan",
   "recordBehaviorEvent",

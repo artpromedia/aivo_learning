@@ -1,3 +1,4 @@
+import { registerDailySheetRoutes } from "./routes/daily-sheets.js";
 import { registerBehaviorRoutes } from "./routes/behavior.js";
 import { registerTaskAnalysisRoutes } from "./routes/task-analyses.js";
 import { registerTrialRoutes } from "./routes/trials.js";
@@ -118,6 +119,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerTrialRoutes(app, db);
   registerTaskAnalysisRoutes(app, db);
   registerBehaviorRoutes(app, db);
+  registerDailySheetRoutes(app, db);
   registerVersionsRoutes(app, db);
   registerGoalsRoutes(app, db);
   registerVersionSectionRoutes(app, db);
