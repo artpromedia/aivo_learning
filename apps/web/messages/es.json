@@ -27706,7 +27706,8 @@
           "objectiveStatementLabel": "Enunciado del objetivo",
           "objectiveCriterionLabel": "Criterio de dominio",
           "objectiveTargetDateLabel": "Fecha objetivo (opcional)",
-          "createObjective": "Crear objetivo"
+          "createObjective": "Crear objetivo",
+          "section504Notice": "Los planes de la Sección 504 contienen adaptaciones y apoyos en el aula sin metas de IEP."
         },
         "review": {
           "title": "Revisar y enviar",
@@ -27724,7 +27725,8 @@
           "noPlanHead": "Este estudiante aún no tiene un plan IEP. Un administrador escolar o el responsable de educación especial debe asignar primero un gestor de caso.",
           "planInForce": "El IEP de este estudiante está vigente. Modifícalo mediante una recomendación o una enmienda, no con un borrador nuevo.",
           "underReview": "Este borrador está en revisión por el equipo. Vuelve a abrirlo antes de editarlo.",
-          "notAuthorized": "No tienes autorización para editar este IEP. Solo el gestor de caso activo del estudiante puede redactarlo; consulta al responsable de educación especial de tu escuela."
+          "notAuthorized": "No tienes autorización para editar este IEP. Solo el gestor de caso activo del estudiante puede redactarlo; consulta al responsable de educación especial de tu escuela.",
+          "noGoalsOn504": "Los planes de la Sección 504 no llevan metas de IEP. Registra adaptaciones y apoyos en este plan."
         },
         "accommodations": {
           "empty": "No hay adaptaciones registradas",
@@ -27742,7 +27744,12 @@
           "add": "Agregar adaptación",
           "create": "Crear adaptación",
           "remove": "Eliminar",
-          "cancel": "Cancelar"
+          "cancel": "Cancelar",
+          "appliedBadge": "Aplicado en lecciones: {support}",
+          "suggestedBadge": "Sugerido: confirmar para aplicar — {support}",
+          "suggestedBannerBody": "Los ajustes sugeridos no se aplican a las lecciones del estudiante hasta que el gestor del caso los confirme.",
+          "declinedBadge": "Rechazado — apoyo manual en el aula",
+          "agentCheckedBadge": "Verificado por agente"
         },
         "services": {
           "empty": "No hay servicios prescritos",

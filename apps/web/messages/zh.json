@@ -27652,7 +27652,8 @@
           "objectiveStatementLabel": "短期目标说明",
           "objectiveCriterionLabel": "达成标准",
           "objectiveTargetDateLabel": "目标日期（可选）",
-          "createObjective": "创建短期目标"
+          "createObjective": "创建短期目标",
+          "section504Notice": "504 计划记录教学调整与课堂支持，不包含 IEP 目标流程。"
         },
         "review": {
           "title": "检查并提交",
@@ -27670,7 +27671,8 @@
           "noPlanHead": "该学习者还没有 IEP 计划。必须先由学校管理员或特殊教育负责人指派个案管理者。",
           "planInForce": "该学习者的 IEP 正在生效。请通过建议或修订来更改，而不是新建草稿。",
           "underReview": "该草稿正在接受团队审核。编辑前请先重新打开。",
-          "notAuthorized": "你无权编辑此 IEP。只有该学习者当前的个案管理者才能撰写——请联系你所在学校的特殊教育负责人。"
+          "notAuthorized": "你无权编辑此 IEP。只有该学习者当前的个案管理者才能撰写——请联系你所在学校的特殊教育负责人。",
+          "noGoalsOn504": "504 计划不设 IEP 目标，请在此计划中记录教学调整与支持措施。"
         },
         "accommodations": {
           "empty": "尚未记录教学调整",
@@ -27688,7 +27690,12 @@
           "add": "添加教学调整",
           "create": "创建调整",
           "remove": "移除",
-          "cancel": "取消"
+          "cancel": "取消",
+          "appliedBadge": "已在课程中应用：{support}",
+          "suggestedBadge": "建议：确认后应用 — {support}",
+          "suggestedBannerBody": "建议的课程设置在个案管理员确认之前不会应用到学习者的课程中。",
+          "declinedBadge": "已拒绝 — 课堂人工支持",
+          "agentCheckedBadge": "智能体核验"
         },
         "services": {
           "empty": "尚未规定支持服务",

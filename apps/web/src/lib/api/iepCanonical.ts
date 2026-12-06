@@ -374,11 +374,9 @@ export interface CreateCanonicalPlanInput {
   compliancePackVersionId?: string;
 }
 
-/** `POST /api/iep/plans` — creates a new plan head for a school-enrolled learner (D9). */
+/** `POST /api/iep/plans` — creates a new plan head for a school-enrolled learner (D9, DV10). */
 export function createCanonicalPlan(input: CreateCanonicalPlanInput): Promise<Result<CanonicalPlanWire>> {
-  const { planType, ...rest } = input;
-  const body = planType && planType !== "iep" ? { ...rest, planType } : rest;
-  return callCanonical(`/plans`, { method: "POST", body });
+  return callCanonical(`/plans`, { method: "POST", body: input });
 }
 
 export function listLearnerPlans(learnerId: string): Promise<Result<CanonicalPlanWire[]>> {
@@ -2303,6 +2301,12 @@ export interface LearnerImplementationWire {
     frequency?: string | null;
     supportTokens?: string[];
     unmapped?: boolean;
+    confirmationStatus?: "confirmed" | "declined" | "pending" | null;
+    confirmedAt?: string | null;
+    reviewedBy?: string | null;
+    reviewedAt?: string | null;
+    agentReviewedAt?: string | null;
+    agentBatch?: string | null;
   }[];
   /** DV7: accommodation wordings that do not map to an automatic support token. */
   unmappedAccommodations?: string[];

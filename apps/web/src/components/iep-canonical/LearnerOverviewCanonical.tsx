@@ -19,6 +19,7 @@ import { NotEnabledState } from "./NotEnabledState";
 import { VersionBanner } from "./VersionBanner";
 import { GoalProgressStatusCard } from "./GoalProgress";
 import { Pill } from "./Pill";
+import { AgentCheckedBadge } from "./AgentCheckedBadge";
 import { CONSENT_STATE_META, DELIVERY_STATE_META, PLAN_TYPE_META } from "./tokens";
 import {
   classifyAccommodationMapping,
@@ -255,17 +256,47 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
                   <li key={acc.id} className="rounded-input border border-default bg-card p-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-ink">{acc.name || acc.description}</span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {mapping.unmapped ? (
-                          <span className="rounded-chip bg-amber-100 px-2 py-0.5 font-bold text-amber-900">
-                            ◌ Unmapped — manual classroom support
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {mapping.status === "confirmed" ? (
+                          <>
+                            {mapping.mappedTokens.map((tok) => (
+                              <span
+                                key={tok}
+                                data-mapping-status="confirmed"
+                                className="rounded-chip bg-emerald-50 px-2 py-0.5 font-bold text-emerald-800"
+                              >
+                                <span aria-hidden>✓ </span>Applied in lessons: {SUPPORT_TOKEN_LABELS[tok]}
+                              </span>
+                            ))}
+                            <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} />
+                          </>
+                        ) : mapping.status === "suggested" ? (
+                          <>
+                            {mapping.mappedTokens.map((tok) => (
+                              <span
+                                key={tok}
+                                data-mapping-status="suggested"
+                                className="rounded-chip border border-dashed border-sky-400 bg-sky-50 px-2 py-0.5 font-bold text-sky-900"
+                              >
+                                <span aria-hidden>◌ </span>Suggested: confirm to apply — {SUPPORT_TOKEN_LABELS[tok]}
+                              </span>
+                            ))}
+                            <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} />
+                          </>
+                        ) : mapping.status === "declined" ? (
+                          <span
+                            data-mapping-status="declined"
+                            className="rounded-chip bg-surface px-2 py-0.5 font-bold text-muted"
+                          >
+                            <span aria-hidden>✕ </span>Declined — manual classroom support
                           </span>
                         ) : (
-                          mapping.mappedTokens.map((tok) => (
-                            <span key={tok} className="rounded-chip bg-emerald-50 px-2 py-0.5 font-bold text-emerald-800">
-                              ✓ {SUPPORT_TOKEN_LABELS[tok]}
-                            </span>
-                          ))
+                          <span
+                            data-mapping-status="unmapped"
+                            className="rounded-chip bg-amber-100 px-2 py-0.5 font-bold text-amber-900"
+                          >
+                            <span aria-hidden>◌ </span>Unmapped — manual classroom support
+                          </span>
                         )}
                       </div>
                     </div>

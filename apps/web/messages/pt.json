@@ -27652,7 +27652,8 @@
           "objectiveStatementLabel": "Descrição do objetivo",
           "objectiveCriterionLabel": "Critério de domínio",
           "objectiveTargetDateLabel": "Data-alvo (opcional)",
-          "createObjective": "Criar objetivo"
+          "createObjective": "Criar objetivo",
+          "section504Notice": "Planos da Seção 504 incluem adaptações e apoios em sala sem metas de IEP."
         },
         "review": {
           "title": "Revisar e enviar",
@@ -27670,7 +27671,8 @@
           "noPlanHead": "Este aluno ainda não tem um plano IEP. Um administrador escolar ou o responsável pela educação especial precisa primeiro designar um gestor de caso.",
           "planInForce": "O IEP deste aluno está em vigor. Altere-o por meio de uma recomendação ou emenda, não de um novo rascunho.",
           "underReview": "Este rascunho está em revisão pela equipe. Reabra-o antes de editar.",
-          "notAuthorized": "Você não tem autorização para editar este IEP. Somente o gestor de caso ativo do aluno pode redigi-lo — fale com o responsável pela educação especial da sua escola."
+          "notAuthorized": "Você não tem autorização para editar este IEP. Somente o gestor de caso ativo do aluno pode redigi-lo — fale com o responsável pela educação especial da sua escola.",
+          "noGoalsOn504": "Planos da Seção 504 não incluem metas de IEP. Registre adaptações e apoios neste plano."
         },
         "accommodations": {
           "empty": "Nenhuma adaptação registrada",
@@ -27688,7 +27690,12 @@
           "add": "Adicionar adaptação",
           "create": "Criar adaptação",
           "remove": "Remover",
-          "cancel": "Cancelar"
+          "cancel": "Cancelar",
+          "appliedBadge": "Aplicado nas aulas: {support}",
+          "suggestedBadge": "Sugerido: confirmar para aplicar — {support}",
+          "suggestedBannerBody": "Configurações sugeridas não são aplicadas às aulas do estudante até que o gestor de caso as confirme.",
+          "declinedBadge": "Recusado — apoio manual em sala",
+          "agentCheckedBadge": "Verificado por agente"
         },
         "services": {
           "empty": "Nenhum serviço prescrito",

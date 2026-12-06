@@ -25,6 +25,11 @@ import { createRoot, type Root } from "react-dom/client";
 import { DECISION_RULE_KINDS } from "@aivo/iep-contracts";
 import en from "../../../../messages/en.json";
 import { classifyAccommodationMapping } from "@/lib/iep/accommodationMapping";
+import {
+  authorshipTagLabel,
+  disciplineTemplateReviewLabel,
+  reviewOriginFromRecord,
+} from "@/lib/iep/agentCheckLabels";
 
 vi.mock("next-intl", () => {
   const lookup = (path: string): unknown =>
@@ -375,7 +380,7 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
     });
   });
 
-  it("shows unmapped accommodations to the case manager and saves new accommodations", async () => {
+  it("shows unmapped accommodations, labels unconfirmed previews 'Suggested: confirm to apply' (never a green tick), and labels confirmed/agent-checked items honestly", async () => {
     listVersionAccommodations.mockResolvedValue({
       status: "success",
       data: [
@@ -393,6 +398,17 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
           name: "Extended time (1.5x)",
           description: "Time and a half on timed checks",
         },
+        {
+          id: "acc-3",
+          versionId: "v1",
+          learnerId: "l1",
+          name: "Read aloud",
+          description: "Text to speech on reading checks",
+          supportTokens: ["read_aloud"],
+          confirmationStatus: "confirmed",
+          confirmedAt: "2026-03-01T12:00:00Z",
+          agentReviewedAt: "2026-03-01T10:00:00Z",
+        },
       ],
     });
     await render(<StaffIepAuthoring learnerId="l1" />);
@@ -401,9 +417,50 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
 
     expect(container!.textContent).toContain("1 unmapped accommodation(s)");
     expect(container!.textContent).toContain("Check-in with counselor each morning");
-    expect(container!.textContent).toContain("Extended time");
-    expect(classifyAccommodationMapping({ name: "Check-in with counselor each morning" }).unmapped).toBe(true);
-    expect(classifyAccommodationMapping({ name: "Extended time (1.5x)" }).mappedTokens).toContain("extended_time");
+
+    // Unconfirmed preview MUST be labeled "Suggested: confirm to apply", NEVER confirmed/applied.
+    const suggestedBadges = [...container!.querySelectorAll('[data-mapping-status="suggested"]')];
+    expect(suggestedBadges.length).toBe(1);
+    expect(suggestedBadges[0]!.textContent).toContain("Suggested: confirm to apply — Extended time");
+    expect(suggestedBadges[0]!.textContent).not.toContain("✓");
+
+    // Server-confirmed accommodation shows explicit screen-reader text + Agent-checked badge (never "reviewed").
+    const confirmedBadges = [...container!.querySelectorAll('[data-mapping-status="confirmed"]')];
+    expect(confirmedBadges.length).toBe(1);
+    expect(confirmedBadges[0]!.textContent).toContain("Applied in lessons: Read aloud");
+    const agentBadge = container!.querySelector('[data-provenance="agent_checked"]');
+    expect(agentBadge?.textContent).toContain("Agent-checked");
+    expect(agentBadge?.textContent?.toLowerCase()).not.toContain("reviewed");
+
+    // Unit checks on classifier
+    expect(classifyAccommodationMapping({ name: "Check-in with counselor each morning" }).status).toBe("unmapped");
+    const preview = classifyAccommodationMapping({ name: "Extended time (1.5x)" });
+    expect(preview.status).toBe("suggested");
+    expect(preview.mappedTokens).toContain("extended_time");
+    const serverUnconfirmed = classifyAccommodationMapping({
+      name: "Extended time (1.5x)",
+      supportTokens: ["extended_time"],
+      agentReviewedAt: "2026-03-01T10:00:00Z",
+    });
+    expect(serverUnconfirmed.status).toBe("suggested");
+    expect(serverUnconfirmed.reviewOrigin).toBe("agent_checked");
+  });
+
+  it("labels agent-checked discipline templates and served activity tags honestly (never 'reviewed')", () => {
+    expect(reviewOriginFromRecord({ agentReviewedAt: "2026-03-01T00:00:00Z", reviewedAt: null })).toBe("agent_checked");
+    expect(reviewOriginFromRecord({ agentReviewedAt: "2026-03-01T00:00:00Z", reviewedAt: "2026-03-02T00:00:00Z" })).toBe("specialist_signed");
+
+    const tmplLabel = disciplineTemplateReviewLabel({
+      publishedAt: "2026-03-01T00:00:00Z",
+      agentReviewedAt: "2026-03-01T00:00:00Z",
+      reviewedAt: null,
+    });
+    expect(tmplLabel).toBe("Agent-checked");
+    expect(tmplLabel.toLowerCase()).not.toContain("reviewed");
+
+    expect(authorshipTagLabel(["level:non_verbal", "authorship:agent_checked"])).toBe(
+      "Written and checked by agents; not reviewed by a specialist",
+    );
   });
 
   it("renders editable controls for services, placement, and transition (preserving verbatim learner voice)", async () => {
@@ -493,7 +550,7 @@ describe("AG8 — D9 plan type selection & overview unmapped accommodations", ()
     expect(submitBtn.disabled).toBe(true);
   });
 
-  it("renders D9 planType pill and unmapped accommodations banner on LearnerOverviewCanonical", async () => {
+  it("renders D9 planType pill, unmapped accommodations banner, and 'Suggested: confirm to apply' vs 'Applied in lessons' on LearnerOverviewCanonical", async () => {
     getCanonicalLearnerOverview.mockResolvedValue({
       status: "success",
       data: {
@@ -552,7 +609,8 @@ describe("AG8 — D9 plan type selection & overview unmapped accommodations", ()
         goals: [],
         accommodations: [
           { id: "a1", name: "Preferential seating near door", description: "Seat near front exit" },
-          { id: "a2", name: "Read aloud", description: "Text to speech on tests" },
+          { id: "a2", name: "Read aloud", description: "Text to speech on tests", supportTokens: ["read_aloud"], agentReviewedAt: "2026-03-01T00:00:00Z" },
+          { id: "a3", name: "Extended time", description: "1.5x time", supportTokens: ["extended_time"], confirmationStatus: "confirmed", confirmedAt: "2026-03-01T01:00:00Z" },
         ],
       },
     });
@@ -560,6 +618,8 @@ describe("AG8 — D9 plan type selection & overview unmapped accommodations", ()
     expect(container!.textContent).toContain("Section 504");
     expect(container!.textContent).toContain("1 unmapped accommodation");
     expect(container!.textContent).toContain("Preferential seating near door");
-    expect(container!.textContent).toContain("Read aloud");
+    expect(container!.textContent).toContain("Suggested: confirm to apply — Read aloud");
+    expect(container!.textContent).toContain("Agent-checked");
+    expect(container!.textContent).toContain("Applied in lessons: Extended time");
   });
 });

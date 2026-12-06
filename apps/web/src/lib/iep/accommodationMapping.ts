@@ -1,13 +1,20 @@
 /**
- * AG8 (TM1, TM3, TM4, D9) — shared pure helpers for canonical IEP screens:
- *   1. Accommodation-to-support-token mapping preview (`SUPPORT_TOKENS` from
- *      `@aivo/aivo-intelligence-contracts`), matching `iep-svc`'s DV7 table so
- *      case managers immediately see which accommodations map to automatic
- *      lesson supports and which are unmapped (manual classroom supports that
- *      are kept on the legal record and never silently dropped).
- *   2. D9 canonical plan types (`iep`, `section_504`, `mtss_tier2`,
- *      `mtss_tier3`) — no `family_support` canonical plan type because
- *      learners without a school record accommodations in the support profile.
+ * AG8 (TM1, TM3, TM4, D9, amended D5, DB-19) — shared pure helpers for
+ * canonical IEP screens:
+ *   1. Accommodation-to-support-token classification (`SUPPORT_TOKENS` from
+ *      `@aivo/aivo-intelligence-contracts`):
+ *      - `confirmed`: ONLY when the server explicitly records a live
+ *        `confirmed` decision in `sped_accommodation_confirmations` (0495)
+ *        with `supportTokens`. Only `confirmed` items apply automatically in
+ *        lessons.
+ *      - `suggested`: an unconfirmed server proposal OR a client-side wording
+ *        preview while drafting. Rendered as "Suggested: confirm to apply" —
+ *        NEVER as a green tick and NEVER claiming it is active in lessons.
+ *      - `declined`: server recorded a live `declined` decision; stays on the
+ *        legal record as manual classroom support only.
+ *      - `unmapped`: no support token applies; visibly flagged to the case
+ *        manager as manual classroom support and never dropped.
+ *   2. D9 canonical plan types (`PLAN_TYPES` from `@aivo/iep-contracts`).
  *   3. Extracting DV2's "choose a canonical decision rule" state from either
  *      a live `decisionRuleChoiceRequired` payload or a stored progress
  *      snapshot's `decisionTrace.fired`.
@@ -16,21 +23,22 @@ import { SUPPORT_TOKENS, type SupportToken } from "@aivo/aivo-intelligence-contr
 import {
   DECISION_RULE_KINDS,
   LEGACY_DECISION_RULES_NEEDING_CHOICE,
+  PLAN_TYPES,
+  type PlanType,
 } from "@aivo/iep-contracts";
+import {
+  reviewOriginFromRecord,
+  type ReviewMetadataLike,
+  type ReviewOrigin,
+} from "./agentCheckLabels";
 
 /* ---------------------------- D9 Plan types ---------------------------- */
 
-export const CANONICAL_PLAN_TYPES = [
-  "iep",
-  "section_504",
-  "mtss_tier2",
-  "mtss_tier3",
-] as const;
-
-export type CanonicalPlanType = (typeof CANONICAL_PLAN_TYPES)[number];
+export const CANONICAL_PLAN_TYPES = PLAN_TYPES;
+export type CanonicalPlanType = PlanType;
 
 export function isCanonicalPlanType(value: unknown): value is CanonicalPlanType {
-  return typeof value === "string" && (CANONICAL_PLAN_TYPES as readonly string[]).includes(value);
+  return typeof value === "string" && (PLAN_TYPES as readonly string[]).includes(value);
 }
 
 export const PLAN_TYPE_LABELS: Record<CanonicalPlanType, string> = {
@@ -127,13 +135,14 @@ export const SUPPORT_TOKEN_LABELS: Record<SupportToken, string> = {
   literal_language: "Literal language",
 };
 
-interface Rule {
+interface PreviewRule {
   token: SupportToken;
   any: RegExp;
 }
 
-// Mirrors `services/iep-svc/src/lib/accommodation-tokens.ts` (DV7).
-const RULES: readonly Rule[] = [
+// Preview-only suggestions for drafting; NEVER activates a lesson support until
+// confirmed on the server in `sped_accommodation_confirmations` (DB-19, 0495).
+const PREVIEW_RULES: readonly PreviewRule[] = [
   { token: "extended_time", any: /\b(extended|extra|additional|more)\s+time\b|\btime\s+and\s+a\s+half\b|\b\d(?:\.\d+)?\s*x\s+time\b/ },
   { token: "read_aloud", any: /\bread\s*(?:-|\s)?aloud\b|\btext\s+to\s+speech\b|\btts\b|\boral\s+administration\b|\bread\s+to\s+(?:the\s+)?(?:student|learner)\b/ },
   { token: "speech_to_text", any: /\bspeech\s+to\s+text\b|\bdictation\b|\bvoice\s+typing\b/ },
@@ -179,43 +188,95 @@ function normalize(text: string): string {
     .trim();
 }
 
+export type AccommodationMappingStatus = "confirmed" | "suggested" | "declined" | "unmapped";
+
 export interface AccommodationMappingClassification {
+  /**
+   * - `confirmed`: server confirmed in `sped_accommodation_confirmations` (0495).
+   * - `suggested`: unconfirmed server proposal or local drafting preview;
+   *   shown as "Suggested: confirm to apply", NEVER as an applied green tick.
+   * - `declined`: adult explicitly declined applying this as an automated setting.
+   * - `unmapped`: no automatic support token matches; manual classroom support.
+   */
+  status: AccommodationMappingStatus;
   mappedTokens: SupportToken[];
   unmapped: boolean;
+  reviewOrigin: ReviewOrigin;
   source: "server" | "preview";
 }
 
-/**
- * Determine whether an accommodation maps to automatic lesson support tokens or
- * is unmapped (manual classroom support). Trusts explicit server metadata when
- * present; falls back to the DV7 keyword table otherwise.
- */
-export function classifyAccommodationMapping(input: {
+export interface AccommodationMappingInput extends ReviewMetadataLike {
   name?: string | null;
   description?: string | null;
   supportTokens?: readonly string[] | null;
   unmapped?: boolean | null;
-}): AccommodationMappingClassification {
-  if (Array.isArray(input.supportTokens)) {
-    const valid = input.supportTokens.filter((t): t is SupportToken => KNOWN_TOKENS.has(t));
-    const unmapped = typeof input.unmapped === "boolean" ? input.unmapped : valid.length === 0;
-    return { mappedTokens: valid, unmapped, source: "server" };
-  }
-  if (typeof input.unmapped === "boolean") {
-    return { mappedTokens: [], unmapped: input.unmapped, source: "server" };
+  /** DB-19 (`0495_sped_accommodation_confirmations`) decision state when returned by the server. */
+  confirmationStatus?: "confirmed" | "declined" | "pending" | null;
+  confirmedAt?: string | null;
+}
+
+/**
+ * Classify an accommodation honestly under amended D5 + DB-19 (0494/0495).
+ * Only a server-confirmed mapping returns `status: "confirmed"`. Every
+ * unconfirmed server proposal or client drafting preview returns
+ * `status: "suggested"` so the UI displays "Suggested: confirm to apply"
+ * rather than claiming the support is active in lessons.
+ */
+export function classifyAccommodationMapping(
+  input: AccommodationMappingInput,
+): AccommodationMappingClassification {
+  const reviewOrigin = reviewOriginFromRecord(input);
+
+  if (input.confirmationStatus === "declined") {
+    return {
+      status: "declined",
+      mappedTokens: [],
+      unmapped: false,
+      reviewOrigin,
+      source: "server",
+    };
   }
 
+  if (Array.isArray(input.supportTokens)) {
+    const valid = input.supportTokens.filter((t): t is SupportToken => KNOWN_TOKENS.has(t));
+    if (valid.length === 0 || input.unmapped === true) {
+      return { status: "unmapped", mappedTokens: [], unmapped: true, reviewOrigin, source: "server" };
+    }
+    const isConfirmed = input.confirmationStatus === "confirmed" || Boolean(input.confirmedAt);
+    return {
+      status: isConfirmed ? "confirmed" : "suggested",
+      mappedTokens: valid,
+      unmapped: false,
+      reviewOrigin,
+      source: "server",
+    };
+  }
+
+  if (input.unmapped === true) {
+    return { status: "unmapped", mappedTokens: [], unmapped: true, reviewOrigin, source: "server" };
+  }
+
+  // Drafting preview only — never produces `status: "confirmed"`.
   const combined = [input.name ?? "", input.description ?? ""].filter(Boolean).join(" ");
   const norm = normalize(combined);
-  if (!norm) return { mappedTokens: [], unmapped: true, source: "preview" };
+  if (!norm) return { status: "unmapped", mappedTokens: [], unmapped: true, reviewOrigin: "unchecked", source: "preview" };
 
   const seen = new Set<SupportToken>();
   const mappedTokens: SupportToken[] = [];
-  for (const rule of RULES) {
+  for (const rule of PREVIEW_RULES) {
     if (KNOWN_TOKENS.has(rule.token) && rule.any.test(norm) && !seen.has(rule.token)) {
       seen.add(rule.token);
       mappedTokens.push(rule.token);
     }
   }
-  return { mappedTokens, unmapped: mappedTokens.length === 0, source: "preview" };
+  if (mappedTokens.length === 0) {
+    return { status: "unmapped", mappedTokens: [], unmapped: true, reviewOrigin: "unchecked", source: "preview" };
+  }
+  return {
+    status: "suggested",
+    mappedTokens,
+    unmapped: false,
+    reviewOrigin,
+    source: "preview",
+  };
 }

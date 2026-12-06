@@ -142,6 +142,7 @@ const AUTHORING_REFUSAL_KEYS: Readonly<Record<string, string>> = {
   plan_in_force: "refusal.planInForce",
   draft_under_review: "refusal.underReview",
   IEP_CAPABILITY_REQUIRED: "refusal.notAuthorized",
+  no_goals_on_504_plan: "refusal.noGoalsOn504",
 };
 
 export function StaffIepAuthoring({ learnerId }: { learnerId: string }) {
@@ -383,6 +384,7 @@ function AuthoringBody({
             <GoalsSection
               learnerId={learnerId}
               versionId={versionId}
+              planType={planType}
               rows={goals}
               readOnly={readOnly}
               runSave={runSave}
@@ -619,6 +621,7 @@ function PresentLevelsSection({
 function GoalsSection({
   learnerId,
   versionId,
+  planType,
   rows,
   readOnly,
   runSave,
@@ -626,6 +629,7 @@ function GoalsSection({
 }: {
   learnerId: string;
   versionId: string;
+  planType: CanonicalPlanType;
   rows: VersionGoalWire[] | null;
   readOnly: boolean;
   runSave: <T,>(op: () => Promise<{ status: string; data?: T; error?: { code: string; message: string } }>) => Promise<T | null>;
@@ -675,6 +679,14 @@ function GoalsSection({
       alive = false;
     };
   }, [rows]);
+
+  if (planType === "section_504") {
+    return (
+      <StaffNotice role="status" tone="neutral">
+        {t("section504Notice")}
+      </StaffNotice>
+    );
+  }
 
   if (rows === null) return <ErrorState title={t("listFailed")} />;
 

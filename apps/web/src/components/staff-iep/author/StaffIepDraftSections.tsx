@@ -21,6 +21,7 @@ import {
   StaffNotice,
 } from "@/components/staff-iep/ui/StaffPage";
 import { EmptyState } from "@/components/states/EmptyState";
+import { AgentCheckedBadge } from "@/components/iep-canonical/AgentCheckedBadge";
 import {
   classifyAccommodationMapping,
   SUPPORT_TOKEN_LABELS,
@@ -135,11 +136,69 @@ export function AccommodationsSection({
     }
   };
 
-  const unmappedRows = rows.filter((r) => classifyAccommodationMapping(r).unmapped);
+  const unmappedRows = rows.filter((r) => classifyAccommodationMapping(r).status === "unmapped");
+  const hasSuggestedRows = rows.some((r) => classifyAccommodationMapping(r).status === "suggested");
   const newPreview =
     newRow.name.trim() || newRow.description.trim()
       ? classifyAccommodationMapping({ name: newRow.name, description: newRow.description })
       : null;
+
+  const renderMappingBadges = (mapping: ReturnType<typeof classifyAccommodationMapping>) => {
+    if (mapping.status === "confirmed") {
+      return (
+        <>
+          {mapping.mappedTokens.map((tok) => (
+            <span
+              key={tok}
+              data-mapping-status="confirmed"
+              className="rounded-chip bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800"
+            >
+              <span aria-hidden>✓ </span>
+              {t("appliedBadge", { support: SUPPORT_TOKEN_LABELS[tok] })}
+            </span>
+          ))}
+          <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} labelOverride={t("agentCheckedBadge")} />
+        </>
+      );
+    }
+    if (mapping.status === "suggested") {
+      return (
+        <>
+          {mapping.mappedTokens.map((tok) => (
+            <span
+              key={tok}
+              data-mapping-status="suggested"
+              className="rounded-chip border border-dashed border-sky-400 bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-900"
+            >
+              <span aria-hidden>◌ </span>
+              {t("suggestedBadge", { support: SUPPORT_TOKEN_LABELS[tok] })}
+            </span>
+          ))}
+          <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} labelOverride={t("agentCheckedBadge")} />
+        </>
+      );
+    }
+    if (mapping.status === "declined") {
+      return (
+        <span
+          data-mapping-status="declined"
+          className="rounded-chip bg-surface px-2 py-0.5 text-xs font-bold text-muted"
+        >
+          <span aria-hidden>✕ </span>
+          {t("declinedBadge")}
+        </span>
+      );
+    }
+    return (
+      <span
+        data-mapping-status="unmapped"
+        className="rounded-chip bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900"
+      >
+        <span aria-hidden>◌ </span>
+        {t("unmappedBadge")}
+      </span>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -152,6 +211,11 @@ export function AccommodationsSection({
           </span>
         </StaffNotice>
       )}
+      {hasSuggestedRows && (
+        <StaffNotice role="status" tone="neutral">
+          {t("suggestedBannerBody")}
+        </StaffNotice>
+      )}
 
       {rows.length === 0 && !adding && (
         <EmptyState title={t("empty")} body={readOnly ? t("emptyReadOnly") : t("emptyBody")} variant="compact" />
@@ -159,11 +223,17 @@ export function AccommodationsSection({
 
       {rows.map((row) => {
         const d = draftFor(row);
+        const editing = Boolean(drafts[row.id]);
         const mapping = classifyAccommodationMapping({
           name: d.name,
           description: d.description,
-          supportTokens: drafts[row.id] ? undefined : row.supportTokens,
-          unmapped: drafts[row.id] ? undefined : row.unmapped,
+          supportTokens: editing ? undefined : row.supportTokens,
+          unmapped: editing ? undefined : row.unmapped,
+          confirmationStatus: editing ? undefined : row.confirmationStatus,
+          confirmedAt: editing ? undefined : row.confirmedAt,
+          reviewedBy: editing ? undefined : row.reviewedBy,
+          reviewedAt: editing ? undefined : row.reviewedAt,
+          agentReviewedAt: editing ? undefined : row.agentReviewedAt,
         });
         const dirty =
           d.name !== (row.name ?? "") ||
@@ -176,20 +246,7 @@ export function AccommodationsSection({
           <div key={row.id} className="rounded-lg border border-default bg-card p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                {mapping.unmapped ? (
-                  <span className="rounded-chip bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">
-                    ◌ {t("unmappedBadge")}
-                  </span>
-                ) : (
-                  mapping.mappedTokens.map((tok) => (
-                    <span
-                      key={tok}
-                      className="rounded-chip bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800"
-                    >
-                      ✓ {SUPPORT_TOKEN_LABELS[tok]}
-                    </span>
-                  ))
-                )}
+                {renderMappingBadges(mapping)}
               </div>
               {!readOnly && (
                 <button
@@ -326,17 +383,7 @@ export function AccommodationsSection({
           </div>
           {newPreview && (
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
-              {newPreview.unmapped ? (
-                <span className="rounded-chip bg-amber-100 px-2 py-0.5 font-bold text-amber-900">
-                  ◌ {t("unmappedBadge")}
-                </span>
-              ) : (
-                newPreview.mappedTokens.map((tok) => (
-                  <span key={tok} className="rounded-chip bg-emerald-50 px-2 py-0.5 font-bold text-emerald-800">
-                    ✓ {SUPPORT_TOKEN_LABELS[tok]}
-                  </span>
-                ))
-              )}
+              {renderMappingBadges(newPreview)}
             </div>
           )}
           <div className="mt-3 flex gap-2">

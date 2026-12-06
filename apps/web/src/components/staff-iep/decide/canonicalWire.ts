@@ -376,6 +376,12 @@ export interface AccommodationWire {
   settings?: string[];
   supportTokens?: string[];
   unmapped?: boolean;
+  confirmationStatus?: "confirmed" | "declined" | "pending" | null;
+  confirmedAt?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  agentReviewedAt?: string | null;
+  agentBatch?: string | null;
 }
 
 export interface AccommodationWriteInput {

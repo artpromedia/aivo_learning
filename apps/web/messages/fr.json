@@ -27652,7 +27652,8 @@
           "objectiveStatementLabel": "Énoncé de l’objectif",
           "objectiveCriterionLabel": "Critère de maîtrise",
           "objectiveTargetDateLabel": "Date cible (facultatif)",
-          "createObjective": "Créer l’objectif"
+          "createObjective": "Créer l’objectif",
+          "section504Notice": "Les plans Section 504 portent sur les aménagements et soutiens en classe sans objectifs IEP."
         },
         "review": {
           "title": "Relire et envoyer",
@@ -27670,7 +27671,8 @@
           "noPlanHead": "Cet apprenant n'a pas encore de plan IEP. Un administrateur scolaire ou le responsable de l'éducation spécialisée doit d'abord désigner un gestionnaire de dossier.",
           "planInForce": "L'IEP de cet apprenant est en vigueur. Modifiez-le par une recommandation ou un avenant, pas par un nouveau brouillon.",
           "underReview": "Ce brouillon est en cours d'examen par l'équipe. Rouvrez-le avant de le modifier.",
-          "notAuthorized": "Vous n'êtes pas autorisé à modifier cet IEP. Seul le gestionnaire de dossier actif de l'apprenant peut le rédiger — adressez-vous au responsable de l'éducation spécialisée de votre école."
+          "notAuthorized": "Vous n'êtes pas autorisé à modifier cet IEP. Seul le gestionnaire de dossier actif de l'apprenant peut le rédiger — adressez-vous au responsable de l'éducation spécialisée de votre école.",
+          "noGoalsOn504": "Les plans Section 504 ne comportent pas d’objectifs IEP. Enregistrez plutôt des aménagements et soutiens."
         },
         "accommodations": {
           "empty": "Aucun aménagement enregistré",
@@ -27688,7 +27690,12 @@
           "add": "Ajouter un aménagement",
           "create": "Créer l’aménagement",
           "remove": "Supprimer",
-          "cancel": "Annuler"
+          "cancel": "Annuler",
+          "appliedBadge": "Appliqué dans les leçons : {support}",
+          "suggestedBadge": "Suggéré : confirmer pour appliquer — {support}",
+          "suggestedBannerBody": "Les réglages suggérés ne s’appliquent aux leçons de l’élève qu’après confirmation du référent.",
+          "declinedBadge": "Refusé — soutien manuel en classe",
+          "agentCheckedBadge": "Vérifié par agent"
         },
         "services": {
           "empty": "Aucun service prescrit",

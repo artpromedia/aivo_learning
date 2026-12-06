@@ -27619,7 +27619,8 @@
           "objectiveStatementLabel": "Objective statement",
           "objectiveCriterionLabel": "Mastery criterion",
           "objectiveTargetDateLabel": "Target date (optional)",
-          "createObjective": "Create objective"
+          "createObjective": "Create objective",
+          "section504Notice": "Section 504 plans carry accommodations and classroom supports without IEP goal machinery."
         },
         "review": {
           "title": "Review & submit",
@@ -27637,7 +27638,8 @@
           "noPlanHead": "This learner has no IEP plan yet. A school admin or SPED lead must assign a case manager first.",
           "planInForce": "This learner's IEP is in force. Change it through a recommendation or amendment, not a new draft.",
           "underReview": "This draft is with the team for review. Reopen it before editing.",
-          "notAuthorized": "You aren't authorized to edit this IEP. Only the learner's active case manager can author it — ask your school's SPED lead."
+          "notAuthorized": "You aren't authorized to edit this IEP. Only the learner's active case manager can author it — ask your school's SPED lead.",
+          "noGoalsOn504": "Section 504 plans do not carry IEP goals. Record accommodations and supports on this plan instead."
         },
         "accommodations": {
           "empty": "No accommodations recorded",
@@ -27655,7 +27657,12 @@
           "add": "Add an accommodation",
           "create": "Create accommodation",
           "remove": "Remove",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "appliedBadge": "Applied in lessons: {support}",
+          "suggestedBadge": "Suggested: confirm to apply — {support}",
+          "suggestedBannerBody": "Suggested lesson settings do not apply to the learner’s lessons until the case manager confirms them.",
+          "declinedBadge": "Declined — manual classroom support",
+          "agentCheckedBadge": "Agent-checked"
         },
         "services": {
           "empty": "No services prescribed",
