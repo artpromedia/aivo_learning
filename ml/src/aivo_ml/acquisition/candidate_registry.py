@@ -797,7 +797,7 @@ def _admission(
     else:
         record_issues = validate_candidate_record(record)
         issues.extend(f"registry-record:{p}" for p in record_issues)
-        if purpose == "training" and video_layout_for_record(record) is not None:
+        if video_layout_for_record(record) is not None:
             issues.append("inference-only-video-artifact")
         if record.get("approvalState") == REJECTED_STATE:
             issues.append(
@@ -870,7 +870,7 @@ def benchmark_admission(
     keyring: SigningKeyring | None = None,
     excluded_reviewers: Iterable[str] = (),
 ) -> AdmissionVerdict:
-    """May this candidate enter the bake-off? Requires a valid ladder at
+    """May this candidate enter the text bake-off? Requires a valid ladder at
     ``license_reviewed`` (security AND legal rungs, distinct reviewers)."""
     return _admission(
         "bakeoff", BENCHMARK_REQUIRED_STATE, record, snapshot, keyring, excluded_reviewers
