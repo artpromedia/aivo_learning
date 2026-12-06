@@ -9,6 +9,8 @@ import { auditEvents, appendAudit } from "@aivo/db";
 import { familyRouteLog } from "./route-log.js";
 
 export type FamilyAuditEventType =
+  | "CONTENT_EXCLUSION_SET"
+  | "CONTENT_EXCLUSION_CLEARED"
   | "RECOGNITION_STAMP_SENT"
   | "PARENT_INTEREST_ADDED"
   | "PARENT_INTEREST_REMOVED"

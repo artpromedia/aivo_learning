@@ -43,6 +43,7 @@ import { registerParentDashboardRoutes } from "./routes/parent-dashboard.js";
 import { registerObservationRoutes } from "./routes/observations.js";
 import { registerTaskRequestRoutes } from "./routes/task-requests.js";
 import { registerCareSupportEvidenceRoutes } from "./routes/care-support-evidence.js";
+import { registerContentExclusionRoutes } from "./routes/content-exclusions.js";
 import { registerSuggestionRoutes } from "./routes/suggestions.js";
 import { registerSpeechBuddyConsentRoutes } from "./routes/speech-buddy-consent.js";
 import { registerSpeechCaptureConsentRoutes } from "./routes/speech-capture-consents.js";
@@ -152,6 +153,7 @@ export async function buildApp() {
   await registerObservationRoutes(app);
   await registerTaskRequestRoutes(app);
   await registerCareSupportEvidenceRoutes(app);
+  await registerContentExclusionRoutes(app);
   await registerSuggestionRoutes(app);
   await registerSpeechBuddyConsentRoutes(app);
   await registerSpeechCaptureConsentRoutes(app);
