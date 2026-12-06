@@ -52,8 +52,9 @@ test("ordinary run without DATABASE_URL: a real-Postgres suite skips (dev conven
   const r = runSuite("test/aac-board.test.ts", childEnv({}));
   assert.equal(r.status, 0, r.out);
   assert.equal(r.fail, 0, r.out);
-  assert.equal(r.pass, 0, r.out);
-  assert.equal(r.skipped, 2, r.out);
+  // One pure check (the core-vocabulary review gate) runs without a database.
+  assert.equal(r.pass, 1, r.out);
+  assert.equal(r.skipped, 3, r.out);
 });
 
 test("certification run (AIVO_REQUIRE_DB_CERTIFICATION=1) without DATABASE_URL: the suite FAILS, never skips", () => {

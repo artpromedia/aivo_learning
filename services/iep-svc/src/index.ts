@@ -1,3 +1,8 @@
+import { registerTeamContentExclusionRoutes } from "./routes/content-exclusions.js";
+import { registerDailySheetRoutes } from "./routes/daily-sheets.js";
+import { registerBehaviorRoutes } from "./routes/behavior.js";
+import { registerTaskAnalysisRoutes } from "./routes/task-analyses.js";
+import { registerTrialRoutes } from "./routes/trials.js";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
@@ -112,6 +117,11 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerHealthRoutes(app, db);
   registerFamilyIepErasure(app, db);
   registerPlansRoutes(app, db);
+  registerTrialRoutes(app, db);
+  registerTaskAnalysisRoutes(app, db);
+  registerBehaviorRoutes(app, db);
+  registerDailySheetRoutes(app, db);
+  registerTeamContentExclusionRoutes(app, db);
   registerVersionsRoutes(app, db);
   registerGoalsRoutes(app, db);
   registerVersionSectionRoutes(app, db);

@@ -93,14 +93,81 @@ const LARGE_SLOTS: CoreSlot[] = [
 ];
 
 /**
- * Review state of each core set. A set that is not reviewed is served only
- * when its locale is explicitly enabled (a flag that stays off until the
- * bilingual speech-language pathologist signs, D5 and D13).
+ * Review state of each core set (D13 as amended 2026-12-06, owner direction:
+ * agent review and automated checks instead of waiting on a person).
+ *   reviewed              signed by a person
+ *   agent_checked         written by one agent run, reviewed by a separate
+ *                         agent run (`CORE_VOCABULARY_AGENT_REVIEW`), and it
+ *                         passes `coreVocabularyFindings`; a bilingual SLP
+ *                         samples it after release
+ *   pending_agent_review  not served unless the locale is explicitly enabled
+ * Safety slots (hurt, bathroom, sick, scared, break, too loud) in an
+ * agent-checked locale also show the English word until a person signs
+ * them, because safety content keeps a person (amended D13).
  */
-export const CORE_VOCABULARY_REVIEW: Readonly<Record<CoreVocabularyLocale, "reviewed" | "pending_bilingual_slp_review">> = {
+export type CoreVocabularyReviewStatus = "reviewed" | "agent_checked" | "pending_agent_review";
+
+export const CORE_VOCABULARY_REVIEW: Readonly<Record<CoreVocabularyLocale, CoreVocabularyReviewStatus>> = {
   en: "reviewed",
-  es: "pending_bilingual_slp_review",
+  es: "pending_agent_review",
 };
+
+export interface CoreVocabularyAgentReview {
+  writer: string;
+  reviewer: string;
+  reviewedAt: string;
+  batch: string;
+}
+
+/** The separate agent review behind each `agent_checked` set; writer and reviewer must differ. */
+export const CORE_VOCABULARY_AGENT_REVIEW: Readonly<Partial<Record<CoreVocabularyLocale, CoreVocabularyAgentReview>>> = {};
+
+/** Locales whose safety-slot labels a person has signed. */
+export const CORE_SAFETY_LABELS_SIGNED: readonly CoreVocabularyLocale[] = ["en"];
+
+const MAX_LABEL_WORDS = 3;
+/** Words spelled the same in English and the locale (not a sign of an untranslated label). */
+const SHARED_SPELLINGS: Readonly<Record<string, readonly string[]>> = { es: ["no"] };
+
+/**
+ * Automated checks on a locale's core set: every slot has a label, labels are
+ * at most three words, no two slots share a label, and no label is the
+ * English word left untranslated. Empty means it passes.
+ */
+export function coreVocabularyFindings(locale: CoreVocabularyLocale): string[] {
+  const findings: string[] = [];
+  const slots = [...CORE_SLOTS, ...SAFETY_SLOTS, ...LARGE_SLOTS];
+  const seen = new Map<string, string>();
+  for (const slot of slots) {
+    const label = slot.labels[locale]?.trim() ?? "";
+    if (!label) {
+      findings.push(`${slot.symbolKey}: no ${locale} label`);
+      continue;
+    }
+    if (label.split(/\s+/).length > MAX_LABEL_WORDS) findings.push(`${slot.symbolKey}: label over ${MAX_LABEL_WORDS} words`);
+    const key = label.toLowerCase();
+    if (seen.has(key)) findings.push(`${slot.symbolKey}: same label as ${seen.get(key)}`);
+    seen.set(key, slot.symbolKey);
+    if (locale !== "en" && key === slot.labels.en.toLowerCase() && !(SHARED_SPELLINGS[locale] ?? []).includes(key)) {
+      findings.push(`${slot.symbolKey}: label is the untranslated English word`);
+    }
+  }
+  return findings;
+}
+
+function agentReviewValid(review: CoreVocabularyAgentReview | undefined): boolean {
+  if (!review) return false;
+  const filled = [review.writer, review.reviewer, review.reviewedAt, review.batch].every((v) => typeof v === "string" && v.trim());
+  return filled && !Number.isNaN(Date.parse(review.reviewedAt)) && review.writer.trim().toLowerCase() !== review.reviewer.trim().toLowerCase();
+}
+
+/** Whether a locale's set may be served without an explicit enable. */
+export function coreVocabularyServable(locale: CoreVocabularyLocale): boolean {
+  const status = CORE_VOCABULARY_REVIEW[locale];
+  if (status === "reviewed") return true;
+  if (status !== "agent_checked") return false;
+  return agentReviewValid(CORE_VOCABULARY_AGENT_REVIEW[locale]) && coreVocabularyFindings(locale).length === 0;
+}
 
 export interface CoreVocabularyOptions {
   /** Locales whose unreviewed core set may be served (from a flag that defaults off). */
@@ -114,7 +181,7 @@ export interface ResolvedCoreVocabulary {
   requestedLocale: string;
   /** True when the child's language has no servable set and the board is English, labelled as English. */
   fallbackToEnglish: boolean;
-  reviewStatus: "reviewed" | "pending_bilingual_slp_review";
+  reviewStatus: CoreVocabularyReviewStatus;
   words: CoreWord[];
 }
 
@@ -126,15 +193,20 @@ export function resolveCoreVocabulary(requestedLocale: string, options: CoreVoca
   const base = baseLanguage(requestedLocale);
   const enabled = new Set((options.unreviewedLocalesEnabled ?? []).map(baseLanguage));
   const known = base === "en" || base === "es";
-  const servable = known && (CORE_VOCABULARY_REVIEW[base as CoreVocabularyLocale] === "reviewed" || enabled.has(base));
+  const servable = known && (coreVocabularyServable(base as CoreVocabularyLocale) || enabled.has(base));
   const locale: CoreVocabularyLocale = servable ? (base as CoreVocabularyLocale) : "en";
   const slots = [...CORE_SLOTS, ...SAFETY_SLOTS, ...(options.grid === "large" ? LARGE_SLOTS : [])];
+  const safetyKeys = new Set(SAFETY_SLOTS.map((s) => s.symbolKey));
+  const safetySigned = CORE_SAFETY_LABELS_SIGNED.includes(locale);
   return {
     locale,
     requestedLocale,
     fallbackToEnglish: base !== "en" && locale === "en",
     reviewStatus: CORE_VOCABULARY_REVIEW[locale],
-    words: slots.map(({ labels, ...slot }) => ({ ...slot, label: labels[locale] })),
+    words: slots.map(({ labels, ...slot }) => ({
+      ...slot,
+      label: !safetySigned && safetyKeys.has(slot.symbolKey) ? `${labels[locale]} / ${labels.en}` : labels[locale],
+    })),
   };
 }
 

@@ -38,11 +38,13 @@ import {
   SOURCE_DOCUMENT_STATES,
   TEAM_ROLES,
   TRANSLATION_STATES,
+  PLAN_TYPES,
 } from "./vocabulary.js";
 import { RECORD_SOURCES } from "./scoping.js";
 import { IEP_PATCH_KINDS } from "./patches.js";
 
 const ALL_VOCABULARIES: Record<string, readonly string[]> = {
+  PLAN_TYPES,
   IEP_LIFECYCLE_STATES,
   IEP_VERSION_STATES,
   IDEA_EVENT_TYPES,
@@ -109,6 +111,8 @@ describe("closed vocabularies", () => {
     expect(GOAL_PROGRESS_STATUSES).toHaveLength(10);
     // 24 since 2026-11-22: `set_effective_start` (additive, ADR 0019 §2).
     expect(IEP_PATCH_KINDS).toHaveLength(24);
+    // DV10: matches the DB-09 CHECK on sped_iep_plans.plan_type.
+    expect([...PLAN_TYPES]).toEqual(["iep", "section_504", "mtss_tier2", "mtss_tier3"]);
   });
 
   it("keeps the write-tool list a subset of the tool vocabulary", () => {

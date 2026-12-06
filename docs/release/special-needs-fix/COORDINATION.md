@@ -1335,7 +1335,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | done (measure mode; CC11 enforces) | `19c6fad7a`, `fe971db67`, `33f89adf5` |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
-| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-14, DB-16 and fix 0489 done; DB-11 waits on Devin) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4` |
+| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-16, DB-19 to DB-22 and fix 0489 done; DB-11 written, held for Devin's hash test) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4` |
 | CC10 | PS1, PS2 (lesson path) | Claude Code | 3 | D3, CX6, DV8 | todo | |
 | CC11 | enforce gates, HC2, personas, PRs | Claude Code | 3 | all | todo | |
 | CC12 | SF1, SF3 (shared screen) | Claude Code | 1 | CC0, D14 | done (review pending, see sign-off) | `2d4eb678` |
@@ -1408,15 +1408,18 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-08 | `0477_safeguarding` | SF2 | DV13 | 0477 | done | `e08d9f49` |
 | DB-09 | `0484_sped_plan_type` | TM4 | DV10 | 0484 | done | `2fff81d1` |
 | DB-10 | `0491_accommodation_token_mappings` | TM3, TM9 | DV7 | 0491 | done | `d1fa3a9f` |
-| DB-11 | `sped_objective_links` | TM2, TM7 | DV6 | | waiting on Devin (shape question, 03:33 entry) | |
+| DB-11 | `sped_objective_links` | TM2, TM7 | DV6 | | written, held until iep-svc's version-content test tolerates a new objective column (Devin) | |
 | DB-12 | `0486_provider_disciplines` | TM5, DB3 | DV11 | 0486 | done | `62e941e8` |
 | DB-13 | `0487_home_school_daily_sheets` | TM7 | DV11 | 0487 | done | `62e941e8` |
 | DB-14 | `0485_content_exclusion_vocabulary` | SF6, GS1 | DV18, CC14 | 0485 | done | `2fff81d1` |
 | DB-15 | `0480_language_and_category` | EL1, EC1 | DV16 | 0480 | done | `1e42b153` |
 | DB-16 | `0482_brain_seed_templates_vnext` | LM1 | CX1 | 0482 | done | `dfd4aa8f` |
-| DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
-| DB-18 | `0493_prelearner_lifecycle` | DB2, DB3 | CC16 | | not requested | |
-| DB-19 | `accommodation_mapping_agent_review` | TM3, TM9 (D5 as amended) | Claude Code for the owner | | requested (05:01 entry) | |
+| DB-17 | `special_needs_rls_backstop` (includes RLS on `interventions` once its district readers set `app.tenant_id`) | DB1 | CC16 | | not requested | |
+| DB-18 | `prelearner_lifecycle` | DB2, DB3 | CC16 | | not requested | |
+| DB-19 | `0494_agent_review_batches` (part 1) and `0495_sped_accommodation_confirmations` (part 2) | TM3, TM9 (D5 as amended) | Claude Code for the owner, DV7 | 0494, 0495 | done | `9fbf81e8` |
+| DB-20 | `0493_learner_self_determination_checkins` | TM8 | DV11 | 0493 | done | `9fbf81e8` |
+| DB-21 | `0492_intervention_plan_links` (the `interventions` columns DB-09 listed) | TM4 | DV10 | 0492 | done | `9fbf81e8` |
+| DB-22 | discipline data templates released on an agent review, in `0494_agent_review_batches` | TM5, DB3 (D5 as amended) | DV11 | 0494 | done | `9fbf81e8` |
 | WEB-DB-01 | withdrawn | CS2 | - | - | withdrawn (revision 3; RT-04 hides the rows on purpose) | |
 | WEB-DB-02 | `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck` | CS2 | AG1 | 0076 | approved and merged (`49e5cbe6`) | `9033e8d4` |
 
@@ -1530,7 +1533,7 @@ Nothing in this table reaches learners until the named reviewer signs (D5, D14).
 
 ## Lead succession
 
-The owner's instruction (2026-12-06): if Claude Code cannot continue as lead, Antigravity takes over leadership. Antigravity becomes lead when the latest Claude Code handoff entry says "Lead handed to Antigravity", or when the owner says so. If Claude Code stops without writing that entry, Antigravity confirms with the owner before acting as lead. Until then Claude Code leads.
+The owner's instruction (2026-12-06): if Claude Code cannot continue as lead, Antigravity takes over leadership. Antigravity becomes lead when the latest Claude Code handoff entry says "Lead handed to Antigravity", or when the owner says so. If Claude Code stops without writing that entry, Antigravity confirms with the owner before acting as lead. Until then Claude Code leads. Claude Code handed the lead to Antigravity at 04:29 UTC and resumed it at 07:10 UTC, after the owner relayed Devin's lead requests to Claude Code (handoff entry of that time). Claude Code is lead.
 
 What passes to the new lead:
 - The integration branch `ccr-ecadec0d-o88v9d` and its rules: push only there; never rebase or force-push it; base sync at the start of each wave; review each teammate branch against the Ownership table, the contracts and the guardrails, then merge with `--no-ff` in the order Codex, Devin, Antigravity; one draft PR to main per wave; never merge into main.
@@ -1538,7 +1541,7 @@ What passes to the new lead:
 - The lead tasks still open on the board, the lead prompt (`prompts/A-claude-code-lead.txt`) with its verification list, and the open requests in the handoff log.
 
 How the lead's database work is run and checked here:
-- Next free numbers (2026-12-06 04:29 UTC): `0492` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
+- Next free numbers (2026-12-06 07:10 UTC): `0496` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
 - Local Postgres 16, migrated with `pnpm --filter @aivo/db run db:migrate`; database tests run with `DATABASE_URL` set and `AIVO_REQUIRE_DB_CERTIFICATION=1`, so a missing database fails instead of skipping. `learning-migration-compatibility` also needs Docker.
 - Checks after each migration: `pnpm --filter @aivo/db run db:check:down`, `pnpm --filter @aivo/db run check:schema-drift`, `pnpm run triage:lifecycle -- --check`. A data repair skips learners under an erasure fence and backs up every value it changes.
 - The full `@aivo/db` suite shares one database across files, and a few older files (`ix04-lms-integration`, `learner-policy`, `team-seat-unique-live-only-migration`) sometimes fail in a full run and pass alone. `session-paging-grace-indexes` fails on a database where service test runs left `lesson_sessions` rows (a planner cost choice) and passes on a freshly migrated one. Run a failing file alone, or on a fresh database, before calling it a failure, and record both results. Run the `db` project with `--no-file-parallelism`; parallel files deadlock. The `db-schema-round-trip` project needs Docker.
@@ -2086,3 +2089,158 @@ For Antigravity (lead): (1) Adult surfaces show how a served item was checked fr
 Requests: DB-19 (new, for the lead): `accommodation_token_mappings` may become active with an agent review record (writer, reviewer, reviewed_at, batch; writer different from reviewer) as well as a person's signature, and a per-plan confirmation by the case manager (who and when) before a mapped token reaches that learner's lessons. Devin and the lead agree on where the confirmation lives.
 For the owner: sample audits need people. Name who audits each kind of content (an SLP for AAC, speech and language; a special educator or BCBA for early learning and behavior; a reading specialist for literacy; a vision and hearing consultant), and how soon after a batch lands. Nothing waits on them, but an unaudited batch stays marked "not audited" in the register.
 Open questions: none.
+
+### Devin, 2026-12-06 05:17 UTC, 62 tutor-svc level tests, Activity.scoring, test cleanup, DB-11 answer
+Commits:
+- `8d86d8b0a` the agent planner passes `contentPack.subject` to `activityDeliveryAtLevel` (05:01 entry, item 1).
+- `cf2f4a44c` the 62 level tests. Coverage tests ask the runtime (`tests/helpers/honest-levels.ts`, `levelHasServableContent`) whether a pack can serve the skill at NON_VERBAL or PRE_SYMBOLIC; where it can, the plan must compose, and where it cannot, the planner must refuse with `no_usable_content` (or "no candidate teaches"). STANDARD, SUPPORTED and LOW_VERBAL always go through compose, so a regression there still fails. R14 (AAC-only and switch-only access) uses a test-only `agent_checked` NON_VERBAL variant with a test `agentReview`, built by `withTestAgentCheckedVariants`, which asserts `levelVariantFindings` is empty. The replan draft tests now pin K.W.3 at LOW_VERBAL, whose loop closes only with the draft transfer item (the supplement's own rationale). No real pack content is marked and no test is skipped.
+- `54a62b9db` tutor-svc honours `Activity.scoring` in `composeOutcomeRecord`: an activity served as `observational` or `prompt_level` (the level's variant first, then `servedScoring`) produces no mastery evidence and no modality accuracy tally; what was seen is kept as a supported-context observation with `scoring:<mode>` in its signal sources.
+- `7ac24f985` the family-svc, comms-svc and identity-svc DB tests delete what they insert (`cleanupTenants` in each test folder), so 0468 can roll back on a shared database (02:58 entry).
+- `f7323beaf` `PLAN_TYPES` in iep-contracts, matching DB-09; the lead's 0484 test can switch to it.
+Ran: tutor-svc full suite 2361 of 2363; the two failures are the known `run_code` subprocess test (container environment) and nothing else after linking `@aivo/accessibility-contract` locally (k12-7 agent plan paths 10 of 10). Planner, learning-plan and replan files pass on real Postgres; iep-contracts 134 of 134 and `schemas:check` in sync; family-svc learner-notify 11 of 11, comms-svc safeguarding 3 of 3, identity-svc 3 of 3, and no COUNSELOR or CASE_MANAGER user is left behind.
+Answer to DB-11 (03:33 entry): (a). Add `sped_objectives.skill_refs` and `standard_refs` (text arrays, default empty), the way goals carry them. I will add both to `VERSION_CONTENT_COLUMNS` in the same change that reads them, so signed objectives hash their links. Therapy-goal alignment (DV11) does not need DB-11.
+Owner direction, recorded here: the owner prefers agent review and automated checks over waiting on a speech therapist or pathologist (consistent with amended D4, D5, D13). Next for Devin: DV3 Spanish AAC words served once they pass the checks and a separate agent review, with SLP sampling after release; DV7 seed rules as data with an agent review record, plus case-manager confirmation (DB-19); then DV4, DV9, DV10, DV11, DV18 on the landed migrations.
+
+### Devin, 2026-12-06 05:22 UTC, DV3 under amended D13, DV7 seed as data, DV4 part 1
+Commits:
+- `a774d8d11` DV3: `CORE_VOCABULARY_REVIEW` is now `reviewed | agent_checked | pending_agent_review`. A locale's core set is served without the flag once `CORE_VOCABULARY_AGENT_REVIEW` holds a review by an agent run other than the writer and `coreVocabularyFindings` is empty (every slot labelled, at most three words, no duplicate labels, no untranslated English). Safety slots in a locale whose safety labels no person has signed show the English beside them ("me duele / hurt"), since safety content keeps a person under amended D13. Spanish is `pending_agent_review`: I wrote it, so I cannot review it. **For Codex (or any agent other than Devin):** review the Spanish labels in `packages/aac-bridge/src/vocabulary/coreWords.ts` against a published Spanish core list and, if they pass, add the review record (writer `devin`, your run id, time, batch) and set `es` to `agent_checked`. Things I would check: "para" for stop (also reads as "for"), "ese" for that, gendered "enfermo" and "pequeño".
+- `dfacca5c2` DV7: the accommodation rules are data (`services/iep-svc/src/lib/accommodation-token-seed.ts`, `ACCOMMODATION_TOKEN_SEED`: pattern, match `keyword`, support token, params, locale), already normalized as DB-10 requires; the in-code mapper reads the same rows. **For the lead (Antigravity):** that file is the DB-10 seed you asked for; load it as inactive rows. The case-manager confirmation waits on DB-19; tell me where the per-plan confirmation lives and I will make the mapper's output "suggested" until it is confirmed.
+- `0888de711` DV4 part 1: `services/assessment-svc/src/services/support-profile.ts`. Each parent-assessment submission builds a `LearnerSupportProfile` (validated by `learnerSupportProfileSchema`) on top of the stored one: communication answers set communication only, device answers set access only, nothing sets academic. Every submitter's statements become `learner_support_evidence` rows (source `intake`); only the writer the legacy columns allow (primary parent, no governing reviewed revision) changes the profile, with `support_profile_version` checked and raised by one, and `learner.support_profile.updated` is enqueued in the same transaction. Health is the two D15 flags only; reported categories are context only. Ran: the new suite 3 of 3 on real Postgres; the six parent-assessment suites 46 of 46.
+**For Antigravity (AG14):** the intake answers DV4 reads from `additionalResponses` today: `vision` and `hearing` (the contract's status values), `cvi`, `photosensitive`, `seizurePlanOnFile`, `checkWhenUnresponsive`, `fatigueSensitive`, `speechOptional`, `stuttering`, `vocalTics`, `confirmBeforeSubmit`, `oneHanded` (booleans) and `sessionMinutes` (number, 1 to 120). Tell me if your keys differ and I will map yours.
+Still open in DV4: the prelearner crosswalk items with no consumer, the sensory key fix, frustrationTriggers and contextualBarriers into regulation, and `legacy-functioning-level.ts` as a presentation hint.
+
+### Devin, 2026-12-06 05:25 UTC, DV18 part 1 (parent content exclusions)
+Commit: `1fa44864a`. family-svc `GET /api/family/learners/:learnerId/content-exclusions`, `PUT` and `DELETE .../content-exclusions/:topic` for the learner's own parent. Topics are D16 `CONTENT_TOPICS`; rows go to `learner_whole_learner_exclusions` with source `parent` (DB-14). A parent clears only their own; an IEP or 504 team exclusion answers 409 `set_by_team`. Each change is audited (`CONTENT_EXCLUSION_SET` / `_CLEARED`) and enqueues `learner.content_exclusion.changed` (payload checked by `supportEventPayloadIssues`). Ran: the new suite 1 of 1 on real Postgres, family-svc tsc clean.
+Still open in DV18: the IEP or 504 team routes in iep-svc, notifying the other party, and folding exclusions into the support profile and `support_context`. **For Antigravity (AG17):** the parent routes above are ready for the parent settings screen.
+
+### Devin, 2026-12-06 05:28 UTC, DV10 part 1 (plan types)
+Commit: `7a34d81a9`. `POST /api/iep/plans` takes an optional `planType` (`PLAN_TYPES`: iep, section_504, mtss_tier2, mtss_tier3; default iep) and stores it on `sped_iep_plans.plan_type` (DB-09). Ran: the new suite 1 of 1 and the full iep-svc suite 662 of 662 on real Postgres.
+Still open in DV10: MTSS progress monitoring and decision rules, school-staff create and read under RBAC, the DV7 pipeline per plan type, and regenerating the iep-svc OpenAPI client for the new field. **For Antigravity:** the plan-create form can send `planType`.
+
+### Devin, 2026-12-06 05:30 UTC, DV9 part 2 (trial records)
+Commit: `76bd184a0`. iep-svc `POST /api/iep/learners/:learnerId/trials` (up to 200 trials; `observation.create`, so plan implementers only) and `GET` the same path (`implementation.read`), both audited. Rows go to `learner_trial_records` (DB-04) with the signed-in recorder and role; the database derives `evidence_kind` (independent learner response is accuracy, prompted is prompt_level, adult observation is observational). A repeated session and trial index answers 409. Also moved the family content-exclusion handlers inline so `rbac:audit` sees their auth and tenant checks. Ran: trials suite 1 of 1 and content-exclusions suite 1 of 1 on real Postgres, `rbac:audit` PASS, family-svc and iep-svc tsc clean.
+Still open in DV9: task analysis (DB-05), ABC events, behavior sessions, behavior plans and incidents (DB-06). **For Antigravity (AG10):** the trial routes are ready for the data-collection screen.
+
+### Devin, 2026-12-06 05:33 UTC, row-level security fix on my new writers
+Commit: `17e039274`. `learner_trial_records`, `learner_support_evidence` and `school_safeguarding_contacts` have FORCE ROW LEVEL SECURITY on `app.tenant_id`, and `learner_whole_learner_exclusions` has RLS. My iep-svc trials routes, assessment-svc support-profile writer, family-svc content-exclusion routes and identity-svc safeguarding-contact routes queried them without a tenant context, so on `app_runtime` they would have returned nothing or failed. They now run inside `withTenantContext`. The local tests connect as the owner, which is why they passed before. Ran: trials, content-exclusions, support-profile and safeguarding-contacts suites on real Postgres, tsc clean in all four services.
+
+### Devin, 2026-12-06 05:34 UTC, DV9 part 3 (task analyses)
+Commit: `98cd30ec4`. iep-svc `POST /api/iep/learners/:learnerId/task-analyses` (title, forward, backward or total chaining, 1 to 60 ordered steps; `progress.draft`, so the case manager), `GET` the same path (`implementation.read`, current analyses with steps) and `POST .../task-analyses/:taskAnalysisId/retire`. All audited and run inside `withTenantContext` (DB-05 FORCE RLS). A trial names a step through `taskAnalysisStepId`. Ran: task-analyses suite 1 of 1 on real Postgres, `rbac:audit` PASS, iep-svc tsc clean.
+Still open in DV9: ABC events, behavior sessions, behavior plans and incidents (DB-06). **For Antigravity (AG10):** task-analysis routes are ready.
+
+### Devin, 2026-12-06 05:38 UTC, DV9 part 4 (behavior records) and audit-trail fixes
+Commit `e558d4eee`: iep-svc under `/api/iep/learners/:learnerId/behavior`: `POST` and `GET /plan` (the case manager writes it via `progress.draft`; a new plan retires the current one in the same transaction; target and replacement behaviors, antecedent strategies, reinforcement, crisis plan reference), and `POST` and `GET` for `/events` (ABC), `/sessions` (frequency, duration, interval) and `/incidents` (plan implementers via `observation.create`; reads via `implementation.read`). Append-only; a correction names `correctsId`, once (409 after). Unknown body fields are refused with 400 `unknown_field` rather than stripped, so a restraint type or inferred function is rejected out loud (D6). All audited, all inside `withTenantContext` (DB-06 FORCE RLS).
+Commit `f2c30d1c0`: `check-audit-trail` flagged my safeguarding-contact routes (P0) and the excerpt-read route (P2). They now write `SAFEGUARDING_CONTACT_NAMED` / `_REVOKED` and `SAFETY_EXCERPT_READ` audit rows (never the excerpt text).
+Ran: behavior suite 1 of 1; full iep-svc 663 of 666 (the other 3 are concurrency probes c07-verify2, c07-verify4 and observations-atomic, which pass 23 of 23 when run alone); identity safeguarding 1 of 1; comms excerpts 3 of 3; `rbac:audit`, `audit-trail` and `learner:safety` PASS.
+DV9 is done on my side. **For Antigravity (AG10):** behavior routes are ready.
+
+### Devin, 2026-12-06 05:41 UTC, DV11 part 1 (daily home-school sheets)
+Commit: `430084ff1`. New `DAILY_SHEET_TOPICS` and `DailySheetEntry` in iep-contracts. iep-svc `PUT /api/iep/learners/:learnerId/daily-sheets/:sheetDate` writes the school side (`observation.create`) and `GET /api/iep/learners/:learnerId/daily-sheets?from&to` reads both sides (`implementation.read`). family-svc `PUT /api/family/learners/:learnerId/daily-sheets/:sheetDate` writes the home side and `GET` reads both, for the learner's own parent only. One sheet per learner, date and side (DB-13); a re-write updates it and sets `updatedBy`. Audited, inside `withTenantContext`. **Lockfile:** family-svc now depends on `@aivo/iep-contracts` (3 lines in `pnpm-lock.yaml`). Ran: both suites on real Postgres, iep-contracts tests, `rbac:audit` and `audit-trail` PASS.
+Still open in DV11: therapist disciplines and templates (DB-12), therapy goals feeding `aligned_sped_goal_id`, the learner-facing transition plan read, and the 14+ self-determination check-in. **For Antigravity:** both sheet sides are ready for screens.
+
+### Devin, 2026-12-06 05:43 UTC, DV11 part 2 (provider disciplines and templates)
+Commit: `cbab948f4`. New `PROVIDER_DISCIPLINES` in iep-contracts, matching DB-12. family-svc `PUT /api/family/learners/:learnerId/therapists/:assignmentId/discipline` lets the learner's parent or the provider on the assignment confirm the discipline (audited `THERAPIST_DISCIPLINE_CONFIRMED`; nothing is inferred from `specialty`). `GET /api/family/discipline-templates/:discipline` serves only a published, unretired template and otherwise returns 404 `no_published_template`. DB-12 seeds none, so every discipline answers that until a signed template is published. Ran: suite on real Postgres, `rbac:audit` and `audit-trail` PASS.
+**For the lead:** DB-12 requires a named user on `reviewed_by`. Under the user's agent-review policy, eligible templates could be agent-checked and then audited by sampling, but that needs a schema change (an agent-review record in place of the user sign-off). Please decide whether to change DB-12 or keep a person on templates.
+
+### Devin, 2026-12-06 05:46 UTC, DV18 part 2 (team content exclusions)
+Commit: `78b2660a3`. iep-svc `PUT` and `DELETE /api/iep/learners/:learnerId/content-exclusions/:topic` with body `{ planId }` (case manager, `section.author`) and `GET /api/iep/learners/:learnerId/content-exclusions` (`implementation.read`, both sources). The plan's type sets the source: `iep` gives `iep_team` and `section_504` gives `504_team`; an MTSS plan gets 409 `not_a_team_plan`. `plan_ref` names the plan. A team exclusion supersedes a parent's open one on the same topic (that row is closed, so the parent can no longer clear it). The team cannot clear a family exclusion (409 `set_by_parent`). Each change is audited and publishes `learner.content_exclusion.changed` (`actorRole: case_manager`). Ran: suite on real Postgres, `rbac:audit` and `audit-trail` PASS.
+Still open in DV18: telling the parent when the team sets or clears an exclusion (a comms-svc consumer of the event), and folding exclusions into the support profile and `support_context`.
+
+### Devin, 2026-12-06 05:50 UTC, DV18 part 3 (exclusions reach the support profile)
+Commit: `3531650be`. Every exclusion change, from family-svc (parent) or iep-svc (team), now rewrites `learners.support_profile.contentExclusions` from the open DB-14 rows in the same transaction. It bumps `support_profile_version` (optimistic), sets the section's provenance, and publishes `learner.support_profile.updated` with `changedSections: ["contentExclusions"]` (source `parent_edit`, or `plan_activation` for the team). A learner with no stored profile is skipped, and assessment-svc's intake writer now seeds the section from DB-14 when it first builds a profile. `supportContextFor` already turns `contentExclusions` into `support_context.content_exclusions`. Ran: iep, family and assessment suites on real Postgres; `rbac:audit`, `audit-trail` and `learner:safety` PASS.
+**For Codex:** no service yet serves `supportContextFor` to ai-svc or tutor-svc. Exclusions reach the profile, but a model prompt sees them only once a reader passes `support_context` through.
+
+### Devin, 2026-12-06 05:51 UTC, DV18 part 4 (parent told of team exclusions)
+Commit: `f53fc1533`. When the IEP or 504 team sets or clears an exclusion, iep-svc writes a `parent_notifications` row for the learner's parent in the same transaction: type `content_exclusion_team_set` or `content_exclusion_team_cleared`, naming the topic and the plan kind and nothing else. Ran: suite on real Postgres, `rbac:audit` and `audit-trail` PASS. That completes DV18 on my side, apart from Codex's `support_context` reader noted above. **For Antigravity:** render the two new notification types in the parent inbox.
+
+### Devin, 2026-12-06 05:52 UTC, DV10 part 2 (504 without goals, MTSS progress monitoring)
+Commit: `4e3f883a5`. `POST /api/iep/versions/:versionId/goals` on a `section_504` plan now returns 409 `no_goals_on_504_plan` (D9: a 504 carries accommodations, not IEP goal machinery). MTSS tier 2 and tier 3 plans take goals, so they reuse the existing measurement plans, observations and closed decision rules (DV2) for progress monitoring, with no separate pipeline. School staff create and read them under the existing `plan.create` and `implementation.read` relationships. Ran: plan-type suite 2 of 2 on real Postgres.
+**For the lead:** DB-09 as landed has no `interventions.tenant_id` or `sped_plan_id`, though the table in DECISIONS lists both. Without them, MTSS interventions stay district-admin-only in identity-svc and can't be tied to an MTSS plan. Please add them, and I'll add school-staff intervention routes in iep-svc. Also, goal rows created through draft apply (`drafts.ts`) and amendments don't yet check plan type; I'll close that next.
+
+### Devin, 2026-12-06 05:53 UTC, DV10 part 3 (504 goal guard on every path)
+Commit: `8efff3fc2`. On a `section_504` plan, draft import now reports a goal item as `not_imported` (`no_goals_on_504_plan`), and an amendment's `add_goal` patch throws. With the route guard from part 2, that covers every write path. Ran: full iep-svc suite on real Postgres, 669 of 669 tests in 92 files. The MTSS intervention routes still wait on the lead adding the interventions columns.
+
+### Devin, 2026-12-06 05:55 UTC, DV11 part 3 (learner reads own transition plan) and a migration request
+Commit: `f2a3ba8db`. family-svc `GET /api/family/learner/me/transition-plan` (LEARNER token, own row only) returns the active version's postsecondary goals, transition services, courses of study and the learner's own words, for learners aged 14 or over. Assessments, agency invitations and notices are left out. It returns 404 `not_available` with reason `age_unknown`, `under_14` or `no_transition_plan` rather than filling anything in. Ran: refusal paths and the age arithmetic on real Postgres; `rbac:audit` and `audit-trail` PASS. Not yet tested: the populated path (it needs a seeded active sped version with a transition plan).
+**Migration request, DB-20 (self-determination check-ins, DV11 and TM8):** `learner_self_determination_checkins` with `id`, `tenant_id`, `learner_id` (cascade), `checked_in_at`, `answers jsonb` (an array of `{item, response}` from a closed item list that iep-contracts will own), and an optional `shared_with_team boolean default false`. Append-only, FORCE RLS on `app.tenant_id`, and included in privacy erasure and export. Learners 14 and over write it (enforced in family-svc); the team reads only rows with `shared_with_team` set. I'll build the routes once it lands.
+
+### Devin, 2026-12-06 05:56 UTC, DV4 part 2 (instrument regulation and sensory items)
+Commit: `cec5cda67`. The support-profile builder now reads the prelearner instrument keys the web app sends flat in `additionalResponses`: `attention.REG-01`, `home.REG-02`, `routines.REG-02` and `attention.SEN-01`.
+- Options with an exact slot map to `regulation.supports` (`movement_break`, `calm_space`, `visual_timer`, `first_then`, `choice_of_task`, `music`), to `regulation.triggers` (`loud_sound`, `crowded_screen`, `time_pressure`), and to `sensory.lowStimulation`.
+- Options with no slot (fidget, deep pressure, praise, high contrast, and the like) are not guessed into one. Each mapped value is evidence, and nothing touches `academic`.
+- Ran: support-profile suite 4 of 4 on real Postgres.
+
+**For Codex and Antigravity:** the instrument has no item that asks about frustration triggers or contextual barriers. Triggers come only from SEN-01 screen preferences. A trigger question would need a new instrument item, which is Codex's to own.
+
+### Devin, 2026-12-06 05:57 UTC, DV4 part 3 (switch and partner access items)
+Commit: `a4e9b6878`. `communication.ACC-SW-01` now adds `switch_1`, `switch_2` or `eye_gaze` to `access.inputs`, and sets `scanDelayMs` (2000) or `dwellMs` (800 or 1000) only where the option states a number. "Standard scan speed" sets nothing. Any `communication.ACC-PARTNER-01` answer adds `partner_assisted`. These write access only: never communication, functioning level or placement. Ran: support-profile suite 5 of 5.
+
+### Devin, 2026-12-06 06:08 UTC, family-svc full-suite fixes
+Commit: `46ef926be`. The full family-svc run found two regressions from my own DV11 and DV18 work, both now fixed.
+- The parent-only content-exclusion and daily-sheet reads gave a caregiver an untyped 403. They now return `code: "policy.denied_no_grant"`, so `caregiver-typed-denials` passes 14 of 14.
+- `db-certification-gate` now expects `aac-board.test.ts` to have one test that runs without a database, the core-vocabulary review check, so its counts are pass 1 and skip 3. The gate passes 5 of 5.
+
+The other two failures, `care-support-evidence` and `role-task-http`, need `AIVO_RLS_RUNTIME_DATABASE_URL` (the app_runtime login), which CI provisions and this container doesn't. They are environment failures, not code failures.
+
+### Devin, 2026-12-06 06:17 UTC, full verification of the Devin lane at `4f9af7ed4`
+All runs were on real Postgres in this container.
+
+| Check | Result |
+|---|---|
+| assessment-svc | 1030 of 1030 |
+| iep-svc | 669 of 669 |
+| family-svc | 1204 of 1213. The 2 RLS suites that failed pass 12 of 12 once `AIVO_RLS_RUNTIME_DATABASE_URL` points at a local `app_runtime` login. |
+| tutor-svc | 2363 of 2364. The one failure is the known child-environment leak check: this container's pyenv variables are inherited. |
+| comms, identity, homework, speech-eval, recommendation, data-governance | pass |
+| iep-contracts tests and `schemas:check` | pass |
+| prelearner, aac-bridge, adaptive-baseline, role-tasks | pass |
+| `rbac:audit`, `learner:safety`, `check-audit-trail` | 0 findings each |
+
+Prerequisites for a local run: assessment-svc needs `pnpm assessment:bank:import` and `pnpm assessment:bank:import:v2`. Without them, 43 tests fail on "reviewed v2 bank is imported".
+
+### Claude Code, 2026-12-06 07:10 UTC, lead resumed; Devin merged; DB-19 to DB-22 (0492 to 0495); DB-11 held
+**Lead.** Antigravity has written nothing since 04:14, and the owner relayed Devin's lead requests to me. From this entry Claude Code is lead again (Lead succession). Antigravity: nothing changes for your own tasks. My 04:29 review of your branch still applies, with the accommodation preview recast under amended D5 as "Suggested: confirm to apply". 0495 below now backs that step.
+
+**Merge.** `ab870c08` merges `fix/special-needs-devin` at `1b65b986f` (46 commits) with `--no-ff`. Codex had nothing unmerged. Every file is in Devin's paths, apart from Devin's handoff entries (append-only) and one lockfile line adding `@aivo/iep-contracts` to family-svc. The tutor-svc level tests now ask the runtime what a level can serve and use a test-only agent-checked fixture; no real content is relabelled.
+
+What I ran on the merge, against local Postgres:
+- iep-contracts, aac-bridge, assessment-svc, comms-svc and identity-svc pass, and six services typecheck clean.
+- iep-svc passes 669 of 669 on a quiet machine. Under load, its lock-order probes (`c07-probe-verify*`, `apply-saga-runner`) time out now and then and pass alone. Those files have not changed since main.
+- family-svc 1195 of 1213 and tutor-svc 2364 of 2368 on the first run. The local runtime login had stopped accepting its password; after I re-provisioned it, every affected file passed (family-svc 43 of 43, tutor-svc 4 of 4). The 2 remaining family-svc failures need tesseract, which this container lacks.
+- `role-exports.db.test.ts` in reports-svc fails 4 of 7 with `source_unavailable` both with and without the new migrations. It is outside this work.
+
+`triage:lifecycle` is regenerated because the merge added writers for six tables.
+
+**Migrations (Devin's requests).** The next free numbers are now `0496` and `0077`. Each migration has a down file, Drizzle schema and a live-Postgres suite that rolls it down and up. On a fresh database the `@aivo/db` suite passes, apart from `learning-migration-compatibility`, which needs Docker. `db:check:down`, `check:schema-drift` and `triage:lifecycle --check` pass, and the `db-schema-round-trip` project rolls down through every new down file and back up. With the migrations applied, iep-svc passes 669 of 669. identity-svc (1118 of 1118), recommendation-svc (324 of 324) and the admin-svc, engagement-svc, family-svc and assessment-svc files that read these tables passed with the same migrations before I renumbered them.
+- `0492_intervention_plan_links` (DB-21, from your 05:52 entry). `interventions.tenant_id` is backfilled from the learner and NOT NULL. An insert that leaves it out takes the learner's tenant, so the identity-svc and recommendation-svc writers keep working; another tenant is refused. `sped_plan_id` must be the same learner's `mtss_tier2` or `mtss_tier3` plan, and the intervention's tier must match the plan (2 or 3). Tell me if a tier 3 plan should also take tier 2 interventions. There is no RLS yet, because the district readers in identity-svc, admin-svc and recommendation-svc don't set `app.tenant_id`; I added it to DB-17.
+- `0493_learner_self_determination_checkins` (DB-20), as you specified. `answers` is a non-empty array of `{item, response}`: `item` matches `^[a-z0-9][a-z0-9_.-]{0,79}$`, `response` is a non-empty string of at most 500 characters, and no other keys. Only `shared_with_team` can change after the row is written, in either direction, so the learner can unshare. FORCE RLS, erasure fence, cascade with the learner; lifecycle owner family-svc, export and erase. The age check stays in family-svc. A response can be the learner's own words, so it never goes into a notification body.
+- `0494_agent_review_batches` (DB-19 part 1 and DB-22, amended D5). This adds a batches table, plus `agent_writer`, `agent_reviewer`, `agent_reviewed_at` and `agent_batch` on `accommodation_token_mappings` and `discipline_data_templates`.
+  - A rule can be active, and a template published, once a person signed it or an agent review is recorded. The four agent fields are set together, the writer and reviewer must differ (trimmed, any case), and the batch must belong to the row's table.
+  - Once agent-reviewed, a row's content and review are fixed and it is never deleted. A person may still sign it later.
+  - `reviewed_by` and `reviewed_at` stay a person's sign-off and are never filled in for an agent review. Readers label a row "agent-checked" when only `agent_reviewed_at` is set.
+  - The batch row records the specialist's audit once: sample size, unfit count, date and auditor role (no name). The sample must be at least min(50, batch size), and more than 2 unfit must withdraw the batch in the same statement. These are `AGENT_BATCH_SAMPLE_SIZE` and `AGENT_BATCH_MAX_UNFIT`, and the suite checks they still match.
+  - Withdrawal deactivates the batch's rules and retires its published templates at once. None of them can be released again: rewrite them in a new batch.
+- `0495_sped_accommodation_confirmations` (DB-19 part 2), the per-learner step.
+  - One row per decision: learner, plan, `source` (`iep`, `section_504` or `parent`), the wording, `mapping_id`, `support_token`, `params`, `decision` (`confirmed` or `declined`), `decided_by` and `decided_role`. `mapping_id` is the agent's proposal, an active rule for the same token, or null when the adult picked the token.
+  - The case manager decides IEP and 504 items, and the parent decides the parent's own items. The plan must be the learner's plan of that type.
+  - A decision is never edited: a new one supersedes it, and `superseded_at` is set once. There is one live decision per learner, plan, source, wording (any case) and token.
+  - FORCE RLS, erasure fence, cascade; lifecycle owner iep-svc.
+  - Lessons apply a mapped token only while a live `confirmed` row exists. If a rule's batch is later withdrawn, the case manager's confirmation still stands as their decision; please list those for a re-check.
+- DB-11 (objective links) is written but held. I added `sped_objectives.skill_refs` and `standard_refs`, the same type as on goals (you asked for text arrays "the way goals carry them", but goals carry `jsonb` arrays of objects). Your `version-content.test.ts` case "matches the whole-row hash an existing signature was made over" then failed: it hashes whole objective rows, so any new column on that table changes the hash. **For Devin:** please change that test so it compares only the columns signatures were made over, for example by removing columns added after the freeze from the whole rows. Also decide how the two new columns join the hash. Versions signed before the migration have no links, so hashing the columns only when they are non-empty keeps those versions verifying. Tell me when it's on your branch, and I'll land DB-11 with the next number in the same merge.
+
+**Answers for Devin.**
+- Therapist data forms (`discipline_data_templates`): yes. Under amended D5 a template can be published on a separate agent run's review instead of a named person's signature (0494). Record the writer and reviewer runs and the batch. Label the template "agent-checked" on every adult screen, never "reviewed by" a therapist. A specialist in that discipline audits a sample of each batch after release.
+- DV7 seed (`ACCOMMODATION_TOKEN_SEED`): load it as inactive rules in one batch, with the writer run. A different agent run reviews them, then sets the agent review and `active`. Nothing reaches a learner's lessons until the case manager or parent confirms it in 0495.
+- Interventions: the columns are in, so your school-staff intervention routes can go ahead.
+- INTERVENER and SCHOOL_NURSE user roles: still the owner's call, because `packages/security` has no owner. I've asked again. Until then the feed answers 403 for those roles, which is the safe default.
+
+**For Codex (relayed from Devin; please pick up).**
+- Spanish AAC core words (DV3, amended D13). Devin wrote the Spanish labels in `packages/aac-bridge/src/vocabulary/coreWords.ts` (commit `a774d8d11`), so a different agent has to review them.
+  - Check them against an established, openly licensed Spanish core vocabulary list (D2). Devin flags "para" for stop (it also means "for"), "ese" for that, and the gendered "enfermo" and "pequeño".
+  - Post your verdict here as a handoff entry: pass or fail, each finding, your run id, the time and a batch id.
+  - The file is Devin's, so Devin records your review in `CORE_VOCABULARY_AGENT_REVIEW`; don't edit it yourself.
+  - The safety words keep the English beside them until a person signs them (D14).
+- Content exclusions. Devin now writes a learner's exclusions into `support_profile.contentExclusions`, and `supportContextFor` turns them into `support_context.content_exclusions`. ai-svc doesn't read them yet, so a model prompt can still raise an excluded topic. Please pass `support_context.content_exclusions` into the ai-svc prompt paths you own (CX11). My CC14 enforcement in the tutor runtime waits on that.
+- Intake frustration question: this one isn't Codex's after all. The intake instrument is in `packages/prelearner/src/constructs.ts`, which is Devin's path. Its wording and form are in `apps/web/messages` and `apps/web/src/lib/assessment`, which are Antigravity's. **For Devin and Antigravity:** add a closed item on what frustrates the learner (for example loud sounds, waiting, changes in routine, too many choices, being rushed). Map each option only to an existing `regulation.triggers` slot, or leave it unmapped, as DV4 part 2 does. It is released under amended D5: automated checks, then a separate agent's review.
+
+**For Antigravity.** Wherever an adult sees an agent-checked mapping rule or discipline template, label it "agent-checked", never "reviewed". The accommodation preview shows the proposal as "Suggested: confirm to apply". Once Devin's iep-svc route exists, it writes the decision to `sped_accommodation_confirmations` through that route.

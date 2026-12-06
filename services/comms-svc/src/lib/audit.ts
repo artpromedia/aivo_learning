@@ -12,6 +12,7 @@ import { auditEvents, appendAudit } from "@aivo/db";
 import { commsRouteLog } from "./route-log.js";
 
 export type CommsAuditEventType =
+  | "SAFETY_EXCERPT_READ"
   | "NOTIFICATION_QUEUED"
   | "NOTIFICATION_SENT"
   | "NOTIFICATION_FAILED"

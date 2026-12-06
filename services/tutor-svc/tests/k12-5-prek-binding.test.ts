@@ -17,6 +17,7 @@ import { getSeedGraph, isServableGraph, PREK_OBSERVATION_LEVELS } from "@aivo/sk
 import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
 import { getPedagogyPack } from "../src/agent/pedagogy/registry.js";
 import { composeLearningPlan, graphsForDefinition } from "../src/agent/planner.js";
+import { levelHasServableContent } from "./helpers/honest-levels.js";
 import { getTutorDefinition, listTutorDefinitions } from "../src/modes/registry.js";
 import { resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 import { registerTutorAvailabilityRoutes } from "../src/routes/tutorAvailability.js";
@@ -84,12 +85,17 @@ describe("K12-5 PreK binding", () => {
         now: NOW,
       });
       for (const skillId of skills) {
-        const plan = composeLearningPlan({
+        const compose = () => composeLearningPlan({
           tutorKey: "nova", def, pedagogyPack, contentPack: pack, adaptiveState,
           tenantId: "t", learnerId: "l", tutorProfileVersion: "v",
           allowScaffold: true, objectiveSkillIds: [skillId], draftSupplement: null,
           now: NOW, idFactory: () => "id",
         });
+        if (!levelHasServableContent([pack], skillId, level)) {
+          assert.throws(compose, { code: "no_usable_content" }, `${level}/${skillId}: D4 refusal`);
+          continue;
+        }
+        const plan = compose();
         assert.deepEqual(plan.objective.skillIds, [skillId], `${level}/${skillId}`);
         const phases = new Set(plan.segments.filter((s) => s.skillId === skillId).map((s) => s.phase));
         for (const phase of ["concept", "guided_practice", "independent_practice", "transfer", "reflection"]) {
