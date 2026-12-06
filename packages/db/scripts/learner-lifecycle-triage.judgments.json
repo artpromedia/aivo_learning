@@ -1893,6 +1893,50 @@
     "group": "CC-3D special education",
     "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
   },
+  "spedBehaviorEvents": {
+    "pd": "yes",
+    "kind": "special education: ABC records (antecedent, behavior, consequence, setting, time, recorder)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "DB-06 (0490). Append-only; corrections are new rows. The foreign key to learners has no ON DELETE action, so a learner with these rows cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
+  },
+  "spedBehaviorIncidents": {
+    "pd": "yes",
+    "kind": "special education: incident records about the learner entered by staff",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "DB-06 (0490). Append-only; corrections are new rows. The foreign key to learners has no ON DELETE action, so a learner with these rows cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
+  },
+  "spedBehaviorPlans": {
+    "pd": "yes",
+    "kind": "special education: the team's behavior plan (target and replacement behaviors, antecedent strategies, reinforcement, crisis plan reference)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "DB-06 (0490). Never edited; a change is a new plan and the old one is retired. The foreign key to learners has no ON DELETE action, so a learner with these rows cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
+  },
+  "spedBehaviorSessions": {
+    "pd": "yes",
+    "kind": "special education: frequency, duration and interval recording of a target behavior",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "DB-06 (0490). Append-only; corrections are new rows. The foreign key to learners has no ON DELETE action, so a learner with these rows cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
+  },
   "spedBehaviorSupports": {
     "pd": "yes",
     "kind": "special education: behaviour supports, functional behaviour assessment evidence, crisis plan reference",

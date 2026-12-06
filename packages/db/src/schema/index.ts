@@ -219,3 +219,5 @@ export * from "./discipline-data-templates.js";
 export * from "./home-school-daily-sheets.js";
 // Special-needs fix (CC9): task analyses and their steps for the IEP team (DB-05, 0488).
 export * from "./sped-task-analyses.js";
+// Special-needs fix (CC9): behavior plans, ABC events, behavior sessions and incidents (DB-06, 0490).
+export * from "./sped-behavior-records.js";

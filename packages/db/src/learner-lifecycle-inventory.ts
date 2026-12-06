@@ -1215,6 +1215,30 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "spedBehaviorEvents",
+    "sped_behavior_events",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedBehaviorIncidents",
+    "sped_behavior_incidents",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedBehaviorPlans",
+    "sped_behavior_plans",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedBehaviorSessions",
+    "sped_behavior_sessions",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "spedBehaviorSupports",
     "sped_behavior_supports",
     ["learner_id"],
