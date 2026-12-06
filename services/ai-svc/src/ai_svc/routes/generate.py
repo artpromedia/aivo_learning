@@ -54,6 +54,7 @@ from ..services.homework_answer_withholding import (
     normalize_text,
     record_outcome,
 )
+from ..services.content_exclusions import content_exclusion_instruction
 from ..services.iep_drafter import (
     IepDraftAccommodation,
     IepDraftGoal,
@@ -320,6 +321,7 @@ class TutorChatRequest(BaseModel):
     learner_id: str
     functioning_level: str = "STANDARD"
     brain_context: dict = {}
+    support_context: dict | None = None
     messages: list[dict] = []
     # A child-facing chat reply never needs more than the serving plane
     # admits: model-serving-svc refuses a cap over its default ceiling, every
@@ -1123,6 +1125,27 @@ async def _generate_lesson_studio(
             detail={"error": "invalid studio_request", "problems": problems[: studio.MAX_PROBLEMS]},
         )
     context = request.context
+    support_context = (
+        req.support_context
+        if req.support_context is not None
+        else req.brain_context.get("support_context")
+    )
+    exclusion_instruction = content_exclusion_instruction(support_context)
+    supports = context["supports"]
+    if exclusion_instruction and exclusion_instruction not in supports:
+        if len(supports) >= studio.MAX_SUPPORTS:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "error": "studio_request conflicts with the governed request",
+                    "problems": [
+                        {"path": "context.supports", "rule": "content_exclusion_support_limit"}
+                    ],
+                },
+            )
+        # The validated context is a detached copy. Append before serializing
+        # it so the digest covers the instruction the model actually receives.
+        supports.append(exclusion_instruction)
 
     # The system message is the kit's, verbatim: the teaching block the other
     # content types append cannot be appended here. What governs the request
@@ -1909,9 +1932,12 @@ async def tutor_chat(req: TutorChatRequest):
     if gate_ctx.state == "absent" and strict_mode():
         raise HTTPException(status_code=422, detail="instructional_context required")
 
+    prompt_context = req.brain_context
+    if req.support_context is not None:
+        prompt_context = {**prompt_context, "support_context": req.support_context}
     system_prompt = build_tutor_system_prompt(
         tutor_sku=req.tutor_sku,
-        brain_context=req.brain_context,
+        brain_context=prompt_context,
         functioning_level=req.functioning_level,
         attempts_on_current_topic=req.attempts_on_current_topic,
         mastery_trend=req.mastery_trend,

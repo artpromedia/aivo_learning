@@ -8,6 +8,11 @@ from pathlib import Path
 import pytest
 
 from ai_svc.prompts.tutor_personas import EARLY_COMMUNICATION_STAGES, TUTOR_PERSONAS
+from ai_svc.services.content_exclusions import (
+    _CONTENT_TOPIC_LABELS,
+    build_content_exclusions_block,
+    content_exclusion_instruction,
+)
 from ai_svc.services.prompt_builder import (
     _build_sensory_instructions,
     _locale_from_language_profile,
@@ -76,6 +81,19 @@ def test_early_communication_stages_match_shared_fixture(learner_support_parity)
     assert EARLY_COMMUNICATION_STAGES == set(
         learner_support_parity["vocabularies"]["earlyCommunicationStages"]
     )
+
+
+def test_content_exclusions_match_the_shared_topic_codes_and_fit_studio_support(learner_support_parity):
+    codes = learner_support_parity["vocabularies"]["contentTopics"]
+    assert set(_CONTENT_TOPIC_LABELS) == set(codes)
+    instruction = content_exclusion_instruction({"content_exclusions": codes})
+    assert len(instruction) <= 260
+    assert all(label in instruction for label in _CONTENT_TOPIC_LABELS.values())
+
+
+@pytest.mark.parametrize("context", [None, [], {}, {"content_exclusions": "violence"}, {"content_exclusions": ["unknown"]}])
+def test_unrecognized_exclusion_context_does_not_add_a_prompt_block(context):
+    assert build_content_exclusions_block(context) == ""
 
 
 @pytest.mark.parametrize("functioning_level", ["NON_VERBAL", "PRE_SYMBOLIC"])

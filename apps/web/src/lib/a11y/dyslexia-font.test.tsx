@@ -120,7 +120,7 @@ describe("AG2 — web lesson-shell store reads dyslexiaFriendlyFont", () => {
     });
     expect(merged.dyslexiaFont).toBe(true);
     expect(merged.largeText).toBe(false);
-    expect(merged.supports).toContain("Dyslexia-friendly font");
+    expect(merged.supports).toContain("Easy-read letters");
   });
 });
 
@@ -145,5 +145,39 @@ describe("AG2 — StepVisualView passage renders Atkinson Hyperlegible when enab
     expect(p.style.fontFamily).toContain("Atkinson Hyperlegible");
     expect(p.style.letterSpacing).toContain("--learner-letter-spacing");
     expect(p.style.lineHeight).toContain("--learner-line-height");
+  });
+});
+
+describe("AG2 / CC2 parity — web lesson store matches render-settings-parity.json", () => {
+  const fixturePath = path.resolve(
+    APP_ROOT,
+    "../../packages/accessibility-contract/fixtures/render-settings-parity.json",
+  );
+  const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8")) as {
+    cases: Array<{
+      name: string;
+      prefs: Record<string, unknown> | null;
+      sensory: { visual?: string | null; auditory?: string | null; mode?: string | null } | null;
+      expected: {
+        dyslexiaFont: boolean;
+        lowStimulation: boolean;
+        hapticsEnabled: boolean;
+        extraHints: boolean;
+      };
+    }>;
+  };
+
+  it.each(fixture.cases)("case: $name", ({ prefs, sensory, expected }) => {
+    const merged = mergeLearnerDeliveryPrefsIntoRenderProfile(
+      standardRenderProfile(),
+      ACCESSIBILITY_DEFAULTS,
+      { rawPrefs: prefs, sensory },
+    );
+    expect({
+      dyslexiaFont: Boolean(merged.dyslexiaFont),
+      lowStimulation: Boolean(merged.lowStimulation),
+      hapticsEnabled: Boolean(merged.hapticsEnabled),
+      extraHints: Boolean(merged.extraHints),
+    }).toEqual(expected);
   });
 });

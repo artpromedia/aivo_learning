@@ -11,6 +11,7 @@ import copy
 import json
 from pathlib import Path
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -121,6 +122,24 @@ def test_non_speaking_tutor_chat_accepts_aac_from_the_access_plan(monkeypatch):
     assert "Interaction Mode: direct_access" in captured["system"]
     assert "Accept AAC or typed responses" in captured["system"]
     assert "partner_assisted" not in captured["system"]
+
+
+@pytest.mark.parametrize("top_level, expected", [(None, "violence"), (["death_and_grief"], "death and grief")])
+def test_tutor_chat_passes_support_context_exclusions_to_the_system_prompt(monkeypatch, top_level, expected):
+    client, captured = _chat_client(monkeypatch)
+    request = {
+        "tutor_sku": "ADDON_TUTOR_MATH",
+        "learner_id": "L1",
+        "brain_context": {"support_context": {"content_exclusions": ["violence"]}},
+        "instructional_context": CTX["g7-math-band5"],
+    }
+    if top_level is not None:
+        request["support_context"] = {"content_exclusions": top_level}
+    result = client.post("/api/ai/tutor/chat", json=request)
+    assert result.status_code == 200, result.text
+    assert captured["system"].count("## Learner content exclusions") == 1
+    assert f"Exclude all references to: {expected}." in captured["system"]
+    assert captured["gate_level"] == "4"
 
 
 def test_math_and_ela_prompts_differ(monkeypatch):

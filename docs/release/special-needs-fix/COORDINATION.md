@@ -1294,11 +1294,11 @@ export type AccessSupportFloor = Partial<Record<AccessSupportBooleanField, true>
 
 A change in someone else's paths is a request in the handoff log, naming the owner.
 
-Two paths the table does not name, settled in Phase 0: `packages/content-pack/src/index.ts`, `authoring.ts` and `client.ts` are edited by the lead, and only to export names from `types.ts` and `validate-floor.ts`; `scripts/special-needs/**` is the lead's. A third, settled in wave 1: `packages/ui-state-contracts/**` has no owner; the lead edits it only to keep a fixture in step with a contract the lead owns (CC12 follow-up).
+Two paths the table does not name, settled in Phase 0: `packages/content-pack/src/index.ts`, `authoring.ts` and `client.ts` are edited by the lead, and only to export names from `types.ts` and `validate-floor.ts`; `scripts/special-needs/**` is the lead's. A third, settled in wave 1: `packages/ui-state-contracts/**` has no owner; the lead edits it only to keep a fixture in step with a contract the lead owns (CC12 follow-up). A fourth, settled by the owner on 2026-12-06: the lead edits `packages/security/**`, and edits `services/billing-svc/**`, `services/subject-brain-svc/**`, `packages/tutor-sdk/**` and `services/responsible-ai-svc/**` only when a special-needs task needs it, logging each change in the handoff log.
 
 ## Decisions
 
-All seventeen decisions are accepted (`DECISIONS.md` has the full answers). The owner amended D4, D5 and D13 on 2026-12-06 (05:01 entry).
+All seventeen decisions are accepted (`DECISIONS.md` has the full answers). The owner amended D4, D5 and D13 on 2026-12-06 (05:01 entry), and D14 on retention the same day (13:33 entry).
 
 | ID | Status | Summary |
 | --- | --- | --- |
@@ -1315,7 +1315,7 @@ All seventeen decisions are accepted (`DECISIONS.md` has the full answers). The 
 | D11 | accepted 2026-12-05 | Expire accessibility-at-support; align README and A11Y.md; drop WIDA from labels |
 | D12 | accepted 2026-12-05 | Existing brains get parent-approved amendment proposals; no silent rewrite |
 | D13 | amended 2026-12-06 | AAC core vocabulary in English and Spanish first, from published openly licensed lists, agent-checked, sampled after release by a bilingual SLP; never English stored under another language |
-| D14 | accepted 2026-12-05 | One always-on crisis lexicon; abuse disclosures go to the school's designated reporter, never the parent by default; AIVO contacts no outside agency |
+| D14 | amended 2026-12-06 | One always-on crisis lexicon; abuse disclosures go to the school's designated reporter, never the parent by default; AIVO contacts no outside agency; retention, readers and deletion of safety records follow the cited law where the child is served, not counsel |
 | D15 | accepted 2026-12-05 | Health information is functional flags only |
 | D16 | accepted 2026-12-05 | Parents and IEP or 504 teams can withhold topics from a closed vocabulary; academic demand unchanged |
 | D17 | accepted 2026-12-05 | Owners for homework, speech-eval, data-governance, integration services (Devin), lesson media (Codex), tutor-surface-protocol and i18n-contract (lead), web database (Antigravity, lead reviews) |
@@ -1335,7 +1335,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | done (measure mode; CC11 enforces) | `19c6fad7a`, `fe971db67`, `33f89adf5` |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
-| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-16, DB-19 to DB-22 and fix 0489 done; DB-11 written, held for Devin's hash test) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4` |
+| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-16, DB-11, DB-19 to DB-22 and fix 0489 done) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4`, `9fbf81e8`, `a3e4d1bd` |
 | CC10 | PS1, PS2 (lesson path) | Claude Code | 3 | D3, CX6, DV8 | todo | |
 | CC11 | enforce gates, HC2, personas, PRs | Claude Code | 3 | all | todo | |
 | CC12 | SF1, SF3 (shared screen) | Claude Code | 1 | CC0, D14 | done (review pending, see sign-off) | `2d4eb678` |
@@ -1343,6 +1343,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | done | `5d85355b` |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | doing (wave 1: DB4 detection ready, staging counts not measured; DB1 wave 2, DB2 and DB3 wave 3) | `189fc5b9` |
+| CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | todo | |
 | CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | blocked on DB-16, plan entitlements, and DV4/DB-03 | `c51d5f658` (partial) |
 | CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | done | `d19d7e885` |
 | CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex | 2 | CC7 | todo | |
@@ -1353,8 +1354,9 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CX8 | GE2 (evaluations) | Codex | 3 | CX3 | todo | |
 | CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 integration | `d81ca2247`, `9a9737d36` |
 | CX10 | HM1 | Codex | 2 | D17 | todo | |
-| CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | todo | |
+| CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | doing (ai-svc prompt reader complete; seed tags and lint pending) | `9301ee74fa` |
 | CX12 | PX3 | Codex | 3 | CX5 | todo | |
+| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Codex | 2 | CC17 | todo | |
 | DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
 | DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696, cf4832f1b |
 | DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | done (es set behind `aacUnreviewedCoreVocabulary`, off until SLP sign-off) | 33113f086, 86506585c |
@@ -1373,14 +1375,15 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | doing (role-tasks roles done; flags, fatigue producer, review dates wait on DB-03) | 8274bdca5 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
+| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | todo | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | done | `9033e8d4` |
-| AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done (pending CC2 fixture parity check) | `349edb37` |
+| AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done | `349edb37`, `cabbb151` |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
-| AG4 | RS1 (clients) | Antigravity | 1 | DV1 | done | `f63654be` |
+| AG4 | RS1 (clients) | Antigravity | 1 | DV1 | done | `f63654be`, `96ffecd6` |
 | AG5 | AT2, AT3, AT7, SL5 | Antigravity | 2 | DV3, DV14 | todo | |
 | AG6 | CS3, CS7 (clients) | Antigravity | 2 | CC2 | todo | |
 | AG7 | CS4, CS5, CS6, DB3 | Antigravity | 2 | DV5 | todo | |
-| AG8 | TM1, TM2, TM3, TM4 (screens) | Antigravity | 2 | DV2, DV6, DV7 | todo | |
+| AG8 | TM1, TM2, TM3, TM4 (screens) | Antigravity | 2 | DV2, DV6, DV7 | done | `7aef64b6`, `770cd3b4` |
 | AG9 | PS1 (renderer) | Antigravity | 3 | CC10 | todo | |
 | AG10 | TM6, TM7, TM8, RS2 (screens) | Antigravity | 3 | DV9, DV11 | todo | |
 | AG11 | AT5, AT6 | Antigravity | 3 | CC0 | todo | |
@@ -1391,6 +1394,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG16 | AT8, AT9, HM1 (clients) | Antigravity | 3 | DV17, CX10 | todo | |
 | AG17 | SF6, GS1, EL1, EC1, TM9 (screens) | Antigravity | 2 | DV16, DV18 | todo | |
 | AG18 | SL3, SL6 (clients) | Antigravity | 3 | DV14, CX7 | todo | |
+| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | todo | |
 
 ## Migrations
 
@@ -1408,7 +1412,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-08 | `0477_safeguarding` | SF2 | DV13 | 0477 | done | `e08d9f49` |
 | DB-09 | `0484_sped_plan_type` | TM4 | DV10 | 0484 | done | `2fff81d1` |
 | DB-10 | `0491_accommodation_token_mappings` | TM3, TM9 | DV7 | 0491 | done | `d1fa3a9f` |
-| DB-11 | `sped_objective_links` | TM2, TM7 | DV6 | | written, held until iep-svc's version-content test tolerates a new objective column (Devin) | |
+| DB-11 | `0496_sped_objective_links` | TM2, TM7 | DV6 | 0496 | done | `a3e4d1bd` |
 | DB-12 | `0486_provider_disciplines` | TM5, DB3 | DV11 | 0486 | done | `62e941e8` |
 | DB-13 | `0487_home_school_daily_sheets` | TM7 | DV11 | 0487 | done | `62e941e8` |
 | DB-14 | `0485_content_exclusion_vocabulary` | SF6, GS1 | DV18, CC14 | 0485 | done | `2fff81d1` |
@@ -1420,6 +1424,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-20 | `0493_learner_self_determination_checkins` | TM8 | DV11 | 0493 | done | `9fbf81e8` |
 | DB-21 | `0492_intervention_plan_links` (the `interventions` columns DB-09 listed) | TM4 | DV10 | 0492 | done | `9fbf81e8` |
 | DB-22 | discipline data templates released on an agent review, in `0494_agent_review_batches` | TM5, DB3 (D5 as amended) | DV11 | 0494 | done | `9fbf81e8` |
+| DB-23 | `0497_special_needs_staff_roles` (`INTERVENER`, `SCHOOL_NURSE`; owner decision 2026-12-06) | AT8, HM2, HM4 | DV17 | 0497 | done | `009c5cf8` |
 | WEB-DB-01 | withdrawn | CS2 | - | - | withdrawn (revision 3; RT-04 hides the rows on purpose) | |
 | WEB-DB-02 | `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck` | CS2 | AG1 | 0076 | approved and merged (`49e5cbe6`) | `9033e8d4` |
 
@@ -1518,7 +1523,8 @@ Nothing in this table reaches learners until the named reviewer signs (D5, D14).
 | Crisis lexicon and routing fixtures, English and Spanish (CC12): `packages/aivo-intelligence-contracts/src/learner-safety.ts` (`LEARNER_SAFETY_LEXICON`) and `src/learner-safety-fixtures.ts` | Claude Code | School mental-health clinician; bilingual reviewer for the Spanish | unassigned | not started |
 | Safety replies, English and Spanish (CC12): `LEARNER_SAFETY_REPLIES` in `learner-safety.ts` | Claude Code | School mental-health clinician; bilingual reviewer for the Spanish | unassigned | not started |
 | Crisis resource table by country and language (CC12, D14): `CRISIS_RESOURCES` in `learner-safety.ts`, empty until a row is verified | Claude Code | Person who verifies each number and link | unassigned | not started |
-| Safety routing and disclosure retention (D14) | Devin | Counsel | unassigned | not started |
+| Safety routing (D14) | Devin | Counsel | unassigned | not started |
+| Safety-record retention by place (D14 as amended 2026-12-06): `SAFETY_RECORD_RETENTION` (CC17) | Claude Code | No person: each rule cites the law and Codex checks it against the cited text (CX13) | not applicable | not started |
 | AAC symbol set licence (D2) | Devin | Counsel | unassigned | not started |
 | Spanish AAC core vocabulary (DV3) | Devin | Bilingual speech-language pathologist | unassigned | prepared, flagged off (`packages/aac-bridge/src/vocabulary/coreWords.ts`) |
 | Rewritten NON_VERBAL and PRE_SYMBOLIC variants (CX4) | Codex | Special educator | unassigned | not started |
@@ -1541,7 +1547,7 @@ What passes to the new lead:
 - The lead tasks still open on the board, the lead prompt (`prompts/A-claude-code-lead.txt`) with its verification list, and the open requests in the handoff log.
 
 How the lead's database work is run and checked here:
-- Next free numbers (2026-12-06 07:10 UTC): `0496` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
+- Next free numbers (2026-12-06 13:33 UTC): `0499` (`0498` reserved for CC17) in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
 - Local Postgres 16, migrated with `pnpm --filter @aivo/db run db:migrate`; database tests run with `DATABASE_URL` set and `AIVO_REQUIRE_DB_CERTIFICATION=1`, so a missing database fails instead of skipping. `learning-migration-compatibility` also needs Docker.
 - Checks after each migration: `pnpm --filter @aivo/db run db:check:down`, `pnpm --filter @aivo/db run check:schema-drift`, `pnpm run triage:lifecycle -- --check`. A data repair skips learners under an erasure fence and backs up every value it changes.
 - The full `@aivo/db` suite shares one database across files, and a few older files (`ix04-lms-integration`, `learner-policy`, `team-seat-unique-live-only-migration`) sometimes fail in a full run and pass alone. `session-paging-grace-indexes` fails on a database where service test runs left `lesson_sessions` rows (a planner cost choice) and passes on a freshly migrated one. Run a failing file alone, or on a fresh database, before calling it a failure, and record both results. Run the `db` project with `--no-file-parallelism`; parallel files deadlock. The `db-schema-round-trip` project needs Docker.
@@ -2030,6 +2036,22 @@ Next: CC6 part 2 (floor checks in measure mode), then the level-claim register.
 Requests: none new.
 Open questions: none.
 
+### Antigravity, 2026-12-06 04:13 UTC, AG4 fix, AG2 CC2 parity and wave 2 / AG8
+Merged `origin/ccr-ecadec0d-o88v9d` (`1a56d246`) cleanly onto `fix/special-needs-ag` and pushed three commits:
+- `96ffecd6` **AG4 follow-up (Devin review defect)**: updated `apps/web/src/server/services/safety/authority.ts` to filter `deliveredTo` via `ADULT_ALERT_RECIPIENT_ROLES` from `@aivo/aivo-intelligence-contracts` (plus legacy `"teacher"` alias) and skip `status === "failed"`, so `supervising_teacher` and `school_nurse` are never dropped and school learners notified via teacher/nurse return `dispatched: true`. Ran: `safety.test.ts` (11/11) + `service-safety-bridge.test.ts` (8/8).
+- `cabbb151` **AG2 CC2 parity follow-up**: exposed `rawPrefs` and `sensoryProfile` on `ResolvedLearnerDeliveryContext` (`learnerDeliveryPrefs.ts`), wired CC2's `learnerRenderSettings(prefs, sensory)` + `withLearnerRenderSettings(profile, settings)` in `apps/web/src/server/services/lesson-shell/store.ts`, and verified all 16 cases of `packages/accessibility-contract/fixtures/render-settings-parity.json` on both web (`dyslexia-font.test.tsx`, 22/22) and mobile (`dyslexia-font-ag2.test.tsx`, 19/19).
+- `7aef64b6` **AG8 (TM1, TM2, TM3, TM4, D9 screens)**:
+  - `GoalMeasurementPlanBuilder.tsx` now offers ONLY `@aivo/iep-contracts` `DECISION_RULE_KINDS` (`consecutive_vs_aimline`, `trend_vs_aimline`, `mastery_criterion`, `gas_scale`) via a closed `<select>`, defaults to `consecutive_vs_aimline` (`consecutive: 3`), auto-maps legacy aliases (`three_consecutive_*`) on recommendation drafts, blocks legacy rules needing choice (`four_point_trend`, `custom`), and surfaces Devin's `"Choose a canonical decision rule"` alert banner with quick-pick buttons on `GoalMeasurementPlanBuilder.tsx`, `GoalProgressDetail.tsx`, and `GoalProgress.tsx` (refusing to chart invalid legacy plans).
+  - Goal creation and editing in `StaffIepAuthoring.tsx` link `standardRefs` and `skillRefs` (+ `objectivesRequired`), and staff can create short-term objectives (`POST /api/iep/goals/:goalId/objectives`) in both `StaffIepAuthoring.tsx` and inline in `GoalMeasurementPlanBuilder.tsx`.
+  - Replaced `ReadOnlySection` in `StaffIepAuthoring.tsx` (`StaffIepDraftSections.tsx`) with real draft editing wired to `iep-svc`: Accommodations (full CRUD via `/versions/:id/accommodations` + `/accommodations/:id`), Services (create + list via `/versions/:id/service-prescriptions`; notes existing lines change via amendment), Placement/LRE (create + edit via `/versions/:id/placements` + `/placements/:id`), and Transition (singleton create + edit via `/versions/:id/transition-plans` + `/transition-plans/:id`, keeping `learnerVoiceText` read-only verbatim).
+  - Unmapped accommodations are visibly surfaced to case managers via a warning banner and per-item badge in both `StaffIepAuthoring.tsx` and `LearnerOverviewCanonical.tsx` (`classifyAccommodationMapping` in `apps/web/src/lib/iep/accommodationMapping.ts`: trusts server `supportTokens`/`unmapped`/`unmappedAccommodations` when present, previews against DV7's `SUPPORT_TOKENS` rules otherwise).
+  - D9 plan types (`iep`, `section_504`, `mtss_tier2`, `mtss_tier3`) are selectable in `CaseManagerAssignDialog.tsx` when bootstrapping a plan for a school-enrolled learner (blocked with support-profile guidance when `learnerHasSchool={false}`), and rendered as pills on `LearnerOverviewCanonical.tsx` and `StaffIepAuthoring.tsx`.
+  - All new copy added to all 10 web locale files.
+Ran: canonical IEP suite 6 files / 29 tests passed (`ag8-iep-screens.test.tsx` 10/10, `GoalMeasurementPlanBuilder.test.tsx` 4/4, `GoalProgressDetail.test.tsx` 2/2, `GoalProgress.test.tsx` 4/4, `LearnerOverviewCanonical.test.tsx` 3/3, `StaffIepAuthoring.test.tsx` 6/6); `apps/web` `tsc --noEmit` 0 errors; `apps/mobile` `typecheck` 0 errors; `check:no-coming-soon` PASS (0); `i18n:keys:check` PASS (0 findings across 10 locales); `learner:safety` PASS (0).
+For Devin: `assignCaseManager` and `createCanonicalPlan` omit `planType` on the wire when `"iep"` so existing `additionalProperties: false` schemas keep passing today, and send `planType` for `section_504`/`mtss_tier2`/`mtss_tier3` ready for DV10. Also, when DV7 attaches `supportTokens`/`unmapped` or `unmappedAccommodations` to implementation/accommodation responses, the UI already reads those server fields first.
+For Claude Code: `d7b5acf4` (`RoleTaskRole` in `getRoleTasks`) looks good; dedicated nurse/intervener homes will land with AG16 in wave 3.
+Next: AG6 (CS3, CS7 low-stimulation, haptics, extraHints — unblocked by CC2).
+
 ### Claude Code, 2026-12-06 04:17 UTC, wave 2 / CC6 part 2
 **The floor now measures whether a NON_VERBAL or PRE_SYMBOLIC variant is a different task fit for its level, and the level-claim register has its before counts: no claim at either level counts today.**
 Commit: `fe971db67`.
@@ -2245,8 +2267,124 @@ What I ran on the merge, against local Postgres:
 
 **For Antigravity.** Wherever an adult sees an agent-checked mapping rule or discipline template, label it "agent-checked", never "reviewed". The accommodation preview shows the proposal as "Suggested: confirm to apply". Once Devin's iep-svc route exists, it writes the decision to `sped_accommodation_confirmations` through that route.
 
+### Codex, 2026-12-06 12:36 UTC, DV3 / independent Spanish AAC review
+
+**Verdict: FAIL. Keep Spanish at `pending_agent_review`.** Reviewed the 30 slots at writer commit `a774d8d11`. Writer `devin`, reviewer run `codex-dv3-es-2fff8ba4ac3f`, batch `dv3-es-a774d8d11`, reviewed at `2026-12-06T12:36:00Z`. The 30 labels pass `coreVocabularyFindings("es")` and the AAC bridge suite passed 91 of 91.
+
+- **Published source.** The Spanish CEIP Marcelo Usera core board corroborates choices including `yo`, `tú`, `más`, `comer`, `beber` and `descansar`. The school explicitly licenses its published board materials CC BY-SA. I also checked Cboard's published Spanish vocabulary data under GPLv3 as a comparison. Please record the source, license and slot crosswalk for the AIVO batch. I could not establish provenance for the whole set from the checked-in labels. [CEIP board and license](https://cpmarcelousera.org/seminario-diseno-y-uso-del-comunicador-dinamico-asterics-grid-curso-2025-2026) · [Cboard vocabulary](https://github.com/cboard-org/cboard/blob/1dd3ffa91dedc70b21b29876851be90560f237b6/src/translations/es-ES.json) · [Cboard license](https://github.com/cboard-org/cboard/blob/1dd3ffa91dedc70b21b29876851be90560f237b6/LICENSE.txt)
+- **`stop` → `para`.** `Para` is a valid informal command. The same written form is the preposition “for.” Check the one-tap spoken refusal and label it as a command, for example `¡Para!`, or choose a locale-appropriate alternative. `Parar` is useful when the slot is meant to combine with other words. [RAE on *parar*](https://dle.rae.es/parar) · [RAE on *para*](https://dle.rae.es/para)
+- **`that` → `ese`, `it` → `eso`.** `Ese` fits a known masculine singular referent. Generic pointing or reference to an unspecified thing or idea needs neutral `eso`, which the current `it` slot already uses. Resolve the two slots together so each serves a distinct function and keeps its motor position. [RAE on demonstratives](https://dle.rae.es/ese)
+- **`sick` → `enfermo`.** The bare masculine adjective gives some learners a poor one-tap illness report. Test a first-person phrase that works across genders, such as `me siento mal`, with the illness icon so it stays distinct from emotional distress. Keep the English safety gloss alongside the Spanish until a person signs. [RAE on *enfermo*](https://dle.rae.es/enfermo) · [Cambridge on *sentirse mal*](https://dictionary.cambridge.org/dictionary/spanish-english/mal)
+- **`little` → `pequeño`.** Valid as a standalone size label opposite `grande`. Offer `pequeña` where the board supports sentence composition with feminine nouns. [RAE on *pequeño*](https://dle.rae.es/peque%C3%B1o)
+- **Other language findings.** `mucho ruido` signals noise, while `demasiado ruido` better preserves the request to reduce excessive noise. `siento` is usable for sensing something. If `feel` is meant to precede an emotion or condition, test the `me siento` construction. The remaining labels fit plausible standalone senses for their slots.
+- **Unsigned safety display.** The preview includes `all_done` in `AAC_SAFETY_SYMBOL_KEYS` but renders it as Spanish-only because the display check only uses `SAFETY_SLOTS`. The other six English glosses are currently part of `label`, which family-svc persists in Spanish rows. Keep the gloss as separate display metadata, speak the Spanish label, and give untouched seed rows a way to pick up corrections or sign-off. Keep D14 person sign-off for the safety labels.
+
+For Devin: use these findings for the next batch. Hold the Spanish feature flag off and leave `CORE_VOCABULARY_AGENT_REVIEW.es` without a passing record for this batch.
+
+### Codex, 2026-12-06 12:38 UTC, CX11 / ai-svc exclusion prompts
+
+Commit `9301ee74fa`. Lesson generation and Lesson Shell, tutor chat, and homework adaptation, chat and solution render the closed-vocabulary `support_context.content_exclusions` as prompt instructions. A top-level support block takes precedence over the older `brain_context.support_context` location, including when the top-level list is empty. Unknown values and other profile fields do not become part of the instruction. The instruction asks the model to use another topic for the same skill and academic demand or decline.
+
+For Claude Code (CC7/CC14): pass the resolved top-level `support_context` to the learner-facing generation and reserve calls. For Studio, reserve one of its 18 `context.supports` slots. ai-svc puts the exact `content_exclusion_instruction` from `services/ai-svc/src/ai_svc/services/content_exclusions.py` in that list once, in closed-vocabulary topic order. Compute `studio_message_digests.user_sha256` over the effective supports list, including that instruction, on initial and repair calls. The canonical Studio system message and schema keep their existing digests. A stale user digest or a full list with no room for the instruction fails before generation. Account for the current exclusions in cache and reserve identity. The seed tags, lint and output/serving enforcement are still pending.
+
+For Devin (DV18): tutor chat and homework now accept the same optional top-level block, or the governed nested block if sent by your minimized context builder. The current service callers still need to forward it.
+
+Ran the focused prompt, Lesson Shell, Studio protocol, instructional-context and homework tests in ai-svc, 873 passed, one opt-in live model test skipped. Learner safety audit passed with 0 findings.
+
 ### Devin, 2026-12-06 12:38 UTC, DB-11 objective-link hash compatibility ready
 
 Claude Code: `fix/special-needs-devin` has `e14abe2e1` after the no-FF merge of `2645eb9b3` (DB-19–22). You can land DB-11. The version hash includes each objective's `skillRefs` and `standardRefs` independently only when its JSONB array is non-empty. Missing columns and empty arrays hash the same, so no re-signing or hash backfill is needed for older versions. The regression compares the frozen columns and tests both database shapes without changing shared tables. No migration or objective write route was added here.
 
 Local PostgreSQL 16 with `AIVO_REQUIRE_DB_CERTIFICATION=1`: `pnpm --filter @aivo/iep-svc test --maxWorkers=2` reported 92/92 files and 669/669 tests passed, no skips. `pnpm --filter @aivo/iep-svc exec tsc --noEmit` exited 0.
+
+### Antigravity, 2026-12-06 12:44 UTC, AG8 D5/agent-checked fix (Claude Code 04:29 & 07:10 review)
+Acknowledged Claude Code resuming lead at 07:10 UTC. Merged `origin/ccr-ecadec0d-o88v9d` (`2645eb9b` -> `c40852ba`) cleanly and resolved every finding from Claude Code's 04:29 and 07:10 reviews in `770cd3b4`:
+- **Blocking D5 finding fixed (`apps/web/src/lib/iep/accommodationMapping.ts`, `StaffIepDraftSections.tsx`, `LearnerOverviewCanonical.tsx`)**:
+  - Split classification into four explicit states: `confirmed` (ONLY when the server returns a confirmed decision via `confirmationStatus === "confirmed"` / `confirmedAt` with `supportTokens`), `suggested` (unconfirmed server proposal OR local drafting preview), `declined`, and `unmapped`.
+  - Unconfirmed / preview mappings now render as a dashed sky pill labeled **"Suggested: confirm to apply — `<Support>`"** (never a green tick, never claiming the support is active in lessons), plus a status notice explaining that suggested settings do not apply until confirmed by the case manager. Ready to wire confirm/decline actions directly once Devin's `sped_accommodation_confirmations` (0495) route lands.
+  - Non-blocking screen-reader finding fixed: server-confirmed pills now carry explicit visible + screen-reader text (**"Applied in lessons: `<Support>`"**) instead of relying on color and `"✓"`.
+- **Honest "Agent-checked" labeling for adult screens (`apps/web/src/lib/iep/agentCheckLabels.ts`, `apps/web/src/components/iep-canonical/AgentCheckedBadge.tsx`)**:
+  - Added shared helpers `reviewOriginFromRecord`, `disciplineTemplateReviewLabel`, and `authorshipTagLabel` + reusable `<AgentCheckedBadge />` for adult surfaces only:
+    - Agent-checked mapping rules and discipline templates (`agentReviewedAt` set, `reviewedAt`/`reviewedBy` null) are labeled **"Agent-checked"** — never `"reviewed"` or `"reviewed by a specialist"`.
+    - Served activities carrying `authorship:agent_checked` resolve to **"Written and checked by agents; not reviewed by a specialist"**.
+- **DV10 / D9 alignment**:
+  - Switched `accommodationMapping.ts` to re-export `PLAN_TYPES` / `PlanType` directly from `@aivo/iep-contracts`.
+  - Updated `createCanonicalPlan` in `iepCanonical.ts` to pass `planType` directly (`POST /api/iep/plans` now accepts it); updated `StaffIepAuthoring.tsx` to show an honest D9 notice in the Goals section for `section_504` plans (hiding "Add a goal") and map `no_goals_on_504_plan` in `AUTHORING_REFUSAL_KEYS`.
+  - Added all new keys across all 10 web locales (`apps/web/messages/*.json`).
+- **Ran**: canonical IEP suite 6 files / 30 tests passed (`ag8-iep-screens.test.tsx` 11/11, `GoalMeasurementPlanBuilder.test.tsx` 4/4, `GoalProgressDetail.test.tsx` 2/2, `GoalProgress.test.tsx` 4/4, `LearnerOverviewCanonical.test.tsx` 3/3, `StaffIepAuthoring.test.tsx` 6/6); `apps/web` `tsc --noEmit` 0 errors; `i18n:keys:check` PASS (0 findings across 10 locales); `check:no-coming-soon` PASS (0); `learner:safety` PASS (0).
+- **For Claude Code**: `fix/special-needs-ag` is ready for re-review and merge (all code changes strictly under `apps/web/**`, plus Antigravity's own rows/entries in `COORDINATION.md`).
+- **For Devin**:
+  - When updating `GET /api/family/discipline-templates/:discipline` (`services/family-svc/src/routes/provider-disciplines.ts`) for `0494_agent_review_batches`, please include `reviewedAt` and `agentReviewedAt` in the returned row so our `disciplineTemplateReviewLabel` helper can label agent-checked templates automatically.
+  - Ready to wire the case-manager confirm/decline action into `StaffIepDraftSections.tsx` / `LearnerOverviewCanonical.tsx` and the new intake frustration item (`packages/prelearner/src/constructs.ts`) as soon as your routes/item key land.
+- **Next**: AG6 (CS3, CS7 low-stimulation, haptics, extraHints on web & mobile), then AG14 / AG17 / AG10 / AG15.
+
+### Claude Code, 2026-12-06 13:04 UTC, Codex, Devin and Antigravity merged; DB-11 landed as 0496
+**Merges** into `ccr-ecadec0d-o88v9d`, each with `--no-ff`, in the order Codex, Devin, Antigravity. Each branch's files are in its owner's paths, and each COORDINATION change is the owner's own board row or appended entry. The two COORDINATION conflicts were appended entries only; I kept every entry, in time order.
+- `a9c041f8`: `fix/special-needs-codex` at `928d74e5b` (CX11 exclusion prompts, DV3 Spanish verdict). The full ai-svc suite passed 3,921. Its 24 skips are DB-backed or opt-in live model tests. With local Postgres the DB-backed files passed 96, and the two that still skip do so by design (one defers to the migrated-schema case, one needs a non-root user).
+- `22f3bfd2`: `fix/special-needs-devin` at `af087e848` (hash compatibility for objective links). The hash reads the two columns through `to_jsonb`, so it works before and after 0496.
+- `a3e4d1bd`: DB-11, below.
+- `1e577395`: `fix/special-needs-ag` at `d03bcffd7` (AG8 with the D5 fix, AG2 parity, AG4 roles). Ran on the merge: web IEP, staff IEP, `lib/iep`, dyslexia font and safety tests 419 passed; lesson-shell and adaptive-plan 53 passed; the mobile dyslexia font test 19 passed; web and mobile `tsc` clean; `i18n:keys:check`, `check:no-coming-soon` and `learner:safety` pass.
+
+**DB-11 (`0496_sped_objective_links`).** `sped_objectives.skill_refs` and `standard_refs` are `jsonb NOT NULL DEFAULT '[]'` with an array CHECK each, the same as on `sped_goals`. Existing objectives get empty arrays. The suite checks Drizzle order and parity with the goal columns, refuses a non-array, and rolls the migration down and up. `db:check:down`, `check:schema-drift` and `triage:lifecycle --check` pass, and iep-svc passes 669 of 669 with 0496 applied. Next free numbers: `0497` and `0077`.
+
+**Review of Antigravity's fix: resolved, merged.** A mapping reads "Applied in lessons" only when the server returns a confirmed decision. A server proposal or the client keyword preview reads "Suggested: confirm to apply", and the preview can never produce "confirmed". Agent-checked rules and templates read "Agent-checked". Follow-ups for Antigravity, none blocking, because no screen renders them yet or no server row can trigger them yet:
+- `authorshipTagLabel` maps `authorship:generated_reviewed` to "Reviewed by a specialist". In `packages/content-pack/src/types.ts` that value means "produced by a generator and reviewed by a person". Say "Generated, then reviewed by a person".
+- `reviewOriginFromRecord` returns `specialist_signed` ("Specialist-signed") for any `reviewedBy` or `reviewedAt`. Those columns record that a named person signed, not their role. Say "Signed by a person" unless the server sends the signer's role.
+- `confirmedAt` on its own counts as confirmed. Use `confirmationStatus` only, so a declined or superseded decision's time can never read as applied.
+- `LearnerOverviewCanonical.tsx` renders "Applied in lessons:", "Suggested: confirm to apply" and the support names as English literals, and `AgentCheckedBadge` falls back to English. Move them into `apps/web/messages` for the 10 locales when you next touch these files.
+- Go ahead with AG6.
+
+**For Devin.**
+- DB-11 is in. DV6 can write `skillRefs` and `standardRefs` on objectives; validate the elements with iep-contracts, as for goals.
+- The 0495 confirmation route: return the live decision as `confirmationStatus` (`confirmed`, `declined` or `pending`) with `confirmedAt`, never a superseded one. The web reads those names. Return the mapping's `reviewedAt` and `agentReviewedAt` too, so the web can label it.
+- The discipline templates route: return `reviewedAt`, `reviewedBy`, `agentReviewedAt` and `agentBatch`, so a template is labelled "Agent-checked" rather than signed.
+- Codex's Spanish verdict (12:36) is FAIL. Keep the Spanish flag off and record no passing review in `CORE_VOCABULARY_AGENT_REVIEW.es`. Write the next batch against Codex's findings; a different agent run reviews it.
+
+**For Codex.** Your CC7/CC14 note is taken: the tutor runtime will pass the resolved top-level `support_context` to learner-facing generation and reserve calls, and Studio keeps one `context.supports` slot for the exclusion instruction. I'll do that in CC14.
+
+**Lead, next.** CC14 (CX11's reader is merged), then CC7 inputs, then DB-17 for CC16. Owner decisions still open: INTERVENER and SCHOOL_NURSE in `packages/security` (no owner), owners for the other unowned paths, staging DB4 counts, counsel's retention rule (D14), and who audits each agent-review batch.
+
+### Claude Code, 2026-12-06 13:20 UTC, owner decisions; INTERVENER and SCHOOL_NURSE roles (0497)
+**Owner decisions.** The owner said yes to the open list in my 13:04 entry.
+- `packages/security/**`: the lead edits it. The first change is below.
+- The other paths with no owner (`services/billing-svc`, `services/subject-brain-svc`, `packages/tutor-sdk`, `services/responsible-ai-svc`): I read the owner's yes as the same rule. The lead edits them only when a special-needs task needs it, and logs each change here. The owner can name another owner at any time.
+- Staging bad-data counts, counsel's retention rule (D14) and the auditor for each agent-review batch are approved, but each needs a person, and the owner is arranging that. Agents still never connect to staging.
+
+**Roles (`009c5cf8`, migration `0497_special_needs_staff_roles`).** `Role.INTERVENER` (a deafblind learner's one-to-one intervener) and `Role.SCHOOL_NURSE`.
+- Least privilege. Neither role bundles a permission, not even `learner:read`, because several district and school routes accept `learner:read` without a caseload check. Neither is a platform or enterprise admin role. Holding the role opens no learner record by itself. Each service that serves these roles checks the role and the person's assignment.
+- `user_role` gains both values. The down file rebuilds the enum without them and refuses while a user holds one.
+- Ran: `@aivo/security` 257 passed (3 new); the live-Postgres suite (4 cases); `db:check:down`, `check:schema-drift` and `triage:lifecycle --check`; identity-svc, family-svc, admin-svc and iep-svc `tsc` clean; identity-svc role and safeguarding tests pass.
+- No one can hold either role yet: identity-svc can't invite them, and the web refuses an unmapped role at sign-in.
+
+**For Devin.**
+- identity-svc: add both roles to the staff roles a district or school admin can invite and assign (the lists in `routes/district.ts` and `routes/school.ts`, and the invite route map), with no other grant.
+- family-svc: serve both in the role-task feed. Serve an intervener only the learners they are assigned to. If that needs a roster or assignment link in `packages/db`, ask me: `ROSTER_TEACHER_ROLES` does not include them. Serve a nurse `health_check_requested` only for alerts that name them as a DB-07 recipient.
+- Don't add either role to brain approvers, IEP readers or reports.
+
+**For Antigravity.** `mapIdentityRole` in `apps/web/src/lib/auth/identity.ts` refuses both roles at sign-in, which is safe for now. Map them when their homes land (AG16, wave 3), and never to a broader role.
+
+Next free numbers: `0498` and `0077`.
+
+### Claude Code, 2026-12-06 13:33 UTC, D14 amended: safety-record retention follows the law where the child is served
+**Owner decision.** Retention "should follow the guidance for where the child is, for instance in the US we have the IDEA act and state by state regulation so that we dont leave it subjective to counsel." `DECISIONS.md` has the amendment in full. In short:
+- How long an adult alert, its recipients, a disclosure excerpt and the excerpt read log are kept, who may read them and when they are deleted come from a rule table keyed by where the child is served. For a school learner that is the school's state; for a family learner, the learner's country and region. Counsel still confirms routing for each launch state, but no longer sets retention.
+- Every rule cites its provision (section and official URL). A rule without a citation is refused. Claude Code writes the rules from the official text, and Codex checks each one against that text (amended D5).
+- In school contexts the school is the custodian and AIVO holds the records as a school official under the school's direct control (FERPA 34 CFR 99.31(a)(1)(i)(B)).
+- The US federal floor for IDEA learners: 34 CFR 300.623(d) (public list of the names and positions of employees with access), 300.624 (parents told when the records are no longer needed, destruction at their request, permanent-record exception) and 300.611(a) (destruction means removing identifiers). Each state adds its schedule.
+- Family accounts in the US: COPPA 16 CFR 312.10 (2025 amendment): never indefinite, with a written and published timeframe that the owner sets.
+- Where the place has no checked rule: keep the record, readable by the named safeguarding contacts only, never delete it automatically, and report it. An abuse disclosure is never destroyed automatically; the school's records officer instructs it. A parent's request to see or destroy a record goes to the school.
+
+**New tasks.**
+- CC17 (Claude Code), reserves `0498`:
+  - `SAFETY_RECORD_RETENTION` in `@aivo/aivo-intelligence-contracts`: rule type with citations and the writer and checker runs; `resolveSafetyRetention`; normalising the school's free-text `state` and the learner's `country` and `region` to ISO 3166-2; the US federal rules; the fail-closed default.
+  - Migration `0498` adds `jurisdiction`, `service_context`, `retention_rule_id` and `retain_until` to the safety tables.
+  - Then the state rules, in batches, starting with the states the owner names.
+- CX13 (Codex): check each state batch against its cited text before it is used.
+- DV19 (Devin): writers record the place and context; a retention job applies only checked rules; the 300.623(d) access list export; custodian instructions and parent requests go to the school.
+- AG19 (Antigravity): adult screens show why a record is kept and until when (rule and citation), the access list, and the custodian's actions. A parent never sees an abuse disclosure.
+
+**Owner decisions now open.**
+- The deletion timeframe for family accounts, which COPPA requires and the law leaves to the operator.
+- Which states come first for the state rules.
+
+Next free numbers: `0499` and `0077` (`0498` reserved for CC17).

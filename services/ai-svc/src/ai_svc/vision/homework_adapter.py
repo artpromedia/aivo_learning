@@ -27,6 +27,7 @@ from ..services.answer_withholding import (
     enforce_answer_withholding,
 )
 from ..services.budget_caps import require_tenant_budget
+from ..services.content_exclusions import build_content_exclusions_block
 from ..services.homework_presentation import homework_access_plan
 from ..services.llm_gateway import generate_completion_self_hosted
 from ..services.self_hosted_route import is_aivo_model
@@ -396,12 +397,9 @@ def _context_band(brain_context: dict[str, Any]) -> str | None:
 
 
 def _homework_communication_modes(
-    brain_context: dict[str, Any], support_context: dict[str, Any] | None
+    brain_context: dict[str, Any], support_context: object
 ) -> str:
-    support = (
-        support_context if support_context is not None else brain_context.get("support_context")
-    )
-    modes = support.get("communication_modes") if isinstance(support, dict) else None
+    modes = support_context.get("communication_modes") if isinstance(support_context, dict) else None
     if isinstance(modes, list):
         codes = dict.fromkeys(
             mode for mode in modes
@@ -445,7 +443,8 @@ async def adapt_homework(
     functioning_level = functioning_level or (
         (brain_context.get("functioning_level_profile") or {}).get("level", "STANDARD")
     )
-    communication_mode = _homework_communication_modes(brain_context, support_context)
+    support = support_context if support_context is not None else brain_context.get("support_context")
+    communication_mode = _homework_communication_modes(brain_context, support)
     # Four-area Discovery P04: prefer the SUBJECT-specific instructional context
     # (delivery band + reading demand) over the aggregate delivery_level, which
     # was the enrolled/aggregate θ band and never subject-specific (B6). The
@@ -542,9 +541,14 @@ async def adapt_homework(
         assignment.reading_demand_band = reading_demand_band
         return assignment
 
+    system_prompt = "You are an expert special education teacher who adapts homework for learners with diverse needs."
+    exclusions = build_content_exclusions_block(support)
+    if exclusions:
+        system_prompt += "\n\n" + exclusions
+
     try:
         result = await generate_completion(
-            system_prompt="You are an expert special education teacher who adapts homework for learners with diverse needs.",
+            system_prompt=system_prompt,
             user_prompt=prompt,
             max_tokens=3000,
             temperature=0.4,
