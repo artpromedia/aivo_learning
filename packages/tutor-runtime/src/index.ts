@@ -16,7 +16,7 @@
  * NOT call out to LLMs, network, or storage. The host service is
  * responsible for wiring those in.
  */
-import type { Activity, ContentPack } from "@aivo/content-pack";
+import type { Activity, AdaptationProfile, ContentPack, LevelVariant } from "@aivo/content-pack";
 import { variantAuthorship } from "@aivo/content-pack";
 import type { TutorDefinition, TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import { assertValidTutorDefinition, getCoverageStatus } from "@aivo/tutor-sdk";
@@ -235,6 +235,59 @@ export function checkPolicy(def: TutorDefinition, pre: SessionPreconditions): vo
 }
 
 /**
+ * The activity as served from its authored variant for `level` (LevelVariant
+ * v2, CC6; audit CT2). The variant's own fields replace the base activity's
+ * instead of riding on it:
+ *   - `type`, `choices`, `assetRefs`, `stimulus` and `evidenceClaim` come
+ *     from the variant when it sets them, so a NON_VERBAL variant is no
+ *     longer the grade-level choice list with a new sentence on top;
+ *   - `scoring` comes from the variant, else the activity's own; absent
+ *     means `accuracy`. Scorers must not produce an accuracy figure for an
+ *     `observational` or `prompt_level` activity;
+ *   - when the variant changes the type, the base `expectedAnswer` (a voice
+ *     answer key) is dropped: it keyed a different task;
+ *   - the stimulus is kept in front of the prompt unless the prompt already
+ *     carries it (stimulus preservation).
+ * A variant that sets none of the v2 fields is served as before: the base
+ * activity with the variant's prompt.
+ */
+export function applyLevelVariant(
+  activity: Activity,
+  variant: LevelVariant,
+  level: TutorFunctioningLevel,
+  defaultAdaptations?: AdaptationProfile,
+): Activity {
+  const stimulus = variant.stimulus ?? activity.stimulus;
+  const trimmed = stimulus?.trim() ?? "";
+  const stimulusPrefix = trimmed.length > 0 && !variant.prompt.includes(trimmed) ? `${trimmed}\n\n` : "";
+  const type = variant.type ?? activity.type;
+  const { expectedAnswer: _baseAnswer, ...withoutAnswer } = activity;
+  const base: Activity = type === activity.type ? activity : { ...withoutAnswer, type };
+  const scoring = variant.scoring ?? activity.scoring;
+  const evidenceClaim = variant.evidenceClaim ?? activity.evidenceClaim;
+  return {
+    ...base,
+    ...(stimulus ? { stimulus } : {}),
+    prompt: `${stimulusPrefix}${variant.prompt}`,
+    ...(variant.choices ? { choices: variant.choices.map((c) => ({ ...c })) } : {}),
+    ...(variant.assetRefs ? { assetRefs: [...variant.assetRefs] } : {}),
+    ...(scoring ? { scoring } : {}),
+    ...(evidenceClaim ? { evidenceClaim } : {}),
+    adaptations: {
+      ...(defaultAdaptations ?? {}),
+      ...(activity.adaptations ?? {}),
+    },
+    tags: Array.from(
+      new Set([
+        ...(activity.tags ?? []).filter((t) => !t.startsWith("level:")),
+        `level:${level.toLowerCase()}`,
+        "authored_variant",
+      ]),
+    ),
+  };
+}
+
+/**
  * Plan a session. The plan walks two sources:
  *   1. Retrieval candidates from the pedagogy layer (mastered-but-decaying
  *      skills). Up to half the slots.
@@ -408,28 +461,7 @@ export function planSession(
         : undefined;
     let adapted: Activity;
     if (authoredVariant) {
-      const stimulusPrefix =
-        pick.stimulus &&
-        pick.stimulus.trim().length > 0 &&
-        !authoredVariant.prompt.includes(pick.stimulus.trim())
-          ? `${pick.stimulus.trim()}\n\n`
-          : "";
-      const variantApplied: Activity = {
-        ...pick,
-        ...(pick.stimulus ? { stimulus: pick.stimulus } : {}),
-        prompt: `${stimulusPrefix}${authoredVariant.prompt}`,
-        adaptations: {
-          ...(pack.defaultAdaptations ?? {}),
-          ...(pick.adaptations ?? {}),
-        },
-        tags: Array.from(
-          new Set([
-            ...(pick.tags ?? []).filter((t) => !t.startsWith("level:")),
-            `level:${ctx.functioningLevel.toLowerCase()}`,
-            "authored_variant",
-          ]),
-        ),
-      };
+      const variantApplied = applyLevelVariant(pick, authoredVariant, ctx.functioningLevel, pack.defaultAdaptations);
       adapted = theme ? applyInterestTheme(variantApplied, theme, rng) : variantApplied;
     } else {
       const themed = theme ? applyInterestTheme(pick, theme, rng) : pick;
