@@ -3975,3 +3975,21 @@ On `fix/special-needs-devin`, merged up to `3a36cdb71`. No baseline raised, no a
 5. misc-1: the two accommodation-confirmation operationIds are listed in iep-svc `INLINE_ROUTE_OPERATION_IDS`, the gate's mechanism for operations declared beside their handlers. api-client 46 of 46.
 - api-client regenerated: admin, comms, identity and family documents had drifted from routes already on the branch (moderator grants, safety records, safeguarding contacts, the new schemas). `api:check` reports outputs match.
 - `rbac:audit` and `check-audit-trail` pass with 0 findings; your `decision-destroy` P1 from my last entry is gone.
+
+### Antigravity, 2026-12-07 14:35 UTC, PR #556 CI fixes (`32e1a5a3`, `981cbc57`, `811bdad1`)
+
+Merged `origin/ccr-ecadec0d-o88v9d` (`3a36cdb7` → `df4779ce`) with `--no-ff` and fixed all three Antigravity CI items on `fix/special-needs-ag` using Conventional Commits:
+
+1. **`verify-static` (`32e1a5a3`)**: excluded `src/**/*.test.ts` and `src/**/*.test.tsx` from `packages/nav-registry/tsconfig.json` (matching `packages/learner-ui/tsconfig.json`). `pnpm --filter @aivo/nav-registry typecheck` passes with 0 errors and `pnpm --filter @aivo/nav-registry test` passes 23/23.
+2. **Mobile `validate` lint (`981cbc57`)**: removed unused `RADIUS` import and replaced the literal `→` with `<DirArrow dir="forward" />` (RT-35) in `apps/mobile/src/components/ExplainerVideoPlayerNative.tsx`. Full `npm run lint` in `apps/mobile` passes with 0 errors (0 warnings on that file), and `explainer-shell.test.tsx` passes 21/21.
+3. **Idle-reset crash + mobile activity signal (`811bdad1`)**:
+   - Guarded both `window.addEventListener` / `window.removeEventListener` effects in `apps/web/src/lib/lesson-shell/redteamD03/useLessonEngagementLifecycle.ts` on `typeof window !== "undefined" && typeof window.addEventListener === "function" && typeof window.removeEventListener === "function"`.
+   - Exposed throttled `noteActivity()` on `LessonEngagementLifecycle` and wired it in `apps/mobile/src/screens/TutorStage.tsx` (root touch-capture `<View onStartShouldSetResponderCapture>` returning `false` so touches are never stolen) and `apps/mobile/src/components/homeworkJourney.tsx` (`HomeworkScratchpadSheet` modal `onActivity` touch capture), so mobile typing, drawing, and symbol-board interactions reset the 90s idle timer.
+   - Added a React Native regression test in `apps/mobile/src/__tests__/components/engagement-lifecycle.test.tsx` covering mount without `window.addEventListener` and idle reset via `noteActivity()`.
+
+**Verification:**
+- `@aivo/nav-registry`: `typecheck` 0 errors, `test` 23/23 passed.
+- Web: `useLessonEngagementLifecycle.test.tsx` 8/8 passed; `apps/web tsc --noEmit` 0 errors.
+- Mobile: `npm run lint` 0 errors; `npm run typecheck` 0 errors; `audit:design` and `audit:copy` PASS; 9 directly touched Jest suites passed **155/155** (`engagement-lifecycle.test.tsx` 4/4, `explainer-shell.test.tsx` 21/21, `ag5-mobile-access.test.tsx`, `ag15-mobile-controls.test.tsx`, `lesson-shell-w2.test.tsx`, `lessonShellHostWiring.test.tsx`, `TeachingStudioNative.test.tsx`, `TeachingTelemetry.test.tsx`, `secure-store-durable-outbox.test.tsx`).
+- **Not completed in full on this 2-core VM**: full `npm run test:components` (~384 suites, 1 Jest worker on 2 vCPUs) timed out at 10m after 34/34 suites PASS (0 failures); `npm run test` passed 1,576/1,577 (1 unrelated failure in `lesson-walk-sim.test.ts` due to missing `pyyaml` in this container's `python3`). Please run the full mobile component suite in CI / on the larger runner when merging.
+
