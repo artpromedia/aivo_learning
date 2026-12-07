@@ -1,0 +1,61 @@
+{
+  "bakeoffAdmission": {
+    "admitted": false,
+    "candidateSlug": "omni-edu-9b",
+    "issues": [
+      "approval-insufficient:metadata_unverified<license_reviewed"
+    ],
+    "ladder": {
+      "declaredState": "metadata_unverified",
+      "distinctReviewers": true,
+      "provisionalState": "metadata_unverified",
+      "rejected": false,
+      "rungs": [],
+      "selfApproval": false,
+      "signatureIssues": [],
+      "signatureVerifiable": true,
+      "structuralIssues": [],
+      "verifiedState": "metadata_unverified"
+    },
+    "purpose": "bakeoff",
+    "requiredState": "license_reviewed",
+    "status": "HOLD"
+  },
+  "command": "verify-ladder",
+  "keyringPresent": true,
+  "ladder": {
+    "declaredState": "metadata_unverified",
+    "distinctReviewers": true,
+    "provisionalState": "metadata_unverified",
+    "rejected": false,
+    "rungs": [],
+    "selfApproval": false,
+    "signatureIssues": [],
+    "signatureVerifiable": true,
+    "structuralIssues": [],
+    "verifiedState": "metadata_unverified"
+  },
+  "snapshotId": "snap-90b7c1eaeecfd1f2",
+  "trainingAdmission": {
+    "admitted": false,
+    "candidateSlug": "omni-edu-9b",
+    "issues": [
+      "approval-insufficient:metadata_unverified<approved_for_adaptation"
+    ],
+    "ladder": {
+      "declaredState": "metadata_unverified",
+      "distinctReviewers": true,
+      "provisionalState": "metadata_unverified",
+      "rejected": false,
+      "rungs": [],
+      "selfApproval": false,
+      "signatureIssues": [],
+      "signatureVerifiable": true,
+      "structuralIssues": [],
+      "verifiedState": "metadata_unverified"
+    },
+    "purpose": "training",
+    "requiredState": "approved_for_adaptation",
+    "status": "HOLD"
+  }
+}

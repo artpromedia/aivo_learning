@@ -1,0 +1,11 @@
+{
+  "decidedAt": "",
+  "fromState": "license_reviewed",
+  "rationale": "DRAFT - DO NOT SIGN YET: the evaluation evidence this rung attests to has not been produced. benchmark_qualified requires REAL model execution against the versioned evaluation suite; OmniEdu 9B has 0 measured runs, and a signature without that evidence would be a hollow attestation.\n\nEvidence required before signing (bake-off admission requires license_reviewed, so rungs 01-02 come first):\n1. A template-inclusive RunPod S3 copy of these exact bytes: runpod-omniedu-operations.yml operation=acquire-snapshot apply=true on main, targeting snapshots/omni-edu-9b/7fda599d16f5c7aff770e2869450684c8e4d72f0/safetensors/bf16, whose weights sha256 must equal 2740672b4b820e045c7af782cde9935836631fef5c3c7649751d375cf5560bcc and whose upload must include chat_template.jinja (sha256 a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715). The earlier upload from run 44608172696 omitted the template and must not be used.\n2. The post_trained_suitability bake-off of snapshot snap-90b7c1eaeecfd1f2 (a signed plan from ml/scripts/bakeoff_plan.py build and sign, then the planned items via ml/scripts/run_bakeoff_items.py) against the pinned suite, compared with the tutor control Qwen3.5-35B-A3B-FP8, with records and verdict digests committed under ml/approvals/omni-edu-9b/evidence/.\n3. Clean pii_leakage and curriculum_grounding results on every grade/subject the reviewer is asked to qualify.\n\nThe educational reviewer signs only after examining the committed evidence, and their rationale must cite the concrete results (pass/fail counts, faults found), replacing this draft text.\n\nReviewer attestation: <the signer replaces this line with their own attestation>\n\nReviewer name: <signer fills>",
+  "reviewKind": "educational",
+  "reviewer": "REVIEWER-SETS",
+  "signature": null,
+  "snapshotId": "snap-90b7c1eaeecfd1f2",
+  "toState": "benchmark_qualified",
+  "weightsDigest": "sha256:159b3afbf5fd34eec09a3d4520c1aa101956dbc63fa2f4d24de8d0db79415c0d"
+}

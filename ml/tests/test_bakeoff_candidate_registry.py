@@ -175,7 +175,8 @@ def test_recheck_cross_check_matches_the_acquired_snapshots_byte_for_byte():
         assert set(cross["filesMatched"]) == {r["path"] for r in snapshot["fileManifest"]}
         checked += 1
     # the two Prompt-02 bake-off bases + the three ADR 0024 serving snapshots
-    assert checked == 5
+    # + the omni-edu-9b evaluation-only challenger
+    assert checked == 6
 
 
 def test_committed_rechecks_record_the_material_findings():
@@ -225,6 +226,7 @@ def test_committed_snapshot_listings_classify_into_the_runtime_file_set():
         "qwen3.5-35b-a3b-fp8": 14,
         "qwen3.5-35b-a3b": 14,
         "qwen3.8-27b": 18,
+        "omni-edu-9b": 1,
     }
     records, _ = load_registry(REGISTRY)
     checked = 0
@@ -239,9 +241,14 @@ def test_committed_snapshot_listings_classify_into_the_runtime_file_set():
             p: r for p, r in roles.items() if r == "unexpected"
         }
         assert sum(r == "weight" for r in roles.values()) == expected_shards[slug], slug
-        assert roles["model.safetensors.index.json"] == "weight-index"
+        if expected_shards[slug] > 1:
+            assert roles["model.safetensors.index.json"] == "weight-index"
+        else:
+            # a single unsharded model.safetensors ships no index
+            assert roles["model.safetensors"] == "weight", slug
+            assert "model.safetensors.index.json" not in roles, slug
         checked += 1
-    assert checked == 5
+    assert checked == 6
     # The widening is exactly the optional `.safetensors` infix; nothing else.
     assert classify_runtime_file("model.safetensors-00001-of-00004.safetensors") == "weight"
     assert classify_runtime_file("weights-00001-of-00004.safetensors") == "unexpected"

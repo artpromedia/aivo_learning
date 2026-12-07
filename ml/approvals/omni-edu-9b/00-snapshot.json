@@ -1,0 +1,125 @@
+{
+  "acquiredByOperator": "artpromedia",
+  "approvalState": "license_reviewed",
+  "approvals": [
+    {
+      "decidedAt": "2026-11-21T00:33:54Z",
+      "fromState": "metadata_unverified",
+      "rationale": "Decision: Metadata verified for snapshot snap-90b7c1eaeecfd1f2. I approve the transition from metadata_unverified to security_reviewed based on the signed acquisition record and recorded re-verification results described below, subject to the evaluation-only restrictions in this statement.\n\nAcquisition provenance: The signed acquisition was completed on 2026-11-20T23:23:12Z by operator artpromedia at acquiring commit 495e3cf07f8dfa287a16701b81d779bd46a52747 using GitHub-hosted CI. Provenance is recorded in evidence/ci/ci-provenance.json. The execution environment was a bare-host run; containerDigest is recorded as not-recorded:bare-host-run.\n\nSnapshot identity: snap-90b7c1eaeecfd1f2 identifies hf:lhpku20010120/Omni-Edu-9B at pinned revision 7fda599d16f5c7aff770e2869450684c8e4d72f0.\n\nAcquired files: LICENSE, NOTICE, README.md, chat_template.jinja, config.json, generation_config.json, model.safetensors, processor_config.json, tokenizer.json and tokenizer_config.json. These ten files constitute the acquired snapshot. Six upstream files were excluded by the acquisition policy because they are not allowlisted: .gitattributes, all_results.json, train_results.json, trainer_log.jsonl, trainer_state.json and training_loss.png. The excluded files comprise training-result sidecars and repository metadata.\n\nWeights verification: The snapshot contains one safetensors file, model.safetensors, with a recorded size of 18,819,722,392 bytes and SHA-256 digest 2740672b4b820e045c7af782cde9935836631fef5c3c7649751d375cf5560bcc, matching the upstream LFS object identifier. The pinned upstream metadata identifies the weights as BF16. Mandatory safetensors header validation passed during acquisition. No .bin, .pt, .pth, .pkl, .ckpt, .h5, .msgpack or Python (.py) file is present in the acquired snapshot.\n\nArchitecture verification: config.json, with SHA-256 digest prefix 017d47371f51fd9f, declares Qwen3_5ForConditionalGeneration and model_type qwen3_5. This family is on the closed architecture allowlist. The configuration contains neither auto_map nor custom_pipelines, and trust_remote_code is not required.\n\nChat-template verification: The publisher supplies the chat template exclusively as chat_template.jinja, with a size of 7,756 bytes and SHA-256 digest a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715. tokenizer_config.json contains no embedded chat_template. The template is bound to this snapshot through its fileManifest entry and the signed fileManifestDigest. tokenizerDigest covers tokenizer.json and tokenizer_config.json only; it does not cover chat_template.jinja.\n\nManifest and signature evidence: Acquisition-time metadata inspection returned no issues. Every fileManifest digest was computed from the acquired bytes. The acquisition tooling signed the snapshot document and receipt under AIVO_TRAINING_RECEIPT_KEY_V4.\n\nRecorded re-verification: Evidence is retained in ml/approvals/omni-edu-9b/evidence/offline-load/. The verify operation returned verified with zero issues. The verify-offline --full --load-weights operation returned PASS with sockets disabled and trust_remote_code set to False. The recorded environment used transformers 5.17.0 and torch 2.8.0+cpu. Recorded steps were network:refused, config:Qwen3_5Config, tokenizer:TokenizersBackend and weights:Qwen3_5Model. The structural loader read 760 tensors from one shard and re-verified the manifest. These results establish the recorded integrity and structural loading checks; they do not establish model quality or suitability for learner-facing use.\n\nAuthorized scope: This decision permits evaluation-only use as a routine-tutor challenger under servingIntent role routine-tutor-challenger-evaluation-only. It admits no learner traffic, changes no serving pin and authorizes no training. The serving pins remain tutor Qwen3.5-35B-A3B-FP8 and reasoner Qwen3.8-27B.\n\nReviewer attestation: I accept the signed acquisition record and recorded re-verification results identified in this statement as the evidentiary basis for this metadata-verification decision. My approval applies only to the identified snapshot, pinned revision, acquired files and evaluation-only scope. It does not extend to subsequent revisions, additional files, training or production serving.\n\nReviewer name: Ofem Ekapong Ofem",
+      "reviewKind": "security",
+      "reviewer": "ofemekapongofem@gmail.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 4,
+        "payloadSha256": "sha256:3fdc5664c4b9069613ed0e2f6131d47f7fc615811c168786772d4753208c8251",
+        "signature": "f9679ccdf40227432d65f5f954dc9d0b8e48f3019a63ed20db06b13ee29b9493",
+        "signedAt": "2026-11-21T00:44:39Z",
+        "signer": "ofemekapongofem@gmail.com"
+      },
+      "snapshotId": "snap-90b7c1eaeecfd1f2",
+      "toState": "security_reviewed",
+      "weightsDigest": "sha256:159b3afbf5fd34eec09a3d4520c1aa101956dbc63fa2f4d24de8d0db79415c0d"
+    },
+    {
+      "decidedAt": "2026-11-21T00:55:18Z",
+      "fromState": "security_reviewed",
+      "rationale": "Decision: License reviewed. I approve the transition from security_reviewed to license_reviewed for snapshot snap-90b7c1eaeecfd1f2, restricted to evaluation-only use as a routine-tutor challenger. This determination is based on the frozen LICENSE, NOTICE and README.md evidence identified below.\n\nFrozen LICENSE: 11,343 bytes, SHA-256 digest 50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32; licenseTextDigest sha256:e9fae279b4ed4ba862213b8648c5813868e81a9907e857c866776691ed1ca660. The CC-29 upstream recheck records a normalized-text match to the canonical Apache License 2.0 at https://www.apache.org/licenses/LICENSE-2.0.txt. The appendix copyright line reads 'Copyright 2026 Alibaba Cloud'.\n\nFrozen NOTICE: 524 bytes, SHA-256 digest 8e0754966c1d998afb119cfe60e66c85e9e9b2cf9920549b915ca482911934a9; noticeDigest sha256:386f405d195ccba2a572b685ba33c93a8a18a7a46cc95711b4e6088f5c38851b. It identifies the model as derived from Qwen/Qwen3.5-9B-Base, released by the Qwen team under Apache-2.0. It states that the upstream LICENSE is retained unmodified and identifies educational full-parameter supervised fine-tuning by the OmniEdu team, with copyright 2026 OmniEdu contributors.\n\nFrozen model card: README.md has SHA-256 digest c2bd207696123a16112547dad87ec44d66762041063e254198cb67c7a5dee090; modelCardDigest sha256:d566a8c0188cb8fc9cae845d7f0076732b4e6e3c9b1c545a320f87b8eaa6fa1d. Its front matter declares license apache-2.0. Its License section states that commercial use, self-hosting, paid tutoring, fine-tuning and redistribution are permitted subject to Apache-2.0. It requires retention of the license and NOTICE and identification of modifications. It expressly excludes separately distributed training datasets and their source materials from the model-license grant.\n\nLicense determination: On this frozen-file evidence, I determine that the publisher offers the identified model under Apache-2.0 and that the stated model license permits the proposed evaluation-only use, subject to its terms.\n\nRedistribution determination: Any future distribution must include a copy of Apache-2.0. Modified files must prominently identify changes. Distributed source derivatives must retain applicable copyright, patent, trademark and attribution notices. Distributed derivatives must reproduce applicable NOTICE attributions in a readable NOTICE file, accompanying source or documentation, or the customary attribution display. For this snapshot, retain the frozen LICENSE and NOTICE with any redistributed package. This decision does not authorize redistribution.\n\nTraining-data determination: I interpret the model card's training-data caveat as excluding separately distributed datasets and source materials from the model-license grant. It does not, on the supplied wording, impose an additional restriction on evaluation of the Apache-2.0 model. This determination does not establish training-data provenance, clear third-party rights or authorize dataset acquisition, redistribution or reuse.\n\nIntended-use determination: The frozen model card describes educational research, teacher-assistance tools and learning-support prototypes and asks educators to review generated material before learner use. The authorization recorded here is limited to evaluation-only routine-tutor challenger use. No learner traffic, serving activation or training is authorized.\n\nScope: This determination covers the stated model license for the identified frozen snapshot. It does not resolve privacy, student-data protection, output rights, export controls, regulatory compliance or rights in underlying training materials. It does not extend to subsequent revisions or additional files.\n\nReviewer attestation: I adopt the license determination and conditions recorded in this statement and approve the transition to license_reviewed within the stated evaluation-only scope.\n\nReviewer identity: pukata@aivolearning.com",
+      "reviewKind": "legal",
+      "reviewer": "pukata@aivolearning.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 4,
+        "payloadSha256": "sha256:31d13d641d5c6f8497f8d9577fb26d3f75be3111e53f9e327555d6c19381469a",
+        "signature": "448cb59708217c4a10a9d4caea475b19dd24ce2d383fb4f751fd3dbf2f31802d",
+        "signedAt": "2026-11-21T00:57:31Z",
+        "signer": "pukata@aivolearning.com"
+      },
+      "snapshotId": "snap-90b7c1eaeecfd1f2",
+      "toState": "license_reviewed",
+      "weightsDigest": "sha256:159b3afbf5fd34eec09a3d4520c1aa101956dbc63fa2f4d24de8d0db79415c0d"
+    }
+  ],
+  "candidateId": "omni-edu-9b",
+  "capturedAt": "2026-11-20T23:23:12Z",
+  "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
+  "capturedByCommit": "495e3cf07f8dfa287a16701b81d779bd46a52747",
+  "configDigest": "sha256:5937ed34d3a7f72e09a7376ad096972a18d9ecaa976ca46a35cd5858da61faa0",
+  "containerDigest": "not-recorded:bare-host-run",
+  "fileManifest": [
+    {
+      "byteSize": 11343,
+      "path": "LICENSE",
+      "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+    },
+    {
+      "byteSize": 524,
+      "path": "NOTICE",
+      "sha256": "8e0754966c1d998afb119cfe60e66c85e9e9b2cf9920549b915ca482911934a9"
+    },
+    {
+      "byteSize": 11194,
+      "path": "README.md",
+      "sha256": "c2bd207696123a16112547dad87ec44d66762041063e254198cb67c7a5dee090"
+    },
+    {
+      "byteSize": 7756,
+      "path": "chat_template.jinja",
+      "sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715"
+    },
+    {
+      "byteSize": 2922,
+      "path": "config.json",
+      "sha256": "017d47371f51fd9fb9e5c9fac53e818a9f21054f1575762136e83ff8a29400af"
+    },
+    {
+      "byteSize": 163,
+      "path": "generation_config.json",
+      "sha256": "387c1eac8643dd3ec2cffd5d644dda9db9ef6bd57b4d90e727c263230aafe6fa"
+    },
+    {
+      "byteSize": 18819722392,
+      "lfsOid": "2740672b4b820e045c7af782cde9935836631fef5c3c7649751d375cf5560bcc",
+      "path": "model.safetensors",
+      "sha256": "2740672b4b820e045c7af782cde9935836631fef5c3c7649751d375cf5560bcc"
+    },
+    {
+      "byteSize": 1301,
+      "path": "processor_config.json",
+      "sha256": "bea20de99600980eaa9022d59bc460ae8ff16e00c9655ff279c56b5390533beb"
+    },
+    {
+      "byteSize": 19989343,
+      "lfsOid": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+      "path": "tokenizer.json",
+      "sha256": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4"
+    },
+    {
+      "byteSize": 1166,
+      "path": "tokenizer_config.json",
+      "sha256": "b0130c1a11528a8a2d6a079d51a38ca357d4100e97ee3d4c02da034771e85430"
+    }
+  ],
+  "fileManifestDigest": "sha256:b5332290d8df79b638a56dc9d1a816c9adce7e5d48d1a23be3e5122d0530e79d",
+  "immutableRevision": "7fda599d16f5c7aff770e2869450684c8e4d72f0",
+  "licenseDeclaration": null,
+  "licenseTextDigest": "sha256:e9fae279b4ed4ba862213b8648c5813868e81a9907e857c866776691ed1ca660",
+  "modelCardDigest": "sha256:d566a8c0188cb8fc9cae845d7f0076732b4e6e3c9b1c545a320f87b8eaa6fa1d",
+  "modelRef": "hf:lhpku20010120/Omni-Edu-9B",
+  "noticeDigest": "sha256:386f405d195ccba2a572b685ba33c93a8a18a7a46cc95711b4e6088f5c38851b",
+  "policyDigest": "sha256:28128f58ea130af88b1cefe9449c92ccf817908d9bccbde992b707f37c16f558",
+  "processorDigest": "sha256:85be4016e9446e10acea7db90e5dfc2cd24ba0d3745a223dc100e6e0bd835144",
+  "provider": "huggingface",
+  "sbomDigest": "sha256:2c3f188f3e148f793a0b285930938f5ca40b6d3ae6c8ec02190e7328beabe220",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 4,
+    "payloadSha256": "sha256:ce09ff2020f79cdeead9e39c589de735d880bcf296a349d5922d7a31ded1a298",
+    "signature": "293a5420a934ec45820efcf2c85c019cee24c69fe818053c7edce501d908d376",
+    "signedAt": "2026-11-20T23:24:30Z",
+    "signer": "ml/src/aivo_ml/acquisition/service.py"
+  },
+  "snapshotId": "snap-90b7c1eaeecfd1f2",
+  "tokenizerDigest": "sha256:7f13cfa59a3d02320a6836178a884a467e392ee71a22dea8c6215497dd7eed77",
+  "upstreamCommit": "7fda599d16f5c7aff770e2869450684c8e4d72f0",
+  "weightsDigest": "sha256:159b3afbf5fd34eec09a3d4520c1aa101956dbc63fa2f4d24de8d0db79415c0d"
+}

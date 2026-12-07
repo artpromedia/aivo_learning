@@ -65,6 +65,7 @@ from aivo_ml.acquisition.policy import (  # noqa: E402
 )
 from aivo_runpod.client import FakeRunPodClient  # noqa: E402
 from aivo_runpod.lifecycle import DeploymentLifecycle  # noqa: E402
+from aivo_runpod.storage import S3ArtifactStore, StorageRefused  # noqa: E402
 from aivo_runpod.sync import desired_state, load_config_file  # noqa: E402
 
 CANDIDATES_DIR = REPO_ROOT / "ml" / "model-stack-candidates"
@@ -591,6 +592,139 @@ def _call_with_retries(
             time.sleep(delay)
 
 
+def _stream_sha256(chunks: Iterable[bytes]) -> dict[str, Any]:
+    hasher = hashlib.sha256()
+    total_bytes = 0
+    for chunk in chunks:
+        if chunk:
+            hasher.update(chunk)
+            total_bytes += len(chunk)
+    return {"bytes": total_bytes, "sha256": hasher.hexdigest()}
+
+
+def _s3_stream_sha256(s3: Any, bucket: str, key: str) -> dict[str, Any]:
+    response = s3.get_object(Bucket=bucket, Key=key)
+    body = response["Body"]
+
+    def chunks() -> Iterable[bytes]:
+        while chunk := body.read(1024 * 1024):
+            yield chunk
+
+    try:
+        return _stream_sha256(chunks())
+    finally:
+        body.close()
+
+
+def _snapshot_manifest_identity(document: dict[str, Any]) -> dict[str, Any] | None:
+    identity_fields = (
+        "schema",
+        "candidateSlug",
+        "sourceRevision",
+        "artifactId",
+        "artifactFormat",
+        "precision",
+        "variantIdentityDigest",
+        "snapshotPrefix",
+        "snapshotObjectKey",
+        "weightsDigest",
+        "tokenizerDigest",
+        "chatTemplateDigest",
+        "processorDigest",
+        "visionProjectorDigest",
+        "licenseTextDigest",
+        "noticeDigest",
+        "fileCount",
+        "totalBytes",
+    )
+    files = document.get("files")
+    if not isinstance(files, list) or not files:
+        return None
+
+    normalized_files: list[dict[str, Any]] = []
+    seen_paths: set[str] = set()
+    for entry in files:
+        if not isinstance(entry, dict):
+            return None
+        path = entry.get("path")
+        byte_count = entry.get("bytes")
+        digest = entry.get("sha256")
+        if (
+            not isinstance(path, str)
+            or not path
+            or path in seen_paths
+            or not isinstance(byte_count, int)
+            or isinstance(byte_count, bool)
+            or byte_count < 0
+            or not isinstance(digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest)
+        ):
+            return None
+        seen_paths.add(path)
+        normalized_files.append({"path": path, "bytes": byte_count, "sha256": digest})
+
+    return {
+        **{field: document.get(field) for field in identity_fields},
+        "files": sorted(normalized_files, key=lambda entry: entry["path"]),
+    }
+
+
+def _read_s3_snapshot_manifest(
+    s3: Any, store: S3ArtifactStore, bucket: str, key: str, max_bytes: int
+) -> tuple[bytes, dict[str, Any]] | None:
+    head = store.head(key, s3)
+    if head is None:
+        return None
+    size = head.get("contentLength")
+    if not isinstance(size, int) or size < 0 or size > max_bytes:
+        raise ValueError(f"snapshot-manifest-size-invalid:{key}:{size!r}")
+
+    response = s3.get_object(Bucket=bucket, Key=key)
+    body = response["Body"]
+    content = bytearray()
+    try:
+        while chunk := body.read(1024 * 1024):
+            content.extend(chunk)
+            if len(content) > max_bytes:
+                raise ValueError(f"snapshot-manifest-size-exceeded:{key}")
+    finally:
+        body.close()
+    raw = bytes(content)
+    if len(raw) != size:
+        raise OSError(f"snapshot-manifest-read-size-mismatch:{key}:{len(raw)}!={size}")
+    try:
+        document = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"snapshot-manifest-invalid-json:{key}:{type(exc).__name__}") from exc
+    if not isinstance(document, dict):
+        raise ValueError(f"snapshot-manifest-invalid-document:{key}")
+    return raw, document
+
+
+def _refused_snapshot_manifest(issue: str, policy: AcquisitionPolicy) -> dict[str, Any]:
+    return {
+        "valid": False,
+        "outcomeOverride": "REFUSED_SNAPSHOT_MANIFEST_CONFLICT",
+        "issues": [issue],
+        "policyDigest": policy.digest(),
+        "fileCount": 0,
+        "skippedFiles": [],
+        "totalBytes": 0,
+        "uploadedObjects": 0,
+        "reusedObjects": 0,
+        "fileManifest": [],
+    }
+
+
+def _publish_snapshot_manifest(
+    store: S3ArtifactStore, s3: Any, key: str, manifest_bytes: bytes
+) -> None:
+    with tempfile.TemporaryDirectory(prefix="aivo-snapshot-manifest-") as temp_dir:
+        source = Path(temp_dir) / SNAPSHOT_MANIFEST_FILENAME
+        source.write_bytes(manifest_bytes)
+        store.put(key, source, client=s3)
+
+
 def acquire_and_stream_to_s3(
     *,
     listed_files: list[dict[str, Any]],
@@ -603,6 +737,8 @@ def acquire_and_stream_to_s3(
     candidate_slug: str | None = None,
     source_revision: str | None = None,
     artifact_id: str | None = None,
+    expected_manifest_key: str | None = None,
+    expected_manifest_digest: str | None = None,
     part_size_bytes: int = STREAM_PART_BYTES,
     max_retries: int | None = None,
     scope_prefix_by_variant_digest: bool = False,
@@ -764,6 +900,62 @@ def acquire_and_stream_to_s3(
         allowed,
         key=lambda a: (1 if _is_weight_path(a["path"], artifact_format) else 0, a["path"]),
     )
+    manifest_key = f"{effective_prefix}/{SNAPSHOT_MANIFEST_FILENAME}"
+    store = S3ArtifactStore(bucket=bucket, principal="aivo-model-training-rw")
+    existing_manifest = _read_s3_snapshot_manifest(
+        s3, store, bucket, manifest_key, policy.max_json_bytes
+    )
+    expected_pin_applies = expected_manifest_key == manifest_key and bool(expected_manifest_digest)
+    if expected_pin_applies:
+        if existing_manifest is None:
+            return _refused_snapshot_manifest(
+                f"pinned-snapshot-manifest-missing:{manifest_key}", policy
+            )
+        existing_bytes, _ = existing_manifest
+        existing_digest = "sha256:" + hashlib.sha256(existing_bytes).hexdigest()
+        if existing_digest != expected_manifest_digest:
+            return _refused_snapshot_manifest(
+                f"pinned-snapshot-manifest-digest-mismatch:{manifest_key}", policy
+            )
+
+    existing_file_by_path: dict[str, dict[str, Any]] = {}
+    if existing_manifest is not None:
+        _, existing_doc = existing_manifest
+        existing_identity = _snapshot_manifest_identity(existing_doc)
+        if existing_identity is None:
+            return _refused_snapshot_manifest(
+                f"existing-snapshot-manifest-invalid-file-identities:{manifest_key}", policy
+            )
+        expected_header = {
+            "schema": "aivo.omniedu-snapshot-manifest/1",
+            "candidateSlug": candidate_slug,
+            "sourceRevision": source_revision,
+            "artifactId": artifact_id,
+            "artifactFormat": artifact_format,
+            "precision": _normalize_precision_segment(precision),
+            "variantIdentityDigest": variant_digest,
+            "snapshotPrefix": effective_prefix,
+            "snapshotObjectKey": snapshot_object_key,
+        }
+        if any(existing_doc.get(key) != value for key, value in expected_header.items()):
+            return _refused_snapshot_manifest(
+                f"existing-snapshot-manifest-identity-conflict:{manifest_key}", policy
+            )
+        existing_file_by_path = {str(entry["path"]): entry for entry in existing_doc["files"]}
+        if set(existing_file_by_path) != {str(entry["path"]) for entry in ordered}:
+            return _refused_snapshot_manifest(
+                f"existing-snapshot-manifest-file-set-conflict:{manifest_key}", policy
+            )
+        for entry in ordered:
+            previous = existing_file_by_path[str(entry["path"])]
+            listed_size = entry["size"]
+            listed_sha256 = entry["sha256"]
+            if (listed_size is not None and previous["bytes"] != listed_size) or (
+                listed_sha256 and previous["sha256"] != listed_sha256
+            ):
+                return _refused_snapshot_manifest(
+                    f"existing-snapshot-manifest-listed-file-conflict:{entry['path']}", policy
+                )
 
     def _upload(entry: dict[str, Any]) -> dict[str, Any]:
         rel = entry["path"]
@@ -782,10 +974,50 @@ def acquire_and_stream_to_s3(
 
     manifest: list[dict[str, Any]] = []
     uploaded = 0
+    reused = 0
     for idx, entry in enumerate(ordered, start=1):
         rel = entry["path"]
         expected = entry["size"]
         key = f"{effective_prefix}/{rel}"
+        if existing_manifest is not None:
+            previous = existing_file_by_path[rel]
+            head = store.head(key, s3)
+            if head is None or head.get("contentLength") != previous["bytes"]:
+                return _refused_snapshot_manifest(
+                    f"existing-snapshot-object-size-conflict:{rel}", policy
+                )
+            remote = _s3_stream_sha256(s3, bucket, key)
+            if remote != {"bytes": previous["bytes"], "sha256": previous["sha256"]}:
+                return _refused_snapshot_manifest(
+                    f"existing-snapshot-object-digest-conflict:{rel}", policy
+                )
+
+            def _hash_source(path: str = rel) -> dict[str, Any]:
+                source_chunks: Iterable[bytes] = (
+                    (buffered_small[path],) if path in buffered_small else open_stream(path)
+                )
+                return _stream_sha256(source_chunks)
+
+            source = _call_with_retries(
+                rel,
+                _hash_source,
+                retries=retries,
+                base_delay_seconds=policy.retry_base_delay_seconds,
+            )
+            if source != {"bytes": previous["bytes"], "sha256": previous["sha256"]}:
+                return _refused_snapshot_manifest(
+                    f"reacquired-source-file-identity-conflict:{rel}", policy
+                )
+            manifest.append(previous)
+            reused += 1
+            print(
+                f"[acquire] ({idx}/{len(ordered)}) reverified existing {rel}: "
+                f"{previous['bytes']} bytes sha256={previous['sha256'][:16]}...",
+                file=sys.stderr,
+                flush=True,
+            )
+            continue
+
         print(
             f"[acquire] ({idx}/{len(ordered)}) streaming {rel} "
             f"(expected={expected if expected is not None else 'unknown'} bytes) -> s3://{bucket}/{key}",
@@ -833,12 +1065,10 @@ def acquire_and_stream_to_s3(
     )
 
     # Verify the reported snapshotObjectKey itself exists in S3 after upload.
-    entry_head = s3.head_object(Bucket=bucket, Key=snapshot_object_key)
-    if int(entry_head.get("ContentLength", -1)) < 0:
+    entry_head = store.head(snapshot_object_key, s3)
+    if entry_head is None or not isinstance(entry_head.get("contentLength"), int):
         raise OSError(f"snapshot-object-key-unverified:{snapshot_object_key}")
 
-    # Upload and head_object-verify an immutable snapshot-manifest.json under the same variant prefix.
-    manifest_key = f"{effective_prefix}/{SNAPSHOT_MANIFEST_FILENAME}"
     manifest_doc = {
         "schema": "aivo.omniedu-snapshot-manifest/1",
         "generatedAtUtc": _now_utc(),
@@ -861,25 +1091,41 @@ def acquire_and_stream_to_s3(
         "totalBytes": summary["totalBytes"],
         "files": manifest,
     }
-    manifest_bytes = (json.dumps(manifest_doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    manifest_upload = stream_to_s3_with_sha256(
-        (manifest_bytes,),
-        s3,
-        bucket,
-        manifest_key,
-        part_size_bytes=part_size_bytes,
-        expected_bytes=len(manifest_bytes),
-    )
-    manifest_head = s3.head_object(Bucket=bucket, Key=manifest_key)
-    if int(manifest_head.get("ContentLength", -1)) != len(manifest_bytes):
-        raise OSError(f"snapshot-manifest-head-size-mismatch:{manifest_key}")
-    uploaded += 1
+    if existing_manifest is not None:
+        existing_bytes, existing_doc = existing_manifest
+        if _snapshot_manifest_identity(existing_doc) != _snapshot_manifest_identity(manifest_doc):
+            return _refused_snapshot_manifest(
+                f"reacquired-snapshot-manifest-identity-conflict:{manifest_key}", policy
+            )
+        manifest_bytes = existing_bytes
+        manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
+        reused += 1
+    else:
+        manifest_bytes = (json.dumps(manifest_doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        try:
+            _publish_snapshot_manifest(store, s3, manifest_key, manifest_bytes)
+        except StorageRefused as exc:
+            raced_manifest = _read_s3_snapshot_manifest(
+                s3, store, bucket, manifest_key, policy.max_json_bytes
+            )
+            if raced_manifest is None or (
+                _snapshot_manifest_identity(raced_manifest[1])
+                != _snapshot_manifest_identity(manifest_doc)
+            ):
+                return _refused_snapshot_manifest(f"snapshot-manifest-write-refused:{exc}", policy)
+            manifest_bytes = raced_manifest[0]
+            manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
+            reused += 1
+        else:
+            manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
+            uploaded += 1
 
     summary["uploadedObjects"] = uploaded
+    summary["reusedObjects"] = reused
     summary["snapshotPrefix"] = effective_prefix
     summary["snapshotObjectKey"] = snapshot_object_key
     summary["snapshotManifestKey"] = manifest_key
-    summary["snapshotManifestDigest"] = f"sha256:{manifest_upload['sha256']}"
+    summary["snapshotManifestDigest"] = f"sha256:{manifest_digest}"
     summary["variantIdentityDigest"] = variant_digest
     return summary
 
@@ -1081,9 +1327,13 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
         candidate_slug=slug,
         source_revision=revision,
         artifact_id=matching[0]["artifactId"],
+        expected_manifest_key=matching[0].get("snapshotManifestKey"),
+        expected_manifest_digest=matching[0].get("snapshotManifestDigest"),
         scope_prefix_by_variant_digest=True,
     )
-    plan_report["weightsDownloaded"] = bool(scan.get("uploadedObjects", 0) > 0)
+    plan_report["weightsDownloaded"] = bool(
+        scan.get("uploadedObjects", 0) > 0 or scan.get("reusedObjects", 0) > 1
+    )
     plan_report["scan"] = {k: v for k, v in scan.items() if k != "fileManifest"}
     plan_report["fileManifest"] = scan.get("fileManifest", [])
     if not scan["valid"]:

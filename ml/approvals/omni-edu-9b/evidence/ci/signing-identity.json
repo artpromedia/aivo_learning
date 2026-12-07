@@ -1,0 +1,42 @@
+{
+  "context": "ci",
+  "issues": [],
+  "keyrings": {
+    "training-receipt": {
+      "activeEnv": "AIVO_TRAINING_RECEIPT_KEY_V4",
+      "activePresent": true,
+      "activeVersion": 4,
+      "envPrefix": "AIVO_TRAINING_RECEIPT_KEY_V",
+      "exposure": [
+        "training",
+        "operator-host",
+        "ci:model-intake-gpu-qualification"
+      ],
+      "issues": [],
+      "missing": [
+        1,
+        2,
+        3
+      ],
+      "operatorCommand": null,
+      "present": [
+        4
+      ],
+      "principal": "aivo-receipt-signing",
+      "retiredPresent": [],
+      "shortKeyNames": [],
+      "status": "ok",
+      "testKeyNames": [],
+      "unknownPresent": [],
+      "verifyOnlyPresent": []
+    }
+  },
+  "kind": "aivo.signing-identity-report/1",
+  "note": "names, versions and statuses only \u2014 no key value or length appears anywhere",
+  "policy": {
+    "kind": "aivo.signing-policy/1",
+    "path": "/home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/ml/approvals/signing-policy.json",
+    "policyVersion": 1
+  },
+  "verdict": "PASS"
+}

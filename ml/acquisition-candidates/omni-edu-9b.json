@@ -17,12 +17,13 @@
   "metadataVerified": false,
   "pairedCandidate": null,
   "notes": [
-    "Intent-only registration. No snapshot, signed approval, training admission, or serving qualification is asserted. The separate model-stack candidate remains trainingAllowed=false with no learner-serving aliases.",
+    "Signed secure-intake snapshot snap-90b7c1eaeecfd1f2 is recorded under ml/approvals/omni-edu-9b. Its distinct security and legal rungs are signed (license_reviewed); educational and release rungs remain pending. No training admission or serving qualification is asserted. The separate model-stack candidate remains trainingAllowed=false with no learner-serving aliases.",
     "POST-TRAINED educational checkpoint. The pinned upstream model card identifies Qwen/Qwen3.5-9B-Base as its base; this is not a base-stage comparator and inherits no approvals from that model.",
     "The immutable revision matches acquisition workflow run 44608172696. Its streaming upload report is evidence of transfer, not the signed acquisition snapshot required by the human approval ladder.",
-    "Upstream metadata declares Apache-2.0. Legal review must examine the frozen LICENSE, NOTICE, and model card; the declaration is not an approval.",
+    "Upstream metadata declares Apache-2.0. The legal reviewer examined the frozen LICENSE, NOTICE, and model card and recorded the scoped determination in 02-legal.json; the upstream declaration alone is not an approval. licenseIdentifier remains unverified in this intent-only registry record by design.",
     "The publisher's chat template lives only in chat_template.jinja. The updated acquisition/runtime policy preserves that exact filename; arbitrary Jinja files remain excluded. The earlier streaming upload omitted it and must not be reused as a complete review snapshot. tokenizer_config.json contains no embedded chat_template, so its file digest does not prove template acquisition.",
-    "A genuine signed snapshot and offline byte/load verification are still required. Each human decision must bind to that snapshot's identity and measured weights digest; security, legal, educational, and release reviewers must be distinct and may not approve their own acquisition."
+    "Policy-scoped CI run 44835280885 acquired and V4-signed all ten files, including chat_template.jinja, from source commit 495e3cf07f8dfa287a16701b81d779bd46a52747. Its signature and byte verification reports are preserved with the snapshot. The independently downloaded Windows CPU mirror matched every signed file name, byte size, and SHA-256; full socket-blocked structural and transformers loading passed (760 tensors).",
+    "The snapshot is license_reviewed after distinct security and legal decisions, each bound to this snapshot identity and weights digest. Educational and release reviewers must also be distinct; those rungs remain unsigned and require real model-evaluation evidence. The authenticated acquisition operator artpromedia is excluded from all reviews, including under another identity."
   ],
   "revisionProvenance": {
     "resolvedFrom": "https://huggingface.co/api/models/lhpku20010120/Omni-Edu-9B/revision/7fda599d16f5c7aff770e2869450684c8e4d72f0",
@@ -56,7 +57,7 @@
   },
   "upstreamRecheck": {
     "recheckVersion": "1.0.0",
-    "recheckedAtUtc": "2026-11-19T22:56:27Z",
+    "recheckedAtUtc": "2026-11-20T23:27:11Z",
     "pinnedRevision": "7fda599d16f5c7aff770e2869450684c8e4d72f0",
     "headCommitAtRecheck": "7fda599d16f5c7aff770e2869450684c8e4d72f0",
     "pinnedRevisionIsHead": true,
@@ -279,6 +280,33 @@
     },
     "driftFindings": [],
     "issues": [],
-    "status": "PASS"
+    "status": "PASS",
+    "snapshotCrossCheck": {
+      "snapshotId": "snap-90b7c1eaeecfd1f2",
+      "snapshotRevision": "7fda599d16f5c7aff770e2869450684c8e4d72f0",
+      "revisionMatches": true,
+      "filesMatched": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "chat_template.jinja",
+        "config.json",
+        "generation_config.json",
+        "model.safetensors",
+        "processor_config.json",
+        "tokenizer.json",
+        "tokenizer_config.json"
+      ],
+      "filesMismatched": [],
+      "snapshotFilesWithoutUpstreamDigest": [],
+      "upstreamFilesNotInSnapshot": [
+        ".gitattributes",
+        "all_results.json",
+        "train_results.json",
+        "trainer_log.jsonl",
+        "trainer_state.json",
+        "training_loss.png"
+      ]
+    }
   }
 }

@@ -37,9 +37,20 @@
 # by emitting the standard image-evidence document the release-target
 # compiler consumes (artifact image-evidence-training).
 name: model-intake-gpu-qualification
+run-name: "model intake — ${{ inputs.operation || 'gpu-qualification' }}"
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "GPU qualification, or a signed OmniEdu acquisition (no GPU or human approval)."
+        type: choice
+        options: [gpu-qualification, acquire-snapshot]
+        default: gpu-qualification
+      source_sha:
+        description: "Acquisition only: full source commit already reachable from main."
+        type: string
+        required: false
   schedule:
     - cron: "0 6 * * 1" # weekly visibility of the BLOCKED_REAL_ENV state
 
@@ -61,8 +72,138 @@ env:
   TRAINING_IMAGE: ghcr.io/artpromedia/aivo-ali-training
 
 jobs:
+  snapshot-acquisition:
+    name: Acquire and verify signed OmniEdu snapshot (no promotion)
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'acquire-snapshot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: omniedu-signed-acquisition
+      cancel-in-progress: false
+    env:
+      SOURCE_SHA: ${{ inputs.source_sha }}
+      ACQUISITION_OPERATOR: ${{ github.triggering_actor }}
+      REVISION: 7fda599d16f5c7aff770e2869450684c8e4d72f0
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+      HF_XET_CHUNK_CACHE_SIZE_BYTES: "0"
+    steps:
+      - name: Require an immutable source and attributable operator
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Refused: source_sha must be a full commit"; exit 1; }
+          [[ -n "$ACQUISITION_OPERATOR" ]] || { echo "Refused: missing authenticated operator"; exit 1; }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require main-line source and a new snapshot
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$SOURCE_SHA" ]]
+          git merge-base --is-ancestor HEAD origin/main
+          test ! -e ml/approvals/omni-edu-9b/00-snapshot.json
+          mkdir -p "$RUNNER_TEMP/omniedu-signed-evidence"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: Policy-active signing preflight (key stays inside this workflow)
+        env:
+          AIVO_TRAINING_RECEIPT_KEY_V4: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V4 }}
+        run: |
+          python ml/scripts/check_signing_identity.py --context ci --keyring training-receipt \
+            --out "$RUNNER_TEMP/omniedu-signed-evidence/signing-identity.json"
+      - name: Free disposable runner toolchains and verify acquisition headroom
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/lib/jvm
+          python - <<'PY'
+          import os
+          import shutil
+          free = shutil.disk_usage(os.environ["RUNNER_TEMP"]).free
+          if free < 40 * 1024**3:
+              raise SystemExit("Refused: acquisition needs 40 GiB for isolated download and verified copy")
+          print(f"Acquisition disk headroom: {free // 1024**3} GiB")
+          PY
+      - name: Install acquisition-only dependencies
+        run: python -m pip install --disable-pip-version-check huggingface-hub==1.33.0 safetensors==0.8.0 numpy==2.2.6
+      - name: Acquire pinned bytes, sign, and verify (never approve)
+        env:
+          AIVO_TRAINING_RECEIPT_KEY_V4: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V4 }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          evidence="$RUNNER_TEMP/omniedu-signed-evidence"
+          cache="$RUNNER_TEMP/omniedu-signed-cache"
+          python ml/scripts/acquire_base_model.py acquire \
+            --candidate ml/acquisition-candidates/omni-edu-9b.json --revision "$REVISION" \
+            --cache-root "$cache" --operator "$ACQUISITION_OPERATOR" > "$evidence/acquire.json"
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import shutil
+          from pathlib import Path
+          evidence = Path(os.environ["RUNNER_TEMP"]) / "omniedu-signed-evidence"
+          cache = Path(os.environ["RUNNER_TEMP"]) / "omniedu-signed-cache"
+          result = json.loads((evidence / "acquire.json").read_text())
+          snapshot = result["snapshot"]
+          if result["outcome"] != "completed" or not snapshot.get("signature"):
+              raise SystemExit("Refused: acquisition did not produce a signed snapshot")
+          if snapshot["capturedByCommit"] != os.environ["SOURCE_SHA"]:
+              raise SystemExit("Refused: acquisition source provenance mismatch")
+          if snapshot["acquiredByOperator"] != os.environ["ACQUISITION_OPERATOR"]:
+              raise SystemExit("Refused: acquisition operator mismatch")
+          if snapshot["approvalState"] != "metadata_unverified" or snapshot.get("approvals"):
+              raise SystemExit("Refused: acquisition must not grant approval")
+          target = evidence / "00-snapshot.json"
+          target.write_text(json.dumps(snapshot, indent=2, sort_keys=True) + "\n")
+          source = cache / "models/huggingface/lhpku20010120/Omni-Edu-9B" / os.environ["REVISION"]
+          for name in ("acquisition_manifest.json", "sbom.json"):
+              shutil.copyfile(source / name, evidence / name)
+          receipts = list((cache / "receipts").glob("*.json"))
+          if len(receipts) != 1:
+              raise SystemExit("Refused: expected exactly one acquisition receipt")
+          shutil.copyfile(receipts[0], evidence / "acquisition-receipt.json")
+          provenance = {
+              "kind": "aivo.snapshot-acquisition-ci/1",
+              "sourceCommit": os.environ["SOURCE_SHA"],
+              "workflowRef": os.environ["WORKFLOW_REF"],
+              "workflowCommit": os.environ["WORKFLOW_SHA"],
+              "runId": os.environ["GITHUB_RUN_ID"],
+              "runAttempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "operator": os.environ["ACQUISITION_OPERATOR"],
+              "snapshotSha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+          }
+          (evidence / "ci-provenance.json").write_text(json.dumps(provenance, indent=2, sort_keys=True) + "\n")
+          PY
+          python ml/scripts/acquire_base_model.py verify \
+            --cache-dir "$cache/models/huggingface/lhpku20010120/Omni-Edu-9B/$REVISION" > "$evidence/verify.json"
+          python ml/scripts/acquire_base_model.py verify-ladder \
+            --snapshot "$evidence/00-snapshot.json" \
+            --registry-record ml/acquisition-candidates/omni-edu-9b.json \
+            --out "$evidence/verify-ladder.json"
+          {
+            echo "## Signed acquisition only"
+            echo "Operator: $ACQUISITION_OPERATOR (cannot review this snapshot under another identity)."
+            echo "Source: $SOURCE_SHA"
+            echo "Bytes and snapshot signature verified. Offline full loading and all human approvals remain separate gates."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve signed evidence only (never weights or keys)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: omniedu-signed-acquisition
+          path: ${{ runner.temp }}/omniedu-signed-evidence/
+          if-no-files-found: error
+          retention-days: 90
+
   preflight:
     name: GPU runner + secrets preflight (BLOCKED_REAL_ENV when absent)
+    if: github.event_name != 'workflow_dispatch' || inputs.operation != 'acquire-snapshot'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -208,6 +349,7 @@ jobs:
   # ── CC-03: training-image supply chain ─────────────────────────────
   supply-chain-preflight:
     name: Registry + base-digest preflight (BLOCKED_REAL_ENV when absent)
+    if: github.event_name != 'workflow_dispatch' || inputs.operation != 'acquire-snapshot'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import re
 import sys
 import types
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
@@ -26,13 +28,27 @@ SHA40_RE = re.compile(r"@[0-9a-f]{40}$")
 class _FakeS3:
     def __init__(self) -> None:
         self.objects: dict[tuple[str, str], bytes] = {}
+        self.metadata: dict[tuple[str, str], dict[str, str]] = {}
+        self.last_modified: dict[tuple[str, str], str] = {}
         self.uploads: dict[str, tuple[str, str, dict[int, bytes]]] = {}
         self.aborted: list[str] = []
         self.head_checks: list[tuple[str, str]] = []
+        self.write_count = 0
         self._seq = 0
 
-    def put_object(self, *, Bucket: str, Key: str, Body: bytes) -> dict[str, str]:
-        self.objects[(Bucket, Key)] = bytes(Body)
+    def _record(
+        self, Bucket: str, Key: str, Body: bytes, metadata: dict[str, str] | None = None
+    ) -> None:
+        identity = (Bucket, Key)
+        self._seq += 1
+        self.objects[identity] = bytes(Body)
+        self.metadata[identity] = dict(metadata or {})
+        self.last_modified[identity] = f"2026-11-21T00:00:{self._seq:02d}Z"
+        self.write_count += 1
+
+    def put_object(self, *, Bucket: str, Key: str, Body: bytes, **kwargs: Any) -> dict[str, str]:
+        data = Body.read() if hasattr(Body, "read") else bytes(Body)
+        self._record(Bucket, Key, data, kwargs.get("Metadata"))
         return {"ETag": f'"put-{len(Body)}"'}
 
     def create_multipart_upload(self, *, Bucket: str, Key: str) -> dict[str, str]:
@@ -55,16 +71,60 @@ class _FakeS3:
         b, k, parts = self.uploads.pop(UploadId)
         assert (b, k) == (Bucket, Key)
         assembled = b"".join(parts[p["PartNumber"]] for p in MultipartUpload["Parts"])
-        self.objects[(Bucket, Key)] = assembled
+        self._record(Bucket, Key, assembled)
         return {"ETag": f'"mp-{len(assembled)}"'}
 
     def abort_multipart_upload(self, *, Bucket: str, Key: str, UploadId: str) -> None:
         self.uploads.pop(UploadId, None)
         self.aborted.append(UploadId)
 
-    def head_object(self, *, Bucket: str, Key: str) -> dict[str, int]:
+    def head_object(self, *, Bucket: str, Key: str) -> dict[str, Any]:
         self.head_checks.append((Bucket, Key))
-        return {"ContentLength": len(self.objects[(Bucket, Key)])}
+        identity = (Bucket, Key)
+        if identity not in self.objects:
+            error = _FakeS3ClientError("NoSuchKey", 404)
+            raise error
+        return {
+            "ContentLength": len(self.objects[identity]),
+            "Metadata": dict(self.metadata.get(identity, {})),
+        }
+
+    def get_object(self, *, Bucket: str, Key: str) -> dict[str, Any]:
+        identity = (Bucket, Key)
+        if identity not in self.objects:
+            raise _FakeS3ClientError("NoSuchKey", 404)
+        data = self.objects[identity]
+        return {"Body": io.BytesIO(data), "ContentLength": len(data)}
+
+    def list_objects_v2(self, *, Bucket: str, Prefix: str) -> dict[str, Any]:
+        return {
+            "Contents": [
+                {"Key": key, "LastModified": self.last_modified[(bucket, key)]}
+                for bucket, key in self.objects
+                if bucket == Bucket and key.startswith(Prefix)
+            ]
+        }
+
+    def upload_file(
+        self, filename: str, bucket: str, key: str, ExtraArgs: dict[str, Any] | None = None
+    ) -> None:
+        metadata = (ExtraArgs or {}).get("Metadata")
+        self._record(bucket, key, Path(filename).read_bytes(), metadata)
+
+    def download_file(self, bucket: str, key: str, dest: str) -> None:
+        identity = (bucket, key)
+        if identity not in self.objects:
+            raise _FakeS3ClientError("NoSuchKey", 404)
+        Path(dest).write_bytes(self.objects[identity])
+
+
+class _FakeS3ClientError(Exception):
+    def __init__(self, code: str, status: int) -> None:
+        super().__init__(code)
+        self.response = {
+            "Error": {"Code": code},
+            "ResponseMetadata": {"HTTPStatusCode": status},
+        }
 
 
 def test_workflow_enforces_dispatch_only_minimal_permissions_and_pinned_actions():
@@ -390,7 +450,13 @@ def test_apply_streaming_scopes_prefix_by_format_precision_and_variant_digest(
     else:
         monkeypatch.setenv("HF_TOKEN", hf_token)
 
+    clock = ["2026-11-21T01:49:42Z"]
+    monkeypatch.setattr(omniedu_live_ops, "_now_utc", lambda: clock[0])
+
     prefixes: set[str] = set()
+    bf16_files: dict[str, bytes] | None = None
+    bf16_prefix: str | None = None
+    bf16_manifest_bytes: bytes | None = None
     for fmt, prec, fixture_files, expected_leaf in variants:
         current_files = fixture_files
         report_path = tmp_path / f"acquire-{fmt}-{prec}.json"
@@ -430,9 +496,78 @@ def test_apply_streaming_scopes_prefix_by_format_precision_and_variant_digest(
         assert manifest_doc["artifactFormat"] == fmt
         assert manifest_doc["precision"] == prec
         assert manifest_doc["variantIdentityDigest"] == report["variantIdentityDigest"]
+        if fmt == "safetensors" and prec == "bf16":
+            bf16_files = fixture_files
+            bf16_prefix = prefix
+            bf16_manifest_bytes = fake_s3.objects[("zwm555gmyp", manifest_key)]
 
     # All 3 variants under the same (slug, revision) coexist in S3 with zero overwrites!
     assert len(prefixes) == 3
+    assert bf16_files is not None and bf16_prefix is not None and bf16_manifest_bytes is not None
+    current_files = bf16_files
+    clock[0] = "2026-11-21T01:49:43Z"
+    writes_before_reacquisition = fake_s3.write_count
+    reacquired_report_path = tmp_path / "acquire-bf16-again.json"
+    rc = omniedu_live_ops.main(
+        [
+            "acquire-and-pin",
+            "--candidate",
+            "omni-edu-9b",
+            "--revision",
+            revision,
+            "--artifact-format",
+            "safetensors",
+            "--precision",
+            "bf16",
+            "--apply",
+            "--out",
+            str(reacquired_report_path),
+        ]
+    )
+    assert rc == 0
+    reacquired = json.loads(reacquired_report_path.read_text(encoding="utf-8"))
+    reacquired_manifest_key = f"{bf16_prefix}/snapshot-manifest.json"
+    assert reacquired["generatedAtUtc"] == clock[0]
+    assert (
+        reacquired["snapshotManifestDigest"]
+        == "sha256:" + hashlib.sha256(bf16_manifest_bytes).hexdigest()
+    )
+    assert fake_s3.objects[("zwm555gmyp", reacquired_manifest_key)] == bf16_manifest_bytes
+    assert reacquired["scan"]["uploadedObjects"] == 0
+    assert reacquired["scan"]["reusedObjects"] == len(bf16_files) + 1
+    assert reacquired["weightsDownloaded"] is True
+    assert fake_s3.write_count == writes_before_reacquisition
+
+    conflicting_files = {
+        **bf16_files,
+        "model.safetensors": b"changed source bytes under the same listed identity",
+    }
+    conflicting_scan = omniedu_live_ops.acquire_and_stream_to_s3(
+        listed_files=[
+            {
+                "path": name,
+                "size": len(raw),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+            }
+            for name, raw in bf16_files.items()
+        ],
+        open_stream=lambda name: [conflicting_files[name]],
+        s3=fake_s3,
+        bucket="zwm555gmyp",
+        s3_prefix=f"snapshots/omni-edu-9b/{revision}/safetensors/bf16",
+        artifact_format="safetensors",
+        precision="bf16",
+        candidate_slug="omni-edu-9b",
+        source_revision=revision,
+        artifact_id="omni-edu-9b-bf16-safetensors",
+        scope_prefix_by_variant_digest=True,
+    )
+    assert conflicting_scan["valid"] is False
+    assert (
+        "reacquired-source-file-identity-conflict:model.safetensors" in conflicting_scan["issues"]
+    )
+    assert fake_s3.write_count == writes_before_reacquisition
+
     cfg_kwargs = seen_s3_kwargs["config"].kwargs
     assert cfg_kwargs["signature_version"] == "s3v4"
     assert cfg_kwargs["s3"]["addressing_style"] == "path"
@@ -675,7 +810,13 @@ def test_bakeoff_preflight_reports_honest_blockers_and_ingests_verified_receipts
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert doc["readyForLiveBakeoff"] is False
     assert doc["executedRuns"] == []
-    assert any("unpinned-sourceRevision" in b for b in doc["blockers"])
+    # BF16 + revision + reviewed license are pinned; the FP8/GGUF variants are not acquired yet.
+    assert not any("unpinned-sourceRevision" in b for b in doc["blockers"])
+    assert not any(b.startswith("artifact[omni-edu-9b-bf16-safetensors]") for b in doc["blockers"])
+    assert any(
+        b.startswith("artifact[omni-edu-9b-fp8-safetensors]:artifact-unpinned-digest")
+        for b in doc["blockers"]
+    )
 
     # Ingesting a verified receipt populates executedRuns while still keeping unpinned blockers honest.
     rec_path = tmp_path / "bakeoff-receipt.json"
@@ -860,7 +1001,7 @@ def test_tokenizer_config_without_template_does_not_claim_a_template_digest(tmp_
         open_stream=lambda name: [files[name]],
         s3=_FakeS3(),
         bucket="test-bucket",
-        s3_prefix="snapshots/test",
+        s3_prefix=f"snapshots/test/{'a' * 40}/safetensors/bf16",
         max_retries=0,
     )
     assert local["chatTemplateDigest"] is None
